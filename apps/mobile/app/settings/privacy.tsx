@@ -11,9 +11,30 @@ import { Group, ThemedSwitch } from '@/features/appearance/components';
 import { BackHeader } from '@/features/coach/components/BackHeader';
 import { useLanguage } from '@/i18n';
 import { useAuth } from '@/lib/auth';
-import { Button, Card, GroupedList, ListRow, Screen, SegmentedControl, Text, dialog, haptics, spacing, useTheme } from '@/ui';
+import {
+  Button,
+  Card,
+  FadeIn,
+  GroupedList,
+  ListRow,
+  Screen,
+  SegmentedControl,
+  Skeleton,
+  SkeletonGroup,
+  SkeletonText,
+  Text,
+  dialog,
+  haptics,
+  radii,
+  spacing,
+  useTheme,
+} from '@/ui';
 
 type StoryAudience = 'friends' | 'onlyMe';
+
+/** Placeholder sizes of the controls that wait for the consents (no jump when they arrive). */
+const SWITCH_SKELETON = { width: 51, height: 31 } as const;
+const SEGMENTED_SKELETON = { width: 168, height: 36 } as const;
 
 /** Quyền riêng tư – PrivacyData.dc.html (screen 58 · ACC-05, ACC-06, ACC-07). */
 export default function PrivacyScreen() {
@@ -31,6 +52,8 @@ export default function PrivacyScreen() {
   const latest = latestConsent(records);
   const consentMissing = consents.isError && isMissingBackend(consents.error);
   const canChange = !!user && consents.isSuccess;
+  /** First fetch of the consent log (disabled without an account → never loading). */
+  const loading = consents.isLoading;
   const health = states.health_data;
 
   const change = (purpose: ConsentPurpose, granted: boolean) => {
@@ -98,6 +121,7 @@ export default function PrivacyScreen() {
         {/* Consents (ACC-07) */}
         <Section
           title={t('privacy.consentHeader')}
+          noteLoading={loading}
           note={latest ? t('privacy.lastConsent', { date: formatDate(latest.created_at, language), version: latest.policy_version }) : undefined}>
           <Group>
             <View style={styles.consent}>
@@ -110,10 +134,16 @@ export default function PrivacyScreen() {
               <Text variant="footnote" color="secondary">
                 {t('privacy.healthBody')}
               </Text>
-              {user ? (
-                <Text variant="footnote" color={health.recorded && !health.outdated ? 'label' : 'secondary'} weight="600">
-                  {healthStatus}
-                </Text>
+              {user && loading ? (
+                <SkeletonGroup>
+                  <SkeletonText variant="footnote" width="55%" />
+                </SkeletonGroup>
+              ) : user ? (
+                <FadeIn>
+                  <Text variant="footnote" color={health.recorded && !health.outdated ? 'label' : 'secondary'} weight="600">
+                    {healthStatus}
+                  </Text>
+                </FadeIn>
               ) : null}
               {needsHealthConfirm ? (
                 <Button
@@ -136,12 +166,18 @@ export default function PrivacyScreen() {
                     {body}
                   </Text>
                 </View>
-                <ThemedSwitch
-                  value={states[purpose].granted}
-                  disabled={!canChange}
-                  accessibilityLabel={title}
-                  onValueChange={(v) => change(purpose, v)}
-                />
+                {loading ? (
+                  <Skeleton {...SWITCH_SKELETON} radius={radii.pill} />
+                ) : (
+                  <FadeIn>
+                    <ThemedSwitch
+                      value={states[purpose].granted}
+                      disabled={!canChange}
+                      accessibilityLabel={title}
+                      onValueChange={(v) => change(purpose, v)}
+                    />
+                  </FadeIn>
+                )}
               </View>
             ))}
           </Group>
@@ -150,20 +186,29 @@ export default function PrivacyScreen() {
         {/* Who sees what */}
         <Section
           title={t('privacy.whoSeesHeader')}
+          noteLoading={loading}
           note={story === 'friends' ? t('privacy.storyFriendsNote') : t('privacy.storyOnlyMeNote')}>
           <Card style={styles.story}>
             <Text variant="body" style={styles.flex}>
               {t('privacy.story')}
             </Text>
-            <SegmentedControl<StoryAudience>
-              accessibilityLabel={t('privacy.story')}
-              value={story}
-              onChange={(v) => change('story_sharing', v === 'friends')}
-              options={[
-                { value: 'friends', label: t('privacy.storyFriends') },
-                { value: 'onlyMe', label: t('privacy.storyOnlyMe') },
-              ]}
-            />
+            {loading ? (
+              <SkeletonGroup>
+                <Skeleton {...SEGMENTED_SKELETON} radius={10} />
+              </SkeletonGroup>
+            ) : (
+              <FadeIn>
+                <SegmentedControl<StoryAudience>
+                  accessibilityLabel={t('privacy.story')}
+                  value={story}
+                  onChange={(v) => change('story_sharing', v === 'friends')}
+                  options={[
+                    { value: 'friends', label: t('privacy.storyFriends') },
+                    { value: 'onlyMe', label: t('privacy.storyOnlyMe') },
+                  ]}
+                />
+              </FadeIn>
+            )}
           </Card>
         </Section>
         <Text variant="footnote" color="secondary" style={styles.note}>

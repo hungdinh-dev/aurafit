@@ -1,5 +1,7 @@
 {
   "appName": "AuraFit",
+  "loading": "Đang tải…",
+  "signingOut": "Đang đăng xuất…",
   "tabs": {
     "today": "Hôm nay",
     "diary": "Nhật ký",

@@ -2,7 +2,7 @@ import { nutrition, time } from '@aurafit/core';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { localNowMin, localToday } from '@/features/coach/lib/clock';
 import { useFormat } from '@/features/coach/lib/format';
@@ -17,6 +17,7 @@ import {
   type SavedFood,
 } from '@/features/nutrition/api';
 import { suggestionName, useSuggestion } from '@/features/nutrition/components/WhatToEat';
+import { ListSkeleton, Reveal, useWasLoading } from '@/features/nutrition/components/loading';
 import { pickMealPhoto, useMealDraft } from '@/features/nutrition/draft';
 import { useDayNutrition } from '@/features/nutrition/useDayNutrition';
 import { useAuth } from '@/lib/auth';
@@ -26,6 +27,7 @@ import {
   ListRow,
   SegmentedControl,
   SheetContent,
+  SkeletonGroup,
   SymbolIcon,
   Text,
   TextField,
@@ -49,6 +51,8 @@ export default function AddFoodSheet() {
   const [slot, setSlot] = useState<MealSlot>(() => slotForTime(localNowMin()));
   const [query, setQuery] = useState('');
   const [message, setMessage] = useState<string | null>(null);
+  /** Row whose log / repeat is being saved – it shows a spinner. */
+  const [pendingKey, setPendingKey] = useState<string | null>(null);
 
   const today = localToday();
   const saved = useSavedFoods();
@@ -58,6 +62,9 @@ export default function AddFoodSheet() {
   const repeat = useRepeatMeal();
   const setPendingPhoto = useMealDraft((s) => s.setPendingPhoto);
   const { best } = useSuggestion({ remaining: day.remaining, foods: saved.data, slot });
+  // Suggestion, repeat row, My foods and Recent are built from these: one skeleton, one fade.
+  const loading = saved.isLoading || recent.isLoading || day.isLoading;
+  const fade = useWasLoading(loading);
 
   const q = query.trim().toLowerCase();
   const foods = useMemo(
@@ -83,21 +90,31 @@ export default function AddFoodSheet() {
     setMessage(t('common:errors.generic'));
   };
 
-  const logFood = (food: SavedFood, portion: number) =>
-    logSaved.mutate({ food, portion, slot }, { onSuccess: () => done(slot), onError: fail });
+  const logFood = (key: string, food: SavedFood, portion: number) => {
+    setPendingKey(key);
+    logSaved.mutate(
+      { food, portion, slot },
+      { onSuccess: () => done(slot), onError: fail, onSettled: () => setPendingKey(null) },
+    );
+  };
 
   // iOS: action sheet · Android: alert with the first 2 portions · web: drawn sheet (dialog.web.tsx).
-  const choosePortion = async (food: SavedFood) => {
+  const choosePortion = async (key: string, food: SavedFood) => {
     const portion = await dialog.choose({
       title: t('nutrition:add.portionTitle', { name: food.name }),
       options: nutrition.PORTION_MULTIPLIERS.map((p) => ({ label: `×${f.num(p, 1)}`, value: p })),
       cancelLabel: t('common:actions.cancel'),
     });
-    if (portion != null) logFood(food, portion);
+    if (portion != null) logFood(key, food, portion);
   };
 
-  const repeatMeal = (meal: MealWithItems) =>
-    repeat.mutate({ meal, slot }, { onSuccess: () => done(slot), onError: fail });
+  const repeatMeal = (key: string, meal: MealWithItems) => {
+    setPendingKey(key);
+    repeat.mutate(
+      { meal, slot },
+      { onSuccess: () => done(slot), onError: fail, onSettled: () => setPendingKey(null) },
+    );
+  };
 
   const takePhoto = async (from: 'camera' | 'library') => {
     const res = await pickMealPhoto(from);
@@ -115,6 +132,12 @@ export default function AddFoodSheet() {
     m.local_date === time.addDays(today, -1) ? t('nutrition:add.yesterday') : t('nutrition:add.earlier');
 
   const busy = logSaved.isPending || repeat.isPending;
+  const addIcon = (key: string) =>
+    pendingKey === key ? (
+      <ActivityIndicator color={colors.tint} />
+    ) : (
+      <SymbolIcon name="plus.circle.fill" size={26} color="tint" />
+    );
 
   return (
     <SheetContent
@@ -162,83 +185,93 @@ export default function AddFoodSheet() {
         clearButtonMode="while-editing"
       />
 
-      {best && !q ? (
-        <GroupedList header={t('today:whatToEat')}>
-          <ListRow
-            icon="sparkles"
-            iconColor={colors.icon.mint}
-            title={suggestionName(best, saved.data ?? [], (p) => `×${f.num(p, 1)}`)}
-            subtitle={t('today:suggest.summary', { kcal: f.num(best.totals.kcal), protein: f.num(best.totals.protein_g) })}
-            disabled={busy}
-            onPress={() => {
-              const first = best.parts[0];
-              const food = (saved.data ?? []).find((x) => x.id === first?.foodId);
-              if (food && first && best.parts.length === 1) logFood(food, first.portion);
-              else if (food) void choosePortion(food);
-            }}
-            trailing={<SymbolIcon name="plus.circle.fill" size={26} color="tint" />}
-          />
-        </GroupedList>
-      ) : null}
+      {loading ? (
+        <SkeletonGroup style={styles.stack}>
+          <ListSkeleton header={t('nutrition:add.myFoods')} rows={4} subtitle />
+          <ListSkeleton header={t('nutrition:add.recent')} rows={3} subtitle value />
+        </SkeletonGroup>
+      ) : (
+        <Reveal fade={fade} style={styles.stack}>
+          {best && !q ? (
+            <GroupedList header={t('today:whatToEat')}>
+              <ListRow
+                icon="sparkles"
+                iconColor={colors.icon.mint}
+                title={suggestionName(best, saved.data ?? [], (p) => `×${f.num(p, 1)}`)}
+                subtitle={t('today:suggest.summary', { kcal: f.num(best.totals.kcal), protein: f.num(best.totals.protein_g) })}
+                disabled={busy}
+                onPress={() => {
+                  const first = best.parts[0];
+                  const food = (saved.data ?? []).find((x) => x.id === first?.foodId);
+                  if (food && first && best.parts.length === 1) logFood('suggestion', food, first.portion);
+                  else if (food) void choosePortion('suggestion', food);
+                }}
+                trailing={addIcon('suggestion')}
+              />
+            </GroupedList>
+          ) : null}
 
-      {lastSameSlot && !q ? (
-        <GroupedList>
-          <ListRow
-            icon="arrow.clockwise"
-            iconColor={colors.icon.gray}
-            title={t('nutrition:add.repeat', {
-              meal: t(`nutrition:mealsLower.${asMealSlot(lastSameSlot.meal_slot)}`),
-              when: whenLabel(lastSameSlot),
-              kcal: f.num(mealKcal(lastSameSlot)),
-            })}
-            accessibilityHint={t('nutrition:add.repeatA11y')}
-            disabled={busy}
-            onPress={() => repeatMeal(lastSameSlot)}
-            trailing={<SymbolIcon name="plus.circle.fill" size={26} color="tint" />}
-          />
-        </GroupedList>
-      ) : null}
+          {lastSameSlot && !q ? (
+            <GroupedList>
+              <ListRow
+                icon="arrow.clockwise"
+                iconColor={colors.icon.gray}
+                title={t('nutrition:add.repeat', {
+                  meal: t(`nutrition:mealsLower.${asMealSlot(lastSameSlot.meal_slot)}`),
+                  when: whenLabel(lastSameSlot),
+                  kcal: f.num(mealKcal(lastSameSlot)),
+                })}
+                accessibilityHint={t('nutrition:add.repeatA11y')}
+                disabled={busy}
+                onPress={() => repeatMeal('repeat', lastSameSlot)}
+                trailing={addIcon('repeat')}
+              />
+            </GroupedList>
+          ) : null}
 
-      <GroupedList header={t('nutrition:add.myFoods')} footer={foods.length === 0 ? (q ? t('nutrition:add.noResults') : t('nutrition:add.libraryEmpty')) : undefined}>
-        {foods.slice(0, 12).map((food) => (
-          <ListRow
-            key={food.id}
-            title={food.name}
-            subtitle={
-              food.kind === 'combo'
-                ? t('nutrition:add.comboMeta', { kcal: f.num(food.kcal), count: food.saved_food_items.length })
-                : t('nutrition:add.foodMeta', { kcal: f.num(food.kcal), protein: f.num(food.protein_g) })
-            }
-            accessibilityLabel={t('nutrition:add.logA11y', { name: food.name })}
-            disabled={busy}
-            onPress={() => void choosePortion(food)}
-            trailing={<SymbolIcon name="plus.circle.fill" size={26} color="tint" />}
-          />
-        ))}
-        {user ? (
-          <ListRow
-            title={t('nutrition:add.seeAll')}
-            accessibilityLabel={t('nutrition:add.seeAllA11y')}
-            onPress={() => router.replace({ pathname: '/food/my-foods', params: { slot } })}
-          />
-        ) : null}
-      </GroupedList>
+          <GroupedList header={t('nutrition:add.myFoods')} footer={foods.length === 0 ? (q ? t('nutrition:add.noResults') : t('nutrition:add.libraryEmpty')) : undefined}>
+            {foods.slice(0, 12).map((food) => (
+              <ListRow
+                key={food.id}
+                title={food.name}
+                subtitle={
+                  food.kind === 'combo'
+                    ? t('nutrition:add.comboMeta', { kcal: f.num(food.kcal), count: food.saved_food_items.length })
+                    : t('nutrition:add.foodMeta', { kcal: f.num(food.kcal), protein: f.num(food.protein_g) })
+                }
+                accessibilityLabel={t('nutrition:add.logA11y', { name: food.name })}
+                disabled={busy}
+                onPress={() => void choosePortion(`food:${food.id}`, food)}
+                trailing={addIcon(`food:${food.id}`)}
+              />
+            ))}
+            {user ? (
+              <ListRow
+                title={t('nutrition:add.seeAll')}
+                accessibilityLabel={t('nutrition:add.seeAllA11y')}
+                onPress={() => router.replace({ pathname: '/food/my-foods', params: { slot } })}
+              />
+            ) : null}
+          </GroupedList>
 
-      {recentMeals.length > 0 ? (
-        <GroupedList header={t('nutrition:add.recent')}>
-          {recentMeals.slice(0, 6).map((m) => (
-            <ListRow
-              key={m.id}
-              title={m.meal_items.map((i) => i.name).join(', ')}
-              subtitle={`${t(`nutrition:meals.${asMealSlot(m.meal_slot)}`)} · ${f.dayMonth(m.local_date)}`}
-              value={t('nutrition:kcalValue', { kcal: f.num(mealKcal(m)) })}
-              accessibilityHint={t('nutrition:add.repeatA11y')}
-              disabled={busy}
-              onPress={() => repeatMeal(m)}
-            />
-          ))}
-        </GroupedList>
-      ) : null}
+          {recentMeals.length > 0 ? (
+            <GroupedList header={t('nutrition:add.recent')}>
+              {recentMeals.slice(0, 6).map((m) => (
+                <ListRow
+                  key={m.id}
+                  title={m.meal_items.map((i) => i.name).join(', ')}
+                  subtitle={`${t(`nutrition:meals.${asMealSlot(m.meal_slot)}`)} · ${f.dayMonth(m.local_date)}`}
+                  value={t('nutrition:kcalValue', { kcal: f.num(mealKcal(m)) })}
+                  accessibilityHint={t('nutrition:add.repeatA11y')}
+                  disabled={busy}
+                  onPress={() => repeatMeal(`meal:${m.id}`, m)}
+                  trailing={pendingKey === `meal:${m.id}` ? <ActivityIndicator color={colors.tint} /> : undefined}
+                />
+              ))}
+            </GroupedList>
+          ) : null}
+        </Reveal>
+      )}
     </SheetContent>
   );
 }
@@ -279,7 +312,9 @@ function ActionTile({
 }
 
 const styles = StyleSheet.create({
-  actions: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm },
+  // SheetContent's gap between children.
+  stack: { gap: spacing.lg },
+  actions:{ flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm },
   tile: { flex: 1, alignItems: 'center', gap: spacing.xs + 2, minHeight: MIN_TOUCH },
   tileIcon: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
 });

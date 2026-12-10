@@ -8,10 +8,11 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { BackHeader } from '@/features/coach/components/BackHeader';
 import { draftFromAnalysis, type MealDraft, type MealSlot } from '@/features/nutrition/analysis';
 import { QuotaExceededError, uploadMealPhoto, useAnalyzePhoto, useSaveMeal } from '@/features/nutrition/api';
-import { DraftEditor, useDraftEditing } from '@/features/nutrition/components/DraftEditor';
+import { DraftEditor, DraftEditorSkeleton, useDraftEditing } from '@/features/nutrition/components/DraftEditor';
+import { Reveal, SCREEN_GAP, useWasLoading } from '@/features/nutrition/components/loading';
 import { compressMealPhoto, useMealDraft } from '@/features/nutrition/draft';
 import { useAuth } from '@/lib/auth';
-import { Button, Card, Chip, Screen, Text, haptics, radii, spacing, useTheme } from '@/ui';
+import { Button, Card, Chip, Screen, SkeletonGroup, SkeletonText, Text, haptics, radii, spacing, useTheme } from '@/ui';
 
 type Stage = 'idle' | 'uploading' | 'analyzing';
 
@@ -62,6 +63,9 @@ export default function ConfirmMealScreen() {
   const slot = draft?.slot ?? pending?.slot ?? 'snack';
   const meal = t(`nutrition:mealsLower.${slot}`);
   const busy = pipeline.isPending;
+  // First analysis: the result's shape pulses under the status line. A re-analysis keeps the draft.
+  const firstRun = busy && !draft;
+  const fade = useWasLoading(firstRun);
   const confidencePct = draft?.confidence != null ? Math.round(draft.confidence * 100) : null;
   const error = pipeline.error;
 
@@ -125,6 +129,13 @@ export default function ConfirmMealScreen() {
           </Card>
         ) : null}
 
+        {firstRun ? (
+          <SkeletonGroup style={styles.stack}>
+            <SkeletonText variant="title" width="70%" />
+            <DraftEditorSkeleton />
+          </SkeletonGroup>
+        ) : null}
+
         {error ? (
           <Card style={{ gap: spacing.md }}>
             <Text variant="subheadline" color="destructive">
@@ -141,46 +152,50 @@ export default function ConfirmMealScreen() {
           </Card>
         ) : null}
 
-        {draft && !draft.isFood ? (
-          <Text variant="subheadline" color="warning">
-            {t('nutrition:confirm.notFood')}
-          </Text>
-        ) : null}
+        {draft && (!draft.isFood || draft.items.length > 0) ? (
+          <Reveal fade={fade} style={styles.stack}>
+            {!draft.isFood ? (
+              <Text variant="subheadline" color="warning">
+                {t('nutrition:confirm.notFood')}
+              </Text>
+            ) : null}
 
-        {draft && draft.items.length > 0 ? (
-          <>
-            <Text variant="title">{draft.items.map((i) => i.name).join(' · ')}</Text>
-            {draft.notes ? (
-              <Text variant="footnote" color="secondary">
-                {draft.notes}
-              </Text>
+            {draft.items.length > 0 ? (
+              <>
+                <Text variant="title">{draft.items.map((i) => i.name).join(' · ')}</Text>
+                {draft.notes ? (
+                  <Text variant="footnote" color="secondary">
+                    {draft.notes}
+                  </Text>
+                ) : null}
+                <DraftEditor draft={draft} editing={editing} />
+                <View style={styles.buttons}>
+                  <Button
+                    title={t('nutrition:confirm.reanalyze')}
+                    variant="gray"
+                    size="medium"
+                    symbol="arrow.clockwise"
+                    disabled={busy || save.isPending}
+                    onPress={() =>
+                      pending &&
+                      pipeline.mutate({ uri: pending.uri, slot, photoPath: draft.photoPath, reanalyze: true })
+                    }
+                  />
+                </View>
+                {save.isError ? (
+                  <Text variant="footnote" color="destructive">
+                    {t('nutrition:confirm.saveError')}
+                  </Text>
+                ) : null}
+                <Button
+                  title={t('nutrition:confirm.save', { meal })}
+                  loading={save.isPending}
+                  disabled={busy}
+                  onPress={onSave}
+                />
+              </>
             ) : null}
-            <DraftEditor draft={draft} editing={editing} />
-            <View style={styles.buttons}>
-              <Button
-                title={t('nutrition:confirm.reanalyze')}
-                variant="gray"
-                size="medium"
-                symbol="arrow.clockwise"
-                disabled={busy || save.isPending}
-                onPress={() =>
-                  pending &&
-                  pipeline.mutate({ uri: pending.uri, slot, photoPath: draft.photoPath, reanalyze: true })
-                }
-              />
-            </View>
-            {save.isError ? (
-              <Text variant="footnote" color="destructive">
-                {t('nutrition:confirm.saveError')}
-              </Text>
-            ) : null}
-            <Button
-              title={t('nutrition:confirm.save', { meal })}
-              loading={save.isPending}
-              disabled={busy}
-              onPress={onSave}
-            />
-          </>
+          </Reveal>
         ) : null}
       </Screen>
     </>
@@ -188,7 +203,8 @@ export default function ConfirmMealScreen() {
 }
 
 const styles = StyleSheet.create({
-  photo: { height: 180, borderRadius: radii.inner + 6, overflow: 'hidden' },
+  stack: { gap: SCREEN_GAP },
+  photo:{ height: 180, borderRadius: radii.inner + 6, overflow: 'hidden' },
   chip: { position: 'absolute', left: spacing.md, bottom: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   buttons: { flexDirection: 'row', justifyContent: 'center' },

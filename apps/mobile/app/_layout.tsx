@@ -1,11 +1,12 @@
 import '../global.css';
 
 import { QueryClientProvider } from '@tanstack/react-query';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider, type Theme as NavigationTheme } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter, type Theme as NavigationTheme } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
+import { SigningOutOverlay } from '@/features/auth/SigningOutOverlay';
 import { useOnboardingStatus } from '@/features/profile/api';
 import { PwaBanners } from '@/features/pwa/components/PwaBanners';
 import { SafeAreaFix } from '@/features/pwa/components/SafeAreaFix';
@@ -28,6 +29,8 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <AppTheme>
             <RootNavigator />
+            {/* "Signing out…" cover while a sign-out runs (lib/auth signOut). */}
+            <SigningOutOverlay />
             {/* Web only: offline / sync / "new version" banners (screen 39). Native renders nothing. */}
             <PwaBanners />
             {/* Web only: draws `dialog.confirm/choose/notify` (native uses system alerts, renders nothing). */}
@@ -37,6 +40,23 @@ export default function RootLayout() {
       </GestureRoot>
     </SafeAreaFix>
   );
+}
+
+/**
+ * Signed in → signed out (Sign out, account deleted, session revoked elsewhere): back to Welcome.
+ * The guard below only covers the groups; pushed screens such as /settings sit outside it, so without
+ * this the app stayed on Settings after signing out and the tap looked like it did nothing.
+ */
+function useLeaveOnSignOut(isSignedIn: boolean) {
+  const router = useRouter();
+  const wasSignedIn = useRef(isSignedIn);
+  useEffect(() => {
+    const leaving = wasSignedIn.current && !isSignedIn;
+    wasSignedIn.current = isSignedIn;
+    if (!leaving) return;
+    if (router.canDismiss()) router.dismissAll();
+    router.replace('/welcome');
+  }, [isSignedIn, router]);
 }
 
 /** React Navigation theme derived from our tokens (native headers, sheets, backgrounds). */
@@ -73,6 +93,7 @@ function RootNavigator() {
   // English (not bundled) loads at startup when it is the saved / device language – no flash of keys.
   const languageReady = useLanguageReady();
   const ready = initialized && languageReady && (!isSignedIn || onboarding.ready);
+  useLeaveOnSignOut(isSignedIn);
 
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync();

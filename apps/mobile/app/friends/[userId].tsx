@@ -4,10 +4,27 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { REACTIONS, useFriendStory, useReact, type Reaction } from '@/features/friends/api';
-import { ErrorCard, EmptyCard, LoadingCard, PushedHeader } from '@/features/workout/components/common';
+import { ErrorCard, EmptyCard, PushedHeader } from '@/features/workout/components/common';
 import { formatNumber, localeOf } from '@/features/workout/format';
 import { useLanguage } from '@/i18n';
-import { Card, Chip, GlassButton, ProgressBar, Screen, Text, haptics, spacing, useTheme, type SFSymbol } from '@/ui';
+import {
+  Card,
+  Chip,
+  FadeIn,
+  GlassButton,
+  MIN_TOUCH,
+  ProgressBar,
+  Screen,
+  Skeleton,
+  SkeletonGroup,
+  SkeletonText,
+  Text,
+  haptics,
+  radii,
+  spacing,
+  useTheme,
+  type SFSymbol,
+} from '@/ui';
 
 const REACTION_SYMBOL: Record<Reaction, SFSymbol> = {
   fire: 'flame.fill',
@@ -30,18 +47,39 @@ export default function StoryScreen() {
   const meals = story.data ?? [];
   const meal = meals[Math.min(index, Math.max(0, meals.length - 1))];
   const friendName = name ?? '—';
+  const reacting = !!meal && react.isPending && react.variables?.mealId === meal.id;
 
   return (
     <Screen title={friendName} eyebrow={t('story.title')}>
       <PushedHeader />
-      {story.isLoading ? <LoadingCard /> : null}
+      {story.isLoading ? (
+        <SkeletonGroup style={{ gap: 20 }}>
+          <View className="flex-row" style={{ gap: 4 }}>
+            {[0, 1, 2].map((i) => (
+              <View key={i} style={{ flex: 1 }}>
+                <Skeleton height={4} radius={radii.pill} />
+              </View>
+            ))}
+          </View>
+          <Card style={{ gap: spacing.md, minHeight: 220, justifyContent: 'flex-end' }}>
+            <SkeletonText variant="footnote" width="35%" />
+            <SkeletonText variant="title" width="80%" />
+            <SkeletonText variant="subheadline" width="50%" />
+          </Card>
+          <View className="flex-row items-center justify-between">
+            <Skeleton width={MIN_TOUCH} height={MIN_TOUCH} radius={radii.pill} />
+            <SkeletonText variant="footnote" width={48} />
+            <Skeleton width={MIN_TOUCH} height={MIN_TOUCH} radius={radii.pill} />
+          </View>
+        </SkeletonGroup>
+      ) : null}
       {story.isError ? <ErrorCard message={t('error')} onRetry={() => void story.refetch()} /> : null}
       {!story.isLoading && !story.isError && meals.length === 0 ? (
         <EmptyCard symbol="fork.knife" body={t('story.empty', { name: friendName })} />
       ) : null}
 
       {meal ? (
-        <>
+        <FadeIn style={{ gap: 20 }}>
           <View className="flex-row" style={{ gap: 4 }}>
             {meals.map((m, i) => (
               <View key={m.id} style={{ flex: 1 }}>
@@ -91,7 +129,9 @@ export default function StoryScreen() {
                 key={r}
                 label={t(`story.reaction.${r}`)}
                 symbol={REACTION_SYMBOL[r]}
-                selected={meal.myReaction === r}
+                // While saving: the tapped reaction shows as picked and the row is locked.
+                selected={reacting ? react.variables?.reaction === r : meal.myReaction === r}
+                disabled={react.isPending}
                 onPress={() => {
                   haptics.light();
                   react.mutate({ mealId: meal.id, reaction: r }, { onError: () => haptics.error() });
@@ -104,7 +144,7 @@ export default function StoryScreen() {
               {t('story.reactError')}
             </Text>
           ) : null}
-        </>
+        </FadeIn>
       ) : null}
     </Screen>
   );

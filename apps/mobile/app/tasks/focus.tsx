@@ -23,7 +23,23 @@ import {
 import { DEFAULT_FOCUS_MIN, formatCountdown } from '@/features/tasks/logic';
 import { useKeepScreenAwake } from '@/features/workout/useKeepScreenAwake';
 import { useAuth } from '@/lib/auth';
-import { Button, GroupedList, GlassButton, ListRow, ProgressRing, Screen, SegmentedControl, Text, haptics, spacing } from '@/ui';
+import {
+  Button,
+  GroupedList,
+  GlassButton,
+  ListRow,
+  MIN_TOUCH,
+  ProgressRing,
+  Screen,
+  SegmentedControl,
+  Skeleton,
+  SkeletonGroup,
+  SkeletonText,
+  Text,
+  haptics,
+  radii,
+  spacing,
+} from '@/ui';
 
 const LENGTHS = ['25', '50', '90'] as const;
 /** Local notifications exist only in the native app; on web the screen stays on instead (W4: Web Push). */
@@ -283,9 +299,17 @@ export default function FocusScreen() {
           )}
         </View>
 
-        {work || CAN_NOTIFY ? (
+        {settings.isLoading || work || CAN_NOTIFY ? (
           <GroupedList footer={t('tasks:lockNote')}>
-            {work ? <ListRow icon="moon.fill" title={t('tasks:workHours', { range: work })} /> : null}
+            {settings.isLoading ? (
+              // Work hours come from the coach settings: placeholder row until they are loaded.
+              <SkeletonGroup style={styles.skeletonRow}>
+                <Skeleton width={30} height={30} radius={radii.tile} />
+                <SkeletonText width="55%" style={styles.flex} />
+              </SkeletonGroup>
+            ) : work ? (
+              <ListRow icon="moon.fill" title={t('tasks:workHours', { range: work })} />
+            ) : null}
             {CAN_NOTIFY ? <ListRow icon="bell.fill" title={t('tasks:notifyOnEnd')} /> : null}
           </GroupedList>
         ) : (
@@ -302,4 +326,14 @@ const styles = StyleSheet.create({
   caption: { paddingHorizontal: spacing.lg },
   center: { alignItems: 'center', paddingVertical: spacing.lg },
   controls: { alignItems: 'center', gap: spacing.md },
+  flex: { flex: 1 },
+  /** Same box as a `ListRow` with an icon. */
+  skeletonRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+    minHeight: MIN_TOUCH + 8,
+  },
 });

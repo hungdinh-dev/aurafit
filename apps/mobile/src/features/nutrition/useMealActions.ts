@@ -47,5 +47,7 @@ export function useDeleteMealWithUndo() {
     return true;
   };
 
-  return { run, isPending: del.isPending };
+  /** Meal whose delete is saving (null otherwise) – for a per-row spinner. */
+  const deletingId = del.isPending ? (del.variables ?? null) : null;
+  return { run, isPending: del.isPending, deletingId };
 }

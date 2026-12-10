@@ -74,9 +74,13 @@ export type SessionSummaryState =
       summary: WorkoutSummary;
       /** False while earlier bests are loading (PRs not known yet). */
       recordsReady: boolean;
+      /** First fetch of the earlier bests in progress (placeholders; false once it failed). */
+      recordsLoading: boolean;
       previous: { startedAt: string; totals: SessionTotals; delta: TotalsDelta } | null;
       /** True once `previous` is known (null then means: first session of this kind). */
       previousReady: boolean;
+      /** First fetch of the previous session in progress (placeholders; false once it failed). */
+      previousLoading: boolean;
       /** Null when the session is older than the 7-day recovery window or trained no muscle. */
       recovery: SummaryRecovery | null;
       /** Null in preview mode or when the day's score is not relevant any more. */
@@ -160,6 +164,8 @@ export function useSessionSummary(sessionId: string | undefined): SessionSummary
   }, [session, localHistory]);
   const bests = synced ? (serverBests.data ?? NO_BESTS) : localBests;
   const recordsReady = !synced || !canSync || slugs.length === 0 || serverBests.isSuccess;
+  // `isLoading` (not `isPending`): a disabled query is pending forever.
+  const recordsLoading = !recordsReady && serverBests.isLoading;
 
   const summary = useMemo(() => (session ? summarizeSession(session.input, bests) : null), [session, bests]);
 
@@ -215,7 +221,19 @@ export function useSessionSummary(sessionId: string | undefined): SessionSummary
 
   if (session && summary) {
     const previousReady = !synced || !canSync || serverPrevious.isSuccess;
-    return { status: 'ready', session, summary, recordsReady, previous, previousReady, recovery, score };
+    const previousLoading = !previousReady && serverPrevious.isLoading;
+    return {
+      status: 'ready',
+      session,
+      summary,
+      recordsReady,
+      recordsLoading,
+      previous,
+      previousReady,
+      previousLoading,
+      recovery,
+      score,
+    };
   }
   if (!canSync || !isServerSessionId(sessionId)) return { status: 'missing' };
   if (remote.isLoading) return { status: 'loading' };

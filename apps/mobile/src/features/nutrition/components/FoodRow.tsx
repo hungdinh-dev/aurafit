@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, View, type DimensionValue } from 'react-native';
 
-import { MIN_TOUCH, SymbolIcon, Text, spacing, useTheme } from '@/ui';
+import { MIN_TOUCH, Skeleton, SkeletonText, SymbolIcon, Text, radii, spacing, useTheme } from '@/ui';
 
 import { RowActionButton } from './RowActionButton';
 import { useFocusRing } from './focusRing';
@@ -101,6 +101,28 @@ export function FoodRow({
       {onMore && moreLabel ? (
         <RowActionButton symbol="ellipsis" accessibilityLabel={moreLabel} onPress={onMore} disabled={busy} />
       ) : null}
+    </View>
+  );
+}
+
+// Varied title widths so the placeholder rows don't line up.
+const TITLE_WIDTHS: DimensionValue[] = ['58%', '44%', '66%', '50%', '38%'];
+
+/**
+ * Loading stand-in for a `FoodRow` (same height: title, subtitle and meta lines + the add button).
+ * Use inside a `GroupedList` wrapped in a `SkeletonGroup`.
+ */
+export function FoodRowSkeleton({ index = 0 }: { index?: number }) {
+  return (
+    <View style={styles.row}>
+      <View style={styles.main}>
+        <View style={styles.texts}>
+          <SkeletonText width={TITLE_WIDTHS[index % TITLE_WIDTHS.length]} />
+          <SkeletonText variant="footnote" width="46%" />
+          <SkeletonText variant="footnote" width="30%" />
+        </View>
+        <Skeleton width={32} height={32} radius={radii.pill} />
+      </View>
     </View>
   );
 }

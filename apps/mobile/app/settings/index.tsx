@@ -1,11 +1,17 @@
 import { health, time } from '@aurafit/core';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Platform, View } from 'react-native';
+import { ActivityIndicator, Platform, View } from 'react-native';
 
 import { ThemedSwitch } from '@/features/appearance/components';
 import { useAppearance } from '@/features/appearance/store';
-import { StrictnessLockedError, useCoachSettings, useUpdateCoachSettings, type CoachSettingsPatch } from '@/features/coach/api';
+import {
+  StrictnessLockedError,
+  useCoachSettings,
+  usePendingCoachSettings,
+  useUpdateCoachSettings,
+  type CoachSettingsPatch,
+} from '@/features/coach/api';
 import { BackHeader } from '@/features/coach/components/BackHeader';
 import { STRICTNESS_LEVELS, VOICES, asStrictness, asVoice } from '@/features/coach/insights';
 import { localNowMin, localToday, timeToMin } from '@/features/coach/lib/clock';
@@ -18,10 +24,37 @@ import { usePrefs, type Prefs } from '@/features/settings/prefs';
 import { useInstallEntry } from '@/features/pwa/useInstallEntry';
 import { LANGUAGES, useLanguage } from '@/i18n';
 import { useAuth, useSignOut } from '@/lib/auth';
-import { GroupedList, ListRow, Screen, SegmentedControl, Stepper, Text, dialog, haptics, spacing, useTheme } from '@/ui';
+import {
+  FadeIn,
+  GroupedList,
+  ListRow,
+  MIN_TOUCH,
+  Screen,
+  SegmentedControl,
+  Skeleton,
+  SkeletonGroup,
+  SkeletonRows,
+  SkeletonText,
+  Stepper,
+  Text,
+  dialog,
+  haptics,
+  radii,
+  spacing,
+  useTheme,
+} from '@/ui';
 
 const STEP = 30;
 const fmt = (min: number) => time.formatTimeOfDay(min);
+
+// First-load placeholders sized like the controls they stand in for (no jump when data arrives).
+/** Stepper with a value: 44 + 12 + 64 + 12 + 44. */
+const STEPPER_WIDTH = 176;
+/** Two 64-pt segments + the 2-pt track padding. */
+const CHARACTER_WIDTH = 132;
+const SEGMENTED_HEIGHT = 36;
+const stepperSkeleton = <Skeleton width={STEPPER_WIDTH} height={MIN_TOUCH} radius={radii.pill} />;
+const switchSkeleton = <Skeleton width={51} height={31} radius={radii.pill} />;
 
 /** Cài đặt (ONB-02, ONB-04, NUT-12, HLT-01, COA-07). */
 export default function SettingsScreen() {
@@ -42,7 +75,10 @@ export default function SettingsScreen() {
   const water = useWaterToday(today);
   const weighIns = useWeighIns(30);
 
-  const s = settings.data;
+  // While changes are saving, show them already (the controls would otherwise sit still until the refetch).
+  const pendingPatch = usePendingCoachSettings();
+  const s = settings.data && pendingPatch ? { ...settings.data, ...pendingPatch } : settings.data;
+  const coachLoading = settings.isLoading;
   const canEdit = !!user && !!s;
   const strictness = asStrictness(s?.strictness);
   const voice = asVoice(s?.voice);
@@ -100,17 +136,26 @@ export default function SettingsScreen() {
     }).catch(() => {});
   };
 
-  const timeStepper = (label: string, value: number, onChange: (v: number) => void) => (
-    <Stepper
-      value={value}
-      onChange={(v) => onChange(((v % 1440) + 1440) % 1440)}
-      step={STEP}
-      format={fmt}
-      accessibilityLabel={label}
-      decrementLabel={t('settings:earlier')}
-      incrementLabel={t('settings:later')}
-    />
-  );
+  const timeStepper = (label: string, value: number, onChange: (v: number) => void) =>
+    coachLoading ? (
+      stepperSkeleton
+    ) : (
+      <FadeIn>
+        <Stepper
+          value={value}
+          onChange={(v) => onChange(((v % 1440) + 1440) % 1440)}
+          step={STEP}
+          format={fmt}
+          accessibilityLabel={label}
+          decrementLabel={t('settings:earlier')}
+          incrementLabel={t('settings:later')}
+        />
+      </FadeIn>
+    );
+  /** Spinner on the work-hours row whose change is saving. */
+  const workHoursSaving = !!pendingPatch && 'work_start' in pendingPatch;
+  const characterSaving = updateProfile.isPending;
+  const character = characterSaving ? updateProfile.variables.character : profile.data?.character;
 
   // Account row value (Settings.dc.html): how the user signs in.
   const signInMethod = user
@@ -162,18 +207,25 @@ export default function SettingsScreen() {
           <ListRow
             title={t('settings:character')}
             trailing={
-              <SegmentedControl
-                accessibilityLabel={t('settings:character')}
-                segmentWidth={64}
-                value={profile.data?.character === 'mira' ? 'mira' : 'kai'}
-                onChange={(c) => {
-                  if (user) updateProfile.mutate({ character: c, character_name: c === 'mira' ? 'Mira' : 'Kai' });
-                }}
-                options={[
-                  { value: 'kai', label: 'Kai' },
-                  { value: 'mira', label: 'Mira' },
-                ]}
-              />
+              profile.isLoading ? (
+                <Skeleton width={CHARACTER_WIDTH} height={SEGMENTED_HEIGHT} radius={10} />
+              ) : (
+                <FadeIn style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+                  {characterSaving ? <ActivityIndicator color={colors.secondaryLabel} /> : null}
+                  <SegmentedControl
+                    accessibilityLabel={t('settings:character')}
+                    segmentWidth={64}
+                    value={character === 'mira' ? 'mira' : 'kai'}
+                    onChange={(c) => {
+                      if (user) updateProfile.mutate({ character: c, character_name: c === 'mira' ? 'Mira' : 'Kai' });
+                    }}
+                    options={[
+                      { value: 'kai', label: 'Kai' },
+                      { value: 'mira', label: 'Mira' },
+                    ]}
+                  />
+                </FadeIn>
+              )
             }
           />
           <ListRow
@@ -183,7 +235,7 @@ export default function SettingsScreen() {
           />
         </GroupedList>
 
-        {!canEdit ? (
+        {!canEdit && !coachLoading ? (
           <Text variant="footnote" color="secondary">
             {t('settings:previewNote')}
           </Text>
@@ -193,45 +245,66 @@ export default function SettingsScreen() {
           <Text variant="footnote" color="secondary" style={{ paddingHorizontal: spacing.lg }}>
             {t('settings:groups.coach')}
           </Text>
-          <SegmentedControl
-            accessibilityLabel={t('settings:strictness')}
-            value={strictness}
-            onChange={(v) => canEdit && patch({ strictness: v })}
-            options={STRICTNESS_LEVELS.map((l) => ({ value: l, label: t(`coach:strictness.${l}`) }))}
-          />
-          <SegmentedControl
-            accessibilityLabel={t('settings:voice')}
-            value={voice}
-            onChange={(v) => canEdit && patch({ voice: v })}
-            options={VOICES.map((v) => ({ value: v, label: t(`coach:voices.${v}`) }))}
-          />
+          {coachLoading ? (
+            <SkeletonGroup style={{ gap: 6 }}>
+              <Skeleton height={SEGMENTED_HEIGHT} radius={10} />
+              <Skeleton height={SEGMENTED_HEIGHT} radius={10} />
+            </SkeletonGroup>
+          ) : (
+            <FadeIn style={{ gap: 6 }}>
+              <SegmentedControl
+                accessibilityLabel={t('settings:strictness')}
+                value={strictness}
+                onChange={(v) => canEdit && patch({ strictness: v })}
+                options={STRICTNESS_LEVELS.map((l) => ({ value: l, label: t(`coach:strictness.${l}`) }))}
+              />
+              <SegmentedControl
+                accessibilityLabel={t('settings:voice')}
+                value={voice}
+                onChange={(v) => canEdit && patch({ voice: v })}
+                options={VOICES.map((v) => ({ value: v, label: t(`coach:voices.${v}`) }))}
+              />
+            </FadeIn>
+          )}
         </View>
 
         <GroupedList footer={t('settings:coachNote')}>
           <ListRow
             title={t('settings:freeDays')}
             trailing={
-              <Stepper
-                value={s?.free_days_per_week ?? 1}
-                onChange={(v) => canEdit && patch({ free_days_per_week: v })}
-                min={0}
-                max={3}
-                format={(v) => String(v)}
-                accessibilityLabel={t('settings:freeDays')}
-                decrementLabel={t('common:actions.decrease')}
-                incrementLabel={t('common:actions.increase')}
-              />
+              coachLoading ? (
+                stepperSkeleton
+              ) : (
+                <FadeIn>
+                  <Stepper
+                    value={s?.free_days_per_week ?? 1}
+                    onChange={(v) => canEdit && patch({ free_days_per_week: v })}
+                    min={0}
+                    max={3}
+                    format={(v) => String(v)}
+                    accessibilityLabel={t('settings:freeDays')}
+                    decrementLabel={t('common:actions.decrease')}
+                    incrementLabel={t('common:actions.increase')}
+                  />
+                </FadeIn>
+              )
             }
           />
           <ListRow
             title={t('settings:freeDayMode')}
             trailing={
-              <ThemedSwitch
-                value={s?.free_day_mode !== 'no_compensate'}
-                disabled={!canEdit}
-                accessibilityLabel={t('settings:freeDayMode')}
-                onValueChange={(v) => patch({ free_day_mode: v ? 'compensate' : 'no_compensate' })}
-              />
+              coachLoading ? (
+                switchSkeleton
+              ) : (
+                <FadeIn>
+                  <ThemedSwitch
+                    value={s?.free_day_mode !== 'no_compensate'}
+                    disabled={!canEdit}
+                    accessibilityLabel={t('settings:freeDayMode')}
+                    onValueChange={(v) => patch({ free_day_mode: v ? 'compensate' : 'no_compensate' })}
+                  />
+                </FadeIn>
+              )
             }
           />
         </GroupedList>
@@ -247,38 +320,56 @@ export default function SettingsScreen() {
           />
         </GroupedList>
 
-        <GroupedList header={t('settings:workHours')}>
-          {workStart != null && workEnd != null ? (
-            <>
-              <ListRow
-                title={t('settings:workStart')}
-                trailing={timeStepper(t('settings:workStart'), workStart, (v) => canEdit && patch({ work_start: fmt(v) }))}
-              />
-              <ListRow
-                title={t('settings:workEnd')}
-                trailing={timeStepper(t('settings:workEnd'), workEnd, (v) => canEdit && patch({ work_end: fmt(v) }))}
-              />
-              <ListRow
-                title={t('settings:clearWorkHours')}
-                destructive
-                disabled={!canEdit}
-                onPress={() => patch({ work_start: null, work_end: null })}
-              />
-            </>
-          ) : (
-            <ListRow
-              title={t('settings:setWorkHours')}
-              value={t('settings:notSet')}
-              disabled={!canEdit}
-              onPress={() => patch({ work_start: '09:00', work_end: '17:30' })}
-            />
-          )}
-        </GroupedList>
+        {coachLoading ? (
+          // One row or three: unknown until the settings arrive.
+          <View style={{ gap: 6 }}>
+            <Text variant="footnote" color="secondary" accessibilityRole="header" style={{ paddingHorizontal: spacing.lg }}>
+              {t('settings:workHours')}
+            </Text>
+            <SkeletonRows rows={1} value />
+          </View>
+        ) : (
+          <FadeIn>
+            <GroupedList header={t('settings:workHours')}>
+              {workStart != null && workEnd != null ? (
+                <>
+                  <ListRow
+                    title={t('settings:workStart')}
+                    trailing={timeStepper(t('settings:workStart'), workStart, (v) => canEdit && patch({ work_start: fmt(v) }))}
+                  />
+                  <ListRow
+                    title={t('settings:workEnd')}
+                    trailing={timeStepper(t('settings:workEnd'), workEnd, (v) => canEdit && patch({ work_end: fmt(v) }))}
+                  />
+                  <ListRow
+                    title={t('settings:clearWorkHours')}
+                    destructive
+                    disabled={!canEdit || workHoursSaving}
+                    trailing={workHoursSaving ? <ActivityIndicator color={colors.secondaryLabel} /> : undefined}
+                    onPress={() => patch({ work_start: null, work_end: null })}
+                  />
+                </>
+              ) : (
+                <ListRow
+                  title={t('settings:setWorkHours')}
+                  value={workHoursSaving ? undefined : t('settings:notSet')}
+                  disabled={!canEdit || workHoursSaving}
+                  trailing={workHoursSaving ? <ActivityIndicator color={colors.secondaryLabel} /> : undefined}
+                  onPress={() => patch({ work_start: '09:00', work_end: '17:30' })}
+                />
+              )}
+            </GroupedList>
+          </FadeIn>
+        )}
 
         <GroupedList header={t('settings:groups.nutrition')}>
           {switchRow('showFiber', t('settings:showFiber'))}
           {switchRow('showSodium', t('settings:showSodium'))}
-          <ListRow title={t('settings:photoQuota')} value={s ? String(s.photo_quota_per_day) : '—'} />
+          <ListRow
+            title={t('settings:photoQuota')}
+            value={coachLoading ? undefined : s ? String(s.photo_quota_per_day) : '—'}
+            trailing={coachLoading ? <SkeletonText variant="subheadline" width={24} /> : undefined}
+          />
           <ListRow
             icon="plus.forwardslash.minus"
             iconColor={colors.icon.blue}

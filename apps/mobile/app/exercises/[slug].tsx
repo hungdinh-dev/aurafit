@@ -13,10 +13,30 @@ import { draftForExercise } from '@/features/workout/sessionLogic';
 import { useWorkoutStore } from '@/features/workout/store';
 import { useWorkoutFormat } from '@/features/workout/useFormat';
 import { useStartWorkout } from '@/features/workout/useWorkoutActions';
-import { Button, Card, Chip, GroupedList, ListRow, Screen, SegmentedControl, Text, haptics, spacing, useTheme } from '@/ui';
+import {
+  Button,
+  Card,
+  Chip,
+  FadeIn,
+  GroupedList,
+  ListRow,
+  Screen,
+  SegmentedControl,
+  Skeleton,
+  SkeletonGroup,
+  SkeletonRows,
+  SkeletonText,
+  Text,
+  haptics,
+  radii,
+  spacing,
+  useTheme,
+} from '@/ui';
 
 type Tab = 'guide' | 'history';
 const GENERIC_STEPS = ['setup', 'brace', 'move', 'finish'] as const;
+/** Line widths of the loading guide steps. */
+const STEP_SKELETON = ['90%', '75%', '85%', '60%'] as const;
 
 /** Chi tiết bài tập – ExerciseDetail mockup: media placeholder, muscles, guide, history / PR (WRK-07). */
 export default function ExerciseDetailScreen() {
@@ -49,6 +69,8 @@ export default function ExerciseDetailScreen() {
   const tips = (fmt.language === 'vi' ? content.data?.tipsVi : content.data?.tipsEn) ?? [];
   const best = history.data ? workout.bestEstimatedOneRm(history.data.logs) : null;
   const maxLoad = bests.data?.max_load;
+  /** PR / 1RM fall back to the history when there is no record row, so both must be loaded. */
+  const recordsLoading = bests.isLoading || history.isLoading;
   const defaultsKey =
     exercise.measure === 'time' ? 'exercise.defaultsTime' : exercise.measure === 'distance' ? 'exercise.defaultsDistance' : 'exercise.defaults';
 
@@ -90,7 +112,15 @@ export default function ExerciseDetailScreen() {
   return (
     <Screen title={name} eyebrow={`${names.equipment(exercise.equipment)} · ${t(`level.${exercise.level}`)}`}>
       <PushedHeader />
-      <ExerciseMedia mediaUrl={content.data?.mediaUrl} accessibilityLabel={name} />
+      {content.isLoading ? (
+        <SkeletonGroup>
+          <Skeleton height={200} radius={radii.inner} />
+        </SkeletonGroup>
+      ) : (
+        <FadeIn>
+          <ExerciseMedia mediaUrl={content.data?.mediaUrl} accessibilityLabel={name} />
+        </FadeIn>
+      )}
 
       <View className="flex-row flex-wrap" style={{ gap: spacing.sm }}>
         <Chip label={`${t('exercise.primary')}: ${names.muscle(exercise.primaryMuscle)}`} selected />
@@ -118,21 +148,34 @@ export default function ExerciseDetailScreen() {
 
       {tab === 'guide' ? (
         <Card style={{ gap: spacing.md }}>
-          {(steps.length ? steps : GENERIC_STEPS.map((k) => t(`exercise.steps.${k}`))).map((s, i) => (
-            <View key={i} className="flex-row" style={{ gap: spacing.md }}>
-              <Text variant="headline" color="tint" style={{ width: 20 }}>
-                {i + 1}
-              </Text>
-              <Text variant="subheadline" style={{ flex: 1 }}>
-                {s}
-              </Text>
-            </View>
-          ))}
-          {tips.map((tip, i) => (
-            <Text key={`tip-${i}`} variant="footnote" color="secondary">
-              • {tip}
-            </Text>
-          ))}
+          {content.isLoading ? (
+            <SkeletonGroup style={{ gap: spacing.md }}>
+              {STEP_SKELETON.map((w, i) => (
+                <View key={i} className="flex-row" style={{ gap: spacing.md }}>
+                  <SkeletonText variant="headline" width={14} style={{ width: 20 }} />
+                  <SkeletonText variant="subheadline" width={w} style={{ flex: 1 }} />
+                </View>
+              ))}
+            </SkeletonGroup>
+          ) : (
+            <FadeIn style={{ gap: spacing.md }}>
+              {(steps.length ? steps : GENERIC_STEPS.map((k) => t(`exercise.steps.${k}`))).map((s, i) => (
+                <View key={i} className="flex-row" style={{ gap: spacing.md }}>
+                  <Text variant="headline" color="tint" style={{ width: 20 }}>
+                    {i + 1}
+                  </Text>
+                  <Text variant="subheadline" style={{ flex: 1 }}>
+                    {s}
+                  </Text>
+                </View>
+              ))}
+              {tips.map((tip, i) => (
+                <Text key={`tip-${i}`} variant="footnote" color="secondary">
+                  • {tip}
+                </Text>
+              ))}
+            </FadeIn>
+          )}
         </Card>
       ) : (
         <>
@@ -141,25 +184,49 @@ export default function ExerciseDetailScreen() {
               icon="trophy.fill"
               iconColor={colors.icon.orange}
               title={t('exercise.pr')}
-              value={maxLoad != null ? fmt.kg(maxLoad) : best ? `${fmt.kg(best.set.loadKg)} × ${best.set.reps ?? 0}` : '—'}
+              value={
+                recordsLoading
+                  ? undefined
+                  : maxLoad != null
+                    ? fmt.kg(maxLoad)
+                    : best
+                      ? `${fmt.kg(best.set.loadKg)} × ${best.set.reps ?? 0}`
+                      : '—'
+              }
+              trailing={recordsLoading ? <SkeletonText variant="subheadline" width={56} /> : undefined}
             />
             <ListRow
               icon="chart.line.uptrend.xyaxis"
               iconColor={colors.icon.green}
               title={t('exercise.oneRm')}
-              value={bests.data?.est_1rm != null ? fmt.kg(bests.data.est_1rm) : best ? fmt.kg(best.oneRmKg) : '—'}
+              value={
+                recordsLoading
+                  ? undefined
+                  : bests.data?.est_1rm != null
+                    ? fmt.kg(bests.data.est_1rm)
+                    : best
+                      ? fmt.kg(best.oneRmKg)
+                      : '—'
+              }
+              trailing={recordsLoading ? <SkeletonText variant="subheadline" width={56} /> : undefined}
             />
           </GroupedList>
-          <GroupedList footer={history.data?.entries.length ? undefined : t('exercise.noHistory')}>
-            {(history.data?.entries ?? []).map((h) => (
-              <ListRow
-                key={h.sessionId}
-                title={formatShortDate(h.date, fmt.language)}
-                subtitle={h.sets.map((s) => `${s.loadKg === null ? '—' : fmt.num(s.loadKg)} × ${s.reps ?? 0}`).join(' · ')}
-                onPress={() => router.push({ pathname: '/workout/summary/[sessionId]', params: { sessionId: h.sessionId } })}
-              />
-            ))}
-          </GroupedList>
+          {history.isLoading ? (
+            <SkeletonRows rows={3} subtitle />
+          ) : (
+            <FadeIn>
+              <GroupedList footer={history.data?.entries.length ? undefined : t('exercise.noHistory')}>
+                {(history.data?.entries ?? []).map((h) => (
+                  <ListRow
+                    key={h.sessionId}
+                    title={formatShortDate(h.date, fmt.language)}
+                    subtitle={h.sets.map((s) => `${s.loadKg === null ? '—' : fmt.num(s.loadKg)} × ${s.reps ?? 0}`).join(' · ')}
+                    onPress={() => router.push({ pathname: '/workout/summary/[sessionId]', params: { sessionId: h.sessionId } })}
+                  />
+                ))}
+              </GroupedList>
+            </FadeIn>
+          )}
         </>
       )}
 

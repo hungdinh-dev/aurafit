@@ -3,14 +3,27 @@ import { useTranslation } from 'react-i18next';
 import { Platform, StyleSheet, View } from 'react-native';
 
 import { useLanguage } from '@/i18n';
-import { SymbolIcon, Text, radii, spacing, useTheme, type SFSymbol } from '@/ui';
+import { SkeletonText, SymbolIcon, Text, radii, spacing, useTheme, type SFSymbol } from '@/ui';
 
 import { classifyAccountError } from './errors';
 import { whenParts } from './format';
 import { deviceLabel, parseUserAgent, type DeviceInfo, type DeviceKind } from './userAgent';
 
-/** Caption above a custom group + optional footnote below (GroupedList look). */
-export function Section({ title, note, children }: { title?: string; note?: string; children: React.ReactNode }) {
+/**
+ * Caption above a custom group + optional footnote below (GroupedList look). `noteLoading`: the
+ * footnote depends on data still loading – a placeholder line stands in for it.
+ */
+export function Section({
+  title,
+  note,
+  noteLoading,
+  children,
+}: {
+  title?: string;
+  note?: string;
+  noteLoading?: boolean;
+  children: React.ReactNode;
+}) {
   return (
     <View style={styles.section}>
       {title ? (
@@ -19,7 +32,9 @@ export function Section({ title, note, children }: { title?: string; note?: stri
         </Text>
       ) : null}
       {children}
-      {note ? (
+      {noteLoading ? (
+        <SkeletonText variant="footnote" width="70%" style={styles.caption} />
+      ) : note ? (
         <Text variant="footnote" color="secondary" style={styles.caption}>
           {note}
         </Text>

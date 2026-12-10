@@ -1,5 +1,7 @@
 {
   "appName": "AuraFit",
+  "loading": "Loading…",
+  "signingOut": "Signing out…",
   "tabs": {
     "today": "Today",
     "diary": "Diary",

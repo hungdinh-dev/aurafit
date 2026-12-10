@@ -2,7 +2,7 @@ import { nutrition, time } from '@aurafit/core';
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { ThemedSwitch } from '@/features/appearance/components';
 import { BackHeader } from '@/features/coach/components/BackHeader';
@@ -34,7 +34,23 @@ import {
 } from '@/features/tools/tdee';
 import { useDocumentTitle } from '@/features/tools/useDocumentTitle';
 import { useTdeePrefill } from '@/features/tools/useTdeePrefill';
-import { Button, Card, SegmentedControl, Text, Screen, dialog, haptics, spacing, useTheme } from '@/ui';
+import {
+  Button,
+  Card,
+  FadeIn,
+  MIN_TOUCH,
+  SegmentedControl,
+  Skeleton,
+  SkeletonGroup,
+  SkeletonText,
+  Text,
+  Screen,
+  dialog,
+  haptics,
+  radii,
+  spacing,
+  useTheme,
+} from '@/ui';
 
 type Step = 'input' | 'result';
 
@@ -52,6 +68,9 @@ export default function TdeeScreen() {
   const apply = useApplyCalculatorTargets();
   const [step, setStep] = useState<Step>('input');
   const [edits, setEdits] = useState<Partial<TdeeInputs>>({});
+  // The form is prefilled from the profile: placeholders until the first fetch is done, then fade in.
+  const [waited, setWaited] = useState(false);
+  if (state.loading && !waited) setWaited(true);
   useDocumentTitle(`${t('tdee.docTitle')} · ${t('common:appName')}`);
 
   const inputs = resolveInputs(edits, state.prefill.values);
@@ -172,128 +191,141 @@ export default function TdeeScreen() {
           <Text variant="subheadline" color="secondary">
             {t('tdee.lead')}
           </Text>
-          {intro ? <Note text={intro} icon={state.signedIn ? 'person.crop.circle.fill' : 'lock.fill'} /> : null}
+          {state.loading ? (
+            <TdeeFormSkeleton />
+          ) : (
+            <Reveal fade={waited} style={styles.form}>
+              {intro ? <Note text={intro} icon={state.signedIn ? 'person.crop.circle.fill' : 'lock.fill'} /> : null}
 
-          <View style={styles.block}>
-            <SectionTitle>{t('tdee.sexLabel')}</SectionTitle>
-            <SegmentedControl
-              accessibilityLabel={t('tdee.sexLabel')}
-              value={inputs.sex}
-              onChange={(v) => set('sex', v)}
-              options={[
-                { value: 'male', label: t('sex.male') },
-                { value: 'female', label: t('sex.female') },
-              ]}
-            />
-          </View>
+              <View style={styles.block}>
+                <SectionTitle>{t('tdee.sexLabel')}</SectionTitle>
+                <SegmentedControl
+                  accessibilityLabel={t('tdee.sexLabel')}
+                  value={inputs.sex}
+                  onChange={(v) => set('sex', v)}
+                  options={[
+                    { value: 'male', label: t('sex.male') },
+                    { value: 'female', label: t('sex.female') },
+                  ]}
+                />
+              </View>
 
-          <View style={styles.grid}>
-            <NumberField
-              label={t('tdee.age')}
-              unit={t('tdee.ageUnit')}
-              value={inputs.ageYears}
-              onChange={(v) => set('ageYears', v)}
-              {...LIMITS.age}
-              format={(v) => fmt.num(v)}
-              rangeMessage={t('tdee.issues.age_out_of_range')}
-              decrementLabel={t('tdee.decrease', { name: t('tdee.fields.age') })}
-              incrementLabel={t('tdee.increase', { name: t('tdee.fields.age') })}
-            />
-            <NumberField
-              label={t('tdee.height')}
-              unit={t('tdee.heightUnit')}
-              value={inputs.heightCm}
-              onChange={(v) => set('heightCm', v)}
-              {...LIMITS.height}
-              format={(v) => fmt.num(v)}
-              rangeMessage={t('tdee.issues.height_out_of_range')}
-              decrementLabel={t('tdee.decrease', { name: t('tdee.fields.height') })}
-              incrementLabel={t('tdee.increase', { name: t('tdee.fields.height') })}
-            />
-            <NumberField
-              label={t('tdee.weight')}
-              unit={t('tdee.weightUnit')}
-              value={inputs.weightKg}
-              onChange={(v) => set('weightKg', v)}
-              {...LIMITS.weight}
-              decimals
-              format={kg}
-              rangeMessage={t('tdee.issues.weight_out_of_range')}
-              decrementLabel={t('tdee.decrease', { name: t('tdee.fields.weight') })}
-              incrementLabel={t('tdee.increase', { name: t('tdee.fields.weight') })}
-            />
-          </View>
+              <View style={styles.grid}>
+                <NumberField
+                  label={t('tdee.age')}
+                  unit={t('tdee.ageUnit')}
+                  value={inputs.ageYears}
+                  onChange={(v) => set('ageYears', v)}
+                  {...LIMITS.age}
+                  format={(v) => fmt.num(v)}
+                  rangeMessage={t('tdee.issues.age_out_of_range')}
+                  decrementLabel={t('tdee.decrease', { name: t('tdee.fields.age') })}
+                  incrementLabel={t('tdee.increase', { name: t('tdee.fields.age') })}
+                />
+                <NumberField
+                  label={t('tdee.height')}
+                  unit={t('tdee.heightUnit')}
+                  value={inputs.heightCm}
+                  onChange={(v) => set('heightCm', v)}
+                  {...LIMITS.height}
+                  format={(v) => fmt.num(v)}
+                  rangeMessage={t('tdee.issues.height_out_of_range')}
+                  decrementLabel={t('tdee.decrease', { name: t('tdee.fields.height') })}
+                  incrementLabel={t('tdee.increase', { name: t('tdee.fields.height') })}
+                />
+                <NumberField
+                  label={t('tdee.weight')}
+                  unit={t('tdee.weightUnit')}
+                  value={inputs.weightKg}
+                  onChange={(v) => set('weightKg', v)}
+                  {...LIMITS.weight}
+                  decimals
+                  format={kg}
+                  rangeMessage={t('tdee.issues.weight_out_of_range')}
+                  decrementLabel={t('tdee.decrease', { name: t('tdee.fields.weight') })}
+                  incrementLabel={t('tdee.increase', { name: t('tdee.fields.weight') })}
+                />
+              </View>
 
-          <Card padding={spacing.md} style={styles.block}>
-            <View style={styles.switchRow}>
-              <View style={styles.flex}>
-                <Text variant="body">{t('tdee.knowBf')}</Text>
-                <Text variant="footnote" color="secondary">
-                  {t('tdee.knowBfSub')}
+              <Card padding={spacing.md} style={styles.block}>
+                <View style={styles.switchRow}>
+                  <View style={styles.flex}>
+                    <Text variant="body">{t('tdee.knowBf')}</Text>
+                    <Text variant="footnote" color="secondary">
+                      {t('tdee.knowBfSub')}
+                    </Text>
+                  </View>
+                  <ThemedSwitch
+                    value={inputs.knowsBodyFat}
+                    accessibilityLabel={t('tdee.knowBf')}
+                    onValueChange={(v) => set('knowsBodyFat', v)}
+                  />
+                </View>
+              </Card>
+              {inputs.knowsBodyFat ? (
+                <NumberField
+                  label={t('tdee.bf')}
+                  unit="%"
+                  value={inputs.bodyFatPct}
+                  onChange={(v) => set('bodyFatPct', v)}
+                  {...LIMITS.bodyFat}
+                  format={(v) => fmt.num(v)}
+                  rangeMessage={t('tdee.formulaNotes.body_fat_out_of_range')}
+                  decrementLabel={t('tdee.decrease', { name: t('tdee.bfName') })}
+                  incrementLabel={t('tdee.increase', { name: t('tdee.bfName') })}
+                />
+              ) : null}
+
+              <View style={styles.block}>
+                <SectionTitle>{t('tdee.activityLabel')}</SectionTitle>
+                <ChoiceGroup label={t('tdee.activityLabel')}>
+                  {ACTIVITY_LEVELS.map((level, i) => (
+                    <ChoiceRow
+                      key={level}
+                      first={i === 0}
+                      title={activityName(level)}
+                      subtitle={t(`tdee.activities.${level}.desc`)}
+                      detail={t(`tdee.activities.${level}.steps`)}
+                      selected={inputs.activity === level}
+                      onPress={() => void chooseActivity(level)}
+                      trailing={
+                        <Text variant="subheadline" color="secondary">
+                          {factorText(level)}
+                        </Text>
+                      }
+                    />
+                  ))}
+                </ChoiceGroup>
+                <Text variant="footnote" color="secondary" style={styles.caption}>
+                  {t('tdee.activityHint')}
                 </Text>
               </View>
-              <ThemedSwitch
-                value={inputs.knowsBodyFat}
-                accessibilityLabel={t('tdee.knowBf')}
-                onValueChange={(v) => set('knowsBodyFat', v)}
-              />
-            </View>
-          </Card>
-          {inputs.knowsBodyFat ? (
-            <NumberField
-              label={t('tdee.bf')}
-              unit="%"
-              value={inputs.bodyFatPct}
-              onChange={(v) => set('bodyFatPct', v)}
-              {...LIMITS.bodyFat}
-              format={(v) => fmt.num(v)}
-              rangeMessage={t('tdee.formulaNotes.body_fat_out_of_range')}
-              decrementLabel={t('tdee.decrease', { name: t('tdee.bfName') })}
-              incrementLabel={t('tdee.increase', { name: t('tdee.bfName') })}
-            />
-          ) : null}
 
-          <View style={styles.block}>
-            <SectionTitle>{t('tdee.activityLabel')}</SectionTitle>
-            <ChoiceGroup label={t('tdee.activityLabel')}>
-              {ACTIVITY_LEVELS.map((level, i) => (
-                <ChoiceRow
-                  key={level}
-                  first={i === 0}
-                  title={activityName(level)}
-                  subtitle={t(`tdee.activities.${level}.desc`)}
-                  detail={t(`tdee.activities.${level}.steps`)}
-                  selected={inputs.activity === level}
-                  onPress={() => void chooseActivity(level)}
-                  trailing={
-                    <Text variant="subheadline" color="secondary">
-                      {factorText(level)}
-                    </Text>
-                  }
-                />
-              ))}
-            </ChoiceGroup>
-            <Text variant="footnote" color="secondary" style={styles.caption}>
-              {t('tdee.activityHint')}
-            </Text>
-          </View>
-
-          <Card padding={spacing.md} style={styles.block}>
-            <Text variant="footnote" color="secondary">
-              {t('tdee.formulaCaption')}
-            </Text>
-            <Text variant="headline">{t(`tdee.formulas.${bmr.formula}`)}</Text>
-            <Text variant="footnote" color="secondary">
-              {formulaNote}
-            </Text>
-          </Card>
+              <Card padding={spacing.md} style={styles.block}>
+                <Text variant="footnote" color="secondary">
+                  {t('tdee.formulaCaption')}
+                </Text>
+                <Text variant="headline">{t(`tdee.formulas.${bmr.formula}`)}</Text>
+                <Text variant="footnote" color="secondary">
+                  {formulaNote}
+                </Text>
+              </Card>
+            </Reveal>
+          )}
 
           <Text variant="footnote" color="secondary">
             {t('tdee.disclaimer')}
           </Text>
         </Screen>
-        <ActionBar caption={t('tdee.estimate')} value={t('tdee.kcalValue', { kcal: kcal(energy.tdeeKcal) })}>
-          <Button title={t('tdee.seeResult')} onPress={() => goTo('result')} symbol="chevron.right" />
+        <ActionBar
+          caption={t('tdee.estimate')}
+          value={state.loading ? null : t('tdee.kcalValue', { kcal: kcal(energy.tdeeKcal) })}>
+          <Button
+            title={t('tdee.seeResult')}
+            onPress={() => goTo('result')}
+            symbol="chevron.right"
+            disabled={state.loading}
+          />
         </ActionBar>
       </>
     );
@@ -613,8 +645,94 @@ export default function TdeeScreen() {
   );
 }
 
+/**
+ * Step 1 while the profile / weight / goal load: the same blocks as the form (note, sex, the three
+ * number cards, body-fat switch, activity list, formula card) with placeholders for the values.
+ */
+function TdeeFormSkeleton() {
+  const { t } = useTranslation('tools');
+  const { colors } = useTheme();
+  return (
+    <SkeletonGroup style={styles.form}>
+      <Skeleton height={60} radius={radii.inner} />
+      <View style={styles.block}>
+        <SectionTitle>{t('tdee.sexLabel')}</SectionTitle>
+        <Skeleton height={36} radius={10} />
+      </View>
+      <View style={styles.grid}>
+        {[0, 1, 2].map((i) => (
+          <Card key={i} padding={spacing.md} style={styles.numberSkeleton}>
+            <SkeletonText variant="footnote" width="40%" />
+            <Skeleton height={MIN_TOUCH} radius={radii.pill} />
+          </Card>
+        ))}
+      </View>
+      <Card padding={spacing.md} style={styles.block}>
+        <View style={styles.switchRow}>
+          <View style={styles.flex}>
+            <Text variant="body">{t('tdee.knowBf')}</Text>
+            <Text variant="footnote" color="secondary">
+              {t('tdee.knowBfSub')}
+            </Text>
+          </View>
+          <Skeleton width={51} height={31} radius={radii.pill} />
+        </View>
+      </Card>
+      <View style={styles.block}>
+        <SectionTitle>{t('tdee.activityLabel')}</SectionTitle>
+        <View style={[styles.choices, { backgroundColor: colors.surface }]}>
+          {ACTIVITY_LEVELS.map((level, i) => (
+            <View
+              key={level}
+              style={[
+                styles.choiceSkeleton,
+                i > 0 ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.separator } : null,
+              ]}>
+              <Skeleton width={22} height={22} radius={radii.pill} />
+              <View style={styles.flex}>
+                <SkeletonText width="45%" />
+                <SkeletonText variant="footnote" width="80%" />
+                <SkeletonText variant="footnote" width="40%" />
+              </View>
+            </View>
+          ))}
+        </View>
+        <Text variant="footnote" color="secondary" style={styles.caption}>
+          {t('tdee.activityHint')}
+        </Text>
+      </View>
+      <Card padding={spacing.md} style={styles.block}>
+        <Text variant="footnote" color="secondary">
+          {t('tdee.formulaCaption')}
+        </Text>
+        <SkeletonText variant="headline" width="50%" />
+        <SkeletonText variant="footnote" lines={2} />
+      </Card>
+    </SkeletonGroup>
+  );
+}
+
+/** Fades in what replaced the placeholders; renders it as is when it was there at once. */
+function Reveal({ fade, style, children }: { fade: boolean; style: StyleProp<ViewStyle>; children: React.ReactNode }) {
+  return fade ? <FadeIn style={style}>{children}</FadeIn> : <>{children}</>;
+}
+
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  /** Same gap as the Screen's children. */
+  form: { gap: 20 },
+  /** NumberField card: label + 44-pt row (same min width, so the cards wrap the same way). */
+  numberSkeleton: { gap: spacing.sm, flex: 1, minWidth: 240 },
+  choices: { borderRadius: radii.group, overflow: 'hidden' },
+  /** ChoiceRow: radio + title / description / steps. */
+  choiceSkeleton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    minHeight: 56,
+  },
   block: { gap: spacing.sm },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   caption: { paddingHorizontal: spacing.xs },

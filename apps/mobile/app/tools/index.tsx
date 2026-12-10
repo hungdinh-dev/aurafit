@@ -10,7 +10,7 @@ import { TOOL_SECTIONS, toolsIn, type ToolId } from '@/features/tools/registry';
 import { resolveInputs, toCalculatorInput } from '@/features/tools/tdee';
 import { useDocumentTitle } from '@/features/tools/useDocumentTitle';
 import { useTdeePrefill } from '@/features/tools/useTdeePrefill';
-import { Card, GroupedList, ListRow, Screen, Text, spacing, useTheme } from '@/ui';
+import { Card, FadeIn, GroupedList, ListRow, Screen, SkeletonCard, SkeletonText, Text, spacing, useTheme } from '@/ui';
 
 /** Công cụ – ToolsHub mockup: calculators prefilled from the profile, grouped by topic. */
 export default function ToolsHubScreen() {
@@ -38,26 +38,36 @@ export default function ToolsHubScreen() {
           {state.signedIn ? t('hub.lead') : t('hub.leadSignedOut')}
         </Text>
 
-        {complete ? (
-          <Card padding={spacing.md} style={styles.profile}>
-            <Text variant="footnote" color="secondary">
-              {prefill.latestWeight
-                ? t('hub.profileCaptionDate', { date: fmt.dayMonth(prefill.latestWeight.date) })
-                : t('hub.profileCaption')}
-            </Text>
-            <Text variant="subheadline">
-              {t(inputs.knowsBodyFat ? 'summaryBf' : 'summary', {
-                sex: t(`sex.${inputs.sex}`),
-                age: inputs.ageYears,
-                height: fmt.num(inputs.heightCm),
-                weight: fmt.num(inputs.weightKg, 1),
-                activity: t(`tdee.activities.${inputs.activity}.name`),
-                bf: fmt.num(inputs.bodyFatPct),
-              })}
-            </Text>
-          </Card>
-        ) : state.signedIn && !state.loading ? (
-          <Note text={t('hub.profileMissing')} />
+        {state.signedIn && state.loading ? (
+          // Profile card placeholder (caption + two lines) while the prefill loads.
+          <SkeletonCard style={styles.profile}>
+            <SkeletonText variant="footnote" width="45%" />
+            <SkeletonText variant="subheadline" lines={2} lastWidth="70%" />
+          </SkeletonCard>
+        ) : complete ? (
+          <FadeIn>
+            <Card padding={spacing.md} style={styles.profile}>
+              <Text variant="footnote" color="secondary">
+                {prefill.latestWeight
+                  ? t('hub.profileCaptionDate', { date: fmt.dayMonth(prefill.latestWeight.date) })
+                  : t('hub.profileCaption')}
+              </Text>
+              <Text variant="subheadline">
+                {t(inputs.knowsBodyFat ? 'summaryBf' : 'summary', {
+                  sex: t(`sex.${inputs.sex}`),
+                  age: inputs.ageYears,
+                  height: fmt.num(inputs.heightCm),
+                  weight: fmt.num(inputs.weightKg, 1),
+                  activity: t(`tdee.activities.${inputs.activity}.name`),
+                  bf: fmt.num(inputs.bodyFatPct),
+                })}
+              </Text>
+            </Card>
+          </FadeIn>
+        ) : state.signedIn ? (
+          <FadeIn>
+            <Note text={t('hub.profileMissing')} />
+          </FadeIn>
         ) : null}
 
         {TOOL_SECTIONS.map((section) => {
@@ -88,5 +98,5 @@ export default function ToolsHubScreen() {
 }
 
 const styles = StyleSheet.create({
-  profile: { gap: spacing.xs },
+  profile: { gap: spacing.xs, padding: spacing.md },
 });

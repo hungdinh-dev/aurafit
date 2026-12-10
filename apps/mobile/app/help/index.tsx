@@ -27,6 +27,7 @@ import {
   Button,
   Card,
   Chip,
+  FadeIn,
   GroupedList,
   ListRow,
   Screen,
@@ -243,18 +244,21 @@ export default function HelpScreen() {
             {t('feedback.title')}
           </Text>
           {sentRef ? (
-            <Card style={styles.block}>
-              <View style={styles.sentRow} accessibilityLiveRegion="polite">
-                <SymbolIcon name="checkmark.circle.fill" size={28} color={colors.success} />
-                <View style={styles.flex}>
-                  <Text variant="headline">{t('feedback.sentTitle')}</Text>
-                  <Text variant="subheadline" color="secondary">
-                    {t('feedback.sentBody', { ref: sentRef })}
-                  </Text>
+            // Replaces the form once the message is sent: fade in instead of popping.
+            <FadeIn>
+              <Card style={styles.block}>
+                <View style={styles.sentRow} accessibilityLiveRegion="polite">
+                  <SymbolIcon name="checkmark.circle.fill" size={28} color={colors.success} />
+                  <View style={styles.flex}>
+                    <Text variant="headline">{t('feedback.sentTitle')}</Text>
+                    <Text variant="subheadline" color="secondary">
+                      {t('feedback.sentBody', { ref: sentRef })}
+                    </Text>
+                  </View>
                 </View>
-              </View>
-              <Button title={t('feedback.again')} variant="tinted" onPress={() => startFeedback(kind)} />
-            </Card>
+                <Button title={t('feedback.again')} variant="tinted" onPress={() => startFeedback(kind)} />
+              </Card>
+            </FadeIn>
           ) : (
             <Card style={styles.form}>
               <View accessibilityLabel={t('feedback.kindLabel')} style={styles.block}>

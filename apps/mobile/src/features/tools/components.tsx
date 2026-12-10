@@ -5,7 +5,19 @@ import { Pressable, StyleSheet, TextInput, View, type LayoutChangeEvent } from '
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Line, Polygon, Polyline } from 'react-native-svg';
 
-import { Card, GlassSurface, MIN_TOUCH, SymbolIcon, Text, haptics, radii, spacing, useTheme, type SFSymbol } from '@/ui';
+import {
+  Card,
+  GlassSurface,
+  MIN_TOUCH,
+  SkeletonText,
+  SymbolIcon,
+  Text,
+  haptics,
+  radii,
+  spacing,
+  useTheme,
+  type SFSymbol,
+} from '@/ui';
 import { useFocusRing } from '@/ui/glass';
 
 import { parseDecimal } from './tdee';
@@ -419,19 +431,27 @@ export function RoadmapChart({
 /** Height the floating bar takes (for `Screen bottomInset`). */
 export const ACTION_BAR_HEIGHT = 96;
 
-/** Floating glass bar (CalcTdee mockup): a caption + value on the left, the main action on the right. */
-export function ActionBar({ caption, value, children }: { caption: string; value: string; children: React.ReactNode }) {
+/**
+ * Floating glass bar (CalcTdee mockup): a caption + value on the left, the main action on the
+ * right. `value` null: still loading (placeholder line).
+ */
+export function ActionBar({ caption, value, children }: { caption: string; value: string | null; children: React.ReactNode }) {
+  const { t } = useTranslation('common');
   const insets = useSafeAreaInsets();
   return (
     <View pointerEvents="box-none" style={[styles.barWrap, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
       <GlassSurface style={styles.bar}>
-        <View style={styles.flex} accessible accessibilityLabel={`${caption}: ${value}`}>
+        <View style={styles.flex} accessible accessibilityLabel={`${caption}: ${value ?? t('loading')}`}>
           <Text variant="caption" color="secondary">
             {caption}
           </Text>
-          <Text variant="headline" numberOfLines={1}>
-            {value}
-          </Text>
+          {value === null ? (
+            <SkeletonText variant="headline" width={96} />
+          ) : (
+            <Text variant="headline" numberOfLines={1}>
+              {value}
+            </Text>
+          )}
         </View>
         {children}
       </GlassSurface>

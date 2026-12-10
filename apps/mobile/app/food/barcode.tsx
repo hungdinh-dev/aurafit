@@ -2,7 +2,7 @@ import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'ex
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { BackHeader } from '@/features/coach/components/BackHeader';
 import { localNowMin } from '@/features/coach/lib/clock';
@@ -11,10 +11,29 @@ import { asMealSlot, barcodeNutrients, slotForTime } from '@/features/nutrition/
 import { useBarcodeProduct, useSaveMeal } from '@/features/nutrition/api';
 import { useBarcodeDecoderReady } from '@/features/nutrition/barcodeDecoder';
 import { normalizeBarcode } from '@/features/nutrition/barcodeInput';
+import { Reveal, SCREEN_GAP, useWasLoading } from '@/features/nutrition/components/loading';
 import { useAuth } from '@/lib/auth';
-import { Button, Card, GroupedList, ListRow, Screen, Stepper, Text, TextField, haptics, radii, spacing, useTheme } from '@/ui';
+import {
+  Button,
+  Card,
+  GroupedList,
+  ListRow,
+  MIN_TOUCH,
+  Screen,
+  Skeleton,
+  SkeletonGroup,
+  SkeletonText,
+  Stepper,
+  Text,
+  TextField,
+  haptics,
+  radii,
+  spacing,
+  useTheme,
+} from '@/ui';
 
 const BARCODE_TYPES = ['ean13', 'ean8', 'upc_a', 'upc_e'] as const;
+const CAMERA_H = 300;
 
 /**
  * Web: `CameraView` scans with the browser's BarcodeDetector, or on Safari / Firefox with the
@@ -77,6 +96,8 @@ export default function BarcodeScreen() {
   const [cameraFailed, setCameraFailed] = useState(() => IS_WEB && !webCameraSupported());
   const [servings, setServings] = useState(1);
   const product = useBarcodeProduct(code);
+  const lookingUp = !!code && product.isLoading;
+  const fade = useWasLoading(lookingUp);
   const save = useSaveMeal();
   const meal = t(`nutrition:mealsLower.${slot}`);
 
@@ -133,43 +154,35 @@ export default function BarcodeScreen() {
     <>
       <BackHeader />
       <Screen title={t('nutrition:barcode.title')}>
-        {cameraFailed || !permission ? null : !permission.granted ? (
+        {cameraFailed ? null : !permission ? (
+          // Web: the permission read can fail for good (no navigator.permissions), so no endless pulse there.
+          code || Platform.OS === 'web' ? null : <CameraSkeleton />
+        ) : !permission.granted ? (
           <Card style={{ gap: spacing.md }}>
             <Text variant="body">{t('nutrition:barcode.permission')}</Text>
             <Button title={t('nutrition:barcode.grant')} size="medium" onPress={() => void requestPermission()} />
           </Card>
-        ) : !code ? (
+        ) : code ? null : !decoderReady ? (
+          <CameraSkeleton />
+        ) : (
           <View style={[styles.camera, { backgroundColor: colors.surfaceNested }]}>
-            {decoderReady ? (
-              <>
-                <CameraView
-                  style={StyleSheet.absoluteFill}
-                  facing="back"
-                  barcodeScannerSettings={{ barcodeTypes: [...BARCODE_TYPES] }}
-                  onBarcodeScanned={onScanned}
-                  onMountError={IS_WEB ? () => setCameraFailed(true) : undefined}
-                />
-                <View pointerEvents="none" style={[styles.frame, { borderColor: colors.tint }]} />
-                <Text variant="subheadline" weight="600" color="#FFFFFF" style={styles.hint}>
-                  {t('nutrition:barcode.hint')}
-                </Text>
-              </>
-            ) : (
-              <ActivityIndicator color={colors.tint} />
-            )}
+            <CameraView
+              style={StyleSheet.absoluteFill}
+              facing="back"
+              barcodeScannerSettings={{ barcodeTypes: [...BARCODE_TYPES] }}
+              onBarcodeScanned={onScanned}
+              onMountError={IS_WEB ? () => setCameraFailed(true) : undefined}
+            />
+            <View pointerEvents="none" style={[styles.frame, { borderColor: colors.tint }]} />
+            <Text variant="subheadline" weight="600" color="#FFFFFF" style={styles.hint}>
+              {t('nutrition:barcode.hint')}
+            </Text>
           </View>
-        ) : null}
+        )}
 
         {IS_WEB && !code ? <ManualBarcodeEntry noCamera={cameraFailed} onSubmit={setCode} /> : null}
 
-        {code && product.isLoading ? (
-          <Card style={styles.row}>
-            <ActivityIndicator color={colors.tint} />
-            <Text variant="subheadline" color="secondary">
-              {t('nutrition:barcode.looking')}
-            </Text>
-          </Card>
-        ) : null}
+        {lookingUp ? <ProductSkeleton /> : null}
 
         {code && !product.isLoading && !p ? (
           <Card style={{ gap: spacing.md }}>
@@ -187,7 +200,7 @@ export default function BarcodeScreen() {
         ) : null}
 
         {p && n ? (
-          <>
+          <Reveal fade={fade} style={styles.stack}>
             <View style={{ gap: spacing.xs }}>
               <Text variant="title">{p.name}</Text>
               <Text variant="footnote" color="secondary">
@@ -229,7 +242,7 @@ export default function BarcodeScreen() {
               </Text>
             ) : null}
             <Button title={t('nutrition:barcode.scanAgain')} variant="plain" size="medium" onPress={() => setCode(null)} />
-          </>
+          </Reveal>
         ) : null}
 
         <Text variant="caption" color="tertiary" align="center">
@@ -240,8 +253,52 @@ export default function BarcodeScreen() {
   );
 }
 
+/** Holds the camera's place while the permission is read / the web scanner is set up. */
+function CameraSkeleton() {
+  return (
+    <SkeletonGroup>
+      <Skeleton height={CAMERA_H} radius={radii.group} />
+    </SkeletonGroup>
+  );
+}
+
+/** Product lookup: the product view's shape (static row labels real) under the "looking up" line. */
+function ProductSkeleton() {
+  const { t } = useTranslation(['nutrition', 'today']);
+  const labels = [
+    t('nutrition:kcal'),
+    t('today:macros.protein'),
+    t('today:macros.carb'),
+    t('today:macros.fat'),
+    t('today:macros.sugar'),
+  ];
+  return (
+    <SkeletonGroup style={styles.stack}>
+      <View style={{ gap: spacing.xs }}>
+        <SkeletonText variant="title" width="65%" />
+        <Text variant="footnote" color="secondary">
+          {t('nutrition:barcode.looking')}
+        </Text>
+      </View>
+      <GroupedList>
+        {labels.map((label) => (
+          <ListRow key={label} title={label} trailing={<SkeletonText variant="subheadline" width={52} />} />
+        ))}
+      </GroupedList>
+      <GroupedList>
+        <ListRow
+          title={t('nutrition:barcode.servings')}
+          trailing={<Skeleton width={160} height={MIN_TOUCH} radius={radii.pill} />}
+        />
+      </GroupedList>
+      <Skeleton height={56} radius={radii.pill} />
+    </SkeletonGroup>
+  );
+}
+
 const styles = StyleSheet.create({
-  camera: { height: 300, borderRadius: radii.group, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  stack: { gap: SCREEN_GAP },
+  camera: { height: CAMERA_H, borderRadius: radii.group, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   frame: { width: '78%', height: 120, borderWidth: 3, borderRadius: radii.inner },
   hint: { position: 'absolute', bottom: spacing.lg },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, flexWrap: 'wrap' },

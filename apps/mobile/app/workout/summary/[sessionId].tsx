@@ -2,12 +2,12 @@ import { time, workout } from '@aurafit/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { Legend } from '@/features/recovery/components/Legend';
 import { BODY_ORDER, MuscleMap, type MuscleMapValue } from '@/features/recovery/components/MuscleMap';
 import { useCatalogNames } from '@/features/workout/catalog';
-import { EmptyCard, ErrorCard, LoadingCard, PreviewNote, PushedHeader } from '@/features/workout/components/common';
+import { EmptyCard, ErrorCard, PreviewNote, PushedHeader } from '@/features/workout/components/common';
 import { formatLongDate, formatShortDate, formatTime } from '@/features/workout/format';
 import { NOTE_MAX_LENGTH, useWorkoutStore, type SessionReflection } from '@/features/workout/store';
 import { cleanNote, type ExerciseSummary } from '@/features/workout/summary';
@@ -16,11 +16,15 @@ import { useWorkoutFormat } from '@/features/workout/useFormat';
 import { useFinishWorkout } from '@/features/workout/useWorkoutActions';
 import {
   Button,
+  FadeIn,
   GroupedList,
   ListRow,
   MIN_TOUCH,
   ProgressBar,
   Screen,
+  SkeletonGroup,
+  SkeletonRows,
+  SkeletonText,
   SymbolIcon,
   Text,
   TextField,
@@ -56,14 +60,16 @@ export default function WorkoutSummaryScreen() {
   // running session before the navigation finishes).
   const [pinned, setPinned] = useState<Ready | null>(null);
   const state = pinned ?? live;
+  // A past session fetched from the server: its content fades in over the placeholders.
+  const [waited, setWaited] = useState(false);
+  if (state.status === 'loading' && !waited) setWaited(true);
 
+  if (state.status === 'loading') return <SummarySkeleton />;
   if (state.status !== 'ready') {
     return (
       <Screen>
         <PushedHeader />
-        {state.status === 'loading' ? (
-          <LoadingCard />
-        ) : state.status === 'error' ? (
+        {state.status === 'error' ? (
           <ErrorCard onRetry={state.retry} />
         ) : (
           <EmptyCard symbol="figure.strengthtraining.traditional" body={t('summary.notFound')}>
@@ -79,18 +85,71 @@ export default function WorkoutSummaryScreen() {
     if (!(await finisher.finish(status))) setPinned(null);
   };
 
-  return <SummaryBody data={state} busy={finisher.isPending} saveError={finisher.error} onLeave={(s) => void leave(s)} />;
+  return (
+    <SummaryBody
+      data={state}
+      busy={finisher.isPending}
+      saveError={finisher.error}
+      fadeIn={waited}
+      onLeave={(s) => void leave(s)}
+    />
+  );
+}
+
+/** First load of a past session: title, the four stat tiles and the exercise list as placeholders. */
+function SummarySkeleton() {
+  return (
+    <Screen gap={spacing.xl}>
+      <PushedHeader />
+      <SkeletonGroup style={styles.skeleton}>
+        <View style={styles.titleSkeleton}>
+          <SkeletonText variant="footnote" width="55%" />
+          <SkeletonText variant="largeTitle" width="75%" />
+        </View>
+        <View style={styles.block}>
+          <View style={styles.grid}>
+            <StatTileSkeleton />
+            <StatTileSkeleton />
+          </View>
+          <View style={styles.grid}>
+            <StatTileSkeleton />
+            <StatTileSkeleton />
+          </View>
+        </View>
+      </SkeletonGroup>
+      <SkeletonRows rows={3} subtitle value header />
+    </Screen>
+  );
+}
+
+function StatTileSkeleton() {
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.tile, { backgroundColor: colors.surface }]}>
+      <SkeletonText variant="footnote" width="55%" />
+      <SkeletonText variant="metric" width="40%" />
+      <SkeletonText variant="footnote" width="75%" />
+    </View>
+  );
+}
+
+/** Fades content in when it arrives after a fetch; renders it as is when it was there at once. */
+function Reveal({ fade, style, children }: { fade: boolean; style?: StyleProp<ViewStyle>; children: React.ReactNode }) {
+  return fade ? <FadeIn style={style}>{children}</FadeIn> : <>{children}</>;
 }
 
 function SummaryBody({
   data,
   busy,
   saveError,
+  fadeIn,
   onLeave,
 }: {
   data: Ready;
   busy: boolean;
   saveError: boolean;
+  /** The body replaces the first-load placeholders. */
+  fadeIn: boolean;
   onLeave: (status: 'completed' | 'cancelled') => void;
 }) {
   const { t } = useTranslation(['workout', 'common']);
@@ -194,6 +253,10 @@ function SummaryBody({
   const prDetail: Delta = !data.recordsReady
     ? { arrow: null, text: t('workout:summary.records.loading') }
     : { arrow: null, text: prNames.length ? prNames.slice(0, 2).join(' · ') + (prNames.length > 2 ? ' …' : '') : t('workout:summary.records.none') };
+  // First fetch of the previous session (synced sessions): placeholder lines for the deltas.
+  const comparing = data.previousLoading;
+  /** Content that arrives from the server after the body is on screen. */
+  const fromServer = !session.local;
 
   // ---- recovery map values (read-only)
   const trained = new Set(summary.muscles.map((m) => m.muscle));
@@ -215,271 +278,286 @@ function SummaryBody({
   return (
     <Screen title={title} eyebrow={eyebrow} gap={spacing.xl}>
       <PushedHeader />
-      {session.local ? <PreviewNote /> : null}
+      <Reveal fade={fadeIn} style={styles.body}>
+        {session.local ? <PreviewNote /> : null}
 
-      {banner ? (
-        <View style={[styles.notice, { backgroundColor: colors.surface }]}>
-          <SymbolIcon name="exclamationmark.circle" size={20} color="secondary" />
-          <Text variant="subheadline" style={styles.flex}>
-            {banner}
-          </Text>
-          <Pressable accessibilityRole="button" onPress={keepTraining} hitSlop={4} style={styles.link}>
-            <Text variant="subheadline" weight="600" color="tint">
-              {t('workout:summary.keepTraining')}
+        {banner ? (
+          <View style={[styles.notice, { backgroundColor: colors.surface }]}>
+            <SymbolIcon name="exclamationmark.circle" size={20} color="secondary" />
+            <Text variant="subheadline" style={styles.flex}>
+              {banner}
             </Text>
-          </Pressable>
-        </View>
-      ) : null}
-
-      <View style={styles.block}>
-        <View style={styles.grid}>
-          <StatTile
-            label={t('workout:summary.stats.duration')}
-            value={fmt.num(durationMin, 0)}
-            unit={t('workout:summary.stats.minutes')}
-            details={durationDelta ? [durationDelta] : []}
-          />
-          <StatTile
-            label={t('workout:summary.stats.sets')}
-            value={fmt.num(summary.setsDone, 0)}
-            unit={summary.setsPlanned !== null ? t('workout:summary.stats.of', { total: summary.setsPlanned }) : ''}
-            details={[{ arrow: null, text: t('workout:summary.stats.reps', { count: summary.reps }) }, ...(setsDelta ? [setsDelta] : [])]}
-          />
-        </View>
-        <View style={styles.grid}>
-          <StatTile
-            label={t('workout:summary.stats.volume')}
-            value={fmt.num(summary.volumeKg, 0)}
-            unit={t('workout:summary.stats.kg')}
-            details={volumeDelta ? [volumeDelta] : []}
-          />
-          <StatTile
-            label={t('workout:summary.stats.records')}
-            value={data.recordsReady ? fmt.num(summary.prExercises.length, 0) : '–'}
-            unit={t('workout:summary.stats.recordsUnit')}
-            details={[prDetail]}
-          />
-        </View>
-        {previous ? (
-          <Text variant="footnote" color="secondary" style={styles.caption}>
-            {t('workout:summary.compare', {
-              name: isQuick ? t('workout:session.quickTitle') : session.title,
-              date: formatShortDate(previous.startedAt, lang),
-              volume: fmt.kg(Math.round(previous.totals.volumeKg)),
-              sets: previous.totals.setsDone,
-              minutes: previous.totals.durationSec === null ? '–' : fmt.num(previous.totals.durationSec / 60, 0),
-            })}
-          </Text>
-        ) : data.previousReady ? (
-          <Text variant="footnote" color="secondary" style={styles.caption}>
-            {t('workout:summary.firstTime')}
-          </Text>
+            <Pressable accessibilityRole="button" onPress={keepTraining} hitSlop={4} style={styles.link}>
+              <Text variant="subheadline" weight="600" color="tint">
+                {t('workout:summary.keepTraining')}
+              </Text>
+            </Pressable>
+          </View>
         ) : null}
-      </View>
 
-      {data.score ? (
-        <View style={[styles.notice, { backgroundColor: colors.surface }]}>
-          <SymbolIcon name="sparkles" size={18} color="tint" />
-          <View style={[styles.flex, { gap: 1, paddingVertical: spacing.xs }]}>
-            <Text variant="subheadline" weight="600">
-              {data.score.state === 'closed'
-                ? t('workout:summary.score.closed', { points: data.score.trainingPts, total: data.score.total })
-                : t('workout:summary.score.pending')}
-            </Text>
-            <Text variant="footnote" color="secondary">
-              {data.score.state === 'closed'
-                ? t('workout:summary.score.closedBody', { date: formatShortDate(`${session.localDate}T12:00:00`, lang) })
-                : t('workout:summary.score.pendingBody', { hour: time.CLOSE_DAY_HOUR })}
-            </Text>
-          </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('workout:summary.score.viewA11y')}
-            onPress={() => router.push({ pathname: '/coach/score', params: { date: session.localDate } })}
-            hitSlop={4}
-            style={styles.link}>
-            <Text variant="subheadline" weight="600" color="tint">
-              {t('workout:summary.score.view')}
-            </Text>
-          </Pressable>
-        </View>
-      ) : null}
-
-      {data.recordsReady && summary.prExercises.length > 0 ? (
-        <GroupedList header={t('workout:summary.records.title')}>
-          {summary.prExercises.map((e) => (
-            <RecordRow key={e.slug} exercise={e} />
-          ))}
-        </GroupedList>
-      ) : null}
-
-      {summary.exercises.length > 0 ? (
-        <GroupedList header={t('workout:summary.exercises.title')}>
-          {summary.exercises.map((e) => (
-            <ListRow
-              key={e.slug}
-              title={names.exercise(e.slug)}
-              subtitle={bestLine(e)}
-              value={
-                e.setsPlanned !== null
-                  ? t('workout:summary.exercises.sets', { done: e.setsDone, total: e.setsPlanned })
-                  : t('workout:summary.exercises.setsDone', { count: e.setsDone })
-              }
-              onPress={() => router.push({ pathname: '/exercises/[slug]', params: { slug: e.slug } })}
-            />
-          ))}
-        </GroupedList>
-      ) : null}
-
-      {summary.muscles.length > 0 ? (
-        <GroupedList header={t('workout:summary.muscles.title')} footer={t('workout:summary.muscles.note')}>
-          <View style={styles.muscles}>
-            {summary.muscles.map((m) => {
-              const name = m.secondaryOnly
-                ? t('workout:summary.muscles.secondary', { name: names.muscle(m.muscle) })
-                : names.muscle(m.muscle);
-              const sets = fmt.num(m.sets, 1);
-              return (
-                <View
-                  key={m.muscle}
-                  accessible
-                  accessibilityLabel={t('workout:summary.muscles.rowA11y', { name, sets })}
-                  style={styles.muscleRow}>
-                  <Text variant="subheadline" numberOfLines={2} style={styles.muscleName}>
-                    {name}
-                  </Text>
-                  <ProgressBar
-                    progress={m.sets / muscleScale}
-                    height={8}
-                    color={colors.tint}
-                    accessibilityLabel={name}
-                    style={styles.flex}
-                  />
-                  <Text variant="subheadline" weight="700" align="right" style={styles.muscleSets}>
-                    {sets}
-                  </Text>
-                </View>
-              );
-            })}
-          </View>
-          <ListRow title={t('workout:summary.recovery.open')} onPress={() => router.push('/recovery')} />
-        </GroupedList>
-      ) : null}
-
-      {data.recovery && recoveryMuscles.length > 0 ? (
         <View style={styles.block}>
-          <Text variant="footnote" color="secondary" accessibilityRole="header" style={styles.caption}>
-            {t('workout:summary.recovery.title')}
-          </Text>
-          <MuscleMap
-            view="front"
-            muscles={recoveryMuscles}
-            values={recoveryValues}
-            headAccessibilityLabel={(code, v) =>
-              t('workout:recovery.headA11y', {
-                name: names.headFull(code),
-                pct: Math.round(v?.percent ?? 100),
-                band: t(`workout:recovery.band.${data.recovery?.heads[code]?.band ?? 'ready'}`),
-              })
-            }
-          />
-          <View style={styles.caption}>
-            <Legend
-              items={RECOVERY_BANDS.map((b) => ({
-                key: b,
-                color: workout.RECOVERY_COLORS[b],
-                label: `${t(`workout:recovery.band.${b}`)} ${t(`workout:recovery.bandRange.${b}`)}`,
-              }))}
+          <View style={styles.grid}>
+            <StatTile
+              label={t('workout:summary.stats.duration')}
+              value={fmt.num(durationMin, 0)}
+              unit={t('workout:summary.stats.minutes')}
+              details={durationDelta ? [durationDelta] : []}
+              detailLoading={comparing}
+            />
+            <StatTile
+              label={t('workout:summary.stats.sets')}
+              value={fmt.num(summary.setsDone, 0)}
+              unit={summary.setsPlanned !== null ? t('workout:summary.stats.of', { total: summary.setsPlanned }) : ''}
+              details={[{ arrow: null, text: t('workout:summary.stats.reps', { count: summary.reps }) }, ...(setsDelta ? [setsDelta] : [])]}
+              detailLoading={comparing}
             />
           </View>
-          <Text variant="footnote" color="secondary" style={styles.caption}>
-            {data.recovery.hoursUntilReady > 0
-              ? t('workout:summary.recovery.eta', { hours: fmt.num(Math.ceil(data.recovery.hoursUntilReady), 0) })
-              : t('workout:summary.recovery.ready')}
-          </Text>
+          <View style={styles.grid}>
+            <StatTile
+              label={t('workout:summary.stats.volume')}
+              value={fmt.num(summary.volumeKg, 0)}
+              unit={t('workout:summary.stats.kg')}
+              details={volumeDelta ? [volumeDelta] : []}
+              detailLoading={comparing}
+            />
+            <StatTile
+              label={t('workout:summary.stats.records')}
+              value={data.recordsReady ? fmt.num(summary.prExercises.length, 0) : data.recordsLoading ? null : '–'}
+              unit={t('workout:summary.stats.recordsUnit')}
+              details={data.recordsLoading ? [] : [prDetail]}
+              detailLoading={data.recordsLoading}
+            />
+          </View>
+          {previous ? (
+            <Reveal fade={fromServer}>
+              <Text variant="footnote" color="secondary" style={styles.caption}>
+                {t('workout:summary.compare', {
+                  name: isQuick ? t('workout:session.quickTitle') : session.title,
+                  date: formatShortDate(previous.startedAt, lang),
+                  volume: fmt.kg(Math.round(previous.totals.volumeKg)),
+                  sets: previous.totals.setsDone,
+                  minutes: previous.totals.durationSec === null ? '–' : fmt.num(previous.totals.durationSec / 60, 0),
+                })}
+              </Text>
+            </Reveal>
+          ) : data.previousReady ? (
+            <Reveal fade={fromServer}>
+              <Text variant="footnote" color="secondary" style={styles.caption}>
+                {t('workout:summary.firstTime')}
+              </Text>
+            </Reveal>
+          ) : comparing ? (
+            <SkeletonText variant="footnote" width="80%" style={styles.caption} />
+          ) : null}
         </View>
-      ) : null}
 
-      {session.reflection ? (
-        <>
-          <View style={styles.block}>
-            <Text variant="footnote" color="secondary" style={styles.caption}>
-              {t('workout:summary.rpe.legend')}
-            </Text>
-            <View accessibilityRole="radiogroup" accessibilityLabel={t('workout:summary.rpe.legend')} style={styles.rpeGrid}>
-              {RPE_VALUES.map((n) => {
-                const on = rpe === n;
+        {data.score ? (
+          // Read from the server (synced sessions only).
+          <FadeIn style={[styles.notice, { backgroundColor: colors.surface }]}>
+            <SymbolIcon name="sparkles" size={18} color="tint" />
+            <View style={[styles.flex, { gap: 1, paddingVertical: spacing.xs }]}>
+              <Text variant="subheadline" weight="600">
+                {data.score.state === 'closed'
+                  ? t('workout:summary.score.closed', { points: data.score.trainingPts, total: data.score.total })
+                  : t('workout:summary.score.pending')}
+              </Text>
+              <Text variant="footnote" color="secondary">
+                {data.score.state === 'closed'
+                  ? t('workout:summary.score.closedBody', { date: formatShortDate(`${session.localDate}T12:00:00`, lang) })
+                  : t('workout:summary.score.pendingBody', { hour: time.CLOSE_DAY_HOUR })}
+              </Text>
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('workout:summary.score.viewA11y')}
+              onPress={() => router.push({ pathname: '/coach/score', params: { date: session.localDate } })}
+              hitSlop={4}
+              style={styles.link}>
+              <Text variant="subheadline" weight="600" color="tint">
+                {t('workout:summary.score.view')}
+              </Text>
+            </Pressable>
+          </FadeIn>
+        ) : null}
+
+        {data.recordsReady && summary.prExercises.length > 0 ? (
+          <Reveal fade={fromServer}>
+            <GroupedList header={t('workout:summary.records.title')}>
+              {summary.prExercises.map((e) => (
+                <RecordRow key={e.slug} exercise={e} />
+              ))}
+            </GroupedList>
+          </Reveal>
+        ) : null}
+
+        {summary.exercises.length > 0 ? (
+          <GroupedList header={t('workout:summary.exercises.title')}>
+            {summary.exercises.map((e) => (
+              <ListRow
+                key={e.slug}
+                title={names.exercise(e.slug)}
+                subtitle={bestLine(e)}
+                value={
+                  e.setsPlanned !== null
+                    ? t('workout:summary.exercises.sets', { done: e.setsDone, total: e.setsPlanned })
+                    : t('workout:summary.exercises.setsDone', { count: e.setsDone })
+                }
+                onPress={() => router.push({ pathname: '/exercises/[slug]', params: { slug: e.slug } })}
+              />
+            ))}
+          </GroupedList>
+        ) : null}
+
+        {summary.muscles.length > 0 ? (
+          <GroupedList header={t('workout:summary.muscles.title')} footer={t('workout:summary.muscles.note')}>
+            <View style={styles.muscles}>
+              {summary.muscles.map((m) => {
+                const name = m.secondaryOnly
+                  ? t('workout:summary.muscles.secondary', { name: names.muscle(m.muscle) })
+                  : names.muscle(m.muscle);
+                const sets = fmt.num(m.sets, 1);
                 return (
-                  <Pressable
-                    key={n}
-                    accessibilityRole="radio"
-                    accessibilityState={{ checked: on }}
-                    // react-native-web 0.21 drops `accessibilityState`; the ARIA prop reaches both.
-                    aria-checked={on}
-                    accessibilityLabel={t('workout:summary.rpe.a11y', { value: n, desc: t(`workout:summary.rpe.desc.${n}`) })}
-                    onPress={() => {
-                      haptics.selection();
-                      saveReflection({ rpe: on ? null : n });
-                    }}
-                    style={({ pressed }) => [
-                      styles.rpe,
-                      { backgroundColor: on ? colors.tint : colors.fill, opacity: pressed ? 0.7 : 1 },
-                    ]}>
-                    <Text variant="headline" color={on ? 'onTint' : 'label'} style={styles.rpeLabel}>
-                      {n}
+                  <View
+                    key={m.muscle}
+                    accessible
+                    accessibilityLabel={t('workout:summary.muscles.rowA11y', { name, sets })}
+                    style={styles.muscleRow}>
+                    <Text variant="subheadline" numberOfLines={2} style={styles.muscleName}>
+                      {name}
                     </Text>
-                  </Pressable>
+                    <ProgressBar
+                      progress={m.sets / muscleScale}
+                      height={8}
+                      color={colors.tint}
+                      accessibilityLabel={name}
+                      style={styles.flex}
+                    />
+                    <Text variant="subheadline" weight="700" align="right" style={styles.muscleSets}>
+                      {sets}
+                    </Text>
+                  </View>
                 );
               })}
             </View>
-            <Text variant="subheadline" color="secondary" accessibilityLiveRegion="polite" style={styles.caption}>
-              {rpe ? t('workout:summary.rpe.value', { value: rpe, desc: t(`workout:summary.rpe.desc.${rpe}`) }) : t('workout:summary.rpe.none')}
+            <ListRow title={t('workout:summary.recovery.open')} onPress={() => router.push('/recovery')} />
+          </GroupedList>
+        ) : null}
+
+        {data.recovery && recoveryMuscles.length > 0 ? (
+          <View style={styles.block}>
+            <Text variant="footnote" color="secondary" accessibilityRole="header" style={styles.caption}>
+              {t('workout:summary.recovery.title')}
+            </Text>
+            <MuscleMap
+              view="front"
+              muscles={recoveryMuscles}
+              values={recoveryValues}
+              headAccessibilityLabel={(code, v) =>
+                t('workout:recovery.headA11y', {
+                  name: names.headFull(code),
+                  pct: Math.round(v?.percent ?? 100),
+                  band: t(`workout:recovery.band.${data.recovery?.heads[code]?.band ?? 'ready'}`),
+                })
+              }
+            />
+            <View style={styles.caption}>
+              <Legend
+                items={RECOVERY_BANDS.map((b) => ({
+                  key: b,
+                  color: workout.RECOVERY_COLORS[b],
+                  label: `${t(`workout:recovery.band.${b}`)} ${t(`workout:recovery.bandRange.${b}`)}`,
+                }))}
+              />
+            </View>
+            <Text variant="footnote" color="secondary" style={styles.caption}>
+              {data.recovery.hoursUntilReady > 0
+                ? t('workout:summary.recovery.eta', { hours: fmt.num(Math.ceil(data.recovery.hoursUntilReady), 0) })
+                : t('workout:summary.recovery.ready')}
             </Text>
           </View>
-
-          <TextField
-            label={t('workout:summary.note.label')}
-            placeholder={t('workout:summary.note.placeholder')}
-            value={noteDraft ?? session.reflection.note ?? ''}
-            onChangeText={setNoteDraft}
-            onBlur={commitNote}
-            multiline
-            maxLength={NOTE_MAX_LENGTH}
-            message={session.local ? undefined : t('workout:summary.note.deviceOnly')}
-            style={styles.note}
-          />
-        </>
-      ) : null}
-
-      <View style={styles.block}>
-        {saveError ? (
-          <Text variant="footnote" color="destructive" accessibilityLiveRegion="polite">
-            {t('workout:summary.saveError')}
-          </Text>
         ) : null}
-        {review ? (
+
+        {session.reflection ? (
           <>
-            <Button
-              title={t('workout:summary.save')}
-              symbol="checkmark"
-              loading={busy}
-              disabled={summary.setsDone === 0}
-              onPress={save}
-            />
-            <Button
-              title={t('workout:summary.cancel')}
-              variant="plain"
-              size="medium"
-              block
-              destructive
-              disabled={busy}
-              onPress={() => void confirmCancel()}
+            <View style={styles.block}>
+              <Text variant="footnote" color="secondary" style={styles.caption}>
+                {t('workout:summary.rpe.legend')}
+              </Text>
+              <View accessibilityRole="radiogroup" accessibilityLabel={t('workout:summary.rpe.legend')} style={styles.rpeGrid}>
+                {RPE_VALUES.map((n) => {
+                  const on = rpe === n;
+                  return (
+                    <Pressable
+                      key={n}
+                      accessibilityRole="radio"
+                      accessibilityState={{ checked: on }}
+                      // react-native-web 0.21 drops `accessibilityState`; the ARIA prop reaches both.
+                      aria-checked={on}
+                      accessibilityLabel={t('workout:summary.rpe.a11y', { value: n, desc: t(`workout:summary.rpe.desc.${n}`) })}
+                      onPress={() => {
+                        haptics.selection();
+                        saveReflection({ rpe: on ? null : n });
+                      }}
+                      style={({ pressed }) => [
+                        styles.rpe,
+                        { backgroundColor: on ? colors.tint : colors.fill, opacity: pressed ? 0.7 : 1 },
+                      ]}>
+                      <Text variant="headline" color={on ? 'onTint' : 'label'} style={styles.rpeLabel}>
+                        {n}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+              <Text variant="subheadline" color="secondary" accessibilityLiveRegion="polite" style={styles.caption}>
+                {rpe ? t('workout:summary.rpe.value', { value: rpe, desc: t(`workout:summary.rpe.desc.${rpe}`) }) : t('workout:summary.rpe.none')}
+              </Text>
+            </View>
+
+            <TextField
+              label={t('workout:summary.note.label')}
+              placeholder={t('workout:summary.note.placeholder')}
+              value={noteDraft ?? session.reflection.note ?? ''}
+              onChangeText={setNoteDraft}
+              onBlur={commitNote}
+              multiline
+              maxLength={NOTE_MAX_LENGTH}
+              message={session.local ? undefined : t('workout:summary.note.deviceOnly')}
+              style={styles.note}
             />
           </>
-        ) : (
-          <Button title={t('workout:summary.done')} onPress={() => router.dismissTo('/train')} />
-        )}
-      </View>
+        ) : null}
+
+        <View style={styles.block}>
+          {saveError ? (
+            <Text variant="footnote" color="destructive" accessibilityLiveRegion="polite">
+              {t('workout:summary.saveError')}
+            </Text>
+          ) : null}
+          {review ? (
+            <>
+              <Button
+                title={t('workout:summary.save')}
+                symbol="checkmark"
+                loading={busy}
+                disabled={summary.setsDone === 0}
+                onPress={save}
+              />
+              <Button
+                title={t('workout:summary.cancel')}
+                variant="plain"
+                size="medium"
+                block
+                destructive
+                disabled={busy}
+                onPress={() => void confirmCancel()}
+              />
+            </>
+          ) : (
+            <Button title={t('workout:summary.done')} onPress={() => router.dismissTo('/train')} />
+          )}
+        </View>
+      </Reveal>
     </Screen>
   );
 }
@@ -530,17 +608,37 @@ function RecordRow({ exercise }: { exercise: ExerciseSummary }) {
   );
 }
 
-function StatTile({ label, value, unit, details }: { label: string; value: string; unit: string; details: Delta[] }) {
+/**
+ * `value` null: still loading (placeholder number). `detailLoading`: a comparison line is still
+ * loading (placeholder line after the known ones).
+ */
+function StatTile({
+  label,
+  value,
+  unit,
+  details,
+  detailLoading = false,
+}: {
+  label: string;
+  value: string | null;
+  unit: string;
+  details: Delta[];
+  detailLoading?: boolean;
+}) {
   const { t } = useTranslation('workout');
   const { colors } = useTheme();
-  const a11y = [t('summary.stats.a11y', { label, value, unit }), ...details.map((x) => x.text)].join('. ');
+  const a11y = [
+    value === null ? `${label}: ${t('state.loading')}` : t('summary.stats.a11y', { label, value, unit }),
+    ...details.map((x) => x.text),
+    ...(detailLoading && value !== null ? [t('state.loading')] : []),
+  ].join('. ');
   return (
     <View accessible accessibilityLabel={a11y} style={[styles.tile, { backgroundColor: colors.surface }]}>
       <Text variant="footnote" color="secondary">
         {label}
       </Text>
       <View style={styles.tileValue}>
-        <Text variant="metric">{value}</Text>
+        {value === null ? <SkeletonText variant="metric" width={36} /> : <Text variant="metric">{value}</Text>}
         {unit ? (
           <Text variant="subheadline" color="secondary">
             {unit}
@@ -552,12 +650,18 @@ function StatTile({ label, value, unit, details }: { label: string; value: strin
           {x.arrow ? `${x.arrow} ${x.text}` : x.text}
         </Text>
       ))}
+      {detailLoading ? <SkeletonText variant="footnote" width="75%" /> : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  /** Same gap as the Screen's children (`gap={spacing.xl}`). */
+  body: { gap: spacing.xl },
+  skeleton: { gap: spacing.xl },
+  /** Screen header: eyebrow + large title. */
+  titleSkeleton: { gap: 2 },
   block: { gap: spacing.sm },
   caption: { paddingHorizontal: spacing.lg },
   notice: {

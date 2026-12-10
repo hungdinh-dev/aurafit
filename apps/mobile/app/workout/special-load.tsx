@@ -10,7 +10,23 @@ import { EmptyCard, PushedHeader } from '@/features/workout/components/common';
 import { patchSet } from '@/features/workout/sessionLogic';
 import { useWorkoutStore } from '@/features/workout/store';
 import { useWorkoutFormat } from '@/features/workout/useFormat';
-import { Button, Card, Chip, Screen, SegmentedControl, Stepper, Text, haptics, spacing } from '@/ui';
+import {
+  Button,
+  Card,
+  Chip,
+  FadeIn,
+  MIN_TOUCH,
+  Screen,
+  SegmentedControl,
+  Skeleton,
+  SkeletonGroup,
+  SkeletonText,
+  Stepper,
+  Text,
+  haptics,
+  radii,
+  spacing,
+} from '@/ui';
 
 type Tab = 'belt' | 'side' | 'band';
 /** Fallback until the user logs a weigh-in (only used for the on-screen total). */
@@ -39,6 +55,10 @@ export default function SpecialLoadScreen() {
   const [mode, setMode] = useState<'assist' | 'resist'>('assist');
   const bands = active?.inventory?.bands?.length ? active.inventory.bands : DEFAULT_BANDS;
   const [picked, setPicked] = useState<string[]>(draft?.bands?.map((b) => b.color) ?? []);
+  // First fetch of the latest weigh-in: the bodyweight and the totals built on it wait for it.
+  const weightLoading = weight.isLoading && bodyweight === null;
+  const [waited, setWaited] = useState(false);
+  if (weightLoading && !waited) setWaited(true);
 
   if (!active || !ex || !draft) {
     return (
@@ -60,6 +80,15 @@ export default function SpecialLoadScreen() {
     bands: tab === 'band' ? bandUses : [],
     bandMode: mode,
   });
+  const totalValue = weightLoading ? (
+    <SkeletonText variant="metric" width={88} />
+  ) : (
+    <Reveal fade={waited}>
+      <Text variant="metric" color="tint">
+        {fmt.kg(total.totalLoadKg)}
+      </Text>
+    </Reveal>
+  );
   const sides = workout.analyzeSides(left, right);
   const bandName = (color: string) =>
     color === 'yellow' || color === 'red' || color === 'blue' || color === 'black'
@@ -96,18 +125,26 @@ export default function SpecialLoadScreen() {
           <Text variant="footnote" color="secondary">
             {t('workout:special.bodyweight')}
           </Text>
-          <Stepper
-            value={bw}
-            onChange={setBodyweight}
-            min={30}
-            max={250}
-            step={0.5}
-            format={(v) => fmt.kg(v)}
-            accessibilityLabel={t('workout:special.bodyweight')}
-            decrementLabel={t('common:actions.decrease')}
-            incrementLabel={t('common:actions.increase')}
-            style={{ justifyContent: 'space-between' }}
-          />
+          {weightLoading ? (
+            <SkeletonGroup>
+              <Skeleton height={MIN_TOUCH} radius={radii.pill} />
+            </SkeletonGroup>
+          ) : (
+            <Reveal fade={waited}>
+              <Stepper
+                value={bw}
+                onChange={setBodyweight}
+                min={30}
+                max={250}
+                step={0.5}
+                format={(v) => fmt.kg(v)}
+                accessibilityLabel={t('workout:special.bodyweight')}
+                decrementLabel={t('common:actions.decrease')}
+                incrementLabel={t('common:actions.increase')}
+                style={{ justifyContent: 'space-between' }}
+              />
+            </Reveal>
+          )}
         </Card>
       ) : null}
 
@@ -130,9 +167,7 @@ export default function SpecialLoadScreen() {
           />
           <View className="flex-row items-center justify-between">
             <Text variant="headline">{t('workout:special.total')}</Text>
-            <Text variant="metric" color="tint">
-              {fmt.kg(total.totalLoadKg)}
-            </Text>
+            {totalValue}
           </View>
           <Text variant="footnote" color="secondary">
             {t('workout:special.beltNote')}
@@ -208,9 +243,7 @@ export default function SpecialLoadScreen() {
           </Text>
           <View className="flex-row items-center justify-between">
             <Text variant="subheadline">{t('workout:special.total')}</Text>
-            <Text variant="metric" color="tint">
-              {fmt.kg(total.totalLoadKg)}
-            </Text>
+            {totalValue}
           </View>
           <Text variant="footnote" color="secondary">
             {t('workout:special.bandNote')}
@@ -221,4 +254,9 @@ export default function SpecialLoadScreen() {
       <Button title={t('workout:special.apply')} symbol="checkmark" onPress={apply} />
     </Screen>
   );
+}
+
+/** Fades in what replaced a placeholder; renders it as is when it was there at once. */
+function Reveal({ fade, children }: { fade: boolean; children: React.ReactNode }) {
+  return fade ? <FadeIn>{children}</FadeIn> : <>{children}</>;
 }

@@ -9,7 +9,21 @@ import { deleteConfirmWord, matchesDeleteConfirmation } from '@/features/account
 import { BackHeader } from '@/features/coach/components/BackHeader';
 import { useLanguage } from '@/i18n';
 import { signOut, useAuth } from '@/lib/auth';
-import { Button, Card, SymbolIcon, Text, TextField, Screen, dialog, haptics, radii, spacing, useTheme, type SFSymbol } from '@/ui';
+import {
+  Button,
+  Card,
+  FadeIn,
+  SymbolIcon,
+  Text,
+  TextField,
+  Screen,
+  dialog,
+  haptics,
+  radii,
+  spacing,
+  useTheme,
+  type SFSymbol,
+} from '@/ui';
 
 const LOSSES: { key: 'meals' | 'health' | 'progress' | 'friends'; symbol: SFSymbol }[] = [
   { key: 'meals', symbol: 'fork.knife' },
@@ -86,26 +100,29 @@ export default function DeleteAccountScreen() {
       <>
         <BackHeader />
         <Screen title={t('delete.doneTitle')}>
-          <Card style={styles.done}>
-            <View style={[styles.doneIcon, { backgroundColor: colors.destructiveSoft }]}>
-              <SymbolIcon name="trash.fill" size={28} color="destructive" />
-            </View>
-            <Text variant="body" align="center" accessibilityRole="alert">
-              {t('delete.doneBody', { date: formatDate(scheduled.scheduled_for, language) })}
-            </Text>
-            <Text variant="subheadline" color="secondary" align="center">
-              {t('delete.doneRestore')}
-            </Text>
-          </Card>
-          <Button
-            title={t('delete.toWelcome')}
-            size="large"
-            block
-            onPress={() => {
-              scheduledRef.current = false;
-              void leave();
-            }}
-          />
+          {/* Arrives after the request: fade in instead of popping. */}
+          <FadeIn style={styles.doneBody}>
+            <Card style={styles.done}>
+              <View style={[styles.doneIcon, { backgroundColor: colors.destructiveSoft }]}>
+                <SymbolIcon name="trash.fill" size={28} color="destructive" />
+              </View>
+              <Text variant="body" align="center" accessibilityRole="alert">
+                {t('delete.doneBody', { date: formatDate(scheduled.scheduled_for, language) })}
+              </Text>
+              <Text variant="subheadline" color="secondary" align="center">
+                {t('delete.doneRestore')}
+              </Text>
+            </Card>
+            <Button
+              title={t('delete.toWelcome')}
+              size="large"
+              block
+              onPress={() => {
+                scheduledRef.current = false;
+                void leave();
+              }}
+            />
+          </FadeIn>
         </Screen>
       </>
     );
@@ -190,6 +207,8 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     borderRadius: radii.inner,
   },
+  /** Same gap as the Screen's children. */
+  doneBody: { gap: 20 },
   done: { alignItems: 'center', gap: spacing.md, paddingVertical: spacing.xl },
   doneIcon: {
     width: 64,

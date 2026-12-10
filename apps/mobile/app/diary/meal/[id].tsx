@@ -20,9 +20,10 @@ import {
   useUpdateMeal,
   type MealWithItems,
 } from '@/features/nutrition/api';
-import { MealTotalsCard } from '@/features/nutrition/components/MealTotalsCard';
+import { MealTotalsCard, MealTotalsCardSkeleton } from '@/features/nutrition/components/MealTotalsCard';
 import { UndoToast } from '@/features/nutrition/components/UndoToast';
 import { useItemLabels } from '@/features/nutrition/components/itemLabels';
+import { Reveal, SCREEN_GAP, useWasLoading } from '@/features/nutrition/components/loading';
 import { defaultFoodName, findSavedByName } from '@/features/nutrition/mealOps';
 import { useUndoToast } from '@/features/nutrition/undo';
 import { useDeleteMealWithUndo } from '@/features/nutrition/useMealActions';
@@ -34,19 +35,27 @@ import {
   Chip,
   GroupedList,
   ListRow,
+  MIN_TOUCH,
   Screen,
   SegmentedControl,
+  Skeleton,
+  SkeletonGroup,
+  SkeletonRows,
+  SkeletonText,
   Stepper,
   SymbolIcon,
   Text,
   haptics,
+  motion,
   radii,
   spacing,
+  useReducedMotion,
   useTheme,
 } from '@/ui';
 
 const TIME_STEP = 15;
 const SAVE_DELAY_MS = 700;
+const PHOTO_H = 200;
 
 /** Chi tiết bữa ăn (screen 61 – NUT-08, NUT-05): photo, slot/time, items, totals, save/repeat/delete. */
 export default function MealDetailScreen() {
@@ -56,6 +65,8 @@ export default function MealDetailScreen() {
   const { user } = useAuth();
   const meal = useMeal(id);
   const [deleted, setDeleted] = useState<MealWithItems | null>(null);
+  // Opened from the Diary the meal is already there (placeholder data); only a cold load fades in.
+  const fade = useWasLoading(meal.isLoading);
 
   const data = meal.data;
 
@@ -65,17 +76,17 @@ export default function MealDetailScreen() {
       {deleted ? (
         <DeletedPanel meal={deleted} onBack={() => router.back()} />
       ) : data ? (
-        <MealDetail meal={data} onDeleted={(m) => setDeleted(m)} onRestored={() => setDeleted(null)} />
+        <Reveal fade={fade} style={styles.fill}>
+          <MealDetail meal={data} onDeleted={(m) => setDeleted(m)} onRestored={() => setDeleted(null)} />
+        </Reveal>
+      ) : user && meal.isLoading ? (
+        <MealDetailSkeleton />
       ) : (
         <Screen>
           {!user ? (
             <Text variant="body" color="secondary">
               {t('nutrition:detail.signIn')}
             </Text>
-          ) : meal.isLoading ? (
-            <Card style={styles.center}>
-              <ActivityIndicator accessibilityLabel={t('nutrition:detail.loadError')} />
-            </Card>
           ) : meal.isError ? (
             <Card style={styles.center}>
               <Text variant="subheadline" align="center">
@@ -255,7 +266,7 @@ function MealDetail({
         </GroupedList>
       </View>
 
-      <MealTotalsCard totals={totals} targets={targets.data?.current ?? null} />
+      <MealTotalsCard totals={totals} targets={targets.data?.current ?? null} targetsLoading={targets.isLoading} />
 
       <GroupedList
         header={meal.meal_items.length > 0 ? t('nutrition:detail.items', { count: meal.meal_items.length }) : undefined}
@@ -316,6 +327,7 @@ function MealDetail({
           subtitle={t('nutrition:detail.saveMineHint')}
           disabled={saveAsFood.isPending || meal.meal_items.length === 0}
           onPress={saveMine}
+          trailing={saveAsFood.isPending ? <ActivityIndicator color={colors.secondaryLabel} /> : undefined}
           chevron={false}
         />
         <ListRow
@@ -325,6 +337,7 @@ function MealDetail({
           subtitle={t('nutrition:detail.repeatHint')}
           disabled={repeat.isPending || meal.meal_items.length === 0}
           onPress={repeatMeal}
+          trailing={repeat.isPending ? <ActivityIndicator color={colors.secondaryLabel} /> : undefined}
           chevron={false}
         />
       </GroupedList>
@@ -337,6 +350,7 @@ function MealDetail({
           destructive
           disabled={deleteMeal.isPending}
           onPress={() => void askDelete()}
+          trailing={deleteMeal.isPending ? <ActivityIndicator color={colors.secondaryLabel} /> : undefined}
           chevron={false}
         />
       </GroupedList>
@@ -353,22 +367,31 @@ function MealDetail({
 function MealPhoto({ path, names, count }: { path: string; names: string; count: number }) {
   const { t } = useTranslation('nutrition');
   const { colors } = useTheme();
+  const reduced = useReducedMotion();
   const url = useMealPhotoUrl(path);
+  // First the signed URL, then the picture itself: pulse until the image is on screen.
+  const [shown, setShown] = useState(false);
+  const waiting = url.isLoading || (!!url.data && !shown);
   return (
     <View
       style={[styles.photo, { backgroundColor: colors.surfaceNested }]}
       accessible
       accessibilityRole="image"
       accessibilityLabel={t('detail.photoA11y', { items: names })}>
+      {waiting ? <Skeleton height={PHOTO_H} radius={0} style={StyleSheet.absoluteFill} /> : null}
       {url.data ? (
-        <Image source={{ uri: url.data }} style={StyleSheet.absoluteFill} contentFit="cover" accessible={false} />
-      ) : (
+        <Image
+          source={{ uri: url.data }}
+          style={StyleSheet.absoluteFill}
+          contentFit="cover"
+          accessible={false}
+          transition={reduced ? 0 : motion.duration}
+          onLoad={() => setShown(true)}
+          onError={() => setShown(true)}
+        />
+      ) : url.isLoading ? null : (
         <View style={[StyleSheet.absoluteFill, styles.center]}>
-          {url.isLoading ? (
-            <ActivityIndicator color={colors.secondaryLabel} />
-          ) : (
-            <SymbolIcon name="fork.knife" size={28} color="tertiary" />
-          )}
+          <SymbolIcon name="fork.knife" size={28} color="tertiary" />
         </View>
       )}
       {count > 0 ? (
@@ -377,6 +400,35 @@ function MealPhoto({ path, names, count }: { path: string; names: string; count:
         </View>
       ) : null}
     </View>
+  );
+}
+
+/** Loading stand-in for `MealDetail` (cold open, e.g. from a link): same sections, static captions real. */
+function MealDetailSkeleton() {
+  const { t } = useTranslation('nutrition');
+  return (
+    <Screen bottomInset={spacing.xxxl + spacing.xl}>
+      <SkeletonGroup style={styles.stack}>
+        <View style={styles.titleBlock}>
+          <SkeletonText variant="footnote" width="55%" />
+          <SkeletonText variant="largeTitle" width="45%" />
+        </View>
+        <View style={styles.section}>
+          <Text variant="footnote" color="secondary" style={styles.caption}>
+            {t('detail.slot')}
+          </Text>
+          <Skeleton height={36} radius={10} />
+          <GroupedList footer={t('detail.savedLive')}>
+            <ListRow
+              title={t('detail.time')}
+              trailing={<Skeleton width={172} height={MIN_TOUCH} radius={radii.pill} />}
+            />
+          </GroupedList>
+        </View>
+        <MealTotalsCardSkeleton />
+        <SkeletonRows rows={3} subtitle value header />
+      </SkeletonGroup>
+    </Screen>
   );
 }
 
@@ -403,8 +455,11 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   center: { alignItems: 'center', justifyContent: 'center', gap: spacing.md },
   section: { gap: spacing.sm },
+  stack: { gap: SCREEN_GAP },
+  // Same as Screen's title block.
+  titleBlock: { gap: 2 },
   caption: { paddingHorizontal: spacing.lg },
-  photo: { height: 200, borderRadius: radii.inner + 6, overflow: 'hidden' },
+  photo: { height: PHOTO_H, borderRadius: radii.inner + 6, overflow: 'hidden' },
   chip: { position: 'absolute', left: spacing.md, bottom: spacing.md },
   deleted: { alignItems: 'center', gap: spacing.md, paddingVertical: spacing.xxl, marginTop: spacing.xxl },
 });

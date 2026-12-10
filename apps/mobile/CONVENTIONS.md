@@ -64,6 +64,8 @@ Rules (design-language.md): content on solid grouped surfaces, **glass only for 
 | `GlassButton` | `accessibilityLabel` (required), `symbol`, `label`, `prominent` (mint glass), `size` (44), `color`, `onPress`. `GlassSurface` = raw glass container |
 | `ProgressRing` | `progress` 0–1, `size` (112), `strokeWidth` (10), `color`, `trackColor`, `children` (center), `accessibilityLabel` |
 | `ProgressBar` | `progress` 0–1, `color`, `height` (4), `accessibilityLabel` |
+| `Skeleton*` | First-load placeholders that pulse in step (still under Reduce Motion): `Skeleton` (`width`, `height`, `radius`), `SkeletonText` (`lines`, `variant`), `SkeletonRows` (GroupedList stand-in: `rows`, `icon`, `subtitle`, `value`, `header`), `SkeletonCard` (`lines`, `heading`, `children`), `SkeletonGroup` (one "Loading…" label for a custom layout). Show on `query.isLoading` only, never on refetch |
+| `FadeIn` | Fades + lifts children on mount; wrap content that replaces a skeleton. `delay`, `style` (it is a View – pass `gap` when it wraps siblings). Never wrap single `ListRow`s inside a `GroupedList` |
 | `Stepper` | `value`, `onChange`, `min`, `max`, `step`, `format`, `accessibilityLabel`, `decrementLabel`, `incrementLabel` |
 | `SegmentedControl` | `options: { value, label }[]`, `value`, `onChange`, `segmentWidth`, `accessibilityLabel` |
 | `Chip` | `label`, `selected`, `onPress`, `symbol` |

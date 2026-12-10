@@ -15,6 +15,19 @@ export { Button, type ButtonProps, type ButtonVariant, type ButtonSize } from '.
 export { GlassButton, GlassSurface, type GlassButtonProps, type GlassSurfaceProps } from './GlassButton';
 export { ProgressRing, type ProgressRingProps } from './ProgressRing';
 export { ProgressBar, type ProgressBarProps } from './ProgressBar';
+export {
+  Skeleton,
+  SkeletonCard,
+  SkeletonGroup,
+  SkeletonRows,
+  SkeletonText,
+  type SkeletonCardProps,
+  type SkeletonProps,
+  type SkeletonRowsProps,
+  type SkeletonTextProps,
+} from './Skeleton';
+export { FadeIn, type FadeInProps } from './FadeIn';
+export { useReducedMotion } from './reducedMotion';
 export { Stepper, type StepperProps } from './Stepper';
 export { SegmentedControl, type SegmentedControlProps, type SegmentOption } from './SegmentedControl';
 export { Chip, type ChipProps } from './Chip';

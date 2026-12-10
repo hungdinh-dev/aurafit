@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { MIN_TOUCH, SymbolIcon, Text, spacing, useTheme } from '@/ui';
 
@@ -23,6 +23,8 @@ export type MealRowProps = {
   deleteLabel: string;
   /** Label of the web delete button, naming the meal: "Xoá Cà phê sữa đá". */
   deleteA11yLabel: string;
+  /** The delete is being saved: a spinner instead of the chevron / trash button, row disabled. */
+  deleting?: boolean;
 };
 
 /**
@@ -38,10 +40,12 @@ export function MealRow({
   onDelete,
   deleteLabel,
   deleteA11yLabel,
+  deleting = false,
 }: MealRowProps) {
   const { colors } = useTheme();
   const [hovered, setHovered] = useState(false);
   const ring = useFocusRing(colors.tint);
+  const spinner = <ActivityIndicator size="small" color={colors.secondaryLabel} />;
   const content = (
     <>
       <View style={styles.texts}>
@@ -53,7 +57,12 @@ export function MealRow({
         </Text>
       </View>
       <Text variant="headline">{value}</Text>
-      {onPress ? <SymbolIcon name="chevron.right" size={13} color="tertiary" weight="semibold" /> : null}
+      {/* Web shows the spinner in place of its trash button instead. */}
+      {deleting && !DELETE_BUTTON ? (
+        spinner
+      ) : onPress ? (
+        <SymbolIcon name="chevron.right" size={13} color="tertiary" weight="semibold" />
+      ) : null}
     </>
   );
 
@@ -65,6 +74,8 @@ export function MealRow({
             accessibilityRole="button"
             accessibilityLabel={[title, subtitle, value].join(', ')}
             accessibilityHint={openHint}
+            accessibilityState={{ disabled: deleting, busy: deleting }}
+            disabled={deleting}
             onPress={onPress}
             onHoverIn={() => setHovered(true)}
             onHoverOut={() => setHovered(false)}
@@ -81,7 +92,9 @@ export function MealRow({
         ) : (
           <View style={[styles.row, styles.flex]}>{content}</View>
         )}
-        {onDelete ? (
+        {deleting ? (
+          <View style={styles.action}>{spinner}</View>
+        ) : onDelete ? (
           <RowActionButton symbol="trash" destructive accessibilityLabel={deleteA11yLabel} onPress={onDelete} />
         ) : null}
       </View>
@@ -93,8 +106,10 @@ export function MealRow({
       accessibilityRole={onPress ? 'button' : 'text'}
       accessibilityLabel={[title, subtitle, value].join(', ')}
       accessibilityHint={onPress ? openHint : undefined}
-      accessibilityActions={onDelete ? [{ name: 'delete', label: deleteLabel }] : undefined}
+      accessibilityState={{ disabled: deleting, busy: deleting }}
+      accessibilityActions={onDelete && !deleting ? [{ name: 'delete', label: deleteLabel }] : undefined}
       onAccessibilityAction={() => onDelete?.()}
+      disabled={deleting}
       onPress={onPress}
       onLongPress={onDelete}
       style={({ pressed }) => [
@@ -120,4 +135,6 @@ const styles = StyleSheet.create({
   texts: { flex: 1, gap: 2 },
   /** The 44-pt button's glyph lines up with the 16-pt gutter. */
   rowWithAction: { paddingRight: spacing.xs },
+  /** Same box as RowActionButton, so the row keeps its size while the spinner shows. */
+  action: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
 });

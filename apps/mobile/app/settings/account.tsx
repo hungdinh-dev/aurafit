@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import {
   useAccountUser,
@@ -21,10 +21,14 @@ import { useAuth, useGoogleAvailable, useSignOut } from '@/lib/auth';
 import {
   Button,
   Card,
+  FadeIn,
   GroupedList,
   ListRow,
   ProgressBar,
   Screen,
+  Skeleton,
+  SkeletonGroup,
+  SkeletonText,
   SymbolIcon,
   Text,
   TextField,
@@ -34,6 +38,8 @@ import {
   spacing,
   useTheme,
 } from '@/ui';
+
+const AVATAR = 60;
 
 /** "Thu Hà" → "TH", "ha@x.com" → "H". */
 function initialsOf(name: string): string {
@@ -89,6 +95,8 @@ export default function AccountScreen() {
   const nameDirty = nameDraft !== null && nameDraft.trim() !== savedName;
   const shownName = savedName || (email ? email.split('@')[0]! : t('title'));
   const username = profile.data?.username ? `@${profile.data.username}` : null;
+  /** First profile fetch (`isLoading`: a disabled query – preview without an account – never loads). */
+  const profileLoading = profile.isLoading;
 
   const fail = (error: unknown) => {
     haptics.error();
@@ -206,26 +214,39 @@ export default function AccountScreen() {
       <Screen title={t('title')}>
         {!signedIn ? <Notice text={t('previewNote')} symbol="person.crop.circle.fill" /> : null}
 
-        {/* Profile header */}
+        {/* Profile header – name / username / initials come from the profile; the email is known at once. */}
         <Card style={styles.profile}>
-          <View
-            style={[styles.avatar, { backgroundColor: colors.tintSoft }]}
-            accessible
-            accessibilityRole="image"
-            accessibilityLabel={t('profile.avatarA11y', { name: shownName })}>
-            <Text variant="title" color="tint" weight="700">
-              {initialsOf(shownName)}
-            </Text>
-          </View>
-          <View style={styles.profileText}>
-            <Text variant="headline" numberOfLines={1}>
-              {shownName}
-            </Text>
-            {username ? (
-              <Text variant="footnote" color="secondary" numberOfLines={1}>
-                {username}
+          {profileLoading ? (
+            <Skeleton width={AVATAR} height={AVATAR} radius={radii.pill} />
+          ) : (
+            <FadeIn
+              style={[styles.avatar, { backgroundColor: colors.tintSoft }]}
+              accessible
+              accessibilityRole="image"
+              accessibilityLabel={t('profile.avatarA11y', { name: shownName })}>
+              <Text variant="title" color="tint" weight="700">
+                {initialsOf(shownName)}
               </Text>
-            ) : null}
+            </FadeIn>
+          )}
+          <View style={styles.profileText}>
+            {profileLoading ? (
+              <SkeletonGroup style={styles.nameBlock}>
+                <SkeletonText variant="headline" width="55%" />
+                <SkeletonText variant="footnote" width="35%" />
+              </SkeletonGroup>
+            ) : (
+              <FadeIn style={styles.nameBlock}>
+                <Text variant="headline" numberOfLines={1}>
+                  {shownName}
+                </Text>
+                {username ? (
+                  <Text variant="footnote" color="secondary" numberOfLines={1}>
+                    {username}
+                  </Text>
+                ) : null}
+              </FadeIn>
+            )}
             {email ? (
               <View style={styles.emailLine}>
                 <Text variant="footnote" color="secondary" numberOfLines={1} style={styles.shrink}>
@@ -243,20 +264,32 @@ export default function AccountScreen() {
 
         {/* Display name */}
         <Section title={t('profile.displayName')}>
-          <TextField
-            value={nameValue}
-            onChangeText={setNameDraft}
-            placeholder={t('profile.displayNamePlaceholder')}
-            accessibilityLabel={t('profile.displayName')}
-            message={t('profile.displayNameHelp')}
-            maxLength={60}
-            autoCapitalize="words"
-            autoComplete="name"
-            textContentType="nickname"
-            returnKeyType="done"
-            editable={signedIn}
-            onSubmitEditing={saveName}
-          />
+          {profileLoading ? (
+            // Same size as the TextField below (52-pt field + help line).
+            <SkeletonGroup style={styles.field}>
+              <Skeleton height={52} radius={radii.field} />
+              <Text variant="footnote" color="secondary" style={styles.fieldHelp}>
+                {t('profile.displayNameHelp')}
+              </Text>
+            </SkeletonGroup>
+          ) : (
+            <FadeIn>
+              <TextField
+                value={nameValue}
+                onChangeText={setNameDraft}
+                placeholder={t('profile.displayNamePlaceholder')}
+                accessibilityLabel={t('profile.displayName')}
+                message={t('profile.displayNameHelp')}
+                maxLength={60}
+                autoCapitalize="words"
+                autoComplete="name"
+                textContentType="nickname"
+                returnKeyType="done"
+                editable={signedIn}
+                onSubmitEditing={saveName}
+              />
+            </FadeIn>
+          )}
           {nameDirty ? (
             <Button
               title={t('profile.saveName')}
@@ -376,6 +409,8 @@ export default function AccountScreen() {
               iconColor={colors.icon.teal}
               title={t('security.sessions')}
               value={sessions.data ? t('security.sessionsValue', { count: sessions.data.length }) : undefined}
+              trailing={sessions.isLoading ? <SkeletonText variant="subheadline" width={56} /> : undefined}
+              chevron
               disabled={!signedIn}
               onPress={() => router.push('/settings/sessions')}
             />
@@ -401,6 +436,7 @@ export default function AccountScreen() {
           <ListRow
             title={t('signOut.others')}
             disabled={!signedIn || signOutOthers.isPending}
+            trailing={signOutOthers.isPending ? <ActivityIndicator color={colors.secondaryLabel} /> : undefined}
             onPress={() => void confirmSignOutOthers()}
           />
           <ListRow
@@ -432,13 +468,16 @@ export default function AccountScreen() {
 const styles = StyleSheet.create({
   profile: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
   avatar: {
-    width: 60,
-    height: 60,
+    width: AVATAR,
+    height: AVATAR,
     borderRadius: radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
   profileText: { flex: 1, gap: 2 },
+  nameBlock: { gap: 2 },
+  field: { gap: 6 },
+  fieldHelp: { paddingHorizontal: spacing.xs },
   emailLine: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing.sm, marginTop: 2 },
   shrink: { flexShrink: 1 },
   form: { gap: spacing.md },

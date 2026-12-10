@@ -1,16 +1,18 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { StyleSheet } from 'react-native';
 
 import { BackHeader } from '@/features/coach/components/BackHeader';
 import { localNowMin } from '@/features/coach/lib/clock';
 import { asMealSlot, draftFromAnalysis, slotForTime } from '@/features/nutrition/analysis';
 import { QuotaExceededError, useAnalyzeText, useSaveMeal } from '@/features/nutrition/api';
-import { DraftEditor, useDraftEditing } from '@/features/nutrition/components/DraftEditor';
+import { DraftEditor, DraftEditorSkeleton, useDraftEditing } from '@/features/nutrition/components/DraftEditor';
+import { Reveal, SCREEN_GAP, useWasLoading } from '@/features/nutrition/components/loading';
 import { useMealDraft } from '@/features/nutrition/draft';
 import { useIsOnline } from '@/features/pwa/useIsOnline';
 import { useAuth } from '@/lib/auth';
-import { Button, Screen, Text, TextField, haptics } from '@/ui';
+import { Button, Screen, SkeletonGroup, SkeletonText, Text, TextField, haptics } from '@/ui';
 
 /** Mô tả bữa ăn (NUT-04): text (or keyboard dictation) → analyze-text → edit → save. */
 export default function TextLogScreen() {
@@ -35,6 +37,9 @@ export default function TextLogScreen() {
   const analyze = useAnalyzeText();
   const save = useSaveMeal();
   const meal = t(`nutrition:mealsLower.${slot}`);
+  // First analysis: the result's shape pulses below the button. Re-analysing keeps the draft shown.
+  const firstRun = analyze.isPending && !draft;
+  const fade = useWasLoading(firstRun);
 
   const run = () =>
     analyze.mutate(
@@ -108,8 +113,14 @@ export default function TextLogScreen() {
             {analyze.error instanceof QuotaExceededError ? t('nutrition:confirm.quotaExceeded') : t('nutrition:confirm.error')}
           </Text>
         ) : null}
+        {firstRun ? (
+          <SkeletonGroup style={styles.stack}>
+            <SkeletonText variant="footnote" width="35%" />
+            <DraftEditorSkeleton />
+          </SkeletonGroup>
+        ) : null}
         {draft ? (
-          <>
+          <Reveal fade={fade} style={styles.stack}>
             <Text variant="footnote" color="secondary">
               {t('nutrition:text.result', { count: draft.items.length })}
             </Text>
@@ -125,9 +136,13 @@ export default function TextLogScreen() {
               disabled={draft.items.length === 0}
               onPress={onSave}
             />
-          </>
+          </Reveal>
         ) : null}
       </Screen>
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  stack: { gap: SCREEN_GAP },
+});

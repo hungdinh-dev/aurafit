@@ -10,7 +10,22 @@ import { readinessCoverage, readinessFactorRows } from '@/features/coach/readine
 import { useTodayReadiness } from '@/features/coach/useTodayReadiness';
 import { useCatalogNames } from '@/features/workout/catalog';
 import { useWorkoutStore } from '@/features/workout/store';
-import { Button, Card, Chip, GroupedList, Screen, Text, spacing, useTheme, type SFSymbol } from '@/ui';
+import {
+  Button,
+  Card,
+  Chip,
+  FadeIn,
+  GroupedList,
+  Screen,
+  Skeleton,
+  SkeletonGroup,
+  SkeletonText,
+  Text,
+  radii,
+  spacing,
+  useTheme,
+  type SFSymbol,
+} from '@/ui';
 
 const BAND_TONE: Record<workout.ReadinessBand, PillTone> = { low: 'warning', normal: 'neutral', high: 'tint' };
 const BAND_ICON: Record<workout.ReadinessBand, SFSymbol> = {
@@ -32,7 +47,7 @@ export default function ReadinessScreen() {
   const lighter = useWorkoutStore((s) => s.lighter);
   const setLighter = useWorkoutStore((s) => s.setLighter);
 
-  const { result, input, plan, muscles } = useTodayReadiness(today);
+  const { result, input, plan, muscles, isLoading } = useTodayReadiness(today);
   const rows = readinessFactorRows(result, input);
   const counted = rows.filter((r) => r.counted);
   const missing = rows.filter((r) => !r.counted);
@@ -51,81 +66,126 @@ export default function ReadinessScreen() {
       <BackHeader />
       <Screen title={t('coach:readinessInfo.title')}>
         <Card style={styles.card}>
-          {result.score === null ? (
-            <View style={styles.gapSm}>
-              <Text variant="headline">{t('coach:readinessInfo.none')}</Text>
-              <Text variant="subheadline" color="secondary">
-                {t('coach:readinessInfo.noneBody')}
-              </Text>
-            </View>
-          ) : (
-            <>
-              <View
-                accessible
-                accessibilityLabel={t('coach:readinessInfo.scoreA11y', { score: result.score, band })}
-                style={styles.scoreLine}>
-                <Text variant="metricLarge">{result.score}</Text>
-                <Text variant="headline" color="secondary">
-                  {t('today:scoreOutOf')}
-                </Text>
-                <View style={styles.pillWrap}>
-                  <StatusPill label={band} tone={BAND_TONE[result.band]} icon={BAND_ICON[result.band]} />
-                </View>
+          {isLoading ? (
+            <SkeletonGroup style={styles.card}>
+              <View style={styles.skeletonScoreLine}>
+                <SkeletonText variant="metricLarge" width={72} />
+                <Skeleton width={96} height={28} radius={radii.pill} />
               </View>
-              <Text variant="subheadline" weight="600">
-                {t(`workout:plan.advice.${result.recommendation}`)}
+              <SkeletonText variant="subheadline" width="80%" />
+              <SkeletonText variant="footnote" width="60%" />
+            </SkeletonGroup>
+          ) : (
+            <FadeIn style={styles.card}>
+              {result.score === null ? (
+                <View style={styles.gapSm}>
+                  <Text variant="headline">{t('coach:readinessInfo.none')}</Text>
+                  <Text variant="subheadline" color="secondary">
+                    {t('coach:readinessInfo.noneBody')}
+                  </Text>
+                </View>
+              ) : (
+                <>
+                  <View
+                    accessible
+                    accessibilityLabel={t('coach:readinessInfo.scoreA11y', { score: result.score, band })}
+                    style={styles.scoreLine}>
+                    <Text variant="metricLarge">{result.score}</Text>
+                    <Text variant="headline" color="secondary">
+                      {t('today:scoreOutOf')}
+                    </Text>
+                    <View style={styles.pillWrap}>
+                      <StatusPill label={band} tone={BAND_TONE[result.band]} icon={BAND_ICON[result.band]} />
+                    </View>
+                  </View>
+                  <Text variant="subheadline" weight="600">
+                    {t(`workout:plan.advice.${result.recommendation}`)}
+                  </Text>
+                </>
+              )}
+              <Text variant="footnote" color="secondary">
+                {[
+                  t(`coach:readinessInfo.confidence.${coverage.confidence}`),
+                  t('coach:readinessInfo.coverage', { counted: coverage.counted, total: coverage.total, pct: coverage.pct }),
+                ].join(' · ')}
               </Text>
-            </>
+            </FadeIn>
           )}
-          <Text variant="footnote" color="secondary">
-            {[
-              t(`coach:readinessInfo.confidence.${coverage.confidence}`),
-              t('coach:readinessInfo.coverage', { counted: coverage.counted, total: coverage.total, pct: coverage.pct }),
-            ].join(' · ')}
-          </Text>
         </Card>
 
-        {counted.length > 0 ? (
-          <GroupedList header={t('coach:readinessInfo.whyHeader')} footer={t('coach:readinessInfo.whyFooter')}>
-            {counted.map((row) => (
-              <View key={row.code} style={styles.factor}>
-                <FactorRow row={row} />
-              </View>
-            ))}
-          </GroupedList>
-        ) : null}
+        {isLoading ? (
+          <SkeletonGroup>
+            <GroupedList header={t('coach:readinessInfo.whyHeader')}>
+              {FACTOR_SKELETON_WIDTHS.map((w, i) => (
+                <View key={i} style={[styles.factor, styles.factorSkeleton]}>
+                  <Skeleton width={30} height={30} radius={radii.tile} />
+                  <View style={styles.factorSkeletonBody}>
+                    <View style={styles.factorSkeletonTitle}>
+                      <SkeletonText width={w} style={styles.flex} />
+                      <SkeletonText variant="metric" width={40} />
+                    </View>
+                    <Skeleton height={6} radius={3} />
+                    <SkeletonText variant="footnote" width="85%" />
+                    <SkeletonText variant="footnote" width="55%" />
+                  </View>
+                </View>
+              ))}
+            </GroupedList>
+          </SkeletonGroup>
+        ) : counted.length > 0 || missing.length > 0 ? (
+          <FadeIn style={styles.block}>
+            {counted.length > 0 ? (
+              <GroupedList header={t('coach:readinessInfo.whyHeader')} footer={t('coach:readinessInfo.whyFooter')}>
+                {counted.map((row) => (
+                  <View key={row.code} style={styles.factor}>
+                    <FactorRow row={row} />
+                  </View>
+                ))}
+              </GroupedList>
+            ) : null}
 
-        {missing.length > 0 ? (
-          <GroupedList header={t('coach:readinessInfo.missingHeader')} footer={t('coach:readinessInfo.missingFooter')}>
-            {missing.map((row) => (
-              <InfoRow
-                key={row.code}
-                icon="questionmark.circle"
-                iconColor={colors.icon.gray}
-                title={t(`coach:readinessInfo.factors.${row.code}`)}
-                body={row.missing ? t(`coach:readinessInfo.missing.${row.missing}`) : undefined}
-                onPress={
-                  row.missing === 'no_sleep' || row.missing === 'no_quality' ? () => router.push('/health/log') : undefined
-                }
-              />
-            ))}
-          </GroupedList>
+            {missing.length > 0 ? (
+              <GroupedList header={t('coach:readinessInfo.missingHeader')} footer={t('coach:readinessInfo.missingFooter')}>
+                {missing.map((row) => (
+                  <InfoRow
+                    key={row.code}
+                    icon="questionmark.circle"
+                    iconColor={colors.icon.gray}
+                    title={t(`coach:readinessInfo.factors.${row.code}`)}
+                    body={row.missing ? t(`coach:readinessInfo.missing.${row.missing}`) : undefined}
+                    onPress={
+                      row.missing === 'no_sleep' || row.missing === 'no_quality' ? () => router.push('/health/log') : undefined
+                    }
+                  />
+                ))}
+              </GroupedList>
+            ) : null}
+          </FadeIn>
         ) : null}
 
         <Card style={styles.card}>
           <Text variant="headline" accessibilityRole="header">
             {t('coach:readinessInfo.planHeader')}
           </Text>
-          <Text variant="subheadline">
-            {plan.isRestDay
-              ? t('coach:readinessInfo.restDay', { name: sessionName })
-              : t('coach:readinessInfo.session', { name: sessionName })}
-          </Text>
-          {muscleList ? (
-            <Text variant="footnote" color="secondary">
-              {t('coach:readinessInfo.muscles', { list: muscleList })}
-            </Text>
-          ) : null}
+          {isLoading ? (
+            <SkeletonGroup style={styles.card}>
+              <SkeletonText variant="subheadline" width="75%" />
+              <SkeletonText lines={2} variant="footnote" />
+            </SkeletonGroup>
+          ) : (
+            <FadeIn style={styles.card}>
+              <Text variant="subheadline">
+                {plan.isRestDay
+                  ? t('coach:readinessInfo.restDay', { name: sessionName })
+                  : t('coach:readinessInfo.session', { name: sessionName })}
+              </Text>
+              {muscleList ? (
+                <Text variant="footnote" color="secondary">
+                  {t('coach:readinessInfo.muscles', { list: muscleList })}
+                </Text>
+              ) : null}
+            </FadeIn>
+          )}
           <Text variant="footnote" color="secondary">
             {t('coach:readinessInfo.bands', {
               low: workout.READINESS_LOW,
@@ -133,7 +193,7 @@ export default function ReadinessScreen() {
               high: workout.READINESS_HIGH,
             })}
           </Text>
-          {result.recommendation === 'lighter_session' ? (
+          {!isLoading && result.recommendation === 'lighter_session' ? (
             <Chip
               label={lighter ? t('workout:plan.lighterOn') : t('workout:plan.applyLighter')}
               selected={lighter}
@@ -162,8 +222,17 @@ export default function ReadinessScreen() {
   );
 }
 
+const FACTOR_SKELETON_WIDTHS = ['46%', '58%', '38%'] as const;
+
 const styles = StyleSheet.create({
+  /** Same gap as the Screen's direct children (default 20). */
+  block: { gap: 20 },
+  flex: { flex: 1 },
   card: { gap: spacing.md },
+  skeletonScoreLine: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  factorSkeleton: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+  factorSkeletonBody: { flex: 1, minWidth: 0, gap: spacing.xs },
+  factorSkeletonTitle: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   gapSm: { gap: spacing.sm },
   scoreLine: { flexDirection: 'row', alignItems: 'baseline', gap: 2, flexWrap: 'wrap' },
   pillWrap: { marginLeft: spacing.md, alignSelf: 'center' },

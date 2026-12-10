@@ -21,12 +21,15 @@ type AuthState = {
   initialized: boolean;
   /** __DEV__ only: browse the app without an account (no Supabase configured). */
   devPreview: boolean;
+  /** A sign-out is running – the root layout covers the app with "Signing out…" until it ends. */
+  signingOut: boolean;
 };
 
 export const useAuthStore = create<AuthState>(() => ({
   session: null,
   initialized: false,
   devPreview: false,
+  signingOut: false,
 }));
 
 let listening = false;
@@ -277,11 +280,15 @@ function clearLocalUserData(): void {
 export type SignOutScope = 'local' | 'global';
 
 export async function signOut(scope: SignOutScope = 'local'): Promise<void> {
-  useAuthStore.setState({ devPreview: false });
-  clearLocalUserData();
-  if (!isSupabaseConfigured) return;
-  const { error } = await supabase.auth.signOut({ scope });
-  if (error) throw error;
+  useAuthStore.setState({ devPreview: false, signingOut: true });
+  try {
+    clearLocalUserData();
+    if (!isSupabaseConfigured) return;
+    const { error } = await supabase.auth.signOut({ scope });
+    if (error) throw error;
+  } finally {
+    useAuthStore.setState({ signingOut: false });
+  }
 }
 
 /** Revokes every other session of the user; this device stays signed in (screen 56). */

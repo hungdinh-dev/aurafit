@@ -1,10 +1,22 @@
 import type { nutrition } from '@aurafit/core';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useFormat } from '@/features/coach/lib/format';
 import { usePrefs } from '@/features/settings/prefs';
-import { Card, ProgressBar, ProgressRing, Text, spacing, useTheme } from '@/ui';
+import {
+  Card,
+  FadeIn,
+  ProgressBar,
+  ProgressRing,
+  Skeleton,
+  SkeletonGroup,
+  SkeletonText,
+  Text,
+  radii,
+  spacing,
+  useTheme,
+} from '@/ui';
 
 import type { NutritionTargetRow } from '../api';
 
@@ -12,15 +24,21 @@ type MacroKey = 'protein' | 'carb' | 'fat' | 'sugar' | 'fiber' | 'sodium';
 
 const ratio = (v: number, t: number | null | undefined) => (t && t > 0 ? v / t : 0);
 
+const RING_SIZE = 112;
+const BAR_HEIGHT = 4;
+
 /** kcal ring + macro bars (NUT-01 / NUT-12) – Today screen. */
 export function NutritionCard({
   consumed,
   targets,
   footer,
+  loading = false,
 }: {
   consumed: nutrition.Nutrients;
   targets: NutritionTargetRow | null;
   footer?: React.ReactNode;
+  /** First load: pulsing ring and macro values (the macro labels stay); the numbers fade in after. */
+  loading?: boolean;
 }) {
   const { t } = useTranslation('today');
   const { colors } = useTheme();
@@ -43,10 +61,35 @@ export function NutritionCard({
 
   const kcalLabel = left == null ? t('noData') : `${f.num(Math.abs(left))} ${over ? t('kcalOver') : t('kcalLeft')}`;
 
+  if (loading) {
+    return (
+      <Card padding={0}>
+        <SkeletonGroup style={styles.body}>
+          <Skeleton width={RING_SIZE} height={RING_SIZE} radius={radii.pill} />
+          <View style={styles.macros}>
+            {rows.map((m) => (
+              <View key={m.key} style={styles.macro}>
+                <View style={styles.macroHead}>
+                  <Text variant="caption" color="secondary">
+                    {t(`macros.${m.key}`)}
+                  </Text>
+                  <SkeletonText variant="caption" width={52} />
+                </View>
+                <Skeleton height={BAR_HEIGHT} radius={BAR_HEIGHT / 2} />
+              </View>
+            ))}
+          </View>
+        </SkeletonGroup>
+        {footer}
+      </Card>
+    );
+  }
+
   return (
     <Card padding={0}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18, padding: spacing.lg }}>
+      <FadeIn style={styles.body}>
         <ProgressRing
+          size={RING_SIZE}
           progress={ratio(consumed.kcal, kcalTarget)}
           color={over ? colors.warning : undefined}
           accessibilityLabel={kcalLabel}>
@@ -55,14 +98,14 @@ export function NutritionCard({
             {over ? t('kcalOver') : t('kcalLeft')}
           </Text>
         </ProgressRing>
-        <View style={{ flex: 1, gap: spacing.sm + 1 }}>
+        <View style={styles.macros}>
           {rows.map((m) => {
             const value = m.target != null
               ? t(m.unit === 'g' ? 'gramsOf' : 'mgOf', { value: f.num(m.value), target: f.num(m.target) })
               : f.num(m.value);
             return (
-              <View key={m.key} style={{ gap: spacing.xs }}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+              <View key={m.key} style={styles.macro}>
+                <View style={styles.macroHead}>
                   <Text variant="caption" color="secondary">
                     {t(`macros.${m.key}`)}
                   </Text>
@@ -72,6 +115,7 @@ export function NutritionCard({
                 </View>
                 <ProgressBar
                   progress={ratio(m.value, m.target)}
+                  height={BAR_HEIGHT}
                   color={m.color}
                   accessibilityLabel={`${t(`macros.${m.key}`)} ${value}`}
                 />
@@ -79,8 +123,15 @@ export function NutritionCard({
             );
           })}
         </View>
-      </View>
+      </FadeIn>
       {footer}
     </Card>
   );
 }
+
+const styles = StyleSheet.create({
+  body: { flexDirection: 'row', alignItems: 'center', gap: 18, padding: spacing.lg },
+  macros: { flex: 1, gap: spacing.sm + 1 },
+  macro: { gap: spacing.xs },
+  macroHead: { flexDirection: 'row', justifyContent: 'space-between' },
+});

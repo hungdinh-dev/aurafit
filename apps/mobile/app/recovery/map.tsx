@@ -5,11 +5,12 @@ import { View } from 'react-native';
 
 import { Legend } from '@/features/recovery/components/Legend';
 import { MuscleMap, type MuscleMapValue, type MuscleMapView } from '@/features/recovery/components/MuscleMap';
+import { MuscleMapSkeleton } from '@/features/recovery/components/MuscleMapSkeleton';
 import { VOLUME_COLORS, useRecovery, useWeeklyVolume } from '@/features/recovery/useRecovery';
 import { useCatalogNames } from '@/features/workout/catalog';
 import { PushedHeader } from '@/features/workout/components/common';
 import { useWorkoutFormat } from '@/features/workout/useFormat';
-import { Card, Screen, SegmentedControl, Text, spacing } from '@/ui';
+import { Card, FadeIn, Screen, SegmentedControl, Skeleton, SkeletonGroup, SkeletonText, Text, spacing } from '@/ui';
 
 type Mode = 'volume' | 'recovery';
 const VOLUME_BANDS: readonly workout.VolumeMapBand[] = ['low', 'moderate', 'high', 'very_high'];
@@ -26,7 +27,8 @@ export default function MuscleMapScreen() {
   const [view, setView] = useState<MuscleMapView>('front');
   const [selected, setSelected] = useState<workout.MuscleHeadCode>('chest_upper');
   const recovery = useRecovery();
-  const { volume } = useWeeklyVolume();
+  const { volume, isLoading: volumeLoading } = useWeeklyVolume();
+  const loading = recovery.isLoading || volumeLoading;
 
   const values: Partial<Record<workout.MuscleHeadCode, MuscleMapValue>> = {};
   for (const code of workout.MUSCLE_HEAD_CODES) {
@@ -71,23 +73,41 @@ export default function MuscleMapScreen() {
         onChange={setView}
       />
       <Card level="nested" padding={12} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-        <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: values[selected]?.color }} />
+        {loading ? (
+          <Skeleton width={12} height={12} radius={6} />
+        ) : (
+          <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: values[selected]?.color }} />
+        )}
         <Text variant="subheadline" weight="600" style={{ flex: 1 }}>
           {names.headFull(selected)}
         </Text>
-        <Text variant="footnote" color="secondary">
-          {chip}
-        </Text>
+        {loading ? (
+          <SkeletonGroup>
+            <SkeletonText variant="footnote" width={96} />
+          </SkeletonGroup>
+        ) : (
+          <FadeIn>
+            <Text variant="footnote" color="secondary">
+              {chip}
+            </Text>
+          </FadeIn>
+        )}
       </Card>
-      <MuscleMap
-        view={view}
-        values={values}
-        selected={selected}
-        onPressHead={setSelected}
-        valueLabel={(code, v) =>
-          mode === 'volume' ? fmt.num(volume.byHead[code], 1) : v ? `${Math.round(v.percent)}%` : '–'
-        }
-      />
+      {loading ? (
+        <MuscleMapSkeleton view={view} />
+      ) : (
+        <FadeIn>
+          <MuscleMap
+            view={view}
+            values={values}
+            selected={selected}
+            onPressHead={setSelected}
+            valueLabel={(code, v) =>
+              mode === 'volume' ? fmt.num(volume.byHead[code], 1) : v ? `${Math.round(v.percent)}%` : '–'
+            }
+          />
+        </FadeIn>
+      )}
       <Legend
         items={
           mode === 'volume'
@@ -103,15 +123,23 @@ export default function MuscleMapScreen() {
               }))
         }
       />
-      <Text variant="footnote" color="secondary">
-        {t('map.summary', {
-          total: summary.totalSets,
-          high: names.headFull(summary.highest.head),
-          highSets: fmt.num(summary.highest.sets, 1),
-          low: names.headFull(summary.lowest.head),
-          lowSets: fmt.num(summary.lowest.sets, 1),
-        })}
-      </Text>
+      {loading ? (
+        <SkeletonGroup>
+          <SkeletonText lines={2} variant="footnote" />
+        </SkeletonGroup>
+      ) : (
+        <FadeIn>
+          <Text variant="footnote" color="secondary">
+            {t('map.summary', {
+              total: summary.totalSets,
+              high: names.headFull(summary.highest.head),
+              highSets: fmt.num(summary.highest.sets, 1),
+              low: names.headFull(summary.lowest.head),
+              lowSets: fmt.num(summary.lowest.sets, 1),
+            })}
+          </Text>
+        </FadeIn>
+      )}
       <Text variant="caption" color="tertiary">
         {t('map.placeholder')}
       </Text>
