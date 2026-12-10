@@ -12,7 +12,8 @@ import { Button, Screen, Text, spacing } from '@/ui';
 /**
  * Welcome & sign-in entry (mockup: Welcome.dc.html, screen 15 – ONB-01, ONB-02).
  * Web hides Google until the project has the provider enabled; email (screen 64) is then the
- * primary action.
+ * primary action. Buttons say "Sign in": "Continue with…" read as sign-up only, and returning
+ * users looked for a sign-in button that wasn't there.
  */
 export default function WelcomeScreen() {
   const { t } = useTranslation(['auth', 'common']);
@@ -56,6 +57,10 @@ export default function WelcomeScreen() {
             {authErrorMessage(google.error, t)}
           </Text>
         ) : null}
+        {/* Same buttons for returning and new users: signing in creates the account the first time. */}
+        <Text variant="footnote" color="secondary" align="center">
+          {t('auth:welcome.newUser')}
+        </Text>
         <Text variant="caption" color="secondary" align="center" style={styles.legal}>
           {t('auth:welcome.legal')}
         </Text>

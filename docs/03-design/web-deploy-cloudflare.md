@@ -12,11 +12,11 @@ Cách làm giống brain-rizz:
 
 Khác brain-rizz: AuraFit **không có game server**, nên không cần Render, Fly hay UptimeRobot. Phần chạy nền là Edge Function và pg_cron, nằm luôn trong Supabase.
 
-### Bản đang chạy (điền sau khi deploy)
+### Bản đang chạy
 
 | Thành phần | Địa chỉ | Ghi chú |
 |---|---|---|
-| Web | `https://aurafit.pages.dev` (chờ tạo; nếu tên đã có người dùng, Cloudflare thêm hậu tố) | Cloudflare Pages Free. Tự build khi push `main`; các nhánh khác có bản preview riêng |
+| Web | `https://aurafit-cxp.pages.dev` (deploy đầu 10/12/2026) | Cloudflare Pages Free, project tên `aurafit`. `aurafit.pages.dev` đã có người khác dùng nên Cloudflare thêm hậu tố `-cxp`. Đổi tên project **không** đổi được địa chỉ này. Tự build khi push `main`; các nhánh khác có bản preview riêng |
 | Dữ liệu, API | Supabase `benfpcvucjkcfsjvuflv` (Singapore, gói Free) | Edge Function `analyze-meal`, `analyze-text`, `close-day`, `weekly-review`, `export-data`, `delete-account`. Cron `close-day` chạy mỗi giờ, `weekly-review` chạy tối Chủ nhật |
 | Đăng nhập | Google (Testing) + mã OTP qua email | Máy gửi mail mặc định của Supabase chỉ gửi tới email thành viên team project, nên người beta khác đăng nhập bằng Google (xem bước 6) |
 | AI | Gemini, key đặt trong Edge Function secrets | Hạn mức 15 ảnh và 50 lần mô tả mỗi ngày cho mỗi tài khoản |
@@ -28,7 +28,7 @@ Khác brain-rizz: AuraFit **không có game server**, nên không cần Render, 
 |---|---|---|---|
 | 1 | Áp backend đợt 3–4: 3 migration, Edge Function `export-data` và `delete-account`, 2 cron, tạo lại type `@aurafit/db` | Phiên Claude Code CLI (tab c3) | `.claude/aurafit-backend-wave3-4.md` |
 | 2 | Đặt các secret mà phiên CLI đang chờ (cron, `GEMINI_API_KEY`) trong Supabase Dashboard, rồi trả lời "xong" ở tab c3 | Bạn | Hướng dẫn trong tab c3; `m0-checklist.md` §4 |
-| 3 | Tạo project Cloudflare Pages và nhập biến môi trường. Build đầu tiên ra địa chỉ `https://<tên>.pages.dev` | Bạn | §2 |
+| 3 | ✅ Tạo project Cloudflare Pages và nhập biến môi trường. Build đầu tiên ra `https://aurafit-cxp.pages.dev` | Bạn | §2 |
 | 4 | Supabase → Authentication → URL Configuration: Site URL và Redirect URLs theo địa chỉ ở bước 3 | Bạn | §7 |
 | 5 | Google: bật provider trong Supabase. Thêm địa chỉ Pages vào **Authorized JavaScript origins** của client Web. Bật **Manual linking** để nút "Liên kết Google" chạy | Bạn | `m0-checklist.md` §1 |
 | 6 | Email: mẫu Magic Link có `{{ .Token }}`. Muốn người ngoài team nhận được mã OTP thì cần Custom SMTP (Resend, Brevo…), mà SMTP lại cần tên miền | Bạn | `m0-checklist.md` §2, `backend-config-plan.md` §1.5 |
@@ -37,7 +37,8 @@ Khác brain-rizz: AuraFit **không có game server**, nên không cần Render, 
 Ghi chú:
 - **Google ở chế độ Testing:** brain-rizz đã thử thực tế: app chỉ xin `openid`, `email`, `profile` nên **mọi tài khoản Google đều đăng nhập được**, không cần thêm Test users. Điểm trừ: màn chọn tài khoản của Google hiện domain `benfpcvucjkcfsjvuflv.supabase.co` thay vì tên app. Muốn hiện tên và logo phải Publish app, xác minh thương hiệu và có trang chính sách quyền riêng tư.
 - **Ai cũng đăng ký được:** link công khai thì ai cũng tạo được tài khoản và dùng hạn mức AI. Hiện chưa có allowlist (`backend-config-plan.md` §1.4). Với beta nhỏ, chỉ gửi link cho người quen; `robots.txt` đã chặn Google index trang.
-- **Chưa có tên miền riêng:** phiên đăng nhập và bản PWA đã cài gắn với địa chỉ `*.pages.dev`. Sau này chuyển sang tên miền riêng thì người dùng phải đăng nhập lại và cài lại app.
+- **Chưa có tên miền riêng:** phiên đăng nhập và bản PWA đã cài gắn với địa chỉ `aurafit-cxp.pages.dev`. Sau này chuyển sang tên miền riêng thì người dùng phải đăng nhập lại và cài lại app.
+- **Có thể đổi tên app:** "AuraFit" trùng tên một hãng đồng hồ nên có thể sẽ đổi. Lúc đó không cần tạo lại project Pages: mua tên miền theo tên mới, gắn vào project (Custom domains, §4), rồi thêm tên miền mới vào Supabase (§7) và Google (Authorized JavaScript origins).
 - **CI không chặn deploy:** brain-rizz chỉ deploy server khi CI xanh (`checksPass` trên Render). Cloudflare Pages ở đây build mọi commit lên `main` bất kể CI. GitHub Actions của tài khoản từng bị khoá vì thanh toán (`m0-checklist.md`), nên trước khi push `main` hãy chạy `npm run typecheck && npm run lint && npm test`.
 - **Supabase Free** có thể tạm dừng project nếu lâu không có hoạt động (Supabase gửi email báo trước). Khi đã có người dùng hằng ngày thì không đáng lo.
 
@@ -68,7 +69,7 @@ Không chọn "Continue with GitHub" ở đầu trang: đó là luồng Workers 
 
 | Mục | Giá trị |
 |---|---|
-| Project name | `aurafit` → địa chỉ `aurafit.pages.dev` (nếu tên đã có người dùng, Cloudflare thêm hậu tố) |
+| Project name | `aurafit` → địa chỉ thực tế `aurafit-cxp.pages.dev` (tên đã có người dùng nên Cloudflare thêm hậu tố, chốt lúc tạo project) |
 | Production branch | `main` |
 | Framework preset | None |
 | Build command | `npm run build:web` |
@@ -103,9 +104,9 @@ Tổng `dist` ~5,5 MB. JS lúc mở trang ~3,6 MB thô ≈ 870 KB gzip / 700 KB 
 
 ## 4. Preview và tên miền
 
-- **Preview:** mỗi lần push nhánh khác `main` → `https://<hash>.aurafit.pages.dev` + bí danh theo nhánh `https://<tên-nhánh>.aurafit.pages.dev` (`feat/abc` → `feat-abc`). Preview tự có `X-Robots-Tag: noindex`. Muốn chỉ mình xem được: Settings → General → bật Cloudflare Access cho preview. Chọn nhánh nào được build preview ở Settings → Build → Branch control.
+- **Preview:** mỗi lần push nhánh khác `main` → `https://<hash>.aurafit-cxp.pages.dev` + bí danh theo nhánh `https://<tên-nhánh>.aurafit-cxp.pages.dev` (`feat/abc` → `feat-abc`). Preview tự có `X-Robots-Tag: noindex`. Muốn chỉ mình xem được: Settings → General → bật Cloudflare Access cho preview. Chọn nhánh nào được build preview ở Settings → Build → Branch control.
 - Preview dùng **chung project Supabase thật** (hiện chỉ có một) → chỉ thử bằng tài khoản thử.
-- **Tên miền riêng:** project → Custom domains → Set up a domain. Tên miền quản lý DNS ở Cloudflare thì tự cấu hình; subdomain ở nơi khác thì thêm CNAME trỏ `aurafit.pages.dev`; tên miền gốc (apex) cần chuyển DNS về Cloudflare.
+- **Tên miền riêng:** project → Custom domains → Set up a domain. Tên miền quản lý DNS ở Cloudflare thì tự cấu hình; subdomain ở nơi khác thì thêm CNAME trỏ `aurafit-cxp.pages.dev`; tên miền gốc (apex) cần chuyển DNS về Cloudflare.
 - **Chốt tên miền trước beta (rủi ro W5):** phiên đăng nhập nằm trong `localStorage` theo từng origin → đổi tên miền thì người dùng phải cài lại PWA và đăng nhập lại.
 
 ## 5. Điều hướng SPA – không cần rule
@@ -141,11 +142,12 @@ Dashboard → Authentication → URL Configuration (và sửa `supabase/config.t
 
 | Mục | Giá trị |
 |---|---|
-| **Site URL** | `https://<tên-miền>` (chưa có tên miền thì `https://aurafit.pages.dev`) |
-| **Redirect URLs** | `https://<tên-miền>/auth/callback` |
-| | `https://aurafit.pages.dev/auth/callback` |
-| | `https://*.aurafit.pages.dev/auth/callback` – mọi preview (hash + bí danh nhánh). Chỉ khớp project của mình; **không** dùng `https://*.pages.dev/**` |
-| | `http://localhost:8091/**` – máy phát triển |
+| **Site URL** | `https://aurafit-cxp.pages.dev` (khi có tên miền riêng thì đổi thành `https://<tên-miền>`) |
+| **Redirect URLs** | `https://aurafit-cxp.pages.dev/auth/callback` |
+| | `https://*.aurafit-cxp.pages.dev/auth/callback` – mọi preview (hash + bí danh nhánh). Chỉ khớp project của mình; **không** dùng `https://*.pages.dev/**` |
+| | `http://localhost:8091/**` – máy phát triển (`expo start --web`) |
+| | `http://localhost:8092/**` – bản build chạy ở máy (`preview:web`, §10) |
+| | Khi có tên miền riêng: thêm `https://<tên-miền>/auth/callback` |
 | | Giữ cho native: `aurafit://auth/callback`, `exp://**` |
 
 Thêm các origin trên (không có `/auth/callback`) vào secret `ALLOWED_ORIGINS` khi khoá CORS Edge Function (`backend-config-plan.md` §3).
@@ -155,7 +157,7 @@ Thêm các origin trên (không có `/auth/callback`) vào secret `ALLOWED_ORIGI
 1. `curl -sI https://<tên-miền>/today` → `200`, có `content-security-policy`, `strict-transport-security`; file trong `/_expo/static/` có `cache-control: … immutable`.
 2. Mở DevTools → Console: không có lỗi CSP khi đăng nhập OTP, mở Nhật ký, chụp/tải ảnh món, quét mã vạch. (Nếu thấy cảnh báo CSP về `new Function`: đó là zod tự thử xem có được sinh code không, lỗi đã được bắt nên vô hại; tắt hẳn bằng `z.config({ jitless: true })`.)
 3. Chrome desktop/Android: biểu tượng "Cài đặt" xuất hiện; Application → Manifest không báo lỗi.
-4. iPhone Safari: Chia sẻ → Thêm vào MH chính → mở bản cài: icon, tên "AuraFit", nội dung tràn dưới thanh trạng thái đúng safe area. `black-translucent` cho chữ thanh trạng thái màu trắng – **kiểm tra ở giao diện Sáng** trên máy thật.
+4. iPhone Safari: Chia sẻ → Thêm vào MH chính → mở bản cài: icon, tên "AuraFit", nội dung tràn dưới thanh trạng thái đúng safe area. `black-translucent` cho chữ thanh trạng thái màu trắng – **kiểm tra ở giao diện Sáng** trên máy thật. Một số bản iOS 26 trả `env(safe-area-inset-top)` = 0 trong app cài từ màn hình chính, làm nội dung nằm dưới đồng hồ và pin. App tự bù bằng chiều cao thanh trạng thái theo cỡ máy (`src/features/pwa/safeArea.ts`, gắn ở `app/_layout.tsx`): nút VI/EN ở màn chào mừng phải nằm hẳn dưới pin.
 5. `curl -sI https://<tên-miền>/sw.js` → `cache-control: no-cache`, `content-type: application/javascript`; trong file có `const BUILD = "<16 ký tự>"` (không phải `'unversioned'` – nếu thấy thì `sw:build` chưa chạy). DevTools → Application → Service workers: `activated`; Network → Offline → tải lại vẫn mở app (§10).
 
 ## 9. Icon

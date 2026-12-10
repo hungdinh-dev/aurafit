@@ -8,6 +8,7 @@ import { useEffect } from 'react';
 
 import { useOnboardingStatus } from '@/features/profile/api';
 import { PwaBanners } from '@/features/pwa/components/PwaBanners';
+import { SafeAreaFix } from '@/features/pwa/components/SafeAreaFix';
 import { startPwa } from '@/features/pwa/start';
 import { useLanguageReady } from '@/i18n';
 import { startAuthListener, useAuth } from '@/lib/auth';
@@ -21,17 +22,20 @@ startPwa();
 
 export default function RootLayout() {
   return (
-    <GestureRoot style={{ flex: 1 }}>
-      <QueryClientProvider client={queryClient}>
-        <AppTheme>
-          <RootNavigator />
-          {/* Web only: offline / sync / "new version" banners (screen 39). Native renders nothing. */}
-          <PwaBanners />
-          {/* Web only: draws `dialog.confirm/choose/notify` (native uses system alerts, renders nothing). */}
-          <DialogHost />
-        </AppTheme>
-      </QueryClientProvider>
-    </GestureRoot>
+    // Web only: iPhone Home Screen app can report a 0 top inset on iOS 26 (features/pwa/safeArea.ts).
+    <SafeAreaFix>
+      <GestureRoot style={{ flex: 1 }}>
+        <QueryClientProvider client={queryClient}>
+          <AppTheme>
+            <RootNavigator />
+            {/* Web only: offline / sync / "new version" banners (screen 39). Native renders nothing. */}
+            <PwaBanners />
+            {/* Web only: draws `dialog.confirm/choose/notify` (native uses system alerts, renders nothing). */}
+            <DialogHost />
+          </AppTheme>
+        </QueryClientProvider>
+      </GestureRoot>
+    </SafeAreaFix>
   );
 }
 

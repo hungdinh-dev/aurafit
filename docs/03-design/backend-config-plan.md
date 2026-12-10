@@ -42,7 +42,7 @@ Dashboard → Authentication → URL Configuration, và sửa `supabase/config.t
 |---|---|
 | **Site URL** | `https://<tên-miền>` (thay `aurafit://`). App native luôn tự truyền địa chỉ quay về nên không bị ảnh hưởng |
 | **Redirect URLs** | `https://<tên-miền>/auth/callback` |
-| | Preview Cloudflare Pages, **giới hạn theo project**: `https://*.aurafit.pages.dev/**` (đổi `aurafit` thành tên project thật). Không dùng `https://*.pages.dev/**` vì mọi project Pages của người khác cũng khớp |
+| | Preview Cloudflare Pages, **giới hạn theo project**: `https://*.aurafit-cxp.pages.dev/**` (địa chỉ thật của project, xem `web-deploy-cloudflare.md`). Không dùng `https://*.pages.dev/**` vì mọi project Pages của người khác cũng khớp |
 | | Máy phát triển: `http://localhost:8091/**` (Expo web, cấu hình `aurafit-web-dev`) |
 | | Giữ cho native: `aurafit://auth/callback`, `exp://**` |
 

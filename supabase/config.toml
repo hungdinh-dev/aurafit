@@ -34,10 +34,19 @@ file_size_limit = "20MiB"
 
 [auth]
 enabled = true
-site_url = "aurafit://"
+site_url = "https://aurafit-cxp.pages.dev"
 # Must match apps/mobile/src/lib/auth.ts authRedirectUri(): aurafit://auth/callback in builds,
-# exp://<host>:<port>/--/auth/callback in Expo Go (hence the wildcard).
-additional_redirect_urls = ["aurafit://auth/callback", "exp://**"]
+# exp://<host>:<port>/--/auth/callback in Expo Go (hence the wildcard), <origin>/auth/callback on web
+# (Cloudflare Pages production + previews, expo start --web on 8091, preview:web on 8092).
+# Keep in step with Dashboard → Authentication → URL Configuration (docs/03-design/web-deploy-cloudflare.md §7).
+additional_redirect_urls = [
+  "aurafit://auth/callback",
+  "exp://**",
+  "https://aurafit-cxp.pages.dev/auth/callback",
+  "https://*.aurafit-cxp.pages.dev/auth/callback",
+  "http://localhost:8091/**",
+  "http://localhost:8092/**",
+]
 jwt_expiry = 3600
 enable_refresh_token_rotation = true
 enable_signup = true
