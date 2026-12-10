@@ -1,0 +1,129 @@
+{
+  "title": "Help",
+  "docTitle": "Help & feedback",
+  "entry": {
+    "title": "Help & feedback",
+    "subtitle": "FAQ, report a bug"
+  },
+  "search": {
+    "label": "Search questions",
+    "placeholder": "Search questions, e.g. calories, streak"
+  },
+  "faqTitle": "Frequently asked questions",
+  "faqResults_one": "{{count}} result",
+  "faqResults_other": "{{count}} results",
+  "noResults": "No question matches. Send your question to the team below.",
+  "faq": {
+    "score": {
+      "q": "How is today's score calculated?",
+      "a": "The score runs from 0 to 100 across 6 parts: food 40, sleep 20, training 15, water 10, habits 10, weight 5. During the day the app estimates it on your device; the server finalises it at 3 am the next morning. Tap the score on Today to see each part and what you can still earn."
+    },
+    "streak": {
+      "q": "How do streaks and shields work?",
+      "a": "A day that reaches the streak threshold (Gentle 60, Standard 70, Hardcore 80 points) adds 1 to your streak. A day of 95 points or more gives 1 shield fragment; 3 fragments make a shield, and you can hold up to 3. When a day falls short, a shield keeps your streak automatically; on Hardcore you have to arm the shield yourself before the day closes."
+    },
+    "ai_photo": {
+      "q": "How accurate are AI photo calories?",
+      "a": "They are estimates: oil, sauces and portion sizes are hard to see in a photo, so numbers can be off. The app shows how confident it is, asks up to 3 quick questions (for example fried or boiled) and lets you fix names and portions before saving. Shoot from above, in good light, with the whole plate in view. If a number is still wrong, send “Wrong nutrition for a dish” below."
+    },
+    "free_day": {
+      "q": "What is a free day?",
+      "a": "A relaxed eating day: the calorie and sugar checks count as met, but you still log your meals. How many free days you get per week depends on your strictness and can be changed in Settings. Going over the weekly allowance costs points (except on Gentle), or you can use a shield."
+    },
+    "targets": {
+      "q": "Why did my calorie target change?",
+      "a": "The first number comes from a formula and can be off by about ±10 %. Every Sunday, if you weighed in at least 4 times and logged food on at least 10 of the last 14 days, the app recalculates your TDEE from what you actually ate and your weight trend, then adjusts the target. You can recalculate any time under Me → Calculators."
+    },
+    "workouts": {
+      "q": "How do I log a workout?",
+      "a": "On the Train tab, pick a program template so the app schedules sessions and suggests a weight for every set, or start a quick sample session. During the session, tap to log each set; the app runs the rest timer and adjusts the weight of the next sets. Tap Finish for the summary and new records. If saving to the server fails, your sets stay on the device."
+    },
+    "privacy": {
+      "q": "Who can see my data?",
+      "a": "Only you. Your data lives in your account and is protected per user; meal photos are kept in private storage. For photo analysis, the photo is sent to an AI service to estimate the dishes. Friends only see meals you choose to share to your story, and only until the end of that day. Export or delete your data in Settings → Data & privacy."
+    },
+    "install": {
+      "q": "How do I add AuraFit to my Home Screen?",
+      "a": "iPhone: open it in Safari, tap the Share button and choose “Add to Home Screen”. Android: open it in Chrome, open the menu and choose “Install app”. On iPhone the installed app has its own storage, so you sign in once more inside the installed app."
+    },
+    "offline": {
+      "q": "What happens when I'm offline?",
+      "a": "What you just opened stays visible for a while. Photo analysis, saving meals and syncing with your account need a connection – try again once you are back online. A workout in progress is kept on the device, even if you reload the page."
+    },
+    "apple_health": {
+      "q": "Does the web version sync with Apple Health?",
+      "a": "Not yet. Browsers cannot read Apple Health data, so the connection will come with the iPhone app. On the web you log weight and sleep by hand on the Health screen – it only takes a few seconds."
+    }
+  },
+  "expandA11y": "Show answer",
+  "collapseA11y": "Hide answer",
+  "feedback": {
+    "title": "Send feedback",
+    "reportBug": "Report a bug",
+    "reportBugSub": "Tell us what you were doing when it happened",
+    "kindLabel": "Type",
+    "kinds": {
+      "idea": "Suggestion",
+      "bug": "Bug",
+      "ai_wrong": "Wrong nutrition for a dish"
+    },
+    "dish": "Dish",
+    "dishPlaceholder": "e.g. Bún bò Huế, 1 bowl",
+    "body": "Description",
+    "hints": {
+      "idea": "What should AuraFit do better?",
+      "bug": "What were you doing when it went wrong? Which screen, which button?",
+      "ai_wrong": "Which number is wrong and what do you think it should be? e.g. calories too high."
+    },
+    "counter": "{{count}}/{{max}}",
+    "counterA11y": "{{count}} of {{max}} characters",
+    "empty": "Please add a short description so the team understands.",
+    "attached": "Sent automatically: AuraFit {{version}} · {{platform}} · {{language}} and your account ID. No health data or photos.",
+    "send": "Send feedback",
+    "sentTitle": "Sent. Thank you!",
+    "sentBody": "Feedback reference #{{ref}}. The team reads every message to make AuraFit better.",
+    "again": "Send more feedback",
+    "signIn": "Sign in to send feedback from the app. You can still copy or share your message to send it to the team.",
+    "errors": {
+      "unavailable": "The server is not accepting in-app feedback yet. Your message is still here – copy or share it to send it to the team.",
+      "network": "You're offline, so it wasn't sent. Your message is still here – try again when you're online, or share it to send later.",
+      "rate_limited": "You've sent a lot of feedback today. Please try again tomorrow.",
+      "not_signed_in": "Your session has ended. Sign in again to send it, or share your message.",
+      "invalid": "Please add a short description so the team understands.",
+      "unknown": "It wasn't sent. Please try again, or share your message with the team."
+    },
+    "retry": "Try again",
+    "copy": "Copy message",
+    "copied": "Feedback message copied.",
+    "copyFailed": "Couldn't copy. Select and copy the description by hand.",
+    "share": "Share message",
+    "email": "Send email",
+    "subject": "AuraFit feedback · {{kind}}",
+    "shareText": "AuraFit feedback · {{kind}}",
+    "shareDish": "Dish: {{dish}}",
+    "shareFooter": "AuraFit {{version}} · {{platform}}"
+  },
+  "platforms": {
+    "ios": "iOS",
+    "android": "Android",
+    "web": "web"
+  },
+  "languages": {
+    "vi": "Vietnamese",
+    "en": "English"
+  },
+  "about": {
+    "title": "About",
+    "version": "Version {{version}} ({{platform}})",
+    "build": "Build {{build}}"
+  },
+  "legal": {
+    "title": "Legal",
+    "terms": "Terms of Use",
+    "privacy": "Privacy Policy",
+    "licenses": "Open-source licenses",
+    "drafting": "In preparation",
+    "openHint": "Opens in the browser"
+  },
+  "disclaimer": "AuraFit does not replace advice from a doctor or dietitian."
+}

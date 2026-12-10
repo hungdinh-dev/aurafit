@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>AuraFit – Passkey và xác minh 2 bước</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>
+body{margin:0}
+.af{--font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue','Segoe UI',Roboto,sans-serif;--num:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,sans-serif;font-family:var(--font);color:var(--label);background:var(--bg);-webkit-font-smoothing:antialiased;box-sizing:border-box}
+.af *{box-sizing:border-box}
+.af.dark{--bg:#000000;--bg-elev:#0E0E10;--surface:#1C1C1E;--surface-2:#2C2C2E;--surface-3:#3A3A3C;--label:#FFFFFF;--label-2:#A1A1A8;--label-3:#8E8E93;--sep:#38383A;--fill:rgba(120,120,128,0.32);--fill-2:rgba(120,120,128,0.20);--accent:#4BE3A7;--accent-text:#4BE3A7;--on-accent:#00140C;--accent-soft:rgba(75,227,167,0.16);--success:#30D158;--warning:#FFB340;--danger:#FF6961;--danger-soft:rgba(255,69,58,0.16);--info:#5AB0FF;--protein:#8F84FF;--carb:#5AB0FF;--fat:#FFB36B;--sugar:#F58FB4;--water:#40C8E0;--sleep:#A79FFF;--fiber:#7BD88F;--rec-0:#4BE3A7;--rec-1:#6E6B7C;--rec-2:#A0678F;--rec-3:#D0577F;--rec-4:#FF6A8A;--glass-bg:rgba(28,28,30,0.72);--glass-solid:#2C2C2E;--glass-border:rgba(255,255,255,0.22);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.16),0 10px 30px rgba(0,0,0,0.5);--accent-glass:rgba(75,227,167,0.88);--scrim:rgba(0,0,0,0.55);--shadow-card:none}
+.af.light{--bg:#F2F2F7;--bg-elev:#FFFFFF;--surface:#FFFFFF;--surface-2:#F2F2F7;--surface-3:#E5E5EA;--label:#000000;--label-2:#636366;--label-3:#6E6E73;--sep:#D1D1D6;--fill:rgba(120,120,128,0.16);--fill-2:rgba(120,120,128,0.10);--accent:#0B7A53;--accent-text:#096B49;--on-accent:#FFFFFF;--accent-soft:rgba(11,122,83,0.10);--success:#1B7F37;--warning:#B25000;--danger:#D70015;--danger-soft:rgba(215,0,21,0.08);--info:#0062CC;--protein:#5E52E0;--carb:#1A6DBF;--fat:#A8590F;--sugar:#B83A72;--water:#08758C;--sleep:#6F63E0;--fiber:#2B7A3E;--rec-0:#12A272;--rec-1:#A9A6B8;--rec-2:#C27AA8;--rec-3:#D9507B;--rec-4:#E8335F;--glass-bg:rgba(250,250,252,0.72);--glass-solid:#FFFFFF;--glass-border:rgba(0,0,0,0.08);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.9),0 8px 24px rgba(0,0,0,0.10);--accent-glass:rgba(11,122,83,0.92);--scrim:rgba(0,0,0,0.28);--shadow-card:0 1px 2px rgba(0,0,0,0.04)}
+.af .glass{background:var(--glass-bg);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:0.5px solid var(--glass-border);box-shadow:var(--glass-shadow)}
+.af .glass-accent{background:var(--accent-glass);color:var(--on-accent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:0.5px solid rgba(255,255,255,0.45);box-shadow:inset 0 1px 0 rgba(255,255,255,0.5),0 10px 26px rgba(75,227,167,0.28)}
+@media (prefers-reduced-transparency: reduce){.af .glass{background:var(--glass-solid);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media (prefers-contrast: more){.af .glass{background:var(--glass-solid);border:1px solid var(--label-3)}}
+.af .num{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
+.af a{color:var(--accent-text);text-decoration:none}
+.af .scroll{overflow-y:auto;scrollbar-width:none}
+.af .scroll::-webkit-scrollbar{display:none}
+.af .scroll>*{flex-shrink:0}
+.af button{font-family:inherit;cursor:pointer}
+.af :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.af.dark{--seg-on:#3A3A3C;--tint-mint:rgba(75,227,167,0.16);--tint-blue:rgba(90,176,255,0.18);--tint-purple:rgba(167,159,255,0.20);--tint-orange:rgba(255,179,64,0.18);--tint-red:rgba(255,69,58,0.18);--tint-gray:rgba(120,120,128,0.26);--purple:#A79FFF;--red-text:#FF6961;--on-danger:#000000;--knob:0 2px 4px rgba(0,0,0,0.35)}
+.af.light{--seg-on:#FFFFFF;--tint-mint:rgba(11,122,83,0.10);--tint-blue:rgba(0,98,204,0.10);--tint-purple:rgba(94,79,224,0.10);--tint-orange:rgba(178,80,0,0.08);--tint-red:rgba(215,0,21,0.08);--tint-gray:rgba(120,120,128,0.14);--purple:#5E4FE0;--red-text:#D70015;--on-danger:#FFFFFF;--knob:0 2px 4px rgba(0,0,0,0.18),0 0 0 0.5px rgba(0,0,0,0.06)}
+.af{width:390px;position:relative;overflow:hidden}
+.af.dark{color-scheme:dark}
+.af.light{color-scheme:light}
+.af .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.af .page{padding:12px 16px 48px;display:flex;flex-direction:column;gap:24px}
+.af .fill{position:absolute;inset:0}
+.af .top{display:flex;align-items:center;gap:8px;min-height:44px}
+.af .spacer{flex:1}
+.af .hbtn{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;color:var(--label);flex-shrink:0;padding:0}
+.af .hpill{height:44px;border-radius:22px;padding:0 16px;display:flex;align-items:center;gap:6px;color:var(--label);font-size:15px;line-height:20px;font-weight:600;white-space:nowrap}
+.af .hpill:disabled{opacity:0.45;cursor:default}
+.af .lt{margin:0;font-size:34px;line-height:41px;font-weight:700}
+.af .lead{margin:4px 0 0;font-size:15px;line-height:20px;color:var(--label-2)}
+.af .t2{margin:0;font-size:22px;line-height:28px;font-weight:700}
+.af .hl{margin:0;font-size:17px;line-height:22px;font-weight:600}
+.af .body{margin:0;font-size:15px;line-height:21px;color:var(--label-2)}
+.af .sec{display:flex;flex-direction:column;gap:8px}
+.af .cap{margin:0;padding:0 16px;font-size:13px;line-height:18px;font-weight:400;color:var(--label-2)}
+.af .grp{background:var(--surface);border-radius:26px;overflow:hidden;box-shadow:var(--shadow-card)}
+.af .card{background:var(--surface);border-radius:26px;padding:16px;box-shadow:var(--shadow-card)}
+.af .row{display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 16px;margin:0;border:0;border-top:0.5px solid var(--sep);background:transparent;width:100%;text-align:left;color:var(--label);font-size:17px;line-height:22px;font-weight:400;text-decoration:none}
+.af .row.first{border-top:0}
+.af .ic{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px;font-weight:700}
+.af .grow{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.af .sub{font-size:13px;line-height:18px;color:var(--label-2)}
+.af .val{font-size:15px;line-height:20px;color:var(--label-2);flex-shrink:0;text-align:right}
+.af .chev{color:var(--label-3);flex-shrink:0}
+.af .tone-mint{background:var(--tint-mint);color:var(--accent-text)}
+.af .tone-blue{background:var(--tint-blue);color:var(--info)}
+.af .tone-purple{background:var(--tint-purple);color:var(--purple)}
+.af .tone-orange{background:var(--tint-orange);color:var(--warning)}
+.af .tone-red{background:var(--tint-red);color:var(--danger)}
+.af .tone-gray{background:var(--tint-gray);color:var(--label-2)}
+.af .sw{width:51px;height:44px;margin:-6px 0;border:0;padding:0;background:transparent;display:flex;align-items:center;flex-shrink:0}
+.af .sw .tr{width:51px;height:31px;border-radius:16px;padding:2px;display:flex;justify-content:flex-start;background:var(--fill);transition:background .2s}
+.af .sw .tr.on{justify-content:flex-end;background:var(--success)}
+.af .sw .kn{width:27px;height:27px;border-radius:14px;background:#FFFFFF;box-shadow:var(--knob)}
+.af .sw:disabled{cursor:not-allowed}
+.af .sw:disabled .tr{opacity:0.55}
+.af .btn{height:50px;border-radius:25px;border:0;padding:0 20px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;line-height:22px;font-weight:600;text-decoration:none;width:100%;flex-shrink:0;text-align:center}
+.af .btn.pri{background:var(--accent);color:var(--on-accent)}
+.af .btn.sec{background:var(--fill);color:var(--label)}
+.af .btn.ghost{background:transparent;color:var(--accent-text)}
+.af .btn.dng{background:var(--surface);color:var(--danger);box-shadow:var(--shadow-card)}
+.af .btn.dngsoft{background:var(--danger-soft);color:var(--danger)}
+.af .btn.dngfill{background:var(--danger);color:var(--on-danger)}
+.af .btn:disabled{background:var(--fill-2);color:var(--label-2);opacity:0.6;cursor:not-allowed}
+.af .pill{height:44px;border:4px solid transparent;background-clip:padding-box;border-radius:22px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:15px;line-height:20px;font-weight:600;text-decoration:none;flex-shrink:0;white-space:nowrap;background-color:var(--fill);color:var(--label)}
+.af .pill.pri{background-color:var(--accent);color:var(--on-accent)}
+.af .pill.tint{background-color:var(--accent-soft);color:var(--accent-text)}
+.af .pill.line{background-color:transparent;color:var(--danger);box-shadow:inset 0 0 0 1px var(--sep)}
+.af .chip{height:44px;border:4px solid transparent;background-clip:padding-box;border-radius:22px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;font-size:15px;line-height:20px;font-weight:500;white-space:nowrap;flex-shrink:0;background-color:var(--fill-2);color:var(--label)}
+.af .chip.on{background-color:var(--surface);background-image:linear-gradient(var(--accent-soft),var(--accent-soft));color:var(--accent-text);font-weight:600}
+.af .mchip{height:44px;border:8px solid transparent;background-clip:padding-box;border-radius:22px;padding:0 10px;display:inline-flex;align-items:center;gap:4px;font-size:13px;line-height:18px;font-weight:600;white-space:nowrap;flex-shrink:0;background-color:var(--fill-2);color:var(--label-2)}
+.af .mchip.on{background-color:var(--accent-soft);color:var(--accent-text)}
+.af .mchip:disabled{cursor:default}
+.af .seg{display:flex;padding:2px;border-radius:12px;background:var(--fill-2)}
+.af .seg button{flex:1;height:44px;border:0;border-radius:10px;background:transparent;color:var(--label);font-size:15px;line-height:20px;font-weight:500}
+.af .seg button.on{background:var(--seg-on);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,0.12)}
+.af .tag{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:11px;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap;flex-shrink:0}
+.af .tag.ok{background:var(--tint-mint);color:var(--accent-text)}
+.af .tag.warn{background:var(--tint-orange);color:var(--warning)}
+.af .tag.red{background:var(--tint-red);color:var(--red-text)}
+.af .tag.gray{background:var(--fill-2);color:var(--label-2)}
+.af .field{display:flex;flex-direction:column;gap:6px}
+.af .lbl{font-size:13px;line-height:18px;color:var(--label-2);padding-left:4px}
+.af .inp{height:50px;border-radius:14px;border:0.5px solid var(--sep);background:var(--surface-2);color:var(--label);padding:0 14px;font:400 17px/22px var(--font);width:100%}
+.af.light .inp{background:var(--surface)}
+.af .inp::placeholder{color:var(--label-2)}
+.af .check{display:flex;align-items:center;gap:12px;min-height:44px;font-size:15px;line-height:20px;color:var(--label)}
+.af .check input{width:22px;height:22px;margin:0;flex-shrink:0;accent-color:var(--accent)}
+.af .scrim{position:absolute;inset:0;background:var(--scrim);z-index:10}
+.af .sheet{position:absolute;left:0;right:0;bottom:0;z-index:11;background:var(--bg-elev);border-radius:34px 34px 0 0;padding:8px 16px 34px;display:flex;flex-direction:column;gap:16px}
+.af .grab{width:36px;height:5px;border-radius:3px;background:var(--label-3);align-self:center;flex-shrink:0}
+.af .alert{position:absolute;left:32px;right:32px;z-index:11;background:var(--bg-elev);border-radius:26px;padding:20px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.af .toast{position:absolute;left:16px;right:16px;bottom:26px;z-index:12;border-radius:18px;padding:12px 16px;display:flex;align-items:center;gap:10px;font-size:15px;line-height:20px;color:var(--label)}
+.af .mono{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.af .ok-text{color:var(--success)}
+.af .bar{height:6px;border-radius:3px;background:var(--fill);overflow:hidden}
+.af .pk{display:flex;align-items:flex-start;gap:12px;padding:12px 16px 8px;border-top:0.5px solid var(--sep)}
+.af .pk.first{border-top:0}
+.af .dic{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.af .acts{display:flex;flex-wrap:wrap;gap:0 4px;margin:4px 0 0 -4px}
+.af .pill.red{background-color:var(--danger);color:var(--on-danger)}
+.af .stepbar{display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:6px}
+.af .stepbar span{height:4px;border-radius:2px;background:var(--fill)}
+.af .stepbar span.on{background:var(--accent)}
+.af .qr{width:176px;height:176px;border-radius:16px;background:#FFFFFF;padding:12px;align-self:center;box-shadow:inset 0 0 0 0.5px var(--sep)}
+.af .qr path{fill:#000000}
+.af .otp{height:60px;border-radius:14px;border:0.5px solid var(--sep);background:var(--surface-2);color:var(--label);text-align:center;font:600 28px/1 ui-monospace,'SF Mono',Menlo,Consolas,monospace;letter-spacing:0.35em;padding:0 0 0 0.35em;width:100%}
+.af.light .otp{background:var(--bg)}
+.af .codes{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:8px;padding:12px;border-radius:16px;background:var(--surface-2);list-style:none;margin:0}
+.af.light .codes{background:var(--bg)}
+.af .codes li{font-size:17px;line-height:22px;text-align:center;padding:4px 0;letter-spacing:0.04em}
+.af .note{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:18px;color:var(--label-2)}
+</style></helmet>
+<div class="{{ themeClass }}" style="height: 1460px">
+  <div class="page">
+    <div class="top">
+      <a href="Account.dc.html" class="hbtn glass" aria-label="Quay lại Tài khoản"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+    </div>
+    <h1 class="lt" style="margin-top: -12px">Passkey</h1>
+
+    <section class="card" aria-label="Passkey là gì" style="display: flex; gap: 14px; align-items: flex-start">
+      <span class="dic tone-purple" style="width: 44px; height: 44px; border-radius: 12px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12.2 11.8L4 20v1.5h2.5v-2h2v-2h2l1.6-1.6"></path></svg></span>
+      <p class="body" style="color: var(--label)">Passkey cho bạn đăng nhập bằng Face ID, vân tay hoặc mã mở khoá máy, không cần chờ mã email. <span style="color: var(--label-2)">Khoá bí mật nằm trong thiết bị của bạn nên không thể bị lộ hay bị lừa nhập vào trang giả.</span></p>
+    </section>
+
+    <section class="sec" aria-labelledby="pk-t">
+      <h2 class="cap" id="pk-t">Passkey của bạn · {{ pkCount }}</h2>
+      <div class="grp">
+        <sc-for list="{{ passkeys }}" as="p" hint-placeholder-count="1">
+          <div class="pk {{ p.first }}">
+            <span class="dic tone-purple"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ p.icon }}"></path></svg></span>
+            <div class="grow">
+              <sc-if value="{{ p.viewing }}" hint-placeholder-val="{{ true }}">
+                <span style="font-size: 17px; line-height: 22px; font-weight: 600">{{ p.name }}</span>
+                <span class="sub">Tạo {{ p.created }} · Dùng lần cuối: {{ p.last }}</span>
+                <div class="acts">
+                  <button class="pill" onClick="{{ p.rename }}" aria-label="Đổi tên {{ p.name }}">Đổi tên</button>
+                  <button class="pill line" onClick="{{ p.askDelete }}" aria-label="Xoá {{ p.name }}">Xoá</button>
+                </div>
+              </sc-if>
+              <sc-if value="{{ p.editing }}" hint-placeholder-val="{{ false }}">
+                <label class="field"><span class="lbl">Tên passkey</span><input class="inp" type="text" value="{{ p.draft }}" onChange="{{ p.setDraft }}" maxlength="40"></label>
+                <div class="acts" style="margin-top: 6px">
+                  <button class="pill pri" onClick="{{ p.save }}">Lưu</button>
+                  <button class="pill" onClick="{{ p.cancel }}">Huỷ</button>
+                </div>
+              </sc-if>
+              <sc-if value="{{ p.confirming }}" hint-placeholder-val="{{ false }}">
+                <span style="font-size: 15px; line-height: 20px; font-weight: 600">Xoá passkey “{{ p.name }}”?</span>
+                <span class="sub">Thiết bị này sẽ không đăng nhập bằng passkey được nữa. Bạn vẫn dùng được mã email và Google.</span>
+                <div class="acts" style="margin-top: 6px">
+                  <button class="pill red" onClick="{{ p.remove }}">Xoá passkey</button>
+                  <button class="pill" onClick="{{ p.cancel }}">Giữ lại</button>
+                </div>
+              </sc-if>
+            </div>
+          </div>
+        </sc-for>
+        <sc-if value="{{ noPk }}" hint-placeholder-val="{{ false }}">
+          <div class="row first" style="font-size: 15px; color: var(--label-2)">Chưa có passkey nào. Thêm một cái để đăng nhập nhanh hơn.</div>
+        </sc-if>
+      </div>
+      <sc-if value="{{ canAdd }}" hint-placeholder-val="{{ true }}">
+        <button class="btn pri" onClick="{{ addPk }}" style="margin-top: 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Thêm passkey cho iPhone này</button>
+      </sc-if>
+      <p class="cap">Trình duyệt sẽ hỏi Face ID hoặc vân tay để tạo passkey. Passkey có thể đồng bộ qua tài khoản Apple hoặc Google của bạn.</p>
+    </section>
+
+    <section class="sec" aria-labelledby="mfa-t" style="gap: 12px">
+      <div style="padding: 0 4px; display: flex; flex-direction: column; gap: 4px">
+        <h2 class="t2" id="mfa-t">Xác minh 2 bước</h2>
+        <p class="body">Sau mã email hoặc Google, nhập thêm mã 6 số từ ứng dụng xác thực. Đăng nhập bằng passkey không cần bước này.</p>
+      </div>
+      <div class="grp">
+        <div class="row first">
+          <span class="ic tone-orange" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6zM8.8 12l2.2 2.2 4.3-4.4"></path></svg></span>
+          <div class="grow"><span>Ứng dụng xác thực</span><span class="sub">{{ mfaSub }}</span></div>
+          <button class="sw" role="switch" aria-checked="{{ mfaChecked }}" aria-label="Xác minh 2 bước bằng ứng dụng xác thực" onClick="{{ toggleMfa }}"><span class="tr {{ mfaCls }}"><span class="kn"></span></span></button>
+        </div>
+        <sc-if value="{{ isOn }}" hint-placeholder-val="{{ false }}">
+          <div class="row">
+            <span class="grow"><span>Mã dự phòng</span><span class="sub">10 mã còn dùng được</span></span>
+            <button class="pill" onClick="{{ regen }}" style="margin-right: -4px">Tạo lại</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{ offAsk }}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 12px 16px 12px; border-top: 0.5px solid var(--sep); display: flex; flex-direction: column; gap: 4px" role="alertdialog" aria-labelledby="off-t">
+            <span id="off-t" style="font-size: 15px; line-height: 20px; font-weight: 600">Tắt xác minh 2 bước?</span>
+            <span class="sub">Tài khoản chỉ còn một lớp bảo vệ. Mã dự phòng cũ sẽ hết hiệu lực.</span>
+            <div class="acts"><button class="pill red" onClick="{{ confirmOff }}">Tắt</button><button class="pill" onClick="{{ keepOn }}">Giữ bật</button></div>
+          </div>
+        </sc-if>
+      </div>
+
+      <sc-if value="{{ inFlow }}" hint-placeholder-val="{{ false }}">
+        <section class="card" aria-labelledby="flow-t" style="display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <span class="sub" style="font-weight: 600">Bước {{ stepNo }}/3</span>
+            <div class="stepbar" aria-hidden="true"><span class="{{ bar1 }}"></span><span class="{{ bar2 }}"></span><span class="{{ bar3 }}"></span></div>
+          </div>
+
+          <sc-if value="{{ isScan }}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-direction: column; gap: 4px">
+              <h3 class="hl" id="flow-t">Quét mã bằng ứng dụng xác thực</h3>
+              <p class="body">Mở ứng dụng xác thực, chọn thêm tài khoản rồi quét mã này.</p>
+            </div>
+            <div class="qr"><svg width="152" height="152" viewBox="0 0 25 25" shape-rendering="crispEdges" role="img" aria-label="Mã QR để thêm AuraFit vào ứng dụng xác thực"><path d="{{ qrPath }}"></path></svg></div>
+            <div style="display: flex; flex-direction: column; gap: 4px; align-items: center; text-align: center">
+              <span class="sub">Không quét được? Nhập khoá này:</span>
+              <span class="mono" style="font-size: 17px; line-height: 22px; letter-spacing: 0.06em">K7QM 4XVA 2LRT WPZE</span>
+              <button class="pill tint" onClick="{{ copyKey }}">{{ copyKeyText }}</button>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <button class="btn pri" onClick="{{ toCode }}">Tiếp tục</button>
+              <button class="btn ghost" onClick="{{ cancelFlow }}">Huỷ</button>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isCode }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 4px">
+              <h3 class="hl" id="flow-t">Nhập mã 6 số</h3>
+              <p class="body">Mã trong ứng dụng xác thực đổi sau mỗi 30 giây.</p>
+            </div>
+            <label class="field"><span class="lbl">Mã xác minh</span><input class="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="{{ code }}" onChange="{{ setCode }}"></label>
+            <sc-if value="{{ codeShort }}" hint-placeholder-val="{{ false }}"><span class="sub" role="status">Còn thiếu {{ codeLeft }} số.</span></sc-if>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <button class="btn pri" onClick="{{ toBackup }}" disabled="{{ codeShort }}">Xác nhận</button>
+              <button class="btn ghost" onClick="{{ toScan }}">Quay lại bước 1</button>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isBackup }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 4px">
+              <h3 class="hl" id="flow-t">Lưu 10 mã dự phòng</h3>
+              <p class="body">Mỗi mã dùng được một lần khi bạn mất điện thoại. Cất ở nơi an toàn và đừng gửi cho ai.</p>
+            </div>
+            <ol class="codes mono" aria-label="10 mã dự phòng">
+              <sc-for list="{{ codes }}" as="c" hint-placeholder-count="10"><li>{{ c.v }}</li></sc-for>
+            </ol>
+            <div style="display: flex; gap: 8px; margin: -4px -4px 0">
+              <button class="pill tint" onClick="{{ copyCodes }}" style="flex: 1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 8.5h11v11h-11zM5.5 15.5h-1v-11h11v1"></path></svg>{{ copyText }}</button>
+              <button class="pill tint" onClick="{{ download }}" style="flex: 1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"></path></svg>{{ dlText }}</button>
+            </div>
+            <label class="check"><input type="checkbox" checked="{{ saved }}" onChange="{{ toggleSaved }}">Tôi đã lưu các mã ở nơi an toàn</label>
+            <button class="btn pri" onClick="{{ finish }}" disabled="{{ notSaved }}">Hoàn tất</button>
+          </sc-if>
+        </section>
+      </sc-if>
+
+      <p class="note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5.5M12 7.8v.1"></path></svg><span>Mất cả điện thoại lẫn mã dự phòng? Liên hệ hỗ trợ từ email đã xác minh để khôi phục, có thể mất 1–3 ngày.</span></p>
+    </section>
+  </div>
+
+  <sc-if value="{{ toastShow }}" hint-placeholder-val="{{ false }}">
+    <div class="toast glass" role="status"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--success); flex-shrink: 0"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12.2l2.8 2.8L16.2 9.5"></path></svg><span class="grow">{{ toastText }}</span></div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"state":{"editor":"enum","options":["off","scan","code","backup","on"],"default":"off"},"$preview":{"width":390,"height":1460}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = this.fresh();
+    this.qr = this.makeQr();
+  }
+  fresh() {
+    return { step: null, offAsk: false, code: '381046', saved: false, copied: false, dl: false, keyCopied: false, pks: null, edit: '', del: '', draft: '', toast: '' };
+  }
+  componentDidUpdate(prev) {
+    if (prev.state !== this.props.state) this.setState(this.fresh());
+  }
+  makeQr() {
+    const N = 25, on = [];
+    for (let y = 0; y < N; y++) { on.push([]); for (let x = 0; x < N; x++) on[y].push(false); }
+    let seed = 7;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) on[y][x] = rnd() > 0.52;
+    const finder = (ox, oy) => {
+      for (let y = -1; y < 8; y++) for (let x = -1; x < 8; x++) {
+        const X = ox + x, Y = oy + y;
+        if (X < 0 || Y < 0 || X >= N || Y >= N) continue;
+        const ring = Math.max(Math.abs(x - 3), Math.abs(y - 3));
+        on[Y][X] = x >= 0 && y >= 0 && x < 7 && y < 7 && ring !== 2;
+      }
+    };
+    finder(0, 0); finder(N - 7, 0); finder(0, N - 7);
+    for (let i = 8; i < N - 8; i++) { on[6][i] = i % 2 === 0; on[i][6] = i % 2 === 0; }
+    let d = '';
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (on[y][x]) d += 'M' + x + ' ' + y + 'h1v1h-1z';
+    return d;
+  }
+  renderVals() {
+    const t = this.props.theme ?? 'dark';
+    const mode = this.props.state ?? 'off';
+    const s = this.state;
+    const step = s.step || mode;
+    const I = {
+      laptop: 'M5 5.5h14a1 1 0 0 1 1 1V16H4V6.5a1 1 0 0 1 1-1zM2 18.5h20',
+      phone: 'M8 2.5h8a1.5 1.5 0 0 1 1.5 1.5v16a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 20V4A1.5 1.5 0 0 1 8 2.5zM11 18.5h2'
+    };
+    const pks = s.pks || [{ id: 'mac', name: 'MacBook Air · Chrome', icon: I.laptop, created: '06/12/2026', last: 'hôm qua' }];
+    const setPks = (list, extra) => this.setState(Object.assign({ pks: list, edit: '', del: '' }, extra || {}));
+    const passkeys = pks.map((p, i) => ({
+      name: p.name, icon: p.icon, created: p.created, last: p.last,
+      first: i === 0 ? 'first' : '',
+      viewing: s.edit !== p.id && s.del !== p.id,
+      editing: s.edit === p.id,
+      confirming: s.del === p.id,
+      draft: s.draft,
+      rename: () => this.setState({ edit: p.id, del: '', draft: p.name }),
+      askDelete: () => this.setState({ del: p.id, edit: '' }),
+      cancel: () => this.setState({ edit: '', del: '' }),
+      setDraft: (e) => this.setState({ draft: e.target.value }),
+      save: () => setPks(pks.map((q) => (q.id === p.id ? Object.assign({}, q, { name: (this.state.draft || '').trim() || q.name }) : q)), { toast: 'Đã đổi tên passkey.' }),
+      remove: () => setPks(pks.filter((q) => q.id !== p.id), { toast: 'Đã xoá passkey.' })
+    }));
+    const hasPhone = pks.some((p) => p.id === 'iphone');
+    const inFlow = step === 'scan' || step === 'code' || step === 'backup';
+    const isOn = step === 'on';
+    const stepNo = step === 'scan' ? 1 : step === 'code' ? 2 : 3;
+    const digits = (s.code || '').replace(/\D/g, '').slice(0, 6);
+    const CODES = ['4821 9035', '7310 6648', '2957 0413', '8146 7720', '5093 3186', '6672 1059', '3408 8291', '9265 4407', '1734 5562', '0589 2974'];
+    return {
+      themeClass: 'af ' + (t === 'light' ? 'light' : 'dark'),
+      pkCount: pks.length,
+      passkeys,
+      noPk: pks.length === 0,
+      canAdd: !hasPhone,
+      addPk: () => setPks(pks.concat([{ id: 'iphone', name: 'iPhone 15 · Safari', icon: I.phone, created: '10/12/2026', last: 'chưa dùng' }]), { toast: 'Đã thêm passkey cho iPhone này.' }),
+      mfaSub: isOn ? 'Đang bật từ 10/12/2026' : inFlow ? 'Đang thiết lập…' : 'Đang tắt',
+      mfaChecked: isOn || inFlow ? 'true' : 'false',
+      mfaCls: isOn || inFlow ? 'on' : '',
+      toggleMfa: () => {
+        if (isOn) this.setState({ offAsk: true });
+        else if (inFlow) this.setState({ step: 'off' });
+        else this.setState({ step: 'scan', offAsk: false });
+      },
+      isOn: isOn && !s.offAsk,
+      offAsk: isOn && s.offAsk,
+      confirmOff: () => this.setState({ step: 'off', offAsk: false, saved: false, toast: 'Đã tắt xác minh 2 bước.' }),
+      keepOn: () => this.setState({ offAsk: false }),
+      regen: () => this.setState({ step: 'backup', saved: false, copied: false, dl: false }),
+      inFlow,
+      stepNo,
+      bar1: 'on', bar2: stepNo >= 2 ? 'on' : '', bar3: stepNo >= 3 ? 'on' : '',
+      isScan: step === 'scan', isCode: step === 'code', isBackup: step === 'backup',
+      qrPath: this.qr,
+      copyKeyText: s.keyCopied ? 'Đã sao chép khoá' : 'Sao chép khoá',
+      copyKey: () => this.setState({ keyCopied: true }),
+      toCode: () => this.setState({ step: 'code' }),
+      toScan: () => this.setState({ step: 'scan' }),
+      cancelFlow: () => this.setState({ step: 'off' }),
+      code: s.code,
+      setCode: (e) => this.setState({ code: e.target.value.replace(/\D/g, '').slice(0, 6) }),
+      codeShort: digits.length < 6,
+      codeLeft: 6 - digits.length,
+      toBackup: () => this.setState({ step: 'backup' }),
+      codes: CODES.map((v) => ({ v })),
+      copyText: s.copied ? 'Đã sao chép' : 'Sao chép',
+      dlText: s.dl ? 'Đã tải xuống' : 'Tải xuống',
+      copyCodes: () => this.setState({ copied: true }),
+      download: () => this.setState({ dl: true }),
+      saved: s.saved,
+      notSaved: !s.saved,
+      toggleSaved: () => this.setState({ saved: !this.state.saved }),
+      finish: () => this.setState({ step: 'on', toast: 'Đã bật xác minh 2 bước.' }),
+      toastShow: !!s.toast,
+      toastText: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

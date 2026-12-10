@@ -9,40 +9,59 @@
 <x-dc>
 <helmet>
 <style>
-body{margin:0;background:#000}
-a{color:#4BE3A7}a:hover{color:#7BF0C2}
+body{margin:0}
+.af{--font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue','Segoe UI',Roboto,sans-serif;--num:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,sans-serif;font-family:var(--font);color:var(--label);background:var(--bg);-webkit-font-smoothing:antialiased;box-sizing:border-box}
+.af *{box-sizing:border-box}.af.dark{--bg:#000000;--bg-elev:#0E0E10;--surface:#1C1C1E;--surface-2:#2C2C2E;--surface-3:#3A3A3C;--label:#FFFFFF;--label-2:#A1A1A8;--label-3:#8E8E93;--sep:#38383A;--fill:rgba(120,120,128,0.32);--fill-2:rgba(120,120,128,0.20);--accent:#4BE3A7;--accent-text:#4BE3A7;--on-accent:#00140C;--accent-soft:rgba(75,227,167,0.16);--success:#30D158;--warning:#FFB340;--danger:#FF6961;--danger-soft:rgba(255,69,58,0.16);--info:#5AB0FF;--protein:#8F84FF;--carb:#5AB0FF;--fat:#FFB36B;--sugar:#F58FB4;--water:#40C8E0;--sleep:#A79FFF;--fiber:#7BD88F;--rec-0:#4BE3A7;--rec-1:#6E6B7C;--rec-2:#A0678F;--rec-3:#D0577F;--rec-4:#FF6A8A;--glass-bg:rgba(28,28,30,0.72);--glass-solid:#2C2C2E;--glass-border:rgba(255,255,255,0.22);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.16),0 10px 30px rgba(0,0,0,0.5);--accent-glass:rgba(75,227,167,0.88);--scrim:rgba(0,0,0,0.55);--shadow-card:none}
+.af.light{--bg:#F2F2F7;--bg-elev:#FFFFFF;--surface:#FFFFFF;--surface-2:#F2F2F7;--surface-3:#E5E5EA;--label:#000000;--label-2:#636366;--label-3:#6E6E73;--sep:#D1D1D6;--fill:rgba(120,120,128,0.16);--fill-2:rgba(120,120,128,0.10);--accent:#0B7A53;--accent-text:#096B49;--on-accent:#FFFFFF;--accent-soft:rgba(11,122,83,0.10);--success:#1B7F37;--warning:#B25000;--danger:#D70015;--danger-soft:rgba(215,0,21,0.08);--info:#0062CC;--protein:#5E52E0;--carb:#1A6DBF;--fat:#A8590F;--sugar:#B83A72;--water:#08758C;--sleep:#6F63E0;--fiber:#2B7A3E;--rec-0:#12A272;--rec-1:#A9A6B8;--rec-2:#C27AA8;--rec-3:#D9507B;--rec-4:#E8335F;--glass-bg:rgba(250,250,252,0.72);--glass-solid:#FFFFFF;--glass-border:rgba(0,0,0,0.08);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.9),0 8px 24px rgba(0,0,0,0.10);--accent-glass:rgba(11,122,83,0.92);--scrim:rgba(0,0,0,0.28);--shadow-card:0 1px 2px rgba(0,0,0,0.04)}
+.af .glass{background:var(--glass-bg);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:0.5px solid var(--glass-border);box-shadow:var(--glass-shadow)}
+.af .glass-accent{background:var(--accent-glass);color:var(--on-accent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:0.5px solid rgba(255,255,255,0.45);box-shadow:inset 0 1px 0 rgba(255,255,255,0.5),0 10px 26px rgba(75,227,167,0.28)}
+@media (prefers-reduced-transparency: reduce){.af .glass{background:var(--glass-solid);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media (prefers-contrast: more){.af .glass{background:var(--glass-solid);border:1px solid var(--label-3)}}
+.af .num{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
+.af a{color:var(--accent-text);text-decoration:none}
+.af .scroll{overflow-y:auto;scrollbar-width:none}
+.af .scroll::-webkit-scrollbar{display:none}
+.af .scroll>*{flex-shrink:0}
+.af button{font-family:inherit;cursor:pointer}
+.af :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Riêng màn: giữ đúng giá trị cũ ở theme tối, thêm giá trị cho theme sáng */
+.af *{box-sizing:revert} /* màn cũ dựng theo content-box: giữ đúng bố cục cũ */
+.af.dark a:hover{color:#7BF0C2}
+.af.light a:hover{color:#085C3F}
+.af.dark{--seg-bg:rgba(118,118,128,0.24);--seg-on:#636366;--heat-0:#1C1C1E;--heat-1:#1F3D33;--heat-2:#2A6B54;--heat-3:#38A57D;--heat-4:#4BE3A7;--recap-bg:#12221D;--recap-title:#8FE3C1;--recap-text:#E2F5EC}
+.af.light{--seg-bg:rgba(118,118,128,0.12);--seg-on:#FFFFFF;--heat-0:#EEEEF3;--heat-1:#CFEEDF;--heat-2:#8ED6B5;--heat-3:#3DAE82;--heat-4:#0B7A53;--recap-bg:#E3F4EC;--recap-title:#0B6B49;--recap-text:#0F2A20}
 </style>
 </helmet>
-<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #000000; color: #FFFFFF; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'Segoe UI', Roboto, sans-serif; box-sizing: border-box">
+<div class="{{ themeClass }}" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: var(--bg); color: var(--label); font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'Segoe UI', Roboto, sans-serif; box-sizing: border-box">
   <div style="padding: 12px 16px 0; display: flex; flex-direction: column; gap: 14px">
     <div style="display: flex">
-      <a href="Profile.dc.html" aria-label="Quay lại" style="width: 44px; height: 44px; border-radius: 22px; color: #FFFFFF; display: flex; align-items: center; justify-content: center; background: rgba(58,58,64,0.45); border: 0.5px solid rgba(255,255,255,0.22)">
+      <a href="Profile.dc.html" aria-label="Quay lại" class="glass" style="width: 44px; height: 44px; border-radius: 22px; color: var(--label); display: flex; align-items: center; justify-content: center">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
     </div>
     <h1 style="margin: -6px 0 0; font-size: 34px; font-weight: 700">Tiến độ</h1>
 
-    <div role="group" aria-label="Khoảng thời gian" style="display: flex; padding: 2px; border-radius: 10px; background: rgba(118,118,128,0.24)">
+    <div role="group" aria-label="Khoảng thời gian" style="display: flex; padding: 2px; border-radius: 10px; background: var(--seg-bg)">
       <sc-for list="{{ ranges }}" as="r" hint-placeholder-count="3">
-        <button onClick="{{ r.pick }}" aria-pressed="{{ r.pressed }}" style="flex: 1; height: 32px; border: 0; border-radius: 8px; background: {{ r.bg }}; color: #FFFFFF; font: 600 13px -apple-system, 'Segoe UI', sans-serif">{{ r.label }}</button>
+        <button onClick="{{ r.pick }}" aria-pressed="{{ r.pressed }}" style="flex: 1; height: 32px; border: 0; border-radius: 8px; background: {{ r.bg }}; color: var(--label); font: 600 13px -apple-system, 'Segoe UI', sans-serif">{{ r.label }}</button>
       </sc-for>
     </div>
 
-    <section style="background: #1C1C1E; border-radius: 26px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+    <section style="background: var(--surface); border-radius: 26px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
       <div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 17px; font-weight: 600">kcal trung bình / ngày</span><span style="font: 700 20px ui-rounded, 'SF Pro Rounded', -apple-system, sans-serif">{{ avg }}</span></div>
       <div role="img" aria-label="{{ chartLabel }}" style="position: relative; height: 120px; display: flex; align-items: flex-end; gap: {{ gap }}; padding-bottom: 18px; box-sizing: border-box">
-        <span style="position: absolute; left: 0; right: 0; top: 23px; border-top: 1px dashed #8E8E93"></span>
+        <span style="position: absolute; left: 0; right: 0; top: 23px; border-top: 1px dashed var(--label-2)"></span>
         <sc-for list="{{ bars }}" as="b" hint-placeholder-count="7">
           <div style="flex: 1; position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center">
             <span style="width: 100%; height: {{ b.h }}px; border-radius: 5px; background: {{ b.fill }}"></span>
-            <span style="position: absolute; bottom: -18px; font-size: 10px; color: #A1A1A8">{{ b.label }}</span>
+            <span style="position: absolute; bottom: -18px; font-size: 10px; color: var(--label-2)">{{ b.label }}</span>
           </div>
         </sc-for>
       </div>
-      <span style="font-size: 12px; color: #A1A1A8">Đường gạch: mục tiêu 2.150 · cam: vượt hơn 10 %</span>
+      <span style="font-size: 12px; color: var(--label-2)">Đường gạch: mục tiêu 2.150 · cam: vượt hơn 10 %</span>
     </section>
 
-    <section style="background: #1C1C1E; border-radius: 26px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
-      <div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 17px; font-weight: 600">Điểm ngày · 18 tuần</span><span style="font-size: 13px; color: #A1A1A8">TB 78</span></div>
+    <section style="background: var(--surface); border-radius: 26px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 17px; font-weight: 600">Điểm ngày · 18 tuần</span><span style="font-size: 13px; color: var(--label-2)">TB 78</span></div>
       <div role="img" aria-label="Lịch điểm ngày 18 tuần, ô sáng là điểm cao" style="display: flex; gap: 3px">
         <sc-for list="{{ weeks }}" as="w" hint-placeholder-count="18">
           <div style="display: flex; flex-direction: column; gap: 3px">
@@ -54,14 +73,14 @@ a{color:#4BE3A7}a:hover{color:#7BF0C2}
       </div>
     </section>
 
-    <section style="background: #12221D; border-radius: 26px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
-      <span style="font-size: 13px; color: #8FE3C1">Tổng kết tuần 9–15/11</span>
-      <span style="font-size: 15px; line-height: 1.5; color: #E2F5EC">Điểm TB 81 · 5/7 ngày đạt · ngày tốt nhất Thứ Năm (96). Protein tăng 8 điểm, giấc ngủ giảm 3. Với nhịp này bạn chạm 65 kg vào khoảng <strong>14/03</strong>.</span>
+    <section style="background: var(--recap-bg); border-radius: 26px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 13px; color: var(--recap-title)">Tổng kết tuần 9–15/11</span>
+      <span style="font-size: 15px; line-height: 1.5; color: var(--recap-text)">Điểm TB 81 · 5/7 ngày đạt · ngày tốt nhất Thứ Năm (96). Protein tăng 8 điểm, giấc ngủ giảm 3. Với nhịp này bạn chạm 65 kg vào khoảng <strong>14/03</strong>.</span>
     </section>
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -78,15 +97,15 @@ class Component extends DCLogic {
     const data = D[r];
     const bars = data.map(([label, v]) => ({
       label, h: v === 0 ? 3 : Math.round((v / max) * H),
-      fill: v === 0 ? '#3A3A3C' : v > target * 1.1 ? '#FFB36B' : '#4BE3A7'
+      fill: v === 0 ? 'var(--surface-3)' : v > target * 1.1 ? 'var(--fat)' : 'var(--accent)'
     }));
     const vals = data.map((d) => d[1]).filter((v) => v > 0);
     const avg = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
     const ranges = ['Tuần', 'Tháng', 'Năm'].map((label) => ({
-      label, pressed: r === label ? 'true' : 'false', bg: r === label ? '#636366' : 'transparent',
+      label, pressed: r === label ? 'true' : 'false', bg: r === label ? 'var(--seg-on)' : 'transparent',
       pick: () => this.setState({ range: label })
     }));
-    const scale = ['#1C1C1E', '#1F3D33', '#2A6B54', '#38A57D', '#4BE3A7'];
+    const scale = ['var(--heat-0)', 'var(--heat-1)', 'var(--heat-2)', 'var(--heat-3)', 'var(--heat-4)'];
     let seed = 11;
     const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
     const weeks = Array.from({ length: 18 }, (_, w) => ({
@@ -97,6 +116,7 @@ class Component extends DCLogic {
       })
     }));
     return {
+      themeClass: 'af ' + ((this.props.theme ?? 'dark') === 'light' ? 'light' : 'dark'),
       ranges, bars, weeks,
       avg: avg.toLocaleString('vi-VN'),
       gap: r === 'Năm' ? '6px' : '12px',

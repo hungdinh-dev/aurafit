@@ -1,6 +1,6 @@
 # Bản đồ màn hình ↔ chức năng
 
-Đối chiếu bản xem trước **AuraFit UI Preview** (35 màn) với danh mục chức năng `docs/FEATURES.md`. Cập nhật: 13/11/2026.
+Đối chiếu bản xem trước **AuraFit UI Preview** với danh mục chức năng `docs/FEATURES.md`. Mục 1–3: 37 màn beta (cập nhật 13/11/2026). Mục 4: màn mới đề xuất 12/2026 – xem `expansion-2026-12.md`.
 
 - **Mã chức năng** (ví dụ `NUT-02`) lấy từ `FEATURES.md`. Mỗi màn trong bản xem trước có số thứ tự và mã ngay trên tên màn.
 - **Trạng thái mockup:** ✅ có màn thể hiện đầy đủ · 🟡 mới một phần · ❌ chưa có màn.
@@ -18,6 +18,8 @@
 | 7 | Tôi | Tab Tôi | COA-03, COA-05, PRG-04, HLT-02 |
 | 8 | Tuyên dương | Sau khi chốt ngày | COA-08, COA-02 |
 | 9 | Phục hồi | Tập → Phục hồi | WRK-10 |
+| 9b | Phục hồi – bản chi tiết 35 cơ | (phương án so sánh với màn 9) | WRK-10 |
+| 9c | Phục hồi – bản giải phẫu 41 cơ | (phương án so sánh với màn 9) | WRK-10 |
 | 10 | Thư viện bài tập | Tập → Thư viện | WRK-01, WRK-09 |
 | 11 | Chi tiết bài tập | Thư viện → bài | WRK-09, WRK-07 |
 | 12 | Chi tiết phần cơ + Vì sao? | Phục hồi → chạm vùng cơ | WRK-11 |
@@ -125,3 +127,111 @@
 - Bộ nét mặt nhân vật (COA-06).
 - Sheet giải thích điểm Readiness (WRK-06).
 - Màn tổng hợp các câu hỏi "hỏi dần" trong tuần đầu (ONB-06).
+
+## 4. Màn mới 12/2026 (đề xuất, mã 💡 trong `FEATURES.md` mục 10)
+
+Canvas chia theo trang. Mọi màn mới có tweak **theme** (tối / sáng). App mặc định tối, web công khai và admin mặc định sáng.
+
+### 4.1 App – nền tảng PWA (trang "App – màn mới")
+
+| # | Màn | Mở từ đâu | Mã chức năng |
+|---|---|---|---|
+| 36 | Design system: token sáng/tối, kính, thành phần (trang 1440) | Tài liệu thiết kế, trang "Giao diện sáng" | PWA-05 |
+| 37 | Cài app vào màn hình chính (iPhone / Android, trình duyệt trong Zalo, Messenger) | Banner cài app · Cài đặt → Cài app · trước khi đăng nhập | PWA-01 |
+| 38 | Xin quyền đúng lúc: thông báo, camera, khi bị từ chối | Lần đầu bật nhắc · lần đầu chụp món | PWA-03, NTF-03 |
+| 39 | Mất mạng, hàng chờ đồng bộ, có bản cập nhật | Tự hiện khi mất mạng / có bản mới | PWA-02, PWA-04 |
+| 40 | Giao diện: hệ thống / sáng / tối, cỡ chữ, giảm trong suốt, tăng tương phản | Cài đặt → Giao diện | PWA-05 |
+| 41 | Nhật ký – rỗng, đang tải, lỗi | Tab Nhật ký | PWA-06, NUT-08 |
+
+### 4.2 App – lấp lỗ hổng luồng lõi
+
+| # | Màn | Mở từ đâu | Mã chức năng |
+|---|---|---|---|
+| 61 | Chi tiết bữa ăn: sửa, xoá, hoàn tác, lưu thành Món của tôi | Nhật ký → chạm bữa | NUT-08, NUT-05 |
+| 62 | Sửa món AI đoán: đổi món, khẩu phần kiểu Việt, cách chế biến | Xác nhận món / Chi tiết bữa → chạm món | NUT-02, NUT-03, NUT-13, NUT-16 |
+| 63 | Món của tôi & gần đây | Thêm món → Món của tôi | NUT-05, NUT-06 |
+| 64 | Đăng nhập bằng mã email (gợi ý cài app trước) | Chào mừng → Tiếp tục với email | ONB-01, PWA-01 |
+| 65 | Tóm tắt buổi tập | Buổi tập → Kết thúc | WRK-04, WRK-07 |
+| 66 | Điểm hôm nay & sẵn sàng tập: cách tính | Hôm nay → chạm điểm / Readiness | COA-01, WRK-06 |
+| 67 | Chế độ nghỉ & ẩn số | Cài đặt → Chế độ nghỉ & ẩn số | COA-09, COA-10 |
+
+### 4.3 App – công cụ tính
+
+| # | Màn | Mở từ đâu | Mã chức năng |
+|---|---|---|---|
+| 42 | Công cụ | Cài đặt → Công cụ tính | CAL-01 |
+| 43 | Máy tính TDEE / BMR + lộ trình mục tiêu | Công cụ → TDEE | CAL-02 |
+| 44 | Máy tính macro | Công cụ → Macro · TDEE → Chia macro | CAL-03 |
+| 45 | Chỉ số cơ thể: BMI thang châu Á, % mỡ, cân nặng hợp lý | Công cụ → Chỉ số cơ thể | CAL-04 |
+| 46 | Nước, protein, chất xơ mỗi ngày | Công cụ → Nước, protein, chất xơ | CAL-05 |
+
+### 4.4 App – thực đơn (v1.x)
+
+| # | Màn | Mở từ đâu | Mã chức năng |
+|---|---|---|---|
+| 47 | Tạo thực đơn | Công cụ → Thực đơn | PLN-01 |
+| 48 | Thực đơn tuần | Sau khi tạo thực đơn | PLN-02 |
+| 49 | Đổi món tương đương | Thực đơn tuần → Đổi | PLN-03 |
+| 50 | Công thức | Thực đơn → Công thức | PLN-04 |
+| 51 | Chi tiết công thức | Công thức → món | PLN-04 |
+| 52 | Danh sách đi chợ | Thực đơn tuần → Đi chợ | PLN-05 |
+
+### 4.5 App – thông báo, tài khoản, Premium, trợ giúp
+
+| # | Màn | Mở từ đâu | Mã chức năng |
+|---|---|---|---|
+| 53 | Thông báo (hộp thư) | Hôm nay → chuông | NTF-01 |
+| 54 | Cài đặt thông báo | Thông báo → bánh răng · Cài đặt → Thông báo | NTF-02, NTF-04 |
+| 55 | Tài khoản & bảo mật | Cài đặt → Tài khoản & bảo mật | ACC-01 |
+| 56 | Phiên đăng nhập & lịch sử | Tài khoản → Thiết bị / Lịch sử đăng nhập | ACC-02, ACC-03 |
+| 57 | Passkey & xác minh 2 bước | Tài khoản → Passkey | ACC-04 |
+| 58 | Dữ liệu & quyền riêng tư: tải dữ liệu, xoá tài khoản, đồng ý | Cài đặt → Dữ liệu & quyền riêng tư | ACC-05, ACC-06, ACC-07 |
+| 59 | Gói Premium | Cài đặt → Gói | PRM-01, PRM-02 |
+| 60 | Trợ giúp & phản hồi | Cài đặt → Trợ giúp & phản hồi | HLP-01 |
+
+### 4.6 Giao diện sáng (trang "Giao diện sáng")
+
+Bản sáng của 8 màn lõi (1, 2, 3, 4, 6, 7, 27, 30) và một số màn mới. Tên file thêm hậu tố `Light` (ví dụ `MainLight.dc.html`). 8 màn lõi gốc đã chuyển sang token, bản tối giữ nguyên hình.
+
+### 4.7 Web công khai & desktop (trang "Web", khung 1440)
+
+| # | Màn | Mở từ đâu | Mã chức năng |
+|---|---|---|---|
+| W1 | Trang giới thiệu | Tên miền chính | WEB-01 |
+| W2 | Công cụ TDEE công khai (SEO) | Tìm kiếm Google · W1 | WEB-02, CAL-02 |
+| W3 | App trên máy tính: Hôm nay | Mở app trên màn hình rộng | WEB-03, PRG-01 |
+
+### 4.8 Trang quản trị (trang "Admin", khung 1440)
+
+| # | Màn | Nhóm menu | Mã chức năng |
+|---|---|---|---|
+| A1 | Đăng nhập quản trị (MFA bắt buộc) | – | ADM-01 |
+| A2 | Tổng quan | Tổng quan | ADM-02 |
+| A3 | Người dùng | Người dùng | ADM-03 |
+| A4 | Chi tiết người dùng | Người dùng | ADM-03 |
+| A5 | Vai trò & phân quyền | Bảo mật | ADM-04 |
+| A6 | Cài đặt xác thực | Bảo mật | ADM-05 |
+| A7 | Lịch sử đăng nhập | Bảo mật | ADM-06 |
+| A8 | Nhật ký hoạt động | Bảo mật | ADM-07 |
+| A9 | Thông báo & chiến dịch | Tương tác | ADM-08 |
+| A10 | Soạn chiến dịch | Tương tác | ADM-08 |
+| A11 | Món ăn & mã vạch | Nội dung | ADM-09 |
+| A12 | Bài tập, media & giáo án mẫu | Nội dung | ADM-10 |
+| A13 | Kiểm duyệt | Nội dung | ADM-11 |
+| A14 | Theo dõi AI | Vận hành | ADM-12 |
+| A15 | Feature flag & cấu hình | Vận hành | ADM-13 |
+| A16 | Gói & thanh toán | Vận hành | ADM-14 |
+| A17 | Yêu cầu quyền riêng tư | Người dùng | ADM-15 |
+| A18 | Hỗ trợ & phản hồi | Người dùng | ADM-16 |
+| A19 | Sức khoẻ hệ thống | Vận hành | ADM-17 |
+| A20 | Cài đặt chung | Bảo mật | ADM-18 |
+
+### 4.9 Mã đề xuất chưa có màn riêng
+
+| Mã | Ghi chú |
+|---|---|
+| NUT-14 | Đĩa chung / mâm chung – thể hiện một phần ở 62 |
+| NUT-15 | Thư viện món Việt chuẩn – thể hiện ở tìm kiếm của 63 và A11 |
+| HLT-07 | Check-in tuần có giải thích – nên vẽ thêm khi chốt |
+| COA-11 | Kỷ lục streak, khởi đầu mới – một phần ở 67 |
+| WRK-21, WRK-22 | "Lần trước" và đồng hồ nghỉ theo mốc thời gian – áp vào màn 6, 31 khi chuyển sang token |

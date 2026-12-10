@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>AuraFit – Công cụ</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>
+body{margin:0}
+.af{--font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue','Segoe UI',Roboto,sans-serif;--num:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,sans-serif;font-family:var(--font);color:var(--label);background:var(--bg);-webkit-font-smoothing:antialiased;box-sizing:border-box}
+.af *{box-sizing:border-box}
+.af.dark{--bg:#000000;--bg-elev:#0E0E10;--surface:#1C1C1E;--surface-2:#2C2C2E;--surface-3:#3A3A3C;--label:#FFFFFF;--label-2:#A1A1A8;--label-3:#8E8E93;--sep:#38383A;--fill:rgba(120,120,128,0.32);--fill-2:rgba(120,120,128,0.20);--accent:#4BE3A7;--accent-text:#4BE3A7;--on-accent:#00140C;--accent-soft:rgba(75,227,167,0.16);--success:#30D158;--warning:#FFB340;--danger:#FF6961;--danger-soft:rgba(255,69,58,0.16);--info:#5AB0FF;--protein:#8F84FF;--carb:#5AB0FF;--fat:#FFB36B;--sugar:#F58FB4;--water:#40C8E0;--sleep:#A79FFF;--fiber:#7BD88F;--rec-0:#4BE3A7;--rec-1:#6E6B7C;--rec-2:#A0678F;--rec-3:#D0577F;--rec-4:#FF6A8A;--glass-bg:rgba(28,28,30,0.72);--glass-solid:#2C2C2E;--glass-border:rgba(255,255,255,0.22);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.16),0 10px 30px rgba(0,0,0,0.5);--accent-glass:rgba(75,227,167,0.88);--scrim:rgba(0,0,0,0.55);--shadow-card:none}
+.af.light{--bg:#F2F2F7;--bg-elev:#FFFFFF;--surface:#FFFFFF;--surface-2:#F2F2F7;--surface-3:#E5E5EA;--label:#000000;--label-2:#636366;--label-3:#6E6E73;--sep:#D1D1D6;--fill:rgba(120,120,128,0.16);--fill-2:rgba(120,120,128,0.10);--accent:#0B7A53;--accent-text:#096B49;--on-accent:#FFFFFF;--accent-soft:rgba(11,122,83,0.10);--success:#1B7F37;--warning:#B25000;--danger:#D70015;--danger-soft:rgba(215,0,21,0.08);--info:#0062CC;--protein:#5E52E0;--carb:#1A6DBF;--fat:#A8590F;--sugar:#B83A72;--water:#08758C;--sleep:#6F63E0;--fiber:#2B7A3E;--rec-0:#12A272;--rec-1:#A9A6B8;--rec-2:#C27AA8;--rec-3:#D9507B;--rec-4:#E8335F;--glass-bg:rgba(250,250,252,0.72);--glass-solid:#FFFFFF;--glass-border:rgba(0,0,0,0.08);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.9),0 8px 24px rgba(0,0,0,0.10);--accent-glass:rgba(11,122,83,0.92);--scrim:rgba(0,0,0,0.28);--shadow-card:0 1px 2px rgba(0,0,0,0.04)}
+.af .glass{background:var(--glass-bg);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:0.5px solid var(--glass-border);box-shadow:var(--glass-shadow)}
+.af .glass-accent{background:var(--accent-glass);color:var(--on-accent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:0.5px solid rgba(255,255,255,0.45);box-shadow:inset 0 1px 0 rgba(255,255,255,0.5),0 10px 26px rgba(75,227,167,0.28)}
+@media (prefers-reduced-transparency: reduce){.af .glass{background:var(--glass-solid);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media (prefers-contrast: more){.af .glass{background:var(--glass-solid);border:1px solid var(--label-3)}}
+.af .num{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
+.af a{color:var(--accent-text);text-decoration:none}
+.af .scroll{overflow-y:auto;scrollbar-width:none}
+.af .scroll::-webkit-scrollbar{display:none}
+.af .scroll>*{flex-shrink:0}
+.af button{font-family:inherit;cursor:pointer}
+.af :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.af.dark{--seg-on:var(--surface-3);--seg-shadow:none;--warning-soft:rgba(255,179,64,0.14)}
+.af.light{--seg-on:var(--surface);--seg-shadow:0 1px 3px rgba(0,0,0,0.12);--warning-soft:rgba(178,80,0,0.08)}
+.af button{color:var(--label);font-size:inherit}
+.af h1,.af h2,.af p{margin:0}
+.af .hbtn{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;color:var(--label);padding:0;flex:none}
+.af .card{background:var(--surface);border-radius:26px;box-shadow:var(--shadow-card)}
+.af .cap{font-size:13px;line-height:1.4;color:var(--label-2)}
+.af .sec{font-size:13px;color:var(--label-2);padding:0 16px}
+.af .seg{display:flex;background:var(--fill-2);border-radius:12px}
+.af .seg button{flex:1;min-width:0;height:44px;padding:3px;border:0;background:none;font-size:15px}
+.af .seg button>span{display:flex;align-items:center;justify-content:center;height:100%;border-radius:9px;white-space:nowrap}
+.af .stp{width:44px;height:44px;flex:none;border:0;border-radius:22px;background:var(--fill);display:flex;align-items:center;justify-content:center;padding:0}
+.af .btn{height:50px;border-radius:25px;border:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:600;padding:0 16px;white-space:nowrap}
+.af .btn-pri{background:var(--accent);color:var(--on-accent)}
+.af .btn-sec{background:var(--fill);color:var(--label)}
+.af .sw{width:59px;height:44px;padding:0 4px;border:0;background:none;display:flex;align-items:center;flex:none}
+.af .sw>span{width:51px;height:31px;border-radius:16px;padding:2px;display:flex}
+.af .sw>span>span{width:27px;height:27px;border-radius:14px;background:#FFFFFF;box-shadow:0 2px 6px rgba(0,0,0,0.2)}
+.af .bar{position:absolute;left:16px;right:16px;bottom:26px;border-radius:33px;padding:8px;display:flex;align-items:center;gap:8px}
+.af .toast{position:absolute;left:16px;right:16px;bottom:104px;border-radius:18px;padding:12px 16px;display:flex;align-items:center;gap:10px;font-size:15px;color:var(--label)}
+.af .link{background:none;border:0;padding:0 4px;min-height:44px;color:var(--accent-text);font-size:15px;font-weight:600}
+.af .radio{width:22px;height:22px;border-radius:11px;flex:none}
+.af .hrow{display:flex;align-items:center;gap:12px;min-height:80px;padding:12px 12px 12px 16px;color:var(--label)}
+.af .itile{width:40px;height:40px;border-radius:12px;background:var(--fill-2);display:flex;align-items:center;justify-content:center;flex:none}
+.af .one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style></helmet>
+<div class="{{ themeClass }}" style="width: 390px; height: 1080px; position: relative; overflow: hidden">
+  <div class="scroll" style="position: absolute; inset: 0">
+    <div style="padding: 12px 16px 40px; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; align-items: center">
+        <a href="Profile.dc.html" class="glass hbtn" aria-label="Quay lại Tôi">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="font-size: 34px; font-weight: 700; line-height: 1.1">Công cụ</h1>
+        <p style="font-size: 15px; line-height: 1.4; color: var(--label-2)">Máy tính nhanh, điền sẵn số đo trong hồ sơ của bạn.</p>
+      </div>
+
+      <div class="card" style="padding: 14px 16px; display: flex; align-items: center; gap: 12px">
+        <span class="itile" style="border-radius: 20px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--label)"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg></span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+          <span class="cap">Số đo đang dùng · cập nhật {{ profile.updated }}</span>
+          <span style="font-size: 15px; font-weight: 600; line-height: 1.35">{{ profile.line }}</span>
+        </span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <h2 class="sec" style="font-size: 13px; font-weight: 400">Năng lượng &amp; cơ thể</h2>
+        <div class="card" style="overflow: hidden">
+              <a href="CalcTdee.dc.html" class="hrow">
+                <span class="itile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--fat)"><path d="M12 3c.8 3.2 4.5 5.4 4.5 10a4.5 4.5 0 0 1-9 0c0-2.1 1-3.6 2.2-4.6.2 1.7 1 2.7 2.1 3.1-.4-3 .2-5.9.2-8.5z"></path></svg></span>
+                <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                  <span style="font-size: 17px; font-weight: 600">TDEE &amp; BMR</span>
+                  <span class="one" style="font-size: 15px; color: var(--label-2)">kcal mỗi ngày, lộ trình về đích</span>
+                  <span class="one" style="font-size: 13px; font-weight: 600">TDEE của bạn: {{ v.tdee }} kcal</span>
+                </span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--label-3); flex: none"><path d="M9 5l7 7-7 7"></path></svg>
+              </a>
+              <a href="CalcBody.dc.html" class="hrow" style="border-top: 0.5px solid var(--sep)">
+                <span class="itile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--sugar)"><path d="M4.5 17.5a8 8 0 1 1 15 0M12 17.5l3-4.5M4.5 17.5h15"></path></svg></span>
+                <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                  <span style="font-size: 17px; font-weight: 600">Chỉ số cơ thể</span>
+                  <span class="one" style="font-size: 15px; color: var(--label-2)">BMI châu Á, % mỡ, cân hợp lý</span>
+                  <span class="one" style="font-size: 13px; font-weight: 600">{{ v.body }}</span>
+                </span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--label-3); flex: none"><path d="M9 5l7 7-7 7"></path></svg>
+              </a>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <h2 class="sec" style="font-size: 13px; font-weight: 400">Dinh dưỡng</h2>
+        <div class="card" style="overflow: hidden">
+              <a href="CalcMacro.dc.html" class="hrow">
+                <span class="itile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--protein)"><path d="M12 3a9 9 0 1 0 9 9h-9zM15 2.6a9 9 0 0 1 6.4 6.4H15z"></path></svg></span>
+                <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                  <span style="font-size: 17px; font-weight: 600">Macro</span>
+                  <span class="one" style="font-size: 15px; color: var(--label-2)">Chia protein, carb, chất béo</span>
+                  <span class="one" style="font-size: 13px; font-weight: 600">{{ v.macro }}</span>
+                </span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--label-3); flex: none"><path d="M9 5l7 7-7 7"></path></svg>
+              </a>
+              <a href="CalcWater.dc.html" class="hrow" style="border-top: 0.5px solid var(--sep)">
+                <span class="itile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--water)"><path d="M12 3.5c3 4 6 7.2 6 10.5a6 6 0 0 1-12 0c0-3.3 3-6.5 6-10.5z"></path></svg></span>
+                <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                  <span style="font-size: 17px; font-weight: 600">Nước · protein · chất xơ</span>
+                  <span class="one" style="font-size: 15px; color: var(--label-2)">Lượng cần mỗi ngày theo cân nặng</span>
+                  <span class="one" style="font-size: 13px; font-weight: 600">{{ v.water }}</span>
+                </span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--label-3); flex: none"><path d="M9 5l7 7-7 7"></path></svg>
+              </a>
+              <a href="MealPlanSetup.dc.html" class="hrow" style="border-top: 0.5px solid var(--sep)">
+                <span class="itile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--fiber)"><path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 17.5zM5 9.5h14M9 2.5v3M15 2.5v3M8.5 13.5h7M8.5 16.5h4"></path></svg></span>
+                <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                  <span style="font-size: 17px; font-weight: 600">Thực đơn</span>
+                  <span class="one" style="font-size: 15px; color: var(--label-2)">Lên thực đơn 7 ngày khớp với macro</span>
+                  <span class="one" style="font-size: 13px; color: var(--label-2)">Chưa tạo thực đơn nào</span>
+                </span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--label-3); flex: none"><path d="M9 5l7 7-7 7"></path></svg>
+              </a>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <h2 class="sec" style="font-size: 13px; font-weight: 400">Tập luyện</h2>
+        <div class="card" style="overflow: hidden">
+              <a href="GymProfile.dc.html" class="hrow">
+                <span class="itile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--label)"><path d="M3 12h18M6.5 7.5v9M9.5 6v12M14.5 6v12M17.5 7.5v9"></path></svg></span>
+                <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                  <span style="font-size: 17px; font-weight: 600">Bánh tạ</span>
+                  <span class="one" style="font-size: 15px; color: var(--label-2)">Xếp bánh cho mức tạ bất kỳ</span>
+                  <span class="one" style="font-size: 13px; font-weight: 600">Gym gần nhà · thanh đòn 20 kg</span>
+                </span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--label-3); flex: none"><path d="M9 5l7 7-7 7"></path></svg>
+              </a>
+              <a href="ExerciseDetail.dc.html" class="hrow" style="border-top: 0.5px solid var(--sep)">
+                <span class="itile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--label)"><path d="M4 19.5h16M6 15.5l4-4 3 3 5-6M14 8.5h4v4"></path></svg></span>
+                <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                  <span style="font-size: 17px; font-weight: 600">1RM</span>
+                  <span class="one" style="font-size: 15px; color: var(--label-2)">Ước tính tạ tối đa một lần</span>
+                  <span class="one" style="font-size: 13px; font-weight: 600">Đẩy ngực tạ đòn: ~80 kg</span>
+                </span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--label-3); flex: none"><path d="M9 5l7 7-7 7"></path></svg>
+              </a>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 10px; padding: 0 16px; align-items: flex-start">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="color: var(--label-2); flex: none; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5"></path><path d="M12 7.6v.01"></path></svg>
+        <p class="cap">Kết quả là ước tính từ các công thức phổ biến, không thay cho chẩn đoán hay tư vấn của bác sĩ, chuyên gia dinh dưỡng.</p>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const t = this.props.theme ?? 'dark';
+    const NB = ' ';
+    const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, NB);
+
+    // Hồ sơ mẫu: Nam, 28 tuổi, 172 cm, 74 kg, vận động vừa (khớp các màn máy tính)
+    const bmr = 10 * 74 + 6.25 * 172 - 5 * 28 + 5; // 1 680
+    const tdee = Math.round(bmr * 1.55); // 2 604
+    const v = {
+      tdee: fmt(tdee),
+      body: 'BMI 25,0 · mỡ 17,4 %',
+      macro: fmt(2100) + ' kcal · P 148 · C 247 · F 58 g',
+      water: 'Nước 3,1 lít · protein 148 g · xơ 29 g'
+    };
+    return {
+      themeClass: 'af ' + (t === 'light' ? 'light' : 'dark'),
+      profile: { updated: '8/12', line: 'Nam · 28 tuổi · 172 cm · 74 kg · vận động vừa' },
+      v
+    };
+  }
+}
+</script>
+</body>
+</html>

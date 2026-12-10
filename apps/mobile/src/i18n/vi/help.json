@@ -1,0 +1,128 @@
+{
+  "title": "Trợ giúp",
+  "docTitle": "Trợ giúp & phản hồi",
+  "entry": {
+    "title": "Trợ giúp & phản hồi",
+    "subtitle": "Câu hỏi thường gặp, báo lỗi"
+  },
+  "search": {
+    "label": "Tìm câu hỏi",
+    "placeholder": "Tìm câu hỏi, ví dụ: calo, streak"
+  },
+  "faqTitle": "Câu hỏi thường gặp",
+  "faqResults_other": "Kết quả · {{count}}",
+  "noResults": "Không thấy câu hỏi nào khớp. Hãy gửi câu hỏi cho đội ngũ ở mục bên dưới.",
+  "faq": {
+    "score": {
+      "q": "Điểm hôm nay được tính thế nào?",
+      "a": "Điểm từ 0 đến 100, gồm 6 phần: ăn uống 40, ngủ 20, tập luyện 15, nước 10, thói quen 10, cân nặng 5. Trong ngày app tạm tính trên máy; máy chủ chốt điểm lúc 3 giờ sáng hôm sau. Chạm vào điểm ở Hôm nay để xem từng phần và việc còn làm được."
+    },
+    "streak": {
+      "q": "Streak và khiên hoạt động ra sao?",
+      "a": "Ngày đạt từ ngưỡng giữ streak (Nhẹ nhàng 60, Tiêu chuẩn 70, Khắc nghiệt 80 điểm) thì streak tăng thêm 1. Ngày từ 95 điểm cho 1 mảnh khiên, 3 mảnh thành 1 khiên, giữ tối đa 3 khiên. Ngày không đạt, khiên tự giữ streak cho bạn; ở mức Khắc nghiệt bạn phải tự bật khiên trước khi ngày chốt."
+    },
+    "ai_photo": {
+      "q": "Ảnh AI tính calo chính xác đến đâu?",
+      "a": "Đây là ước tính: dầu mỡ, nước sốt và khẩu phần khó thấy qua ảnh nên có thể lệch nhiều. App hiện độ chắc chắn, hỏi thêm tối đa 3 câu (ví dụ món chiên hay luộc) và cho sửa tên, khẩu phần trước khi lưu. Chụp từ trên xuống, đủ sáng, thấy cả đĩa thì chuẩn hơn. Nếu số vẫn sai, hãy gửi “Món ăn sai dinh dưỡng” ở mục bên dưới."
+    },
+    "free_day": {
+      "q": "Ngày tự do là gì?",
+      "a": "Là ngày ăn thoải mái: phần kcal và đường tự đạt, nhưng bạn vẫn cần ghi bữa. Số ngày tự do mỗi tuần tuỳ mức khắt khe và chỉnh được trong Cài đặt. Dùng quá số ngày của tuần sẽ bị trừ điểm (trừ mức Nhẹ nhàng), hoặc dùng khiên."
+    },
+    "targets": {
+      "q": "Vì sao mục tiêu kcal của tôi thay đổi?",
+      "a": "Con số ban đầu tính từ công thức nên có thể lệch khoảng ±10 %. Mỗi Chủ nhật, nếu 14 ngày qua bạn cân ít nhất 4 lần và ghi bữa ít nhất 10 ngày, app tính lại TDEE từ lượng ăn thật và xu hướng cân nặng rồi chỉnh mục tiêu. Bạn có thể tính lại bất cứ lúc nào ở Tôi → Công cụ tính."
+    },
+    "workouts": {
+      "q": "Ghi buổi tập thế nào?",
+      "a": "Ở tab Tập, chọn một giáo án mẫu để app lên lịch và gợi ý mức tạ cho từng set, hoặc tập nhanh một buổi mẫu. Trong buổi tập, chạm để ghi từng set; app đếm giờ nghỉ và tự chỉnh tạ cho các set sau. Bấm Kết thúc để xem tóm tắt và kỷ lục mới. Nếu chưa lưu được lên máy chủ, các set vẫn được giữ trên máy."
+    },
+    "privacy": {
+      "q": "Ai xem được dữ liệu của tôi?",
+      "a": "Chỉ bạn. Dữ liệu nằm trong tài khoản của bạn và được bảo vệ theo từng người dùng; ảnh bữa ăn lưu ở kho riêng tư. Khi phân tích ảnh, ảnh được gửi tới dịch vụ AI để ước tính món. Bạn bè chỉ thấy bữa bạn chủ động chia sẻ lên story, và chỉ đến hết ngày. Tải hoặc xoá dữ liệu ở Cài đặt → Dữ liệu & quyền riêng tư."
+    },
+    "install": {
+      "q": "Cài AuraFit lên màn hình chính thế nào?",
+      "a": "iPhone: mở bằng Safari, chạm nút Chia sẻ rồi chọn “Thêm vào MH chính”. Android: mở bằng Chrome, mở menu rồi chọn “Cài đặt ứng dụng”. Trên iPhone, bản đã cài có bộ nhớ riêng nên bạn cần đăng nhập lại một lần trong bản cài."
+    },
+    "offline": {
+      "q": "Mất mạng thì sao?",
+      "a": "Những gì bạn vừa mở vẫn xem được thêm một lúc. Phân tích ảnh, lưu bữa và đồng bộ với tài khoản cần có mạng – hãy thử lại khi có mạng. Buổi tập đang dở được giữ trên máy, kể cả khi tải lại trang."
+    },
+    "apple_health": {
+      "q": "Bản web có đồng bộ Apple Health không?",
+      "a": "Chưa. Trình duyệt không đọc được dữ liệu Apple Health, nên kết nối sẽ có trong ứng dụng iPhone. Trên web, bạn ghi cân nặng và giấc ngủ bằng tay trong màn Sức khoẻ – chỉ mất vài giây."
+    }
+  },
+  "expandA11y": "Mở câu trả lời",
+  "collapseA11y": "Đóng câu trả lời",
+  "feedback": {
+    "title": "Gửi phản hồi",
+    "reportBug": "Báo lỗi",
+    "reportBugSub": "Kể lại bạn đang làm gì khi lỗi xảy ra",
+    "kindLabel": "Loại",
+    "kinds": {
+      "idea": "Góp ý",
+      "bug": "Báo lỗi",
+      "ai_wrong": "Món ăn sai dinh dưỡng"
+    },
+    "dish": "Tên món",
+    "dishPlaceholder": "Ví dụ: Bún bò Huế, 1 tô",
+    "body": "Mô tả",
+    "hints": {
+      "idea": "Bạn muốn AuraFit làm tốt hơn điều gì?",
+      "bug": "Bạn đang làm gì thì lỗi xảy ra? Màn nào, nút nào?",
+      "ai_wrong": "Số nào sai và bạn nghĩ đúng là bao nhiêu? Ví dụ: kcal quá cao."
+    },
+    "counter": "{{count}}/{{max}}",
+    "counterA11y": "Đã nhập {{count}} trên {{max}} ký tự",
+    "empty": "Hãy mô tả ngắn để đội ngũ hiểu nhé.",
+    "attached": "Tự gửi kèm: AuraFit {{version}} · {{platform}} · {{language}} và mã tài khoản của bạn. Không kèm dữ liệu sức khoẻ hay ảnh.",
+    "send": "Gửi phản hồi",
+    "sentTitle": "Đã gửi. Cảm ơn bạn!",
+    "sentBody": "Mã phản hồi #{{ref}}. Đội ngũ đọc mọi phản hồi để làm AuraFit tốt hơn.",
+    "again": "Gửi thêm phản hồi",
+    "signIn": "Đăng nhập để gửi phản hồi ngay trong app. Bạn vẫn có thể sao chép hoặc chia sẻ nội dung để gửi cho đội ngũ.",
+    "errors": {
+      "unavailable": "Máy chủ chưa nhận phản hồi trong app. Nội dung của bạn vẫn còn – hãy sao chép hoặc chia sẻ để gửi cho đội ngũ.",
+      "network": "Không có mạng nên chưa gửi được. Nội dung vẫn còn – thử lại khi có mạng, hoặc chia sẻ để gửi sau.",
+      "rate_limited": "Hôm nay bạn đã gửi nhiều phản hồi. Thử lại vào ngày mai nhé.",
+      "not_signed_in": "Phiên đăng nhập đã hết. Đăng nhập lại để gửi, hoặc chia sẻ nội dung.",
+      "invalid": "Hãy mô tả ngắn để đội ngũ hiểu nhé.",
+      "unknown": "Chưa gửi được. Thử lại nhé, hoặc chia sẻ nội dung để gửi cho đội ngũ."
+    },
+    "retry": "Thử lại",
+    "copy": "Sao chép nội dung",
+    "copied": "Đã sao chép nội dung phản hồi.",
+    "copyFailed": "Không sao chép được. Hãy chọn và sao chép đoạn mô tả bằng tay.",
+    "share": "Chia sẻ nội dung",
+    "email": "Gửi email",
+    "subject": "Phản hồi AuraFit · {{kind}}",
+    "shareText": "Phản hồi AuraFit · {{kind}}",
+    "shareDish": "Món: {{dish}}",
+    "shareFooter": "AuraFit {{version}} · {{platform}}"
+  },
+  "platforms": {
+    "ios": "iOS",
+    "android": "Android",
+    "web": "web"
+  },
+  "languages": {
+    "vi": "tiếng Việt",
+    "en": "tiếng Anh"
+  },
+  "about": {
+    "title": "Thông tin",
+    "version": "Phiên bản {{version}} ({{platform}})",
+    "build": "Bản dựng {{build}}"
+  },
+  "legal": {
+    "title": "Pháp lý",
+    "terms": "Điều khoản sử dụng",
+    "privacy": "Chính sách quyền riêng tư",
+    "licenses": "Giấy phép mã nguồn mở",
+    "drafting": "Đang soạn",
+    "openHint": "Mở trong trình duyệt"
+  },
+  "disclaimer": "AuraFit không thay thế tư vấn của bác sĩ hay chuyên gia dinh dưỡng."
+}

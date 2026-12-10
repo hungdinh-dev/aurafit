@@ -8,7 +8,32 @@
   "launch": {
     "view": "canvas"
   },
-  "pages": [],
+  "pages": [
+    {
+      "id": "app",
+      "name": "App – màn hiện có"
+    },
+    {
+      "id": "new",
+      "name": "App – màn mới (12/2026)"
+    },
+    {
+      "id": "light",
+      "name": "Design system & giao diện sáng"
+    },
+    {
+      "id": "web",
+      "name": "Web công khai & desktop"
+    },
+    {
+      "id": "admin",
+      "name": "Admin"
+    },
+    {
+      "id": "index",
+      "name": "Mục lục"
+    }
+  ],
   "boards": {
     "Main.dc.html": {
       "x": 0,
@@ -324,6 +349,780 @@
       "title": "35 · Khối lượng tuần theo ngưỡng — WRK-13",
       "is_interactive": true,
       "radius": 36
+    },
+    "RecoveryFull.dc.html": {
+      "x": 2820,
+      "y": 2924,
+      "w": 390,
+      "h": 844,
+      "title": "9b · Phục hồi – bản chi tiết 35 cơ — WRK-10",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "RecoveryAnatomy.dc.html": {
+      "x": 3290,
+      "y": 2924,
+      "w": 390,
+      "h": 844,
+      "title": "9c · Phục hồi – bản giải phẫu 41 cơ — WRK-10",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "MealDetail.dc.html": {
+      "x": 0,
+      "y": 260,
+      "w": 390,
+      "h": 1400,
+      "title": "61 · Chi tiết bữa ăn — NUT-08 · NUT-05",
+      "page": "new",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "EditFoodItem.dc.html": {
+      "x": 470,
+      "y": 260,
+      "w": 390,
+      "h": 1340,
+      "title": "62 · Sửa món AI đoán — NUT-02 · NUT-03 · NUT-13 · NUT-16",
+      "page": "new",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "MyFoods.dc.html": {
+      "x": 940,
+      "y": 260,
+      "w": 390,
+      "h": 844,
+      "title": "63 · Món của tôi & gần đây — NUT-05 · NUT-06",
+      "page": "new",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "LoginOtp.dc.html": {
+      "x": 1410,
+      "y": 260,
+      "w": 390,
+      "h": 844,
+      "title": "64 · Đăng nhập bằng mã email — ONB-01 · PWA-01",
+      "page": "new",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "WorkoutSummary.dc.html": {
+      "x": 1880,
+      "y": 260,
+      "w": 390,
+      "h": 1400,
+      "title": "65 · Tóm tắt buổi tập — WRK-04 · WRK-07",
+      "page": "new",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "ScoreBreakdown.dc.html": {
+      "x": 2350,
+      "y": 260,
+      "w": 390,
+      "h": 1400,
+      "title": "66 · Điểm hôm nay & sẵn sàng tập — COA-01 · WRK-06",
+      "page": "new",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "RestMode.dc.html": {
+      "x": 2820,
+      "y": 260,
+      "w": 390,
+      "h": 1400,
+      "title": "67 · Chế độ nghỉ & ẩn số — COA-09 · COA-10",
+      "page": "new",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "InstallGuide.dc.html": {
+      "x": 0,
+      "y": 2000,
+      "w": 390,
+      "h": 1500,
+      "title": "37 · Cài app vào màn hình chính — PWA-01",
+      "page": "new",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "PermissionPrime.dc.html": {
+      "x": 470,
+      "y": 2000,
+      "w": 390,
+      "h": 844,
+      "title": "38 · Xin quyền đúng lúc — PWA-03 · NTF-03",
+      "page": "new",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "OfflineSync.dc.html": {
+      "x": 940,
+      "y": 2000,
+      "w": 390,
+      "h": 844,
+      "title": "39 · Mất mạng, đồng bộ, cập nhật — PWA-02 · PWA-04",
+      "page": "new",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "Appearance.dc.html": {
+      "x": 1410,
+      "y": 2000,
+      "w": 390,
+      "h": 1830,
+      "title": "40 · Giao diện — PWA-05",
+      "page": "new",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "DiaryStates.dc.html": {
+      "x": 1880,
+      "y": 2000,
+      "w": 390,
+      "h": 1080,
+      "title": "41 · Nhật ký – rỗng, đang tải, lỗi — PWA-06 · NUT-08",
+      "page": "new",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "ToolsHub.dc.html": {
+      "x": 0,
+      "y": 4170,
+      "w": 390,
+      "h": 1080,
+      "title": "42 · Công cụ — CAL-01",
+      "page": "new",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "CalcTdee.dc.html": {
+      "x": 470,
+      "y": 4170,
+      "w": 390,
+      "h": 1320,
+      "title": "43 · Máy tính TDEE / BMR — CAL-02",
+      "page": "new",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "CalcMacro.dc.html": {
+      "x": 940,
+      "y": 4170,
+      "w": 390,
+      "h": 1380,
+      "title": "44 · Máy tính macro — CAL-03",
+      "page": "new",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "CalcBody.dc.html": {
+      "x": 1410,
+      "y": 4170,
+      "w": 390,
+      "h": 1220,
+      "title": "45 · Chỉ số cơ thể: BMI, % mỡ, cân nặng hợp lý — CAL-04",
+      "page": "new",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "CalcWater.dc.html": {
+      "x": 1880,
+      "y": 4170,
+      "w": 390,
+      "h": 1200,
+      "title": "46 · Nước, protein, chất xơ — CAL-05",
+      "page": "new",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "Notifications.dc.html": {
+      "x": 0,
+      "y": 5890,
+      "w": 390,
+      "h": 1460,
+      "title": "53 · Thông báo — NTF-01",
+      "page": "new",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "NotifSettings.dc.html": {
+      "x": 470,
+      "y": 5890,
+      "w": 390,
+      "h": 1500,
+      "title": "54 · Cài đặt thông báo — NTF-02 · NTF-04",
+      "page": "new",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "Account.dc.html": {
+      "x": 940,
+      "y": 5890,
+      "w": 390,
+      "h": 1420,
+      "title": "55 · Tài khoản & bảo mật — ACC-01",
+      "page": "new",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "Sessions.dc.html": {
+      "x": 1410,
+      "y": 5890,
+      "w": 390,
+      "h": 980,
+      "title": "56 · Phiên đăng nhập & lịch sử — ACC-02 · ACC-03",
+      "page": "new",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "Passkeys.dc.html": {
+      "x": 1880,
+      "y": 5890,
+      "w": 390,
+      "h": 1460,
+      "title": "57 · Passkey & xác minh 2 bước — ACC-04",
+      "page": "new",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "PrivacyData.dc.html": {
+      "x": 2350,
+      "y": 5890,
+      "w": 390,
+      "h": 1420,
+      "title": "58 · Dữ liệu & quyền riêng tư — ACC-05 · ACC-06 · ACC-07",
+      "page": "new",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "Premium.dc.html": {
+      "x": 2820,
+      "y": 5890,
+      "w": 390,
+      "h": 1390,
+      "title": "59 · Gói Premium — PRM-01 · PRM-02",
+      "page": "new",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "Help.dc.html": {
+      "x": 3290,
+      "y": 5890,
+      "w": 390,
+      "h": 1490,
+      "title": "60 · Trợ giúp & phản hồi — HLP-01",
+      "page": "new",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "MealPlanSetup.dc.html": {
+      "x": 0,
+      "y": 7730,
+      "w": 390,
+      "h": 1060,
+      "title": "47 · Tạo thực đơn — PLN-01",
+      "page": "new",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "MealPlanWeek.dc.html": {
+      "x": 470,
+      "y": 7730,
+      "w": 390,
+      "h": 1500,
+      "title": "48 · Thực đơn tuần — PLN-02",
+      "page": "new",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "MealSwap.dc.html": {
+      "x": 940,
+      "y": 7730,
+      "w": 390,
+      "h": 1010,
+      "title": "49 · Đổi món tương đương — PLN-03",
+      "page": "new",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "Recipes.dc.html": {
+      "x": 1410,
+      "y": 7730,
+      "w": 390,
+      "h": 1440,
+      "title": "50 · Công thức — PLN-04",
+      "page": "new",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "RecipeDetail.dc.html": {
+      "x": 1880,
+      "y": 7730,
+      "w": 390,
+      "h": 1500,
+      "title": "51 · Chi tiết công thức — PLN-04",
+      "page": "new",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "Grocery.dc.html": {
+      "x": 2350,
+      "y": 7730,
+      "w": 390,
+      "h": 1500,
+      "title": "52 · Danh sách đi chợ — PLN-05",
+      "page": "new",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "DesignSystem.dc.html": {
+      "x": 0,
+      "y": 260,
+      "w": 1440,
+      "h": 7500,
+      "title": "36 · Design system: token sáng/tối, kính, thành phần — PWA-05",
+      "page": "light",
+      "expand": "fill",
+      "is_interactive": true,
+      "radius": 12
+    },
+    "MainLight.dc.html": {
+      "x": 0,
+      "y": 8100,
+      "w": 390,
+      "h": 844,
+      "title": "1 · Hôm nay (sáng)",
+      "page": "light",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "DiaryLight.dc.html": {
+      "x": 470,
+      "y": 8100,
+      "w": 390,
+      "h": 844,
+      "title": "2 · Nhật ký (sáng)",
+      "page": "light",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "AddFoodLight.dc.html": {
+      "x": 940,
+      "y": 8100,
+      "w": 390,
+      "h": 844,
+      "title": "3 · Thêm món (sáng)",
+      "page": "light",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "ConfirmMealLight.dc.html": {
+      "x": 1410,
+      "y": 8100,
+      "w": 390,
+      "h": 844,
+      "title": "4 · Xác nhận món (sáng)",
+      "page": "light",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "WorkoutLight.dc.html": {
+      "x": 1880,
+      "y": 8100,
+      "w": 390,
+      "h": 844,
+      "title": "6 · Buổi tập (sáng)",
+      "page": "light",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "ProfileLight.dc.html": {
+      "x": 2350,
+      "y": 8100,
+      "w": 390,
+      "h": 1100,
+      "title": "7 · Tôi (sáng)",
+      "page": "light",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "SettingsLight.dc.html": {
+      "x": 2820,
+      "y": 8100,
+      "w": 390,
+      "h": 1180,
+      "title": "30 · Cài đặt (sáng)",
+      "page": "light",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "ProgressLight.dc.html": {
+      "x": 3290,
+      "y": 8100,
+      "w": 390,
+      "h": 844,
+      "title": "27 · Tiến độ (sáng)",
+      "page": "light",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "InstallGuideLight.dc.html": {
+      "x": 0,
+      "y": 9620,
+      "w": 390,
+      "h": 1500,
+      "title": "37 · Cài app vào màn hình chính (sáng) — PWA-01",
+      "page": "light",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "AppearanceLight.dc.html": {
+      "x": 470,
+      "y": 9620,
+      "w": 390,
+      "h": 1830,
+      "title": "40 · Giao diện (sáng) — PWA-05",
+      "page": "light",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "CalcTdeeLight.dc.html": {
+      "x": 940,
+      "y": 9620,
+      "w": 390,
+      "h": 1320,
+      "title": "43 · Máy tính TDEE / BMR (sáng) — CAL-02",
+      "page": "light",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "NotificationsLight.dc.html": {
+      "x": 1410,
+      "y": 9620,
+      "w": 390,
+      "h": 1460,
+      "title": "53 · Thông báo (sáng) — NTF-01",
+      "page": "light",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "AccountLight.dc.html": {
+      "x": 1880,
+      "y": 9620,
+      "w": 390,
+      "h": 1420,
+      "title": "55 · Tài khoản & bảo mật (sáng) — ACC-01",
+      "page": "light",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "PrivacyDataLight.dc.html": {
+      "x": 2350,
+      "y": 9620,
+      "w": 390,
+      "h": 1420,
+      "title": "58 · Dữ liệu & quyền riêng tư (sáng) — ACC-05 · ACC-06 · ACC-07",
+      "page": "light",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "MealDetailLight.dc.html": {
+      "x": 2820,
+      "y": 9620,
+      "w": 390,
+      "h": 1400,
+      "title": "61 · Chi tiết bữa ăn (sáng) — NUT-08 · NUT-05",
+      "page": "light",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "EditFoodItemLight.dc.html": {
+      "x": 3290,
+      "y": 9620,
+      "w": 390,
+      "h": 1340,
+      "title": "62 · Sửa món AI đoán (sáng) — NUT-02 · NUT-03 · NUT-13 · NUT-16",
+      "page": "light",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "WebLanding.dc.html": {
+      "x": 0,
+      "y": 260,
+      "w": 1440,
+      "h": 5060,
+      "title": "W1 · Trang giới thiệu — WEB-01",
+      "page": "web",
+      "expand": "fill",
+      "is_interactive": true,
+      "radius": 12
+    },
+    "WebTdee.dc.html": {
+      "x": 1520,
+      "y": 260,
+      "w": 1440,
+      "h": 4090,
+      "title": "W2 · Công cụ TDEE công khai — WEB-02 · CAL-02",
+      "page": "web",
+      "expand": "fill",
+      "is_interactive": true,
+      "radius": 12
+    },
+    "WebToday.dc.html": {
+      "x": 3040,
+      "y": 260,
+      "w": 1440,
+      "h": 1960,
+      "title": "W3 · App trên máy tính: Hôm nay — WEB-03 · PRG-01",
+      "page": "web",
+      "expand": "fill",
+      "is_interactive": true,
+      "radius": 12
+    },
+    "AdminLogin.dc.html": {
+      "x": 0,
+      "y": 260,
+      "w": 1440,
+      "h": 840,
+      "title": "A1 · Đăng nhập quản trị — ADM-01",
+      "page": "admin",
+      "expand": "fill",
+      "is_interactive": true,
+      "radius": 12
+    },
+    "AdminDashboard.dc.html": {
+      "x": 1520,
+      "y": 260,
+      "w": 1440,
+      "h": 1920,
+      "title": "A2 · Tổng quan — ADM-02",
+      "page": "admin",
+      "expand": "fill",
+      "is_interactive": true,
+      "radius": 12
+    },
+    "AdminDashboardDark.dc.html": {
+      "x": 3040,
+      "y": 260,
+      "w": 1440,
+      "h": 1920,
+      "title": "A2 · Tổng quan (tối) — ADM-02",
+      "page": "admin",
+      "expand": "fill",
+      "is_interactive": true,
+      "radius": 12
+    },
+    "AdminUsers.dc.html": {
+      "x": 0,
+      "y": 2520,
+      "w": 1440,
+      "h": 1350,
+      "title": "A3 · Người dùng — ADM-03",
+      "page": "admin",
+      "expand": "fill",
+      "is_interactive": true,
+      "radius": 12
+    },
+    "AdminUserDetail.dc.html": {
+      "x": 1520,
+      "y": 2520,
+      "w": 1440,
+      "h": 1090,
+      "title": "A4 · Chi tiết người dùng — ADM-03",
+      "page": "admin",
+      "expand": "fill",
+      "is_interactive": true,
+      "radius": 12
+    },
+    "AdminSupport.dc.html": {
+      "x": 3040,
+      "y": 2520,
+      "w": 1440,
+      "h": 1590,
+      "title": "A18 · Hỗ trợ & phản hồi — ADM-16",
+      "page": "admin",
+      "expand": "fill",
+      "is_interactive": true,
+      "radius": 12
+    },
+    "AdminPrivacy.dc.html": {
+      "x": 4560,
+      "y": 2520,
+      "w": 1440,
+      "h": 1810,
+      "title": "A17 · Yêu cầu quyền riêng tư — ADM-15",
+      "page": "admin",
+      "expand": "fill",
+      "is_interactive": true,
+      "radius": 12
+    },
+    "AdminRoles.dc.html": {
+      "x": 0,
+      "y": 4670,
+      "w": 1440,
+      "h": 2270,
+      "title": "A5 · Vai trò & phân quyền — ADM-04",
+      "page": "admin",
+      "expand": "fill",
+      "is_interactive": true,
+      "radius": 12
+    },
+    "AdminAuth.dc.html": {
+      "x": 1520,
+      "y": 4670,
+      "w": 1440,
+      "h": 1840,
+      "title": "A6 · Cài đặt xác thực — ADM-05",
+      "page": "admin",
+      "expand": "fill",
+      "is_interactive": true,
+      "radius": 12
+    },
+    "AdminLogins.dc.html": {
+      "x": 3040,
+      "y": 4670,
+      "w": 1440,
+      "h": 1960,
+      "title": "A7 · Lịch sử đăng nhập — ADM-06",
+      "page": "admin",
+      "expand": "fill",
+      "is_interactive": true,
+      "radius": 12
+    },
+    "AdminAudit.dc.html": {
+      "x": 4560,
+      "y": 4670,
+      "w": 1440,
+      "h": 1330,
+      "title": "A8 · Nhật ký hoạt động — ADM-07",
+      "page": "admin",
+      "expand": "fill",
+      "is_interactive": true,
+      "radius": 12
+    },
+    "AdminSettings.dc.html": {
+      "x": 6080,
+      "y": 4670,
+      "w": 1440,
+      "h": 2230,
+      "title": "A20 · Cài đặt chung — ADM-18",
+      "page": "admin",
+      "expand": "fill",
+      "is_interactive": true,
+      "radius": 12
+    },
+    "AdminCampaigns.dc.html": {
+      "x": 0,
+      "y": 7280,
+      "w": 1440,
+      "h": 1550,
+      "title": "A9 · Thông báo & chiến dịch — ADM-08",
+      "page": "admin",
+      "expand": "fill",
+      "is_interactive": true,
+      "radius": 12
+    },
+    "AdminComposer.dc.html": {
+      "x": 1520,
+      "y": 7280,
+      "w": 1440,
+      "h": 2940,
+      "title": "A10 · Soạn chiến dịch — ADM-08",
+      "page": "admin",
+      "expand": "fill",
+      "is_interactive": true,
+      "radius": 12
+    },
+    "AdminFoods.dc.html": {
+      "x": 3040,
+      "y": 7280,
+      "w": 1440,
+      "h": 1710,
+      "title": "A11 · Món ăn & mã vạch — ADM-09",
+      "page": "admin",
+      "expand": "fill",
+      "is_interactive": true,
+      "radius": 12
+    },
+    "AdminExercises.dc.html": {
+      "x": 4560,
+      "y": 7280,
+      "w": 1440,
+      "h": 1380,
+      "title": "A12 · Bài tập, media & giáo án mẫu — ADM-10",
+      "page": "admin",
+      "expand": "fill",
+      "is_interactive": true,
+      "radius": 12
+    },
+    "AdminModeration.dc.html": {
+      "x": 6080,
+      "y": 7280,
+      "w": 1440,
+      "h": 1880,
+      "title": "A13 · Kiểm duyệt — ADM-11",
+      "page": "admin",
+      "expand": "fill",
+      "is_interactive": true,
+      "radius": 12
+    },
+    "AdminAI.dc.html": {
+      "x": 0,
+      "y": 10560,
+      "w": 1440,
+      "h": 2340,
+      "title": "A14 · Theo dõi AI — ADM-12",
+      "page": "admin",
+      "expand": "fill",
+      "is_interactive": true,
+      "radius": 12
+    },
+    "AdminFlags.dc.html": {
+      "x": 1520,
+      "y": 10560,
+      "w": 1440,
+      "h": 2210,
+      "title": "A15 · Feature flag & cấu hình — ADM-13",
+      "page": "admin",
+      "expand": "fill",
+      "is_interactive": true,
+      "radius": 12
+    },
+    "AdminBilling.dc.html": {
+      "x": 3040,
+      "y": 10560,
+      "w": 1440,
+      "h": 2570,
+      "title": "A16 · Gói & thanh toán — ADM-14",
+      "page": "admin",
+      "expand": "fill",
+      "is_interactive": true,
+      "radius": 12
+    },
+    "AdminHealth.dc.html": {
+      "x": 4560,
+      "y": 10560,
+      "w": 1440,
+      "h": 2270,
+      "title": "A19 · Sức khoẻ hệ thống — ADM-17",
+      "page": "admin",
+      "expand": "fill",
+      "is_interactive": true,
+      "radius": 12
+    },
+    "Index.dc.html": {
+      "x": 0,
+      "y": 260,
+      "w": 1440,
+      "h": 3960,
+      "title": "Mục lục – bấm để mở màn",
+      "page": "index",
+      "expand": "fill",
+      "is_interactive": true,
+      "radius": 12
     }
   },
   "order": [
@@ -341,6 +1140,8 @@
     "RecoveryDetail.dc.html",
     "MuscleMap.dc.html",
     "MuscleMapOld.dc.html",
+    "RecoveryFull.dc.html",
+    "RecoveryAnatomy.dc.html",
     "Welcome.dc.html",
     "OnbBody.dc.html",
     "OnbResult.dc.html",
@@ -361,7 +1162,80 @@
     "SpecialLoad.dc.html",
     "GymProfile.dc.html",
     "Templates.dc.html",
-    "VolumeZones.dc.html"
+    "VolumeZones.dc.html",
+    "MealDetail.dc.html",
+    "EditFoodItem.dc.html",
+    "MyFoods.dc.html",
+    "LoginOtp.dc.html",
+    "WorkoutSummary.dc.html",
+    "ScoreBreakdown.dc.html",
+    "RestMode.dc.html",
+    "InstallGuide.dc.html",
+    "PermissionPrime.dc.html",
+    "OfflineSync.dc.html",
+    "Appearance.dc.html",
+    "DiaryStates.dc.html",
+    "ToolsHub.dc.html",
+    "CalcTdee.dc.html",
+    "CalcMacro.dc.html",
+    "CalcBody.dc.html",
+    "CalcWater.dc.html",
+    "Notifications.dc.html",
+    "NotifSettings.dc.html",
+    "Account.dc.html",
+    "Sessions.dc.html",
+    "Passkeys.dc.html",
+    "PrivacyData.dc.html",
+    "Premium.dc.html",
+    "Help.dc.html",
+    "MealPlanSetup.dc.html",
+    "MealPlanWeek.dc.html",
+    "MealSwap.dc.html",
+    "Recipes.dc.html",
+    "RecipeDetail.dc.html",
+    "Grocery.dc.html",
+    "DesignSystem.dc.html",
+    "MainLight.dc.html",
+    "DiaryLight.dc.html",
+    "AddFoodLight.dc.html",
+    "ConfirmMealLight.dc.html",
+    "WorkoutLight.dc.html",
+    "ProfileLight.dc.html",
+    "SettingsLight.dc.html",
+    "ProgressLight.dc.html",
+    "InstallGuideLight.dc.html",
+    "AppearanceLight.dc.html",
+    "CalcTdeeLight.dc.html",
+    "NotificationsLight.dc.html",
+    "AccountLight.dc.html",
+    "PrivacyDataLight.dc.html",
+    "MealDetailLight.dc.html",
+    "EditFoodItemLight.dc.html",
+    "WebLanding.dc.html",
+    "WebTdee.dc.html",
+    "WebToday.dc.html",
+    "AdminLogin.dc.html",
+    "AdminDashboard.dc.html",
+    "AdminDashboardDark.dc.html",
+    "AdminUsers.dc.html",
+    "AdminUserDetail.dc.html",
+    "AdminSupport.dc.html",
+    "AdminPrivacy.dc.html",
+    "AdminRoles.dc.html",
+    "AdminAuth.dc.html",
+    "AdminLogins.dc.html",
+    "AdminAudit.dc.html",
+    "AdminSettings.dc.html",
+    "AdminCampaigns.dc.html",
+    "AdminComposer.dc.html",
+    "AdminFoods.dc.html",
+    "AdminExercises.dc.html",
+    "AdminModeration.dc.html",
+    "AdminAI.dc.html",
+    "AdminFlags.dc.html",
+    "AdminBilling.dc.html",
+    "AdminHealth.dc.html",
+    "Index.dc.html"
   ],
   "notes": {
     "row1": {
@@ -383,7 +1257,7 @@
       "y": 2664,
       "text": "Phục hồi cơ & thư viện bài tập",
       "kind": "title1",
-      "maxW": 2740
+      "maxW": 3680
     },
     "row4": {
       "x": 0,
@@ -402,7 +1276,7 @@
     "codes": {
       "x": 1880,
       "y": 300,
-      "text": "Mã chức năng (NUT-02, WRK-10…) trên tên mỗi màn lấy từ docs/FEATURES.md. Bảng đối chiếu đầy đủ: docs/03-design/screen-map.md – 35 màn: 57 chức năng có màn đầy đủ, 3 có một phần (ONB-06, COA-06, WRK-06), 0 chưa có màn.",
+      "text": "Mã chức năng (NUT-02, WRK-10…) trên tên mỗi màn lấy từ docs/FEATURES.md; đối chiếu đầy đủ ở docs/03-design/screen-map.md. Trang này: 37 màn beta. Đã sửa 12/2026: Tôi và Cài đặt cuộn được; 8 màn lõi (1, 2, 3, 4, 6, 7, 27, 30) có tweak theme sáng / tối và nối sang màn mới. Màn mới ở các trang khác – xem trang Mục lục.",
       "w": 360,
       "fill": "blue",
       "size": "m"
@@ -413,6 +1287,162 @@
       "text": "Bổ sung beta: tập luyện khoa học (D-048)",
       "kind": "title1",
       "maxW": 2270
+    },
+    "n1": {
+      "x": 0,
+      "y": 0,
+      "text": "Lấp lỗ hổng luồng lõi: sửa bữa, sửa món AI, đăng nhập email, tóm tắt buổi tập, điểm ngày, chế độ nghỉ",
+      "kind": "title1",
+      "maxW": 3210,
+      "page": "new"
+    },
+    "n2": {
+      "x": 0,
+      "y": 1740,
+      "text": "Nền tảng PWA: cài app, xin quyền, offline, giao diện, trạng thái",
+      "kind": "title1",
+      "maxW": 2270,
+      "page": "new"
+    },
+    "n3": {
+      "x": 0,
+      "y": 3910,
+      "text": "Công cụ tính: TDEE, macro, chỉ số cơ thể, nước – protein – chất xơ",
+      "kind": "title1",
+      "maxW": 2270,
+      "page": "new"
+    },
+    "n4": {
+      "x": 0,
+      "y": 5630,
+      "text": "Thông báo, tài khoản & bảo mật, Premium, trợ giúp",
+      "kind": "title1",
+      "maxW": 3680,
+      "page": "new"
+    },
+    "n5": {
+      "x": 0,
+      "y": 7470,
+      "text": "Thực đơn (đề xuất cho v1.x)",
+      "kind": "title1",
+      "maxW": 2740,
+      "page": "new"
+    },
+    "l1": {
+      "x": 0,
+      "y": 0,
+      "text": "Design system: token sáng/tối, kính, thành phần",
+      "kind": "title1",
+      "maxW": 1440,
+      "page": "light"
+    },
+    "l2": {
+      "x": 0,
+      "y": 7840,
+      "text": "8 màn lõi – bản sáng",
+      "kind": "title1",
+      "maxW": 3680,
+      "page": "light"
+    },
+    "l3": {
+      "x": 0,
+      "y": 9360,
+      "text": "Màn mới – bản sáng",
+      "kind": "title1",
+      "maxW": 3680,
+      "page": "light"
+    },
+    "w1": {
+      "x": 0,
+      "y": 0,
+      "text": "Web công khai (SEO) và app trên máy tính",
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "web"
+    },
+    "a1": {
+      "x": 0,
+      "y": 0,
+      "text": "Đăng nhập & tổng quan",
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "admin"
+    },
+    "a2": {
+      "x": 0,
+      "y": 2260,
+      "text": "Người dùng, hỗ trợ, quyền riêng tư",
+      "kind": "title1",
+      "maxW": 6000,
+      "page": "admin"
+    },
+    "a3": {
+      "x": 0,
+      "y": 4410,
+      "text": "Bảo mật: vai trò, xác thực, lịch sử đăng nhập, nhật ký hoạt động, cài đặt chung",
+      "kind": "title1",
+      "maxW": 7520,
+      "page": "admin"
+    },
+    "a4": {
+      "x": 0,
+      "y": 7020,
+      "text": "Nội dung & tương tác: chiến dịch, món ăn, bài tập, kiểm duyệt",
+      "kind": "title1",
+      "maxW": 7520,
+      "page": "admin"
+    },
+    "a5": {
+      "x": 0,
+      "y": 10300,
+      "text": "Vận hành: AI, feature flag, thanh toán, sức khoẻ hệ thống",
+      "kind": "title1",
+      "maxW": 6000,
+      "page": "admin"
+    },
+    "info-new": {
+      "x": 3800,
+      "y": 260,
+      "text": "Màn mới 12/2026 – đề xuất, chưa chốt. Mã 💡 ở docs/FEATURES.md mục 10; lý do, phân kỳ và câu hỏi cần chốt ở docs/03-design/expansion-2026-12.md. Mọi màn có tweak theme (tối / sáng); nhiều màn có tweak state để xem trạng thái rỗng, lỗi, xác nhận.",
+      "w": 380,
+      "fill": "yellow",
+      "size": "m",
+      "page": "new"
+    },
+    "info-light": {
+      "x": 3800,
+      "y": 260,
+      "text": "Bộ token sáng / tối mới (artboard 36): màu nhấn sáng #0B7A53, chữ phụ #636366, kính tối đặc hơn để chữ trắng luôn ≥ 4.5:1. 8 màn lõi đã chuyển sang token, bản tối giữ nguyên hình. Bản ở đây là bản sao đặt mặc định theme sáng; liên kết trong bản sáng dẫn sang bản sáng nếu có.",
+      "w": 380,
+      "fill": "yellow",
+      "size": "m",
+      "page": "light"
+    },
+    "info-web": {
+      "x": 4600,
+      "y": 260,
+      "text": "Khung 1440. W1, W2 mặc định sáng; W3 mặc định tối. Thu hẹp cửa sổ để xem bố cục điện thoại. Số liệu khớp với màn Hôm nay, Nhật ký của app.",
+      "w": 380,
+      "fill": "yellow",
+      "size": "m",
+      "page": "web"
+    },
+    "info-admin": {
+      "x": 7640,
+      "y": 260,
+      "text": "Admin mặc định sáng, có tweak theme (bản tối mẫu: A2). Nguyên tắc: admin không đọc thẳng bảng sức khoẻ; mọi thao tác qua Edge Function admin-api (kiểm quyền, MFA, ghi audit trước, che dữ liệu). Không ai xem ảnh bữa ăn trừ ảnh bị báo cáo. Beta mở rộng cần: A1–A4, A7, A8, A13, A14, A17, A19. Dữ liệu là giả (@example.com, IP 203.0.113.x).",
+      "w": 380,
+      "fill": "yellow",
+      "size": "m",
+      "page": "admin"
+    },
+    "idx": {
+      "x": 0,
+      "y": 0,
+      "text": "Mục lục toàn bộ màn (109 màn)",
+      "kind": "title1",
+      "maxW": 1440,
+      "page": "index"
     }
   },
   "designSystems": []

@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>AuraFit – Giao diện (sáng)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.af{--font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue','Segoe UI',Roboto,sans-serif;--num:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,sans-serif;font-family:var(--font);color:var(--label);background:var(--bg);-webkit-font-smoothing:antialiased;box-sizing:border-box}
+.af *{box-sizing:border-box}
+.af.dark{--bg:#000000;--bg-elev:#0E0E10;--surface:#1C1C1E;--surface-2:#2C2C2E;--surface-3:#3A3A3C;--label:#FFFFFF;--label-2:#A1A1A8;--label-3:#8E8E93;--sep:#38383A;--fill:rgba(120,120,128,0.32);--fill-2:rgba(120,120,128,0.20);--accent:#4BE3A7;--accent-text:#4BE3A7;--on-accent:#00140C;--accent-soft:rgba(75,227,167,0.16);--success:#30D158;--warning:#FFB340;--danger:#FF6961;--danger-soft:rgba(255,69,58,0.16);--info:#5AB0FF;--protein:#8F84FF;--carb:#5AB0FF;--fat:#FFB36B;--sugar:#F58FB4;--water:#40C8E0;--sleep:#A79FFF;--fiber:#7BD88F;--rec-0:#4BE3A7;--rec-1:#6E6B7C;--rec-2:#A0678F;--rec-3:#D0577F;--rec-4:#FF6A8A;--glass-bg:rgba(28,28,30,0.72);--glass-solid:#2C2C2E;--glass-border:rgba(255,255,255,0.22);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.16),0 10px 30px rgba(0,0,0,0.5);--accent-glass:rgba(75,227,167,0.88);--scrim:rgba(0,0,0,0.55);--shadow-card:none}
+.af.light{--bg:#F2F2F7;--bg-elev:#FFFFFF;--surface:#FFFFFF;--surface-2:#F2F2F7;--surface-3:#E5E5EA;--label:#000000;--label-2:#636366;--label-3:#6E6E73;--sep:#D1D1D6;--fill:rgba(120,120,128,0.16);--fill-2:rgba(120,120,128,0.10);--accent:#0B7A53;--accent-text:#096B49;--on-accent:#FFFFFF;--accent-soft:rgba(11,122,83,0.10);--success:#1B7F37;--warning:#B25000;--danger:#D70015;--danger-soft:rgba(215,0,21,0.08);--info:#0062CC;--protein:#5E52E0;--carb:#1A6DBF;--fat:#A8590F;--sugar:#B83A72;--water:#08758C;--sleep:#6F63E0;--fiber:#2B7A3E;--rec-0:#12A272;--rec-1:#A9A6B8;--rec-2:#C27AA8;--rec-3:#D9507B;--rec-4:#E8335F;--glass-bg:rgba(250,250,252,0.72);--glass-solid:#FFFFFF;--glass-border:rgba(0,0,0,0.08);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.9),0 8px 24px rgba(0,0,0,0.10);--accent-glass:rgba(11,122,83,0.92);--scrim:rgba(0,0,0,0.28);--shadow-card:0 1px 2px rgba(0,0,0,0.04)}
+.af .glass{background:var(--glass-bg);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:0.5px solid var(--glass-border);box-shadow:var(--glass-shadow)}
+.af .glass-accent{background:var(--accent-glass);color:var(--on-accent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:0.5px solid rgba(255,255,255,0.45);box-shadow:inset 0 1px 0 rgba(255,255,255,0.5),0 10px 26px rgba(75,227,167,0.28)}
+@media (prefers-reduced-transparency: reduce){.af .glass{background:var(--glass-solid);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media (prefers-contrast: more){.af .glass{background:var(--glass-solid);border:1px solid var(--label-3)}}
+.af .num{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
+.af a{color:var(--accent-text);text-decoration:none}
+.af .scroll{overflow-y:auto;scrollbar-width:none}
+.af .scroll::-webkit-scrollbar{display:none}
+.af .scroll>*{flex-shrink:0}
+.af button{font-family:inherit;cursor:pointer}
+.af :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Dùng chung cho nhóm PWA */
+.af .hb{width:44px;height:44px;border-radius:22px;color:var(--label);display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0}
+.af .btn{min-height:50px;border-radius:25px;border:0;padding:0 20px;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;text-align:center;text-decoration:none}
+.af .btn-p{background:var(--accent);color:var(--on-accent)}
+.af .btn-s{background:var(--fill);color:var(--label)}
+.af .btn-s.acc{color:var(--accent-text)}
+.af .btn-t{min-height:44px;background:none;color:var(--accent-text)}
+.af .btn-d{background:var(--danger-soft);color:var(--danger)}
+.af .grp{background:var(--surface);border-radius:26px;overflow:hidden;box-shadow:var(--shadow-card)}
+.af .cap{margin:0;font-size:13px;line-height:1.4;color:var(--label-2);padding:0 16px}
+.af .row{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 16px;color:var(--label);font-size:17px;width:100%;border:0;background:none;text-align:left;text-decoration:none}
+.af .row+.row{border-top:0.5px solid var(--sep)}
+.af .tile{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#FFFFFF;flex-shrink:0}
+.af .chev{stroke:var(--label-3);flex-shrink:0}
+.af .sw{width:51px;height:44px;border:0;background:none;padding:0;display:flex;align-items:center;flex-shrink:0}
+.af .sw .trk{width:51px;height:31px;border-radius:16px;padding:2px;display:flex;justify-content:flex-start;background:var(--fill)}
+.af .sw[aria-checked="true"] .trk{background:var(--success);justify-content:flex-end}
+.af .sw .knob{width:27px;height:27px;border-radius:14px;background:#FFFFFF;box-shadow:0 2px 5px rgba(0,0,0,0.22)}
+.af .seg{display:flex;background:var(--fill-2);border-radius:12px;padding:0}
+.af .seg button{flex:1;height:44px;border:0;padding:3px;background-clip:content-box;border-radius:12px;background-color:transparent;color:var(--label);font-size:15px;font-weight:500}
+.af .seg button[aria-pressed="true"]{background-color:var(--seg-on);font-weight:600;box-shadow:0 0 0 0 transparent}
+.af.dark{--seg-on:var(--surface-3)}
+.af.light{--seg-on:var(--surface)}
+.af .sk{background:var(--fill-2);border-radius:8px}
+.af .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.af{--tile-blue:#0A84FF;--tile-indigo:#5E5CE6;--tile-orange:#C25E00;--tile-green:#248A3D;--tile-gray:#636366;--tile-red:#D70015;--tile-teal:#0A7D8C;--tile-mint:#0B7A53}
+/* Giảm trong suốt / tăng tương phản do công tắc trong app (Safari chưa có prefers-reduced-transparency) */
+.af.rt .glass{background:var(--glass-solid);backdrop-filter:none;-webkit-backdrop-filter:none}
+.af.rt .glass-accent{background:var(--accent);backdrop-filter:none;-webkit-backdrop-filter:none}
+.af.dark.hc{--label-2:#C7C7CC;--label-3:#98989F;--sep:#8E8E93;--glass-border:#8E8E93}
+.af.light.hc{--label-2:#3C3C43;--label-3:#636366;--sep:#8E8E93;--glass-border:#8E8E93}
+.af.hc .glass{background:var(--glass-solid);backdrop-filter:none;-webkit-backdrop-filter:none;border:1px solid var(--label-3)}
+@media (prefers-reduced-motion: no-preference){.af .indet{animation:af-indet 1.4s ease-in-out infinite}}
+@keyframes af-indet{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
+/* Ô ảnh món giả lập (không phải màu dữ liệu) */
+.af.dark{--ph-a:#4A3A24;--ph-b:#4A4220;--ph-c:#2C3A48;--ph-d:#3E2A2A}
+.af.light{--ph-a:#E9DCC8;--ph-b:#E8E1BE;--ph-c:#D3DEE9;--ph-d:#EBD5D2}
+/* Riêng màn giao diện: màu cố định cho ô xem trước và biểu tượng app */
+.af{--pv-lbg:#F2F2F7;--pv-lsf:#FFFFFF;--pv-lac:#0B7A53;--pv-lln:#C7C7CC;--pv-dbg:#000000;--pv-dsf:#1C1C1E;--pv-dac:#4BE3A7;--pv-dln:#48484A;--icon-a:#4BE3A7;--icon-b:#0B7A53;--icon-night:#0B0B0D;--icon-day:#FFFFFF}
+.af .sec{display:flex;flex-direction:column;gap:8px}
+.af .sec>.t{font-size:13px;color:var(--label-2);padding-left:16px}
+.af .pick{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--label);font-size:15px;min-height:44px}
+.af .phone{width:76px;height:132px;border-radius:16px;position:relative;overflow:hidden;border:1px solid var(--sep)}
+.af .pick[aria-checked="true"] .phone{box-shadow:0 0 0 3px var(--accent)}
+.af .rad{width:22px;height:22px;border-radius:11px;border:2px solid var(--label-3);display:flex;align-items:center;justify-content:center}
+.af .pick[aria-checked="true"] .rad{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
+.af .lt{--pb:var(--pv-lbg);--ps:var(--pv-lsf);--pa:var(--pv-lac);--pl:var(--pv-lln)}
+.af .dk{--pb:var(--pv-dbg);--ps:var(--pv-dsf);--pa:var(--pv-dac);--pl:var(--pv-dln)}
+.af .desc{display:block;font-size:13px;line-height:1.4;color:var(--label-2);margin-top:3px}
+.af .notch{width:44px;height:44px;border:0;background:none;padding:0;display:flex;align-items:center;justify-content:center;position:relative;z-index:1}
+.af .notch .dot{width:8px;height:8px;border-radius:4px;background:var(--label-3)}
+.af .notch[aria-checked="true"] .dot{width:28px;height:28px;border-radius:14px;background:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,0.25),0 3px 8px rgba(0,0,0,0.2)}
+.af .stage{position:relative;overflow:hidden;height:92px;background:linear-gradient(125deg,var(--protein),var(--carb) 30%,var(--water) 50%,var(--accent) 68%,var(--fat) 86%,var(--sugar))}
+.af .seg{min-width:150px}
+</style>
+</helmet>
+<div class="{{ themeClass }}" style="width: 390px; height: 1830px; position: relative; overflow: hidden; background: var(--bg); color: var(--label)">
+  <div style="padding: 12px 16px 40px; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex">
+      <a href="SettingsLight.dc.html" aria-label="Quay lại Cài đặt" class="glass hb"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+    </div>
+    <h1 style="margin: -14px 0 -6px; font-size: 34px; font-weight: 700">Giao diện</h1>
+
+    <div class="sec">
+      <span class="t">Chủ đề</span>
+      <div class="grp" role="radiogroup" aria-label="Chủ đề" style="padding: 16px 8px 14px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px">
+        <sc-for list="{{ themes }}" as="o" hint-placeholder-count="3">
+          <button class="pick" role="radio" aria-checked="{{ o.checked }}" onClick="{{ o.pick }}">
+            <span class="phone" aria-hidden="true">
+              <span class="{{ o.cls }}" style="position: absolute; inset: 0; padding: 8px 7px; background: var(--pb); display: flex; flex-direction: column; gap: 6px">
+                <span style="width: 30px; height: 6px; border-radius: 3px; background: var(--pl)"></span>
+                <span style="height: 40px; border-radius: 9px; background: var(--ps); display: flex; align-items: center; padding-left: 6px">
+                  <span style="width: 24px; height: 24px; border-radius: 12px; border: 4px solid var(--pa)"></span>
+                </span>
+                <span style="height: 26px; border-radius: 8px; background: var(--ps)"></span>
+                <span style="margin-top: auto; height: 14px; border-radius: 7px; background: var(--ps); box-shadow: inset 0 0 0 0.5px var(--pl)"></span>
+              </span>
+              <sc-if value="{{ o.split }}" hint-placeholder-val="{{ false }}">
+                <span class="dk" style="position: absolute; inset: 0; padding: 8px 7px; background: var(--pb); display: flex; flex-direction: column; gap: 6px; clip-path: inset(0 0 0 50%)">
+                  <span style="width: 30px; height: 6px; border-radius: 3px; background: var(--pl)"></span>
+                  <span style="height: 40px; border-radius: 9px; background: var(--ps); display: flex; align-items: center; padding-left: 6px">
+                    <span style="width: 24px; height: 24px; border-radius: 12px; border: 4px solid var(--pa)"></span>
+                  </span>
+                  <span style="height: 26px; border-radius: 8px; background: var(--ps)"></span>
+                  <span style="margin-top: auto; height: 14px; border-radius: 7px; background: var(--ps); box-shadow: inset 0 0 0 0.5px var(--pl)"></span>
+                </span>
+              </sc-if>
+            </span>
+            <span>{{ o.label }}</span>
+            <span class="rad" aria-hidden="true"><sc-if value="{{ o.on }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if></span>
+          </button>
+        </sc-for>
+      </div>
+      <p class="cap">{{ themeNote }}</p>
+    </div>
+
+    <div class="sec">
+      <span class="t">Cỡ chữ</span>
+      <div class="grp">
+        <div style="padding: 16px; border-bottom: 0.5px solid var(--sep); min-height: 104px; display: flex; flex-direction: column; justify-content: center; gap: 4px">
+          <span style="font-size: {{ fs.title }}; font-weight: 600">Cơm gà xối mỡ</span>
+          <span style="font-size: {{ fs.sub }}; color: var(--label-2)">12:20 · Ảnh · AI · 640 kcal</span>
+        </div>
+        <sc-if value="{{ manualSize }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; align-items: center; gap: 4px; padding: 8px 12px">
+            <span aria-hidden="true" style="font-size: 13px; font-weight: 600; width: 20px; text-align: center">A</span>
+            <div role="radiogroup" aria-label="Cỡ chữ, 5 nấc" style="flex: 1; position: relative; display: flex; justify-content: space-between">
+              <span aria-hidden="true" style="position: absolute; left: 22px; right: 22px; top: 21px; height: 2px; border-radius: 1px; background: var(--fill)"></span>
+              <span aria-hidden="true" style="position: absolute; left: 22px; top: 21px; height: 2px; border-radius: 1px; background: var(--accent); width: {{ fillW }}"></span>
+              <sc-for list="{{ sizes }}" as="z" hint-placeholder-count="5">
+                <button class="notch" role="radio" aria-checked="{{ z.checked }}" aria-label="{{ z.label }}" onClick="{{ z.pick }}"><span class="dot"></span></button>
+              </sc-for>
+            </div>
+            <span aria-hidden="true" style="font-size: 22px; font-weight: 600; width: 24px; text-align: center">A</span>
+          </div>
+        </sc-if>
+        <div class="row" style="border-top: 0.5px solid var(--sep); min-height: 56px">
+          <span style="flex: 1">Theo cỡ chữ của máy</span>
+          <button class="sw" role="switch" aria-label="Theo cỡ chữ của máy" aria-checked="{{ sysSize.on }}" onClick="{{ sysSize.toggle }}"><span class="trk"><span class="knob"></span></span></button>
+        </div>
+      </div>
+      <p class="cap">{{ sizeNote }}</p>
+    </div>
+
+    <div class="sec">
+      <span class="t">Trợ năng hiển thị</span>
+      <div class="grp">
+        <div class="stage" role="img" aria-label="{{ stageLabel }}">
+          <div style="position: absolute; left: 12px; top: 12px; width: 150px; height: 30px; border-radius: 10px; background: var(--surface)"></div>
+          <div style="position: absolute; right: 12px; top: 20px; width: 120px; height: 22px; border-radius: 8px; background: var(--surface)"></div>
+          <div class="glass" style="position: absolute; left: 24px; right: 24px; bottom: 12px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: space-around; color: var(--label); font-size: 13px; font-weight: 600"><span>Hôm nay</span><span>Nhật ký</span><span>Tập</span><span>Tôi</span></div>
+        </div>
+        <div class="row" style="align-items: flex-start; padding-top: 12px; padding-bottom: 12px">
+          <span style="flex: 1"><span>Giảm trong suốt</span><span class="desc">Kính mờ thành nền đặc. Safari chưa tự nhận cài đặt này của iPhone, nên cần bật ở đây.</span></span>
+          <button class="sw" role="switch" aria-label="Giảm trong suốt" aria-checked="{{ rt.on }}" onClick="{{ rt.toggle }}" style="margin-top: -6px"><span class="trk"><span class="knob"></span></span></button>
+        </div>
+        <div class="row" style="align-items: flex-start; padding-top: 12px; padding-bottom: 12px">
+          <span style="flex: 1"><span>Tăng tương phản</span><span class="desc">Chữ phụ đậm hơn, viền rõ hơn. Tự bật khi máy đang bật Tăng tương phản.</span></span>
+          <button class="sw" role="switch" aria-label="Tăng tương phản" aria-checked="{{ hc.on }}" onClick="{{ hc.toggle }}" style="margin-top: -6px"><span class="trk"><span class="knob"></span></span></button>
+        </div>
+        <div class="row" style="align-items: flex-start; padding-top: 12px; padding-bottom: 12px">
+          <span style="flex: 1"><span>Giảm chuyển động</span><span class="desc">Bỏ hiệu ứng trượt, nảy, pháo giấy; chỉ mờ dần. Tự theo cài đặt của máy.</span></span>
+          <button class="sw" role="switch" aria-label="Giảm chuyển động" aria-checked="{{ rm.on }}" onClick="{{ rm.toggle }}" style="margin-top: -6px"><span class="trk"><span class="knob"></span></span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <span class="t">Biểu tượng app</span>
+      <div class="grp" role="radiogroup" aria-label="Biểu tượng app" style="padding: 16px 8px 14px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px">
+        <sc-for list="{{ icons }}" as="i" hint-placeholder-count="3">
+          <button class="pick" role="radio" aria-checked="{{ i.checked }}" onClick="{{ i.pick }}">
+            <svg width="64" height="64" viewBox="0 0 72 72" aria-hidden="true" style="border-radius: 15px; box-shadow: {{ i.ring }}">
+              <defs><linearGradient id="ap-{{ i.id }}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color: {{ i.c1 }}"></stop><stop offset="1" style="stop-color: {{ i.c2 }}"></stop></linearGradient></defs>
+              <rect width="72" height="72" rx="17" fill="url(#ap-{{ i.id }})"></rect>
+              <rect x="0.5" y="0.5" width="71" height="71" rx="16.5" fill="none" style="stroke: var(--sep)"></rect>
+              <circle cx="36" cy="36" r="17" fill="none" stroke-width="4.5" style="stroke: {{ i.mark }}"></circle>
+              <circle cx="36" cy="36" r="7" style="fill: {{ i.mark }}"></circle>
+            </svg>
+            <span>{{ i.label }}</span>
+          </button>
+        </sc-for>
+      </div>
+      <p class="cap">iPhone giữ biểu tượng lúc cài. Muốn đổi, xoá AuraFit khỏi màn hình chính rồi thêm lại; dữ liệu trên máy chủ không mất.</p>
+    </div>
+
+    <div class="sec">
+      <span class="t">Đơn vị</span>
+      <div class="grp">
+        <sc-for list="{{ units }}" as="u" hint-placeholder-count="3">
+          <div class="row" style="min-height: 60px">
+            <span style="flex: 1">{{ u.label }}</span>
+            <div class="seg" role="group" aria-label="{{ u.label }}">
+              <sc-for list="{{ u.opts }}" as="p" hint-placeholder-count="2">
+                <button aria-pressed="{{ p.pressed }}" onClick="{{ p.pick }}">{{ p.label }}</button>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <p class="cap">{{ unitNote }}</p>
+    </div>
+
+    <div class="sec">
+      <span class="t">Ngôn ngữ</span>
+      <div class="grp">
+        <button class="row" style="min-height: 52px">
+          <span style="flex: 1">Ngôn ngữ</span>
+          <span style="font-size: 17px; color: var(--label-2)">Tiếng Việt</span>
+          <svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+        </button>
+      </div>
+      <p class="cap">Số và ngày theo kiểu Việt Nam: 1.240 kcal, 68,4 kg, 13/11.</p>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"light"},"$preview":{"width":390,"height":1830}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { mode: 'system', size: 2, sysSize: false, rt: false, hc: false, rm: false, icon: 'mint', w: 'kg', h: 'cm', e: 'kcal' };
+  }
+  renderVals() {
+    const sys = (this.props.theme ?? 'light') === 'light' ? 'light' : 'dark';
+    const s = this.state;
+    const eff = s.mode === 'system' ? sys : s.mode;
+    const sw = (k) => ({ on: s[k] ? 'true' : 'false', toggle: () => this.setState({ [k]: !this.state[k] }) });
+    const themes = [
+      { id: 'system', label: 'Hệ thống', cls: 'lt', split: true },
+      { id: 'light', label: 'Sáng', cls: 'lt', split: false },
+      { id: 'dark', label: 'Tối', cls: 'dk', split: false }
+    ].map((o) => Object.assign(o, { on: s.mode === o.id, checked: s.mode === o.id ? 'true' : 'false', pick: () => this.setState({ mode: o.id }) }));
+    const names = ['Nhỏ', 'Hơi nhỏ', 'Mặc định', 'Lớn', 'Rất lớn'];
+    const body = [15, 16, 17, 19, 21];
+    const idx = s.sysSize ? 2 : s.size;
+    const sizes = names.map((n, i) => ({ label: 'Cỡ chữ ' + n, checked: idx === i ? 'true' : 'false', pick: () => this.setState({ size: i }) }));
+    const icons = [
+      { id: 'mint', label: 'Bạc hà', c1: 'var(--icon-a)', c2: 'var(--icon-b)', mark: '#FFFFFF' },
+      { id: 'night', label: 'Đêm', c1: 'var(--icon-night)', c2: 'var(--icon-night)', mark: 'var(--icon-a)' },
+      { id: 'day', label: 'Sáng', c1: 'var(--icon-day)', c2: 'var(--icon-day)', mark: 'var(--icon-b)' }
+    ].map((i) => Object.assign(i, { checked: s.icon === i.id ? 'true' : 'false', ring: s.icon === i.id ? '0 0 0 3px var(--bg), 0 0 0 6px var(--accent)' : 'none', pick: () => this.setState({ icon: i.id }) }));
+    const unit = (key, label, a, b) => ({
+      label,
+      opts: [a, b].map((v) => ({ label: v[1], pressed: s[key] === v[0] ? 'true' : 'false', pick: () => this.setState({ [key]: v[0] }) }))
+    });
+    const units = [
+      unit('w', 'Cân nặng', ['kg', 'kg'], ['lb', 'lb']),
+      unit('h', 'Chiều cao', ['cm', 'cm'], ['ft', 'ft · in']),
+      unit('e', 'Năng lượng', ['kcal', 'kcal'], ['kj', 'kJ'])
+    ];
+    const ex = [s.w === 'kg' ? '68,4 kg' : '150,8 lb', s.h === 'cm' ? '172 cm' : '5 ft 8 in', s.e === 'kcal' ? '2.150 kcal' : '8.996 kJ'];
+    return {
+      themeClass: 'af ' + eff + (s.rt ? ' rt' : '') + (s.hc ? ' hc' : ''),
+      themes,
+      themeNote: s.mode === 'system'
+        ? 'Đang ' + (sys === 'dark' ? 'Tối' : 'Sáng') + ' theo cài đặt của máy. Đổi sáng/tối trên iPhone là app đổi theo.'
+        : 'Luôn ' + (s.mode === 'dark' ? 'Tối' : 'Sáng') + ', không theo cài đặt của máy.',
+      sizes, manualSize: !s.sysSize,
+      fillW: 'calc((100% - 44px) * ' + (idx / 4) + ')',
+      fs: { title: (body[idx]) + 'px', sub: (body[idx] - 2) + 'px' },
+      sysSize: sw('sysSize'),
+      sizeNote: s.sysSize ? 'Đang theo Cỡ chữ trong Cài đặt của máy. Số lớn như kcal có giới hạn để không tràn.' : 'Cỡ ' + names[idx].toLowerCase() + ': chữ thường ' + body[idx] + ' px. Số lớn như kcal có giới hạn để không tràn.',
+      rt: sw('rt'), hc: sw('hc'), rm: sw('rm'),
+      stageLabel: 'Xem trước thanh tab: ' + (s.rt || s.hc ? 'nền đặc' : 'kính mờ') + (s.hc ? ', viền rõ' : ''),
+      icons, units,
+      unitNote: 'Ví dụ: ' + ex.join(' · ') + '. Dữ liệu vẫn lưu theo đơn vị chuẩn, chỉ đổi cách hiện.'
+    };
+  }
+}
+</script>
+</body>
+</html>

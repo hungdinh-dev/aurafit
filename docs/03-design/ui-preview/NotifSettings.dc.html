@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>AuraFit – Cài đặt thông báo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>
+body{margin:0}
+.af{--font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue','Segoe UI',Roboto,sans-serif;--num:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,sans-serif;font-family:var(--font);color:var(--label);background:var(--bg);-webkit-font-smoothing:antialiased;box-sizing:border-box}
+.af *{box-sizing:border-box}
+.af.dark{--bg:#000000;--bg-elev:#0E0E10;--surface:#1C1C1E;--surface-2:#2C2C2E;--surface-3:#3A3A3C;--label:#FFFFFF;--label-2:#A1A1A8;--label-3:#8E8E93;--sep:#38383A;--fill:rgba(120,120,128,0.32);--fill-2:rgba(120,120,128,0.20);--accent:#4BE3A7;--accent-text:#4BE3A7;--on-accent:#00140C;--accent-soft:rgba(75,227,167,0.16);--success:#30D158;--warning:#FFB340;--danger:#FF6961;--danger-soft:rgba(255,69,58,0.16);--info:#5AB0FF;--protein:#8F84FF;--carb:#5AB0FF;--fat:#FFB36B;--sugar:#F58FB4;--water:#40C8E0;--sleep:#A79FFF;--fiber:#7BD88F;--rec-0:#4BE3A7;--rec-1:#6E6B7C;--rec-2:#A0678F;--rec-3:#D0577F;--rec-4:#FF6A8A;--glass-bg:rgba(28,28,30,0.72);--glass-solid:#2C2C2E;--glass-border:rgba(255,255,255,0.22);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.16),0 10px 30px rgba(0,0,0,0.5);--accent-glass:rgba(75,227,167,0.88);--scrim:rgba(0,0,0,0.55);--shadow-card:none}
+.af.light{--bg:#F2F2F7;--bg-elev:#FFFFFF;--surface:#FFFFFF;--surface-2:#F2F2F7;--surface-3:#E5E5EA;--label:#000000;--label-2:#636366;--label-3:#6E6E73;--sep:#D1D1D6;--fill:rgba(120,120,128,0.16);--fill-2:rgba(120,120,128,0.10);--accent:#0B7A53;--accent-text:#096B49;--on-accent:#FFFFFF;--accent-soft:rgba(11,122,83,0.10);--success:#1B7F37;--warning:#B25000;--danger:#D70015;--danger-soft:rgba(215,0,21,0.08);--info:#0062CC;--protein:#5E52E0;--carb:#1A6DBF;--fat:#A8590F;--sugar:#B83A72;--water:#08758C;--sleep:#6F63E0;--fiber:#2B7A3E;--rec-0:#12A272;--rec-1:#A9A6B8;--rec-2:#C27AA8;--rec-3:#D9507B;--rec-4:#E8335F;--glass-bg:rgba(250,250,252,0.72);--glass-solid:#FFFFFF;--glass-border:rgba(0,0,0,0.08);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.9),0 8px 24px rgba(0,0,0,0.10);--accent-glass:rgba(11,122,83,0.92);--scrim:rgba(0,0,0,0.28);--shadow-card:0 1px 2px rgba(0,0,0,0.04)}
+.af .glass{background:var(--glass-bg);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:0.5px solid var(--glass-border);box-shadow:var(--glass-shadow)}
+.af .glass-accent{background:var(--accent-glass);color:var(--on-accent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:0.5px solid rgba(255,255,255,0.45);box-shadow:inset 0 1px 0 rgba(255,255,255,0.5),0 10px 26px rgba(75,227,167,0.28)}
+@media (prefers-reduced-transparency: reduce){.af .glass{background:var(--glass-solid);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media (prefers-contrast: more){.af .glass{background:var(--glass-solid);border:1px solid var(--label-3)}}
+.af .num{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
+.af a{color:var(--accent-text);text-decoration:none}
+.af .scroll{overflow-y:auto;scrollbar-width:none}
+.af .scroll::-webkit-scrollbar{display:none}
+.af .scroll>*{flex-shrink:0}
+.af button{font-family:inherit;cursor:pointer}
+.af :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.af.dark{--seg-on:#3A3A3C;--tint-mint:rgba(75,227,167,0.16);--tint-blue:rgba(90,176,255,0.18);--tint-purple:rgba(167,159,255,0.20);--tint-orange:rgba(255,179,64,0.18);--tint-red:rgba(255,69,58,0.18);--tint-gray:rgba(120,120,128,0.26);--purple:#A79FFF;--red-text:#FF6961;--on-danger:#000000;--knob:0 2px 4px rgba(0,0,0,0.35)}
+.af.light{--seg-on:#FFFFFF;--tint-mint:rgba(11,122,83,0.10);--tint-blue:rgba(0,98,204,0.10);--tint-purple:rgba(94,79,224,0.10);--tint-orange:rgba(178,80,0,0.08);--tint-red:rgba(215,0,21,0.08);--tint-gray:rgba(120,120,128,0.14);--purple:#5E4FE0;--red-text:#D70015;--on-danger:#FFFFFF;--knob:0 2px 4px rgba(0,0,0,0.18),0 0 0 0.5px rgba(0,0,0,0.06)}
+.af{width:390px;position:relative;overflow:hidden}
+.af.dark{color-scheme:dark}
+.af.light{color-scheme:light}
+.af .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.af .page{padding:12px 16px 48px;display:flex;flex-direction:column;gap:24px}
+.af .fill{position:absolute;inset:0}
+.af .top{display:flex;align-items:center;gap:8px;min-height:44px}
+.af .spacer{flex:1}
+.af .hbtn{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;color:var(--label);flex-shrink:0;padding:0}
+.af .hpill{height:44px;border-radius:22px;padding:0 16px;display:flex;align-items:center;gap:6px;color:var(--label);font-size:15px;line-height:20px;font-weight:600;white-space:nowrap}
+.af .hpill:disabled{opacity:0.45;cursor:default}
+.af .lt{margin:0;font-size:34px;line-height:41px;font-weight:700}
+.af .lead{margin:4px 0 0;font-size:15px;line-height:20px;color:var(--label-2)}
+.af .t2{margin:0;font-size:22px;line-height:28px;font-weight:700}
+.af .hl{margin:0;font-size:17px;line-height:22px;font-weight:600}
+.af .body{margin:0;font-size:15px;line-height:21px;color:var(--label-2)}
+.af .sec{display:flex;flex-direction:column;gap:8px}
+.af .cap{margin:0;padding:0 16px;font-size:13px;line-height:18px;font-weight:400;color:var(--label-2)}
+.af .grp{background:var(--surface);border-radius:26px;overflow:hidden;box-shadow:var(--shadow-card)}
+.af .card{background:var(--surface);border-radius:26px;padding:16px;box-shadow:var(--shadow-card)}
+.af .row{display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 16px;margin:0;border:0;border-top:0.5px solid var(--sep);background:transparent;width:100%;text-align:left;color:var(--label);font-size:17px;line-height:22px;font-weight:400;text-decoration:none}
+.af .row.first{border-top:0}
+.af .ic{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px;font-weight:700}
+.af .grow{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.af .sub{font-size:13px;line-height:18px;color:var(--label-2)}
+.af .val{font-size:15px;line-height:20px;color:var(--label-2);flex-shrink:0;text-align:right}
+.af .chev{color:var(--label-3);flex-shrink:0}
+.af .tone-mint{background:var(--tint-mint);color:var(--accent-text)}
+.af .tone-blue{background:var(--tint-blue);color:var(--info)}
+.af .tone-purple{background:var(--tint-purple);color:var(--purple)}
+.af .tone-orange{background:var(--tint-orange);color:var(--warning)}
+.af .tone-red{background:var(--tint-red);color:var(--danger)}
+.af .tone-gray{background:var(--tint-gray);color:var(--label-2)}
+.af .sw{width:51px;height:44px;margin:-6px 0;border:0;padding:0;background:transparent;display:flex;align-items:center;flex-shrink:0}
+.af .sw .tr{width:51px;height:31px;border-radius:16px;padding:2px;display:flex;justify-content:flex-start;background:var(--fill);transition:background .2s}
+.af .sw .tr.on{justify-content:flex-end;background:var(--success)}
+.af .sw .kn{width:27px;height:27px;border-radius:14px;background:#FFFFFF;box-shadow:var(--knob)}
+.af .sw:disabled{cursor:not-allowed}
+.af .sw:disabled .tr{opacity:0.55}
+.af .btn{height:50px;border-radius:25px;border:0;padding:0 20px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;line-height:22px;font-weight:600;text-decoration:none;width:100%;flex-shrink:0;text-align:center}
+.af .btn.pri{background:var(--accent);color:var(--on-accent)}
+.af .btn.sec{background:var(--fill);color:var(--label)}
+.af .btn.ghost{background:transparent;color:var(--accent-text)}
+.af .btn.dng{background:var(--surface);color:var(--danger);box-shadow:var(--shadow-card)}
+.af .btn.dngsoft{background:var(--danger-soft);color:var(--danger)}
+.af .btn.dngfill{background:var(--danger);color:var(--on-danger)}
+.af .btn:disabled{background:var(--fill-2);color:var(--label-2);opacity:0.6;cursor:not-allowed}
+.af .pill{height:44px;border:4px solid transparent;background-clip:padding-box;border-radius:22px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:15px;line-height:20px;font-weight:600;text-decoration:none;flex-shrink:0;white-space:nowrap;background-color:var(--fill);color:var(--label)}
+.af .pill.pri{background-color:var(--accent);color:var(--on-accent)}
+.af .pill.tint{background-color:var(--accent-soft);color:var(--accent-text)}
+.af .pill.line{background-color:transparent;color:var(--danger);box-shadow:inset 0 0 0 1px var(--sep)}
+.af .chip{height:44px;border:4px solid transparent;background-clip:padding-box;border-radius:22px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;font-size:15px;line-height:20px;font-weight:500;white-space:nowrap;flex-shrink:0;background-color:var(--fill-2);color:var(--label)}
+.af .chip.on{background-color:var(--surface);background-image:linear-gradient(var(--accent-soft),var(--accent-soft));color:var(--accent-text);font-weight:600}
+.af .mchip{height:44px;border:8px solid transparent;background-clip:padding-box;border-radius:22px;padding:0 10px;display:inline-flex;align-items:center;gap:4px;font-size:13px;line-height:18px;font-weight:600;white-space:nowrap;flex-shrink:0;background-color:var(--fill-2);color:var(--label-2)}
+.af .mchip.on{background-color:var(--accent-soft);color:var(--accent-text)}
+.af .mchip:disabled{cursor:default}
+.af .seg{display:flex;padding:2px;border-radius:12px;background:var(--fill-2)}
+.af .seg button{flex:1;height:44px;border:0;border-radius:10px;background:transparent;color:var(--label);font-size:15px;line-height:20px;font-weight:500}
+.af .seg button.on{background:var(--seg-on);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,0.12)}
+.af .tag{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:11px;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap;flex-shrink:0}
+.af .tag.ok{background:var(--tint-mint);color:var(--accent-text)}
+.af .tag.warn{background:var(--tint-orange);color:var(--warning)}
+.af .tag.red{background:var(--tint-red);color:var(--red-text)}
+.af .tag.gray{background:var(--fill-2);color:var(--label-2)}
+.af .field{display:flex;flex-direction:column;gap:6px}
+.af .lbl{font-size:13px;line-height:18px;color:var(--label-2);padding-left:4px}
+.af .inp{height:50px;border-radius:14px;border:0.5px solid var(--sep);background:var(--surface-2);color:var(--label);padding:0 14px;font:400 17px/22px var(--font);width:100%}
+.af.light .inp{background:var(--surface)}
+.af .inp::placeholder{color:var(--label-2)}
+.af .check{display:flex;align-items:center;gap:12px;min-height:44px;font-size:15px;line-height:20px;color:var(--label)}
+.af .check input{width:22px;height:22px;margin:0;flex-shrink:0;accent-color:var(--accent)}
+.af .scrim{position:absolute;inset:0;background:var(--scrim);z-index:10}
+.af .sheet{position:absolute;left:0;right:0;bottom:0;z-index:11;background:var(--bg-elev);border-radius:34px 34px 0 0;padding:8px 16px 34px;display:flex;flex-direction:column;gap:16px}
+.af .grab{width:36px;height:5px;border-radius:3px;background:var(--label-3);align-self:center;flex-shrink:0}
+.af .alert{position:absolute;left:32px;right:32px;z-index:11;background:var(--bg-elev);border-radius:26px;padding:20px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.af .toast{position:absolute;left:16px;right:16px;bottom:26px;z-index:12;border-radius:18px;padding:12px 16px;display:flex;align-items:center;gap:10px;font-size:15px;line-height:20px;color:var(--label)}
+.af .mono{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.af .ok-text{color:var(--success)}
+.af .bar{height:6px;border-radius:3px;background:var(--fill);overflow:hidden}
+.af .srow{padding:8px 16px 4px;border-top:0.5px solid var(--sep)}
+.af .srow.first{border-top:0}
+.af .shead{display:flex;align-items:center;gap:12px;min-height:32px}
+.af .slabel{font-size:17px;line-height:22px}
+.af .chans{display:flex;flex-wrap:wrap;margin:-2px 0 0 -8px}
+.af .tfield{flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:17px;line-height:22px;color:var(--label)}
+.af .tinp{height:44px;width:104px;border:0;border-radius:12px;background:var(--fill-2);color:var(--label);padding:0 10px;font:700 17px var(--num);font-variant-numeric:tabular-nums;text-align:center}
+.af .stepper{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.af .stepper button{width:44px;height:44px;border-radius:22px;border:0;background:var(--fill);color:var(--label);display:flex;align-items:center;justify-content:center;padding:0}
+.af .stepper button:disabled{opacity:0.4;cursor:not-allowed}
+.af .stepper .v{min-width:64px;text-align:center;font-size:17px;line-height:22px}
+</style></helmet>
+<div class="{{ themeClass }}" style="height: 1500px">
+  <div class="fill scroll">
+  <div class="page">
+    <div class="top">
+      <a href="Notifications.dc.html" class="hbtn glass" aria-label="Quay lại Thông báo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+    </div>
+    <h1 class="lt" style="margin-top: -12px">Cài đặt thông báo</h1>
+
+    <sc-if value="{{ permOff }}" hint-placeholder-val="{{ true }}">
+      <section class="card" aria-labelledby="perm-t" style="display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; gap: 12px; align-items: flex-start">
+          <span class="ic tone-orange" style="width: 36px; height: 36px; border-radius: 10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 9.2-5.1M18 11v5.5l1.5 2H8M10 20.5a2.2 2.2 0 0 0 4 0M3.5 3.5l17 17"></path></svg></span>
+          <div class="grow">
+            <span style="display: flex; align-items: center; gap: 8px"><span class="hl" id="perm-t">Thông báo đẩy</span><span class="tag warn">Chưa bật</span></span>
+            <span class="sub">Bật để nhận nhắc nhở cả khi không mở app. Trên iPhone, cần thêm app vào màn hình chính trước.</span>
+          </div>
+        </div>
+        <a class="btn pri" href="PermissionPrime.dc.html">Bật thông báo</a>
+      </section>
+    </sc-if>
+    <sc-if value="{{ permOn }}" hint-placeholder-val="{{ false }}">
+      <section class="card" aria-labelledby="perm-t2" style="display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; gap: 12px; align-items: flex-start">
+          <span class="ic tone-mint" style="width: 36px; height: 36px; border-radius: 10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0"></path></svg></span>
+          <div class="grow">
+            <span style="display: flex; align-items: center; gap: 8px"><span class="hl" id="perm-t2">Thông báo đẩy</span><span class="tag ok">Đã bật</span></span>
+            <span class="sub">iPhone 15 · Safari, đã thêm vào màn hình chính. Mỗi thiết bị cần bật riêng.</span>
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; margin-left: 44px">
+          <sc-if value="{{ testIdle }}" hint-placeholder-val="{{ true }}"><button class="pill tint" onClick="{{ sendTest }}" style="margin-left: -4px">Gửi thử một thông báo</button></sc-if>
+          <sc-if value="{{ testSent }}" hint-placeholder-val="{{ false }}"><span role="status" style="display: flex; align-items: center; gap: 6px; min-height: 44px; font-size: 15px; color: var(--label-2)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--success)"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Đã gửi. Xem trên màn hình khoá.</span></sc-if>
+        </div>
+      </section>
+    </sc-if>
+
+    <section class="sec" aria-labelledby="rhythm-t">
+      <h2 class="cap" id="rhythm-t">Nhịp nhắc</h2>
+      <div class="grp">
+        <div class="row first">
+          <div class="grow"><span>Giờ yên lặng</span><span class="sub">Không gửi nhắc nào trong khoảng này</span></div>
+          <button class="sw" role="switch" aria-checked="{{ quietChecked }}" aria-label="Giờ yên lặng" onClick="{{ toggleQuiet }}"><span class="tr {{ quietCls }}"><span class="kn"></span></span></button>
+        </div>
+        <sc-if value="{{ quietOn }}" hint-placeholder-val="{{ true }}">
+          <div class="row" style="gap: 16px">
+            <label class="tfield">Từ<input class="tinp" type="time" value="{{ quietFrom }}" onChange="{{ setFrom }}"></label>
+            <label class="tfield">Đến<input class="tinp" type="time" value="{{ quietTo }}" onChange="{{ setTo }}"></label>
+          </div>
+        </sc-if>
+        <div class="row">
+          <span class="grow">Tối đa mỗi ngày</span>
+          <div class="stepper" role="group" aria-label="Số nhắc tối đa mỗi ngày">
+            <button onClick="{{ dec }}" disabled="{{ minReached }}" aria-label="Bớt một nhắc"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+            <span class="v" aria-live="polite"><span class="num">{{ maxPerDay }}</span> nhắc</span>
+            <button onClick="{{ inc }}" disabled="{{ maxReached }}" aria-label="Thêm một nhắc"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="grow"><span>Tóm tắt 1 lần/ngày</span><span class="sub">Gom nhắc không gấp, gửi một lần lúc 20:00</span></div>
+          <button class="sw" role="switch" aria-checked="{{ digestChecked }}" aria-label="Tóm tắt 1 lần mỗi ngày" onClick="{{ toggleDigest }}"><span class="tr {{ digestCls }}"><span class="kn"></span></span></button>
+        </div>
+      </div>
+      <p class="cap">Lời mời kết bạn, đồng hồ nghỉ và cảnh báo bảo mật luôn gửi ngay, không tính vào giới hạn.</p>
+    </section>
+
+    <sc-for list="{{ groups }}" as="g" hint-placeholder-count="5">
+      <section class="sec" aria-label="{{ g.title }}">
+        <h2 class="cap">{{ g.title }}</h2>
+        <div class="grp">
+          <sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="3">
+            <div class="srow {{ r.first }}">
+              <div class="shead">
+                <div class="grow"><span class="slabel">{{ r.label }}</span><sc-if value="{{ r.hasSub }}" hint-placeholder-val="{{ false }}"><span class="sub">{{ r.sub }}</span></sc-if></div>
+                <sc-if value="{{ r.locked }}" hint-placeholder-val="{{ false }}">
+                  <span class="tag gray"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 10.5h11a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1zM8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"></path></svg>Luôn bật</span>
+                </sc-if>
+                <sc-if value="{{ r.unlocked }}" hint-placeholder-val="{{ true }}">
+                  <button class="sw" role="switch" aria-checked="{{ r.checked }}" aria-label="{{ r.label }}" onClick="{{ r.toggle }}"><span class="tr {{ r.onCls }}"><span class="kn"></span></span></button>
+                </sc-if>
+              </div>
+              <sc-if value="{{ r.on }}" hint-placeholder-val="{{ true }}">
+                <div class="chans" role="group" aria-label="Kênh gửi: {{ r.label }}">
+                  <sc-for list="{{ r.chans }}" as="c" hint-placeholder-count="3">
+                    <button class="mchip {{ c.cls }}" aria-pressed="{{ c.pressed }}" onClick="{{ c.toggle }}" disabled="{{ c.disabled }}"><sc-if value="{{ c.on }}" hint-placeholder-val="{{ true }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if>{{ c.label }}</button>
+                  </sc-for>
+                </div>
+              </sc-if>
+              <sc-if value="{{ r.off }}" hint-placeholder-val="{{ false }}"><div style="height: 4px"></div></sc-if>
+            </div>
+          </sc-for>
+        </div>
+        <sc-if value="{{ g.hasNote }}" hint-placeholder-val="{{ false }}"><p class="cap">{{ g.note }}</p></sc-if>
+      </section>
+    </sc-for>
+  </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"state":{"editor":"enum","options":["off","on"],"default":"off"},"$preview":{"width":390,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { quiet: true, from: '22:30', to: '06:30', max: 3, digest: false, test: false, rows: {} };
+  }
+  renderVals() {
+    const t = this.props.theme ?? 'dark';
+    const perm = this.props.state ?? 'off';
+    const s = this.state;
+    const CH = [['push', 'Đẩy'], ['app', 'Trong app'], ['email', 'Email']];
+    const G = [
+      { title: 'Huấn luyện viên', rows: [
+        { k: 'meal', label: 'Nhắc ghi bữa', sub: 'Theo ngữ cảnh, ví dụ 14:00 chưa có bữa trưa', on: true, ch: ['push', 'app'] },
+        { k: 'evening', label: 'Tổng kết tối · 21:00', on: true, ch: ['push', 'app'] },
+        { k: 'boss', label: 'Boss tuần', on: true, ch: ['app'] }
+      ] },
+      { title: 'Sức khoẻ', rows: [
+        { k: 'water', label: 'Nước thông minh', sub: 'Chỉ nhắc khi chậm hơn nhịp mọi ngày', on: true, ch: ['push'] },
+        { k: 'weigh', label: 'Nhắc cân · T2, T4, T6', on: true, ch: ['push', 'app'] }
+      ] },
+      { title: 'Tập luyện', rows: [
+        { k: 'workout', label: 'Nhắc buổi tập', on: true, ch: ['push'] },
+        { k: 'rest', label: 'Đồng hồ nghỉ', on: true, ch: ['push'] }
+      ] },
+      { title: 'Bạn bè', rows: [
+        { k: 'invite', label: 'Lời mời kết bạn', on: true, ch: ['push', 'app', 'email'] },
+        { k: 'react', label: 'Cảm xúc vào story', on: false, ch: ['app'] },
+        { k: 'duo', label: 'Streak đôi sắp mất', sub: '21:00 nếu một trong hai chưa đạt', on: true, ch: ['push', 'app'] }
+      ] },
+      { title: 'Hệ thống', rows: [
+        { k: 'security', label: 'Bảo mật tài khoản', sub: 'Không tắt được: đăng nhập mới, đổi email, passkey', on: true, locked: true, ch: ['push', 'app', 'email'] },
+        { k: 'update', label: 'Cập nhật & tính năng mới', on: false, ch: ['app'] }
+      ] }
+    ];
+    const cur = (r) => s.rows[r.k] || { on: r.on, ch: r.ch };
+    const put = (k, v) => this.setState({ rows: Object.assign({}, this.state.rows, { [k]: v }) });
+    const groups = G.map((g) => ({
+      title: g.title, hasNote: !!g.note, note: g.note || '',
+      rows: g.rows.map((r, i) => {
+        const c = cur(r);
+        return {
+          label: r.label, hasSub: !!r.sub, sub: r.sub || '',
+          first: i === 0 ? 'first' : '',
+          locked: !!r.locked, unlocked: !r.locked,
+          on: c.on, off: !c.on,
+          checked: c.on ? 'true' : 'false', onCls: c.on ? 'on' : '',
+          toggle: () => put(r.k, { on: !c.on, ch: c.ch.length ? c.ch : ['app'] }),
+          chans: CH.map(([ck, cl]) => {
+            const has = c.ch.indexOf(ck) >= 0;
+            return {
+              label: cl, on: has, cls: has ? 'on' : '', pressed: has ? 'true' : 'false', disabled: !!r.locked,
+              toggle: () => {
+                const ch = has ? c.ch.filter((x) => x !== ck) : c.ch.concat([ck]);
+                put(r.k, { on: ch.length > 0, ch });
+              }
+            };
+          })
+        };
+      })
+    }));
+    return {
+      themeClass: 'af ' + (t === 'light' ? 'light' : 'dark'),
+      permOff: perm !== 'on', permOn: perm === 'on',
+      testIdle: !s.test, testSent: s.test,
+      sendTest: () => this.setState({ test: true }),
+      quietOn: s.quiet, quietChecked: s.quiet ? 'true' : 'false', quietCls: s.quiet ? 'on' : '',
+      toggleQuiet: () => this.setState({ quiet: !this.state.quiet }),
+      quietFrom: s.from, quietTo: s.to,
+      setFrom: (e) => this.setState({ from: e.target.value }),
+      setTo: (e) => this.setState({ to: e.target.value }),
+      maxPerDay: s.max, minReached: s.max <= 1, maxReached: s.max >= 6,
+      dec: () => this.setState({ max: Math.max(1, this.state.max - 1) }),
+      inc: () => this.setState({ max: Math.min(6, this.state.max + 1) }),
+      digestChecked: s.digest ? 'true' : 'false', digestCls: s.digest ? 'on' : '',
+      toggleDigest: () => this.setState({ digest: !this.state.digest }),
+      groups
+    };
+  }
+}
+</script>
+</body>
+</html>

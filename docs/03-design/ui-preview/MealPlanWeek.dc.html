@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>AuraFit – Thực đơn tuần</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>
+body{margin:0}
+.af{--font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue','Segoe UI',Roboto,sans-serif;--num:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,sans-serif;font-family:var(--font);color:var(--label);background:var(--bg);-webkit-font-smoothing:antialiased;box-sizing:border-box}
+.af *{box-sizing:border-box}
+.af.dark{--bg:#000000;--bg-elev:#0E0E10;--surface:#1C1C1E;--surface-2:#2C2C2E;--surface-3:#3A3A3C;--label:#FFFFFF;--label-2:#A1A1A8;--label-3:#8E8E93;--sep:#38383A;--fill:rgba(120,120,128,0.32);--fill-2:rgba(120,120,128,0.20);--accent:#4BE3A7;--accent-text:#4BE3A7;--on-accent:#00140C;--accent-soft:rgba(75,227,167,0.16);--success:#30D158;--warning:#FFB340;--danger:#FF6961;--danger-soft:rgba(255,69,58,0.16);--info:#5AB0FF;--protein:#8F84FF;--carb:#5AB0FF;--fat:#FFB36B;--sugar:#F58FB4;--water:#40C8E0;--sleep:#A79FFF;--fiber:#7BD88F;--rec-0:#4BE3A7;--rec-1:#6E6B7C;--rec-2:#A0678F;--rec-3:#D0577F;--rec-4:#FF6A8A;--glass-bg:rgba(28,28,30,0.72);--glass-solid:#2C2C2E;--glass-border:rgba(255,255,255,0.22);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.16),0 10px 30px rgba(0,0,0,0.5);--accent-glass:rgba(75,227,167,0.88);--scrim:rgba(0,0,0,0.55);--shadow-card:none}
+.af.light{--bg:#F2F2F7;--bg-elev:#FFFFFF;--surface:#FFFFFF;--surface-2:#F2F2F7;--surface-3:#E5E5EA;--label:#000000;--label-2:#636366;--label-3:#6E6E73;--sep:#D1D1D6;--fill:rgba(120,120,128,0.16);--fill-2:rgba(120,120,128,0.10);--accent:#0B7A53;--accent-text:#096B49;--on-accent:#FFFFFF;--accent-soft:rgba(11,122,83,0.10);--success:#1B7F37;--warning:#B25000;--danger:#D70015;--danger-soft:rgba(215,0,21,0.08);--info:#0062CC;--protein:#5E52E0;--carb:#1A6DBF;--fat:#A8590F;--sugar:#B83A72;--water:#08758C;--sleep:#6F63E0;--fiber:#2B7A3E;--rec-0:#12A272;--rec-1:#A9A6B8;--rec-2:#C27AA8;--rec-3:#D9507B;--rec-4:#E8335F;--glass-bg:rgba(250,250,252,0.72);--glass-solid:#FFFFFF;--glass-border:rgba(0,0,0,0.08);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.9),0 8px 24px rgba(0,0,0,0.10);--accent-glass:rgba(11,122,83,0.92);--scrim:rgba(0,0,0,0.28);--shadow-card:0 1px 2px rgba(0,0,0,0.04)}
+.af .glass{background:var(--glass-bg);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:0.5px solid var(--glass-border);box-shadow:var(--glass-shadow)}
+.af .glass-accent{background:var(--accent-glass);color:var(--on-accent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:0.5px solid rgba(255,255,255,0.45);box-shadow:inset 0 1px 0 rgba(255,255,255,0.5),0 10px 26px rgba(75,227,167,0.28)}
+@media (prefers-reduced-transparency: reduce){.af .glass{background:var(--glass-solid);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media (prefers-contrast: more){.af .glass{background:var(--glass-solid);border:1px solid var(--label-3)}}
+.af .num{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
+.af a{color:var(--accent-text);text-decoration:none}
+.af .scroll{overflow-y:auto;scrollbar-width:none}
+.af .scroll::-webkit-scrollbar{display:none}
+.af .scroll>*{flex-shrink:0}
+.af button{font-family:inherit;cursor:pointer}
+.af :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.af button{color:var(--label);font-size:inherit}
+.af h1,.af h2,.af h3,.af p{margin:0}
+.af .hbtn{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;color:var(--label);padding:0;flex:none}
+.af a.hbtn{color:var(--label)}
+.af .card{background:var(--surface);border-radius:26px;box-shadow:var(--shadow-card)}
+.af .cap{font-size:13px;line-height:1.4;color:var(--label-2)}
+.af .sec{font-size:13px;color:var(--label-2);padding:0 16px}
+.af .btn{height:50px;border-radius:25px;border:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:600;padding:0 16px;white-space:nowrap;text-decoration:none}
+.af .btn-pri,.af a.btn-pri{background:var(--accent);color:var(--on-accent)}
+.af .btn-sec,.af a.btn-sec{background:var(--fill);color:var(--label)}
+.af .bar{position:absolute;left:16px;right:16px;bottom:26px;border-radius:33px;padding:8px;display:flex;align-items:center;gap:8px}
+.af .toast{position:absolute;left:16px;right:16px;bottom:104px;border-radius:18px;padding:6px 6px 6px 16px;min-height:56px;display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.35;color:var(--label)}
+.af .toast .tl{background:none;border:0;min-height:44px;min-width:44px;padding:0 12px;border-radius:22px;color:var(--label);font-size:15px;font-weight:700;text-decoration:underline;display:flex;align-items:center;justify-content:center;flex:none}
+.af .link{background:none;border:0;padding:0 8px;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;color:var(--accent-text);font-size:15px;font-weight:600;white-space:nowrap}
+.af .chip{height:44px;border-radius:22px;border:0;padding:0 16px;font-size:15px;white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:6px}
+.af .ibtn{width:44px;height:44px;border:0;border-radius:22px;background:none;display:flex;align-items:center;justify-content:center;padding:0;flex:none;color:var(--label-2)}
+.af a.ibtn{color:var(--label-2)}
+.af .stp{width:44px;height:44px;flex:none;border:0;border-radius:22px;background:var(--fill);display:flex;align-items:center;justify-content:center;padding:0;color:var(--label)}
+.af .stp:disabled{opacity:0.4;cursor:default}
+.af .seg{display:flex;background:var(--fill-2);border-radius:12px}
+.af .seg button{flex:1;min-width:0;height:44px;padding:3px;border:0;background:none;font-size:15px}
+.af .seg button>span{display:flex;align-items:center;justify-content:center;height:100%;border-radius:9px;white-space:nowrap}
+.af .sw{width:59px;height:44px;padding:0 4px;border:0;background:none;display:flex;align-items:center;flex:none}
+.af .sw>span{width:51px;height:31px;border-radius:16px;padding:2px;display:flex}
+.af .sw>span>span{width:27px;height:27px;border-radius:14px;background:#FFFFFF;box-shadow:0 2px 6px rgba(0,0,0,0.2)}
+.af .tag{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 10px;border-radius:12px;background:var(--fill-2);color:var(--label);font-size:12px;font-weight:600;white-space:nowrap;flex:none}
+.af .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.af .ph{display:flex;align-items:center;justify-content:center;padding:12px;background:repeating-linear-gradient(135deg,var(--fill-2) 0 10px,transparent 10px 20px),var(--surface-2)}
+.af .phl{padding:4px 10px;border-radius:10px;background:var(--surface);color:var(--label-2);font-size:12px;font-weight:600;text-align:center;line-height:1.3}
+.af input[type=checkbox],.af input[type=radio]{width:22px;height:22px;margin:0;accent-color:var(--accent);flex:none;cursor:pointer}
+.af .field{height:50px;border-radius:14px;background:var(--surface-2);display:flex;align-items:center;gap:8px;padding:0 14px;color:var(--label-2)}
+.af.light .field{background:var(--surface);border:0.5px solid var(--sep)}
+.af .field input{flex:1;min-width:0;height:100%;border:0;background:none;color:var(--label);font:400 17px var(--font);outline:none}
+.af .field input::placeholder{color:var(--label-2)}
+.af .sk{background:var(--fill-2);border-radius:10px}
+.af .dish{display:flex;align-items:center;gap:2px;min-height:64px;padding:0 4px 0 16px}
+.af .mhead{display:flex;align-items:center;gap:8px;min-height:44px;padding-left:16px}
+.af .day{height:58px;border:0;border-radius:18px;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0}
+.af .day>span:first-child{font-size:12px}
+.af .day>span:last-child{width:32px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-family:var(--num);font-weight:700;font-size:16px}
+.af .mt{display:flex;flex-direction:column;gap:2px;min-width:0}
+</style></helmet>
+<div class="{{ themeClass }}" style="width: 390px; height: 1500px; position: relative; overflow: hidden">
+  <div class="scroll" style="position: absolute; inset: 0">
+    <div style="padding: 12px 16px 124px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <a href="Main.dc.html" class="glass hbtn" aria-label="Quay lại Hôm nay">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+        <span style="flex: 1"></span>
+        <a href="Recipes.dc.html" class="glass hbtn" aria-label="Công thức">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"></path><path d="M5 17a3 3 0 0 1 3-3h11"></path></svg></a>
+        <a href="MealPlanSetup.dc.html" class="glass hbtn" aria-label="Thiết lập thực đơn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg></a>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="font-size: 34px; font-weight: 700; line-height: 1.1">Thực đơn tuần</h1>
+        <p style="font-size: 15px; line-height: 1.4; color: var(--label-2)">{{ subtitle }}</p>
+      </div>
+
+      <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding: 88px 16px 0">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--label-3)"><path d="M3.5 11h17a8.5 8.5 0 0 1-17 0z"></path><path d="M8 8c0-1.5 1-2 1-3.5M12 8c0-1.5 1-2 1-3.5M16 8c0-1.5 1-2 1-3.5"></path></svg>
+          <h2 style="font-size: 17px; font-weight: 600">Chưa có thực đơn tuần này</h2>
+          <p style="font-size: 15px; line-height: 1.45; color: var(--label-2)">Trả lời 5 câu ngắn, app lập thực đơn món Việt khớp 2 100 kcal mỗi ngày, có phần của bạn trong mâm cơm và danh sách đi chợ.</p>
+          <a href="MealPlanSetup.dc.html" class="btn btn-pri" style="align-self: stretch; margin-top: 8px">Tạo thực đơn</a>
+          <a href="Recipes.dc.html" class="link">Xem công thức trước</a>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ hasPlan }}" hint-placeholder-val="{{ true }}">
+        <div role="group" aria-label="Chọn ngày trong tuần" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; margin: -4px -6px 0">
+          <sc-for list="{{ days }}" as="d" hint-placeholder-count="7">
+            <button class="day" onClick="{{ d.pick }}" aria-pressed="{{ d.pressed }}" aria-label="{{ d.aria }}">
+              <span style="color: {{ d.lc }}; font-weight: {{ d.lw }}">{{ d.label }}</span>
+              <span style="background: {{ d.bg }}; color: {{ d.color }}">{{ d.num }}</span>
+            </button>
+          </sc-for>
+        </div>
+
+        <section class="card" aria-label="Tổng ngày so với mục tiêu" style="padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; align-items: center; gap: 8px">
+            <span class="cap" style="flex: 1">{{ dayTitle }}</span>
+            <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: {{ statusColor }}">
+              <sc-if value="{{ allIn }}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg></sc-if>
+              <sc-if value="{{ notIn }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9.5 16.5h-19z"></path><path d="M12 10v4.5"></path><path d="M12 17.6v.01"></path></svg></sc-if>
+              {{ statusText }}</span>
+          </div>
+          <div style="display: flex; align-items: baseline; gap: 8px">
+            <span class="num" style="font-size: 34px; line-height: 1">{{ kcalText }}</span>
+            <span style="flex: 1; font-size: 15px; color: var(--label-2)">/ 2 100 kcal</span>
+            <span class="num" style="font-size: 17px; color: {{ kcalDevColor }}">{{ kcalDev }}</span>
+          </div>
+          <div style="position: relative; height: 6px; border-radius: 3px; background: var(--fill-2); overflow: hidden" aria-hidden="true">
+            <div style="position: absolute; left: 0; top: 0; bottom: 0; width: {{ planW }}; background: var(--accent); opacity: 0.35"></div>
+            <div style="position: absolute; left: 0; top: 0; bottom: 0; width: {{ eatW }}; background: var(--accent)"></div>
+          </div>
+          <span class="cap">{{ eatenText }}</span>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; border-top: 0.5px solid var(--sep); padding-top: 12px">
+            <sc-for list="{{ macros }}" as="m" hint-placeholder-count="3">
+              <div style="display: flex; flex-direction: column; gap: 2px">
+                <span style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--label-2)"><span style="width: 8px; height: 8px; border-radius: 4px; background: {{ m.color }}"></span>{{ m.name }}</span>
+                <span class="num" style="font-size: 17px">{{ m.val }} <span style="font-size: 13px; font-weight: 600; color: var(--label-2)">/ {{ m.tgt }} g</span></span>
+                <span style="font-size: 13px; font-weight: 600; color: {{ m.devColor }}">{{ m.dev }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+
+        <p class="cap" style="padding: 0 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px">
+          <span style="display: inline-flex; align-items: center; gap: 4px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"></path></svg>Đổi món</span>
+          <span style="display: inline-flex; align-items: center; gap: 4px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>Khoá</span>
+          <span style="display: inline-flex; align-items: center; gap: 4px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.8 2.8L16.5 9.5"></path></svg>Đã ăn, ghi vào Nhật ký</span>
+        </p>
+
+        <sc-for list="{{ meals }}" as="m" hint-placeholder-count="4">
+          <section aria-label="{{ m.name }}" style="display: flex; flex-direction: column; gap: 6px">
+            <div class="mhead">
+              <div class="mt" style="flex: 1">
+                <div style="display: flex; align-items: center; gap: 8px">
+                  <h2 style="font-size: 20px; font-weight: 700">{{ m.name }}</h2>
+                  <sc-if value="{{ m.hasTag }}" hint-placeholder-val="{{ true }}"><span class="tag">{{ m.tag }}</span></sc-if>
+                </div>
+                <span class="cap">{{ m.sum }}</span>
+              </div>
+              <sc-if value="{{ m.canLogAll }}" hint-placeholder-val="{{ true }}">
+                <button class="link" onClick="{{ m.logAll }}" aria-label="{{ m.logAria }}">Ghi cả bữa</button>
+              </sc-if>
+              <sc-if value="{{ m.allEaten }}" hint-placeholder-val="{{ false }}">
+                <span style="display: inline-flex; align-items: center; gap: 4px; padding-right: 8px; font-size: 13px; font-weight: 600; color: var(--accent-text)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg>Đã ghi</span>
+              </sc-if>
+            </div>
+            <div class="card" style="overflow: hidden">
+              <sc-for list="{{ m.items }}" as="it" hint-placeholder-count="2">
+                <div class="dish" style="border-top: {{ it.border }}">
+                  <div class="mt" style="flex: 1; padding: 10px 4px 10px 0">
+                    <span style="font-size: 16px; font-weight: 500; line-height: 1.3; color: {{ it.nameColor }}">{{ it.name }}</span>
+                    <span class="cap">{{ it.meta }}</span>
+                    <sc-if value="{{ it.hasLeft }}" hint-placeholder-val="{{ false }}">
+                      <span class="tag" style="align-self: flex-start; margin-top: 4px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.6-4.5M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5M20 20v-4h-4"></path></svg>{{ it.leftover }}</span>
+                    </sc-if>
+                  </div>
+                  <sc-if value="{{ it.canEdit }}" hint-placeholder-val="{{ true }}">
+                    <a href="MealSwap.dc.html" class="ibtn" aria-label="{{ it.swapLabel }}">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"></path></svg></a>
+                    <button class="ibtn" onClick="{{ it.toggleLock }}" aria-pressed="{{ it.lockPressed }}" aria-label="{{ it.lockLabel }}" style="color: {{ it.lockColor }}">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="{{ it.lockFill }}"></rect><path d="{{ it.lockPath }}"></path></svg></button>
+                  </sc-if>
+                  <button class="ibtn" onClick="{{ it.toggleEat }}" aria-pressed="{{ it.eatPressed }}" aria-label="{{ it.eatLabel }}">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" style="fill: {{ it.cf }}; stroke: {{ it.cs }}"></circle><path d="M8 12.5l2.8 2.8L16.5 9.5" style="stroke: {{ it.ck }}; stroke-width: 2.2"></path></svg></button>
+                </div>
+              </sc-for>
+              <sc-if value="{{ m.isOut }}" hint-placeholder-val="{{ false }}">
+                <div style="border-top: 0.5px solid var(--sep); padding: 12px 0 12px 16px; display: flex; flex-direction: column; gap: 8px">
+                  <div style="display: flex; flex-direction: column; gap: 2px; padding-right: 16px">
+                    <span style="font-size: 15px; font-weight: 600">Chọn món ở quán</span>
+                    <span class="cap">{{ m.tip }}</span>
+                  </div>
+                  <div class="scroll" style="display: flex; gap: 8px; overflow-x: auto; padding-right: 16px">
+                    <sc-for list="{{ m.alts }}" as="o" hint-placeholder-count="3">
+                      <button class="chip" onClick="{{ o.pick }}" aria-label="{{ o.aria }}" style="background: var(--fill-2); font-size: 14px">{{ o.label }}</button>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-if>
+            </div>
+          </section>
+        </sc-for>
+
+      </sc-if>
+    </div>
+  </div>
+
+  <sc-if value="{{ toastOn }}" hint-placeholder-val="{{ false }}">
+    <div class="glass toast" role="status" aria-live="polite">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M5 12.5l4.5 4.5L19 7"></path></svg>
+      <span style="flex: 1">{{ toastText }}</span>
+      <sc-if value="{{ canUndo }}" hint-placeholder-val="{{ true }}"><button class="tl" onClick="{{ undo }}">Hoàn tác</button></sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasPlan }}" hint-placeholder-val="{{ true }}">
+    <div class="glass bar">
+      <button class="btn btn-sec" onClick="{{ regen }}" style="flex: 1; font-size: 15px; padding: 0 12px">Tạo lại ngày này</button>
+      <a href="Grocery.dc.html" class="btn btn-pri" style="flex: 1; font-size: 15px; padding: 0 12px">Danh sách đi chợ</a>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"state":{"editor":"enum","options":["default","empty"],"default":"default"},"$preview":{"width":390,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const W = this.week();
+    const menus = {}, labels = {}, eaten = {};
+    W.forEach((d, i) => { menus[i] = d.menu.slice(); labels[i] = d.labels.slice(); });
+    [0, 1, 2].forEach((di) => { for (let s = 0; s < 10; s++) eaten[di + '-' + s] = true; });
+    eaten['3-0'] = true;
+    eaten['3-1'] = true;
+    this.state = { day: 3, menus, labels, eaten, locked: { '3-6': true }, regen: {}, toast: null, undo: null };
+  }
+  dishes() {
+    return {
+      bm: { n: 'Bánh mì trứng ốp la', u: '1 ổ · 2 quả trứng', v: [400, 20, 46, 15] },
+      xoi: { n: 'Xôi gà', u: '1 gói (200 g)', v: [420, 20, 60, 11] },
+      pho: { n: 'Phở bò tái', u: '1 tô nhỏ', v: [410, 26, 52, 10] },
+      ym: { n: 'Yến mạch nấu sữa, chuối', u: '1 chén · ½ quả chuối', v: [390, 16, 62, 8] },
+      sc: { n: 'Sữa chua Hy Lạp ít béo', u: '1 hộp (150 g)', v: [110, 15, 6, 3] },
+      trung: { n: 'Trứng luộc', u: '2 quả', v: [140, 12, 1, 10] },
+      comtam: { n: 'Cơm tấm sườn nướng, bỏ mỡ hành', u: '1 đĩa', v: [660, 36, 82, 20] },
+      buncha: { n: 'Bún chả, ít nước chấm', u: '1 phần', v: [600, 32, 70, 21] },
+      comga: { n: 'Cơm gà luộc, bỏ da', u: '1 đĩa', v: [620, 42, 80, 13] },
+      bunbo: { n: 'Bún bò, ít mỡ', u: '1 tô vừa', v: [555, 34, 66, 17] },
+      canhcai: { n: 'Canh rau ở quán', u: '1 chén', v: [40, 2, 5, 1] },
+      dualeo: { n: 'Dưa leo', u: '1 quả (150 g)', v: [20, 1, 4, 0] },
+      com: { n: 'Cơm trắng', u: '1 chén (150 g)', v: [195, 4, 43, 0] },
+      comgl: { n: 'Cơm gạo lứt', u: '1 chén (150 g)', v: [165, 4, 34, 1] },
+      cakho: { n: 'Cá kho tộ', u: '2 khúc (120 g)', v: [220, 26, 6, 10] },
+      gakho: { n: 'Gà kho gừng', u: '1 chén nhỏ (150 g)', v: [260, 38, 5, 10] },
+      thitluoc: { n: 'Thịt heo luộc nạc vai', u: '6 lát (110 g)', v: [210, 29, 0, 10] },
+      ucga: { n: 'Ức gà áp chảo sả', u: '1 miếng (150 g)', v: [265, 35, 8, 10] },
+      canhchua: { n: 'Canh chua cá lóc', u: '1 tô nhỏ', v: [125, 12, 10, 4] },
+      canhbi: { n: 'Canh bí đỏ nấu tôm', u: '1 tô nhỏ', v: [95, 7, 12, 2] },
+      canhrau: { n: 'Canh rau ngót thịt bằm', u: '1 tô nhỏ', v: [80, 7, 4, 4] },
+      raumuong: { n: 'Rau muống xào tỏi', u: '⅓ đĩa (100 g)', v: [90, 3, 6, 6] },
+      bapcai: { n: 'Bắp cải xào cà chua', u: '⅓ đĩa (120 g)', v: [85, 2, 8, 5] },
+      whey: { n: 'Whey', u: '1 muỗng (30 g)', v: [120, 24, 3, 1] },
+      dieu: { n: 'Hạt điều rang', u: '1 nắm (20 g)', v: [115, 3, 6, 9] },
+      sua: { n: 'Sữa tươi không đường', u: '1 hộp (180 ml)', v: [115, 6, 9, 6] },
+      bo: { n: 'Bơ', u: '½ quả (100 g)', v: [160, 2, 9, 15] },
+      buntron: { n: 'Bún gạo lứt trộn gà', u: '1 tô', v: [515, 34, 62, 14] },
+      buntn: { n: 'Bún thịt nướng, ít nước mắm', u: '1 tô', v: [555, 32, 68, 17] }
+    };
+  }
+  week() {
+    const L = (i, text) => { const a = ['', '', '', '', '', '', '', '', '', '']; if (text) a[i] = text; return a; };
+    return [
+      { label: 'T2', full: 'Thứ Hai', date: 7, menu: ['ym', 'trung', 'bunbo', 'canhcai', 'com', 'gakho', 'canhchua', 'bapcai', 'whey', 'bo'], labels: L(5, 'Từ mẻ nấu Chủ nhật') },
+      { label: 'T3', full: 'Thứ Ba', date: 8, menu: ['xoi', 'trung', 'buncha', 'canhcai', 'com', 'gakho', 'canhrau', 'raumuong', 'whey', 'sua'], labels: L(5, 'Dùng lại từ tối qua') },
+      { label: 'T4', full: 'Thứ Tư', date: 9, menu: ['pho', 'trung', 'comga', 'canhcai', 'comgl', 'cakho', 'canhbi', 'raumuong', 'whey', 'bo'], labels: L(5, 'Nấu dư cho tối mai') },
+      { label: 'T5', full: 'Thứ Năm', date: 10, menu: ['bm', 'sc', 'comtam', 'canhcai', 'com', 'cakho', 'canhchua', 'raumuong', 'whey', 'dieu'], labels: L(5, 'Dùng lại từ tối qua'),
+        alts: [
+          { menu: ['bm', 'sc', 'comga', 'canhcai', 'comgl', 'cakho', 'canhchua', 'bapcai', 'whey', 'bo'], labels: L(5, 'Dùng lại từ tối qua') },
+          { menu: ['bm', 'sc', 'comga', 'canhcai', 'com', 'cakho', 'canhrau', 'raumuong', 'whey', 'bo'], labels: L(5, 'Dùng lại từ tối qua') }
+        ] },
+      { label: 'T6', full: 'Thứ Sáu', date: 11, menu: ['bm', 'trung', 'comga', 'canhcai', 'com', 'thitluoc', 'canhbi', 'bapcai', 'whey', 'bo'], labels: L(0, '') },
+      { label: 'T7', full: 'Thứ Bảy', date: 12, menu: ['xoi', 'trung', 'buntron', 'dualeo', 'com', 'ucga', 'canhchua', 'raumuong', 'whey', 'bo'], labels: L(0, '') },
+      { label: 'CN', full: 'Chủ nhật', date: 13, menu: ['pho', 'trung', 'buntn', 'dualeo', 'com', 'gakho', 'canhbi', 'bapcai', 'whey', 'bo'], labels: L(5, 'Nấu mẻ: thêm 2 hộp cho tuần sau') }
+    ];
+  }
+  componentDidUpdate(prev) {
+    if (prev.state !== this.props.state && this.state.toast) this.setState({ toast: null, undo: null });
+  }
+  renderVals() {
+    const t = this.props.theme ?? 'dark';
+    const mode = this.props.state ?? 'default';
+    const s = this.state;
+    const D = this.dishes();
+    const W = this.week();
+    const NB = ' ';
+    const fmt = (n) => { const r = Math.round(Math.abs(n)); return (n < 0 && r !== 0 ? '−' : '') + String(r).replace(/\B(?=(\d{3})+(?!\d))/g, NB); };
+    const pctText = (p) => { const r = Math.round(p); return r === 0 ? '0' + NB + '%' : (r > 0 ? '+' : '−') + Math.abs(r) + NB + '%'; };
+    const T = [2100, 150, 210, 70];
+    const di = s.day;
+    const day = W[di];
+    const menu = s.menus[di];
+    const labs = s.labels[di];
+    const weekend = di >= 5;
+    const today = 3;
+    const key = (si) => di + '-' + si;
+
+    const sum = [0, 0, 0, 0];
+    let eatenK = 0;
+    menu.forEach((k, si) => { D[k].v.forEach((x, j) => { sum[j] += x; }); if (s.eaten[key(si)]) eatenK += D[k].v[0]; });
+    const within = sum.map((x, j) => Math.abs((x - T[j]) / T[j]) <= 0.05);
+    const allIn = within.every(Boolean);
+
+    const days = W.map((d, i) => {
+      const on = i === di;
+      return {
+        label: d.label, num: d.date,
+        pressed: on ? 'true' : 'false',
+        aria: d.full + ' ' + d.date + '/12' + (i === today ? ', hôm nay' : ''),
+        bg: on ? 'var(--accent)' : 'transparent',
+        color: on ? 'var(--on-accent)' : (i === today ? 'var(--accent-text)' : 'var(--label)'),
+        lc: i === today ? 'var(--accent-text)' : 'var(--label-2)',
+        lw: i === today ? '700' : '500',
+        pick: () => this.setState({ day: i, toast: null, undo: null })
+      };
+    });
+
+    const macroDefs = [
+      { name: 'Protein', color: 'var(--protein)', j: 1 },
+      { name: 'Carb', color: 'var(--carb)', j: 2 },
+      { name: 'Chất béo', color: 'var(--fat)', j: 3 }
+    ];
+    const macros = macroDefs.map((m) => {
+      const p = (sum[m.j] - T[m.j]) / T[m.j] * 100;
+      const ok = Math.abs(p) <= 5;
+      return { name: m.name, color: m.color, val: fmt(sum[m.j]), tgt: T[m.j], dev: pctText(p) + (ok ? ' · đạt' : ' · lệch'), devColor: ok ? 'var(--label-2)' : 'var(--warning)' };
+    });
+    const kp = (sum[0] - T[0]) / T[0] * 100;
+
+    const toggleEat = (ek, name, on) => {
+      const eaten = Object.assign({}, s.eaten);
+      if (on) eaten[ek] = true; else delete eaten[ek];
+      this.setState({ eaten, undo: s.eaten, toast: on ? 'Đã ghi ' + name + ' vào Nhật ký' : 'Đã bỏ ghi ' + name });
+    };
+    const LOCK_C = 'M8 11V8a4 4 0 0 1 8 0v3';
+    const LOCK_O = 'M8 11V8a4 4 0 0 1 7.6-1.8';
+    const MEALS = [
+      { id: 'sang', name: 'Sáng', slots: [0, 1], share: 0.25 },
+      { id: 'trua', name: 'Trưa', slots: [2, 3], share: 0.35 },
+      { id: 'toi', name: 'Tối', slots: [4, 5, 6, 7], share: 0.30 },
+      { id: 'phu', name: 'Phụ', slots: [8, 9], share: 0.10 }
+    ];
+    const OUT = { comtam: 'Cơm tấm sườn', buncha: 'Bún chả', comga: 'Cơm gà luộc', bunbo: 'Bún bò' };
+    const TIPS = {
+      comtam: 'Sườn nướng, xin ít cơm, bỏ mỡ hành; trà đá thay nước ngọt.',
+      buncha: 'Ăn hết thịt và rau sống, bún vừa phải, chấm ít, bỏ nem rán.',
+      comga: 'Gà luộc hoặc xé, bỏ da, thêm rau, ít cơm, không chan mỡ.',
+      bunbo: 'Xin ít mỡ, thêm rau giá, để lại nửa tô nước dùng.'
+    };
+    const meals = MEALS.map((m) => {
+      let mk = 0, mp = 0, nEaten = 0;
+      const items = m.slots.map((si, idx) => {
+        const k = menu[si];
+        const d = D[k];
+        const ek = key(si);
+        const eaten = !!s.eaten[ek];
+        const locked = !!s.locked[ek];
+        mk += d.v[0]; mp += d.v[1];
+        if (eaten) nEaten++;
+        return {
+          name: d.n,
+          meta: d.u + ' · ' + d.v[0] + ' kcal · P ' + d.v[1] + ' g' + (eaten ? ' · đã ghi' : (locked ? ' · đã khoá' : '')),
+          nameColor: eaten ? 'var(--label-2)' : 'var(--label)',
+          leftover: labs[si] || '',
+          hasLeft: !!labs[si],
+          canEdit: !eaten,
+          border: idx === 0 ? '0' : '0.5px solid var(--sep)',
+          swapLabel: 'Đổi món ' + d.n,
+          lockLabel: (locked ? 'Mở khoá ' : 'Khoá ') + d.n,
+          lockPressed: locked ? 'true' : 'false',
+          lockFill: locked ? 'currentColor' : 'none',
+          lockPath: locked ? LOCK_C : LOCK_O,
+          lockColor: locked ? 'var(--label)' : 'var(--label-2)',
+          eatLabel: (eaten ? 'Bỏ ghi ' : 'Đã ăn ') + d.n,
+          eatPressed: eaten ? 'true' : 'false',
+          cf: eaten ? 'var(--accent)' : 'none',
+          cs: eaten ? 'var(--accent)' : 'var(--label-3)',
+          ck: eaten ? 'var(--on-accent)' : 'var(--label-2)',
+          toggleLock: () => {
+            const lk = Object.assign({}, s.locked);
+            if (locked) delete lk[ek]; else lk[ek] = true;
+            this.setState({ locked: lk, toast: null });
+          },
+          toggleEat: () => toggleEat(ek, d.n, !eaten)
+        };
+      });
+      const allEaten = nEaten === m.slots.length;
+      const isOutMeal = m.id === 'trua' && !weekend;
+      const mainKey = menu[2];
+      const mainFree = !s.eaten[key(2)] && !s.locked[key(2)];
+      let tag = '';
+      if (m.id === 'trua') tag = weekend ? 'Ở nhà' : 'Ăn ngoài';
+      if (m.id === 'toi') tag = 'Mâm cơm 3 người';
+      const target = Math.round(T[0] * m.share / 5) * 5;
+      return {
+        name: m.name,
+        tag, hasTag: !!tag,
+        sum: m.id === 'toi'
+          ? 'Phần của bạn: ' + fmt(mk) + ' kcal · P ' + mp + ' g'
+          : fmt(mk) + ' kcal · P ' + mp + ' g · mục tiêu bữa ' + fmt(target),
+        items,
+        allEaten,
+        canLogAll: !allEaten,
+        logAria: 'Ghi cả bữa ' + m.name.toLowerCase() + ' vào Nhật ký',
+        logAll: () => {
+          const eaten = Object.assign({}, s.eaten);
+          m.slots.forEach((si) => { eaten[key(si)] = true; });
+          this.setState({ eaten, undo: s.eaten, toast: 'Đã ghi bữa ' + m.name.toLowerCase() + ' vào Nhật ký · ' + fmt(mk) + ' kcal' });
+        },
+        isOut: isOutMeal && mainFree && !!OUT[mainKey],
+        tip: TIPS[mainKey] || '',
+        alts: Object.keys(OUT).filter((k) => k !== mainKey).map((k) => ({
+          label: OUT[k] + ' · ' + D[k].v[0] + ' kcal',
+          aria: 'Đổi bữa trưa sang ' + D[k].n + ', ' + D[k].v[0] + ' kcal, ' + D[k].v[1] + ' g protein',
+          pick: () => {
+            const menus = Object.assign({}, s.menus);
+            const labels = Object.assign({}, s.labels);
+            menus[di] = menu.slice(); menus[di][2] = k;
+            labels[di] = labs.slice(); labels[di][2] = '';
+            this.setState({ menus, labels, undo: null, toast: 'Đã đổi bữa trưa sang ' + D[k].n });
+          }
+        }))
+      };
+    });
+
+    const regen = () => {
+      const opts = [{ menu: day.menu, labels: day.labels }].concat(day.alts || (weekend ? [5, 6] : [0, 1, 2, 3, 4]).filter((x) => x !== di).map((x) => ({ menu: W[x].menu, labels: ['', '', '', '', '', '', '', '', '', ''] })));
+      const n = (s.regen[di] || 0) + 1;
+      const src = opts[n % opts.length];
+      let kLock = 0, kEat = 0, changed = 0;
+      const nm = menu.map((k, si) => {
+        const ek = key(si);
+        if (s.eaten[ek]) { kEat++; return k; }
+        if (s.locked[ek]) { kLock++; return k; }
+        if (src.menu[si] !== k) changed++;
+        return src.menu[si];
+      });
+      const nl = labs.map((l, si) => (s.eaten[key(si)] || s.locked[key(si)]) ? l : src.labels[si]);
+      if (kEat + kLock === menu.length) {
+        this.setState({ toast: 'Ngày này đã ghi hết, không còn món để tạo lại', undo: null });
+        return;
+      }
+      const menus = Object.assign({}, s.menus); menus[di] = nm;
+      const labels = Object.assign({}, s.labels); labels[di] = nl;
+      const regenMap = Object.assign({}, s.regen); regenMap[di] = n;
+      const keep = [kLock ? kLock + ' món khoá' : '', kEat ? kEat + ' món đã ăn' : ''].filter(Boolean).join(', ');
+      this.setState({ menus, labels, regen: regenMap, undo: null, toast: 'Đã tạo lại ' + day.full + ' ' + day.date + '/12' + (changed ? ' · đổi ' + changed + ' món' : '') + (keep ? ' · giữ ' + keep : '') });
+    };
+
+    const isEmpty = mode === 'empty';
+    return {
+      themeClass: 'af ' + (t === 'light' ? 'light' : 'dark'),
+      isEmpty,
+      hasPlan: !isEmpty,
+      subtitle: isEmpty ? '7–13/12 · Mục tiêu 2 100 kcal mỗi ngày' : '7–13/12 · Món Việt hằng ngày · 4 bữa',
+      days,
+      dayTitle: day.full + ' ' + day.date + '/12' + (di === today ? ' · Hôm nay' : ''),
+      allIn,
+      notIn: !allIn,
+      statusText: allIn ? 'Trong ±5 %' : 'Lệch quá ±5 %',
+      statusColor: allIn ? 'var(--accent-text)' : 'var(--warning)',
+      kcalText: fmt(sum[0]),
+      kcalDev: pctText(kp),
+      kcalDevColor: Math.abs(kp) <= 5 ? 'var(--label-2)' : 'var(--warning)',
+      planW: Math.min(100, sum[0] / T[0] * 100).toFixed(1) + '%',
+      eatW: Math.min(100, eatenK / T[0] * 100).toFixed(1) + '%',
+      eatenText: eatenK > 0
+        ? 'Đã ghi ' + fmt(eatenK) + ' kcal · còn ' + fmt(sum[0] - eatenK) + ' kcal theo thực đơn'
+        : 'Chưa ghi bữa nào · thực đơn ' + fmt(sum[0]) + ' kcal',
+      macros,
+      meals,
+      regen,
+      toastOn: !!s.toast && !isEmpty,
+      toastText: s.toast || '',
+      canUndo: !!s.undo,
+      undo: () => this.setState({ eaten: s.undo, undo: null, toast: null })
+    };
+  }
+}
+</script>
+</body>
+</html>

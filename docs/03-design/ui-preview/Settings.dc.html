@@ -9,44 +9,71 @@
 <x-dc>
 <helmet>
 <style>
-body{margin:0;background:#000}
-a{color:#4BE3A7}a:hover{color:#7BF0C2}
+body{margin:0}
+.af{--font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue','Segoe UI',Roboto,sans-serif;--num:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,sans-serif;font-family:var(--font);color:var(--label);background:var(--bg);-webkit-font-smoothing:antialiased;box-sizing:border-box}
+.af *{box-sizing:border-box}
+.af.dark{--bg:#000000;--bg-elev:#0E0E10;--surface:#1C1C1E;--surface-2:#2C2C2E;--surface-3:#3A3A3C;--label:#FFFFFF;--label-2:#A1A1A8;--label-3:#8E8E93;--sep:#38383A;--fill:rgba(120,120,128,0.32);--fill-2:rgba(120,120,128,0.20);--accent:#4BE3A7;--accent-text:#4BE3A7;--on-accent:#00140C;--accent-soft:rgba(75,227,167,0.16);--success:#30D158;--warning:#FFB340;--danger:#FF6961;--danger-soft:rgba(255,69,58,0.16);--info:#5AB0FF;--protein:#8F84FF;--carb:#5AB0FF;--fat:#FFB36B;--sugar:#F58FB4;--water:#40C8E0;--sleep:#A79FFF;--fiber:#7BD88F;--rec-0:#4BE3A7;--rec-1:#6E6B7C;--rec-2:#A0678F;--rec-3:#D0577F;--rec-4:#FF6A8A;--glass-bg:rgba(28,28,30,0.72);--glass-solid:#2C2C2E;--glass-border:rgba(255,255,255,0.22);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.16),0 10px 30px rgba(0,0,0,0.5);--accent-glass:rgba(75,227,167,0.88);--scrim:rgba(0,0,0,0.55);--shadow-card:none}
+.af.light{--bg:#F2F2F7;--bg-elev:#FFFFFF;--surface:#FFFFFF;--surface-2:#F2F2F7;--surface-3:#E5E5EA;--label:#000000;--label-2:#636366;--label-3:#6E6E73;--sep:#D1D1D6;--fill:rgba(120,120,128,0.16);--fill-2:rgba(120,120,128,0.10);--accent:#0B7A53;--accent-text:#096B49;--on-accent:#FFFFFF;--accent-soft:rgba(11,122,83,0.10);--success:#1B7F37;--warning:#B25000;--danger:#D70015;--danger-soft:rgba(215,0,21,0.08);--info:#0062CC;--protein:#5E52E0;--carb:#1A6DBF;--fat:#A8590F;--sugar:#B83A72;--water:#08758C;--sleep:#6F63E0;--fiber:#2B7A3E;--rec-0:#12A272;--rec-1:#A9A6B8;--rec-2:#C27AA8;--rec-3:#D9507B;--rec-4:#E8335F;--glass-bg:rgba(250,250,252,0.72);--glass-solid:#FFFFFF;--glass-border:rgba(0,0,0,0.08);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.9),0 8px 24px rgba(0,0,0,0.10);--accent-glass:rgba(11,122,83,0.92);--scrim:rgba(0,0,0,0.28);--shadow-card:0 1px 2px rgba(0,0,0,0.04)}
+.af .glass{background:var(--glass-bg);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:0.5px solid var(--glass-border);box-shadow:var(--glass-shadow)}
+.af .glass-accent{background:var(--accent-glass);color:var(--on-accent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:0.5px solid rgba(255,255,255,0.45);box-shadow:inset 0 1px 0 rgba(255,255,255,0.5),0 10px 26px rgba(75,227,167,0.28)}
+@media (prefers-reduced-transparency: reduce){.af .glass{background:var(--glass-solid);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media (prefers-contrast: more){.af .glass{background:var(--glass-solid);border:1px solid var(--label-3)}}
+.af .num{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
+.af a{color:var(--accent-text);text-decoration:none}
+.af .scroll{overflow-y:auto;scrollbar-width:none}
+.af .scroll::-webkit-scrollbar{display:none}
+.af .scroll>*{flex-shrink:0}
+.af button{font-family:inherit;cursor:pointer}
+.af :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Riêng màn: giữ đúng giá trị cũ ở theme tối, thêm giá trị cho theme sáng */
+.af *{box-sizing:revert} /* màn cũ dựng theo content-box: giữ đúng bố cục cũ */
+.af.dark a:hover{color:#7BF0C2}
+.af.light a:hover{color:#085C3F}
 </style>
 </helmet>
-<div style="width: 390px; height: 1180px; position: relative; overflow: hidden; background: #000000; color: #FFFFFF; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'Segoe UI', Roboto, sans-serif; box-sizing: border-box">
-  <div style="padding: 12px 16px 40px; display: flex; flex-direction: column; gap: 16px">
+<div class="{{ themeClass }}" style="width: 390px; height: 1180px; position: relative; overflow: hidden; background: var(--bg); color: var(--label); font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'Segoe UI', Roboto, sans-serif; box-sizing: border-box">
+  <div class="scroll" style="height: 100%; box-sizing: border-box; overflow-y: auto; padding: 12px 16px 40px; display: flex; flex-direction: column; gap: 16px">
     <div style="display: flex">
-      <a href="Profile.dc.html" aria-label="Quay lại" style="width: 44px; height: 44px; border-radius: 22px; color: #FFFFFF; display: flex; align-items: center; justify-content: center; background: rgba(58,58,64,0.45); border: 0.5px solid rgba(255,255,255,0.22)">
+      <a href="Profile.dc.html" aria-label="Quay lại" class="glass" style="width: 44px; height: 44px; border-radius: 22px; color: var(--label); display: flex; align-items: center; justify-content: center">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
     </div>
     <h1 style="margin: -6px 0 0; font-size: 34px; font-weight: 700">Cài đặt</h1>
 
     <sc-for list="{{ groups }}" as="g" hint-placeholder-count="5">
       <div style="display: flex; flex-direction: column; gap: 8px">
-        <span style="font-size: 13px; color: #A1A1A8; padding-left: 16px">{{ g.title }}</span>
-        <section style="background: #1C1C1E; border-radius: 26px; overflow: hidden">
+        <span style="font-size: 13px; color: var(--label-2); padding-left: 16px">{{ g.title }}</span>
+        <section style="background: var(--surface); border-radius: 26px; overflow: hidden">
           <sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="3">
+            <sc-if value="{{ r.isLink }}" hint-placeholder-val="{{ false }}">
+            <a href="{{ r.href }}" style="display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 0 16px; border-top: {{ r.border }}; color: var(--label); text-decoration: none">
+              <span style="flex: 1; font-size: 17px; color: {{ r.color }}">{{ r.label }}</span>
+              <span style="font-size: 15px; color: var(--label-2)">{{ r.value }}</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" style="stroke: var(--label-3)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+            </a>
+            </sc-if>
+            <sc-if value="{{ r.isPlain }}" hint-placeholder-val="{{ true }}">
             <div style="display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 0 16px; border-top: {{ r.border }}">
               <span style="flex: 1; font-size: 17px; color: {{ r.color }}">{{ r.label }}</span>
               <sc-if value="{{ r.isValue }}" hint-placeholder-val="{{ true }}">
-                <span style="font-size: 15px; color: #A1A1A8">{{ r.value }}</span>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#5A5A60" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+                <span style="font-size: 15px; color: var(--label-2)">{{ r.value }}</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" style="stroke: var(--label-3)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
               </sc-if>
               <sc-if value="{{ r.isSwitch }}" hint-placeholder-val="{{ false }}">
                 <button role="switch" aria-checked="{{ r.checked }}" aria-label="{{ r.label }}" onClick="{{ r.toggle }}" style="width: 51px; height: 31px; border: 0; border-radius: 16px; padding: 2px; background: {{ r.bg }}; display: flex; justify-content: {{ r.align }}"><span style="width: 27px; height: 27px; border-radius: 14px; background: #FFFFFF"></span></button>
               </sc-if>
             </div>
+            </sc-if>
           </sc-for>
         </section>
         <sc-if value="{{ g.hasNote }}" hint-placeholder-val="{{ false }}">
-          <span style="font-size: 13px; color: #A1A1A8; padding: 0 16px; line-height: 1.4">{{ g.note }}</span>
+          <span style="font-size: 13px; color: var(--label-2); padding: 0 16px; line-height: 1.4">{{ g.note }}</span>
         </sc-if>
       </div>
     </sc-for>
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1180}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":1180}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -55,21 +82,22 @@ class Component extends DCLogic {
   renderVals() {
     const sw = (key, label) => {
       const on = this.state[key];
-      return { label, isSwitch: true, isValue: false, checked: on ? 'true' : 'false', bg: on ? '#30D158' : 'rgba(120,120,128,0.32)', align: on ? 'flex-end' : 'flex-start', toggle: () => this.setState({ [key]: !on }) };
+      return { label, isSwitch: true, isValue: false, checked: on ? 'true' : 'false', bg: on ? 'var(--success)' : 'var(--fill)', align: on ? 'flex-end' : 'flex-start', toggle: () => this.setState({ [key]: !on }) };
     };
-    const val = (label, value, color) => ({ label, value, isValue: true, isSwitch: false, color: color || '#FFFFFF' });
+    const val = (label, value, color) => ({ label, value, isValue: true, isSwitch: false, color: color || 'var(--label)' });
+    const link = (label, value, href, color) => ({ label, value, href, isLink: true, isValue: false, isSwitch: false, color: color || 'var(--label)' });
     const G = [
-      { title: 'Tài khoản', rows: [val('Ngôn ngữ', 'Tiếng Việt'), val('Nhân vật', 'Kai'), val('Đăng nhập', 'Google')] },
-      { title: 'Huấn luyện viên', rows: [val('Mức khắt khe', 'Tiêu chuẩn'), val('Giọng văn', 'Bestie'), val('Ngày tự do', '1/tuần · bù'), val('Giờ yên lặng', '22:30–6:30'), val('Giờ làm việc', '9:00–17:30')], note: 'Mức khắt khe đổi được tối đa 1 lần/tuần.' },
-      { title: 'Dinh dưỡng', rows: [sw('fiber', 'Hiện chất xơ'), sw('sodium', 'Hiện natri (ước tính thô)'), val('Ảnh AI mỗi ngày', '15')] },
-      { title: 'Nhắc nhở', rows: [sw('water', 'Nhắc uống nước thông minh'), sw('weigh', 'Nhắc cân (T2 · T4 · T6)'), sw('meal', 'Nhắc ghi bữa')], note: 'Không bao giờ nhắc trong giờ yên lặng.' },
-      { title: 'Dữ liệu & quyền riêng tư', rows: [val('Apple Health', 'Đã kết nối'), val('Chia sẻ story bữa ăn', 'Bạn bè'), val('Tải dữ liệu của tôi', ''), val('Đăng xuất', '', '#FF453A')] }
+      { title: 'Tài khoản', rows: [link('Tài khoản & bảo mật', 'Google', 'Account.dc.html'), val('Ngôn ngữ', 'Tiếng Việt'), val('Nhân vật', 'Kai'), link('Giao diện', 'Tối', 'Appearance.dc.html'), link('Gói', 'Miễn phí', 'Premium.dc.html')] },
+      { title: 'Huấn luyện viên', rows: [val('Mức khắt khe', 'Tiêu chuẩn'), val('Giọng văn', 'Bestie'), val('Ngày tự do', '1/tuần · bù'), val('Giờ yên lặng', '22:30–6:30'), val('Giờ làm việc', '9:00–17:30'), link('Chế độ nghỉ & ẩn số', 'Tắt', 'RestMode.dc.html')], note: 'Mức khắt khe đổi được tối đa 1 lần/tuần.' },
+      { title: 'Dinh dưỡng', rows: [sw('fiber', 'Hiện chất xơ'), sw('sodium', 'Hiện natri (ước tính thô)'), val('Ảnh AI mỗi ngày', '15'), link('Công cụ tính', 'TDEE · macro · BMI', 'ToolsHub.dc.html')] },
+      { title: 'Nhắc nhở', rows: [link('Thông báo', 'Theo loại', 'NotifSettings.dc.html'), sw('water', 'Nhắc uống nước thông minh'), sw('weigh', 'Nhắc cân (T2 · T4 · T6)'), sw('meal', 'Nhắc ghi bữa')], note: 'Không bao giờ nhắc trong giờ yên lặng.' },
+      { title: 'Dữ liệu & quyền riêng tư', rows: [val('Apple Health', 'Chỉ trên app iOS'), val('Chia sẻ story bữa ăn', 'Bạn bè'), link('Dữ liệu & quyền riêng tư', 'Xuất · xoá', 'PrivacyData.dc.html'), link('Cài app lên màn hình chính', '', 'InstallGuide.dc.html'), link('Trợ giúp & phản hồi', '', 'Help.dc.html'), val('Đăng xuất', '', 'var(--danger)')] }
     ];
     const groups = G.map((g) => ({
       title: g.title, hasNote: !!g.note, note: g.note || '',
-      rows: g.rows.map((r, i) => Object.assign({ color: '#FFFFFF' }, r, { border: i === 0 ? '0' : '0.5px solid #38383A' }))
+      rows: g.rows.map((r, i) => Object.assign({ color: 'var(--label)', isLink: false, href: '' }, r, { isPlain: !r.isLink, border: i === 0 ? '0' : '0.5px solid var(--sep)' }))
     }));
-    return { groups };
+    return { themeClass: 'af ' + ((this.props.theme ?? 'dark') === 'light' ? 'light' : 'dark'), groups };
   }
 }
 </script>

@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>AuraFit – A1 Đăng nhập quản trị</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.af{--font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue','Segoe UI',Roboto,sans-serif;--num:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,sans-serif;font-family:var(--font);color:var(--label);background:var(--bg);-webkit-font-smoothing:antialiased;box-sizing:border-box}
+.af *{box-sizing:border-box}
+.af.dark{--bg:#000000;--bg-elev:#0E0E10;--surface:#1C1C1E;--surface-2:#2C2C2E;--surface-3:#3A3A3C;--label:#FFFFFF;--label-2:#A1A1A8;--label-3:#8E8E93;--sep:#38383A;--fill:rgba(120,120,128,0.32);--fill-2:rgba(120,120,128,0.20);--accent:#4BE3A7;--accent-text:#4BE3A7;--on-accent:#00140C;--accent-soft:rgba(75,227,167,0.16);--success:#30D158;--warning:#FFB340;--danger:#FF6961;--danger-soft:rgba(255,69,58,0.16);--info:#5AB0FF;--protein:#8F84FF;--carb:#5AB0FF;--fat:#FFB36B;--sugar:#F58FB4;--water:#40C8E0;--sleep:#A79FFF;--fiber:#7BD88F;--rec-0:#4BE3A7;--rec-1:#6E6B7C;--rec-2:#A0678F;--rec-3:#D0577F;--rec-4:#FF6A8A;--glass-bg:rgba(28,28,30,0.72);--glass-solid:#2C2C2E;--glass-border:rgba(255,255,255,0.22);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.16),0 10px 30px rgba(0,0,0,0.5);--accent-glass:rgba(75,227,167,0.88);--scrim:rgba(0,0,0,0.55);--shadow-card:none}
+.af.light{--bg:#F2F2F7;--bg-elev:#FFFFFF;--surface:#FFFFFF;--surface-2:#F2F2F7;--surface-3:#E5E5EA;--label:#000000;--label-2:#636366;--label-3:#6E6E73;--sep:#D1D1D6;--fill:rgba(120,120,128,0.16);--fill-2:rgba(120,120,128,0.10);--accent:#0B7A53;--accent-text:#096B49;--on-accent:#FFFFFF;--accent-soft:rgba(11,122,83,0.10);--success:#1B7F37;--warning:#B25000;--danger:#D70015;--danger-soft:rgba(215,0,21,0.08);--info:#0062CC;--protein:#5E52E0;--carb:#1A6DBF;--fat:#A8590F;--sugar:#B83A72;--water:#08758C;--sleep:#6F63E0;--fiber:#2B7A3E;--rec-0:#12A272;--rec-1:#A9A6B8;--rec-2:#C27AA8;--rec-3:#D9507B;--rec-4:#E8335F;--glass-bg:rgba(250,250,252,0.72);--glass-solid:#FFFFFF;--glass-border:rgba(0,0,0,0.08);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.9),0 8px 24px rgba(0,0,0,0.10);--accent-glass:rgba(11,122,83,0.92);--scrim:rgba(0,0,0,0.28);--shadow-card:0 1px 2px rgba(0,0,0,0.04)}
+.af .glass{background:var(--glass-bg);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:0.5px solid var(--glass-border);box-shadow:var(--glass-shadow)}
+.af .glass-accent{background:var(--accent-glass);color:var(--on-accent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:0.5px solid rgba(255,255,255,0.45);box-shadow:inset 0 1px 0 rgba(255,255,255,0.5),0 10px 26px rgba(75,227,167,0.28)}
+@media (prefers-reduced-transparency: reduce){.af .glass{background:var(--glass-solid);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media (prefers-contrast: more){.af .glass{background:var(--glass-solid);border:1px solid var(--label-3)}}
+.af .num{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
+.af a{color:var(--accent-text);text-decoration:none}
+.af .scroll{overflow-y:auto;scrollbar-width:none}
+.af .scroll::-webkit-scrollbar{display:none}
+.af .scroll>*{flex-shrink:0}
+.af button{font-family:inherit;cursor:pointer}
+.af :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Admin: nền nhạt cho pill trạng thái, suy ra từ token màu trạng thái */
+.af.light{--success-soft:rgba(27,127,55,0.10);--warning-soft:rgba(178,80,0,0.09);--info-soft:rgba(0,98,204,0.08);--dlg-shadow:0 24px 64px rgba(0,0,0,0.18);--on-danger:#FFFFFF;--ok-t:#176B2F;--bad-t:#D70015;--hm1:rgba(11,122,83,0.07);--hm2:rgba(11,122,83,0.16);--hm3:rgba(11,122,83,0.28);--hm4:rgba(11,122,83,0.42);--hm5:rgba(11,122,83,0.58);--hm-t:#000000;--hm-t2:#000000}
+.af.dark{--success-soft:rgba(48,209,88,0.16);--warning-soft:rgba(255,179,64,0.14);--info-soft:rgba(90,176,255,0.16);--dlg-shadow:0 24px 64px rgba(0,0,0,0.6);--on-danger:#000000;--ok-t:#30D158;--bad-t:#FF6961;--hm1:rgba(75,227,167,0.10);--hm2:rgba(75,227,167,0.20);--hm3:rgba(75,227,167,0.32);--hm4:rgba(75,227,167,0.62);--hm5:rgba(75,227,167,0.85);--hm-t:#FFFFFF;--hm-t2:#00140C}
+.af .nav a{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:10px;color:var(--label);font-size:14px}
+.af .nav a:hover{background:var(--fill-2)}
+.af .nav a[aria-current="page"]{background:var(--accent-soft);color:var(--accent-text);font-weight:600}
+.af .nav-g{font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--label-2);padding:0 10px;margin:0 0 4px}
+.af .cnt{margin-left:auto;min-width:22px;height:20px;padding:0 7px;border-radius:10px;background:var(--fill);color:var(--label);font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+@media (max-width: 720px){.af nav.nav{max-width:none !important;flex-basis:100% !important;border-right:0 !important;border-bottom:0.5px solid var(--sep)}.af main{padding:16px 16px 40px !important}}
+.af .card{background:var(--surface);border:0.5px solid var(--sep);border-radius:16px;box-shadow:var(--shadow-card)}
+.af .sec-h{margin:0;font-size:16px;font-weight:600}
+.af .muted{color:var(--label-2)}
+.af .tbl{width:100%;border-collapse:collapse;font-size:13px}
+.af .tbl th{position:sticky;top:0;background:var(--surface-2);color:var(--label-2);text-align:left;padding:10px 12px;font-weight:600;font-size:12px;white-space:nowrap}
+.af .tbl td{padding:10px 12px;vertical-align:middle;border-top:0.5px solid var(--sep)}
+.af .tbl tbody tr:hover{background:var(--fill-2)}
+.af .tbl .r{text-align:right;white-space:nowrap}
+.af .tbl .nw{white-space:nowrap}
+.af .tbl tr.sel{background:var(--accent-soft)}
+.af .pill{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:11px;font-size:12px;font-weight:600;white-space:nowrap}
+.af .pill.ok{background:var(--success-soft);color:var(--ok-t)}
+.af .pill.warn{background:var(--warning-soft);color:var(--warning)}
+.af .pill.bad{background:var(--danger-soft);color:var(--bad-t)}
+.af .pill.info{background:var(--info-soft);color:var(--info)}
+.af .pill.neutral{background:var(--fill-2);color:var(--label-2)}
+.af .pill.acc{background:var(--accent-soft);color:var(--accent-text)}
+.af .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border-radius:18px;border:0;font-size:14px;font-weight:600;white-space:nowrap;background:var(--fill);color:var(--label)}
+.af .btn.sm{height:32px;padding:0 12px;font-size:13px}
+.af .btn.primary{background:var(--accent);color:var(--on-accent)}
+.af .btn.danger{background:var(--danger-soft);color:var(--bad-t)}
+.af .btn.solid-danger{background:var(--danger);color:var(--on-danger)}
+.af .btn.ghost{background:transparent;color:var(--accent-text);padding:0 8px}
+.af .btn:disabled{opacity:0.45;cursor:not-allowed}
+.af .chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:16px;border:0;font-size:13px;font-weight:500;background:var(--fill-2);color:var(--label);white-space:nowrap}
+.af .chip.on{background:var(--accent-soft);color:var(--accent-text);font-weight:600}
+.af .inp{height:36px;border-radius:10px;border:0.5px solid var(--sep);background:var(--surface);color:var(--label);font:inherit;font-size:14px;padding:0 10px;min-width:0}
+.af.dark .inp{background:var(--surface-2)}
+.af .inp::placeholder{color:var(--label-2)}
+.af textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
+.af .lbl{font-size:13px;color:var(--label-2);font-weight:500}
+.af .sw{width:44px;height:26px;border-radius:13px;border:0;padding:2px;background:var(--fill);display:inline-flex;align-items:center;justify-content:flex-start;flex:none}
+.af .sw .knob{width:22px;height:22px;border-radius:11px;background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,0.25)}
+.af .sw.on{background:var(--success);justify-content:flex-end}
+.af .kpi{padding:16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.af .kpi .v{font-size:28px;line-height:1.15;white-space:nowrap}
+.af .up{color:var(--ok-t);font-size:13px}
+.af .down{color:var(--bad-t);font-size:13px}
+.af .flat{color:var(--label-2);font-size:13px}
+.af .mono{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:12.5px}
+.af .bar{height:8px;border-radius:4px;background:var(--fill-2);position:relative;overflow:hidden}
+.af .bar > span{position:absolute;top:0;bottom:0;left:0;border-radius:4px}
+.af .note{background:var(--warning-soft);border:0.5px solid var(--warning);border-radius:12px}
+.af .dlg{box-shadow:var(--dlg-shadow)}
+.af .badge{min-width:18px;height:18px;border-radius:9px;padding:0 5px;background:var(--danger);color:var(--on-danger);font-size:11px;display:inline-flex;align-items:center;justify-content:center}
+.af .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.af .tab{height:36px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:var(--label);font-size:14px;font-weight:500;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.af .tab.on{background:var(--surface);color:var(--label);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,0.12)}
+.af.dark .tab.on{background:var(--surface-3)}
+/* Bảng dạng lưới div (không dùng table: trình duyệt đẩy sc-for ra khỏi bảng) */
+.af .gt{font-size:13px}
+.af .gt .gh,.af .gt .gr{display:grid;align-items:center}
+.af .gt .gh{background:var(--surface-2);color:var(--label-2);font-size:12px;font-weight:600}
+.af .gt .gh > div{padding:10px 12px;white-space:nowrap}
+.af .gt .gr{border-top:0.5px solid var(--sep)}
+.af .gt .gr:hover{background:var(--fill-2)}
+.af .gt .gr.sel{background:var(--accent-soft)}
+.af .gt .gr > div{padding:10px 12px;min-width:0}
+.af .gt .r{text-align:right;white-space:nowrap}
+.af .gt .nw{white-space:nowrap}
+/* Riêng nhóm A1–A7 */
+.af .av{width:32px;height:32px;border-radius:16px;background:var(--accent-soft);color:var(--accent-text);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none}
+.af .seg{display:inline-flex;padding:2px;border-radius:10px;background:var(--fill-2)}
+.af .seg button{height:32px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:var(--label);font-size:13px;font-weight:500;white-space:nowrap}
+.af .seg button.on{background:var(--surface);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,0.12)}
+.af.dark .seg button.on{background:var(--surface-3)}
+.af .hm{text-align:center;font-size:12px;font-weight:600;border-radius:6px;padding:7px 4px;font-variant-numeric:tabular-nums}
+.af .hm0{background:var(--fill-2);color:var(--label-2)}
+.af .hm1{background:var(--hm1);color:var(--hm-t)}
+.af .hm2{background:var(--hm2);color:var(--hm-t)}
+.af .hm3{background:var(--hm3);color:var(--hm-t)}
+.af .hm4{background:var(--hm4);color:var(--hm-t2)}
+.af .hm5{background:var(--hm5);color:var(--hm-t2)}
+.af .hmx{background:transparent}
+.af .mk{display:inline-flex;align-items:center;gap:3px;height:20px;padding:0 6px;border-radius:6px;background:var(--fill-2);color:var(--label);font-size:11.5px;font-weight:600;white-space:nowrap}
+.af .ib{width:36px;height:36px;border-radius:18px;border:0;background:var(--fill-2);color:var(--label);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.af .kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:0 24px}
+.af .kv > div{display:flex;flex-direction:column;gap:3px;padding:12px 0;border-top:0.5px solid var(--sep);min-width:0}
+.af .kv dt{font-size:12px;color:var(--label-2);font-weight:500}
+.af .kv dd{margin:0;font-size:14px}
+.af .otp{width:48px;height:56px;border-radius:12px;border:1px solid var(--sep);background:var(--surface);color:var(--label);text-align:center;font-family:var(--num);font-size:24px;font-weight:700}
+.af.dark .otp{background:var(--surface-2)}
+.af .otp.err{border:1.5px solid var(--danger)}
+.af .menu{background:var(--bg-elev);border:0.5px solid var(--sep);border-radius:14px;box-shadow:var(--dlg-shadow);padding:6px}
+.af .menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:36px;padding:6px 10px;border:0;border-radius:9px;background:transparent;color:var(--label);font-size:14px;text-align:left}
+.af .menu button:hover{background:var(--fill-2)}
+.af .wm{position:absolute;inset:0;pointer-events:none;display:flex;flex-wrap:wrap;align-content:space-around;justify-content:space-around;overflow:hidden;opacity:0.13;font-size:13px;font-weight:700;color:var(--label)}
+.af .wm span{transform:rotate(-18deg);white-space:nowrap;padding:18px 24px}
+</style>
+</helmet>
+<div class="{{ themeClass }}" style="width: 100%; position: relative; background: var(--bg); color: var(--label); display: flex; flex-direction: column; align-items: center; padding: 0 16px 32px">
+  <header style="width: 100%; max-width: 1120px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 20px 4px">
+    <span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: var(--on-accent); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px">A</span>
+    <span style="font-size: 15px; font-weight: 700">AuraFit Admin</span>
+    <span class="pill bad"><span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 3px; background: currentColor"></span>Production · dữ liệu thật</span>
+    <span style="margin-left: auto; font-size: 13px; color: var(--label-2)">admin.example.com</span>
+  </header>
+
+  <section class="card" aria-labelledby="ttl" style="width: 100%; max-width: 440px; margin-top: 56px; padding: 28px; border-radius: 20px; display: flex; flex-direction: column; gap: 18px">
+
+    <sc-if value="{{ isStart }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <span aria-hidden="true" style="width: 44px; height: 44px; border-radius: 22px; background: var(--accent-soft); color: var(--accent-text); display: inline-flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"></rect><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"></path></svg></span>
+        <h1 id="ttl" style="margin: 0; font-size: 24px; font-weight: 700">Đăng nhập quản trị</h1>
+        <p style="margin: 0; font-size: 15px; line-height: 1.45; color: var(--label-2)">Dùng email công ty được Owner mời. Tài khoản dùng app không đăng nhập được ở đây.</p>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="em" class="lbl">Email công ty</label>
+        <input id="em" type="email" autocomplete="username webauthn" value="minh.le@example.com" class="inp" style="height: 44px; font-size: 15px">
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <a href="AdminDashboard.dc.html" class="btn primary" style="height: 44px; border-radius: 22px; font-size: 15px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c0-3.6 2.9-6 6.5-6 1.2 0 2.3.3 3.2.8"></path><circle cx="17.5" cy="13.5" r="2.5"></circle><path d="M17.5 16v4.5M17.5 18.5h2"></path></svg>Đăng nhập bằng passkey</a>
+        <div style="display: flex; align-items: center; gap: 8px; justify-content: center">
+          <span class="pill acc">Khuyên dùng</span>
+          <span style="font-size: 13px; color: var(--label-2)">Chống giả mạo, không cần gõ mã</span>
+        </div>
+      </div>
+      <div aria-hidden="true" style="display: flex; align-items: center; gap: 10px; color: var(--label-2); font-size: 13px">
+        <span style="flex: 1; border-top: 0.5px solid var(--sep)"></span>hoặc<span style="flex: 1; border-top: 0.5px solid var(--sep)"></span>
+      </div>
+      <button class="btn" onClick="{{ toMfa }}" style="height: 44px; border-radius: 22px; font-size: 15px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v6c0 4.4-3.2 7.8-7.5 9-4.3-1.2-7.5-4.6-7.5-9V6z"></path><circle cx="12" cy="10.5" r="2"></circle><path d="M12 12.5v3.5"></path></svg>Dùng mã từ ứng dụng xác thực</button>
+      <p style="margin: 0; font-size: 13px; line-height: 1.45; color: var(--label-2)">Lần đầu đăng nhập? Mở email mời của Owner để đăng ký xác minh 2 bước. Không có trang tự đăng ký.</p>
+    </sc-if>
+
+    <sc-if value="{{ isMfa }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex">
+        <button class="btn ghost sm" onClick="{{ back }}" style="padding: 0 6px; margin-left: -6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5.5L8.5 12l6.5 6.5"></path></svg>Quay lại</button>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <span aria-hidden="true" style="width: 44px; height: 44px; border-radius: 22px; background: var(--accent-soft); color: var(--accent-text); display: inline-flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v6c0 4.4-3.2 7.8-7.5 9-4.3-1.2-7.5-4.6-7.5-9V6z"></path><circle cx="12" cy="10.5" r="2"></circle><path d="M12 12.5v3.5"></path></svg></span>
+        <h1 id="ttl" style="margin: 0; font-size: 24px; font-weight: 700">Xác minh 2 bước</h1>
+        <p style="margin: 0; font-size: 15px; line-height: 1.45; color: var(--label-2)">Nhập mã 6 số trong ứng dụng xác thực cho <strong style="color: var(--label); font-weight: 600">minh.le@example.com</strong>. Mã đổi sau mỗi 30 giây.</p>
+      </div>
+      <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+        <legend class="vh">Mã xác minh 6 số</legend>
+        <div style="display: flex; gap: 8px; justify-content: space-between">
+          <sc-for list="{{ digits }}" as="d" hint-placeholder-count="6">
+            <input class="{{ d.cls }}" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="{{ d.label }}" aria-invalid="{{ d.invalid }}" value="{{ d.v }}">
+          </sc-for>
+        </div>
+        <sc-if value="{{ isWrong }}" hint-placeholder-val="{{ false }}">
+          <div role="alert" style="display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: var(--danger-soft); color: var(--bad-t); font-size: 14px; line-height: 1.4">
+            <span style="flex: none; margin-top: 1px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9.5 16.5h-19z"></path><path d="M12 10v4.5M12 17.2v.3"></path></svg></span>
+            <span>Mã không đúng hoặc đã hết hạn. Còn <strong>2 lần thử</strong> trước khi bị khoá tạm 15 phút.</span>
+          </div>
+        </sc-if>
+      </fieldset>
+      <a href="AdminDashboard.dc.html" class="btn primary" style="height: 44px; border-radius: 22px; font-size: 15px">Đăng nhập</a>
+      <a href="AdminDashboard.dc.html" class="btn ghost" style="height: 36px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c0-3.6 2.9-6 6.5-6 1.2 0 2.3.3 3.2.8"></path><circle cx="17.5" cy="13.5" r="2.5"></circle><path d="M17.5 16v4.5M17.5 18.5h2"></path></svg>Dùng passkey thay thế</a>
+      <p style="margin: 0; font-size: 13px; line-height: 1.45; color: var(--label-2)">Mất thiết bị xác thực? Liên hệ Owner. Gỡ xác minh 2 bước cần người thứ hai duyệt.</p>
+    </sc-if>
+
+    <sc-if value="{{ isLocked }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <span aria-hidden="true" style="width: 44px; height: 44px; border-radius: 22px; background: var(--danger-soft); color: var(--bad-t); display: inline-flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"></rect><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"></path></svg></span>
+        <h1 id="ttl" style="margin: 0; font-size: 24px; font-weight: 700">Tạm khoá đăng nhập</h1>
+        <p style="margin: 0; font-size: 15px; line-height: 1.45; color: var(--label-2)">Đã nhập sai mã 5 lần liên tiếp. Để bảo vệ tài khoản, đăng nhập bị khoá trong 15 phút.</p>
+      </div>
+      <div role="status" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 14px; background: var(--danger-soft)">
+        <span style="font-size: 14px; color: var(--bad-t); font-weight: 600">Thử lại sau</span>
+        <span class="num" style="font-size: 28px; color: var(--bad-t)">14:32</span>
+      </div>
+      <ul style="margin: 0; padding: 0 0 0 18px; font-size: 14px; line-height: 1.6; color: var(--label-2)">
+        <li>Owner đã nhận email cảnh báo về lần khoá này.</li>
+        <li>Nếu không phải bạn đang thử đăng nhập, báo ngay cho Owner.</li>
+        <li>Mã sự kiện: <span class="mono" style="color: var(--label)">evt_7Q2K9F</span> · 10:14:08</li>
+      </ul>
+      <button class="btn primary" disabled style="height: 44px; border-radius: 22px; font-size: 15px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c0-3.6 2.9-6 6.5-6 1.2 0 2.3.3 3.2.8"></path><circle cx="17.5" cy="13.5" r="2.5"></circle><path d="M17.5 16v4.5M17.5 18.5h2"></path></svg>Đăng nhập bằng passkey</button>
+      <button class="btn" onClick="{{ back }}" style="height: 44px; border-radius: 22px; font-size: 15px">Về màn đăng nhập</button>
+    </sc-if>
+
+    <div style="display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: var(--surface-2)">
+      <span style="flex: none; color: var(--accent-text); margin-top: 1px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v6c0 4.4-3.2 7.8-7.5 9-4.3-1.2-7.5-4.6-7.5-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg></span>
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 14px; font-weight: 600">Chỉ tài khoản quản trị được mời; mọi lần đăng nhập được ghi lại.</span>
+        <span style="font-size: 13px; color: var(--label-2)">IP hiện tại 198.51.100.••• · Hà Nội (ước lượng) · Chrome trên macOS</span>
+      </div>
+    </div>
+  </section>
+
+  <footer style="width: 100%; max-width: 640px; margin-top: 20px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; font-size: 12px; color: var(--label-2); text-align: center">
+    <span>Phiên tối đa 8 giờ</span>
+    <span aria-hidden="true">·</span>
+    <span>Tự khoá sau 30 phút không thao tác</span>
+    <span aria-hidden="true">·</span>
+    <span>Không lập chỉ mục</span>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"state":{"editor":"enum","options":["default","mfa","wrong","locked"],"default":"default"},"$preview":{"width":1440,"height":840}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {};
+  }
+  renderVals() {
+    const P = this.props;
+    const theme = (P.theme ?? 'light') === 'dark' ? 'dark' : 'light';
+    const tweak = P.state ?? 'default';
+    // Bước do người xem bấm chỉ áp dụng khi tweak chưa đổi.
+    const ov = this.state.src === tweak ? (this.state.ov || {}) : {};
+    const set = (o) => this.setState({ src: tweak, ov: Object.assign({}, ov, o) });
+    const step = ov.step || tweak;
+    const isMfa = step === 'mfa' || step === 'wrong';
+    const isWrong = step === 'wrong';
+    const filled = isWrong ? ['7', '3', '1', '9', '0', '2'] : ['', '', '', '', '', ''];
+    const digits = filled.map((v, i) => ({
+      v,
+      label: 'Chữ số ' + (i + 1) + ' trên 6',
+      cls: 'otp' + (isWrong ? ' err' : ''),
+      invalid: isWrong ? 'true' : 'false'
+    }));
+    return {
+      themeClass: 'af ' + theme,
+      isStart: step === 'default',
+      isMfa,
+      isWrong,
+      isLocked: step === 'locked',
+      digits,
+      toMfa: () => set({ step: 'mfa' }),
+      back: () => set({ step: 'default' })
+    };
+  }
+}
+</script>
+</body>
+</html>

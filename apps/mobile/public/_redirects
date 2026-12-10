@@ -1,0 +1,9 @@
+# Cloudflare Pages redirects (copied into dist/ by `expo export -p web`).
+#
+# SPA fallback needs no rule here: when the output has no top-level 404.html, Pages serves
+# /index.html for every path that is not a file (https://developers.cloudflare.com/pages/configuration/serving-pages/).
+# Do NOT add "/* /index.html 200": Cloudflare rejects it as an infinite loop (error 10021),
+# and never add a top-level public/404.html, which would switch the SPA fallback off.
+#
+# Add real redirects below (max 2,000 static + 100 dynamic), e.g. an old domain or path:
+# /old-path /new-path 301

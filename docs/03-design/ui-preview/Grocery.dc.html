@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>AuraFit – Danh sách đi chợ</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>
+body{margin:0}
+.af{--font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue','Segoe UI',Roboto,sans-serif;--num:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,sans-serif;font-family:var(--font);color:var(--label);background:var(--bg);-webkit-font-smoothing:antialiased;box-sizing:border-box}
+.af *{box-sizing:border-box}
+.af.dark{--bg:#000000;--bg-elev:#0E0E10;--surface:#1C1C1E;--surface-2:#2C2C2E;--surface-3:#3A3A3C;--label:#FFFFFF;--label-2:#A1A1A8;--label-3:#8E8E93;--sep:#38383A;--fill:rgba(120,120,128,0.32);--fill-2:rgba(120,120,128,0.20);--accent:#4BE3A7;--accent-text:#4BE3A7;--on-accent:#00140C;--accent-soft:rgba(75,227,167,0.16);--success:#30D158;--warning:#FFB340;--danger:#FF6961;--danger-soft:rgba(255,69,58,0.16);--info:#5AB0FF;--protein:#8F84FF;--carb:#5AB0FF;--fat:#FFB36B;--sugar:#F58FB4;--water:#40C8E0;--sleep:#A79FFF;--fiber:#7BD88F;--rec-0:#4BE3A7;--rec-1:#6E6B7C;--rec-2:#A0678F;--rec-3:#D0577F;--rec-4:#FF6A8A;--glass-bg:rgba(28,28,30,0.72);--glass-solid:#2C2C2E;--glass-border:rgba(255,255,255,0.22);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.16),0 10px 30px rgba(0,0,0,0.5);--accent-glass:rgba(75,227,167,0.88);--scrim:rgba(0,0,0,0.55);--shadow-card:none}
+.af.light{--bg:#F2F2F7;--bg-elev:#FFFFFF;--surface:#FFFFFF;--surface-2:#F2F2F7;--surface-3:#E5E5EA;--label:#000000;--label-2:#636366;--label-3:#6E6E73;--sep:#D1D1D6;--fill:rgba(120,120,128,0.16);--fill-2:rgba(120,120,128,0.10);--accent:#0B7A53;--accent-text:#096B49;--on-accent:#FFFFFF;--accent-soft:rgba(11,122,83,0.10);--success:#1B7F37;--warning:#B25000;--danger:#D70015;--danger-soft:rgba(215,0,21,0.08);--info:#0062CC;--protein:#5E52E0;--carb:#1A6DBF;--fat:#A8590F;--sugar:#B83A72;--water:#08758C;--sleep:#6F63E0;--fiber:#2B7A3E;--rec-0:#12A272;--rec-1:#A9A6B8;--rec-2:#C27AA8;--rec-3:#D9507B;--rec-4:#E8335F;--glass-bg:rgba(250,250,252,0.72);--glass-solid:#FFFFFF;--glass-border:rgba(0,0,0,0.08);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.9),0 8px 24px rgba(0,0,0,0.10);--accent-glass:rgba(11,122,83,0.92);--scrim:rgba(0,0,0,0.28);--shadow-card:0 1px 2px rgba(0,0,0,0.04)}
+.af .glass{background:var(--glass-bg);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:0.5px solid var(--glass-border);box-shadow:var(--glass-shadow)}
+.af .glass-accent{background:var(--accent-glass);color:var(--on-accent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:0.5px solid rgba(255,255,255,0.45);box-shadow:inset 0 1px 0 rgba(255,255,255,0.5),0 10px 26px rgba(75,227,167,0.28)}
+@media (prefers-reduced-transparency: reduce){.af .glass{background:var(--glass-solid);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media (prefers-contrast: more){.af .glass{background:var(--glass-solid);border:1px solid var(--label-3)}}
+.af .num{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
+.af a{color:var(--accent-text);text-decoration:none}
+.af .scroll{overflow-y:auto;scrollbar-width:none}
+.af .scroll::-webkit-scrollbar{display:none}
+.af .scroll>*{flex-shrink:0}
+.af button{font-family:inherit;cursor:pointer}
+.af :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.af button{color:var(--label);font-size:inherit}
+.af h1,.af h2,.af h3,.af p{margin:0}
+.af .hbtn{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;color:var(--label);padding:0;flex:none}
+.af a.hbtn{color:var(--label)}
+.af .card{background:var(--surface);border-radius:26px;box-shadow:var(--shadow-card)}
+.af .cap{font-size:13px;line-height:1.4;color:var(--label-2)}
+.af .sec{font-size:13px;color:var(--label-2);padding:0 16px}
+.af .btn{height:50px;border-radius:25px;border:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:600;padding:0 16px;white-space:nowrap;text-decoration:none}
+.af .btn-pri,.af a.btn-pri{background:var(--accent);color:var(--on-accent)}
+.af .btn-sec,.af a.btn-sec{background:var(--fill);color:var(--label)}
+.af .bar{position:absolute;left:16px;right:16px;bottom:26px;border-radius:33px;padding:8px;display:flex;align-items:center;gap:8px}
+.af .toast{position:absolute;left:16px;right:16px;bottom:104px;border-radius:18px;padding:6px 6px 6px 16px;min-height:56px;display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.35;color:var(--label)}
+.af .toast .tl{background:none;border:0;min-height:44px;min-width:44px;padding:0 12px;border-radius:22px;color:var(--label);font-size:15px;font-weight:700;text-decoration:underline;display:flex;align-items:center;justify-content:center;flex:none}
+.af .link{background:none;border:0;padding:0 8px;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;color:var(--accent-text);font-size:15px;font-weight:600;white-space:nowrap}
+.af .chip{height:44px;border-radius:22px;border:0;padding:0 16px;font-size:15px;white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:6px}
+.af .ibtn{width:44px;height:44px;border:0;border-radius:22px;background:none;display:flex;align-items:center;justify-content:center;padding:0;flex:none;color:var(--label-2)}
+.af a.ibtn{color:var(--label-2)}
+.af .stp{width:44px;height:44px;flex:none;border:0;border-radius:22px;background:var(--fill);display:flex;align-items:center;justify-content:center;padding:0;color:var(--label)}
+.af .stp:disabled{opacity:0.4;cursor:default}
+.af .seg{display:flex;background:var(--fill-2);border-radius:12px}
+.af .seg button{flex:1;min-width:0;height:44px;padding:3px;border:0;background:none;font-size:15px}
+.af .seg button>span{display:flex;align-items:center;justify-content:center;height:100%;border-radius:9px;white-space:nowrap}
+.af .sw{width:59px;height:44px;padding:0 4px;border:0;background:none;display:flex;align-items:center;flex:none}
+.af .sw>span{width:51px;height:31px;border-radius:16px;padding:2px;display:flex}
+.af .sw>span>span{width:27px;height:27px;border-radius:14px;background:#FFFFFF;box-shadow:0 2px 6px rgba(0,0,0,0.2)}
+.af .tag{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 10px;border-radius:12px;background:var(--fill-2);color:var(--label);font-size:12px;font-weight:600;white-space:nowrap;flex:none}
+.af .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.af .ph{display:flex;align-items:center;justify-content:center;padding:12px;background:repeating-linear-gradient(135deg,var(--fill-2) 0 10px,transparent 10px 20px),var(--surface-2)}
+.af .phl{padding:4px 10px;border-radius:10px;background:var(--surface);color:var(--label-2);font-size:12px;font-weight:600;text-align:center;line-height:1.3}
+.af input[type=checkbox],.af input[type=radio]{width:22px;height:22px;margin:0;accent-color:var(--accent);flex:none;cursor:pointer}
+.af .field{height:50px;border-radius:14px;background:var(--surface-2);display:flex;align-items:center;gap:8px;padding:0 14px;color:var(--label-2)}
+.af.light .field{background:var(--surface);border:0.5px solid var(--sep)}
+.af .field input{flex:1;min-width:0;height:100%;border:0;background:none;color:var(--label);font:400 17px var(--font);outline:none}
+.af .field input::placeholder{color:var(--label-2)}
+.af .sk{background:var(--fill-2);border-radius:10px}
+.af .gi{display:flex;align-items:center;gap:0;padding-right:4px}
+.af .gl{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 4px 8px 16px;cursor:pointer}
+.af .ghead{width:100%;display:flex;align-items:center;gap:10px;min-height:56px;padding:0 16px;border:0;background:none;text-align:left}
+.af .pbar{height:8px;border-radius:4px;background:var(--fill-2);overflow:hidden}
+</style></helmet>
+<div class="{{ themeClass }}" style="width: 390px; height: 1500px; position: relative; overflow: hidden">
+  <div class="scroll" style="position: absolute; inset: 0">
+    <div style="padding: 12px 16px 40px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <a href="MealPlanWeek.dc.html" class="glass hbtn" aria-label="Quay lại Thực đơn tuần">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="font-size: 34px; font-weight: 700; line-height: 1.1">Đi chợ</h1>
+        <p style="font-size: 15px; line-height: 1.4; color: var(--label-2)">Gộp từ thực đơn 7–13/12 · mâm cơm 3 người</p>
+      </div>
+
+      <section class="card" aria-label="Tiến độ và chi phí" style="padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; align-items: baseline; gap: 8px">
+          <span class="num" style="font-size: 34px; line-height: 1">{{ boughtN }}<span style="font-size: 20px; color: var(--label-2)">/{{ needN }}</span></span>
+          <span style="flex: 1; font-size: 15px; color: var(--label-2)">đã mua</span>
+          <span class="cap">{{ homeText }}</span>
+        </div>
+        <div class="pbar" role="progressbar" aria-label="Đã mua" aria-valuemin="0" aria-valuemax="{{ needN }}" aria-valuenow="{{ boughtN }}"><div style="height: 100%; width: {{ pctW }}; background: var(--accent); border-radius: 4px"></div></div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; border-top: 0.5px solid var(--sep); padding-top: 12px">
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <span class="cap">Ước tính cả tuần</span>
+            <span class="num" style="font-size: 20px">{{ totalText }}</span>
+            <span class="cap">{{ budgetText }}</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <span class="cap">Còn cần mua</span>
+            <span class="num" style="font-size: 20px">{{ leftText }}</span>
+            <span class="cap">{{ leftItems }}</span>
+          </div>
+        </div>
+        <button class="btn btn-sec" onClick="{{ share }}" style="height: 44px; font-size: 15px">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5M8 7.5l4-4 4 4"></path><path d="M7 10.5H5.5a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-8.5a1 1 0 0 0-1-1H17"></path></svg>Chia sẻ danh sách</button>
+      </section>
+
+      <div style="display: flex; gap: 8px; align-items: center">
+        <div class="field" style="flex: 1; min-width: 0">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="flex: none"><path d="M12 5v14M5 12h14"></path></svg>
+          <label for="gadd" class="sr">Thêm mục tự do</label>
+          <input id="gadd" type="text" placeholder="Thêm mục, ví dụ giấy bạc" value="{{ draft }}" onChange="{{ setDraft }}" autocomplete="off">
+        </div>
+        <button class="btn btn-pri" onClick="{{ addItem }}" disabled="{{ noDraft }}" style="height: 50px; padding: 0 18px; font-size: 15px; opacity: {{ addOpacity }}">Thêm</button>
+      </div>
+
+      <sc-for list="{{ groups }}" as="gr" hint-placeholder-count="5">
+        <section class="card" aria-label="{{ gr.name }}" style="overflow: hidden">
+          <button class="ghead" onClick="{{ gr.toggle }}" aria-expanded="{{ gr.expanded }}">
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+              <span style="font-size: 17px; font-weight: 600">{{ gr.name }}</span>
+              <span class="cap">{{ gr.sub }}</span>
+            </span>
+            <sc-if value="{{ gr.done }}" hint-placeholder-val="{{ false }}"><span class="tag" style="background: var(--accent-soft); color: var(--accent-text)">Xong</span></sc-if>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--label-3); transform: {{ gr.rot }}"><path d="M6 9l6 6 6-6"></path></svg>
+          </button>
+          <sc-if value="{{ gr.open }}" hint-placeholder-val="{{ true }}">
+            <sc-for list="{{ gr.items }}" as="it" hint-placeholder-count="5">
+              <div class="gi" style="border-top: 0.5px solid var(--sep)">
+                <label class="gl">
+                  <input type="checkbox" checked="{{ it.bought }}" disabled="{{ it.home }}" onChange="{{ it.toggle }}">
+                  <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                    <span style="display: flex; align-items: baseline; gap: 8px">
+                      <span style="flex: 1; min-width: 0; font-size: 16px; line-height: 1.3; color: {{ it.color }}; text-decoration: {{ it.deco }}">{{ it.name }}</span>
+                      <span style="font-size: 15px; font-weight: 600; white-space: nowrap; color: {{ it.color }}; text-decoration: {{ it.deco }}">{{ it.qty }}</span>
+                    </span>
+                    <span class="cap" style="font-size: 12px">{{ it.sub }}</span>
+                  </span>
+                </label>
+                <button class="ibtn" onClick="{{ it.toggleHome }}" aria-pressed="{{ it.homeP }}" aria-label="{{ it.homeLabel }}" style="color: {{ it.homeColor }}">
+                  <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true" style="fill: {{ it.homeFill }}"><path d="M4 11.5L12 5l8 6.5V20a1 1 0 0 1-1 1h-4.5v-5.5h-5V21H5a1 1 0 0 1-1-1z"></path></svg></button>
+              </div>
+            </sc-for>
+          </sc-if>
+        </section>
+      </sc-for>
+
+      <p class="cap" style="padding: 0 16px">Biểu tượng nhà: đã có sẵn, không cần mua. Lượng làm tròn theo đơn vị chợ. Sửa thực đơn chỉ cộng trừ phần chênh, giữ mục đã mua.</p>
+    </div>
+  </div>
+
+  <sc-if value="{{ toastOn }}" hint-placeholder-val="{{ false }}">
+    <div class="glass toast" role="status" aria-live="polite" style="bottom: 26px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M5 12.5l4.5 4.5L19 7"></path></svg>
+      <span style="flex: 1">{{ toastText }}</span>
+      <button class="tl" onClick="{{ closeToast }}" aria-label="Đóng thông báo">Đóng</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const bought = {};
+    ['bi', 'cachua', 'bo', 'gao', 'gaolut', 'bunlut', 'yenmach', 'dieu', 'trung', 'scHL', 'sua', 'sa'].forEach((k) => { bought[k] = true; });
+    this.state = { bought, home: { gung: true, nuocmam: true, dau: true }, open: { rau: true, thit: false, kho: false, sua: false, gv: false, khac: true }, extra: [], draft: '', toast: null };
+  }
+  items() {
+    return [
+      { id: 'raumuong', g: 'rau', n: 'Rau muống', q: '4 bó', w: '1,6 kg', use: 'Rau muống xào tỏi · T3, T4, T5, T7', cost: 40000 },
+      { id: 'bapcai', g: 'rau', n: 'Bắp cải', q: '2 bắp nhỏ', w: '1,4 kg', use: 'Bắp cải xào cà chua · T2, T6, CN', cost: 25000 },
+      { id: 'bi', g: 'rau', n: 'Bí đỏ', q: '1 quả', w: '1,5 kg', use: 'Canh bí đỏ nấu tôm · T4, T6, CN', cost: 30000 },
+      { id: 'cachua', g: 'rau', n: 'Cà chua', q: '8 quả', w: '800 g', use: 'Canh chua, bắp cải xào, ức gà', cost: 20000 },
+      { id: 'raunem', g: 'rau', n: 'Rau nêm canh chua', q: '3 phần', w: '600 g', use: 'Giá, đậu bắp, bạc hà, ngò om · T2, T5, T7', cost: 30000 },
+      { id: 'raungot', g: 'rau', n: 'Rau ngót', q: '1 bó', w: '300 g', use: 'Canh rau ngót thịt bằm · T3', cost: 8000 },
+      { id: 'dualeo', g: 'rau', n: 'Dưa leo', q: '5 quả', w: '1 kg', use: 'Ăn kèm, ức gà áp chảo · T7, CN', cost: 20000 },
+      { id: 'bo', g: 'rau', n: 'Bơ', q: '3 quả', w: '900 g', use: 'Bữa phụ · T2, T4, T6, T7, CN', cost: 45000 },
+      { id: 'chuoi', g: 'rau', n: 'Chuối', q: '1 quả', w: '120 g', use: 'Yến mạch nấu sữa · T2', cost: 4000 },
+      { id: 'gung', g: 'rau', n: 'Gừng', q: '1 củ', w: '100 g', use: 'Gà kho gừng · CN', cost: 5000 },
+      { id: 'caloc', g: 'thit', n: 'Cá lóc', q: '1 con', w: '≈ 800 g', use: 'Canh chua cá lóc · T2, T5, T7', cost: 72000 },
+      { id: 'basa', g: 'thit', n: 'Cá basa cắt khúc', q: '12 khúc', w: '720 g', use: 'Cá kho tộ · T4, dùng lại T5', cost: 50000 },
+      { id: 'madui', g: 'thit', n: 'Má đùi gà', q: '1 kg', w: '1 kg', use: 'Gà kho gừng nấu mẻ · CN', cost: 75000 },
+      { id: 'ucga', g: 'thit', n: 'Ức gà phi lê', q: '4 miếng', w: '600 g', use: 'Ức gà áp chảo sả, bún trộn gà · T7', cost: 54000 },
+      { id: 'nacvai', g: 'thit', n: 'Thịt heo nạc vai', q: '6 lạng', w: '600 g', use: 'Thịt luộc T6, canh rau ngót T3, bún thịt nướng CN', cost: 72000 },
+      { id: 'tom', g: 'thit', n: 'Tôm thẻ', q: '4,5 lạng', w: '450 g', use: 'Canh bí đỏ nấu tôm · T4, T6, CN', cost: 90000 },
+      { id: 'gao', g: 'kho', n: 'Gạo trắng', q: '1 túi', w: '2 kg', use: 'Cơm tối cả tuần', cost: 40000 },
+      { id: 'gaolut', g: 'kho', n: 'Gạo lứt', q: '1 túi', w: '1 kg', use: 'Cơm gạo lứt · T4', cost: 35000 },
+      { id: 'bunlut', g: 'kho', n: 'Bún gạo lứt khô', q: '1 gói', w: '300 g', use: 'Bún trộn gà T7, bún thịt nướng CN', cost: 25000 },
+      { id: 'yenmach', g: 'kho', n: 'Yến mạch cán dẹt', q: '1 gói', w: '500 g', use: 'Bữa sáng · T2', cost: 45000 },
+      { id: 'dieu', g: 'kho', n: 'Hạt điều rang', q: '1 hũ', w: '200 g', use: 'Bữa phụ · T5', cost: 70000 },
+      { id: 'banhmi', g: 'kho', n: 'Bánh mì', q: '1 ổ', w: '80 g', use: 'Bánh mì ốp la · T6, mua sáng hôm đó', cost: 5000 },
+      { id: 'trung', g: 'sua', n: 'Trứng gà', q: '2 vỉ', w: '16 quả', use: 'Trứng luộc, bánh mì ốp la · cả tuần', cost: 60000 },
+      { id: 'scHL', g: 'sua', n: 'Sữa chua Hy Lạp ít béo', q: '1 hộp', w: '150 g', use: 'Bữa sáng · T5', cost: 25000 },
+      { id: 'sua', g: 'sua', n: 'Sữa tươi không đường', q: '1 lốc 4 hộp', w: '720 ml', use: 'Yến mạch T2, bữa phụ T3', cost: 32000 },
+      { id: 'nuocmam', g: 'gv', n: 'Nước mắm', q: '1 chai', w: '500 ml', use: 'Kho, canh, chấm · cả tuần', cost: 35000 },
+      { id: 'dau', g: 'gv', n: 'Dầu ăn', q: '1 chai', w: '1 lít', use: 'Xào, áp chảo · cả tuần', cost: 50000 },
+      { id: 'toi', g: 'gv', n: 'Tỏi', q: '2 củ', w: '100 g', use: 'Rau muống xào tỏi, ức gà', cost: 10000 },
+      { id: 'sa', g: 'gv', n: 'Sả', q: '1 bó', w: '6 cây', use: 'Ức gà áp chảo sả · T7', cost: 5000 },
+      { id: 'rauthom', g: 'gv', n: 'Hành lá, ngò, ớt', q: '1 bó', w: '100 g', use: 'Canh, kho · cả tuần', cost: 8000 },
+      { id: 'me', g: 'gv', n: 'Me chua', q: '1 gói', w: '100 g', use: 'Canh chua cá lóc · T2, T5, T7', cost: 10000 }
+    ];
+  }
+  renderVals() {
+    const t = this.props.theme ?? 'dark';
+    const s = this.state;
+    const NB = ' ';
+    const fmt = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, NB);
+    const money = (n) => fmt(n) + NB + '₫';
+    const GROUPS = [
+      { id: 'rau', name: 'Rau củ' },
+      { id: 'thit', name: 'Thịt cá' },
+      { id: 'kho', name: 'Đồ khô' },
+      { id: 'sua', name: 'Sữa & trứng' },
+      { id: 'gv', name: 'Gia vị' },
+      { id: 'khac', name: 'Khác · tự thêm' }
+    ];
+    const all = this.items().concat(s.extra);
+    const need = all.filter((it) => !s.home[it.id]);
+    const boughtN = need.filter((it) => s.bought[it.id]).length;
+    const total = need.reduce((a, it) => a + (it.cost || 0), 0);
+    const left = need.filter((it) => !s.bought[it.id]);
+    const leftCost = left.reduce((a, it) => a + (it.cost || 0), 0);
+    const BUDGET = 1050000;
+    const groups = GROUPS.map((g) => {
+      const list = all.filter((it) => it.g === g.id);
+      if (!list.length) return null;
+      const gNeed = list.filter((it) => !s.home[it.id]);
+      const gBought = gNeed.filter((it) => s.bought[it.id]).length;
+      const gHome = list.length - gNeed.length;
+      const gCost = gNeed.reduce((a, it) => a + (it.cost || 0), 0);
+      const open = !!s.open[g.id];
+      const items = list.map((it) => {
+        const home = !!s.home[it.id];
+        const bought = !home && !!s.bought[it.id];
+        return {
+          name: it.n,
+          qty: it.q,
+          sub: (home ? 'Có sẵn ở nhà · ' : '') + it.w + ' · ' + it.use,
+          bought,
+          home,
+          color: home || bought ? 'var(--label-2)' : 'var(--label)',
+          deco: home ? 'line-through' : 'none',
+          homeP: home ? 'true' : 'false',
+          homeFill: home ? 'currentColor' : 'none',
+          homeColor: home ? 'var(--label)' : 'var(--label-3)',
+          homeLabel: home ? it.n + ': bỏ đánh dấu có ở nhà' : it.n + ': đánh dấu đã có ở nhà',
+          toggle: () => { const b = Object.assign({}, s.bought); if (b[it.id]) delete b[it.id]; else b[it.id] = true; this.setState({ bought: b }); },
+          toggleHome: () => { const h = Object.assign({}, s.home); if (h[it.id]) delete h[it.id]; else h[it.id] = true; this.setState({ home: h }); }
+        };
+      });
+      const parts = [gBought + '/' + gNeed.length + ' đã mua'];
+      if (gHome) parts.push(gHome + ' có ở nhà');
+      if (gCost) parts.push('≈ ' + money(gCost));
+      return {
+        name: g.name,
+        sub: parts.join(' · '),
+        done: gNeed.length > 0 && gBought === gNeed.length,
+        open,
+        expanded: open ? 'true' : 'false',
+        rot: open ? 'rotate(180deg)' : 'none',
+        items,
+        toggle: () => { const o = Object.assign({}, s.open); o[g.id] = !open; this.setState({ open: o }); }
+      };
+    }).filter(Boolean);
+    const homeN = all.length - need.length;
+    const share = () => {
+      const lines = left.map((it) => '- ' + it.n + ': ' + it.q + (it.w ? ' (' + it.w + ')' : ''));
+      const text = 'Đi chợ tuần 7–13/12\n' + lines.join('\n');
+      try {
+        if (typeof navigator !== 'undefined' && navigator.share) {
+          navigator.share({ title: 'Danh sách đi chợ', text }).catch(() => {});
+          this.setState({ toast: 'Đã mở bảng chia sẻ · ' + left.length + ' mục còn cần mua' });
+          return;
+        }
+        if (typeof navigator !== 'undefined' && navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+      } catch (e) { /* bỏ qua, vẫn báo đã chép */ }
+      this.setState({ toast: 'Đã chép ' + left.length + ' mục còn cần mua để gửi' });
+    };
+    const draft = s.draft.trim();
+    return {
+      themeClass: 'af ' + (t === 'light' ? 'light' : 'dark'),
+      boughtN,
+      needN: need.length,
+      pctW: (need.length ? boughtN / need.length * 100 : 0).toFixed(1) + '%',
+      homeText: homeN ? homeN + ' mục có ở nhà' : '',
+      totalText: money(total),
+      budgetText: total <= BUDGET ? 'Trong ngân sách ' + money(BUDGET) : 'Vượt ngân sách ' + money(total - BUDGET),
+      leftText: money(leftCost),
+      leftItems: left.length + ' mục',
+      groups,
+      draft: s.draft,
+      noDraft: !draft,
+      addOpacity: draft ? '1' : '0.45',
+      setDraft: (e) => this.setState({ draft: e && e.target ? e.target.value : '' }),
+      addItem: () => {
+        if (!draft) return;
+        const id = 'x' + (s.extra.length + 1);
+        const o = Object.assign({}, s.open); o.khac = true;
+        this.setState({ extra: s.extra.concat([{ id, g: 'khac', n: draft, q: '1', w: 'Tự thêm', use: 'không tính vào chi phí', cost: 0 }]), draft: '', open: o, toast: 'Đã thêm "' + draft + '" vào nhóm Khác' });
+      },
+      share,
+      toastOn: !!s.toast,
+      toastText: s.toast || '',
+      closeToast: () => this.setState({ toast: null })
+    };
+  }
+}
+</script>
+</body>
+</html>

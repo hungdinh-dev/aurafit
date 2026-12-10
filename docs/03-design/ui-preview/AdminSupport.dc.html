@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>AuraFit – Admin · Hỗ trợ &amp; phản hồi</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.af{--font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue','Segoe UI',Roboto,sans-serif;--num:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,sans-serif;font-family:var(--font);color:var(--label);background:var(--bg);-webkit-font-smoothing:antialiased;box-sizing:border-box}
+.af *{box-sizing:border-box}
+.af.dark{--bg:#000000;--bg-elev:#0E0E10;--surface:#1C1C1E;--surface-2:#2C2C2E;--surface-3:#3A3A3C;--label:#FFFFFF;--label-2:#A1A1A8;--label-3:#8E8E93;--sep:#38383A;--fill:rgba(120,120,128,0.32);--fill-2:rgba(120,120,128,0.20);--accent:#4BE3A7;--accent-text:#4BE3A7;--on-accent:#00140C;--accent-soft:rgba(75,227,167,0.16);--success:#30D158;--warning:#FFB340;--danger:#FF6961;--danger-soft:rgba(255,69,58,0.16);--info:#5AB0FF;--protein:#8F84FF;--carb:#5AB0FF;--fat:#FFB36B;--sugar:#F58FB4;--water:#40C8E0;--sleep:#A79FFF;--fiber:#7BD88F;--rec-0:#4BE3A7;--rec-1:#6E6B7C;--rec-2:#A0678F;--rec-3:#D0577F;--rec-4:#FF6A8A;--glass-bg:rgba(28,28,30,0.72);--glass-solid:#2C2C2E;--glass-border:rgba(255,255,255,0.22);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.16),0 10px 30px rgba(0,0,0,0.5);--accent-glass:rgba(75,227,167,0.88);--scrim:rgba(0,0,0,0.55);--shadow-card:none}
+.af.light{--bg:#F2F2F7;--bg-elev:#FFFFFF;--surface:#FFFFFF;--surface-2:#F2F2F7;--surface-3:#E5E5EA;--label:#000000;--label-2:#636366;--label-3:#6E6E73;--sep:#D1D1D6;--fill:rgba(120,120,128,0.16);--fill-2:rgba(120,120,128,0.10);--accent:#0B7A53;--accent-text:#096B49;--on-accent:#FFFFFF;--accent-soft:rgba(11,122,83,0.10);--success:#1B7F37;--warning:#B25000;--danger:#D70015;--danger-soft:rgba(215,0,21,0.08);--info:#0062CC;--protein:#5E52E0;--carb:#1A6DBF;--fat:#A8590F;--sugar:#B83A72;--water:#08758C;--sleep:#6F63E0;--fiber:#2B7A3E;--rec-0:#12A272;--rec-1:#A9A6B8;--rec-2:#C27AA8;--rec-3:#D9507B;--rec-4:#E8335F;--glass-bg:rgba(250,250,252,0.72);--glass-solid:#FFFFFF;--glass-border:rgba(0,0,0,0.08);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.9),0 8px 24px rgba(0,0,0,0.10);--accent-glass:rgba(11,122,83,0.92);--scrim:rgba(0,0,0,0.28);--shadow-card:0 1px 2px rgba(0,0,0,0.04)}
+.af .glass{background:var(--glass-bg);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:0.5px solid var(--glass-border);box-shadow:var(--glass-shadow)}
+.af .glass-accent{background:var(--accent-glass);color:var(--on-accent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:0.5px solid rgba(255,255,255,0.45);box-shadow:inset 0 1px 0 rgba(255,255,255,0.5),0 10px 26px rgba(75,227,167,0.28)}
+@media (prefers-reduced-transparency: reduce){.af .glass{background:var(--glass-solid);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media (prefers-contrast: more){.af .glass{background:var(--glass-solid);border:1px solid var(--label-3)}}
+.af .num{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
+.af a{color:var(--accent-text);text-decoration:none}
+.af .scroll{overflow-y:auto;scrollbar-width:none}
+.af .scroll::-webkit-scrollbar{display:none}
+.af .scroll>*{flex-shrink:0}
+.af button{font-family:inherit;cursor:pointer}
+.af :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Admin: nền nhạt cho pill trạng thái, suy ra từ token màu trạng thái */
+.af.light{--success-soft:rgba(27,127,55,0.10);--warning-soft:rgba(178,80,0,0.09);--info-soft:rgba(0,98,204,0.08);--dlg-shadow:0 24px 64px rgba(0,0,0,0.18);--on-danger:#FFFFFF}
+.af.dark{--success-soft:rgba(48,209,88,0.16);--warning-soft:rgba(255,179,64,0.14);--info-soft:rgba(90,176,255,0.16);--dlg-shadow:0 24px 64px rgba(0,0,0,0.6);--on-danger:#000000}
+.af .nav a{display:flex;align-items:center;gap:10px;min-height:36px;padding:6px 10px;border-radius:10px;color:var(--label);font-size:14px;line-height:1.25}
+.af .nav a svg{flex:none}
+.af .nav a:hover{background:var(--fill-2)}
+.af .nav a[aria-current="page"]{background:var(--accent-soft);color:var(--accent-text);font-weight:600}
+.af .nav-g{font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--label-2);padding:0 10px;margin:0 0 4px}
+.af .cnt{margin-left:auto;min-width:22px;height:20px;padding:0 7px;border-radius:10px;background:var(--fill);color:var(--label);font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.af .card{background:var(--surface);border:0.5px solid var(--sep);border-radius:16px;box-shadow:var(--shadow-card)}
+.af .sec-h{margin:0;font-size:16px;font-weight:600}
+.af .muted{color:var(--label-2)}
+/* Bảng dữ liệu dựng bằng div grid (không dùng thẻ table để sc-for không bị trình phân tích HTML đẩy ra ngoài) */
+.af .tbl{width:100%;font-size:13px}
+.af .tbl .tr{display:grid;align-items:center}
+.af .tbl .thead .tr{background:var(--surface-2)}
+.af .tbl .th{color:var(--label-2);padding:10px 12px;font-weight:600;font-size:12px;min-width:0;line-height:1.3}
+.af .tbl .td{padding:10px 12px;min-width:0;overflow-wrap:anywhere}
+.af .tbl .tbody .tr,.af .tbl .tfoot .tr{border-top:0.5px solid var(--sep)}
+.af .tbl .tbody .tr:hover{background:var(--fill-2)}
+.af .tbl .r{text-align:right;white-space:nowrap}
+.af .tbl .nw{white-space:nowrap;overflow-wrap:normal}
+.af .tbl .tr.sel,.af .tbl .tr.sel:hover{background:var(--accent-soft)}
+.af .tbl .tfoot .tr{font-weight:600;background:var(--surface-2)}
+.af .pill{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:11px;font-size:12px;font-weight:600;white-space:nowrap}
+.af .pill.ok{background:var(--success-soft);color:var(--success)}
+.af .pill.warn{background:var(--warning-soft);color:var(--warning)}
+.af .pill.bad{background:var(--danger-soft);color:var(--danger)}
+.af .pill.info{background:var(--info-soft);color:var(--info)}
+.af .pill.neutral{background:var(--fill-2);color:var(--label-2)}
+.af .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border-radius:18px;border:0;font-size:14px;font-weight:600;white-space:nowrap;background:var(--fill);color:var(--label)}
+.af .btn.sm{height:32px;padding:0 12px;font-size:13px}
+.af .btn.primary{background:var(--accent);color:var(--on-accent)}
+.af .btn.danger{background:var(--danger-soft);color:var(--danger)}
+.af .btn.ghost{background:transparent;color:var(--accent-text);padding:0 8px}
+.af .btn:disabled{opacity:0.45;cursor:not-allowed}
+.af .chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:16px;border:0;font-size:13px;font-weight:500;background:var(--fill-2);color:var(--label);white-space:nowrap}
+.af .chip.on{background:var(--accent-soft);color:var(--accent-text);font-weight:600}
+.af .inp{height:36px;border-radius:10px;border:0.5px solid var(--sep);background:var(--surface);color:var(--label);font:inherit;font-size:14px;padding:0 10px;min-width:0}
+.af.dark .inp{background:var(--surface-2)}
+.af textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
+.af .lbl{font-size:13px;color:var(--label-2);font-weight:500}
+.af .sw{width:44px;height:26px;border-radius:13px;border:0;padding:2px;background:var(--fill);display:inline-flex;align-items:center;justify-content:flex-start;flex:none}
+.af .sw .knob{width:22px;height:22px;border-radius:11px;background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,0.25)}
+.af .sw.on{background:var(--success);justify-content:flex-end}
+.af .kpi{padding:16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.af .kpi .v{font-size:28px;line-height:1.15}
+.af .up{color:var(--success);font-size:13px}
+.af .down{color:var(--danger);font-size:13px}
+.af .mono{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:12.5px}
+.af .bar{height:8px;border-radius:4px;background:var(--fill-2);position:relative;overflow:hidden}
+.af .bar > span{position:absolute;top:0;bottom:0;left:0;border-radius:4px}
+.af .note{background:var(--warning-soft);border:0.5px solid var(--warning);border-radius:12px}
+.af .dlg{box-shadow:var(--dlg-shadow)}
+.af .badge{min-width:18px;height:18px;border-radius:9px;padding:0 5px;background:var(--danger);color:var(--on-danger);font-size:11px;display:inline-flex;align-items:center;justify-content:center}
+.af .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.af .tab{height:36px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:var(--label);font-size:14px;font-weight:500}
+.af .tab.on{background:var(--surface);color:var(--label);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,0.12)}
+.af.dark .tab.on{background:var(--surface-3)}
+</style>
+</helmet>
+<div class="{{ themeClass }}" style="width: 100%; position: relative; background: var(--bg); color: var(--label); display: flex; flex-wrap: wrap; align-items: flex-start">
+  <nav class="nav" aria-label="Menu quản trị" style="flex: 1 1 240px; max-width: 264px; background: var(--surface); border-right: 0.5px solid var(--sep); padding: 16px 12px 24px; display: flex; flex-direction: column; gap: 18px; align-self: stretch">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 0 4px">
+      <span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: var(--on-accent); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px">A</span>
+      <span style="font-size: 15px; font-weight: 700">AuraFit Admin</span>
+      <span class="pill bad" style="margin-left: auto">Production</span>
+    </div>
+    <div>
+      <p class="nav-g">Tổng quan</p>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <a href="AdminDashboard.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"></rect><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"></rect><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"></rect><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"></rect></svg><span>Tổng quan</span></a>
+      </div>
+    </div>
+    <div>
+      <p class="nav-g">Người dùng</p>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <a href="AdminUsers.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7"></path><path d="M18 14.5c2.1.6 3.5 2.6 3.5 5.5"></path></svg><span>Người dùng</span></a>
+        <a href="AdminSupport.dc.html" aria-current="page"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9.5L5 19.5V16H4z"></path><path d="M8 9.5h8M8 12.5h5"></path></svg><span>Hỗ trợ &amp; phản hồi</span><span class="cnt num">5</span></a>
+        <a href="AdminPrivacy.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v6c0 4.4-3.2 7.8-7.5 9-4.3-1.2-7.5-4.6-7.5-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg><span>Yêu cầu quyền riêng tư</span><span class="cnt num">2</span></a>
+      </div>
+    </div>
+    <div>
+      <p class="nav-g">Nội dung</p>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <a href="AdminFoods.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11h17a8.5 8.5 0 0 1-17 0z"></path><path d="M9 7.5c0-1.4 1-1.8 1-3.2M13.5 7.5c0-1.4 1-1.8 1-3.2"></path></svg><span>Món ăn &amp; mã vạch</span></a>
+        <a href="AdminExercises.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"></path></svg><span>Bài tập &amp; giáo án</span></a>
+        <a href="AdminModeration.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 21V4h11l-2.2 4 2.2 4H5.5"></path></svg><span>Kiểm duyệt</span><span class="cnt num">12</span></a>
+      </div>
+    </div>
+    <div>
+      <p class="nav-g">Tương tác</p>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <a href="AdminCampaigns.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10v4h3l6.5 4.5v-13L6.5 10z"></path><path d="M16.5 9a4 4 0 0 1 0 6"></path></svg><span>Thông báo &amp; chiến dịch</span></a>
+      </div>
+    </div>
+    <div>
+      <p class="nav-g">Vận hành</p>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <a href="AdminAI.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3.5l1.7 4.8 4.8 1.7-4.8 1.7L11 16.5l-1.7-4.8L4.5 10l4.8-1.7z"></path><path d="M18 15l.8 1.9 1.9.8-1.9.8L18 20.5l-.8-1.9-1.9-.8 1.9-.8z"></path></svg><span>Theo dõi AI</span></a>
+        <a href="AdminFlags.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="10" rx="5"></rect><circle cx="16.5" cy="12" r="2.8"></circle></svg><span>Feature flag</span></a>
+        <a href="AdminBilling.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"></rect><path d="M3 10h18M7 15h4"></path></svg><span>Gói &amp; thanh toán</span></a>
+        <a href="AdminHealth.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.2-5.5 4.6 11 2.2-5.5h5"></path></svg><span>Sức khoẻ hệ thống</span></a>
+      </div>
+    </div>
+    <div>
+      <p class="nav-g">Bảo mật</p>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <a href="AdminRoles.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="12" r="4"></circle><path d="M12 12h8.5M17.5 12v3M20.5 12v2.2"></path></svg><span>Vai trò &amp; phân quyền</span></a>
+        <a href="AdminAuth.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"></rect><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"></path></svg><span>Cài đặt xác thực</span></a>
+        <a href="AdminLogins.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg><span>Lịch sử đăng nhập</span></a>
+        <a href="AdminAudit.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8.5L19 7.5V21H6z"></path><path d="M9 11.5h7M9 15h7M9 8h3"></path></svg><span>Nhật ký hoạt động</span></a>
+        <a href="AdminSettings.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9.5M18.5 7H20M4 17h3.5M12.5 17H20"></path><circle cx="16" cy="7" r="2.3"></circle><circle cx="10" cy="17" r="2.3"></circle></svg><span>Cài đặt chung</span></a>
+      </div>
+    </div>
+    <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 14px; background: var(--surface-2)">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <span aria-hidden="true" style="width: 34px; height: 34px; border-radius: 17px; background: var(--accent-soft); color: var(--accent-text); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex: none">LM</span>
+        <div style="display: flex; flex-direction: column; gap: 1px; min-width: 0">
+          <span style="font-size: 14px; font-weight: 600">Lê Minh</span>
+          <span style="font-size: 12px; color: var(--label-2)">Super admin</span>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+        <span style="font-size: 12px; color: var(--label-2)">Phiên hết hạn sau 7 giờ 42 phút</span>
+        <a href="AdminLogin.dc.html" style="margin-left: auto; font-size: 13px; font-weight: 600; padding: 6px 2px">Đăng xuất</a>
+      </div>
+    </div>
+  </nav>
+  <main style="flex: 999 1 560px; min-width: 0; padding: 20px 32px 48px; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+      <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+        <nav aria-label="Đường dẫn" style="font-size: 13px; color: var(--label-2)">Người dùng / Hỗ trợ &amp; phản hồi</nav>
+        <h1 style="margin: 0; font-size: 24px; font-weight: 700">Hỗ trợ &amp; phản hồi</h1>
+      </div>
+      <div style="margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+        <label for="gq" class="vh">Tìm kiếm toàn cục</label>
+        <div style="position: relative; flex: 0 1 300px; width: 300px; max-width: 100%">
+          <span style="position: absolute; left: 10px; top: 10px; color: var(--label-2)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg></span>
+          <input id="gq" type="search" placeholder="Tìm người dùng, email, mã… (Ctrl K)" style="width: 100%; height: 36px; border: 0; border-radius: 10px; background: var(--fill-2); color: var(--label); font: inherit; font-size: 14px; padding: 0 10px 0 32px">
+        </div>
+        <button aria-label="Cảnh báo hệ thống, 3 mục mới" style="position: relative; width: 36px; height: 36px; border-radius: 18px; border: 0; background: var(--fill-2); color: var(--label); display: inline-flex; align-items: center; justify-content: center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path></svg><span class="badge num" aria-hidden="true" style="position: absolute; top: -3px; right: -3px">3</span></button>
+        <button class="btn primary"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Tạo ticket</button>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+      <sc-for list="{{ statusChips }}" as="c" hint-placeholder-count="4">
+        <button class="chip {{ c.cls }}" aria-pressed="{{ c.pressed }}" onClick="{{ c.pick }}">{{ c.label }}</button>
+      </sc-for>
+      <span aria-hidden="true" style="width: 1px; height: 20px; background: var(--sep); margin: 0 4px"></span>
+      <sc-for list="{{ typeChips }}" as="c" hint-placeholder-count="5">
+        <button class="chip {{ c.cls }}" aria-pressed="{{ c.pressed }}" onClick="{{ c.pick }}">{{ c.label }}</button>
+      </sc-for>
+      <span style="margin-left: auto; font-size: 13px; color: var(--label-2)">SLA phản hồi đầu: 8 giờ (Tài khoản) · 24 giờ (loại khác)</span>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start">
+      <section class="card" aria-labelledby="h-inbox" style="flex: 1 1 300px; min-width: 0; overflow: hidden">
+        <div style="display: flex; gap: 8px; align-items: center; padding: 12px 14px; border-bottom: 0.5px solid var(--sep)">
+          <h2 id="h-inbox" class="sec-h">Hộp thư</h2>
+          <span style="font-size: 13px; color: var(--label-2)">{{ listCount }}</span>
+          <button class="btn ghost sm" style="margin-left: auto">Mới nhất</button>
+        </div>
+        <div style="padding: 10px 12px 4px">
+          <label for="tq" class="vh">Tìm ticket</label>
+          <input id="tq" class="inp" type="search" placeholder="Tìm theo mã ticket, tiêu đề" style="width: 100%">
+        </div>
+        <ul style="margin: 0; padding: 6px; list-style: none; display: flex; flex-direction: column; gap: 2px">
+          <sc-for list="{{ tickets }}" as="k" hint-placeholder-count="8">
+            <li>
+              <button onClick="{{ k.pick }}" aria-current="{{ k.cur }}" style="width: 100%; text-align: left; border: 0; border-radius: 12px; padding: 10px; background: {{ k.bg }}; color: var(--label); display: flex; flex-direction: column; gap: 5px">
+                <span style="display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--label-2)"><span class="mono">{{ k.id }}</span><span>·</span><span>{{ k.type }}</span><span style="margin-left: auto">{{ k.time }}</span></span>
+                <span style="font-size: 14px; font-weight: {{ k.weight }}; line-height: 1.3">{{ k.title }}</span>
+                <span style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center"><span class="pill {{ k.stCls }}">{{ k.status }}</span><span class="pill {{ k.slaCls }}">{{ k.sla }}</span><span style="font-size: 12px; color: var(--label-2); margin-left: auto">{{ k.owner }}</span></span>
+              </button>
+            </li>
+          </sc-for>
+        </ul>
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 14px 12px; font-size: 13px; color: var(--label-2)"><span>{{ listFoot }}</span><button class="btn sm">Tải thêm</button></div>
+      </section>
+
+      <section class="card" aria-labelledby="h-ticket" style="flex: 2 1 440px; min-width: 0; display: flex; flex-direction: column">
+        <div style="padding: 14px 16px; border-bottom: 0.5px solid var(--sep); display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 12px; color: var(--label-2)"><span class="mono">{{ t.id }}</span> · tạo {{ t.created }} · qua {{ t.channel }}</span>
+          <h2 id="h-ticket" style="margin: 0; font-size: 19px; font-weight: 700; line-height: 1.3">{{ t.title }}</h2>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px"><span class="pill info">{{ t.type }}</span><span class="pill {{ t.stCls }}">{{ t.status }}</span><span class="pill {{ t.slaCls }}">SLA: {{ t.sla }}</span><span class="pill neutral">Ưu tiên {{ t.prio }}</span></div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); font-size: 13px">
+            <span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 16px; background: var(--fill); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px">{{ t.initials }}</span>
+            <div style="display: flex; flex-direction: column; gap: 1px; min-width: 0">
+              <a href="AdminUserDetail.dc.html" style="font-weight: 600; font-size: 14px">{{ t.name }}</a>
+              <span style="color: var(--label-2)"><span class="mono">{{ t.email }}</span> · {{ t.plan }} · tham gia {{ t.joined }}</span>
+            </div>
+            <button class="btn ghost sm" style="margin-left: auto"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>Hiện email (ghi log)</button>
+          </div>
+        </div>
+
+        <ol style="margin: 0; padding: 16px; list-style: none; display: flex; flex-direction: column; gap: 14px">
+          <sc-for list="{{ t.msgs }}" as="m" hint-placeholder-count="2">
+            <li style="display: flex; flex-direction: column; gap: 6px; align-items: {{ m.align }}">
+              <span style="font-size: 12px; color: var(--label-2)">{{ m.who }} · {{ m.at }}</span>
+              <div style="max-width: 92%; padding: 10px 14px; border-radius: 16px; background: {{ m.bg }}; font-size: 14px; line-height: 1.5; white-space: pre-line">{{ m.body }}</div>
+            </li>
+          </sc-for>
+        </ol>
+
+        <div style="padding: 0 16px 16px; display: flex; flex-wrap: wrap; gap: 12px">
+          <sc-if value="{{ t.hasShot }}" hint-placeholder-val="{{ true }}">
+            <figure style="margin: 0; flex: 0 1 180px; display: flex; flex-direction: column; gap: 6px">
+              <div role="img" aria-label="Ảnh chụp màn hình người dùng đính kèm (ảnh giữ chỗ)" style="height: 240px; border-radius: 14px; border: 1px dashed var(--label-3); background: var(--fill-2); color: var(--label-2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-size: 12px; text-align: center; padding: 8px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"></rect><circle cx="9" cy="10" r="1.8"></circle><path d="M20.5 16l-5-5-8.5 8.5"></path></svg><span>Ảnh chụp màn hình</span><span>1179 × 2556 · 412 KB</span></div>
+              <figcaption style="font-size: 12px; color: var(--label-2)">Người dùng tự đính kèm. Mở xem được ghi log.</figcaption>
+            </figure>
+          </sc-if>
+          <div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+            <div style="border-radius: 12px; border: 0.5px solid var(--sep); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; font-size: 13px">
+              <span style="display: flex; gap: 6px; align-items: center; font-weight: 600"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"></rect><path d="M11 18.5h2"></path></svg>Thông tin tự đính kèm</span>
+              <sc-for list="{{ t.device }}" as="d" hint-placeholder-count="5">
+                <span style="display: flex; gap: 8px"><span style="color: var(--label-2); flex: 0 0 104px">{{ d.k }}</span><span style="min-width: 0">{{ d.v }}</span></span>
+              </sc-for>
+            </div>
+            <sc-if value="{{ t.hasMeal }}" hint-placeholder-val="{{ true }}">
+              <div style="border-radius: 12px; border: 0.5px solid var(--sep); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; font-size: 13px">
+                <span style="font-weight: 600">Bữa đính kèm <span style="font-weight: 400; color: var(--label-2)">(người dùng đã tick "Đính kèm bữa này")</span></span>
+                <span>Phở bò tái · bữa trưa 10/12 · AI 820 kcal → người dùng sửa 580 kcal (−29 %)</span>
+                <span style="color: var(--label-2)">Không kèm ảnh món. Lượt gọi <a href="AdminAI.dc.html" class="mono">req_7e91d0</a> · gemini-3.8-flash</span>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+
+        <div style="margin-top: auto; border-top: 0.5px solid var(--sep); padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+            <label for="reply" style="font-size: 14px; font-weight: 600">Trả lời người dùng</label>
+            <div role="group" aria-label="Ngôn ngữ trả lời" style="margin-left: auto; display: inline-flex; gap: 2px; padding: 2px; border-radius: 10px; background: var(--fill-2)"><button class="tab on" aria-pressed="true" style="height: 30px">Tiếng Việt</button><button class="tab" aria-pressed="false" style="height: 30px">English</button></div>
+          </div>
+          <textarea id="reply" class="inp" rows="5">{{ reply }}</textarea>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+            <span style="font-size: 12px; color: var(--label-2); flex: 1 1 200px">Gửi qua email và hộp thư trong app. Không đính kèm số liệu sức khoẻ.</span>
+            <button class="btn sm">Gửi &amp; đóng</button>
+            <button class="btn sm primary">Gửi &amp; chờ người dùng</button>
+          </div>
+        </div>
+      </section>
+
+      <aside aria-label="Thuộc tính ticket" style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+        <section class="card" style="padding: 14px; display: flex; flex-direction: column; gap: 10px">
+          <label for="as" class="lbl">Người phụ trách</label>
+          <select id="as" class="inp" style="margin-top: -6px"><option>Đỗ Quang Huy · Hỗ trợ</option><option>Phạm Thu Trang · DPO</option><option>Vũ Hải Yến · Chuyên gia dinh dưỡng</option><option>Chưa phân công</option></select>
+          <div style="display: flex; gap: 8px">
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0"><label for="sts" class="lbl">Trạng thái</label><select id="sts" class="inp"><option>Mở</option><option>Chờ người dùng</option><option>Đã đóng</option></select></div>
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0"><label for="pri" class="lbl">Ưu tiên</label><select id="pri" class="inp"><option>Thường</option><option>Cao</option><option>Khẩn</option></select></div>
+          </div>
+          <span class="lbl">Nhãn</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: -4px">
+            <sc-for list="{{ t.labels }}" as="l" hint-placeholder-count="3">
+              <span class="chip on" style="height: 28px">{{ l }}</span>
+            </sc-for>
+            <button class="chip" style="height: 28px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Thêm nhãn</button>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="h-tpl" style="padding: 14px; display: flex; flex-direction: column; gap: 8px">
+          <h3 id="h-tpl" style="margin: 0; font-size: 14px; font-weight: 600">Mẫu trả lời</h3>
+          <sc-for list="{{ templates }}" as="m" hint-placeholder-count="4">
+            <button onClick="{{ m.pick }}" aria-pressed="{{ m.pressed }}" style="text-align: left; border: 0.5px solid {{ m.border }}; border-radius: 12px; padding: 8px 10px; background: {{ m.bg }}; color: var(--label); display: flex; flex-direction: column; gap: 2px; font-size: 13px">
+              <span style="font-weight: 600">{{ m.name }}</span><span style="color: var(--label-2)">{{ m.hint }}</span>
+            </button>
+          </sc-for>
+        </section>
+
+        <section class="note" aria-labelledby="h-note" style="padding: 14px; display: flex; flex-direction: column; gap: 8px">
+          <h3 id="h-note" style="margin: 0; font-size: 14px; font-weight: 600; display: flex; gap: 6px; align-items: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"></rect><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"></path></svg>Ghi chú nội bộ</h3>
+          <span style="font-size: 12px; color: var(--label-2); margin-top: -4px">Chỉ đội nội bộ thấy. Không ghi cân nặng, số đo hay số liệu sức khoẻ cá nhân.</span>
+          <sc-for list="{{ t.notes }}" as="n" hint-placeholder-count="1">
+            <div style="font-size: 13px; display: flex; flex-direction: column; gap: 2px; padding-top: 6px; border-top: 0.5px solid var(--warning)">
+              <span style="font-weight: 600">{{ n.who }} <span style="font-weight: 400; color: var(--label-2)">· {{ n.at }}</span></span>
+              <span>{{ n.t }}</span>
+            </div>
+          </sc-for>
+          <label for="inote" class="vh">Thêm ghi chú nội bộ</label>
+          <textarea id="inote" class="inp" rows="2" placeholder="Thêm ghi chú nội bộ…"></textarea>
+          <button class="btn sm" style="align-self: flex-end">Lưu ghi chú</button>
+        </section>
+
+        <section class="card" aria-labelledby="h-access" style="padding: 14px; display: flex; flex-direction: column; gap: 10px">
+          <h3 id="h-access" style="margin: 0; font-size: 14px; font-weight: 600">Mở xem dữ liệu theo ticket</h3>
+          <span style="font-size: 12px; color: var(--label-2); margin-top: -4px">Chọn nhóm dữ liệu (không có "tất cả"). Hiệu lực 30 phút, chỉ người này, cần MFA lại. Ảnh bữa ăn không bao giờ mở.</span>
+          <div role="group" aria-label="Nhóm dữ liệu" style="display: flex; flex-wrap: wrap; gap: 6px">
+            <sc-for list="{{ groups }}" as="g" hint-placeholder-count="5">
+              <button class="chip {{ g.cls }}" aria-pressed="{{ g.pressed }}" onClick="{{ g.pick }}" style="height: 30px">{{ g.label }}</button>
+            </sc-for>
+          </div>
+          <label for="ar" class="lbl">Khoảng ngày</label>
+          <input id="ar" class="inp" value="08/12/2026 – 10/12/2026" style="margin-top: -6px">
+          <button class="btn primary" onClick="{{ openAccess }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"></rect><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"></path></svg>Tạo yêu cầu mở xem dữ liệu…</button>
+        </section>
+
+        <section class="card" style="padding: 8px; display: flex; flex-direction: column">
+          <a href="AdminPrivacy.dc.html" style="display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 8px; border-radius: 10px; font-size: 14px; color: var(--label)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v6c0 4.4-3.2 7.8-7.5 9-4.3-1.2-7.5-4.6-7.5-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg>Chuyển thành yêu cầu quyền riêng tư<span style="margin-left: auto; color: var(--label-2)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5.5l6.5 6.5L9 18.5"></path></svg></span></a>
+          <a href="AdminFoods.dc.html" style="display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 8px; border-radius: 10px; font-size: 14px; color: var(--label)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11h17a8.5 8.5 0 0 1-17 0z"></path><path d="M9 7.5c0-1.4 1-1.8 1-3.2M13.5 7.5c0-1.4 1-1.8 1-3.2"></path></svg>Gửi món cho chuyên gia dinh dưỡng<span style="margin-left: auto; color: var(--label-2)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5.5l6.5 6.5L9 18.5"></path></svg></span></a>
+          <a href="AdminModeration.dc.html" style="display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 8px; border-radius: 10px; font-size: 14px; color: var(--label)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 21V4h11l-2.2 4 2.2 4H5.5"></path></svg>Tạo báo cáo kiểm duyệt<span style="margin-left: auto; color: var(--label-2)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5.5l6.5 6.5L9 18.5"></path></svg></span></a>
+          <div style="display: flex; gap: 8px; padding: 8px 8px 4px">
+            <button class="btn sm" style="flex: 1">Gộp ticket</button>
+            <button class="btn sm danger" style="flex: 1">Đóng ticket</button>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <sc-if value="{{ dlg.open }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: var(--scrim); display: flex; justify-content: center; align-items: flex-start; padding: 120px 16px 16px; z-index: 20">
+      <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-title" style="width: 100%; max-width: 500px; background: var(--bg-elev); border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; align-items: flex-start; gap: 12px">
+          <span style="width: 36px; height: 36px; border-radius: 18px; background: {{ dlg.iconBg }}; color: {{ dlg.iconColor }}; display: inline-flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"></rect><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"></path></svg></span>
+          <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+            <h2 id="dlg-title" style="margin: 0; font-size: 18px; font-weight: 700">{{ dlg.title }}</h2>
+            <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--label-2)">{{ dlg.body }}</p>
+          </div>
+        </div>
+        <sc-if value="{{ dlg.hasFacts }}" hint-placeholder-val="{{ true }}">
+          <div style="border-radius: 12px; background: var(--surface-2); padding: 4px 12px; font-size: 13px">
+            <sc-for list="{{ dlg.facts }}" as="f" hint-placeholder-count="2">
+              <div style="display: flex; gap: 12px; padding: 8px 0; border-top: {{ f.border }}">
+                <span style="color: var(--label-2); flex: 0 0 120px">{{ f.k }}</span>
+                <span style="font-weight: 600; min-width: 0">{{ f.v }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <label for="dlg-reason" class="lbl">Lý do (bắt buộc, ghi vào nhật ký)</label>
+        <textarea id="dlg-reason" class="inp" rows="3" placeholder="{{ dlg.reasonHint }}" style="margin-top: -8px"></textarea>
+        <sc-if value="{{ dlg.typeConfirm }}" hint-placeholder-val="{{ false }}">
+          <label for="dlg-type" class="lbl">Gõ <strong>{{ dlg.typeWord }}</strong> để xác nhận</label>
+          <input id="dlg-type" class="inp" autocomplete="off" style="margin-top: -8px">
+        </sc-if>
+        <label for="dlg-otp" class="lbl">Xác thực lại (MFA) – mã 6 số từ ứng dụng xác thực</label>
+        <input id="dlg-otp" class="inp num" inputmode="numeric" autocomplete="one-time-code" placeholder="000 000" style="margin-top: -8px; width: 160px; letter-spacing: 0.2em; font-size: 16px">
+        <p style="margin: 0; font-size: 12px; color: var(--label-2)">{{ dlg.foot }}</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end">
+          <button class="btn" onClick="{{ dlg.close }}">Huỷ</button>
+          <button class="btn {{ dlg.ctaCls }}" onClick="{{ dlg.close }}">{{ dlg.cta }}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"light"},"state":{"editor":"enum","options":["default","confirm"],"default":"default"},"$preview":{"width":1440,"height":1590}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { dlg: null, sel: 'T-2381', status: 'open', type: 'all', tpl: 'thanks', groups: { meals: true } };
+  }
+  renderVals() {
+    const th = this.props.theme ?? 'light';
+    const st = this.props.state ?? 'default';
+    const mkDlg = (key, defs) => {
+      const d = key ? defs[key] : null;
+      const close = () => this.setState({ dlg: null });
+      if (!d) return { open: false, title: '', body: '', facts: [], hasFacts: false, cta: '', ctaCls: '', close, iconBg: 'var(--fill)', iconColor: 'var(--label)', reasonHint: '', typeConfirm: false, typeWord: '', foot: '' };
+      const facts = (d.facts || []).map((f, i) => ({ k: f[0], v: f[1], border: i === 0 ? '0' : '0.5px solid var(--sep)' }));
+      const danger = d.tone === 'danger';
+      return {
+        open: true, title: d.title, body: d.body, facts, hasFacts: facts.length > 0, cta: d.cta,
+        ctaCls: danger ? 'danger' : 'primary', close,
+        iconBg: danger ? 'var(--danger-soft)' : 'var(--accent-soft)', iconColor: danger ? 'var(--danger)' : 'var(--accent-text)',
+        reasonHint: d.reasonHint || 'Ví dụ: mã ticket, sự cố, quyết định đã thống nhất…',
+        typeConfirm: !!d.typeWord, typeWord: d.typeWord || '',
+        foot: d.foot || 'Ghi vào Nhật ký hoạt động kèm lý do, bản trước và bản sau. Phiên xác thực lại có hiệu lực 5 phút.'
+      };
+    };
+    const fmt = (n, d) => { const s = d ? Number(n).toFixed(d) : String(Math.round(n)); const p = s.split('.'); return p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + (p[1] ? ',' + p[1] : ''); };
+    const K = [
+      ['T-2381', 'Món sai dinh dưỡng', 'food', 'Phở bò tái AI ước tính 820 kcal, thấy cao quá', 'open', 'còn 3 giờ', 'warn', '13:52', 'Đỗ Quang Huy', true],
+      ['T-2380', 'Báo lỗi', 'bug', 'Không lưu được bữa tối trên Safari', 'open', 'còn 22 giờ', 'ok', '12:30', 'Đỗ Quang Huy', true],
+      ['T-2379', 'Tài khoản', 'account', 'Không nhận được mã đăng nhập qua email', 'open', 'quá hạn 40 phút', 'bad', '05:40', 'Chưa phân công', true],
+      ['T-2378', 'Góp ý', 'idea', 'Thêm món chè đậu xanh vào danh sách món Việt', 'open', 'còn 19 giờ', 'ok', '09:05', 'Vũ Hải Yến', false],
+      ['T-2376', 'Món sai dinh dưỡng', 'food', 'Bánh mì ốp la thiếu phần trứng', 'open', 'còn 1 giờ', 'bad', 'Hôm qua', 'Vũ Hải Yến', false],
+      ['T-2377', 'Tài khoản', 'account', 'Muốn tải toàn bộ dữ liệu của mình', 'wait', 'Đã phản hồi', 'neutral', 'Hôm qua', 'Đỗ Quang Huy', false],
+      ['T-2374', 'Báo lỗi', 'bug', 'Nhắc uống nước hiện 2 lần cùng lúc', 'wait', 'Đã phản hồi', 'neutral', '08/12', 'Đỗ Quang Huy', false],
+      ['T-2370', 'Góp ý', 'idea', 'Cho đổi nhân vật coach giữa chừng', 'closed', 'Đã phản hồi', 'neutral', '07/12', 'Đỗ Quang Huy', false]
+    ];
+    const SN = { open: ['Mở', 'info'], wait: ['Chờ người dùng', 'warn'], closed: ['Đã đóng', 'neutral'] };
+    const fS = this.state.status, fT = this.state.type;
+    const shown = K.filter((k) => (fS === 'all' || k[4] === fS) && (fT === 'all' || k[2] === fT));
+    const tickets = shown.map((k) => ({
+      id: k[0], type: k[1], title: k[3], status: SN[k[4]][0], stCls: SN[k[4]][1], sla: k[4] === 'open' ? 'SLA ' + k[5] : k[5], slaCls: k[6], time: k[7], owner: k[8],
+      weight: k[9] ? '700' : '500',
+      cur: k[0] === this.state.sel ? 'true' : 'false',
+      bg: k[0] === this.state.sel ? 'var(--accent-soft)' : 'transparent',
+      pick: () => this.setState({ sel: k[0] })
+    }));
+    const cnt = (s) => K.filter((k) => k[4] === s).length;
+    const statusChips = [['open', 'Mở (' + cnt('open') + ')'], ['wait', 'Chờ người dùng (' + cnt('wait') + ')'], ['closed', 'Đã đóng'], ['all', 'Tất cả']].map((c) => ({ label: c[1], cls: fS === c[0] ? 'on' : '', pressed: fS === c[0] ? 'true' : 'false', pick: () => this.setState({ status: c[0] }) }));
+    const typeChips = [['all', 'Mọi loại'], ['idea', 'Góp ý'], ['bug', 'Báo lỗi'], ['food', 'Món sai dinh dưỡng'], ['account', 'Tài khoản']].map((c) => ({ label: c[1], cls: fT === c[0] ? 'on' : '', pressed: fT === c[0] ? 'true' : 'false', pick: () => this.setState({ type: c[0] }) }));
+
+    const k = K.find((x) => x[0] === this.state.sel) || K[0];
+    const is2381 = k[0] === 'T-2381';
+    const t = {
+      id: k[0], title: k[3], type: k[1], status: SN[k[4]][0], stCls: SN[k[4]][1], sla: k[5], slaCls: k[6], prio: 'thường',
+      created: is2381 ? '10/12/2026 13:52' : k[7], channel: is2381 ? 'form trong app' : 'email hỗ trợ',
+      initials: is2381 ? 'NA' : 'TL', name: is2381 ? 'Nguyễn Văn An' : 'Trần Thị Lan', email: is2381 ? 'n••••@example.com' : 't••••@example.com', plan: 'gói Miễn phí', joined: is2381 ? '14/09/2026' : '02/10/2026',
+      msgs: is2381 ? [
+        { who: 'Nguyễn Văn An', at: '13:52', align: 'flex-start', bg: 'var(--surface-2)', body: 'Mình chụp tô phở bò tái ở quán, app ra 820 kcal. Mình nghĩ tô này chỉ khoảng 550–600 thôi.\nMình đã sửa tay rồi nhưng muốn báo để AI tốt hơn. Ảnh chụp màn hình đính kèm.' },
+        { who: 'Hệ thống', at: '13:52', align: 'flex-start', bg: 'var(--fill-2)', body: 'Đã gửi trả lời tự động: đội hỗ trợ phản hồi trong 24 giờ.' }
+      ] : [
+        { who: 'Người dùng', at: k[7], align: 'flex-start', bg: 'var(--surface-2)', body: k[3] + '.' }
+      ],
+      hasShot: is2381, hasMeal: is2381,
+      device: [{ k: 'Phiên bản', v: 'Web 1.4.2 (build 512)' }, { k: 'Thiết bị', v: 'iPhone 15 · Safari 18 · PWA' }, { k: 'Ngôn ngữ', v: 'vi · Asia/Ho_Chi_Minh' }, { k: 'Mạng', v: 'Wi-Fi · trực tuyến' }, { k: 'Mã phiên', v: 'sess_••••4c1e' }],
+      labels: is2381 ? ['ai-ước-tính', 'món-việt', 'phở'] : ['cần-xem'],
+      notes: is2381 ? [{ who: 'Vũ Hải Yến', at: '14:01', t: 'Phở bò tái AI hay tính cả nước dùng béo. Đã mở việc rà món chuẩn "Phở bò tái" trong Món ăn & mã vạch.' }] : [{ who: 'Đỗ Quang Huy', at: k[7], t: 'Đã xem, chờ thêm thông tin.' }]
+    };
+    const TPL = {
+      thanks: ['Cảm ơn – đã ghi nhận món sai', 'Ghi nhận, nói cách sửa tay', 'Chào An, cảm ơn bạn đã báo về tô phở bò tái. Đội đã ghi nhận để chỉnh cách AI ước tính phần nước dùng.\n\nKhi thấy số chưa đúng, bạn cứ sửa trực tiếp trong bữa ăn như bạn đã làm – điểm ngày sẽ tính theo số bạn sửa.\n\nĐội hỗ trợ AuraFit'],
+      howto: ['Hướng dẫn sửa kcal thủ công', 'Các bước sửa món trong Nhật ký', 'Chào An, để sửa kcal: mở Nhật ký → chạm vào món → chỉnh khẩu phần hoặc kcal → Lưu.\n\nĐội hỗ trợ AuraFit'],
+      info: ['Xin thêm thông tin', 'Hỏi thiết bị, thời điểm, các bước', 'Chào An, bạn cho đội biết thêm thời điểm và các bước đã làm để đội kiểm tra nhé.\n\nĐội hỗ trợ AuraFit'],
+      privacy: ['Chuyển sang quyền riêng tư', 'Báo đã tạo yêu cầu, nêu thời hạn', 'Chào bạn, đội đã tạo yêu cầu quyền riêng tư và sẽ hoàn tất trong thời hạn luật định. Bạn sẽ nhận email khi xong.\n\nĐội hỗ trợ AuraFit']
+    };
+    const templates = Object.keys(TPL).map((key) => ({ name: TPL[key][0], hint: TPL[key][1], pressed: this.state.tpl === key ? 'true' : 'false', bg: this.state.tpl === key ? 'var(--accent-soft)' : 'transparent', border: this.state.tpl === key ? 'var(--accent)' : 'var(--sep)', pick: () => this.setState({ tpl: key }) }));
+    const G = [['meals', 'Bữa ăn & món'], ['weight', 'Cân nặng'], ['sleep', 'Giấc ngủ'], ['workout', 'Buổi tập'], ['goals', 'Mục tiêu']];
+    const groups = G.map((g) => { const on = !!this.state.groups[g[0]]; return { label: g[1], cls: on ? 'on' : '', pressed: on ? 'true' : 'false', pick: () => this.setState({ groups: { ...this.state.groups, [g[0]]: !on } }) }; });
+    const chosen = G.filter((g) => this.state.groups[g[0]]).map((g) => g[1]).join(', ') || 'chưa chọn';
+
+    const defs = {
+      access: {
+        title: 'Mở xem dữ liệu sức khoẻ của Nguyễn Văn An?', tone: 'primary', cta: 'Mở xem 30 phút',
+        body: 'Chỉ đọc, chỉ nhóm đã chọn, tự khoá sau 30 phút. Mỗi màn được mở ghi một dòng nhật ký; DPO nhận tóm tắt hằng tuần. Người dùng thấy trong app: "Đội hỗ trợ đã xem … vì ticket ' + t.id + '".',
+        facts: [['Người dùng', 'Nguyễn Văn An · u_8f3a2c1d'], ['Nhóm dữ liệu', chosen], ['Khoảng ngày', '08/12/2026 – 10/12/2026'], ['Tham chiếu', 'Hỗ trợ theo ticket ' + t.id]],
+        reasonHint: 'Ví dụ: đối chiếu món phở bò tái người dùng báo sai'
+      }
+    };
+    const key = this.state.dlg || (st === 'confirm' ? 'access' : null);
+    return {
+      themeClass: 'af ' + (th === 'dark' ? 'dark' : 'light'),
+      statusChips, typeChips, tickets, listCount: tickets.length + ' ticket', listFoot: 'Hiển thị ' + tickets.length + ' · đã lọc', t, templates, groups,
+      reply: TPL[this.state.tpl][2],
+      openAccess: () => this.setState({ dlg: 'access' }),
+      dlg: mkDlg(key, defs)
+    };
+  }
+}
+</script>
+</body>
+</html>

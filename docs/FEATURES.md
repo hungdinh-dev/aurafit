@@ -2,7 +2,7 @@
 
 File tổng hợp **mọi chức năng** của AuraFit. Mỗi chức năng có mã, độ ưu tiên, mốc triển khai, file đặc tả và các bảng database liên quan. Đặc tả chi tiết nằm ở `02-features/`, thiết kế database ở `04-database/`.
 
-**Trạng thái:** 📝 Đã đặc tả (nháp) · 🔨 Đang làm · ✅ Xong · ⏸️ Sau MVP
+**Trạng thái:** 📝 Đã đặc tả (nháp) · 🔨 Đang làm · ✅ Xong · ⏸️ Sau MVP · 💡 Đề xuất, chưa chốt (mục 10)
 **Ưu tiên:** Must = có trong beta · Should = beta nếu kịp · Later = sau beta
 
 ## 1. Onboarding & Hồ sơ – [đặc tả](02-features/onboarding-profile.md) · [DB](04-database/01-profile.md)
@@ -124,3 +124,112 @@ Danh sách ứng viên mở rộng có nguồn khoa học (mã `EXT-xx`, chưa c
 | LAT-08 | Social mở rộng (phòng gym, diễn đàn, chat, guild), gói trả phí | Sau v1 |
 
 **Tổng beta:** 61 chức năng Must/Should, chia vào 8 mốc M0 → M7 (xem `03-design/mvp-roadmap.md`).
+
+## 10. Mở rộng 12/2026 – đề xuất, chưa chốt 💡
+
+Nguồn và lý do: [03-design/expansion-2026-12.md](03-design/expansion-2026-12.md). Cột **Giai đoạn** theo `launch-plan.md`: Beta kín · Beta mở rộng · v1.0 · v1.x. Màn tương ứng: [03-design/screen-map.md](03-design/screen-map.md), mục "Màn mới 12/2026".
+
+### 10.1 Bổ sung vào nhóm cũ
+
+| Mã | Chức năng | Ưu tiên | Giai đoạn | Bảng DB | Trạng thái |
+|---|---|---|---|---|---|
+| NUT-13 | **Khẩu phần kiểu Việt** (tô, chén, đĩa, miếng, ly) quy đổi gam + chip nhanh ½ · 1 · 1½ · 2 | Must | Beta mở rộng | `food_portions` (mới) | 💡 |
+| NUT-14 | **Đĩa chung / mâm chung**: thêm nhiều món một lượt, phần của mình trong mâm gia đình | Should | Beta mở rộng | `meal_items` | 💡 |
+| NUT-15 | **Thư viện món Việt chuẩn** có biến thể; tìm không dấu, đồng nghĩa vùng miền | Must | Beta mở rộng | `foods`, `food_aliases` (mới) | 💡 |
+| NUT-16 | **Hỏi cách chế biến / dầu mỡ ẩn** trong câu hỏi làm rõ (AI hay ước thiếu chất béo) | Must | Beta mở rộng | `meal_items` | 💡 |
+| HLT-07 | **Check-in tuần có giải thích** vì sao TDEE và mục tiêu đổi | Must | Beta mở rộng | `nutrition_targets` | 💡 |
+| COA-09 | **Chế độ nghỉ** (ốm, đi xa, bận): giữ streak, tắt nhắc, mục tiêu tạm "giữ"; tuỳ chọn **streak theo tuần** (4/7 ngày) | Should | Beta mở rộng | `coach_state`, `rest_periods` (mới) | 💡 |
+| COA-10 | **Ẩn số**: ẩn kcal, cân nặng; ẩn streak / điểm / Aura | Should | Beta mở rộng | `profiles.preferences` | 💡 |
+| COA-11 | Kỷ lục streak + tổng ngày đạt, mốc streak sớm, "khởi đầu mới" thứ Hai | Should | v1.0 | `coach_state` | 💡 |
+| WRK-21 | Cột **"Lần trước"** + điền sẵn khi ghi set | Must | M5 | `set_logs` | 💡 |
+| WRK-22 | **Đồng hồ nghỉ theo mốc thời gian** (`endsAt`) + Wake Lock trên web; báo khi khoá máy bằng push từ server | Must | M5 | `workout_sessions` | 💡 |
+
+### 10.2 Nền tảng web cài được – PWA
+
+| Mã | Chức năng | Ưu tiên | Giai đoạn | Bảng DB | Trạng thái |
+|---|---|---|---|---|---|
+| PWA-01 | **Cài app vào màn hình chính**: hướng dẫn iOS / Android, banner, gợi ý cài trước khi đăng nhập, phát hiện trình duyệt nhúng (Zalo, Messenger) | Must | Beta kín | – | 💡 |
+| PWA-02 | **Offline & đồng bộ**: hàng chờ ghi bữa, ảnh lưu tạm chờ AI, xử lý xung đột | Should | Beta mở rộng | – | 💡 |
+| PWA-03 | **Xin quyền đúng lúc** (thông báo, camera) + đường thay thế khi bị từ chối | Must | Beta mở rộng | – | 💡 |
+| PWA-04 | **Có bản cập nhật**: toast tải lại, không tự tải lại giữa buổi tập | Must | Beta kín | – | 💡 |
+| PWA-05 | **Giao diện**: hệ thống / sáng / tối, cỡ chữ, giảm trong suốt, tăng tương phản, giảm chuyển động, đơn vị | Must | Beta kín | `profiles.preferences` | 💡 |
+| PWA-06 | **Trạng thái dùng chung**: rỗng, skeleton, AI đang phân tích, lỗi, hết hạn mức | Must | Beta mở rộng | – | 💡 |
+
+### 10.3 Công cụ tính
+
+| Mã | Chức năng | Ưu tiên | Giai đoạn | Bảng DB | Trạng thái |
+|---|---|---|---|---|---|
+| CAL-01 | Trang **Công cụ** | Should | v1.0 | – | 💡 |
+| CAL-02 | **TDEE / BMR**: tự chọn công thức (Mifflin-St Jeor, Katch-McArdle khi có % mỡ), dải ±, "Vì sao?", lộ trình, sàn an toàn. Dùng chung lõi tính với NUT-01 | Must | Beta kín | `nutrition_targets` | 💡 |
+| CAL-03 | **Macro**: preset, protein theo g/kg, chất béo tối thiểu, chia theo bữa | Should | v1.0 | `nutrition_targets` | 💡 |
+| CAL-04 | **Chỉ số cơ thể**: BMI thang châu Á, % mỡ (US Navy), dải cân khoẻ mạnh, tỉ lệ eo / chiều cao | Should | v1.0 | `health_samples` | 💡 |
+| CAL-05 | **Nước, protein, chất xơ** mỗi ngày | Should | v1.0 | – | 💡 |
+
+### 10.4 Thực đơn
+
+| Mã | Chức năng | Ưu tiên | Giai đoạn | Bảng DB | Trạng thái |
+|---|---|---|---|---|---|
+| PLN-01 | **Tạo thực đơn**: mục tiêu, số bữa, kiểu ăn, dị ứng, ăn ngoài, thời gian nấu, ngân sách, mâm gia đình | Later | v1.x | `meal_plans` (mới) | 💡 |
+| PLN-02 | **Thực đơn tuần**: khoá, đổi, tạo lại, đồ thừa, "Đã ăn" ghi Nhật ký 1 chạm | Later | v1.x | `meal_plan_items` (mới) | 💡 |
+| PLN-03 | **Đổi món tương đương** giữ tổng ngày ±5 % | Later | v1.x | – | 💡 |
+| PLN-04 | **Công thức** + chi tiết, nhân khẩu phần, đơn vị chợ | Later | v1.x | `recipes`, `recipe_ingredients` (mới) | 💡 |
+| PLN-05 | **Danh sách đi chợ** gộp theo quầy, đánh dấu, chia sẻ | Later | v1.x | `grocery_items` (mới) | 💡 |
+
+### 10.5 Thông báo
+
+| Mã | Chức năng | Ưu tiên | Giai đoạn | Bảng DB | Trạng thái |
+|---|---|---|---|---|---|
+| NTF-01 | **Hộp thư thông báo trong app** – kênh chính trên web | Must | Beta mở rộng | `notifications` | 💡 |
+| NTF-02 | **Cài đặt thông báo** theo loại và kênh, giờ yên lặng, tối đa 3 nhắc/ngày, gộp tóm tắt | Must | Beta mở rộng | `notification_preferences` | 💡 |
+| NTF-03 | **Web push** cho bản cài (iOS 16.4+, Android) + thẻ mồi xin quyền; badge số việc còn lại | Should | v1.0 | `push_subscriptions` | 💡 |
+| NTF-04 | **Nhắc thông minh**: chỉ nhắc khi việc chưa xong, tự lùi khi bị phớt lờ, xoay mẫu câu, ẩn số liệu trên màn khoá | Should | v1.0 | `notifications` | 💡 |
+
+### 10.6 Tài khoản, bảo mật, Premium, trợ giúp
+
+| Mã | Chức năng | Ưu tiên | Giai đoạn | Bảng DB | Trạng thái |
+|---|---|---|---|---|---|
+| ACC-01 | **Tài khoản & bảo mật**: cách đăng nhập, mức an toàn tài khoản | Must | Beta kín | `profiles` | 💡 |
+| ACC-02 | **Phiên & thiết bị**, đăng xuất từ xa | Must | Beta kín | `auth.sessions` | 💡 |
+| ACC-03 | **Lịch sử đăng nhập của tôi**, "Không phải tôi" | Should | v1.0 | `auth_events` | 💡 |
+| ACC-04 | **Passkey + xác minh 2 bước** (TOTP, mã dự phòng) | Later | v1.x | `auth.mfa_factors` | 💡 |
+| ACC-05 | **Tải dữ liệu của tôi** (JSON, CSV, ảnh; link 7 ngày) | Must | v1.0 | `privacy_requests` | 💡 |
+| ACC-06 | **Xoá tài khoản** với ân hạn 30 ngày | Must | Beta kín | `account_status` | 💡 |
+| ACC-07 | **Đồng ý xử lý dữ liệu** (dữ liệu sức khoẻ là dữ liệu nhạy cảm) + nhật ký đồng ý + quyền chia sẻ | Must | Beta kín | `consent_records` | 💡 |
+| PRM-01 | **Paywall minh bạch** + dùng thử 7 ngày có nhắc trước | Later | v1.x | `subscriptions` | 💡 |
+| PRM-02 | **Quản lý gói**: gia hạn, đổi, huỷ, lịch sử thanh toán | Later | v1.x | `subscriptions`, `billing_events` | 💡 |
+| HLP-01 | **Trợ giúp & phản hồi**: câu hỏi thường gặp, báo lỗi, báo món sai, pháp lý, miễn trừ y tế | Must | Beta kín | `feedback`, `support_tickets` | 💡 |
+
+### 10.7 Web công khai và desktop
+
+| Mã | Chức năng | Ưu tiên | Giai đoạn | Bảng DB | Trạng thái |
+|---|---|---|---|---|---|
+| WEB-01 | **Trang giới thiệu** công khai | Should | v1.0 | – | 💡 |
+| WEB-02 | **Công cụ TDEE công khai** (SEO), dẫn về app | Should | v1.0 | – | 💡 |
+| WEB-03 | **Bố cục desktop** của app (side menu, lưới) | Later | v1.x | – | 💡 |
+
+### 10.8 Trang quản trị – [nghiên cứu](01-discovery/research/03-admin-quan-tri.md)
+
+Nguyên tắc: admin không đọc trực tiếp bảng sức khoẻ; mọi thao tác đi qua Edge Function `admin-api` (kiểm quyền, MFA, ghi audit trước, che dữ liệu). Không ai xem được ảnh bữa ăn, trừ ảnh bị báo cáo.
+
+| Mã | Chức năng | Ưu tiên | Giai đoạn | Bảng DB | Trạng thái |
+|---|---|---|---|---|---|
+| ADM-01 | Đăng nhập quản trị, bắt buộc MFA / passkey, phiên tối đa 8 giờ | Must | Beta mở rộng | `admin_users`, `admin_sessions` | 💡 |
+| ADM-02 | Tổng quan: DAU/WAU/MAU, giữ chân, bữa ghi, chi phí AI, việc cần xử lý | Must | Beta mở rộng | `user_activity_days` | 💡 |
+| ADM-03 | Người dùng + chi tiết (đã che); mở xem dữ liệu sức khoẻ có lý do, có hạn; "Xem như" cần mã đồng ý | Must | Beta mở rộng | `account_status`, `support_notes`, `admin_access_grants`, `support_codes` | 💡 |
+| ADM-04 | Vai trò & phân quyền (10 vai trò, ma trận quyền, quyền có thời hạn, người thứ hai duyệt) | Should | v1.0 | `admin_roles`, `admin_permissions`, `admin_role_permissions`, `admin_user_roles`, `admin_approvals` | 💡 |
+| ADM-05 | Cài đặt xác thực: nhà cung cấp, OTP, phiên, chống tấn công | Should | v1.0 | `app_settings` | 💡 |
+| ADM-06 | Lịch sử đăng nhập toàn hệ thống + cảnh báo bất thường | Must | Beta mở rộng | `auth_events`, `security_alerts` | 💡 |
+| ADM-07 | Nhật ký hoạt động (audit log chỉ ghi thêm, diff trước/sau) | Must | Beta mở rộng (bảng có từ beta kín) | `audit_logs` | 💡 |
+| ADM-08 | Thông báo & chiến dịch: mẫu, phân khúc, lịch, A/B, thống kê | Should | v1.0 | `notification_templates`, `segments`, `notification_campaigns` | 💡 |
+| ADM-09 | Món ăn & mã vạch người dùng gửi, món Việt chuẩn | Should | v1.0 | `food_submissions`, `barcode_products` | 💡 |
+| ADM-10 | Bài tập, media (có giấy phép), giáo án mẫu, nhiệm vụ, huy hiệu, lời thoại coach | Should | v1.0 | `exercises`, `exercise_media`, `coach_lines` | 💡 |
+| ADM-11 | Kiểm duyệt báo cáo (story, ảnh bị báo cáo) | Must | Beta mở rộng | `reports`, `moderation_actions` | 💡 |
+| ADM-12 | Theo dõi AI: lượt gọi, chi phí, độ trễ, lỗi, tỉ lệ người dùng sửa, hạn mức | Must | Beta mở rộng | `ai_requests`, `meal_items.ai_original` | 💡 |
+| ADM-13 | Feature flag & cấu hình từ xa | Should | v1.0 | `feature_flags`, `remote_config` | 💡 |
+| ADM-14 | Gói & thanh toán | Later | v1.x | `subscriptions`, `billing_events` | 💡 |
+| ADM-15 | Yêu cầu quyền riêng tư (đếm hạn theo luật), đồng ý, sổ sự cố 72 giờ | Must | Beta mở rộng | `privacy_requests`, `consent_records`, `data_incidents` | 💡 |
+| ADM-16 | Hỗ trợ & phản hồi (ticket) | Should | v1.0 | `support_tickets`, `support_messages`, `feedback` | 💡 |
+| ADM-17 | Sức khoẻ hệ thống: dịch vụ, cron, Edge Functions, hàng đợi push | Must | Beta mở rộng | `function_errors` | 💡 |
+| ADM-18 | Cài đặt chung: múi giờ chốt ngày, thời hạn lưu giữ, văn bản pháp lý, bảo trì | Should | v1.0 | `app_settings` | 💡 |
+
+**Tổng đề xuất:** 61 mã mới (10 bổ sung nhóm cũ + 51 nhóm mới). Bảng DB ghi "(mới)" chưa có trong `04-database/`; cần thiết kế khi mã được chốt.

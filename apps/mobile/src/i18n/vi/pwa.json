@@ -1,0 +1,161 @@
+{
+  "offline": {
+    "title": "Đang offline",
+    "subtitle": "Vẫn xem được dữ liệu đã tải. Thay đổi mới sẽ đồng bộ khi có mạng.",
+    "waiting_other": "{{count}} thay đổi chờ đồng bộ",
+    "needsNetwork": "Chụp món và phân tích AI cần có mạng.",
+    "keepOpen": "Giữ app mở tới khi đồng bộ xong – đóng app lúc này sẽ mất các thay đổi chưa gửi.",
+    "pill": "Offline",
+    "pillLabel": "Đang offline. Mở chi tiết",
+    "pillLabelWaiting_other": "Đang offline, {{count}} thay đổi chờ đồng bộ. Mở chi tiết",
+    "collapse": "Thu gọn",
+    "backOnline": "Đã có mạng trở lại"
+  },
+  "sync": {
+    "syncing_other": "Đang đồng bộ {{count}} mục",
+    "progress": "{{done}}/{{total}}",
+    "progressLabel": "Tiến độ đồng bộ",
+    "synced": "Đã đồng bộ",
+    "failed_other": "{{count}} thay đổi chưa gửi được",
+    "failedBody": "Mở lại mục đó và lưu lần nữa khi mạng ổn định.",
+    "dismiss": "Đóng thông báo đồng bộ",
+    "showList_other": "Xem {{count}} thay đổi",
+    "hideList": "Ẩn danh sách",
+    "listLabel": "Thay đổi chờ đồng bộ",
+    "item": "{{kind}} · {{time}}",
+    "state": {
+      "waiting": "Chờ đồng bộ",
+      "sending": "Đang gửi…",
+      "done": "Đã đồng bộ",
+      "failed": "Không gửi được"
+    },
+    "kinds": {
+      "change": "Thay đổi",
+      "meal": "Bữa ăn",
+      "water": "Nước",
+      "workout": "Buổi tập",
+      "task": "Việc cần làm",
+      "weight": "Cân nặng",
+      "settings": "Cài đặt"
+    }
+  },
+  "update": {
+    "title": "Có bản cập nhật mới",
+    "body": "Tải lại để dùng bản mới. Buổi tập đang dở và dữ liệu đã lưu vẫn được giữ.",
+    "requiredTitle": "Cần tải lại để mở màn này",
+    "requiredBody": "AuraFit vừa có bản mới nên màn này chưa mở được. Tải lại để tiếp tục, dữ liệu đã lưu vẫn được giữ.",
+    "waitingChanges_other": "Còn {{count}} thay đổi chưa gửi. Đợi đồng bộ xong rồi tải lại để không mất dữ liệu.",
+    "later": "Để sau",
+    "reload": "Tải lại"
+  },
+  "banner": {
+    "label": "Gợi ý cài app",
+    "title": "Cài app vào màn hình chính",
+    "body": "Mở toàn màn hình, vào nhanh từ màn hình chính và vẫn mở được khi mất mạng. Nhắc nhở sẽ có ở bản sau.",
+    "bodyDesktop": "Mở AuraFit trong cửa sổ riêng, không lẫn với các tab khác.",
+    "inAppTitle": "Mở bằng {{browser}} để cài app",
+    "inAppBody": "Trình duyệt trong {{app}} không cài được app.",
+    "howTo": "Xem cách cài",
+    "howToOpen": "Xem cách mở",
+    "install": "Cài app",
+    "hide": "Ẩn gợi ý cài app",
+    "hidden": "Đã ẩn. Gợi ý sẽ quay lại sau 7 ngày; luôn có mục Cài app trong Cài đặt.",
+    "hiddenSignedOut": "Đã ẩn. Gợi ý sẽ quay lại sau 7 ngày."
+  },
+  "browsers": {
+    "safari": "Safari",
+    "chrome": "Chrome"
+  },
+  "inAppApps": {
+    "other": "một app khác"
+  },
+  "guide": {
+    "screenTitle": "Cài app",
+    "title": "Cài AuraFit vào màn hình chính",
+    "subtitle": "Mất khoảng 20 giây, không cần App Store.",
+    "benefitsLabel": "Lợi ích khi cài",
+    "benefitFullscreen": "Mở toàn màn hình, như app thật",
+    "benefitReminders": "Thông báo nhắc nước, hết giờ nghỉ (sắp có)",
+    "benefitOffline": "Dùng offline phần đã tải",
+    "platformLabel": "Chọn loại máy",
+    "platforms": {
+      "ios": "iPhone",
+      "android": "Android",
+      "desktop": "Máy tính"
+    },
+    "stepsLabel": "Các bước cài",
+    "stepLabel": "Bước {{n}}: {{title}}",
+    "later": "Để sau",
+    "ios": {
+      "step1Title": "Chạm nút Chia sẻ của Safari",
+      "step1Body": "Ở thanh dưới, chạm ••• rồi chọn Chia sẻ. Nếu thanh đã có biểu tượng Chia sẻ, chạm thẳng vào đó.",
+      "step2Title": "Chọn “Thêm vào MH chính”",
+      "step2Body": "Kéo bảng Chia sẻ lên để thấy mục này. Giữ bật “Mở dưới dạng web app”, rồi chạm Thêm.",
+      "step3Title": "Mở từ biểu tượng AuraFit",
+      "step3Body": "Từ giờ mở app bằng biểu tượng trên màn hình chính, không mở trong tab Safari.",
+      "otherBrowser": "Đang dùng Chrome, Edge hay Firefox? Chạm nút Chia sẻ cạnh thanh địa chỉ rồi chọn “Thêm vào MH chính” (cần iOS 16.4 trở lên), hoặc mở trang này bằng Safari.",
+      "notesTitle": "Cần biết trước khi cài",
+      "noteSignIn": "<bold>Đăng nhập lại một lần</bold> sau khi cài. Bản cài có bộ nhớ riêng, tách khỏi Safari. Bữa đã ghi vẫn nằm trên máy chủ, không mất.",
+      "noteNotifications": "<bold>Trên iPhone, chỉ bản cài mới nhận được thông báo</bold>, cần cho nhắc nhở sắp có.",
+      "signInToggle": "Đã cài – mở hướng dẫn đăng nhập",
+      "signInTitle": "Đăng nhập trong app vừa cài",
+      "signInStep1": "Đóng Safari, mở AuraFit từ màn hình chính.",
+      "signInStep2": "Nhập email, nhận mã 6 số qua thư.",
+      "signInStep3": "Nhật ký, streak và mục tiêu tự tải về."
+    },
+    "android": {
+      "install": "Cài đặt app",
+      "installWaiting": "Đang chờ xác nhận của Chrome…",
+      "installHint": "Chrome sẽ hiện hộp xác nhận cài. Cài xong, AuraFit có biểu tượng riêng và nằm trong danh sách ứng dụng.",
+      "manualCaption": "Không thấy hộp cài? Cài thủ công qua menu Chrome",
+      "step1Title": "Chạm ⋮ ở góc trên bên phải",
+      "step1Body": "Menu của Chrome nằm cạnh thanh địa chỉ.",
+      "step2Title": "Chọn “Cài đặt ứng dụng”",
+      "step2Body": "Một số máy ghi “Thêm vào màn hình chính”. Chạm Cài đặt để xác nhận.",
+      "note": "Trên Android, bản cài dùng chung đăng nhập với Chrome nên không phải đăng nhập lại."
+    },
+    "desktop": {
+      "install": "Cài AuraFit trên máy này",
+      "installWaiting": "Đang chờ trình duyệt xác nhận…",
+      "installHint": "Trình duyệt sẽ hỏi xác nhận. Cài xong, AuraFit mở trong cửa sổ riêng.",
+      "manualCaption": "Cài thủ công",
+      "chromeTitle": "Chrome, Edge",
+      "chromeBody": "Bấm biểu tượng Cài đặt ở cuối thanh địa chỉ, hoặc mở menu ⋮ rồi chọn Cài đặt AuraFit.",
+      "safariTitle": "Safari trên Mac",
+      "safariBody": "Mở menu Tệp rồi chọn Thêm vào Dock.",
+      "note": "Firefox trên máy tính chưa cài được web app – dùng Chrome, Edge hoặc Safari."
+    },
+    "accepted": "Đã cài. Mở AuraFit từ màn hình chính hoặc danh sách ứng dụng.",
+    "dismissed": "Đã huỷ cài. Bạn có thể cài lại bất cứ lúc nào từ menu của trình duyệt.",
+    "installed": {
+      "title": "AuraFit đã được cài",
+      "body": "Bạn đang dùng bản cài trên màn hình chính: mở toàn màn hình, vào nhanh từ màn hình chính.",
+      "nativeBody": "Bạn đang dùng app AuraFit trên máy này, không cần cài thêm."
+    },
+    "visual": {
+      "share": "Chia sẻ",
+      "copy": "Sao chép",
+      "addToHome": "Thêm vào MH chính",
+      "webApp": "Mở dưới dạng web app",
+      "installApp": "Cài đặt ứng dụng",
+      "newTab": "Thẻ mới",
+      "openInBrowser": "Mở bằng trình duyệt"
+    }
+  },
+  "inApp": {
+    "title": "Mở bằng {{browser}} để cài app",
+    "body": "Bạn đang xem AuraFit trong trình duyệt của {{app}}. Trình duyệt này không cài được app, không nhận thông báo và có thể không giữ đăng nhập.",
+    "step1": "<bold>Chạm ••• hoặc biểu tượng la bàn</bold> ở góc màn hình.",
+    "step2": "<bold>Chọn “Mở bằng trình duyệt”</bold> hoặc “Mở trong Safari”. Trên Android chọn Chrome.",
+    "copy": "Sao chép liên kết",
+    "copied": "Đã chép liên kết",
+    "copyFailed": "Không chép được. Giữ ngón tay trên liên kết bên dưới để chép.",
+    "linkLabel": "Liên kết của trang này",
+    "continueHere": "Tiếp tục ở đây",
+    "caption": "Dán liên kết vào {{browser}} rồi làm theo hướng dẫn cài. Tiếp tục ở đây vẫn ghi được bữa, nhưng không cài được app."
+  },
+  "settingsRow": {
+    "title": "Cài app",
+    "installed": "Đã cài"
+  }
+}

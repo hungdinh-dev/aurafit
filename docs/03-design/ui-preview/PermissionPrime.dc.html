@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>AuraFit – Xin quyền đúng lúc</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.af{--font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue','Segoe UI',Roboto,sans-serif;--num:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,sans-serif;font-family:var(--font);color:var(--label);background:var(--bg);-webkit-font-smoothing:antialiased;box-sizing:border-box}
+.af *{box-sizing:border-box}
+.af.dark{--bg:#000000;--bg-elev:#0E0E10;--surface:#1C1C1E;--surface-2:#2C2C2E;--surface-3:#3A3A3C;--label:#FFFFFF;--label-2:#A1A1A8;--label-3:#8E8E93;--sep:#38383A;--fill:rgba(120,120,128,0.32);--fill-2:rgba(120,120,128,0.20);--accent:#4BE3A7;--accent-text:#4BE3A7;--on-accent:#00140C;--accent-soft:rgba(75,227,167,0.16);--success:#30D158;--warning:#FFB340;--danger:#FF6961;--danger-soft:rgba(255,69,58,0.16);--info:#5AB0FF;--protein:#8F84FF;--carb:#5AB0FF;--fat:#FFB36B;--sugar:#F58FB4;--water:#40C8E0;--sleep:#A79FFF;--fiber:#7BD88F;--rec-0:#4BE3A7;--rec-1:#6E6B7C;--rec-2:#A0678F;--rec-3:#D0577F;--rec-4:#FF6A8A;--glass-bg:rgba(28,28,30,0.72);--glass-solid:#2C2C2E;--glass-border:rgba(255,255,255,0.22);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.16),0 10px 30px rgba(0,0,0,0.5);--accent-glass:rgba(75,227,167,0.88);--scrim:rgba(0,0,0,0.55);--shadow-card:none}
+.af.light{--bg:#F2F2F7;--bg-elev:#FFFFFF;--surface:#FFFFFF;--surface-2:#F2F2F7;--surface-3:#E5E5EA;--label:#000000;--label-2:#636366;--label-3:#6E6E73;--sep:#D1D1D6;--fill:rgba(120,120,128,0.16);--fill-2:rgba(120,120,128,0.10);--accent:#0B7A53;--accent-text:#096B49;--on-accent:#FFFFFF;--accent-soft:rgba(11,122,83,0.10);--success:#1B7F37;--warning:#B25000;--danger:#D70015;--danger-soft:rgba(215,0,21,0.08);--info:#0062CC;--protein:#5E52E0;--carb:#1A6DBF;--fat:#A8590F;--sugar:#B83A72;--water:#08758C;--sleep:#6F63E0;--fiber:#2B7A3E;--rec-0:#12A272;--rec-1:#A9A6B8;--rec-2:#C27AA8;--rec-3:#D9507B;--rec-4:#E8335F;--glass-bg:rgba(250,250,252,0.72);--glass-solid:#FFFFFF;--glass-border:rgba(0,0,0,0.08);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.9),0 8px 24px rgba(0,0,0,0.10);--accent-glass:rgba(11,122,83,0.92);--scrim:rgba(0,0,0,0.28);--shadow-card:0 1px 2px rgba(0,0,0,0.04)}
+.af .glass{background:var(--glass-bg);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:0.5px solid var(--glass-border);box-shadow:var(--glass-shadow)}
+.af .glass-accent{background:var(--accent-glass);color:var(--on-accent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:0.5px solid rgba(255,255,255,0.45);box-shadow:inset 0 1px 0 rgba(255,255,255,0.5),0 10px 26px rgba(75,227,167,0.28)}
+@media (prefers-reduced-transparency: reduce){.af .glass{background:var(--glass-solid);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media (prefers-contrast: more){.af .glass{background:var(--glass-solid);border:1px solid var(--label-3)}}
+.af .num{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
+.af a{color:var(--accent-text);text-decoration:none}
+.af .scroll{overflow-y:auto;scrollbar-width:none}
+.af .scroll::-webkit-scrollbar{display:none}
+.af .scroll>*{flex-shrink:0}
+.af button{font-family:inherit;cursor:pointer}
+.af :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Dùng chung cho nhóm PWA */
+.af .hb{width:44px;height:44px;border-radius:22px;color:var(--label);display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0}
+.af .btn{min-height:50px;border-radius:25px;border:0;padding:0 20px;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;text-align:center;text-decoration:none}
+.af .btn-p{background:var(--accent);color:var(--on-accent)}
+.af .btn-s{background:var(--fill);color:var(--label)}
+.af .btn-s.acc{color:var(--accent-text)}
+.af .btn-t{min-height:44px;background:none;color:var(--accent-text)}
+.af .btn-d{background:var(--danger-soft);color:var(--danger)}
+.af .grp{background:var(--surface);border-radius:26px;overflow:hidden;box-shadow:var(--shadow-card)}
+.af .cap{margin:0;font-size:13px;line-height:1.4;color:var(--label-2);padding:0 16px}
+.af .row{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 16px;color:var(--label);font-size:17px;width:100%;border:0;background:none;text-align:left;text-decoration:none}
+.af .row+.row{border-top:0.5px solid var(--sep)}
+.af .tile{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#FFFFFF;flex-shrink:0}
+.af .chev{stroke:var(--label-3);flex-shrink:0}
+.af .sw{width:51px;height:44px;border:0;background:none;padding:0;display:flex;align-items:center;flex-shrink:0}
+.af .sw .trk{width:51px;height:31px;border-radius:16px;padding:2px;display:flex;justify-content:flex-start;background:var(--fill)}
+.af .sw[aria-checked="true"] .trk{background:var(--success);justify-content:flex-end}
+.af .sw .knob{width:27px;height:27px;border-radius:14px;background:#FFFFFF;box-shadow:0 2px 5px rgba(0,0,0,0.22)}
+.af .seg{display:flex;background:var(--fill-2);border-radius:12px;padding:0}
+.af .seg button{flex:1;height:44px;border:0;padding:3px;background-clip:content-box;border-radius:12px;background-color:transparent;color:var(--label);font-size:15px;font-weight:500}
+.af .seg button[aria-pressed="true"]{background-color:var(--seg-on);font-weight:600;box-shadow:0 0 0 0 transparent}
+.af.dark{--seg-on:var(--surface-3)}
+.af.light{--seg-on:var(--surface)}
+.af .sk{background:var(--fill-2);border-radius:8px}
+.af .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.af{--tile-blue:#0A84FF;--tile-indigo:#5E5CE6;--tile-orange:#C25E00;--tile-green:#248A3D;--tile-gray:#636366;--tile-red:#D70015;--tile-teal:#0A7D8C;--tile-mint:#0B7A53}
+/* Giảm trong suốt / tăng tương phản do công tắc trong app (Safari chưa có prefers-reduced-transparency) */
+.af.rt .glass{background:var(--glass-solid);backdrop-filter:none;-webkit-backdrop-filter:none}
+.af.rt .glass-accent{background:var(--accent);backdrop-filter:none;-webkit-backdrop-filter:none}
+.af.dark.hc{--label-2:#C7C7CC;--label-3:#98989F;--sep:#8E8E93;--glass-border:#8E8E93}
+.af.light.hc{--label-2:#3C3C43;--label-3:#636366;--sep:#8E8E93;--glass-border:#8E8E93}
+.af.hc .glass{background:var(--glass-solid);backdrop-filter:none;-webkit-backdrop-filter:none;border:1px solid var(--label-3)}
+@media (prefers-reduced-motion: no-preference){.af .indet{animation:af-indet 1.4s ease-in-out infinite}}
+@keyframes af-indet{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
+/* Ô ảnh món giả lập (không phải màu dữ liệu) */
+.af.dark{--ph-a:#4A3A24;--ph-b:#4A4220;--ph-c:#2C3A48;--ph-d:#3E2A2A}
+.af.light{--ph-a:#E9DCC8;--ph-b:#E8E1BE;--ph-c:#D3DEE9;--ph-d:#EBD5D2}
+/* Riêng màn xin quyền */
+.af{--icon-a:#4BE3A7;--icon-b:#0B7A53}
+.af .hero{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.af .hero h1{margin:0;font-size:22px;font-weight:700;line-height:1.25}
+.af .hero p{margin:0;font-size:15px;line-height:1.45;color:var(--label-2)}
+.af .ben{display:flex;gap:12px;align-items:flex-start;padding:12px 16px}
+.af .ben+.ben{border-top:0.5px solid var(--sep)}
+.af .ben b{display:block;font-size:15px;font-weight:600}
+.af .ben span.d{display:block;font-size:13px;line-height:1.4;color:var(--label-2);margin-top:2px}
+.af .ntf{background:var(--surface);border-radius:18px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;text-align:left;box-shadow:var(--shadow-card)}
+.af .stp{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;font-size:15px;line-height:1.4}
+.af .stp+.stp{border-top:0.5px solid var(--sep)}
+.af .stp .n{width:24px;height:24px;border-radius:12px;background:var(--fill);font:700 13px var(--num);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+</style>
+</helmet>
+<div class="{{ themeClass }}" style="width: 390px; height: {{ rootH }}; position: relative; overflow: hidden; background: var(--bg); color: var(--label)">
+
+  <div aria-hidden="true" style="padding: 12px 16px 0; display: flex; flex-direction: column; gap: 16px">
+    <div style="height: 44px"></div>
+    <span style="font-size: 34px; font-weight: 700">{{ backTitle }}</span>
+    <div style="height: 150px; border-radius: 26px; background: var(--surface)"></div>
+    <div style="height: 190px; border-radius: 26px; background: var(--surface)"></div>
+  </div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: var(--scrim)"></div>
+
+  <div role="dialog" aria-modal="true" aria-label="{{ dialogLabel }}" style="position: absolute; top: 48px; left: 0; right: 0; bottom: 0; background: var(--bg-elev); border-radius: 34px 34px 0 0; padding: 8px 16px 24px; display: flex; flex-direction: column; gap: 18px">
+    <span aria-hidden="true" style="align-self: center; width: 36px; height: 5px; border-radius: 3px; background: var(--label-3)"></span>
+    <div style="display: flex; justify-content: flex-end; margin-top: -16px; height: 44px">
+      <button class="glass hb" aria-label="Đóng" onClick="{{ close }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+    </div>
+
+    <sc-if value="{{ isPush }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 18px; margin-top: -6px">
+        <div aria-hidden="true" style="margin: 0 18px; display: flex; flex-direction: column; gap: 8px">
+          <div class="ntf">
+            <svg width="30" height="30" viewBox="0 0 72 72" style="flex-shrink: 0"><defs><linearGradient id="pp-a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color: var(--icon-a)"></stop><stop offset="1" style="stop-color: var(--icon-b)"></stop></linearGradient></defs><rect width="72" height="72" rx="17" fill="url(#pp-a)"></rect><circle cx="36" cy="36" r="17" fill="none" stroke="#FFFFFF" stroke-width="5"></circle><circle cx="36" cy="36" r="7" fill="#FFFFFF"></circle></svg>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+              <span style="display: flex; justify-content: space-between; font-size: 13px"><b style="font-weight: 600">AuraFit</b><span style="color: var(--label-2)">bây giờ</span></span>
+              <span style="font-size: 15px; font-weight: 600">Hết giờ nghỉ</span>
+              <span style="font-size: 13px; color: var(--label-2)">Set 3 · Đẩy ngực 60 kg × 8</span>
+            </span>
+          </div>
+          <div class="ntf" style="margin: 0 12px; padding: 8px 12px">
+            <span style="flex: 1; font-size: 13px; color: var(--label-2)">Còn 600 ml nước để đạt mục tiêu hôm nay</span>
+          </div>
+        </div>
+        <div class="hero">
+          <h1>Bật nhắc nhở đúng lúc</h1>
+          <p>Bạn vừa đặt mục tiêu 2,6 L nước. AuraFit có thể nhắc khi bạn đang chậm, kể cả lúc điện thoại khoá.</p>
+        </div>
+        <div class="grp">
+          <div class="ben">
+            <span class="tile" style="background: var(--tile-green)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5"></circle><path d="M12 9.5V13l2.5 1.5M9.5 3h5"></path></svg></span>
+            <span><b>Đồng hồ nghỉ báo khi khoá máy</b><span class="d">Hết 90 giây nghỉ là có thông báo, không cần mở màn hình.</span></span>
+          </div>
+          <div class="ben">
+            <span class="tile" style="background: var(--tile-teal)"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"></path></svg></span>
+            <span><b>Nhắc nước thông minh</b><span class="d">Chỉ nhắc khi bạn đang chậm so với mục tiêu trong ngày.</span></span>
+          </div>
+          <div class="ben">
+            <span class="tile" style="background: var(--tile-indigo)"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg></span>
+            <span><b>Tổng kết tối lúc 21:00</b><span class="d">Điểm ngày, việc còn lại và gợi ý bữa sáng mai.</span></span>
+          </div>
+        </div>
+        <div style="display: flex; gap: 10px; align-items: flex-start; padding: 0 8px; font-size: 13px; line-height: 1.4; color: var(--label-2)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="stroke: var(--accent-text); flex-shrink: 0" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.5-3 7.7-7 9.5-4-1.8-7-5-7-9.5V6z"></path><path d="M9 12l2 2 4-4"></path></svg>
+          <span><b style="font-weight: 600; color: var(--label)">Tối đa 3 nhắc mỗi ngày</b>, giờ yên lặng 22:00–07:00. Tắt từng loại bất cứ lúc nào trong Cài đặt.</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <sc-if value="{{ notGranted }}" hint-placeholder-val="{{ true }}">
+            <button class="btn btn-p" onClick="{{ grant }}">Bật thông báo</button>
+            <span style="font-size: 13px; color: var(--label-2); text-align: center; padding: 6px 0 2px">iPhone sẽ hỏi xác nhận ngay sau khi bạn chạm.</span>
+          </sc-if>
+          <sc-if value="{{ granted }}" hint-placeholder-val="{{ false }}">
+            <div role="status" style="display: flex; gap: 8px; align-items: center; justify-content: center; min-height: 50px; font-size: 17px; font-weight: 600; color: var(--success)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.8 2.8L16 10"></path></svg>Đã bật nhắc nhở</div>
+            <a href="NotifSettings.dc.html" class="btn btn-s acc">Chọn loại nhắc</a>
+          </sc-if>
+          <button class="btn btn-t" onClick="{{ close }}">Để sau</button>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isNotInstalled }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 18px; margin-top: -40px">
+        <svg width="100%" height="112" viewBox="0 0 358 112" role="img" aria-label="Minh hoạ: từ tab Safari, thêm vào màn hình chính, rồi nhận thông báo">
+          <defs><linearGradient id="pp-b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color: var(--icon-a)"></stop><stop offset="1" style="stop-color: var(--icon-b)"></stop></linearGradient></defs>
+          <rect x="40" y="16" width="86" height="80" rx="14" style="fill: var(--surface)"></rect>
+          <rect x="52" y="30" width="62" height="7" rx="3.5" style="fill: var(--fill)"></rect>
+          <rect x="52" y="44" width="46" height="7" rx="3.5" style="fill: var(--fill)"></rect>
+          <rect x="50" y="74" width="66" height="14" rx="7" style="fill: var(--fill)"></rect>
+          <path d="M146 56h50M186 48l10 8-10 8" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="stroke: var(--label-3)"></path>
+          <rect x="222" y="26" width="60" height="60" rx="15" fill="url(#pp-b)"></rect>
+          <circle cx="252" cy="56" r="14" fill="none" stroke="#FFFFFF" stroke-width="4"></circle>
+          <circle cx="252" cy="56" r="5.5" fill="#FFFFFF"></circle>
+          <circle cx="282" cy="28" r="11" style="fill: var(--danger)"></circle>
+          <text x="282" y="32.5" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF" style="font-family: var(--font)">3</text>
+        </svg>
+        <div class="hero">
+          <h1>Cài app trước để nhận nhắc nhở</h1>
+          <p>Trên iPhone, chỉ app đã thêm vào màn hình chính mới nhận được thông báo. Tab Safari thường không xin quyền được.</p>
+        </div>
+        <div class="grp">
+          <div class="ben">
+            <span class="tile" style="background: var(--tile-mint)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"></path><path d="M5 19.5h14"></path></svg></span>
+            <span><b>Cài mất khoảng 20 giây</b><span class="d">Chia sẻ › Thêm vào MH chính. Sau đó đăng nhập lại một lần.</span></span>
+          </div>
+          <div class="ben">
+            <span class="tile" style="background: var(--tile-blue)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path></svg></span>
+            <span><b>Rồi bật thông báo ngay trong app</b><span class="d">Hết giờ nghỉ, nhắc nước, tổng kết tối. Tối đa 3 nhắc mỗi ngày.</span></span>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <a href="InstallGuide.dc.html" class="btn btn-p">Xem cách cài</a>
+          <a href="Notifications.dc.html" class="btn btn-s">Xem nhắc nhở trong hộp thư app</a>
+          <button class="btn btn-t" onClick="{{ close }}">Để sau</button>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isCamera }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 18px; margin-top: -40px">
+        <svg width="100%" height="128" viewBox="0 0 358 128" role="img" aria-label="Minh hoạ: khung ngắm camera đang nhắm vào một bát cơm">
+          <rect x="99" y="4" width="160" height="120" rx="22" style="fill: var(--surface)"></rect>
+          <path d="M117 34V24a6 6 0 0 1 6-6h10M225 18h10a6 6 0 0 1 6 6v10M241 94v10a6 6 0 0 1-6 6h-10M133 110h-10a6 6 0 0 1-6-6V94" fill="none" stroke-width="3" stroke-linecap="round" style="stroke: var(--accent)"></path>
+          <path d="M142 66h74a37 30 0 0 1-74 0z" fill="none" stroke-width="2.4" stroke-linejoin="round" style="stroke: var(--label)"></path>
+          <path d="M152 62c4-10 12-14 27-14s23 4 27 14" fill="none" stroke-width="2.4" stroke-linecap="round" style="stroke: var(--label-2)"></path>
+          <path d="M226 34l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" style="fill: var(--accent-text)"></path>
+        </svg>
+        <div class="hero">
+          <h1>Cho AuraFit dùng camera</h1>
+          <p>Để chụp món ngay trong app và quét mã vạch. Ảnh chỉ dùng để ước tính dinh dưỡng và lưu trong nhật ký của bạn.</p>
+        </div>
+        <div class="grp">
+          <div class="ben">
+            <span class="tile" style="background: var(--tile-mint)"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 4.5h6l1.6 2H20a1.5 1.5 0 0 1 1.5 1.5v10.5A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5V8A1.5 1.5 0 0 1 4 6.5h3.4z"></path></svg></span>
+            <span><b>Chụp là có kcal và macro</b><span class="d">AI ước tính trong vài giây, bạn sửa lại nếu cần.</span></span>
+          </div>
+          <div class="ben">
+            <span class="tile" style="background: var(--tile-gray)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6v12M7.5 6v12M11 6v12M14 6v12M17.5 6v12M20 6v12"></path></svg></span>
+            <span><b>Quét mã vạch đồ đóng gói</b><span class="d">Không tốn lượt ảnh AI.</span></span>
+          </div>
+          <div class="ben">
+            <span class="tile" style="background: var(--tile-indigo)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"></rect><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"></path></svg></span>
+            <span><b>Ảnh là của riêng bạn</b><span class="d">Bạn bè chỉ thấy khi bạn bật story cho bữa đó.</span></span>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <a href="AddFood.dc.html" class="btn btn-p">Cho phép camera</a>
+          <button class="btn btn-s"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"></rect><circle cx="9" cy="10" r="1.8"></circle><path d="M20.5 15.5l-5-5-9 9"></path></svg>Chọn ảnh từ thư viện</button>
+          <a href="TextLog.dc.html" class="btn btn-t">Hoặc mô tả bữa bằng chữ</a>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isDenied }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 16px; margin-top: -40px">
+        <div class="hero">
+          <span style="width: 64px; height: 64px; border-radius: 32px; background: var(--danger-soft); color: var(--danger); display: flex; align-items: center; justify-content: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11c0-1.2.3-2.3.9-3.2M9 5.6A6 6 0 0 1 18 11v4"></path><path d="M4.5 18h13"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path><path d="M3 3l18 18"></path></svg></span>
+          <h1>Thông báo đang bị chặn</h1>
+          <p>Bạn đã chọn Không cho phép. Trình duyệt không cho AuraFit hỏi lại, nên cần bật trong Cài đặt của máy.</p>
+        </div>
+        <div class="seg" role="group" aria-label="Chọn loại máy">
+          <sc-for list="{{ platforms }}" as="p" hint-placeholder-count="2">
+            <button aria-pressed="{{ p.pressed }}" onClick="{{ p.pick }}">{{ p.label }}</button>
+          </sc-for>
+        </div>
+        <div class="grp">
+          <sc-for list="{{ steps }}" as="s" hint-placeholder-count="4">
+            <div class="stp"><span class="n">{{ s.n }}</span><span>{{ s.text }}</span></div>
+          </sc-for>
+        </div>
+        <p class="cap" style="margin-top: -8px">{{ cameraTip }}</p>
+        <a href="Notifications.dc.html" class="grp row" style="min-height: 64px; color: var(--label)">
+          <span class="tile" style="background: var(--tile-blue)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 13l2.5-7.5h11L20 13v5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18z"></path><path d="M4 13h4.5l1 2h5l1-2H20"></path></svg></span>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px">Hộp thư trong app vẫn hoạt động</span><span style="font-size: 13px; color: var(--label-2)">Mọi nhắc nhở được gửi vào đây, xem khi mở app.</span></span>
+          <span style="min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--danger); color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">3</span>
+          <svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+        </a>
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <button class="btn btn-p" onClick="{{ recheck }}">{{ recheckLabel }}</button>
+          <button class="btn btn-t" onClick="{{ close }}">Để sau</button>
+        </div>
+      </div>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"state":{"editor":"enum","options":["push","push-not-installed","camera","denied"],"default":"push"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { granted: false, platform: 'ios', checked: false };
+  }
+  renderVals() {
+    const t = this.props.theme ?? 'dark';
+    const st = this.props.state ?? 'push';
+    const s = this.state;
+    const ios = s.platform === 'ios';
+    const steps = (ios
+      ? ['Mở app Cài đặt của iPhone, chọn Thông báo.', 'Kéo xuống, chọn AuraFit trong danh sách app.', 'Bật Cho phép thông báo, chọn kiểu hiện.', 'Quay lại đây, chạm Kiểm tra lại.']
+      : ['Giữ biểu tượng AuraFit › Thông tin ứng dụng.', 'Chọn Thông báo, bật Hiện thông báo.', 'Nếu dùng trong Chrome: chạm biểu tượng cài đặt trang cạnh địa chỉ › Quyền › Thông báo.', 'Quay lại đây, chạm Kiểm tra lại.']
+    ).map((text, i) => ({ n: String(i + 1), text }));
+    return {
+      themeClass: 'af ' + (t === 'light' ? 'light' : 'dark'),
+      rootH: '844px',
+      isPush: st === 'push', isNotInstalled: st === 'push-not-installed', isCamera: st === 'camera', isDenied: st === 'denied',
+      backTitle: st === 'camera' ? 'Nhật ký' : 'Hôm nay',
+      dialogLabel: st === 'camera' ? 'Xin quyền camera' : st === 'denied' ? 'Thông báo đang bị chặn' : 'Bật thông báo',
+      close: () => this.setState({ granted: false, checked: false }),
+      notGranted: !s.granted, granted: s.granted,
+      grant: () => this.setState({ granted: true }),
+      platforms: [['ios', 'iPhone'], ['android', 'Android']].map((p) => ({ label: p[1], pressed: s.platform === p[0] ? 'true' : 'false', pick: () => this.setState({ platform: p[0] }) })),
+      steps,
+      cameraTip: ios ? 'Camera bị chặn? Cài đặt › Ứng dụng › Safari › Camera › Cho phép.' : 'Camera bị chặn? Chrome › Cài đặt trang web › Camera › Cho phép.',
+      recheck: () => this.setState({ checked: true }),
+      recheckLabel: s.checked ? 'Vẫn đang tắt – xem lại bước 3' : 'Tôi đã bật – kiểm tra lại'
+    };
+  }
+}
+</script>
+</body>
+</html>

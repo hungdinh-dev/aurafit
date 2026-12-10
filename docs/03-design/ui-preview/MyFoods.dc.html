@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>AuraFit – Món của tôi &amp; gần đây</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>
+body{margin:0}
+.af{--font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue','Segoe UI',Roboto,sans-serif;--num:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,sans-serif;font-family:var(--font);color:var(--label);background:var(--bg);-webkit-font-smoothing:antialiased;box-sizing:border-box}
+.af *{box-sizing:border-box}
+.af.dark{--bg:#000000;--bg-elev:#0E0E10;--surface:#1C1C1E;--surface-2:#2C2C2E;--surface-3:#3A3A3C;--label:#FFFFFF;--label-2:#A1A1A8;--label-3:#8E8E93;--sep:#38383A;--fill:rgba(120,120,128,0.32);--fill-2:rgba(120,120,128,0.20);--accent:#4BE3A7;--accent-text:#4BE3A7;--on-accent:#00140C;--accent-soft:rgba(75,227,167,0.16);--success:#30D158;--warning:#FFB340;--danger:#FF6961;--danger-soft:rgba(255,69,58,0.16);--info:#5AB0FF;--protein:#8F84FF;--carb:#5AB0FF;--fat:#FFB36B;--sugar:#F58FB4;--water:#40C8E0;--sleep:#A79FFF;--fiber:#7BD88F;--rec-0:#4BE3A7;--rec-1:#6E6B7C;--rec-2:#A0678F;--rec-3:#D0577F;--rec-4:#FF6A8A;--glass-bg:rgba(28,28,30,0.72);--glass-solid:#2C2C2E;--glass-border:rgba(255,255,255,0.22);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.16),0 10px 30px rgba(0,0,0,0.5);--accent-glass:rgba(75,227,167,0.88);--scrim:rgba(0,0,0,0.55);--shadow-card:none}
+.af.light{--bg:#F2F2F7;--bg-elev:#FFFFFF;--surface:#FFFFFF;--surface-2:#F2F2F7;--surface-3:#E5E5EA;--label:#000000;--label-2:#636366;--label-3:#6E6E73;--sep:#D1D1D6;--fill:rgba(120,120,128,0.16);--fill-2:rgba(120,120,128,0.10);--accent:#0B7A53;--accent-text:#096B49;--on-accent:#FFFFFF;--accent-soft:rgba(11,122,83,0.10);--success:#1B7F37;--warning:#B25000;--danger:#D70015;--danger-soft:rgba(215,0,21,0.08);--info:#0062CC;--protein:#5E52E0;--carb:#1A6DBF;--fat:#A8590F;--sugar:#B83A72;--water:#08758C;--sleep:#6F63E0;--fiber:#2B7A3E;--rec-0:#12A272;--rec-1:#A9A6B8;--rec-2:#C27AA8;--rec-3:#D9507B;--rec-4:#E8335F;--glass-bg:rgba(250,250,252,0.72);--glass-solid:#FFFFFF;--glass-border:rgba(0,0,0,0.08);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.9),0 8px 24px rgba(0,0,0,0.10);--accent-glass:rgba(11,122,83,0.92);--scrim:rgba(0,0,0,0.28);--shadow-card:0 1px 2px rgba(0,0,0,0.04)}
+.af .glass{background:var(--glass-bg);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:0.5px solid var(--glass-border);box-shadow:var(--glass-shadow)}
+.af .glass-accent{background:var(--accent-glass);color:var(--on-accent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:0.5px solid rgba(255,255,255,0.45);box-shadow:inset 0 1px 0 rgba(255,255,255,0.5),0 10px 26px rgba(75,227,167,0.28)}
+@media (prefers-reduced-transparency: reduce){.af .glass{background:var(--glass-solid);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media (prefers-contrast: more){.af .glass{background:var(--glass-solid);border:1px solid var(--label-3)}}
+.af .num{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
+.af a{color:var(--accent-text);text-decoration:none}
+.af .scroll{overflow-y:auto;scrollbar-width:none}
+.af .scroll::-webkit-scrollbar{display:none}
+.af .scroll>*{flex-shrink:0}
+.af button{font-family:inherit;cursor:pointer}
+.af :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Bổ sung chung cho nhóm màn lõi (61–67) */
+.af.dark{--seg-on:var(--surface-3);--seg-shadow:none;--warning-soft:rgba(255,179,64,0.14);--success-soft:rgba(48,209,88,0.14);--track:var(--surface-3);--photo:#4A4220;--photo-ink:#C9B98A}
+.af.light{--seg-on:var(--surface);--seg-shadow:0 1px 3px rgba(0,0,0,0.12);--warning-soft:rgba(178,80,0,0.08);--success-soft:rgba(27,127,55,0.08);--track:var(--surface-3);--photo:#E8DDBF;--photo-ink:#6B5A2E}
+.af button{color:var(--label);font-size:inherit}
+.af h1,.af h2,.af h3,.af p,.af fieldset{margin:0}
+.af fieldset{border:0;padding:0;min-width:0}
+.af legend{padding:0}
+.af .h1{font-size:34px;font-weight:700;line-height:1.12}
+.af .hbtn{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;color:var(--label);padding:0;flex:none}
+.af .card{background:var(--surface);border-radius:26px;box-shadow:var(--shadow-card);overflow:hidden}
+.af .cap{font-size:13px;line-height:1.4;color:var(--label-2)}
+.af .sec{font-size:13px;line-height:1.3;color:var(--label-2);padding:0 16px}
+.af .seg{display:flex;background:var(--fill-2);border-radius:12px}
+.af .seg button{flex:1;min-width:0;height:44px;padding:3px;border:0;background:none;font-size:15px;color:var(--label)}
+.af .seg button>span{display:flex;align-items:center;justify-content:center;height:100%;border-radius:9px;white-space:nowrap}
+.af .stp{width:44px;height:44px;flex:none;border:0;border-radius:22px;background:var(--fill);color:var(--label);display:flex;align-items:center;justify-content:center;padding:0}
+.af .btn{height:50px;border-radius:25px;border:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:600;padding:0 18px;white-space:nowrap}
+.af .btn-pri{background:var(--accent);color:var(--on-accent)}
+.af .btn-sec{background:var(--fill);color:var(--label)}
+.af .btn-danger{background:var(--danger-soft);color:var(--danger)}
+.af .sw{width:59px;height:44px;padding:0 4px;border:0;background:none;display:flex;align-items:center;flex:none}
+.af .sw>span{width:51px;height:31px;border-radius:16px;padding:2px;display:flex}
+.af .sw>span>span{width:27px;height:27px;border-radius:14px;background:#FFFFFF;box-shadow:0 2px 6px rgba(0,0,0,0.2)}
+.af .row{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 16px}
+.af .act{width:100%;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 16px;border:0;background:none;text-align:left;color:var(--label);font-size:17px}
+.af .bar{position:absolute;left:16px;right:16px;bottom:26px;border-radius:33px;padding:8px;display:flex;align-items:center;gap:8px;z-index:5}
+.af .toast{position:absolute;left:16px;right:16px;border-radius:18px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:10px;min-height:56px;font-size:15px;color:var(--label);z-index:9}
+.af .link{background:none;border:0;padding:0 10px;min-height:44px;min-width:44px;color:var(--accent-text);font-size:15px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.af .chip{min-height:44px;padding:0 14px;border-radius:22px;border:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:500;white-space:nowrap}
+.af .input{width:100%;height:50px;border-radius:14px;border:0;background:var(--surface-2);color:var(--label);padding:0 16px;font-size:17px;font-family:inherit;outline:none}
+.af.light .input{background:var(--surface);border:0.5px solid var(--sep)}
+.af .input::placeholder{color:var(--label-2)}
+.af .input:focus-visible{outline:2px solid var(--accent);outline-offset:0}
+.af .scrim{position:absolute;inset:0;background:var(--scrim);z-index:7}
+.af .sheet{position:absolute;left:0;right:0;bottom:0;background:var(--bg-elev);border-radius:34px 34px 0 0;padding:8px 16px 34px;z-index:8;display:flex;flex-direction:column;gap:12px}
+.af .grab{align-self:center;width:36px;height:5px;border-radius:3px;background:var(--label-3);flex:none}
+.af .dialog{position:absolute;left:28px;right:28px;background:var(--bg-elev);border-radius:26px;padding:20px 16px 12px;z-index:8;display:flex;flex-direction:column;gap:8px;box-shadow:0 20px 60px rgba(0,0,0,0.35)}
+.af .tile{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none;background:var(--fill-2)}
+.af .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.af .track{height:4px;border-radius:2px;background:var(--track);overflow:hidden}
+.af .track>span{display:block;height:100%;border-radius:2px}
+</style></helmet>
+<div class="{{ themeClass }}" style="width: 390px; height: 844px; position: relative; overflow: hidden">
+  <div class="scroll" style="position: absolute; inset: 0">
+    <div style="padding: 12px 16px 120px; display: flex; flex-direction: column; gap: 16px">
+
+      <div style="display: flex; align-items: center; justify-content: space-between">
+        <a href="AddFood.dc.html" class="glass hbtn" aria-label="Quay lại Thêm món">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+        <button class="glass" onClick="{{ openCreate }}" style="height: 44px; border-radius: 22px; padding: 0 16px; display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; color: var(--label)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Tạo combo</button>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 4px; margin-top: -4px">
+        <h1 class="h1">Món của tôi</h1>
+        <p style="font-size: 15px; color: var(--label-2)">Thêm vào <strong style="color: var(--label); font-weight: 600">Bữa tối</strong> · chạm + để ghi ngay</p>
+      </div>
+
+      <div class="seg" role="group" aria-label="Nguồn món">
+        <sc-for list="{{ segs }}" as="s" hint-placeholder-count="3">
+          <button onClick="{{ s.pick }}" aria-pressed="{{ s.pressed }}"><span style="background: {{ s.bg }}; font-weight: {{ s.weight }}; box-shadow: {{ s.shadow }}">{{ s.label }}</span></button>
+        </sc-for>
+      </div>
+
+      <div style="position: relative">
+        <label for="food-q" class="sr">Tìm món</label>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="position: absolute; left: 14px; top: 13px; color: var(--label-2)"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg>
+        <input id="food-q" class="input" type="search" autocomplete="off" value="{{ query }}" onChange="{{ onQuery }}" placeholder="{{ placeholder }}" style="height: 44px; padding-left: 42px; background: var(--fill-2); border: 0">
+      </div>
+
+      <sc-if value="{{ showRepeat }}" hint-placeholder-val="{{ false }}">
+        <section class="card" aria-label="Lặp lại cả bữa">
+          <div style="display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 8px 8px 8px 16px">
+            <span class="tile" style="color: var(--accent-text)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2.5l3.5 3.5L17 9.5"></path><path d="M3.5 11V9.5A3.5 3.5 0 0 1 7 6h13.5"></path><path d="M7 21.5L3.5 18 7 14.5"></path><path d="M20.5 13v1.5A3.5 3.5 0 0 1 17 18H3.5"></path></svg></span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 17px">Như bữa tối hôm qua</span>
+              <span class="cap">Bún chả · rau sống · 620 kcal</span>
+            </span>
+            <button class="hbtn" onClick="{{ addRepeat }}" aria-label="Thêm như bữa tối hôm qua" style="border: 0; background: var(--accent-soft); color: var(--accent-text)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+          </div>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{ hasRows }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span class="sec">{{ listTitle }}</span>
+          <section class="card" aria-label="{{ listTitle }}">
+            <sc-for list="{{ rows }}" as="f" hint-placeholder-count="5">
+              <div style="display: flex; align-items: center; gap: 4px; min-height: 72px; padding: 8px 4px 8px 16px; border-top: {{ f.border }}">
+                <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                  <span style="font-size: 17px">{{ f.name }}</span>
+                  <span class="cap">{{ f.meta }}</span>
+                  <span class="cap">{{ f.uses }}</span>
+                </span>
+                <button class="hbtn" onClick="{{ f.add }}" aria-label="Thêm {{ f.name }} vào bữa tối" style="border: 0; background: var(--accent-soft); color: var(--accent-text)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+                <button class="hbtn" onClick="{{ f.more }}" aria-label="Tuỳ chọn cho {{ f.name }}" style="border: 0; background: none; color: var(--label-2)"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
+              </div>
+            </sc-for>
+          </section>
+          <p class="cap" style="padding: 0 16px">{{ hint }}</p>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ noResult }}" hint-placeholder-val="{{ false }}">
+        <p style="font-size: 15px; color: var(--label-2); text-align: center; padding: 24px 16px">Không có món khớp. Thử từ khoá ngắn hơn hoặc ghi bằng ảnh.</p>
+      </sc-if>
+
+      <sc-if value="{{ comboEmpty }}" hint-placeholder-val="{{ false }}">
+        <section style="display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 40px 16px 8px">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--label-3)"><path d="M12 3l9 5-9 5-9-5z"></path><path d="M3 12.5l9 5 9-5"></path><path d="M3 17l9 5 9-5"></path></svg>
+          <h2 style="font-size: 17px; font-weight: 600">Chưa có combo</h2>
+          <p style="font-size: 15px; line-height: 1.4; color: var(--label-2); max-width: 300px">Gộp những món hay ăn cùng nhau, như bữa sáng quen thuộc, để ghi cả bữa bằng 1 chạm.</p>
+          <button class="btn btn-pri" onClick="{{ openCreate }}" style="margin-top: 8px; min-width: 200px">Tạo combo</button>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{ showComboCta }}" hint-placeholder-val="{{ false }}">
+        <button class="btn btn-sec" onClick="{{ openCreate }}" style="width: 100%">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Tạo combo mới</button>
+      </sc-if>
+    </div>
+  </div>
+
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div class="glass toast" role="status" style="bottom: 34px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.7 2.7L16 9.5"></path></svg>
+      <span style="flex: 1">{{ toastText }}</span>
+      <button class="link" onClick="{{ undo }}">Hoàn tác</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ moreOpen }}" hint-placeholder-val="{{ false }}">
+    <div class="scrim"></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="more-title">
+      <span class="grab" aria-hidden="true"></span>
+      <div style="display: flex; flex-direction: column; gap: 2px; padding: 4px 4px 0">
+        <h2 id="more-title" style="font-size: 17px; font-weight: 600">{{ moreItem.name }}</h2>
+        <span class="cap">{{ moreItem.meta }}</span>
+      </div>
+      <section class="card">
+        <a href="EditFoodItem.dc.html" class="act" style="color: var(--label)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--accent-text)"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg>Sửa tên và dinh dưỡng</a>
+        <a href="EditFoodItem.dc.html" class="act" style="border-top: 0.5px solid var(--sep); color: var(--label)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="color: var(--accent-text)"><path d="M5 12h14M12 5v14"></path><circle cx="12" cy="12" r="9"></circle></svg>
+          <span style="flex: 1">Khẩu phần mặc định</span><span style="font-size: 15px; color: var(--label-2)">{{ moreItem.portion }}</span></a>
+        <button class="act" onClick="{{ removeItem }}" style="border-top: 0.5px solid var(--sep); color: var(--danger)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"></path><path d="M9.5 7V4.5h5V7"></path><path d="M6 7l1 13h10l1-13"></path></svg>{{ removeLabel }}</button>
+      </section>
+      <button class="btn btn-sec" onClick="{{ closeMore }}" style="width: 100%">Đóng</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ createOpen }}" hint-placeholder-val="{{ false }}">
+    <div class="scrim"></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="combo-title">
+      <span class="grab" aria-hidden="true"></span>
+      <header style="display: flex; align-items: center; justify-content: space-between; margin-top: -6px">
+        <button class="link" onClick="{{ closeCreate }}" style="font-size: 17px; font-weight: 400; padding: 0 8px 0 0">Huỷ</button>
+        <h2 id="combo-title" style="font-size: 17px; font-weight: 600">Tạo combo</h2>
+        <span style="width: 44px" aria-hidden="true"></span>
+      </header>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="combo-name" class="sec">Tên combo</label>
+        <input id="combo-name" class="input" type="text" value="{{ comboName }}" onChange="{{ onComboName }}">
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span class="sec" id="combo-pick">Chọn món, ít nhất 2</span>
+        <section class="card" role="group" aria-labelledby="combo-pick">
+          <sc-for list="{{ pickRows }}" as="p" hint-placeholder-count="4">
+            <button role="checkbox" aria-checked="{{ p.checked }}" onClick="{{ p.toggle }}" style="width: 100%; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 16px; border: 0; border-top: {{ p.border }}; background: none; text-align: left; color: var(--label); font-size: 17px">
+              <span aria-hidden="true" style="width: 24px; height: 24px; border-radius: 12px; flex: none; display: flex; align-items: center; justify-content: center; background: {{ p.boxBg }}; box-shadow: {{ p.boxRing }}; color: var(--on-accent)">
+                <sc-if value="{{ p.on }}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg></sc-if>
+              </span>
+              <span style="flex: 1">{{ p.name }}</span>
+              <span class="num" style="font-size: 15px; color: var(--label-2)">{{ p.kcal }}</span>
+            </button>
+          </sc-for>
+        </section>
+      </div>
+      <p aria-live="polite" style="font-size: 15px; padding: 0 16px"><span class="num">{{ pickCount }}</span> món · <span class="num">{{ pickKcal }}</span> kcal</p>
+      <sc-if value="{{ canSave }}" hint-placeholder-val="{{ true }}">
+        <button class="btn btn-pri" onClick="{{ saveCombo }}" style="width: 100%">Lưu combo</button>
+      </sc-if>
+      <sc-if value="{{ cannotSave }}" hint-placeholder-val="{{ false }}">
+        <button class="btn btn-sec" disabled="{{ true }}" style="width: 100%; color: var(--label-2)">Chọn thêm món để lưu</button>
+      </sc-if>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"state":{"editor":"enum","options":["default","combo-empty","create-combo"],"default":"default"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = this.initial(props);
+  }
+  initial(p) {
+    const s = (p && p.state) || 'default';
+    return {
+      seg: s === 'default' ? 'mine' : 'combo',
+      query: '',
+      removed: {},
+      combos: s === 'combo-empty' ? [] : ['cakho'],
+      created: false,
+      more: null,
+      create: s === 'create-combo',
+      comboName: 'Bữa sáng quen thuộc',
+      picks: { cafe: true, banhmi: true },
+      toast: null
+    };
+  }
+  componentDidUpdate(prev) {
+    if (prev.state !== this.props.state) this.setState(this.initial(this.props));
+  }
+  renderVals() {
+    const t = this.props.theme ?? 'dark';
+    const st = this.state;
+    const MINE = [
+      { id: 'com', name: 'Cơm trắng', portion: '1 chén (150 g)', kcal: 195, uses: 'Dùng 30 lần · hay ăn tối' },
+      { id: 'uc', name: 'Ức gà áp chảo', portion: '150 g', kcal: 250, uses: 'Dùng 18 lần · 46 g protein' },
+      { id: 'whey', name: 'Whey 1 muỗng', portion: '1 muỗng (30 g)', kcal: 120, uses: 'Dùng 15 lần · 24 g protein' },
+      { id: 'canh', name: 'Canh cải', portion: '1 chén', kcal: 35, uses: 'Dùng 11 lần' },
+      { id: 'cafe', name: 'Cà phê sữa đá', portion: '1 ly (250 ml)', kcal: 130, uses: 'Dùng 24 lần · hay ăn sáng' },
+      { id: 'banhmi', name: 'Bánh mì ốp la', portion: '1 ổ', kcal: 380, uses: 'Dùng 6 lần · hay ăn sáng' }
+    ];
+    const RECENT = [
+      { id: 'r-yog', name: 'Sữa chua Hy Lạp', portion: '1 hộp (100 g)', kcal: 140, uses: 'Hôm nay 15:40 · mã vạch' },
+      { id: 'r-ga', name: 'Cơm gà xối mỡ', portion: '1 đĩa (≈ 380 g)', kcal: 560, uses: 'Hôm nay 12:20 · ảnh' },
+      { id: 'r-canh', name: 'Canh cải', portion: '1 chén', kcal: 35, uses: 'Hôm nay 12:20 · ảnh' },
+      { id: 'r-cafe', name: 'Cà phê sữa đá', portion: '1 ly (250 ml)', kcal: 130, uses: 'Hôm nay 07:05' },
+      { id: 'r-bun', name: 'Bún chả', portion: '1 phần', kcal: 620, uses: 'Hôm qua 19:30 · ảnh' }
+    ];
+    const COMBOS = {
+      cakho: { id: 'cakho', name: 'Cơm + cá kho + rau', portion: '3 món', kcal: 610, uses: 'Cơm trắng · cá kho · rau muống xào · dùng 9 lần' },
+      sang: { id: 'sang', name: st.comboName || 'Combo mới', portion: '', kcal: 0, uses: 'Vừa tạo' }
+    };
+    const PICKABLE = MINE.concat([{ id: 'yog', name: 'Sữa chua Hy Lạp', portion: '1 hộp (100 g)', kcal: 140 }]);
+    const pickList = ['cafe', 'banhmi', 'yog', 'whey'].map((id) => PICKABLE.find((x) => x.id === id));
+    const picked = pickList.filter((x) => st.picks[x.id]);
+    const pickKcal = picked.reduce((a, x) => a + x.kcal, 0);
+    if (st.created) {
+      COMBOS.sang.portion = picked.length + ' món';
+      COMBOS.sang.kcal = pickKcal;
+      COMBOS.sang.uses = picked.map((x) => x.name).join(' · ') + ' · vừa tạo';
+    }
+
+    let src;
+    if (st.seg === 'mine') src = MINE;
+    else if (st.seg === 'recent') src = RECENT;
+    else src = st.combos.map((id) => COMBOS[id]);
+    src = src.filter((x) => !st.removed[x.id]);
+    const q = (st.query || '').trim().toLowerCase();
+    const shown = q ? src.filter((x) => x.name.toLowerCase().indexOf(q) !== -1) : src;
+    const fmt = (n) => n.toLocaleString('vi-VN');
+    const rows = shown.map((x, i) => ({
+      name: x.name,
+      meta: (x.portion ? x.portion + ' · ' : '') + fmt(x.kcal) + ' kcal',
+      uses: x.uses,
+      border: i === 0 ? '0' : '0.5px solid var(--sep)',
+      add: () => this.setState({ toast: { text: 'Đã thêm ' + x.name + ' vào bữa tối · ' + fmt(x.kcal) + ' kcal', kind: 'add' } }),
+      more: () => this.setState({ more: x.id, toast: null })
+    }));
+    const moreSrc = MINE.concat(RECENT, [COMBOS.cakho, COMBOS.sang]).find((x) => x.id === st.more);
+    const segDefs = [['mine', 'Món của tôi'], ['recent', 'Gần đây'], ['combo', 'Combo']];
+    const segs = segDefs.map(([id, label]) => {
+      const on = st.seg === id;
+      return {
+        label,
+        pressed: on ? 'true' : 'false',
+        bg: on ? 'var(--seg-on)' : 'transparent',
+        weight: on ? '600' : '400',
+        shadow: on ? 'var(--seg-shadow)' : 'none',
+        pick: () => this.setState({ seg: id, query: '', toast: null })
+      };
+    });
+    const titles = { mine: 'Sắp theo số lần dùng · món hay ăn tối lên đầu', recent: 'Món ghi gần đây', combo: 'Combo của bạn' };
+    const hints = {
+      mine: 'Mẹo: vuốt trái một dòng để sửa hoặc xoá nhanh. Món ghi giống nhau từ 2 lần sẽ được gợi ý lưu.',
+      recent: 'Món trong 7 ngày gần nhất. Lưu vào Món của tôi để luôn ở đầu danh sách.',
+      combo: 'Combo ghi cả bữa trong 1 chạm. Sau khi thêm vẫn sửa từng món được.'
+    };
+    const placeholders = { mine: 'Tìm trong Món của tôi', recent: 'Tìm món gần đây', combo: 'Tìm combo' };
+    const comboTab = st.seg === 'combo';
+    const isEmptyCombo = comboTab && src.length === 0;
+    const pickRows = pickList.map((x, i) => {
+      const on = !!st.picks[x.id];
+      return {
+        name: x.name,
+        kcal: fmt(x.kcal),
+        border: i === 0 ? '0' : '0.5px solid var(--sep)',
+        checked: on ? 'true' : 'false',
+        on,
+        boxBg: on ? 'var(--accent)' : 'transparent',
+        boxRing: on ? 'none' : 'inset 0 0 0 2px var(--label-3)',
+        toggle: () => this.setState({ picks: Object.assign({}, st.picks, { [x.id]: !on }) })
+      };
+    });
+    const toast = st.toast;
+    return {
+      themeClass: 'af ' + (t === 'light' ? 'light' : 'dark'),
+      segs,
+      query: st.query,
+      onQuery: (e) => this.setState({ query: e && e.target ? e.target.value : '' }),
+      placeholder: placeholders[st.seg],
+      showRepeat: st.seg === 'recent' && !q,
+      addRepeat: () => this.setState({ toast: { text: 'Đã thêm bữa như tối hôm qua · 620 kcal', kind: 'add' } }),
+      hasRows: rows.length > 0,
+      rows,
+      listTitle: titles[st.seg],
+      hint: hints[st.seg],
+      noResult: !!q && rows.length === 0,
+      comboEmpty: isEmptyCombo && !q,
+      showComboCta: comboTab && src.length > 0,
+      hasToast: !!toast && !st.more && !st.create,
+      toastText: toast ? toast.text : '',
+      undo: () => {
+        if (toast && toast.kind === 'remove') this.setState({ removed: {}, toast: null });
+        else if (toast && toast.kind === 'created') this.setState({ combos: st.combos.filter((id) => id !== 'sang'), created: false, toast: null });
+        else this.setState({ toast: null });
+      },
+      moreOpen: !!moreSrc,
+      moreItem: moreSrc ? { name: moreSrc.name, meta: (moreSrc.portion ? moreSrc.portion + ' · ' : '') + fmt(moreSrc.kcal) + ' kcal', portion: moreSrc.portion || '1 phần' } : { name: '', meta: '', portion: '' },
+      removeLabel: st.seg === 'recent' ? 'Xoá khỏi Gần đây' : (comboTab ? 'Xoá combo' : 'Xoá khỏi Món của tôi'),
+      removeItem: () => this.setState({ removed: Object.assign({}, st.removed, { [st.more]: true }), more: null, toast: { text: 'Đã xoá ' + (moreSrc ? moreSrc.name : ''), kind: 'remove' } }),
+      closeMore: () => this.setState({ more: null }),
+      createOpen: st.create,
+      openCreate: () => this.setState({ create: true, toast: null }),
+      closeCreate: () => this.setState({ create: false }),
+      comboName: st.comboName,
+      onComboName: (e) => this.setState({ comboName: e && e.target ? e.target.value : '' }),
+      pickRows,
+      pickCount: picked.length,
+      pickKcal: fmt(pickKcal),
+      canSave: picked.length >= 2,
+      cannotSave: picked.length < 2,
+      saveCombo: () => this.setState({
+        create: false, created: true, seg: 'combo', query: '',
+        combos: st.combos.filter((id) => id !== 'sang').concat(['sang']),
+        toast: { text: 'Đã tạo combo “' + (st.comboName || 'Combo mới') + '”', kind: 'created' }
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

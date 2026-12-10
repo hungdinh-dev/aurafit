@@ -1,0 +1,360 @@
+{
+  "quests": "Quests",
+  "streak_one": "{{count}}-day streak",
+  "streak_other": "{{count}}-day streak",
+  "shields_one": "{{count}} shield",
+  "shields_other": "{{count}} shields",
+  "shieldsFragments": "{{shields}} shields, {{fragments}} shield fragments",
+  "avatar": {
+    "label": "{{name}}, {{aura}} aura, feeling {{mood}}"
+  },
+  "aura": {
+    "gray": "Gray",
+    "green": "Green",
+    "blue": "Blue",
+    "purple": "Purple",
+    "gold": "Gold",
+    "red": "Red"
+  },
+  "moods": {
+    "radiant": "radiant",
+    "sleepy": "sleepy",
+    "thirsty": "thirsty",
+    "hungry": "hungry",
+    "fired_up": "fired up",
+    "sad": "sad",
+    "neutral": "calm"
+  },
+  "voices": {
+    "bestie": "Bestie",
+    "coach": "Coach",
+    "drama": "Drama"
+  },
+  "strictness": {
+    "gentle": "Gentle",
+    "standard": "Standard",
+    "hardcore": "Hardcore"
+  },
+  "strictnessRule": "kcal ±{{pct}} % · streak from {{pass}} pts · {{shield}}",
+  "shieldAuto": "shields protect automatically",
+  "shieldManual": "arm shields yourself",
+  "strictnessNote": "Can be changed at most once a week.",
+  "strictnessLocked": "Strictness can only change once every 7 days.",
+  "lineWithName": "{{name}} · {{line}}",
+  "lines": {
+    "bestie": {
+      "radiant": "You're on fire today, keep that energy!",
+      "sleepy": "Short night… let's get to bed early tonight.",
+      "thirsty": "Glow up without water? Grab a 250 ml glass.",
+      "hungry": "No meals logged yet? Snap whatever you eat for me.",
+      "fired_up": "The streak is burning! Don't let it go out.",
+      "sad": "Losing the streak stings, but today is a fresh start.",
+      "neutral": "Every logged meal is a step closer to your goal.",
+      "protein_low": "Protein's a bit low – {{grams}} g to go. The chicken in My foods is waiting."
+    },
+    "coach": {
+      "radiant": "High score. Hold this pace until the end of the day.",
+      "sleepy": "Under 6 hours of sleep. Train light, bed before 23:30.",
+      "thirsty": "Water is under 40 % of target. Drink 250 ml now.",
+      "hungry": "No meals logged. Log breakfast/lunch now.",
+      "fired_up": "Streak of 7+ days. Keep passing every day.",
+      "sad": "Streak reset. Today's goal: pass the score.",
+      "neutral": "Log every meal, drink enough, sleep enough – the score follows.",
+      "protein_low": "{{grams}} g protein missing. Prioritise protein at the next meal."
+    },
+    "drama": {
+      "radiant": "You're shining so bright today I need sunglasses!",
+      "sleepy": "I'm yawning my jaw off… please sleep early tonight!",
+      "thirsty": "I'm drying out like a cactus… save me with a glass of water!",
+      "hungry": "My stomach is a war drum… tell me what you ate!",
+      "fired_up": "The streak fire is sky-high! Nobody can stop us!",
+      "sad": "The streak vanished like a dream… but legends come back!",
+      "neutral": "A calm day… too calm. Do something epic!",
+      "protein_low": "{{grams}} g protein missing – my muscles are screaming!"
+    }
+  },
+  "quest": {
+    "title": "Quests & Boss",
+    "todayXp": "Today +{{xp}} / {{total}} XP",
+    "why": "{{stat}} – your stat to improve",
+    "footer": "Picked from your weakest stats. Failing costs nothing.",
+    "empty": "Today's quests appear once yesterday is closed (03:00).",
+    "done": "Done",
+    "notDone": "Not done",
+    "codes": {
+      "sleep_before_2330": "Sleep before 23:30",
+      "wake_on_time": "Wake up on time",
+      "protein_breakfast_30g": "30 g protein at breakfast",
+      "hit_protein_target": "Hit your protein target",
+      "water_before_10": "500 ml water before 10:00",
+      "hit_water_target": "Drink your water target",
+      "log_all_meals": "Log all meals",
+      "kcal_in_range": "Keep kcal within target",
+      "complete_workout": "Finish your workout",
+      "walk_8000_steps": "Walk 8,000 steps",
+      "beat_last_session": "Beat your last session",
+      "weigh_in": "Morning weigh-in",
+      "complete_all_tasks": "Finish all quality-living tasks",
+      "complete_one_task": "Finish one quality-living task"
+    }
+  },
+  "stats": {
+    "diet_discipline": "Diet discipline",
+    "protein": "Protein",
+    "sleep": "Sleep",
+    "water": "Water",
+    "training": "Training",
+    "strength": "Strength",
+    "body_progress": "Body progress",
+    "self_growth": "Self-growth"
+  },
+  "boss": {
+    "title": "Weekly boss",
+    "week": "Weekly boss {{range}}",
+    "hits": "{{hits}}/{{required}}",
+    "hitsA11y": "{{hits}} of {{required}} hits landed",
+    "rewards": "Rewards",
+    "rewardBadge": "{{name}} badge",
+    "rewardFragment_one": "+{{count}} shield fragment",
+    "rewardFragment_other": "+{{count}} shield fragments",
+    "rewardAccessory": "New accessory for {{name}}",
+    "won": "Boss defeated this week!",
+    "empty": "A new boss appears every Monday.",
+    "codes": {
+      "sugar_demon": {
+        "name": "Sugar Demon",
+        "rule": "Keep sugar under your limit on at least 5 of 7 days. Each day is one hit."
+      },
+      "sloth": {
+        "name": "Sloth",
+        "rule": "Finish your scheduled workouts. Each session is one hit."
+      },
+      "night_owl": {
+        "name": "Night Owl",
+        "rule": "Sleep before 23:30 on at least 5 nights. Each night is one hit."
+      },
+      "drought": {
+        "name": "Drought",
+        "rule": "Hit your water target on at least 5 of 7 days. Each day is one hit."
+      },
+      "protein_thief": {
+        "name": "Protein Thief",
+        "rule": "Hit your protein target on at least 5 of 7 days. Each day is one hit."
+      },
+      "scatterbrain": {
+        "name": "Scatterbrain",
+        "rule": "Finish your quality-living tasks on at least 5 of 7 days."
+      }
+    }
+  },
+  "celebrate": {
+    "title": "Excellent day",
+    "points": "points yesterday",
+    "fragments": "shield fragments {{have}}/3",
+    "streakDays": "day streak",
+    "level": "current level",
+    "share": "Share",
+    "shareMessage": "I scored {{score}} on AuraFit yesterday, {{streak}}-day streak!",
+    "empty": "No closed day yet.",
+    "line": {
+      "bestie": "{{score}} points?? Absolutely peak. A shield fragment just landed in your pocket.",
+      "coach": "{{score}} points. Excellent day – keep this rhythm.",
+      "drama": "{{score}} points!!! I'm crying with pride…"
+    }
+  },
+  "scoreInfo": {
+    "title": "Today's score",
+    "titleDay": "Score for {{date}}",
+    "ringA11y": "{{score}} out of 100 points",
+    "result": {
+      "excellent": "Excellent day",
+      "pass": "Passing · streak kept",
+      "fail": "Below {{pass}} – streak at risk"
+    },
+    "toExcellent_one": "{{count}} point to an excellent day (from {{threshold}}).",
+    "toExcellent_other": "{{count}} points to an excellent day (from {{threshold}}).",
+    "excellentReached": "Excellent day reached (from {{threshold}} points)!",
+    "toPass_one": "{{count}} point short of keeping the streak (from {{threshold}}).",
+    "toPass_other": "{{count}} points short of keeping the streak (from {{threshold}}).",
+    "closesTomorrow": "Provisional · closes at {{time}} tomorrow morning",
+    "closesToday": "Provisional · closes at {{time}} this morning",
+    "closedAt": "Closed at {{time}} on {{date}}",
+    "partsHeader": "Points by part",
+    "partsHeaderGain": "Points by part · +{{pts}} still reachable",
+    "ptsA11y": "{{pts}} of {{max}} points",
+    "pillars": {
+      "nutrition": "Nutrition",
+      "sleep": "Sleep",
+      "training": "Training",
+      "water": "Water",
+      "tasks": "Habits",
+      "weight": "Weight"
+    },
+    "checks": {
+      "logged": "Full day logged ({{meals}}+ meals)",
+      "kcal": "kcal within ±{{pct}} % of target",
+      "protein": "Protein ≥ {{pct}} % of target",
+      "sugar": "Sugar under the limit",
+      "sleep_duration": "Slept your target",
+      "sleep_wake": "Woke on time (±{{min}} min)"
+    },
+    "checkPts": "{{pts}}/{{max}}",
+    "checkMet": "met",
+    "checkMissed": "not met",
+    "checkAuto": "free day – passes automatically",
+    "checkFloor": "below the safety floor – never counts",
+    "wakeNoTarget": "no usual wake time yet – counts once sleep is logged",
+    "reason": {
+      "nutrition_facts_one": "{{count}} meal · {{kcal}}/{{target}} kcal",
+      "nutrition_facts_other": "{{count}} meals · {{kcal}}/{{target}} kcal",
+      "nutrition_no_target": "No kcal target yet",
+      "nutrition_closed": "{{met}}/{{of}} criteria met",
+      "sleep_facts": "{{value}} / target {{target}}",
+      "sleep_none": "Last night's sleep isn't logged",
+      "sleep_closed": "{{met}}/{{of}} criteria met",
+      "training_rest": "No session scheduled today – full points",
+      "training_facts": "{{done}}/{{scheduled}} scheduled sessions done",
+      "water_facts": "{{value}}/{{target}} L",
+      "water_no_target": "No water target yet",
+      "water_closed_met": "Water target reached",
+      "water_closed_short": "Water target not reached",
+      "tasks_none": "No habits scheduled today",
+      "tasks_facts": "{{done}}/{{total}} done",
+      "weight_not_due": "Not a weigh-in day – full points",
+      "weight_done": "Weighed in",
+      "weight_missed": "Weigh-in due but missed"
+    },
+    "tip": {
+      "full": "Full points here.",
+      "full_rounded": "All criteria met – rounded to {{pts}}/{{max}} so the parts add up to the day's score.",
+      "nutrition_target": "Set up your kcal target to score nutrition.",
+      "nutrition_floor": "Eat at least {{kcal}} kcal – below the safety floor never scores kcal points.",
+      "nutrition_log": "Log at least {{meals}} meals with food.",
+      "nutrition_kcal_under": "Eat about {{kcal}} kcal more to get within ±{{pct}} %.",
+      "nutrition_kcal_over": "Over the ±{{pct}} % range – today's kcal points can't come back.",
+      "nutrition_kcal_range": "Keep kcal within ±{{pct}} % of your target.",
+      "nutrition_protein": "{{g}} g more protein to reach {{pct}} % of your target.",
+      "nutrition_protein_range": "Reach {{pct}} % of your protein target.",
+      "nutrition_sugar_over": "Sugar is over the limit – today's sugar points can't come back.",
+      "nutrition_sugar_range": "Keep sugar under your limit.",
+      "sleep_log": "Log last night's sleep to get these points.",
+      "sleep_tonight": "Sleep {{value}} tonight – it counts for tomorrow's score.",
+      "sleep_more": "Sleep your target for full points.",
+      "sleep_wake": "Wake within ±{{min}} min of your usual time.",
+      "training_finish": "Finish today's workout.",
+      "water_more": "Drink {{value}} L more.",
+      "water_target": "Log your weight to get a water target.",
+      "water_more_generic": "Drink your water target.",
+      "tasks_more_one": "{{count}} habit left to finish.",
+      "tasks_more_other": "{{count}} habits left to finish.",
+      "tasks_none": "The {{pts}} habit points are spread over the other parts.",
+      "weight_due": "It's a weigh-in day – weigh yourself once."
+    },
+    "actions": {
+      "log_food": "Log meal",
+      "add_water": "+{{ml}} ml",
+      "open_tasks": "Open",
+      "train": "Train",
+      "log_sleep": "Log sleep",
+      "log_weight": "Log weight"
+    },
+    "actionA11y": "{{action}}, up to {{pts}} more points",
+    "addWaterA11y": "Add {{ml}} ml of water, up to {{pts}} more points",
+    "redistributed": "No habits today, so their {{pts}} points are spread over the other parts (still 100 max). Sub-criteria show their base points.",
+    "rulesHeader": "Strictness, free days, shields",
+    "strictness": "Strictness",
+    "excellentFrom": "Excellent day from {{pts}} points",
+    "penalty": "Free-day penalty",
+    "penaltyValue": "−{{pts}}",
+    "freeDays": "Free days",
+    "freeDaysValue": "{{used}}/{{allowance}} this week",
+    "freeDayQuota": "Today is a free day: kcal and sugar pass automatically, logging still counts.",
+    "freeDayShield": "A shield made today a free day: kcal and sugar pass automatically, logging still counts.",
+    "freeDayExcess": "Over the weekly free-day allowance, so {{pts}} points are taken off.",
+    "freeDayRule": "Each free day over the weekly allowance costs {{pts}} points.",
+    "freeDayRuleNone": "This level has no penalty for extra free days.",
+    "shields": "Shields",
+    "shieldAuto": "On a day under {{pass}} points, a shield keeps your streak automatically.",
+    "shieldManual": "Hardcore: a shield only keeps the streak if you arm it before the day closes.",
+    "shieldUsed": "A shield was used on this day.",
+    "moreHeader": "More",
+    "readinessRow": "Training readiness",
+    "readinessValue": "{{score}} · {{band}}",
+    "yesterday": "Yesterday's score",
+    "history": "Score history",
+    "footerProvisional": "Estimated on this device from what you've logged. The server closes the final score at {{time}} the next morning; it can differ slightly.",
+    "footerClosed": "Closed by the server – this score no longer changes.",
+    "notScored": "This day has no closed score.",
+    "loadError": "Couldn't load the score.",
+    "preview": "Preview mode – parts without data score low. Sign in to log and keep your score."
+  },
+  "readinessInfo": {
+    "title": "Training readiness",
+    "hint": "Shows how readiness is calculated",
+    "scoreA11y": "Readiness {{score}} out of 100, {{band}}",
+    "none": "Not enough data yet",
+    "noneBody": "Log last night's sleep or train a few sessions – your readiness will show up here.",
+    "band": {
+      "low": "Low",
+      "normal": "Moderate",
+      "high": "Good"
+    },
+    "confidence": {
+      "high": "High confidence",
+      "medium": "Medium confidence",
+      "low": "Low confidence"
+    },
+    "coverage": "Based on {{counted}}/{{total}} signals ({{pct}} % of the model)",
+    "whyHeader": "Why",
+    "whyFooter": "Each signal scores 0–100. Missing signals are skipped and the others re-weighted.",
+    "share": "{{pct}} % weight",
+    "factorA11y": "{{name}}: {{score}} out of 100, {{share}} % of the score. {{detail}}. {{scale}}",
+    "factors": {
+      "sleep_duration": "Sleep duration",
+      "sleep_quality": "Sleep quality",
+      "kcal_yesterday": "Yesterday's kcal",
+      "protein_yesterday": "Yesterday's protein",
+      "training_load": "3-day training load",
+      "resting_hr": "Resting heart rate",
+      "muscle_recovery": "Recovery of today's muscles"
+    },
+    "values": {
+      "sleep_duration": "{{value}} / {{target}} ({{pct}} %)",
+      "sleep_quality": "Self-rated {{rating}}/5",
+      "kcal_yesterday": "{{kcal}}/{{target}} kcal ({{pct}} %)",
+      "protein_yesterday": "{{g}}/{{target}} g ({{pct}} %)",
+      "training_load": "{{sets}} hard sets · usual {{usual}} ({{pct}} %)",
+      "resting_hr": "{{bpm}} bpm · usual {{usual}}",
+      "muscle_recovery": "{{pct}} % recovered on average"
+    },
+    "scale": {
+      "sleep_duration": "Full score from {{full}} % of target, 0 at {{zero}} %.",
+      "sleep_quality": "Full score at {{full}}/5, 0 at {{zero}}/5.",
+      "kcal_yesterday": "Full score from {{full}} % of target, 0 at {{zero}} % – eating more is not penalised.",
+      "protein_yesterday": "Full score from {{full}} % of target, 0 at {{zero}} %.",
+      "training_load": "Full score up to {{full}} % of your usual load, 0 at double ({{zero}} %).",
+      "resting_hr": "Full score at your usual rate, 0 when {{zero}} bpm higher.",
+      "muscle_recovery": "Full score from {{full}} % recovered, 0 at {{zero}} %."
+    },
+    "missingHeader": "Not counted today",
+    "missingFooter": "More data makes readiness more accurate.",
+    "missing": {
+      "no_sleep": "Last night's sleep isn't logged",
+      "no_quality": "Sleep quality not rated",
+      "no_yesterday": "Yesterday isn't closed yet (03:00) or nothing was logged",
+      "no_target": "No target to compare with",
+      "no_history": "Needs about 2 weeks of training history to know your usual load",
+      "no_watch": "Needs a watch that syncs resting heart rate via Apple Health (iPhone app)",
+      "no_baseline": "Not enough data yet for your usual resting rate",
+      "no_plan": "Today's session has no exercises"
+    },
+    "planHeader": "What it means for today's workout",
+    "session": "Today's session: {{name}}",
+    "restDay": "Scheduled rest day. If you train anyway: {{name}}",
+    "muscles": "Main muscles: {{list}}",
+    "muscle": "{{name}} {{pct}} %",
+    "bands": "Under {{low}}: lighter session (1 set less per exercise) · {{low}}–{{highMinus}}: train as planned · {{high}}+: good day to try a PR.",
+    "openTrain": "Open workout",
+    "openRecovery": "Recovery map"
+  }
+}

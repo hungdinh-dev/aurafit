@@ -1,0 +1,315 @@
+import { coach, health, time } from '@aurafit/core';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import { StyleSheet, View } from 'react-native';
+
+import { useDailyScore } from '@/features/coach/api';
+import { BackHeader } from '@/features/coach/components/BackHeader';
+import { InfoRow, PillarRow, StatusPill } from '@/features/coach/components/ScoreParts';
+import { localToday } from '@/features/coach/lib/clock';
+import { useFormat } from '@/features/coach/lib/format';
+import {
+  buildScoreRows,
+  scoreHeadline,
+  viewFromClosedRow,
+  viewFromProvisional,
+  type ScoreRow,
+} from '@/features/coach/scoreBreakdown';
+import { useTodayReadiness } from '@/features/coach/useTodayReadiness';
+import { useTodayScore } from '@/features/coach/useTodayScore';
+import { useAddWater } from '@/features/health/api';
+import { useAuth } from '@/lib/auth';
+import { deviceTimeZone } from '@/lib/locale';
+import { Card, GroupedList, ListRow, ProgressRing, Screen, Text, haptics, spacing, useTheme } from '@/ui';
+
+const WATER_GLASS_ML = health.GLASS_PRESETS_ML[0];
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Điểm hôm nay – cách tính (screen 66, COA-01): points per pillar with sub-criteria, what is still
+ * reachable today, strictness / free day / shield effects. `?date=YYYY-MM-DD` shows a closed day.
+ */
+export default function ScoreScreen() {
+  const { t } = useTranslation(['coach', 'today']);
+  const router = useRouter();
+  const { colors } = useTheme();
+  const f = useFormat();
+  const { user } = useAuth();
+  const params = useLocalSearchParams<{ date?: string }>();
+
+  const today = localToday();
+  const yesterday = time.addDays(today, -1);
+  const day = params.date && DATE_RE.test(params.date) && params.date <= today ? params.date : today;
+  const isToday = day === today;
+  const tz = deviceTimeZone();
+
+  const closed = useDailyScore(day);
+  const yesterdayScore = useDailyScore(yesterday);
+  const live = useTodayScore(day);
+  const readiness = useTodayReadiness(today);
+  const addWater = useAddWater(day);
+
+  // Today, or yesterday until close-day has run: show the provisional estimate.
+  const canEstimate = day >= yesterday;
+  const view = closed.data
+    ? viewFromClosedRow(closed.data)
+    : canEstimate
+      ? viewFromProvisional(day, live.provisional.score, live.freeDay.kind, live.facts)
+      : null;
+
+  const title = isToday ? t('coach:scoreInfo.title') : t('coach:scoreInfo.titleDay', { date: f.dayMonth(day) });
+
+  if (!view) {
+    return (
+      <>
+        <BackHeader />
+        <Screen title={title} eyebrow={f.longDate(day)}>
+          <Card level="nested">
+            <Text variant="subheadline" color={closed.isError ? 'destructive' : 'secondary'}>
+              {closed.isLoading ? '…' : closed.isError ? t('coach:scoreInfo.loadError') : t('coach:scoreInfo.notScored')}
+            </Text>
+          </Card>
+          <GroupedList>
+            <ListRow
+              icon="chart.bar.fill"
+              iconColor={colors.icon.green}
+              title={t('coach:scoreInfo.history')}
+              onPress={() => router.push('/progress')}
+            />
+          </GroupedList>
+        </Screen>
+      </>
+    );
+  }
+
+  const rows = buildScoreRows(view);
+  const head = scoreHeadline(view, rows);
+  const rules = coach.rulesFor(view.strictness);
+  const provisional = view.status === 'provisional';
+  const closeIso = time.closeDayInstant(view.localDate, tz).toISOString();
+
+  const resultLabel =
+    view.result === 'fail'
+      ? t('coach:scoreInfo.result.fail', { pass: head.passThreshold })
+      : t(`coach:scoreInfo.result.${view.result}`);
+  const statusLine = provisional
+    ? t(isToday ? 'coach:scoreInfo.closesTomorrow' : 'coach:scoreInfo.closesToday', { time: f.clock(closeIso) })
+    : view.closedAt
+      ? t('coach:scoreInfo.closedAt', {
+          time: f.clock(view.closedAt),
+          date: f.dayMonth(time.localDate(new Date(view.closedAt), tz)),
+        })
+      : null;
+
+  const onAction = (row: ScoreRow) => {
+    switch (row.action) {
+      case 'log_food':
+        router.push('/food/add');
+        break;
+      case 'add_water':
+        addWater.mutate(WATER_GLASS_ML, { onError: () => haptics.error() });
+        break;
+      case 'open_tasks':
+        router.push('/tasks');
+        break;
+      case 'train':
+        router.dismissTo('/train');
+        break;
+      case 'log_sleep':
+      case 'log_weight':
+        router.push('/health/log');
+        break;
+      default:
+        break;
+    }
+  };
+
+  const freeDayBody =
+    view.freeDay === 'quota'
+      ? t('coach:scoreInfo.freeDayQuota')
+      : view.freeDay === 'shield'
+        ? t('coach:scoreInfo.freeDayShield')
+        : view.freeDay === 'excess'
+          ? t('coach:scoreInfo.freeDayExcess', { pts: view.penaltyPts || rules.excessFreeDayPenalty })
+          : rules.excessFreeDayPenalty > 0
+            ? t('coach:scoreInfo.freeDayRule', { pts: rules.excessFreeDayPenalty })
+            : t('coach:scoreInfo.freeDayRuleNone');
+  const shieldBody =
+    view.status === 'closed' && view.shieldUsed
+      ? t('coach:scoreInfo.shieldUsed')
+      : rules.autoShield
+        ? t('coach:scoreInfo.shieldAuto', { pass: rules.passThreshold })
+        : t('coach:scoreInfo.shieldManual');
+  const strictnessBody = [
+    t('coach:strictnessRule', {
+      pct: Math.round(rules.kcalTolerance * 100),
+      pass: rules.passThreshold,
+      shield: rules.autoShield ? t('coach:shieldAuto') : t('coach:shieldManual'),
+    }),
+    t('coach:scoreInfo.excellentFrom', { pts: rules.excellentThreshold }),
+  ].join(' · ');
+
+  const ready = readiness.result;
+  const y = yesterdayScore.data;
+
+  return (
+    <>
+      <BackHeader />
+      <Screen title={title} eyebrow={f.longDate(day)}>
+        {!user ? (
+          <Card level="nested">
+            <Text variant="footnote" color="secondary">
+              {t('coach:scoreInfo.preview')}
+            </Text>
+          </Card>
+        ) : null}
+
+        <Card style={styles.hero}>
+          <ProgressRing
+            progress={view.total / 100}
+            size={112}
+            strokeWidth={10}
+            color={colors.tint}
+            trackColor={colors.surfaceNested}
+            accessibilityLabel={t('coach:scoreInfo.ringA11y', { score: view.total })}>
+            <Text variant="metricLarge">{view.total}</Text>
+            <Text variant="caption" color="secondary">
+              {t('today:scoreOutOf')}
+            </Text>
+          </ProgressRing>
+          <View style={styles.heroText}>
+            <StatusPill
+              label={resultLabel}
+              tone={view.result === 'fail' ? 'warning' : 'tint'}
+              icon={view.result === 'fail' ? 'exclamationmark.circle' : view.result === 'excellent' ? 'star.fill' : 'checkmark.circle.fill'}
+            />
+            <Text variant="subheadline">
+              {head.toExcellent === 0
+                ? t('coach:scoreInfo.excellentReached', { threshold: head.excellentThreshold })
+                : t('coach:scoreInfo.toExcellent', { count: head.toExcellent, threshold: head.excellentThreshold })}
+            </Text>
+            {head.toPass > 0 ? (
+              <Text variant="footnote" color="warning">
+                {t('coach:scoreInfo.toPass', { count: head.toPass, threshold: head.passThreshold })}
+              </Text>
+            ) : null}
+            {statusLine ? (
+              <Text variant="footnote" color="secondary">
+                {statusLine}
+              </Text>
+            ) : null}
+          </View>
+        </Card>
+
+        {closed.isError ? (
+          <Text variant="footnote" color="destructive">
+            {t('coach:scoreInfo.loadError')}
+          </Text>
+        ) : null}
+
+        <GroupedList
+          header={
+            head.canGain > 0 ? t('coach:scoreInfo.partsHeaderGain', { pts: head.canGain }) : t('coach:scoreInfo.partsHeader')
+          }
+          footer={view.tasksRedistributed ? t('coach:scoreInfo.redistributed', { pts: coach.PILLAR_MAX.tasks }) : undefined}>
+          {rows.map((row) => (
+            <PillarRow
+              key={row.pillar}
+              row={row}
+              view={view}
+              onAction={onAction}
+              actionDisabled={row.action === 'add_water' && (!user || addWater.isPending)}
+              waterGlassMl={WATER_GLASS_ML}
+            />
+          ))}
+        </GroupedList>
+
+        <GroupedList header={t('coach:scoreInfo.rulesHeader')}>
+          {view.penaltyPts > 0 ? (
+            <InfoRow
+              icon="exclamationmark.triangle.fill"
+              iconColor={colors.icon.orange}
+              title={t('coach:scoreInfo.penalty')}
+              value={t('coach:scoreInfo.penaltyValue', { pts: view.penaltyPts })}
+              valueColor={colors.warning}
+              body={t('coach:scoreInfo.freeDayExcess', { pts: view.penaltyPts })}
+            />
+          ) : null}
+          <InfoRow
+            icon="gearshape.fill"
+            iconColor={colors.icon.gray}
+            title={t('coach:scoreInfo.strictness')}
+            value={t(`coach:strictness.${view.strictness}`)}
+            body={strictnessBody}
+            onPress={isToday ? () => router.push('/settings') : undefined}
+          />
+          <InfoRow
+            icon="party.popper.fill"
+            iconColor={colors.icon.pink}
+            title={t('coach:scoreInfo.freeDays')}
+            value={
+              provisional
+                ? t('coach:scoreInfo.freeDaysValue', { used: live.freeDay.quotaUsed, allowance: live.freeDay.allowance })
+                : undefined
+            }
+            body={freeDayBody}
+            onPress={provisional && user ? () => router.push('/diary/free-day') : undefined}
+          />
+          <InfoRow
+            icon="shield.fill"
+            iconColor={colors.icon.teal}
+            title={t('coach:scoreInfo.shields')}
+            value={provisional ? String(live.shields) : undefined}
+            body={shieldBody}
+          />
+        </GroupedList>
+
+        <GroupedList header={t('coach:scoreInfo.moreHeader')}>
+          {isToday ? (
+            <ListRow
+              icon="bolt.heart.fill"
+              iconColor={colors.icon.indigo}
+              title={t('coach:scoreInfo.readinessRow')}
+              value={
+                ready.score === null
+                  ? t('coach:readinessInfo.none')
+                  : t('coach:scoreInfo.readinessValue', {
+                      score: ready.score,
+                      band: t(`coach:readinessInfo.band.${ready.band}`),
+                    })
+              }
+              onPress={() => router.push('/coach/readiness')}
+            />
+          ) : null}
+          {isToday && y ? (
+            <ListRow
+              icon="checkmark.circle.fill"
+              iconColor={colors.icon.mint}
+              title={t('coach:scoreInfo.yesterday')}
+              value={String(y.total)}
+              onPress={() => router.push({ pathname: '/coach/score', params: { date: yesterday } })}
+            />
+          ) : null}
+          <ListRow
+            icon="chart.bar.fill"
+            iconColor={colors.icon.green}
+            title={t('coach:scoreInfo.history')}
+            onPress={() => router.push('/progress')}
+          />
+        </GroupedList>
+
+        <Text variant="footnote" color="secondary" style={styles.footer}>
+          {provisional
+            ? t('coach:scoreInfo.footerProvisional', { time: f.clock(closeIso) })
+            : t('coach:scoreInfo.footerClosed')}
+        </Text>
+      </Screen>
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  hero: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
+  heroText: { flex: 1, minWidth: 0, gap: spacing.sm },
+  footer: { paddingHorizontal: spacing.lg },
+});

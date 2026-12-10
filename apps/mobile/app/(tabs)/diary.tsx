@@ -1,0 +1,184 @@
+import { nutrition, time } from '@aurafit/core';
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import {
+  CAPTURE_BUTTON_CLEARANCE,
+  CAPTURE_BUTTON_SIZE,
+  WEB_TAB_BAR,
+  webTabBarBottom,
+} from '@/features/capture/CaptureButton';
+import { useCoachSettings } from '@/features/coach/api';
+import { localToday } from '@/features/coach/lib/clock';
+import { useFormat } from '@/features/coach/lib/format';
+import { asMealSlot } from '@/features/nutrition/analysis';
+import { useFreeDays, weekOf } from '@/features/nutrition/api';
+import { MealRow } from '@/features/nutrition/components/MealRow';
+import { UndoToast } from '@/features/nutrition/components/UndoToast';
+import { useDayNutrition } from '@/features/nutrition/useDayNutrition';
+import { useDeleteMealWithUndo } from '@/features/nutrition/useMealActions';
+import { useAuth } from '@/lib/auth';
+import { Card, GroupedList, ListRow, ProgressBar, Screen, Text, haptics, spacing, useTheme } from '@/ui';
+
+/** Height of the iOS 26 floating tab bar the capture button sits on (CaptureButton.tsx). */
+const NATIVE_TAB_BAR = 62;
+
+/** Nhật ký (NUT-08, NUT-09): week strip, day total, meals, free-day entry. */
+export default function DiaryScreen() {
+  const { t } = useTranslation(['nutrition', 'common']);
+  const router = useRouter();
+  const { colors } = useTheme();
+  const f = useFormat();
+  const { user } = useAuth();
+  const today = localToday();
+  const [selected, setSelected] = useState(today);
+  const week = weekOf(selected);
+  const day = useDayNutrition(selected);
+  const settings = useCoachSettings();
+  const freeDays = useFreeDays(week.start, week.end);
+  const deleteMeal = useDeleteMealWithUndo();
+  const insets = useSafeAreaInsets();
+  // The undo toast floats above the tab bar row and the capture button.
+  const toastBottom =
+    Platform.OS === 'web'
+      ? webTabBarBottom(insets.bottom) - insets.bottom + WEB_TAB_BAR.height + spacing.sm
+      : NATIVE_TAB_BAR + spacing.sm + CAPTURE_BUTTON_SIZE + spacing.sm;
+
+  const target = day.targets?.kcal ?? null;
+  const eaten = day.consumed.kcal;
+  const left = target != null ? target - eaten : null;
+  const allowance = settings.data?.free_days_per_week ?? 1;
+  const usedFree = (freeDays.data ?? []).length;
+  const todayIsFree = (freeDays.data ?? []).some((d) => d.local_date === today);
+  const quoteKcal = target ? nutrition.estimateFreeDayExtraKcal({ dailyTargetKcal: target }) : null;
+  const future = time.compareDates(selected, today) > 0;
+
+  return (
+    <View style={styles.fill}>
+      <Screen title={t('nutrition:diary.title')} bottomInset={CAPTURE_BUTTON_CLEARANCE}>
+        <View style={styles.week} accessibilityRole="tablist">
+          {week.dates.map((date) => {
+            const on = date === selected;
+            const isFuture = time.compareDates(date, today) > 0;
+            const weekday = t(`nutrition:weekdays.${time.isoWeekday(date)}`);
+            const dayNum = Number(date.slice(8, 10));
+            return (
+              <Pressable
+                key={date}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: on }}
+                accessibilityLabel={t('nutrition:diary.dayA11y', { weekday, day: dayNum })}
+                onPress={() => {
+                  haptics.selection();
+                  setSelected(date);
+                }}
+                style={[styles.day, on ? { backgroundColor: colors.tint } : null]}>
+                <Text variant="caption" color={on ? 'onTint' : 'secondary'}>
+                  {weekday}
+                </Text>
+                <Text variant="headline" color={on ? 'onTint' : isFuture ? 'tertiary' : 'label'}>
+                  {dayNum}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+
+        <Card style={{ gap: spacing.sm }}>
+          <View style={styles.summary}>
+            <Text variant="headline">
+              {target != null
+                ? t('nutrition:diary.summary', { eaten: f.num(eaten), target: f.num(target) })
+                : t('nutrition:diary.eatenOnly', { eaten: f.num(eaten) })}
+            </Text>
+            {left != null ? (
+              <Text variant="subheadline" color={left < 0 ? 'warning' : 'tint'} weight="600">
+                {left < 0
+                  ? t('nutrition:diary.over', { kcal: f.num(-left) })
+                  : t('nutrition:diary.left', { kcal: f.num(left) })}
+              </Text>
+            ) : null}
+          </View>
+          <ProgressBar
+            progress={target ? eaten / target : 0}
+            color={left != null && left < 0 ? colors.warning : colors.tint}
+            height={6}
+            accessibilityLabel={t('nutrition:diary.summary', { eaten: f.num(eaten), target: f.num(target ?? 0) })}
+          />
+        </Card>
+
+        <GroupedList
+          header={t('nutrition:diary.meals')}
+          footer={
+            future
+              ? t('nutrition:diary.future')
+              : !day.isLoading && (day.meals ?? []).length === 0
+                ? t('nutrition:diary.empty')
+                : undefined
+          }>
+          {(day.meals ?? []).map((meal) => {
+            const kcal = meal.meal_items.reduce((s, i) => s + i.kcal, 0);
+            const names =
+              meal.meal_items.map((i) => i.name).join(', ') || t(`nutrition:meals.${asMealSlot(meal.meal_slot)}`);
+            return (
+              <MealRow
+                key={meal.id}
+                title={names}
+                subtitle={t('nutrition:diary.mealMeta', {
+                  time: f.clock(meal.eaten_at),
+                  source: t(`nutrition:sources.${sourceKey(meal.source)}`),
+                })}
+                value={t('nutrition:kcalValue', { kcal: f.num(kcal) })}
+                onPress={() => router.push({ pathname: '/diary/meal/[id]', params: { id: meal.id } })}
+                openHint={t('nutrition:diary.openHint')}
+                onDelete={user ? () => void deleteMeal.run(meal) : undefined}
+                deleteLabel={t('common:actions.delete')}
+                deleteA11yLabel={t('nutrition:diary.deleteA11y', { name: names })}
+              />
+            );
+          })}
+          {!future && user ? (
+            <ListRow
+              icon="plus"
+              iconColor={colors.icon.mint}
+              title={t('nutrition:diary.addMeal')}
+              onPress={() => router.push('/food/add')}
+            />
+          ) : null}
+        </GroupedList>
+
+        <GroupedList>
+          <ListRow
+            icon="party.popper.fill"
+            iconColor={colors.icon.pink}
+            title={t('nutrition:diary.freeDay')}
+            subtitle={
+              todayIsFree
+                ? t('nutrition:diary.freeDayToday')
+                : quoteKcal
+                  ? t('nutrition:diary.freeDayHint', { kcal: f.num(quoteKcal) })
+                  : undefined
+            }
+            value={t('nutrition:diary.freeDayUsed', { used: usedFree, allowance })}
+            onPress={() => router.push('/diary/free-day')}
+          />
+        </GroupedList>
+      </Screen>
+      <UndoToast bottom={toastBottom} />
+    </View>
+  );
+}
+
+function sourceKey(source: string): 'photo' | 'text' | 'library' | 'recent' | 'barcode' {
+  return source === 'photo' || source === 'text' || source === 'recent' || source === 'barcode' ? source : 'library';
+}
+
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  week: { flexDirection: 'row', justifyContent: 'space-between' },
+  day: { width: 44, minHeight: 58, borderRadius: 22, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  summary: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
+});
