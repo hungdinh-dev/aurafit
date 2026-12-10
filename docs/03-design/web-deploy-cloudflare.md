@@ -207,11 +207,12 @@ Chạy lại nhiều lần cho kết quả như nhau. Thiếu file hay thiếu m
 **Thử ở máy.** Pane trình duyệt trong app Claude không đăng ký được service worker (lỗi "unknown error when fetching the script") – thử bằng Chrome/Edge thật:
 
 ```bash
-cd apps/mobile
-npx expo export -p web --output-dir <thư-mục> && node scripts/build-sw.mjs <thư-mục>
-# phục vụ <thư-mục> giống Pages (áp _headers, SPA fallback) rồi mở http://localhost:<port>
+npm run build:web                      # ở gốc repo → apps/mobile/dist
+npm run preview:web -w @aurafit/mobile # phục vụ dist giống Pages → http://localhost:8092
 ```
 
-DevTools → Application → Service workers / Cache storage; Network → Offline rồi tải lại trang (app vẫn mở). Giả lập deploy mới: build lại vào cùng thư mục (hoặc sửa một dòng chú thích trong `<thư-mục>/sw.js` rồi chạy lại `build-sw.mjs`) → quay lại tab → banner cập nhật. Xoá: Application → Storage → Clear site data.
+`preview:web` (`apps/mobile/scripts/serve-dist.mjs [dist] [cổng]`) áp `_headers` và trả `index.html` cho mọi đường dẫn không phải file, giống Pages (§5). Server chỉ nghe ở localhost. Bản build dùng `apps/mobile/.env`, nên nó nói chuyện với project Supabase thật. Trong app Claude có sẵn cấu hình `aurafit-web-prod` (`.claude/launch.json`).
+
+DevTools → Application → Service workers / Cache storage; Network → Offline rồi tải lại trang (app vẫn mở). Giả lập deploy mới: build lại (hoặc sửa một dòng chú thích trong `dist/sw.js` rồi chạy lại `node scripts/build-sw.mjs`) → quay lại tab → banner cập nhật. Xoá: Application → Storage → Clear site data.
 
 **Giới hạn:** hàng đợi chỉ trong bộ nhớ (tải lại / đóng tab là mất mục chưa gửi); không có Background Sync (Safari không hỗ trợ); ảnh món và AI cần mạng.

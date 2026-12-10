@@ -16,6 +16,17 @@
         "8091"
       ],
       "port": 8091
+    },
+    {
+      "name": "aurafit-web-prod",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "-w",
+        "@aurafit/mobile",
+        "preview:web"
+      ],
+      "port": 8092
     }
   ]
 }

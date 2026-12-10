@@ -9,6 +9,7 @@
     "build:web": "npm run zxing:copy && expo export -p web && npm run sw:build",
     "zxing:copy": "node scripts/copy-zxing-wasm.mjs",
     "sw:build": "node scripts/build-sw.mjs",
+    "preview:web": "node scripts/serve-dist.mjs dist 8092",
     "icons:subset": "node scripts/subset-icons.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
