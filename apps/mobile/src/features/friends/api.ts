@@ -4,10 +4,10 @@
  */
 import type { Tables } from '@aurafit/db';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { z } from 'zod';
 
 import { useAuth } from '@/lib/auth';
 import { assertSupabase, isSupabaseConfigured, supabase } from '@/lib/supabase';
+import { z } from '@/lib/zod';
 
 export const REACTIONS = ['fire', 'clap', 'heart', 'drool', 'strong'] as const;
 export type Reaction = (typeof REACTIONS)[number];

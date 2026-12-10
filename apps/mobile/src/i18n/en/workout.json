@@ -161,10 +161,6 @@
     "restPlus": "15 seconds more rest",
     "skip": "Skip",
     "finish": "Finish workout",
-    "finishTitle": "Finish workout?",
-    "finishBody": "{{done}}/{{total}} sets done. Unfinished sets won't count.",
-    "finishConfirm": "Finish",
-    "cancelSession": "Cancel workout",
     "cancelTitle": "Cancel this workout?",
     "cancelBody": "Sets you already logged are kept.",
     "swap": "Swap exercise",
@@ -181,7 +177,122 @@
       "title": "Rest is over",
       "body": "Time for your next set!"
     },
-    "quickTitle": "Quick workout"
+    "quickTitle": "Quick workout",
+    "ended": "This workout has ended.",
+    "viewSummary": "View summary"
+  },
+  "summary": {
+    "title": "{{name}} done",
+    "titleQuick": "Quick workout done",
+    "when": "{{date}} · {{from}} – {{to}}",
+    "notFound": "This workout could not be found.",
+    "backToTrain": "Back to Train",
+    "skippedOne_one": "{{count}} set of {{name}} not done – it will be logged as skipped.",
+    "skippedOne_other": "{{count}} sets of {{name}} not done – they will be logged as skipped.",
+    "skippedMany_one": "{{count}} set in {{exercises}} exercises not done – it will be logged as skipped.",
+    "skippedMany_other": "{{count}} sets in {{exercises}} exercises not done – they will be logged as skipped.",
+    "skippedSaved_one": "{{count}} set skipped.",
+    "skippedSaved_other": "{{count}} sets skipped.",
+    "noSets": "No sets logged yet. Log at least 1 set to save the workout, or cancel it.",
+    "keepTraining": "Keep training",
+    "stats": {
+      "duration": "Duration",
+      "sets": "Sets",
+      "volume": "Total volume",
+      "records": "New PRs",
+      "minutes": "min",
+      "of": "/ {{total}}",
+      "kg": "kg",
+      "recordsUnit": "records",
+      "reps_one": "{{count}} rep",
+      "reps_other": "{{count}} reps",
+      "a11y": "{{label}}: {{value}} {{unit}}"
+    },
+    "delta": {
+      "faster": "{{value}} min · faster",
+      "slower": "{{value}} min · longer",
+      "fewerSets": "{{value}} sets · fewer",
+      "moreSets": "{{value}} sets · more",
+      "volumeUp": "{{value}} · up {{pct}} %",
+      "volumeDown": "{{value}} · down {{pct}} %",
+      "same": "same as last time"
+    },
+    "compare": "Compared with last time – {{name}}, {{date}} ({{volume}} · {{sets}} sets · {{minutes}} min).",
+    "firstTime": "First time logging this session in the app – next time you'll see a comparison.",
+    "score": {
+      "pending": "Counts toward today's Training points",
+      "pendingBody": "The day's score is closed at {{hour}} AM the next morning.",
+      "closed": "Training {{points}} points · day score {{total}}",
+      "closedBody": "Score for {{date}} is closed.",
+      "view": "View",
+      "viewA11y": "See how the day's score is calculated"
+    },
+    "records": {
+      "title": "New PRs",
+      "loading": "Comparing with your history…",
+      "none": "None",
+      "kind": {
+        "est_1rm": "1RM",
+        "max_load": "Load",
+        "max_reps": "Reps",
+        "max_time": "Time"
+      },
+      "detail": {
+        "est_1rm": "{{set}} · est. 1RM {{value}} (was {{previous}})",
+        "max_load": "{{set}} · heaviest ever (was {{previous}})",
+        "max_reps": "{{set}} · most reps (was {{previous}})",
+        "max_time": "{{value}} s · longest (was {{previous}} s)"
+      }
+    },
+    "exercises": {
+      "title": "Exercises · best set",
+      "best": "Best {{set}}",
+      "bestOneRm": "Best {{set}} · 1RM ~{{oneRm}}",
+      "none": "No sets done",
+      "sets": "{{done}}/{{total}} sets",
+      "setsDone_one": "{{count}} set",
+      "setsDone_other": "{{count}} sets"
+    },
+    "muscles": {
+      "title": "Muscles trained · sets",
+      "secondary": "{{name}} (secondary)",
+      "note": "Secondary muscles count ½ set; sets with 5 or more reps in reserve don't count.",
+      "rowA11y": "{{name}}: {{sets}} sets"
+    },
+    "recovery": {
+      "title": "Effect on recovery",
+      "eta": "These muscles need about {{hours}} more hours to recover. Until then, Readiness for sessions that use them will be lower.",
+      "ready": "These muscles have recovered and are ready for a hard session.",
+      "open": "Open recovery map"
+    },
+    "rpe": {
+      "legend": "How hard was the whole session? RPE 1–10 · optional",
+      "none": "Not picked. Tap a number to record how hard the session was.",
+      "value": "{{value}} · {{desc}}",
+      "a11y": "RPE {{value}}: {{desc}}",
+      "desc": {
+        "1": "Very light, like a warm-up",
+        "2": "Very light",
+        "3": "Light",
+        "4": "Light, breathing still easy",
+        "5": "Moderate",
+        "6": "Moderate, about 4 reps left per set",
+        "7": "Hard, about 3 reps left per set",
+        "8": "Hard, about 2 reps left per set",
+        "9": "Very hard, only 1 rep left",
+        "10": "Max effort, no reps left"
+      }
+    },
+    "note": {
+      "label": "Note",
+      "placeholder": "E.g. left shoulder a bit tired on the last set",
+      "deviceOnly": "RPE and note are saved on this device only for now."
+    },
+    "save": "Save workout",
+    "done": "Done",
+    "cancel": "Cancel workout",
+    "keep": "Keep workout",
+    "saveError": "Couldn't save the workout. Check your connection and try again."
   },
   "set": {
     "title": "Log set",

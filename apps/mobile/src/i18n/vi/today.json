@@ -42,5 +42,8 @@
   "celebrateBanner": "Hôm qua là ngày xuất sắc! Xem thành tích",
   "preview": "Chế độ xem thử – đăng nhập để lưu bữa ăn, nước và điểm.",
   "noTargets": "Chưa có mục tiêu kcal. Hoàn tất onboarding để tính.",
-  "loadError": "Không tải được dữ liệu hôm nay."
+  "loadError": "Không tải được dữ liệu hôm nay.",
+  "scoreA11y": "Điểm hôm nay {{score}} trên 100, tạm tính",
+  "scoreHint": "Xem cách tính điểm",
+  "howCalculated": "Cách tính"
 }

@@ -1,24 +1,36 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { BackHeader } from '@/features/coach/components/BackHeader';
 import { localNowMin } from '@/features/coach/lib/clock';
-import { asMealSlot, draftFromAnalysis, slotForTime, type MealDraft } from '@/features/nutrition/analysis';
+import { asMealSlot, draftFromAnalysis, slotForTime } from '@/features/nutrition/analysis';
 import { QuotaExceededError, useAnalyzeText, useSaveMeal } from '@/features/nutrition/api';
 import { DraftEditor, useDraftEditing } from '@/features/nutrition/components/DraftEditor';
+import { useMealDraft } from '@/features/nutrition/draft';
+import { useIsOnline } from '@/features/pwa/useIsOnline';
 import { useAuth } from '@/lib/auth';
 import { Button, Screen, Text, TextField, haptics } from '@/ui';
 
 /** Mô tả bữa ăn (NUT-04): text (or keyboard dictation) → analyze-text → edit → save. */
 export default function TextLogScreen() {
-  const { t } = useTranslation(['nutrition', 'common']);
+  const { t } = useTranslation(['nutrition', 'common', 'pwa']);
+  const online = useIsOnline();
   const router = useRouter();
   const params = useLocalSearchParams<{ slot?: string }>();
   const { user } = useAuth();
   const slot = params.slot ? asMealSlot(params.slot) : slotForTime(localNowMin());
   const [text, setText] = useState('');
-  const [draft, setDraft] = useState<MealDraft | null>(null);
+  // The draft lives in the shared store so the item editor (screen 62) can change its items.
+  const stored = useMealDraft((s) => s.draft);
+  const setDraft = useMealDraft((s) => s.setDraft);
+  const draft = stored?.source === 'text' ? stored : null;
+  useEffect(
+    () => () => {
+      if (useMealDraft.getState().draft?.source === 'text') useMealDraft.getState().setDraft(null);
+    },
+    [],
+  );
   const editing = useDraftEditing(draft);
   const analyze = useAnalyzeText();
   const save = useSaveMeal();
@@ -49,6 +61,7 @@ export default function TextLogScreen() {
       {
         onSuccess: () => {
           haptics.success();
+          setDraft(null);
           router.back();
         },
         onError: () => haptics.error(),
@@ -77,12 +90,17 @@ export default function TextLogScreen() {
             {t('nutrition:add.previewOnly')}
           </Text>
         ) : null}
+        {!online ? (
+          <Text variant="footnote" color="secondary">
+            {t('pwa:offline.needsNetwork')}
+          </Text>
+        ) : null}
         <Button
           title={draft ? t('nutrition:text.reanalyze') : t('nutrition:text.analyze')}
           variant={draft ? 'gray' : 'filled'}
           symbol="sparkles"
           loading={analyze.isPending}
-          disabled={!user || text.trim().length < 2}
+          disabled={!user || !online || text.trim().length < 2}
           onPress={run}
         />
         {analyze.isError ? (

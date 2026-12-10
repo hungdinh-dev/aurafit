@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>AuraFit – Sửa món AI đoán</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>
+body{margin:0}
+.af{--font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue','Segoe UI',Roboto,sans-serif;--num:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,sans-serif;font-family:var(--font);color:var(--label);background:var(--bg);-webkit-font-smoothing:antialiased;box-sizing:border-box}
+.af *{box-sizing:border-box}
+.af.dark{--bg:#000000;--bg-elev:#0E0E10;--surface:#1C1C1E;--surface-2:#2C2C2E;--surface-3:#3A3A3C;--label:#FFFFFF;--label-2:#A1A1A8;--label-3:#8E8E93;--sep:#38383A;--fill:rgba(120,120,128,0.32);--fill-2:rgba(120,120,128,0.20);--accent:#4BE3A7;--accent-text:#4BE3A7;--on-accent:#00140C;--accent-soft:rgba(75,227,167,0.16);--success:#30D158;--warning:#FFB340;--danger:#FF6961;--danger-soft:rgba(255,69,58,0.16);--info:#5AB0FF;--protein:#8F84FF;--carb:#5AB0FF;--fat:#FFB36B;--sugar:#F58FB4;--water:#40C8E0;--sleep:#A79FFF;--fiber:#7BD88F;--rec-0:#4BE3A7;--rec-1:#6E6B7C;--rec-2:#A0678F;--rec-3:#D0577F;--rec-4:#FF6A8A;--glass-bg:rgba(28,28,30,0.72);--glass-solid:#2C2C2E;--glass-border:rgba(255,255,255,0.22);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.16),0 10px 30px rgba(0,0,0,0.5);--accent-glass:rgba(75,227,167,0.88);--scrim:rgba(0,0,0,0.55);--shadow-card:none}
+.af.light{--bg:#F2F2F7;--bg-elev:#FFFFFF;--surface:#FFFFFF;--surface-2:#F2F2F7;--surface-3:#E5E5EA;--label:#000000;--label-2:#636366;--label-3:#6E6E73;--sep:#D1D1D6;--fill:rgba(120,120,128,0.16);--fill-2:rgba(120,120,128,0.10);--accent:#0B7A53;--accent-text:#096B49;--on-accent:#FFFFFF;--accent-soft:rgba(11,122,83,0.10);--success:#1B7F37;--warning:#B25000;--danger:#D70015;--danger-soft:rgba(215,0,21,0.08);--info:#0062CC;--protein:#5E52E0;--carb:#1A6DBF;--fat:#A8590F;--sugar:#B83A72;--water:#08758C;--sleep:#6F63E0;--fiber:#2B7A3E;--rec-0:#12A272;--rec-1:#A9A6B8;--rec-2:#C27AA8;--rec-3:#D9507B;--rec-4:#E8335F;--glass-bg:rgba(250,250,252,0.72);--glass-solid:#FFFFFF;--glass-border:rgba(0,0,0,0.08);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.9),0 8px 24px rgba(0,0,0,0.10);--accent-glass:rgba(11,122,83,0.92);--scrim:rgba(0,0,0,0.28);--shadow-card:0 1px 2px rgba(0,0,0,0.04)}
+.af .glass{background:var(--glass-bg);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:0.5px solid var(--glass-border);box-shadow:var(--glass-shadow)}
+.af .glass-accent{background:var(--accent-glass);color:var(--on-accent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:0.5px solid rgba(255,255,255,0.45);box-shadow:inset 0 1px 0 rgba(255,255,255,0.5),0 10px 26px rgba(75,227,167,0.28)}
+@media (prefers-reduced-transparency: reduce){.af .glass{background:var(--glass-solid);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media (prefers-contrast: more){.af .glass{background:var(--glass-solid);border:1px solid var(--label-3)}}
+.af .num{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
+.af a{color:var(--accent-text);text-decoration:none}
+.af .scroll{overflow-y:auto;scrollbar-width:none}
+.af .scroll::-webkit-scrollbar{display:none}
+.af .scroll>*{flex-shrink:0}
+.af button{font-family:inherit;cursor:pointer}
+.af :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Bổ sung chung cho nhóm màn lõi (61–67) */
+.af.dark{--seg-on:var(--surface-3);--seg-shadow:none;--warning-soft:rgba(255,179,64,0.14);--success-soft:rgba(48,209,88,0.14);--track:var(--surface-3);--photo:#4A4220;--photo-ink:#C9B98A}
+.af.light{--seg-on:var(--surface);--seg-shadow:0 1px 3px rgba(0,0,0,0.12);--warning-soft:rgba(178,80,0,0.08);--success-soft:rgba(27,127,55,0.08);--track:var(--surface-3);--photo:#E8DDBF;--photo-ink:#6B5A2E}
+.af button{color:var(--label);font-size:inherit}
+.af h1,.af h2,.af h3,.af p,.af fieldset{margin:0}
+.af fieldset{border:0;padding:0;min-width:0}
+.af legend{padding:0}
+.af .h1{font-size:34px;font-weight:700;line-height:1.12}
+.af .hbtn{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;color:var(--label);padding:0;flex:none}
+.af .card{background:var(--surface);border-radius:26px;box-shadow:var(--shadow-card);overflow:hidden}
+.af .cap{font-size:13px;line-height:1.4;color:var(--label-2)}
+.af .sec{font-size:13px;line-height:1.3;color:var(--label-2);padding:0 16px}
+.af .seg{display:flex;background:var(--fill-2);border-radius:12px}
+.af .seg button{flex:1;min-width:0;height:44px;padding:3px;border:0;background:none;font-size:15px;color:var(--label)}
+.af .seg button>span{display:flex;align-items:center;justify-content:center;height:100%;border-radius:9px;white-space:nowrap}
+.af .stp{width:44px;height:44px;flex:none;border:0;border-radius:22px;background:var(--fill);color:var(--label);display:flex;align-items:center;justify-content:center;padding:0}
+.af .btn{height:50px;border-radius:25px;border:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:600;padding:0 18px;white-space:nowrap}
+.af .btn-pri{background:var(--accent);color:var(--on-accent)}
+.af .btn-sec{background:var(--fill);color:var(--label)}
+.af .btn-danger{background:var(--danger-soft);color:var(--danger)}
+.af .sw{width:59px;height:44px;padding:0 4px;border:0;background:none;display:flex;align-items:center;flex:none}
+.af .sw>span{width:51px;height:31px;border-radius:16px;padding:2px;display:flex}
+.af .sw>span>span{width:27px;height:27px;border-radius:14px;background:#FFFFFF;box-shadow:0 2px 6px rgba(0,0,0,0.2)}
+.af .row{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 16px}
+.af .act{width:100%;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 16px;border:0;background:none;text-align:left;color:var(--label);font-size:17px}
+.af .bar{position:absolute;left:16px;right:16px;bottom:26px;border-radius:33px;padding:8px;display:flex;align-items:center;gap:8px;z-index:5}
+.af .toast{position:absolute;left:16px;right:16px;border-radius:18px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:10px;min-height:56px;font-size:15px;color:var(--label);z-index:9}
+.af .link{background:none;border:0;padding:0 10px;min-height:44px;min-width:44px;color:var(--accent-text);font-size:15px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.af .chip{min-height:44px;padding:0 14px;border-radius:22px;border:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:500;white-space:nowrap}
+.af .input{width:100%;height:50px;border-radius:14px;border:0;background:var(--surface-2);color:var(--label);padding:0 16px;font-size:17px;font-family:inherit;outline:none}
+.af.light .input{background:var(--surface);border:0.5px solid var(--sep)}
+.af .input::placeholder{color:var(--label-2)}
+.af .input:focus-visible{outline:2px solid var(--accent);outline-offset:0}
+.af .scrim{position:absolute;inset:0;background:var(--scrim);z-index:7}
+.af .sheet{position:absolute;left:0;right:0;bottom:0;background:var(--bg-elev);border-radius:34px 34px 0 0;padding:8px 16px 34px;z-index:8;display:flex;flex-direction:column;gap:12px}
+.af .grab{align-self:center;width:36px;height:5px;border-radius:3px;background:var(--label-3);flex:none}
+.af .dialog{position:absolute;left:28px;right:28px;background:var(--bg-elev);border-radius:26px;padding:20px 16px 12px;z-index:8;display:flex;flex-direction:column;gap:8px;box-shadow:0 20px 60px rgba(0,0,0,0.35)}
+.af .tile{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none;background:var(--fill-2)}
+.af .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.af .track{height:4px;border-radius:2px;background:var(--track);overflow:hidden}
+.af .track>span{display:block;height:100%;border-radius:2px}
+</style></helmet>
+<div class="{{ themeClass }}" style="width: 390px; height: 1340px; position: relative; overflow: hidden">
+  <div class="scrim"></div>
+  <div role="dialog" aria-modal="true" aria-labelledby="sheet-title" style="position: absolute; left: 0; right: 0; top: 10px; bottom: 0; z-index: 8; background: var(--bg-elev); border-radius: 34px 34px 0 0; padding: 8px 16px 120px; display: flex; flex-direction: column; gap: 18px">
+    <span class="grab" aria-hidden="true"></span>
+
+    <header style="display: flex; align-items: center; justify-content: space-between; margin-top: -8px">
+      <a href="MealDetail.dc.html" class="link" style="font-size: 17px; font-weight: 400; padding: 0 8px 0 0">Huỷ</a>
+      <h1 id="sheet-title" style="font-size: 17px; font-weight: 600">Sửa món</h1>
+      <span style="width: 44px" aria-hidden="true"></span>
+    </header>
+
+    <section class="card" aria-label="Độ tin cậy của AI" style="padding: 14px 16px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; align-items: flex-start; gap: 12px">
+        <span class="tile" style="color: {{ conf.color }}">
+          <sc-if value="{{ conf.isMid }}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path></svg></sc-if>
+          <sc-if value="{{ conf.isLow }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9.5 16.5h-19z"></path><path d="M12 10v4.5M12 17.4v.1"></path></svg></sc-if>
+          <sc-if value="{{ conf.isUser }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.7 2.7L16 9.5"></path></svg></sc-if>
+        </span>
+        <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 15px; font-weight: 600">{{ conf.title }}</span>
+          <span class="cap">{{ conf.desc }}</span>
+        </span>
+      </div>
+      <div role="img" aria-label="{{ conf.aria }}" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px">
+        <sc-for list="{{ confSteps }}" as="c" hint-placeholder-count="3">
+          <span style="display: flex; flex-direction: column; gap: 4px">
+            <span style="height: 4px; border-radius: 2px; background: {{ c.bg }}"></span>
+            <span style="font-size: 12px; color: {{ c.color }}; font-weight: {{ c.weight }}">{{ c.label }}</span>
+          </span>
+        </sc-for>
+      </div>
+    </section>
+
+    <sc-if value="{{ isLow }}" hint-placeholder-val="{{ false }}">
+      <section aria-label="AI chưa chắc" style="border-radius: 22px; background: var(--warning-soft); padding: 14px 14px 14px 16px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; gap: 10px; align-items: flex-start">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--warning); flex: none; margin-top: 1px"><path d="M12 3.5l9.5 16.5h-19z"></path><path d="M12 10v4.5M12 17.4v.1"></path></svg>
+          <span style="display: flex; flex-direction: column; gap: 2px">
+            <strong style="font-size: 15px; font-weight: 600">AI chưa chắc – hãy kiểm tra khẩu phần</strong>
+            <span style="font-size: 13px; line-height: 1.4">Ảnh giống 2 món. Chạm món đúng, số liệu đổi ngay, không tốn thêm lượt AI.</span>
+          </span>
+        </div>
+        <div role="radiogroup" aria-label="Chọn món đúng" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+          <sc-for list="{{ lowOptions }}" as="o" hint-placeholder-count="2">
+            <button role="radio" aria-checked="{{ o.checked }}" onClick="{{ o.pick }}" style="min-height: 76px; border-radius: 16px; border: 0; box-shadow: {{ o.ring }}; background: var(--surface); padding: 10px 12px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; text-align: left; color: var(--label)">
+              <span style="display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600">
+                <span aria-hidden="true" style="width: 18px; height: 18px; border-radius: 9px; flex: none; box-shadow: {{ o.dotRing }}; background: {{ o.dotBg }}"></span>{{ o.name }}</span>
+              <span class="cap">{{ o.meta }}</span>
+            </button>
+          </sc-for>
+        </div>
+      </section>
+    </sc-if>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <label for="food-name" class="sec">Tên món</label>
+      <div style="position: relative">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="position: absolute; left: 14px; top: 16px; color: var(--label-2)"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg>
+        <input id="food-name" class="input" type="search" autocomplete="off" value="{{ queryValue }}" onChange="{{ onQuery }}" placeholder="Tìm món, ví dụ “cơm tấm”" style="padding-left: 42px">
+      </div>
+      <sc-if value="{{ showSug }}" hint-placeholder-val="{{ true }}">
+        <section class="card" aria-label="{{ sugTitle }}">
+          <div class="cap" style="padding: 12px 16px 4px">{{ sugTitle }}</div>
+          <sc-for list="{{ suggestions }}" as="s" hint-placeholder-count="3">
+            <button onClick="{{ s.pick }}" aria-pressed="{{ s.pressed }}" style="width: 100%; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 16px; border: 0; border-top: {{ s.border }}; background: none; text-align: left; color: var(--label)">
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px">{{ s.name }}</span><span class="cap">{{ s.meta }}</span></span>
+              <sc-if value="{{ s.on }}" hint-placeholder-val="{{ false }}">
+                <span style="display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: var(--accent-text)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Đang chọn</span>
+              </sc-if>
+              <sc-if value="{{ s.off }}" hint-placeholder-val="{{ true }}">
+                <span style="font-size: 15px; font-weight: 600; color: var(--accent-text)">Chọn</span>
+              </sc-if>
+            </button>
+          </sc-for>
+          <sc-if value="{{ noMatch }}" hint-placeholder-val="{{ false }}">
+            <p class="cap" style="padding: 8px 16px 14px">Không có món khớp. Thử tên ngắn hơn, ví dụ “cơm tấm”.</p>
+          </sc-if>
+        </section>
+      </sc-if>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span class="sec" id="unit-label">Khẩu phần</span>
+      <div class="seg" role="group" aria-labelledby="unit-label">
+        <sc-for list="{{ units }}" as="u" hint-placeholder-count="5">
+          <button onClick="{{ u.pick }}" aria-pressed="{{ u.pressed }}"><span style="background: {{ u.bg }}; font-weight: {{ u.weight }}; box-shadow: {{ u.shadow }}">{{ u.label }}</span></button>
+        </sc-for>
+      </div>
+      <section class="card" style="padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <button class="stp" onClick="{{ dec }}" aria-label="Bớt khẩu phần"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+          <div aria-live="polite" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px">
+            <span><span class="num" style="font-size: 28px">{{ qtyText }}</span><span style="font-size: 17px"> {{ unitText }}</span></span>
+            <span class="cap">{{ gramsText }}</span>
+          </div>
+          <button class="stp" onClick="{{ inc }}" aria-label="Thêm khẩu phần"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+        </div>
+        <div role="group" aria-label="Chọn nhanh khẩu phần" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+          <sc-for list="{{ quick }}" as="q" hint-placeholder-count="4">
+            <button class="chip" onClick="{{ q.pick }}" aria-pressed="{{ q.pressed }}" aria-label="{{ q.aria }}" style="padding: 0 4px; font-weight: 600; background: {{ q.bg }}; color: {{ q.color }}">{{ q.label }}</button>
+          </sc-for>
+        </div>
+        <p class="cap" style="display: flex; align-items: center; gap: 6px">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"></path></svg>{{ aiLine }}</p>
+      </section>
+    </div>
+
+    <section class="card" aria-label="Dinh dưỡng sau khi sửa" style="padding: 16px; display: flex; flex-direction: column; gap: 12px">
+      <div aria-live="polite" style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
+        <span><span class="num" style="font-size: 34px">{{ kcalText }}</span><span style="font-size: 15px; color: var(--label-2)"> kcal</span></span>
+        <span class="cap" style="text-align: right">{{ deltaText }}</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{ macros }}" as="m" hint-placeholder-count="4">
+          <span style="display: flex; flex-direction: column; gap: 2px">
+            <span class="cap" style="display: flex; align-items: center; gap: 5px"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 4px; flex: none; background: {{ m.color }}"></span>{{ m.name }}</span>
+            <span class="num" style="font-size: 17px">{{ m.value }}</span>
+          </span>
+        </sc-for>
+      </div>
+    </section>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span class="sec">Thành phần dễ bị sót hoặc sai</span>
+      <div role="group" aria-label="Thêm thành phần ẩn" style="display: flex; flex-wrap: wrap; gap: 8px">
+        <sc-for list="{{ extras }}" as="x" hint-placeholder-count="5">
+          <button class="chip" onClick="{{ x.toggle }}" aria-pressed="{{ x.pressed }}" style="background: {{ x.bg }}; color: {{ x.color }}">
+            <sc-if value="{{ x.on }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></sc-if>
+            <sc-if value="{{ x.off }}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></sc-if>
+            {{ x.label }}<span style="color: var(--label-2); font-weight: 400">{{ x.kcal }}</span></button>
+        </sc-for>
+      </div>
+      <p class="cap" style="padding: 0 16px">AI hay bỏ sót dầu mỡ và nước chấm vì khó thấy trong ảnh. Chạm để cộng vào món.</p>
+    </div>
+  </div>
+
+  <div class="glass bar" style="z-index: 9">
+    <sc-if value="{{ notConfirmDel }}" hint-placeholder-val="{{ true }}">
+      <button class="btn btn-danger" onClick="{{ askDel }}" style="padding: 0 16px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"></path><path d="M9.5 7V4.5h5V7"></path><path d="M6 7l1 13h10l1-13"></path></svg>Xoá món</button>
+      <a href="MealDetail.dc.html" class="btn btn-pri" style="flex: 1">Lưu · {{ kcalText }} kcal</a>
+    </sc-if>
+    <sc-if value="{{ confirmDel }}" hint-placeholder-val="{{ false }}">
+      <span role="alert" style="flex: 1; padding-left: 8px; font-size: 15px; font-weight: 600">Xoá món này khỏi bữa?</span>
+      <button class="btn btn-sec" onClick="{{ cancelDel }}">Giữ</button>
+      <a href="MealDetail.dc.html" class="btn btn-danger">Xoá</a>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"state":{"editor":"enum","options":["default","low-confidence"],"default":"default"},"$preview":{"width":390,"height":1340}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = this.initial();
+  }
+  initial() {
+    return { dish: 'tamSuon', unit: 'đĩa', grams: 350, query: null, extras: {}, confirmed: false, confirmDel: false };
+  }
+  componentDidUpdate(prev) {
+    if (prev.state !== this.props.state) this.setState(this.initial());
+  }
+  renderVals() {
+    const t = this.props.theme ?? 'dark';
+    const low = (this.props.state ?? 'default') === 'low-confidence';
+    const st = this.state;
+    const AI = 'tamSuon';
+    const D = {
+      tamSuon: { name: 'Cơm tấm sườn', g: 350, kcal: 590, p: 30, c: 72, f: 20, s: 6, similar: ['tamSuonBiCha', 'tamSuonTrung', 'tamBiCha'] },
+      tamSuonBiCha: { name: 'Cơm tấm sườn bì chả', g: 420, kcal: 785, p: 40, c: 84, f: 32, s: 8, similar: ['tamSuon', 'tamSuonTrung', 'tamBiCha'] },
+      tamSuonTrung: { name: 'Cơm tấm sườn trứng', g: 400, kcal: 700, p: 38, c: 74, f: 28, s: 6, similar: ['tamSuon', 'tamSuonBiCha', 'tamBiCha'] },
+      tamBiCha: { name: 'Cơm tấm bì chả', g: 380, kcal: 620, p: 30, c: 80, f: 20, s: 7, similar: ['tamSuon', 'tamSuonBiCha', 'tamSuonTrung'] },
+      gaXoiMo: { name: 'Cơm gà xối mỡ', g: 380, kcal: 560, p: 40, c: 60, f: 18, s: 1, similar: ['gaXe', 'tamSuon', 'tamSuonBiCha'] },
+      gaXe: { name: 'Cơm gà xé', g: 360, kcal: 520, p: 36, c: 62, f: 14, s: 2, similar: ['gaXoiMo', 'tamSuon', 'tamBiCha'] }
+    };
+    const X = [
+      { id: 'oil', label: 'Dầu mỡ thêm', kcal: 45, p: 0, c: 0, f: 5, s: 0 },
+      { id: 'scallion', label: 'Mỡ hành', kcal: 40, p: 0, c: 1, f: 4, s: 0 },
+      { id: 'sauce', label: 'Nước mắm pha', kcal: 25, p: 0, c: 6, f: 0, s: 5 },
+      { id: 'egg', label: 'Trứng ốp la', kcal: 90, p: 6, c: 0, f: 7, s: 0 },
+      { id: 'pickle', label: 'Đồ chua', kcal: 10, p: 0, c: 2, f: 0, s: 2 }
+    ];
+    const d = D[st.dish];
+    const unitG = (u) => ({ 'tô': 450, 'chén': 180, 'đĩa': d.g, 'miếng': 120, 'gam': 1 })[u];
+    const comma = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
+    const nice = (q) => {
+      const r = Math.round(q * 10) / 10;
+      const w = Math.floor(r);
+      if (Math.abs(r - w - 0.5) < 1e-9) return (w ? String(w) : '') + '½';
+      return comma(r);
+    };
+    const isGam = st.unit === 'gam';
+    const ug = unitG(st.unit);
+    const qty = st.grams / ug;
+    const onGrid = isGam ? true : Math.abs(qty * 2 - Math.round(qty * 2)) < 0.02;
+    const pick = (id) => () => this.setState({ dish: id, grams: D[id].g, unit: 'đĩa', query: null, confirmed: true });
+
+    const userChanged = st.confirmed || st.dish !== AI;
+    const level = userChanged ? 'user' : (low ? 'low' : 'mid');
+    const CONF = {
+      mid: { title: 'AI đoán · độ tin cậy Vừa', desc: 'Món nhiều thành phần, phần dưới cơm khó thấy. Hãy xem lại tên và khẩu phần.', color: 'var(--label)', aria: 'Độ tin cậy của AI: Vừa, mức 2 trên 3' },
+      low: { title: 'AI đoán · độ tin cậy Thấp', desc: 'Ảnh hơi tối và giống nhiều món. Chọn món đúng bên dưới.', color: 'var(--warning)', aria: 'Độ tin cậy của AI: Thấp, mức 1 trên 3' },
+      user: { title: 'Bạn đã xác nhận món', desc: 'Số liệu lấy từ thư viện món, không tốn thêm lượt AI.', color: 'var(--accent-text)', aria: 'Món đã được bạn xác nhận' }
+    };
+    const conf = Object.assign({ isMid: level === 'mid', isLow: level === 'low', isUser: level === 'user' }, CONF[level]);
+    const levelIdx = level === 'low' ? 0 : (level === 'mid' ? 1 : 2);
+    const confSteps = ['Thấp', 'Vừa', 'Cao'].map((label, i) => ({
+      label,
+      bg: i <= levelIdx ? (level === 'user' ? 'var(--accent)' : (level === 'low' ? 'var(--warning)' : 'var(--label-2)')) : 'var(--track)',
+      color: i === levelIdx ? 'var(--label)' : 'var(--label-2)',
+      weight: i === levelIdx ? '600' : '400'
+    }));
+
+    const lowOptions = ['tamSuon', 'gaXoiMo'].map((id) => {
+      const on = st.dish === id && st.confirmed;
+      return {
+        name: D[id].name,
+        meta: '1 đĩa ≈ ' + D[id].g + ' g · ' + D[id].kcal + ' kcal',
+        checked: on ? 'true' : 'false',
+        ring: on ? 'inset 0 0 0 2px var(--accent)' : 'inset 0 0 0 1px var(--sep)',
+        dotRing: on ? 'inset 0 0 0 5px var(--accent)' : 'inset 0 0 0 2px var(--label-3)',
+        dotBg: on ? 'var(--on-accent)' : 'transparent',
+        pick: pick(id)
+      };
+    });
+
+    const typed = st.query !== null && st.query.trim() !== '' && st.query.trim() !== d.name;
+    let ids;
+    if (typed) {
+      const q = st.query.trim().toLowerCase();
+      ids = Object.keys(D).filter((k) => D[k].name.toLowerCase().indexOf(q) !== -1).slice(0, 4);
+    } else {
+      ids = d.similar;
+    }
+    const suggestions = ids.map((id, i) => {
+      const on = id === st.dish;
+      return {
+        name: D[id].name,
+        meta: '1 đĩa ≈ ' + D[id].g + ' g · ' + D[id].kcal + ' kcal',
+        border: i === 0 ? '0' : '0.5px solid var(--sep)',
+        pressed: on ? 'true' : 'false',
+        on, off: !on,
+        pick: pick(id)
+      };
+    });
+
+    const units = ['tô', 'chén', 'đĩa', 'miếng', 'gam'].map((u) => {
+      const on = st.unit === u;
+      return {
+        label: u,
+        pressed: on ? 'true' : 'false',
+        bg: on ? 'var(--seg-on)' : 'transparent',
+        weight: on ? '600' : '400',
+        shadow: on ? 'var(--seg-shadow)' : 'none',
+        pick: () => this.setState({ unit: u })
+      };
+    });
+
+    const stepG = isGam ? 10 : ug * 0.5;
+    const dec = () => {
+      if (isGam) { this.setState({ grams: Math.max(10, st.grams - 10) }); return; }
+      const q2 = Math.max(0.5, Math.ceil(qty * 2 - 0.02) / 2 - 0.5);
+      this.setState({ grams: q2 * ug });
+    };
+    const inc = () => {
+      if (isGam) { this.setState({ grams: Math.min(2000, st.grams + 10) }); return; }
+      const q2 = Math.min(10, Math.floor(qty * 2 + 0.02) / 2 + 0.5);
+      this.setState({ grams: q2 * ug });
+    };
+    const quick = [0.5, 1, 1.5, 2].map((m) => {
+      const g = m * (isGam ? d.g : ug);
+      const on = Math.abs(st.grams - g) < 1;
+      const lbl = isGam ? Math.round(g) + ' g' : nice(m);
+      return {
+        label: lbl,
+        aria: isGam ? lbl : lbl + ' ' + st.unit,
+        pressed: on ? 'true' : 'false',
+        bg: on ? 'var(--accent-soft)' : 'var(--fill-2)',
+        color: on ? 'var(--accent-text)' : 'var(--label)',
+        pick: () => this.setState({ grams: g })
+      };
+    });
+
+    const fromLib = userChanged && st.dish !== AI;
+    let aiLine = (fromLib ? 'Thư viện món: 1 đĩa ≈ ' : 'AI ước tính 1 đĩa ≈ ') + d.g + ' g';
+    if (!isGam && st.unit !== 'đĩa') aiLine += ' · 1 ' + st.unit + ' ≈ ' + ug + ' g';
+
+    const factor = st.grams / d.g;
+    const on = X.filter((x) => st.extras[x.id]);
+    const sum = (k) => on.reduce((a, x) => a + x[k], 0);
+    const kcal = Math.round(d.kcal * factor) + sum('kcal');
+    const extraK = sum('kcal');
+    const macros = [
+      { name: 'Protein', value: Math.round(d.p * factor + sum('p')) + ' g', color: 'var(--protein)' },
+      { name: 'Carb', value: Math.round(d.c * factor + sum('c')) + ' g', color: 'var(--carb)' },
+      { name: 'Fat', value: Math.round(d.f * factor + sum('f')) + ' g', color: 'var(--fat)' },
+      { name: 'Đường', value: Math.round(d.s * factor + sum('s')) + ' g', color: 'var(--sugar)' }
+    ];
+    let deltaText = 'AI đoán ban đầu 590 kcal';
+    if (kcal === 590 && !userChanged) deltaText = 'Theo ước tính của AI';
+    if (extraK) deltaText = 'Gồm +' + extraK + ' kcal thành phần thêm';
+
+    const extras = X.map((x) => {
+      const sel = !!st.extras[x.id];
+      return {
+        label: x.label,
+        kcal: '+' + x.kcal,
+        on: sel, off: !sel,
+        pressed: sel ? 'true' : 'false',
+        bg: sel ? 'var(--accent-soft)' : 'var(--fill-2)',
+        color: sel ? 'var(--accent-text)' : 'var(--label)',
+        toggle: () => this.setState({ extras: Object.assign({}, st.extras, { [x.id]: !sel }) })
+      };
+    });
+
+    return {
+      themeClass: 'af ' + (t === 'light' ? 'light' : 'dark'),
+      conf, confSteps,
+      isLow: low,
+      lowOptions,
+      queryValue: st.query === null ? d.name : st.query,
+      onQuery: (e) => this.setState({ query: e && e.target ? e.target.value : '' }),
+      showSug: !low || typed,
+      sugTitle: typed ? 'Kết quả trong thư viện món' : 'Món tương tự',
+      suggestions,
+      noMatch: typed && suggestions.length === 0,
+      units,
+      qtyText: isGam ? String(Math.round(st.grams)) : (onGrid ? '' : '≈ ') + nice(qty),
+      unitText: isGam ? 'g' : st.unit,
+      gramsText: isGam ? '≈ ' + comma(st.grams / d.g) + ' đĩa' : '≈ ' + Math.round(st.grams) + ' g',
+      dec, inc, stepG,
+      quick,
+      aiLine,
+      kcalText: kcal.toLocaleString('vi-VN'),
+      deltaText,
+      macros,
+      extras,
+      notConfirmDel: !st.confirmDel,
+      confirmDel: st.confirmDel,
+      askDel: () => this.setState({ confirmDel: true }),
+      cancelDel: () => this.setState({ confirmDel: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

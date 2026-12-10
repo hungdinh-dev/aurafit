@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { haptics } from './haptics';
-import { Symbol } from './Symbol';
+import { SymbolIcon } from './Symbol';
 import { Text } from './Text';
 import { MIN_TOUCH, radii, spacing } from './theme';
 import { useTheme } from './useTheme';
@@ -64,7 +64,7 @@ export function Stepper({
           styles.btn,
           { backgroundColor: colors.fill, opacity: !canDec ? 0.35 : pressed ? 0.6 : 1 },
         ]}>
-        <Symbol name="minus" size={16} weight="semibold" />
+        <SymbolIcon name="minus" size={16} weight="semibold" />
       </Pressable>
       {format ? (
         <Text variant="metric" style={styles.value} numberOfLines={1}>
@@ -79,7 +79,7 @@ export function Stepper({
           styles.btn,
           { backgroundColor: colors.fill, opacity: !canInc ? 0.35 : pressed ? 0.6 : 1 },
         ]}>
-        <Symbol name="plus" size={16} weight="semibold" />
+        <SymbolIcon name="plus" size={16} weight="semibold" />
       </Pressable>
     </View>
   );

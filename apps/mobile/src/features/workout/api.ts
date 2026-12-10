@@ -6,13 +6,21 @@
 import { time, workout } from '@aurafit/core';
 import type { Json, Tables, TablesInsert } from '@aurafit/db';
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
-import { z } from 'zod';
 
 import { useAuth } from '@/lib/auth';
 import { deviceTimeZone } from '@/lib/locale';
 import { assertSupabase, isSupabaseConfigured, supabase } from '@/lib/supabase';
+import { z } from '@/lib/zod';
 
 import { useWorkoutStore } from './store';
+import {
+  bestsFromHistory,
+  mergeBests,
+  previousComparable,
+  totalsOf,
+  type ComparableRef,
+  type SessionTotals,
+} from './summary';
 
 // ---------------------------------------------------------------------------------------------
 // Keys & helpers
@@ -27,6 +35,10 @@ export const workoutKeys = {
   records: (userId: string, slug: string) => ['workout', 'records', userId, slug] as const,
   history: (userId: string, slug: string) => ['workout', 'history', userId, slug] as const,
   readiness: (userId: string, day: string) => ['workout', 'readiness', userId, day] as const,
+  session: (userId: string, id: string) => ['workout', 'session', userId, id] as const,
+  priorBests: (userId: string, beforeIso: string, slugs: string) => ['workout', 'priorBests', userId, beforeIso, slugs] as const,
+  previous: (userId: string, id: string) => ['workout', 'previous', userId, id] as const,
+  dayScore: (userId: string, day: string) => ['workout', 'dayScore', userId, day] as const,
 };
 
 /** True when data can be read from / written to Supabase (signed in + configured). */
@@ -769,6 +781,185 @@ export function useReadinessData(today: string) {
         kcalTargetYesterday: y?.kcal_target ?? null,
         restingHr: t?.resting_hr ?? null,
       };
+    },
+  });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Workout summary (screen 65 · WRK-04 / WRK-07) – read-only
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** True for a `workout_sessions.id` (preview sessions use `local-…`). */
+export const isServerSessionId = (id: string | null | undefined): id is string => !!id && UUID_RE.test(id);
+
+export interface SessionDetail {
+  id: string;
+  localDate: string;
+  startedAt: string;
+  endedAt: string | null;
+  status: string;
+  plannedSessionId: string | null;
+  /** Name of the planned session; null for a quick session. */
+  plannedName: string | null;
+  profileKind: workout.EquipmentProfileKind | null;
+  sets: workout.SetLog[];
+}
+
+/** One session with its sets (a past session opened from history, or after a reload elsewhere). */
+export function useWorkoutSessionDetail(sessionId: string | undefined) {
+  const qc = useQueryClient();
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: workoutKeys.session(user?.id ?? 'anonymous', sessionId ?? ''),
+    enabled: !!user && isSupabaseConfigured && isServerSessionId(sessionId),
+    queryFn: async (): Promise<SessionDetail | null> => {
+      assertSupabase();
+      const ids = await exerciseIds(qc);
+      const { data, error } = await supabase
+        .from('workout_sessions')
+        .select(
+          'id, local_date, started_at, ended_at, status, planned_session_id, planned_sessions(name), equipment_profiles(kind), set_logs(id, session_id, exercise_id, set_no, load_kg, reps, duration_sec, rir, rpe, is_warmup, completed_at, added_load_kg, side)'
+        )
+        .eq('id', sessionId!)
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) return null;
+      const kind = kindSchema.safeParse(data.equipment_profiles?.kind);
+      return {
+        id: data.id,
+        localDate: data.local_date,
+        startedAt: data.started_at,
+        endedAt: data.ended_at,
+        status: data.status,
+        plannedSessionId: data.planned_session_id,
+        plannedName: data.planned_sessions?.name ?? null,
+        profileKind: kind.success ? kind.data : null,
+        sets: data.set_logs
+          .flatMap((r) => toSetLog(r, ids) ?? [])
+          .sort((a, b) => Date.parse(a.completedAt) - Date.parse(b.completedAt)),
+      };
+    },
+  });
+}
+
+/** Earlier sets read for PR comparison (newest first); older bests come from `personal_records`. */
+const PRIOR_SETS_LIMIT = 1000;
+const RECORD_KINDS: readonly string[] = ['max_load', 'est_1rm', 'max_reps', 'max_time'];
+
+/**
+ * WRK-07: bests per exercise from before `beforeIso` – earlier `set_logs` plus any server-written
+ * `personal_records` – so the summary can tell which sets of the session are new records.
+ */
+export function usePriorBests(slugs: readonly string[], beforeIso: string | undefined) {
+  const qc = useQueryClient();
+  const { user } = useAuth();
+  const key = [...new Set(slugs)].sort().join(',');
+  return useQuery({
+    queryKey: workoutKeys.priorBests(user?.id ?? 'anonymous', beforeIso ?? '', key),
+    enabled: !!user && isSupabaseConfigured && !!beforeIso && key.length > 0,
+    staleTime: 5 * 60_000,
+    queryFn: async (): Promise<Record<string, workout.PersonalBests>> => {
+      assertSupabase();
+      const ids = await exerciseIds(qc);
+      const exerciseIdList = key.split(',').flatMap((slug) => ids.bySlug.get(slug) ?? []);
+      if (exerciseIdList.length === 0) return {};
+      const [logs, records] = await Promise.all([
+        supabase
+          .from('set_logs')
+          .select(SET_COLUMNS)
+          .eq('user_id', user!.id)
+          .in('exercise_id', exerciseIdList)
+          .lt('completed_at', beforeIso!)
+          .order('completed_at', { ascending: false })
+          .limit(PRIOR_SETS_LIMIT),
+        supabase
+          .from('personal_records')
+          .select('exercise_id, kind, value')
+          .eq('user_id', user!.id)
+          .in('exercise_id', exerciseIdList)
+          .lt('achieved_at', beforeIso!),
+      ]);
+      if (logs.error) throw logs.error;
+      if (records.error) throw records.error;
+      const fromRecords: Record<string, workout.PersonalBests> = {};
+      for (const r of records.data) {
+        const slug = ids.byId.get(r.exercise_id);
+        if (!slug || !RECORD_KINDS.includes(r.kind)) continue;
+        const kind = r.kind as workout.PersonalRecordKind;
+        const bests = (fromRecords[slug] ??= {});
+        bests[kind] = Math.max(bests[kind] ?? 0, Number(r.value));
+      }
+      return mergeBests(bestsFromHistory(logs.data.flatMap((r) => toSetLog(r, ids) ?? [])), fromRecords);
+    },
+  });
+}
+
+export interface PreviousSession {
+  id: string;
+  startedAt: string;
+  totals: SessionTotals;
+}
+
+/** Latest completed server session of the same kind before `current` (stat deltas on the summary). */
+export function usePreviousServerSession(current: ComparableRef | null) {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: workoutKeys.previous(user?.id ?? 'anonymous', current?.id ?? ''),
+    enabled: !!user && isSupabaseConfigured && !!current && isServerSessionId(current.id),
+    staleTime: 5 * 60_000,
+    queryFn: async (): Promise<PreviousSession | null> => {
+      assertSupabase();
+      const { data, error } = await supabase
+        .from('workout_sessions')
+        .select('id, started_at, ended_at, planned_session_id, planned_sessions(name), set_logs(load_kg, reps, added_load_kg, is_warmup)')
+        .eq('user_id', user!.id)
+        .eq('status', 'completed')
+        .lt('started_at', current!.startedAt)
+        .order('started_at', { ascending: false })
+        .limit(12);
+      if (error) throw error;
+      const refs = data.map((r) => ({
+        id: r.id,
+        startedAt: r.started_at,
+        plannedSessionId: r.planned_session_id,
+        title: r.planned_sessions?.name ?? '',
+        row: r,
+      }));
+      const match = previousComparable(refs, current!);
+      if (!match) return null;
+      const sets = match.row.set_logs.map((s) => ({
+        loadKg: num(s.load_kg),
+        reps: s.reps,
+        addedLoadKg: num(s.added_load_kg),
+        isWarmup: s.is_warmup,
+      }));
+      return { id: match.id, startedAt: match.startedAt, totals: totalsOf(match.startedAt, match.row.ended_at, sets) };
+    },
+  });
+}
+
+export interface DayScore {
+  total: number;
+  trainingPts: number;
+}
+
+/** The closed day's score (server-written by close-day); null until the day is closed. */
+export function useDayScore(localDate: string | undefined, enabled = true) {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: workoutKeys.dayScore(user?.id ?? 'anonymous', localDate ?? ''),
+    enabled: enabled && !!user && isSupabaseConfigured && !!localDate,
+    queryFn: async (): Promise<DayScore | null> => {
+      assertSupabase();
+      const { data, error } = await supabase
+        .from('daily_scores')
+        .select('total, training_pts')
+        .eq('user_id', user!.id)
+        .eq('local_date', localDate!)
+        .maybeSingle();
+      if (error) throw error;
+      return data ? { total: data.total, trainingPts: data.training_pts } : null;
     },
   });
 }

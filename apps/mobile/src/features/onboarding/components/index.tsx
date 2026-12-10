@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
-import { Symbol, Text, haptics, radii, spacing, typography, useTheme, MIN_TOUCH } from '@/ui';
+import { SymbolIcon, Text, haptics, radii, spacing, useTheme, MIN_TOUCH } from '@/ui';
 
 /** Segmented progress bar of the onboarding flow. */
 export function StepProgress({ step, total }: { step: number; total: number }) {
@@ -36,7 +36,7 @@ export function NumberRow({
   decimals?: number;
   onChange: (value: number) => void;
 }) {
-  const { colors } = useTheme();
+  const { colors, typography } = useTheme();
   const [text, setText] = useState(String(value).replace('.', ','));
   return (
     <View style={styles.row}>
@@ -102,7 +102,7 @@ export function ChoiceCard({
       {children}
       {selected ? (
         <View style={styles.check}>
-          <Symbol name="checkmark.circle.fill" size={20} color="tint" />
+          <SymbolIcon name="checkmark.circle.fill" size={20} color="tint" />
         </View>
       ) : null}
     </Pressable>
@@ -120,7 +120,8 @@ const styles = StyleSheet.create({
     minHeight: MIN_TOUCH + 8,
   },
   flex: { flex: 1 },
-  input: { minWidth: 84, height: 36, borderRadius: radii.tile, paddingHorizontal: spacing.sm },
+  // minHeight: the field grows with the text size setting.
+  input: { minWidth: 84, minHeight: 36, borderRadius: radii.tile, paddingHorizontal: spacing.sm },
   unit: { minWidth: 28 },
   card: { borderRadius: radii.inner + 4, borderWidth: 2, padding: spacing.md, minHeight: MIN_TOUCH },
   check: { position: 'absolute', top: spacing.sm, right: spacing.sm },

@@ -1,11 +1,12 @@
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Switch, View } from 'react-native';
+import { Platform, StyleSheet, Switch, View } from 'react-native';
 
 import { BackHeader } from '@/features/coach/components/BackHeader';
 import { HEALTH_READ_TYPES, appleHealthSource, type HealthReadType, type PermissionResult } from '@/features/health/sources';
 import { kv } from '@/lib/storage';
-import { Button, GroupedList, ListRow, Screen, Symbol, Text, haptics, spacing, useTheme } from '@/ui';
+import { Button, GroupedList, ListRow, Screen, SymbolIcon, Text, haptics, spacing, useTheme } from '@/ui';
 
 const KEY = 'aurafit.apple-health-types';
 
@@ -19,8 +20,44 @@ function loadTypes(): Record<HealthReadType, boolean> {
   }
 }
 
-/** Kết nối Apple Health (HLT-05) – explainer + read toggles. HealthKit adapter is still a stub. */
-export default function AppleHealthScreen() {
+/**
+ * Kết nối Apple Health (HLT-05). iOS: explainer + read toggles (HealthKit adapter is still a stub).
+ * Web: browsers cannot read HealthKit, so the screen says so and leads to manual logging instead.
+ */
+export default function AppleHealthRoute() {
+  return Platform.OS === 'web' ? <AppleHealthUnavailable /> : <AppleHealthScreen />;
+}
+
+function AppleHealthUnavailable() {
+  const { t } = useTranslation('health');
+  const router = useRouter();
+  const { colors } = useTheme();
+  return (
+    <>
+      <BackHeader />
+      <Screen>
+        <View style={styles.hero}>
+          <View style={[styles.icon, { backgroundColor: colors.surface }]}>
+            <SymbolIcon name="heart.fill" size={40} color={colors.icon.pink} />
+          </View>
+          <Text variant="title" align="center" accessibilityRole="header">
+            {t('apple.web.title')}
+          </Text>
+          <Text variant="subheadline" color="secondary" align="center">
+            {t('apple.web.body')}
+          </Text>
+        </View>
+        {/* Back to the log when it opened this screen, otherwise open it. */}
+        <Button title={t('apple.web.logManually')} symbol="scalemass.fill" onPress={() => router.dismissTo('/health/log')} />
+        <Text variant="footnote" color="secondary" align="center">
+          {t('apple.web.note')}
+        </Text>
+      </Screen>
+    </>
+  );
+}
+
+function AppleHealthScreen() {
   const { t } = useTranslation(['health', 'common']);
   const { colors } = useTheme();
   const [types, setTypes] = useState(loadTypes);
@@ -51,7 +88,7 @@ export default function AppleHealthScreen() {
       <Screen>
         <View style={styles.hero}>
           <View style={[styles.icon, { backgroundColor: colors.surface }]}>
-            <Symbol name="heart.fill" size={40} color={colors.icon.pink} />
+            <SymbolIcon name="heart.fill" size={40} color={colors.icon.pink} />
           </View>
           <Text variant="title" align="center" accessibilityRole="header">
             {t('health:apple.title')}

@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>AuraFit – Chi tiết công thức</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>
+body{margin:0}
+.af{--font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue','Segoe UI',Roboto,sans-serif;--num:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,sans-serif;font-family:var(--font);color:var(--label);background:var(--bg);-webkit-font-smoothing:antialiased;box-sizing:border-box}
+.af *{box-sizing:border-box}
+.af.dark{--bg:#000000;--bg-elev:#0E0E10;--surface:#1C1C1E;--surface-2:#2C2C2E;--surface-3:#3A3A3C;--label:#FFFFFF;--label-2:#A1A1A8;--label-3:#8E8E93;--sep:#38383A;--fill:rgba(120,120,128,0.32);--fill-2:rgba(120,120,128,0.20);--accent:#4BE3A7;--accent-text:#4BE3A7;--on-accent:#00140C;--accent-soft:rgba(75,227,167,0.16);--success:#30D158;--warning:#FFB340;--danger:#FF6961;--danger-soft:rgba(255,69,58,0.16);--info:#5AB0FF;--protein:#8F84FF;--carb:#5AB0FF;--fat:#FFB36B;--sugar:#F58FB4;--water:#40C8E0;--sleep:#A79FFF;--fiber:#7BD88F;--rec-0:#4BE3A7;--rec-1:#6E6B7C;--rec-2:#A0678F;--rec-3:#D0577F;--rec-4:#FF6A8A;--glass-bg:rgba(28,28,30,0.72);--glass-solid:#2C2C2E;--glass-border:rgba(255,255,255,0.22);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.16),0 10px 30px rgba(0,0,0,0.5);--accent-glass:rgba(75,227,167,0.88);--scrim:rgba(0,0,0,0.55);--shadow-card:none}
+.af.light{--bg:#F2F2F7;--bg-elev:#FFFFFF;--surface:#FFFFFF;--surface-2:#F2F2F7;--surface-3:#E5E5EA;--label:#000000;--label-2:#636366;--label-3:#6E6E73;--sep:#D1D1D6;--fill:rgba(120,120,128,0.16);--fill-2:rgba(120,120,128,0.10);--accent:#0B7A53;--accent-text:#096B49;--on-accent:#FFFFFF;--accent-soft:rgba(11,122,83,0.10);--success:#1B7F37;--warning:#B25000;--danger:#D70015;--danger-soft:rgba(215,0,21,0.08);--info:#0062CC;--protein:#5E52E0;--carb:#1A6DBF;--fat:#A8590F;--sugar:#B83A72;--water:#08758C;--sleep:#6F63E0;--fiber:#2B7A3E;--rec-0:#12A272;--rec-1:#A9A6B8;--rec-2:#C27AA8;--rec-3:#D9507B;--rec-4:#E8335F;--glass-bg:rgba(250,250,252,0.72);--glass-solid:#FFFFFF;--glass-border:rgba(0,0,0,0.08);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.9),0 8px 24px rgba(0,0,0,0.10);--accent-glass:rgba(11,122,83,0.92);--scrim:rgba(0,0,0,0.28);--shadow-card:0 1px 2px rgba(0,0,0,0.04)}
+.af .glass{background:var(--glass-bg);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:0.5px solid var(--glass-border);box-shadow:var(--glass-shadow)}
+.af .glass-accent{background:var(--accent-glass);color:var(--on-accent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:0.5px solid rgba(255,255,255,0.45);box-shadow:inset 0 1px 0 rgba(255,255,255,0.5),0 10px 26px rgba(75,227,167,0.28)}
+@media (prefers-reduced-transparency: reduce){.af .glass{background:var(--glass-solid);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media (prefers-contrast: more){.af .glass{background:var(--glass-solid);border:1px solid var(--label-3)}}
+.af .num{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
+.af a{color:var(--accent-text);text-decoration:none}
+.af .scroll{overflow-y:auto;scrollbar-width:none}
+.af .scroll::-webkit-scrollbar{display:none}
+.af .scroll>*{flex-shrink:0}
+.af button{font-family:inherit;cursor:pointer}
+.af :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.af button{color:var(--label);font-size:inherit}
+.af h1,.af h2,.af h3,.af p{margin:0}
+.af .hbtn{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;color:var(--label);padding:0;flex:none}
+.af a.hbtn{color:var(--label)}
+.af .card{background:var(--surface);border-radius:26px;box-shadow:var(--shadow-card)}
+.af .cap{font-size:13px;line-height:1.4;color:var(--label-2)}
+.af .sec{font-size:13px;color:var(--label-2);padding:0 16px}
+.af .btn{height:50px;border-radius:25px;border:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:600;padding:0 16px;white-space:nowrap;text-decoration:none}
+.af .btn-pri,.af a.btn-pri{background:var(--accent);color:var(--on-accent)}
+.af .btn-sec,.af a.btn-sec{background:var(--fill);color:var(--label)}
+.af .bar{position:absolute;left:16px;right:16px;bottom:26px;border-radius:33px;padding:8px;display:flex;align-items:center;gap:8px}
+.af .toast{position:absolute;left:16px;right:16px;bottom:104px;border-radius:18px;padding:6px 6px 6px 16px;min-height:56px;display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.35;color:var(--label)}
+.af .toast .tl{background:none;border:0;min-height:44px;min-width:44px;padding:0 12px;border-radius:22px;color:var(--label);font-size:15px;font-weight:700;text-decoration:underline;display:flex;align-items:center;justify-content:center;flex:none}
+.af .link{background:none;border:0;padding:0 8px;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;color:var(--accent-text);font-size:15px;font-weight:600;white-space:nowrap}
+.af .chip{height:44px;border-radius:22px;border:0;padding:0 16px;font-size:15px;white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:6px}
+.af .ibtn{width:44px;height:44px;border:0;border-radius:22px;background:none;display:flex;align-items:center;justify-content:center;padding:0;flex:none;color:var(--label-2)}
+.af a.ibtn{color:var(--label-2)}
+.af .stp{width:44px;height:44px;flex:none;border:0;border-radius:22px;background:var(--fill);display:flex;align-items:center;justify-content:center;padding:0;color:var(--label)}
+.af .stp:disabled{opacity:0.4;cursor:default}
+.af .seg{display:flex;background:var(--fill-2);border-radius:12px}
+.af .seg button{flex:1;min-width:0;height:44px;padding:3px;border:0;background:none;font-size:15px}
+.af .seg button>span{display:flex;align-items:center;justify-content:center;height:100%;border-radius:9px;white-space:nowrap}
+.af .sw{width:59px;height:44px;padding:0 4px;border:0;background:none;display:flex;align-items:center;flex:none}
+.af .sw>span{width:51px;height:31px;border-radius:16px;padding:2px;display:flex}
+.af .sw>span>span{width:27px;height:27px;border-radius:14px;background:#FFFFFF;box-shadow:0 2px 6px rgba(0,0,0,0.2)}
+.af .tag{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 10px;border-radius:12px;background:var(--fill-2);color:var(--label);font-size:12px;font-weight:600;white-space:nowrap;flex:none}
+.af .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.af .ph{display:flex;align-items:center;justify-content:center;padding:12px;background:repeating-linear-gradient(135deg,var(--fill-2) 0 10px,transparent 10px 20px),var(--surface-2)}
+.af .phl{padding:4px 10px;border-radius:10px;background:var(--surface);color:var(--label-2);font-size:12px;font-weight:600;text-align:center;line-height:1.3}
+.af input[type=checkbox],.af input[type=radio]{width:22px;height:22px;margin:0;accent-color:var(--accent);flex:none;cursor:pointer}
+.af .field{height:50px;border-radius:14px;background:var(--surface-2);display:flex;align-items:center;gap:8px;padding:0 14px;color:var(--label-2)}
+.af.light .field{background:var(--surface);border:0.5px solid var(--sep)}
+.af .field input{flex:1;min-width:0;height:100%;border:0;background:none;color:var(--label);font:400 17px var(--font);outline:none}
+.af .field input::placeholder{color:var(--label-2)}
+.af .sk{background:var(--fill-2);border-radius:10px}
+.af .ing{display:flex;align-items:center;gap:12px;min-height:48px;padding:4px 16px;cursor:pointer}
+.af .stepn{width:28px;height:28px;border-radius:14px;background:var(--fill);display:flex;align-items:center;justify-content:center;font-family:var(--num);font-weight:700;font-size:15px;flex:none}
+.af .mtile{border-radius:16px;background:var(--fill-2);padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.af .meta{display:inline-flex;align-items:center;gap:6px;font-size:15px;color:var(--label-2)}
+</style></helmet>
+<div class="{{ themeClass }}" style="width: 390px; height: 1500px; position: relative; overflow: hidden">
+  <div class="scroll" style="position: absolute; inset: 0">
+    <div class="ph" style="height: 210px; padding-top: 56px">
+      <span class="phl" style="font-size: 13px">Ảnh món: ức gà áp chảo sả, dưa leo, cà chua</span>
+    </div>
+    <div style="padding: 16px 16px 124px; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <h1 style="font-size: 28px; font-weight: 700; line-height: 1.15">Ức gà áp chảo sả</h1>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px 16px">
+          <span class="meta"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5V12l3 2"></path></svg>30 phút</span>
+          <span class="meta"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 19V13M12 19V9M19 19V5"></path></svg>Dễ</span>
+          <span class="meta"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11h17a8.5 8.5 0 0 1-17 0z"></path></svg>Món Việt · nhiều đạm</span>
+        </div>
+        <p class="cap">Chuẩn bị 15 phút (gồm 10 phút ướp) · nấu 15 phút · chảo chống dính</p>
+      </div>
+
+      <section class="card" aria-label="Khẩu phần và dinh dưỡng" style="padding: 12px 12px 14px 16px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: center; gap: 8px">
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 17px; font-weight: 600">Khẩu phần</span>
+            <span class="cap">Định lượng nguyên liệu nhân theo số phần</span>
+          </div>
+          <button class="stp" onClick="{{ dec }}" disabled="{{ atMin }}" aria-label="Bớt một phần">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+          <span class="num" aria-live="polite" aria-label="{{ nAria }}" style="width: 36px; text-align: center; font-size: 22px">{{ n }}</span>
+          <button class="stp" onClick="{{ inc }}" disabled="{{ atMax }}" aria-label="Thêm một phần">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px; padding-right: 4px">
+          <span class="cap">Mỗi phần</span>
+          <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+            <sc-for list="{{ tiles }}" as="m" hint-placeholder-count="4">
+              <div class="mtile">
+                <span class="num" style="font-size: 20px">{{ m.value }}</span>
+                <span style="display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--label-2)"><span style="width: 8px; height: 8px; border-radius: 4px; background: {{ m.color }}"></span>{{ m.label }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <span class="cap">{{ totalText }}</span>
+        </div>
+      </section>
+
+      <section style="display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; padding: 0 16px">
+          <h2 style="font-size: 20px; font-weight: 700">Nguyên liệu</h2>
+          <span class="cap" aria-live="polite">{{ ingProgress }}</span>
+        </div>
+        <div class="card" style="overflow: hidden">
+          <sc-for list="{{ ings }}" as="g" hint-placeholder-count="9">
+            <label class="ing" style="border-top: {{ g.border }}">
+              <input type="checkbox" checked="{{ g.checked }}" onChange="{{ g.toggle }}">
+              <span style="flex: 1; min-width: 0; font-size: 16px; color: {{ g.color }}; text-decoration: {{ g.deco }}">{{ g.name }}</span>
+              <span style="text-align: right; font-size: 15px; font-weight: 600; color: {{ g.color }}">{{ g.market }} <span style="font-weight: 400; color: var(--label-2)">· {{ g.grams }}</span></span>
+            </label>
+          </sc-for>
+        </div>
+        <p class="cap" style="padding: 0 16px">Đánh dấu món đã chuẩn bị. Đơn vị chợ là ước lượng; gam là số để tính dinh dưỡng.</p>
+      </section>
+
+      <section class="card" aria-label="Mẹo giảm dầu mỡ" style="padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: var(--fat); margin-top: 1px"><path d="M12 3.5c3 4 6 7 6 10.5a6 6 0 0 1-12 0C6 10.5 9 7.5 12 3.5z"></path><path d="M4 20L20 4"></path></svg>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 17px; font-weight: 600">Mẹo giảm dầu mỡ</span>
+          <p style="font-size: 15px; line-height: 1.45; color: var(--label-2)">Quét dầu bằng cọ: 1 thìa cà phê (5 ml) cho mỗi phần, ít hơn khoảng 90 kcal so với rán ngập 3 thìa.</p>
+          <p style="font-size: 15px; line-height: 1.45; color: var(--label-2)">Thấm gà thật khô trước khi áp chảo để vàng mặt mà không cần thêm dầu. Có nồi chiên không dầu: 180 °C, 14 phút, lật một lần.</p>
+        </div>
+      </section>
+
+      <section style="display: flex; flex-direction: column; gap: 8px">
+        <h2 style="font-size: 20px; font-weight: 700; padding: 0 16px">Các bước</h2>
+        <ol class="card" style="list-style: none; margin: 0; padding: 0; overflow: hidden">
+          <sc-for list="{{ steps }}" as="st" hint-placeholder-count="5">
+            <li style="display: flex; gap: 12px; padding: 14px 16px; border-top: {{ st.border }}">
+              <span class="stepn" aria-hidden="true">{{ st.num }}</span>
+              <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+                <p style="font-size: 16px; line-height: 1.45"><span class="sr">Bước {{ st.num }}: </span>{{ st.text }}</p>
+                <sc-if value="{{ st.hasTimer }}" hint-placeholder-val="{{ false }}">
+                  <button class="chip" onClick="{{ st.toggleTimer }}" aria-pressed="{{ st.timerP }}" style="align-self: flex-start; background: {{ st.tbg }}; color: {{ st.tcolor }}; font-weight: 600; padding: 0 14px">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 1.5M9.5 2.5h5"></path></svg>{{ st.timerText }}</button>
+                </sc-if>
+              </div>
+            </li>
+          </sc-for>
+        </ol>
+      </section>
+
+    </div>
+  </div>
+
+  <div style="position: absolute; top: 12px; left: 16px; right: 16px; display: flex; align-items: center; gap: 10px">
+    <a href="Recipes.dc.html" class="glass hbtn" aria-label="Quay lại Công thức">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+    <span style="flex: 1"></span>
+    <button class="glass hbtn" onClick="{{ toggleSave }}" aria-pressed="{{ savedP }}" aria-label="{{ saveLabel }}">
+      <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" style="fill: {{ saveFill }}"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"></path></svg></button>
+  </div>
+
+  <sc-if value="{{ toastOn }}" hint-placeholder-val="{{ false }}">
+    <div class="glass toast" role="status" aria-live="polite">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M5 12.5l4.5 4.5L19 7"></path></svg>
+      <span style="flex: 1">{{ toastText }}</span>
+      <sc-if value="{{ toastUndo }}" hint-placeholder-val="{{ true }}"><button class="tl" onClick="{{ undo }}">Hoàn tác</button></sc-if>
+      <sc-if value="{{ toastLink }}" hint-placeholder-val="{{ false }}"><a href="MealPlanWeek.dc.html" class="tl">Xem</a></sc-if>
+    </div>
+  </sc-if>
+
+  <div class="glass bar">
+    <button class="btn btn-sec" onClick="{{ logEaten }}" style="flex: 0 0 132px; font-size: 15px; padding: 0 12px">Ghi đã ăn</button>
+    <button class="btn btn-pri" onClick="{{ addToPlan }}" style="flex: 1; font-size: 15px; padding: 0 12px">Thêm vào thực đơn</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { n: 3, checked: { 0: true, 6: true }, timer: null, saved: true, toast: null };
+  }
+  renderVals() {
+    const t = this.props.theme ?? 'dark';
+    const s = this.state;
+    const n = s.n;
+    const NB = ' ';
+    const fmt = (x) => String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g, NB);
+    const dec1 = (x) => (Math.round(x * 10) / 10).toString().replace('.', ',');
+    const half = (x) => { const w = Math.floor(x); const h = x - w >= 0.5; return (w ? String(w) : '') + (h ? '½' : '') || '0'; };
+    const grams = (g) => g >= 1000 ? dec1(g / 1000) + ' kg' : fmt(g) + ' g';
+    const spoon = (ml) => (ml % 15 === 0 ? (ml / 15) + ' thìa canh' : (ml / 5) + ' thìa cà phê');
+    const PER = { kcal: 265, p: 35, c: 8, f: 10 };
+    const ING = [
+      { name: 'Ức gà phi lê', market: () => n + ' miếng', grams: () => grams(150 * n) },
+      { name: 'Sả', market: () => { const c = 2 * n; return c < 6 ? c + ' cây' : (c % 6 === 0 ? (c / 6) + ' bó' : c + ' cây (≈ ' + half(Math.round(c / 6 * 2) / 2) + ' bó)'); }, grams: () => grams(30 * n) },
+      { name: 'Tỏi', market: () => (2 * n) + ' tép' + (2 * n >= 8 ? ' (≈ 1 củ)' : ''), grams: () => grams(6 * n) },
+      { name: 'Ớt sừng (tuỳ khẩu vị)', market: () => half(n / 2) + ' quả', grams: () => grams(5 * n) },
+      { name: 'Nước mắm', market: () => spoon(5 * n), grams: () => (5 * n) + ' ml' },
+      { name: 'Dầu ăn', market: () => spoon(5 * n), grams: () => (5 * n) + ' ml' },
+      { name: 'Tiêu xay', market: () => (n <= 3 ? '1 nhúm' : '2 nhúm'), grams: () => '≈ ' + (n <= 3 ? 1 : 2) + ' g' },
+      { name: 'Dưa leo', market: () => half(n / 2) + ' quả', grams: () => grams(100 * n) },
+      { name: 'Cà chua', market: () => half(n / 2) + ' quả', grams: () => grams(60 * n) }
+    ];
+    const ings = ING.map((g, i) => {
+      const on = !!s.checked[i];
+      return {
+        name: g.name,
+        market: g.market(),
+        grams: g.grams(),
+        checked: on,
+        color: on ? 'var(--label-2)' : 'var(--label)',
+        deco: on ? 'line-through' : 'none',
+        border: i === 0 ? '0' : '0.5px solid var(--sep)',
+        toggle: () => { const c = Object.assign({}, s.checked); if (on) delete c[i]; else c[i] = true; this.setState({ checked: c }); }
+      };
+    });
+    const nChecked = ings.filter((g) => g.checked).length;
+    const STEPS = [
+      { text: 'Rửa ức gà, thấm thật khô, khứa nhẹ hai mặt. Sả, tỏi, ớt băm nhỏ.', min: 0 },
+      { text: 'Ướp gà với sả, tỏi, ớt, nước mắm và tiêu. Để 10 phút cho thấm.', min: 10 },
+      { text: 'Làm nóng chảo chống dính ở lửa vừa, quét mỏng dầu. Áp chảo mỗi mặt 5 phút đến khi vàng.', min: 5 },
+      { text: 'Hạ lửa nhỏ, đậy nắp 3 phút cho chín đều (lõi đạt 74 °C).', min: 3 },
+      { text: 'Để nghỉ một chút rồi thái lát. Ăn kèm dưa leo, cà chua và cơm hoặc bún theo thực đơn.', min: 0 }
+    ];
+    const steps = STEPS.map((st, i) => {
+      const run = s.timer === i;
+      return {
+        num: i + 1,
+        text: st.text,
+        border: i === 0 ? '0' : '0.5px solid var(--sep)',
+        hasTimer: st.min > 0,
+        timerP: run ? 'true' : 'false',
+        timerText: run ? 'Đang đếm · còn ' + st.min + ':00 · Dừng' : 'Hẹn giờ ' + st.min + ' phút',
+        tbg: run ? 'var(--accent)' : 'var(--accent-soft)',
+        tcolor: run ? 'var(--on-accent)' : 'var(--accent-text)',
+        toggleTimer: () => this.setState({ timer: run ? null : i })
+      };
+    });
+    const tiles = [
+      { value: fmt(PER.kcal), label: 'kcal', color: 'var(--accent)' },
+      { value: PER.p + ' g', label: 'Protein', color: 'var(--protein)' },
+      { value: PER.c + ' g', label: 'Carb', color: 'var(--carb)' },
+      { value: PER.f + ' g', label: 'Béo', color: 'var(--fat)' }
+    ];
+    return {
+      themeClass: 'af ' + (t === 'light' ? 'light' : 'dark'),
+      n,
+      nAria: n + ' phần',
+      atMin: n <= 1,
+      atMax: n >= 6,
+      dec: () => this.setState({ n: Math.max(1, n - 1) }),
+      inc: () => this.setState({ n: Math.min(6, n + 1) }),
+      tiles,
+      totalText: n === 1
+        ? 'Nấu 1 phần: ' + fmt(PER.kcal) + ' kcal · P ' + PER.p + ' g'
+        : 'Cả ' + n + ' phần: ' + fmt(PER.kcal * n) + ' kcal · P ' + PER.p * n + ' g. Ghi đã ăn chỉ tính phần của bạn.',
+      ings,
+      ingProgress: 'Đã chuẩn bị ' + nChecked + '/' + ings.length,
+      steps,
+      savedP: s.saved ? 'true' : 'false',
+      saveFill: s.saved ? 'currentColor' : 'none',
+      saveLabel: s.saved ? 'Bỏ lưu công thức' : 'Lưu công thức',
+      toggleSave: () => this.setState({ saved: !s.saved }),
+      toastOn: !!s.toast,
+      toastText: s.toast ? s.toast.text : '',
+      toastUndo: !!(s.toast && s.toast.kind === 'eat'),
+      toastLink: !!(s.toast && s.toast.kind === 'plan'),
+      undo: () => this.setState({ toast: null }),
+      logEaten: () => this.setState({ toast: { kind: 'eat', text: 'Đã ghi 1 phần vào Nhật ký · ' + PER.kcal + ' kcal, P ' + PER.p + ' g' } }),
+      addToPlan: () => this.setState({ toast: { kind: 'plan', text: 'Đã thêm vào Tối thứ Bảy 12/12, ' + n + ' phần cho mâm' } })
+    };
+  }
+}
+</script>
+</body>
+</html>

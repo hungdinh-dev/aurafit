@@ -45,3 +45,6 @@ yarn-error.*
 .env
 .env.*
 !.env.example
+
+# Self-hosted ZXing decoder (copied by `npm run zxing:copy`, part of build:web)
+public/zxing/

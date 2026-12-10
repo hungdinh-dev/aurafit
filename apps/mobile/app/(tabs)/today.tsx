@@ -1,24 +1,23 @@
-import { coach, health, time, workout } from '@aurafit/core';
+import { coach, health, time } from '@aurafit/core';
 import { useRouter } from 'expo-router';
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 
 import { CAPTURE_BUTTON_CLEARANCE } from '@/features/capture/CaptureButton';
 import { useCoachSettings, useCoachState, useDailyScore, useQuests } from '@/features/coach/api';
 import { CharacterAvatar } from '@/features/coach/components/CharacterAvatar';
-import { asAuraTier, asStrictness, asVoice, pickCoachLine, provisionalScore } from '@/features/coach/insights';
+import { asAuraTier, asVoice, pickCoachLine } from '@/features/coach/insights';
 import { localNowMin, localToday } from '@/features/coach/lib/clock';
 import { useFormat } from '@/features/coach/lib/format';
-import { useAddWater, useDailySummaries, useSleepFor, useWaterToday, useWeighIns } from '@/features/health/api';
+import { useTodayReadiness } from '@/features/coach/useTodayReadiness';
+import { useTodayScore } from '@/features/coach/useTodayScore';
+import { useAddWater } from '@/features/health/api';
 import { slotForTime } from '@/features/nutrition/analysis';
-import { useFreeDays, useSavedFoods } from '@/features/nutrition/api';
+import { useSavedFoods } from '@/features/nutrition/api';
 import { NutritionCard } from '@/features/nutrition/components/NutritionCard';
 import { WhatToEat } from '@/features/nutrition/components/WhatToEat';
-import { useDayNutrition } from '@/features/nutrition/useDayNutrition';
 import { useMyProfile } from '@/features/profile/api';
-import { useTaskDefinitions, useTaskLogs } from '@/features/tasks/api';
-import { taskProgress, tasksForWeekday } from '@/features/tasks/logic';
+import { InstallBanner } from '@/features/pwa/components/InstallBanner';
 import { useAuth } from '@/lib/auth';
 import {
   Card,
@@ -26,12 +25,14 @@ import {
   GroupedList,
   ListRow,
   Screen,
+  SymbolIcon,
   Text,
   haptics,
   spacing,
   useTheme,
   MIN_TOUCH,
 } from '@/ui';
+import { useFocusRing } from '@/ui/glass';
 
 const WATER_GLASS_ML = health.GLASS_PRESETS_ML[0];
 
@@ -51,59 +52,27 @@ export default function TodayScreen() {
   const profile = useMyProfile();
   const state = useCoachState();
   const settings = useCoachSettings();
-  const day = useDayNutrition(today);
-  const water = useWaterToday(today);
+  // Same hooks as the score / readiness explanations (screen 66), so the numbers always match.
+  const live = useTodayScore(today);
+  const readinessToday = useTodayReadiness(today);
+  const day = live.nutrition;
+  const water = live.water;
+  const sleep = live.sleep;
   const addWater = useAddWater(today);
-  const sleep = useSleepFor(today);
-  const weighIns = useWeighIns(30);
   const quests = useQuests(today);
-  const taskDefs = useTaskDefinitions();
-  const taskLogs = useTaskLogs(today);
   const saved = useSavedFoods();
   const yesterdayScore = useDailyScore(yesterday);
-  const yesterdaySummary = useDailySummaries(yesterday, yesterday);
-  const freeDays = useFreeDays(today, today);
+  const scoreRing = useFocusRing(colors.tint);
 
   const character = profile.data?.character === 'mira' ? 'mira' : 'kai';
   const charName = profile.data?.character_name ?? (character === 'mira' ? 'Mira' : 'Kai');
-  const strictness = asStrictness(settings.data?.strictness);
   const voice = asVoice(settings.data?.voice);
   const streak = state.data?.streak ?? 0;
 
-  const latestWeight = weighIns.data?.at(-1)?.weightKg ?? null;
-  const waterTarget = latestWeight ? health.waterTargetMl({ weightKg: latestWeight }) : null;
+  const waterTarget = live.waterTargetMl;
   const waterMl = water.data ?? 0;
-
-  const age = profile.data?.birth_date ? time.ageOn(profile.data.birth_date, today) : 30;
-  const sleepTarget = health.recommendedSleepRange(age).minMin;
-
-  const scheduled = tasksForWeekday(taskDefs.data ?? [], time.isoWeekday(today));
-  const tasks = taskProgress(scheduled, taskLogs.data ?? []);
-
-  const score = useMemo(() => {
-    const target = day.targets;
-    return provisionalScore({
-      strictness,
-      isFreeDay: (freeDays.data ?? []).length > 0,
-      nutrition: target
-        ? {
-            mealsLogged: day.mealsLogged,
-            kcalIn: day.consumed.kcal,
-            kcalTarget: target.kcal,
-            kcalFloor: day.floorKcal,
-            proteinG: day.consumed.protein_g,
-            proteinTargetG: target.protein_g,
-            sugarG: day.consumed.sugar_g,
-            sugarLimitG: target.sugar_g,
-          }
-        : null,
-      sleepMin: sleep.data?.durationMin ?? null,
-      sleepTargetMin: sleepTarget,
-      waterMl,
-      waterTargetMl: waterTarget,
-      tasks: { scheduled: tasks.total, completed: tasks.done },
-    });
-  }, [day, strictness, freeDays.data, sleep.data, sleepTarget, waterMl, waterTarget, tasks.total, tasks.done]);
+  const tasks = live.tasks;
+  const score = live.provisional;
 
   const mood = coach.deriveMood({
     today,
@@ -118,16 +87,7 @@ export default function TodayScreen() {
   });
   const line = pickCoachLine({ mood, proteinLeftG: day.remaining?.protein_g ?? null, localTimeMin: nowMin });
 
-  const ySum = yesterdaySummary.data?.[0];
-  const readiness = workout.computeReadiness({
-    sleepMin: sleep.data?.durationMin ?? null,
-    sleepTargetMin: sleepTarget,
-    sleepQuality: sleep.data?.quality ?? null,
-    kcalYesterday: ySum?.kcal_in ?? null,
-    kcalTargetYesterday: ySum?.kcal_target ?? null,
-    proteinYesterdayG: ySum?.protein_g ?? null,
-    proteinTargetG: day.targets?.protein_g ?? null,
-  });
+  const readiness = readinessToday.result;
 
   const questsDone = (quests.data ?? []).filter((q) => q.completed_at).length;
   const questXp = (quests.data ?? []).reduce((s, q) => s + (q.completed_at ? q.xp_reward : 0), 0);
@@ -169,6 +129,8 @@ export default function TodayScreen() {
           />
         </>
       }>
+      {/* Web only: "install as an app" banner (screen 37), hidden once installed or dismissed. */}
+      <InstallBanner placement="today" />
       {!user ? (
         <Card level="nested">
           <Text variant="footnote" color="secondary">
@@ -196,21 +158,31 @@ export default function TodayScreen() {
           aura={asAuraTier(state.data?.aura_tier)}
         />
         <View style={styles.heroText}>
-          <View
-            accessible
-            accessibilityLabel={`${t('today:score')} ${score.total}${t('today:scoreOutOf')}`}
-            style={styles.scoreRow}>
-            <Text variant="metricLarge">{score.total}</Text>
-            <Text variant="headline" color="secondary">
-              {t('today:scoreOutOf')}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('today:scoreA11y', { score: score.total })}
+            accessibilityHint={t('today:scoreHint')}
+            onFocus={scoreRing.onFocus}
+            onBlur={scoreRing.onBlur}
+            onPress={() => {
+              haptics.selection();
+              router.push('/coach/score');
+            }}
+            style={({ pressed }) => [styles.scoreButton, { opacity: pressed ? 0.6 : 1 }, scoreRing.style]}>
+            <View style={styles.scoreRow}>
+              <Text variant="metricLarge">{score.total}</Text>
+              <Text variant="headline" color="secondary">
+                {t('today:scoreOutOf')}
+              </Text>
+              <SymbolIcon name="chevron.right" size={15} color="tertiary" weight="semibold" style={styles.scoreChevron} />
+            </View>
+            <Text variant="footnote" color={score.toExcellent === 0 ? 'tint' : 'secondary'}>
+              {score.toExcellent === 0 ? t('today:excellentNow') : t('today:toExcellent', { count: score.toExcellent })}
             </Text>
-          </View>
-          <Text variant="footnote" color={score.toExcellent === 0 ? 'tint' : 'secondary'}>
-            {score.toExcellent === 0 ? t('today:excellentNow') : t('today:toExcellent', { count: score.toExcellent })}
-          </Text>
-          <Text variant="caption" color="tertiary">
-            {t('today:provisional')}
-          </Text>
+            <Text variant="caption" color="tertiary">
+              {t('today:provisional')}
+            </Text>
+          </Pressable>
           {state.data ? (
             <Text variant="footnote" weight="600">
               {t('today:auraLevel', { aura: t(`coach:aura.${asAuraTier(state.data.aura_tier)}`), level: state.data.level })}
@@ -290,7 +262,8 @@ export default function TodayScreen() {
           iconColor={colors.icon.green}
           title={t('today:training')}
           subtitle={readiness.score != null ? t('today:readiness', { score: readiness.score }) : t('today:readinessUnknown')}
-          onPress={() => router.push('/train')}
+          accessibilityHint={t('coach:readinessInfo.hint')}
+          onPress={() => router.push('/coach/readiness')}
         />
         <ListRow
           icon="checklist"
@@ -319,7 +292,9 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   hero: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
   heroText: { flex: 1, gap: spacing.xs },
+  scoreButton: { gap: spacing.xs, borderRadius: 12, alignSelf: 'flex-start', minHeight: MIN_TOUCH },
   scoreRow: { flexDirection: 'row', alignItems: 'baseline', gap: 2 },
+  scoreChevron: { marginLeft: spacing.xs },
   banner: { borderRadius: 16, padding: spacing.md, minHeight: MIN_TOUCH, justifyContent: 'center' },
   waterBtn: {
     minHeight: 34,

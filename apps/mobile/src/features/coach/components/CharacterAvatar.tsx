@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Defs, Ellipse, RadialGradient, Stop } from 'react-native-svg';
 
-import { Symbol, Text, useTheme, type SFSymbol, type ThemeColors } from '@/ui';
+import { SymbolIcon, Text, useTheme, type SFSymbol, type ThemeColors } from '@/ui';
 
 export type CharacterCode = 'kai' | 'mira';
 
@@ -111,7 +111,7 @@ export function CharacterAvatar({
           styles.center,
           { backgroundColor: colors.surface, borderColor: colors.background, right: size * 0.12, bottom: height * 0.14 },
         ]}>
-        <Symbol name={MOOD_SYMBOL[mood]} size={14} color={color} weight="semibold" />
+        <SymbolIcon name={MOOD_SYMBOL[mood]} size={14} color={color} weight="semibold" />
       </View>
     </View>
   );

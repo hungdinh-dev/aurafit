@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Legend } from '@/features/recovery/components/Legend';
-import { ZONE_COLORS, useWeeklyVolume } from '@/features/recovery/useRecovery';
+import { useWeeklyVolume, useZoneColors } from '@/features/recovery/useRecovery';
 import { useCatalogNames } from '@/features/workout/catalog';
 import { ErrorCard, LoadingCard, PushedHeader } from '@/features/workout/components/common';
 import { formatShortDate } from '@/features/workout/format';
@@ -19,13 +19,16 @@ const SCALE_MAX = 30;
 export default function VolumeZonesScreen() {
   const { t } = useTranslation('workout');
   const { colors } = useTheme();
+  const zoneColors = useZoneColors();
   const names = useCatalogNames();
   const fmt = useWorkoutFormat();
   const { volume, range, isLoading, isError, refetch } = useWeeklyVolume();
   const rows = workout.assessWeek(volume);
   const [selected, setSelected] = useState<workout.MuscleCode>('chest');
   const sel = rows.find((r) => r.muscle === selected) ?? rows[0]!;
-  const tipColor = sel.zone === 'effective' ? 'tint' : sel.zone === 'overload_risk' ? 'warning' : ZONE_COLORS.below_stimulus;
+  // Zone colour as text: only on `surface` are all three ≥ 4.5:1 in light mode (carb 5.3 · accent text
+  // 6.5 · warning 5.2; on `surfaceNested` carb and warning drop to ~4.2), so the tip sits on a plain card.
+  const tipColor = sel.zone === 'effective' ? 'tint' : zoneColors[sel.zone];
 
   return (
     <Screen
@@ -36,7 +39,7 @@ export default function VolumeZonesScreen() {
       <PushedHeader />
       {isLoading ? <LoadingCard /> : null}
       {isError ? <ErrorCard onRetry={refetch} /> : null}
-      <Legend items={ZONES.map((z) => ({ key: z, color: ZONE_COLORS[z], label: t(`volume.zone.${z}`) }))} />
+      <Legend items={ZONES.map((z) => ({ key: z, color: zoneColors[z], label: t(`volume.zone.${z}`) }))} />
 
       <Card style={{ gap: spacing.xs }}>
         {rows.map((r) => {
@@ -63,14 +66,16 @@ export default function VolumeZonesScreen() {
                     {
                       left: `${(r.target.setsMin / SCALE_MAX) * 100}%`,
                       width: `${((r.target.setsMax - r.target.setsMin) / SCALE_MAX) * 100}%`,
-                      borderColor: colors.separator,
+                      // Target-zone edges on the track: secondaryLabel stays ≥ 3:1 on it in both themes,
+                      // also in the selected (nested) row – separatorStrong drops to 2.2 there in light mode.
+                      borderColor: colors.secondaryLabel,
                     },
                   ]}
                 />
                 <View
                   style={[
                     styles.bar,
-                    { width: `${Math.min(100, (r.sets / SCALE_MAX) * 100)}%`, backgroundColor: ZONE_COLORS[r.zone] },
+                    { width: `${Math.min(100, (r.sets / SCALE_MAX) * 100)}%`, backgroundColor: zoneColors[r.zone] },
                   ]}
                 />
               </View>
@@ -89,7 +94,7 @@ export default function VolumeZonesScreen() {
         </View>
       </Card>
 
-      <Card level="nested">
+      <Card>
         <Text variant="footnote" color={tipColor}>
           {t(`volume.tip.${sel.recommendation}`, {
             name: names.muscle(sel.muscle),

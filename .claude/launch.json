@@ -1,0 +1,21 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "aurafit-web-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "exec",
+        "-w",
+        "@aurafit/mobile",
+        "--",
+        "expo",
+        "start",
+        "--web",
+        "--port",
+        "8091"
+      ],
+      "port": 8091
+    }
+  ]
+}

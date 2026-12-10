@@ -19,7 +19,7 @@ import {
   ListRow,
   Screen,
   Stepper,
-  Symbol,
+  SymbolIcon,
   Text,
   haptics,
   spacing,
@@ -196,7 +196,7 @@ export default function HealthLogScreen() {
                         setQuality(n);
                       }}
                       style={styles.star}>
-                      <Symbol
+                      <SymbolIcon
                         name={qualityValue != null && n <= qualityValue ? 'star.fill' : 'star'}
                         size={22}
                         color={qualityValue != null && n <= qualityValue ? colors.streak : colors.tertiaryLabel}

@@ -1,30 +1,34 @@
 import { health, time } from '@aurafit/core';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Alert, Switch, View } from 'react-native';
+import { Platform, View } from 'react-native';
 
+import { ThemedSwitch } from '@/features/appearance/components';
+import { useAppearance } from '@/features/appearance/store';
 import { StrictnessLockedError, useCoachSettings, useUpdateCoachSettings, type CoachSettingsPatch } from '@/features/coach/api';
 import { BackHeader } from '@/features/coach/components/BackHeader';
 import { STRICTNESS_LEVELS, VOICES, asStrictness, asVoice } from '@/features/coach/insights';
 import { localNowMin, localToday, timeToMin } from '@/features/coach/lib/clock';
 import { useWaterToday, useWeighIns } from '@/features/health/api';
-import { cancelWaterReminders, scheduleWaterReminders } from '@/features/health/reminders';
+import { cancelWaterReminders, remindersAvailable, scheduleWaterReminders } from '@/features/health/reminders';
 import { appleHealthSource } from '@/features/health/sources';
 import { useMyProfile } from '@/features/profile/api';
 import { useUpdateProfile } from '@/features/settings/api';
 import { usePrefs, type Prefs } from '@/features/settings/prefs';
+import { useInstallEntry } from '@/features/pwa/useInstallEntry';
 import { LANGUAGES, useLanguage } from '@/i18n';
 import { useAuth, useSignOut } from '@/lib/auth';
-import { GroupedList, ListRow, Screen, SegmentedControl, Stepper, Text, haptics, spacing, useTheme } from '@/ui';
+import { GroupedList, ListRow, Screen, SegmentedControl, Stepper, Text, dialog, haptics, spacing, useTheme } from '@/ui';
 
 const STEP = 30;
 const fmt = (min: number) => time.formatTimeOfDay(min);
 
 /** Cài đặt (ONB-02, ONB-04, NUT-12, HLT-01, COA-07). */
 export default function SettingsScreen() {
-  const { t } = useTranslation(['settings', 'coach', 'common', 'health']);
+  const { t } = useTranslation(['settings', 'coach', 'common', 'health', 'account', 'tools', 'help']);
   const router = useRouter();
   const { colors } = useTheme();
+  const themePreference = useAppearance((a) => a.theme);
   const { user, devPreview } = useAuth();
   const [language, setLanguage] = useLanguage();
   const profile = useMyProfile();
@@ -32,6 +36,7 @@ export default function SettingsScreen() {
   const settings = useCoachSettings();
   const update = useUpdateCoachSettings();
   const signOut = useSignOut();
+  const install = useInstallEntry();
   const prefs = usePrefs();
   const today = localToday();
   const water = useWaterToday(today);
@@ -50,21 +55,23 @@ export default function SettingsScreen() {
     update.mutate(p, {
       onError: (e) => {
         haptics.error();
-        Alert.alert(e instanceof StrictnessLockedError ? t('coach:strictnessLocked') : t('settings:saveError'));
+        void dialog.notify({
+          title: e instanceof StrictnessLockedError ? t('coach:strictnessLocked') : t('settings:saveError'),
+        });
       },
     });
 
-  const switchRow = (key: keyof Prefs, title: string, onChange?: (v: boolean) => void) => (
+  /** `unavailable`: the feature doesn't exist on this platform – drawn off/greyed, stored value kept. */
+  const switchRow = (key: keyof Prefs, title: string, onChange?: (v: boolean) => void, unavailable = false) => (
     <ListRow
       key={key}
       title={title}
       trailing={
-        <Switch
+        <ThemedSwitch
           value={prefs[key]}
+          unavailable={unavailable}
           accessibilityLabel={title}
-          trackColor={{ true: colors.success, false: colors.fill }}
           onValueChange={(v) => {
-            haptics.selection();
             prefs.set(key, v);
             onChange?.(v);
           }}
@@ -105,17 +112,37 @@ export default function SettingsScreen() {
     />
   );
 
-  const confirmSignOut = () =>
-    Alert.alert(t('settings:signOutTitle'), t('settings:signOutBody'), [
-      { text: t('common:actions.cancel'), style: 'cancel' },
-      { text: t('settings:signOut'), style: 'destructive', onPress: () => signOut.mutate() },
-    ]);
+  // Account row value (Settings.dc.html): how the user signs in.
+  const signInMethod = user
+    ? user.identities?.some((i) => i.provider === 'google') || user.app_metadata.providers?.includes('google')
+      ? t('account:methods.google')
+      : t('account:email.label')
+    : devPreview
+      ? t('settings:devPreview')
+      : undefined;
+
+  const confirmSignOut = async () => {
+    const ok = await dialog.confirm({
+      title: t('settings:signOutTitle'),
+      message: t('settings:signOutBody'),
+      confirmLabel: t('settings:signOut'),
+      cancelLabel: t('common:actions.cancel'),
+      destructive: true,
+    });
+    // This device only (Account.dc.html); "sign out everywhere" lives in Settings → Account.
+    if (ok) signOut.mutate('local');
+  };
 
   return (
     <>
       <BackHeader />
       <Screen title={t('settings:title')}>
         <GroupedList header={t('settings:account')}>
+          <ListRow
+            title={t('settings:accountSecurity')}
+            value={signInMethod}
+            onPress={() => router.push('/settings/account')}
+          />
           <ListRow
             title={t('settings:language')}
             trailing={
@@ -150,8 +177,9 @@ export default function SettingsScreen() {
             }
           />
           <ListRow
-            title={t('settings:login')}
-            value={user?.email ?? (devPreview ? t('settings:devPreview') : '—')}
+            title={t('settings:appearance.title')}
+            value={t(`settings:appearance.themes.${themePreference}`)}
+            onPress={() => router.push('/settings/appearance')}
           />
         </GroupedList>
 
@@ -198,11 +226,10 @@ export default function SettingsScreen() {
           <ListRow
             title={t('settings:freeDayMode')}
             trailing={
-              <Switch
+              <ThemedSwitch
                 value={s?.free_day_mode !== 'no_compensate'}
                 disabled={!canEdit}
                 accessibilityLabel={t('settings:freeDayMode')}
-                trackColor={{ true: colors.success, false: colors.fill }}
                 onValueChange={(v) => patch({ free_day_mode: v ? 'compensate' : 'no_compensate' })}
               />
             }
@@ -252,29 +279,57 @@ export default function SettingsScreen() {
           {switchRow('showFiber', t('settings:showFiber'))}
           {switchRow('showSodium', t('settings:showSodium'))}
           <ListRow title={t('settings:photoQuota')} value={s ? String(s.photo_quota_per_day) : '—'} />
+          <ListRow
+            icon="plus.forwardslash.minus"
+            iconColor={colors.icon.blue}
+            title={t('tools:entry.title')}
+            subtitle={t('tools:entry.subtitle')}
+            onPress={() => router.push('/tools/tdee')}
+          />
         </GroupedList>
 
-        <GroupedList header={t('settings:groups.reminders')} footer={t('settings:remindersNote')}>
-          {switchRow('waterReminders', t('settings:waterReminders'), onWaterReminders)}
-          {switchRow('weighReminders', t('settings:weighReminders'))}
-          {switchRow('mealReminders', t('settings:mealReminders'))}
+        <GroupedList
+          header={t('settings:groups.reminders')}
+          footer={remindersAvailable ? t('settings:remindersNote') : t('settings:remindersWebLater')}>
+          {switchRow('waterReminders', t('settings:waterReminders'), onWaterReminders, !remindersAvailable)}
+          {switchRow('weighReminders', t('settings:weighReminders'), undefined, !remindersAvailable)}
+          {switchRow('mealReminders', t('settings:mealReminders'), undefined, !remindersAvailable)}
         </GroupedList>
 
         <GroupedList header={t('settings:groups.privacy')}>
-          <ListRow
-            icon="heart.fill"
-            iconColor={colors.icon.pink}
-            title={t('settings:appleHealth')}
-            value={appleHealthSource.isAvailable() ? t('health:apple.connected') : t('health:apple.notConnected')}
-            onPress={() => router.push('/health/apple-health')}
-          />
+          {/* HealthKit does not exist in browsers. */}
+          {Platform.OS === 'web' ? null : (
+            <ListRow
+              icon="heart.fill"
+              iconColor={colors.icon.pink}
+              title={t('settings:appleHealth')}
+              value={appleHealthSource.isAvailable() ? t('health:apple.connected') : t('health:apple.notConnected')}
+              onPress={() => router.push('/health/apple-health')}
+            />
+          )}
           <ListRow
             icon="scalemass.fill"
             iconColor={colors.icon.teal}
             title={t('settings:health')}
             onPress={() => router.push('/health/log')}
           />
-          <ListRow title={t('settings:signOut')} destructive onPress={confirmSignOut} />
+          <ListRow
+            icon="hand.raised.fill"
+            iconColor={colors.icon.indigo}
+            title={t('settings:privacyData')}
+            value={t('settings:privacyDataValue')}
+            onPress={() => router.push('/settings/privacy')}
+          />
+          {/* Web only (null on iOS): install as an app, screen 37. */}
+          {install ? <ListRow icon="plus.app" iconColor={colors.icon.green} title={install.title} value={install.value} onPress={install.open} /> : null}
+          <ListRow
+            icon="questionmark.circle.fill"
+            iconColor={colors.icon.teal}
+            title={t('help:entry.title')}
+            subtitle={t('help:entry.subtitle')}
+            onPress={() => router.push('/help')}
+          />
+          <ListRow title={t('settings:signOut')} destructive onPress={() => void confirmSignOut()} />
         </GroupedList>
       </Screen>
     </>

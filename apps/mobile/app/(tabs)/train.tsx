@@ -5,28 +5,20 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
 import { CAPTURE_BUTTON_CLEARANCE } from '@/features/capture/CaptureButton';
-import { useRecovery } from '@/features/recovery/useRecovery';
+import { useTodayReadiness } from '@/features/coach/useTodayReadiness';
 import {
   lastLoadBySlug,
   todayLocal,
   useActiveProgram,
   useCanSync,
   useGymProfile,
-  useReadinessData,
   useTrainingSets,
   useWorkoutSessions,
 } from '@/features/workout/api';
 import { useCatalogNames } from '@/features/workout/catalog';
 import { ErrorCard, LoadingCard, PreviewNote } from '@/features/workout/components/common';
 import { formatWeekday } from '@/features/workout/format';
-import {
-  adaptSession,
-  pickTodaySession,
-  plannedRecoveryPct,
-  sampleSession,
-  trainingLoad,
-  weekStrip,
-} from '@/features/workout/plan';
+import { adaptSession, pickTodaySession, sampleSession, weekStrip } from '@/features/workout/plan';
 import { useWorkoutStore } from '@/features/workout/store';
 import { useStartWorkout } from '@/features/workout/useWorkoutActions';
 import { useLanguage } from '@/i18n';
@@ -42,12 +34,13 @@ import {
   spacing,
   useTheme,
 } from '@/ui';
+import { useFocusRing } from '@/ui/glass';
 
 const KINDS: readonly workout.EquipmentProfileKind[] = ['gym', 'home', 'bodyweight'];
 
 /** Tập – TrainPlan mockup: equipment profile, today's session, readiness, week schedule (WRK-02/06/15). */
 export default function TrainScreen() {
-  const { t } = useTranslation('workout');
+  const { t } = useTranslation(['workout', 'coach']);
   const { colors } = useTheme();
   const [language] = useLanguage();
   const names = useCatalogNames();
@@ -65,8 +58,7 @@ export default function TrainScreen() {
   const program = useActiveProgram();
   const sessions = useWorkoutSessions(time.addDays(weekFrom, -14));
   const training = useTrainingSets(14);
-  const recovery = useRecovery();
-  const readinessData = useReadinessData(today);
+  const readinessRing = useFocusRing(colors.tint);
   const starter = useStartWorkout();
 
   const plan = useMemo(() => {
@@ -87,17 +79,8 @@ export default function TrainScreen() {
     [target, profile.equipment, sample]
   );
 
-  const readiness = useMemo(() => {
-    const load = trainingLoad(training.sets, Date.parse(recovery.nowIso));
-    return workout.computeReadiness({
-      sleepQuality: readinessData.data?.sleepQuality,
-      kcalYesterday: readinessData.data?.kcalYesterday,
-      kcalTargetYesterday: readinessData.data?.kcalTargetYesterday,
-      hardSetsLast3Days: load.baseline === null ? null : load.last3,
-      baselineHardSets3Days: load.baseline,
-      plannedMusclesRecoveryPct: plannedRecoveryPct(exercises.exercises, recovery.muscles),
-    });
-  }, [training.sets, readinessData.data, exercises.exercises, recovery.muscles, recovery.nowIso]);
+  // Shared with Today and the readiness explanation (screen 66) so all three show the same number.
+  const readiness = useTodayReadiness(today, exercises.exercises).result;
 
   const title = target
     ? target.name
@@ -154,7 +137,7 @@ export default function TrainScreen() {
         <View className="flex-row items-center justify-between">
           <Text variant="headline">{t('plan.where')}</Text>
           <Pressable
-            accessibilityRole="link"
+            accessibilityRole="button"
             hitSlop={12}
             onPress={() => router.push('/workout/gym')}
             style={{ minHeight: 44, justifyContent: 'center' }}>
@@ -179,15 +162,24 @@ export default function TrainScreen() {
           <Text variant="footnote" color="secondary">
             {t('plan.today', { weekday })}
           </Text>
-          <Text
-            variant="footnote"
-            weight="600"
-            color={readiness.band === 'low' ? 'warning' : 'tint'}
+          <Pressable
+            accessibilityRole="button"
             accessibilityLabel={
               readiness.score === null ? t('plan.readinessNone') : t('plan.readinessA11y', { score: readiness.score })
-            }>
-            {readiness.score === null ? t('plan.readinessNone') : `${t('plan.readiness')} ${readiness.score}`}
-          </Text>
+            }
+            accessibilityHint={t('coach:readinessInfo.hint')}
+            hitSlop={12}
+            onFocus={readinessRing.onFocus}
+            onBlur={readinessRing.onBlur}
+            onPress={() => router.push('/coach/readiness')}
+            style={({ pressed }) => [
+              { minHeight: 44, justifyContent: 'center', borderRadius: 8, opacity: pressed ? 0.6 : 1 },
+              readinessRing.style,
+            ]}>
+            <Text variant="footnote" weight="600" color={readiness.band === 'low' ? 'warning' : 'tint'}>
+              {readiness.score === null ? t('plan.readinessNone') : `${t('plan.readiness')} ${readiness.score}`} ›
+            </Text>
+          </Pressable>
         </View>
 
         {isRestDay && !target ? null : (

@@ -2,12 +2,14 @@ import { BlurView } from 'expo-blur';
 import { GlassView } from 'expo-glass-effect';
 import { Platform, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { hasLiquidGlass as HAS_LIQUID_GLASS } from './glass';
+import { hasLiquidGlass as HAS_LIQUID_GLASS, useFocusRing, useGlassMode, webGlassStyle } from './glass';
 import { haptics } from './haptics';
-import { Symbol, type SFSymbol } from './Symbol';
+import { SymbolIcon, type SFSymbol } from './Symbol';
 import { Text } from './Text';
 import { MIN_TOUCH, radii, spacing } from './theme';
 import { useTheme } from './useTheme';
+
+const IS_WEB = Platform.OS === 'web';
 
 export type GlassSurfaceProps = {
   /** Tint the glass (e.g. brand mint for the capture button). */
@@ -19,10 +21,29 @@ export type GlassSurfaceProps = {
 
 /**
  * Control-layer glass surface: Liquid Glass on iOS 26+, expo-blur material on older iOS,
- * translucent fill elsewhere. Use ONLY for floating controls / toolbars – never for content cards.
+ * CSS backdrop blur on web, translucent fill on Android. With Reduce Transparency / Increase
+ * Contrast (the in-app switches or the OS settings) every platform draws the opaque, edged
+ * `--glass-solid` surface instead. Use ONLY for floating controls / toolbars – never for content cards.
  */
-export function GlassSurface({ tintColor, interactive = false, style, children }: GlassSurfaceProps) {
+export const GlassSurface: (props: GlassSurfaceProps) => React.JSX.Element = IS_WEB
+  ? WebGlassSurface
+  : NativeGlassSurface;
+
+/** Web: `--glass-bg` + `backdrop-filter` (design-language §3.1). */
+function WebGlassSurface({ tintColor, style, children }: GlassSurfaceProps) {
   const { colors, isDark } = useTheme();
+  const mode = useGlassMode();
+  return <View style={[style, webGlassStyle(colors, isDark, mode, tintColor)]}>{children}</View>;
+}
+
+function NativeGlassSurface({ tintColor, interactive = false, style, children }: GlassSurfaceProps) {
+  const { colors, isDark } = useTheme();
+  const mode = useGlassMode();
+  if (mode !== 'glass') {
+    // Liquid Glass and UIBlurEffect only follow the iOS setting; the in-app switch needs a plain
+    // view. The solid/contrast styles are plain RN styles (boxShadow is native since RN 0.76).
+    return <View style={[style, webGlassStyle(colors, isDark, mode, tintColor)]}>{children}</View>;
+  }
   if (HAS_LIQUID_GLASS) {
     return (
       <GlassView glassEffectStyle="regular" tintColor={tintColor} isInteractive={interactive} style={style}>
@@ -80,10 +101,15 @@ export function GlassButton({
   testID,
 }: GlassButtonProps) {
   const { colors } = useTheme();
+  const glass = useGlassMode() === 'glass';
+  // Interactive Liquid Glass gives its own press feedback; every other surface dims instead.
+  const liquid = HAS_LIQUID_GLASS && glass;
+  const ring = useFocusRing(colors.tint);
   const fg = color ?? (prominent ? colors.onTint : colors.label);
+  const radius = label ? radii.pill : size / 2;
   const shape: ViewStyle = label
-    ? { height: size, borderRadius: radii.pill, paddingHorizontal: spacing.md }
-    : { width: size, height: size, borderRadius: size / 2 };
+    ? { height: size, borderRadius: radius, paddingHorizontal: spacing.md }
+    : { width: size, height: size, borderRadius: radius };
 
   return (
     <Pressable
@@ -95,13 +121,21 @@ export function GlassButton({
         haptics.light();
         onPress?.();
       }}
-      style={({ pressed }) => [{ opacity: pressed && !HAS_LIQUID_GLASS ? 0.75 : 1 }, style]}>
+      onFocus={ring.onFocus}
+      onBlur={ring.onBlur}
+      style={({ pressed }) => [
+        { opacity: pressed && !liquid ? 0.75 : 1 },
+        ring.style ? [ring.style, { borderRadius: radius }] : null,
+        style,
+      ]}>
       <GlassSurface
         tintColor={prominent ? colors.tint : undefined}
         interactive
-        style={[shape, styles.center, prominent ? styles.prominentShadow : null]}>
+        // Web and the solid/contrast styles carry their own glow (boxShadow); the RN shadow props
+        // are only for native glass.
+        style={[shape, styles.center, prominent && glass && !IS_WEB ? styles.prominentShadow : null]}>
         <View style={styles.content}>
-          {symbol ? <Symbol name={symbol} size={Math.round(size * 0.42)} color={fg} weight="semibold" /> : null}
+          {symbol ? <SymbolIcon name={symbol} size={Math.round(size * 0.42)} color={fg} weight="semibold" /> : null}
           {label ? (
             <Text variant="subheadline" weight="600" color={fg}>
               {label}

@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>AuraFit – Trang giới thiệu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>
+body{margin:0}
+.af{--font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue','Segoe UI',Roboto,sans-serif;--num:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,sans-serif;font-family:var(--font);color:var(--label);background:var(--bg);-webkit-font-smoothing:antialiased;box-sizing:border-box}
+.af *{box-sizing:border-box}
+.af.dark{--bg:#000000;--bg-elev:#0E0E10;--surface:#1C1C1E;--surface-2:#2C2C2E;--surface-3:#3A3A3C;--label:#FFFFFF;--label-2:#A1A1A8;--label-3:#8E8E93;--sep:#38383A;--fill:rgba(120,120,128,0.32);--fill-2:rgba(120,120,128,0.20);--accent:#4BE3A7;--accent-text:#4BE3A7;--on-accent:#00140C;--accent-soft:rgba(75,227,167,0.16);--success:#30D158;--warning:#FFB340;--danger:#FF6961;--danger-soft:rgba(255,69,58,0.16);--info:#5AB0FF;--protein:#8F84FF;--carb:#5AB0FF;--fat:#FFB36B;--sugar:#F58FB4;--water:#40C8E0;--sleep:#A79FFF;--fiber:#7BD88F;--rec-0:#4BE3A7;--rec-1:#6E6B7C;--rec-2:#A0678F;--rec-3:#D0577F;--rec-4:#FF6A8A;--glass-bg:rgba(28,28,30,0.72);--glass-solid:#2C2C2E;--glass-border:rgba(255,255,255,0.22);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.16),0 10px 30px rgba(0,0,0,0.5);--accent-glass:rgba(75,227,167,0.88);--scrim:rgba(0,0,0,0.55);--shadow-card:none}
+.af.light{--bg:#F2F2F7;--bg-elev:#FFFFFF;--surface:#FFFFFF;--surface-2:#F2F2F7;--surface-3:#E5E5EA;--label:#000000;--label-2:#636366;--label-3:#6E6E73;--sep:#D1D1D6;--fill:rgba(120,120,128,0.16);--fill-2:rgba(120,120,128,0.10);--accent:#0B7A53;--accent-text:#096B49;--on-accent:#FFFFFF;--accent-soft:rgba(11,122,83,0.10);--success:#1B7F37;--warning:#B25000;--danger:#D70015;--danger-soft:rgba(215,0,21,0.08);--info:#0062CC;--protein:#5E52E0;--carb:#1A6DBF;--fat:#A8590F;--sugar:#B83A72;--water:#08758C;--sleep:#6F63E0;--fiber:#2B7A3E;--rec-0:#12A272;--rec-1:#A9A6B8;--rec-2:#C27AA8;--rec-3:#D9507B;--rec-4:#E8335F;--glass-bg:rgba(250,250,252,0.72);--glass-solid:#FFFFFF;--glass-border:rgba(0,0,0,0.08);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.9),0 8px 24px rgba(0,0,0,0.10);--accent-glass:rgba(11,122,83,0.92);--scrim:rgba(0,0,0,0.28);--shadow-card:0 1px 2px rgba(0,0,0,0.04)}
+.af .glass{background:var(--glass-bg);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:0.5px solid var(--glass-border);box-shadow:var(--glass-shadow)}
+.af .glass-accent{background:var(--accent-glass);color:var(--on-accent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:0.5px solid rgba(255,255,255,0.45);box-shadow:inset 0 1px 0 rgba(255,255,255,0.5),0 10px 26px rgba(75,227,167,0.28)}
+@media (prefers-reduced-transparency: reduce){.af .glass{background:var(--glass-solid);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media (prefers-contrast: more){.af .glass{background:var(--glass-solid);border:1px solid var(--label-3)}}
+.af .num{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
+.af a{color:var(--accent-text);text-decoration:none}
+.af .scroll{overflow-y:auto;scrollbar-width:none}
+.af .scroll::-webkit-scrollbar{display:none}
+.af .scroll>*{flex-shrink:0}
+.af button{font-family:inherit;cursor:pointer}
+.af :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* trang công khai – dùng chung W1/W2 */
+.af h1,.af h2,.af h3,.af p,.af ol,.af ul,.af figure{margin:0}
+.af .wrap{width:100%;max-width:1200px;margin:0 auto;padding-left:24px;padding-right:24px}
+.af .topbar{position:sticky;top:0;z-index:30;background:var(--glass-bg);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border-bottom:0.5px solid var(--sep)}
+@media (prefers-reduced-transparency: reduce){.af .topbar{background:var(--bg-elev);backdrop-filter:none;-webkit-backdrop-filter:none}}
+.af .logo{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--label);font-size:20px;font-weight:700;letter-spacing:-0.01em}
+.af .logo svg{color:var(--accent)}
+.af .navlink{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:12px;color:var(--label-2);font-size:15px;font-weight:500}
+.af .navlink:hover{color:var(--label);background:var(--fill-2)}
+.af .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;border:0;font-size:16px;font-weight:600;line-height:1.2;text-align:center}
+.af .btn-primary{background:var(--accent);color:var(--on-accent)}
+.af .btn-secondary{background:var(--fill);color:var(--label)}
+.af .btn-lg{min-height:52px;padding:0 28px;font-size:17px}
+.af .card{background:var(--surface);border-radius:26px;box-shadow:var(--shadow-card)}
+.af .eyebrow{font-size:13px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent-text)}
+.af .muted{color:var(--label-2)}
+.af .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.af .soon{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:12px;background:var(--fill-2);color:var(--label-2);font-size:12px;font-weight:600;white-space:nowrap}
+.af .flink{display:inline-flex;align-items:center;min-height:32px;color:var(--label-2);font-size:14px}
+.af .flink:hover{color:var(--label)}
+
+/* riêng W1 */
+.af .h1{font-size:60px;line-height:1.05;font-weight:700;letter-spacing:-0.025em}
+.af .h2{font-size:40px;line-height:1.12;font-weight:700;letter-spacing:-0.02em}
+.af .lead{font-size:19px;line-height:1.55;color:var(--label-2)}
+.af .sec{padding-top:96px;padding-bottom:0}
+.af .head{display:flex;flex-direction:column;gap:12px;max-width:720px}
+.af .icon-tile{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--accent-soft);color:var(--accent-text);flex-shrink:0}
+.af .viz{background:var(--surface-2);border-radius:20px;padding:16px}
+.af.light .viz{background:var(--bg)}
+.af .ph{display:flex;align-items:flex-end;padding:8px;background:repeating-linear-gradient(135deg,var(--fill-2) 0 8px,transparent 8px 16px),var(--surface-3)}
+.af .ph span{font-size:11px;font-weight:600;color:var(--label);background:var(--surface);border-radius:8px;padding:3px 7px}
+.af .mchip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:13px;background:var(--surface);font-size:13px;font-weight:600;white-space:nowrap}
+.af .dot{width:8px;height:8px;border-radius:4px;flex-shrink:0}
+.af .step{display:flex;gap:14px;align-items:flex-start}
+.af .step-n{width:32px;height:32px;border-radius:16px;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font:700 15px var(--num);flex-shrink:0}
+.af .faq-q{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:60px;padding:16px 0;border:0;background:none;color:var(--label);font-size:18px;font-weight:600;text-align:left}
+.af .faq-q svg{flex-shrink:0;color:var(--label-2);transition:transform .2s}
+@media (prefers-reduced-motion: reduce){.af .faq-q svg{transition:none}}
+.af .phone{position:relative;width:300px;max-width:100%;border-radius:54px;padding:10px;background:#0B0B0D;box-shadow:inset 0 0 0 1.5px #34343A,0 40px 80px -24px rgba(0,0,0,0.45)}
+.af .phone-screen{position:relative;height:600px;border-radius:44px;overflow:hidden}
+.af .kai-skin{fill:#F2CFAE}.af .kai-hair{fill:#1D1A2B}.af .kai-eye{fill:#1A1A24}.af .kai-line{stroke:#1A1A24}.af .kai-shirt{fill:var(--surface-3)}
+.af .body-b{position:absolute;border-radius:9px}
+.af .float-chip{position:absolute;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:18px;background:var(--surface);box-shadow:0 12px 32px rgba(0,0,0,0.16);font-size:14px;white-space:nowrap}
+.af.dark .float-chip{background:var(--surface-2);box-shadow:0 12px 32px rgba(0,0,0,0.6)}
+@container (max-width: 760px){
+  .af .h1{font-size:40px}
+  .af .h2{font-size:30px}
+  .af .lead{font-size:17px}
+  .af .sec{padding-top:64px}
+  .af .topnav{order:3;flex-basis:100%;margin:0 -12px}
+  .af .float-chip{display:none}
+}
+</style></helmet>
+<div class="{{ themeClass }}" style="width: 100%; min-width: 0; container-type: inline-size">
+
+  <header class="topbar">
+    <div class="wrap" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; min-height: 64px; padding-top: 10px; padding-bottom: 10px">
+      <a href="WebLanding.dc.html" class="logo" aria-label="AuraFit – Trang chủ">
+        <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.5" fill="none" stroke="currentColor" stroke-width="2" opacity="0.4"></circle><circle cx="14" cy="14" r="7" fill="currentColor"></circle></svg>AuraFit</a>
+      <nav class="topnav" aria-label="Điều hướng trang" style="display: flex; flex-wrap: wrap; gap: 2px; flex: 1 1 auto">
+        <a href="#tinh-nang" class="navlink">Tính năng</a>
+        <a href="#cong-cu" class="navlink">Công cụ miễn phí</a>
+        <a href="#cau-hoi" class="navlink">Câu hỏi</a>
+      </nav>
+      <a href="Welcome.dc.html" class="btn btn-primary" style="margin-left: auto">Dùng ngay</a>
+    </div>
+  </header>
+
+  <main>
+    <section aria-labelledby="w1-hero" style="background: radial-gradient(640px 460px at 78% 42%, var(--accent-soft), transparent 70%)">
+      <div class="wrap" style="display: flex; flex-wrap: wrap; align-items: center; gap: 56px 48px; padding-top: 72px; padding-bottom: 24px">
+        <div style="flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+          <p style="display: inline-flex; align-self: flex-start; align-items: center; gap: 8px; min-height: 32px; padding: 6px 14px; border-radius: 16px; background: var(--accent-soft); color: var(--accent-text); font-size: 14px; font-weight: 600">App sức khoẻ cho người Việt · chạy trên trình duyệt</p>
+          <h1 id="w1-hero" class="h1">Chụp món ăn,<br>biết ngay kcal và macro</h1>
+          <p class="lead" style="max-width: 560px">Một tấm ảnh là đủ để AI ước tính calo, protein, carb, fat rồi so với mục tiêu của riêng bạn. Kai hoặc Mira, huấn luyện viên của bạn, nhắc ăn đủ, ngủ đủ, tập đều mỗi ngày.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 12px">
+            <a href="Welcome.dc.html" class="btn btn-primary btn-lg">Dùng ngay</a>
+            <a href="WebTdee.dc.html" class="btn btn-secondary btn-lg">Tính TDEE miễn phí</a>
+          </div>
+          <ul style="list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 24px; font-size: 15px; color: var(--label-2)">
+            <sc-for list="{{ ticks }}" as="t" hint-placeholder-count="3">
+              <li style="display: flex; align-items: center; gap: 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--accent-text)"><path d="M5 12.5l4.5 4.5L19 7"></path></svg>{{ t }}</li>
+            </sc-for>
+          </ul>
+        </div>
+
+        <figure aria-label="Màn Hôm nay của AuraFit trên điện thoại: còn 1.240 kcal, điểm ngày 78" style="flex: 1 1 340px; min-width: 0; display: flex; justify-content: center; padding: 8px 0 24px">
+          <div style="position: relative">
+            <div class="float-chip" aria-hidden="true" style="left: -150px; top: 492px">
+              <span class="ph" style="width: 40px; height: 40px; border-radius: 10px; padding: 0"></span>
+              <span style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 14px">Cơm gà xối mỡ</b><span class="muted" style="font-size: 13px">AI ước tính · 640 kcal</span></span>
+            </div>
+            <div class="float-chip" aria-hidden="true" style="right: -132px; top: 58px">
+              <span class="dot" style="width: 10px; height: 10px; border-radius: 5px; background: var(--protein)"></span>
+              <span style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 14px">Còn 80 g protein</b><span class="muted" style="font-size: 13px">Gợi ý: ức gà + cơm ½ bát</span></span>
+            </div>
+            <div class="phone" aria-hidden="true">
+              <div class="af dark phone-screen">
+                <div style="padding: 22px 14px 0; display: flex; flex-direction: column; gap: 12px">
+                  <div style="display: flex; justify-content: flex-end">
+                    <span class="glass" style="height: 30px; border-radius: 15px; padding: 0 10px; display: flex; align-items: center; gap: 10px; font: 600 13px var(--num)">
+                      <span style="display: flex; align-items: center; gap: 4px; color: var(--warning)"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5c1.2 3.2 4.8 5.2 4.8 9.8a4.8 4.8 0 0 1-9.6 0c0-2.3 1.1-3.6 2.3-4.6.1 2.1 1.2 3.3 2.4 3.4-.2-3.3-1.1-5.6.1-8.6z"></path></svg>12</span>
+                      <span style="display: flex; align-items: center; gap: 4px; color: var(--info)"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l7.5 3.2v5.4c0 5.1-3.2 8.6-7.5 10.4-4.3-1.8-7.5-5.3-7.5-10.4V5.7z"></path></svg>2</span>
+                    </span>
+                  </div>
+                  <div style="display: flex; flex-direction: column; gap: 1px; margin-top: -6px">
+                    <span style="font-size: 10px; color: var(--label-2)">Thứ Sáu, 13 tháng 11</span>
+                    <span style="font-size: 25px; font-weight: 700">Hôm nay</span>
+                  </div>
+                  <div style="display: flex; gap: 10px; align-items: center">
+                    <svg width="62" height="72" viewBox="0 0 120 140">
+                      <defs><radialGradient id="w1-aura-a" cx="50%" cy="55%" r="50%"><stop offset="0%" style="stop-color: var(--info); stop-opacity: 0.7"></stop><stop offset="65%" style="stop-color: var(--info); stop-opacity: 0.16"></stop><stop offset="100%" style="stop-color: var(--info); stop-opacity: 0"></stop></radialGradient></defs>
+                      <ellipse cx="60" cy="78" rx="58" ry="62" fill="url(#w1-aura-a)"></ellipse>
+                      <path class="kai-shirt" d="M28 138 C28 104 42 94 60 94 C78 94 92 104 92 138 Z"></path>
+                      <circle class="kai-skin" cx="60" cy="62" r="27"></circle>
+                      <path class="kai-hair" d="M33 60 C31 38 47 29 61 30 C77 31 90 41 87 60 C82 50 74 45 62 46 C51 46 41 51 33 60 Z"></path>
+                      <path class="kai-hair" d="M42 45 L48 34 L53 44 Z"></path>
+                      <circle class="kai-eye" cx="50" cy="65" r="3.2"></circle><circle class="kai-eye" cx="70" cy="65" r="3.2"></circle>
+                      <path class="kai-line" d="M53 75 Q60 81 67 75" fill="none" stroke-width="2.4" stroke-linecap="round"></path>
+                    </svg>
+                    <div style="flex: 1; display: flex; flex-direction: column; gap: 4px">
+                      <span style="display: flex; align-items: baseline; gap: 3px"><span class="num" style="font-size: 32px; line-height: 1">78</span><span style="font-size: 11px; color: var(--label-2)">/100</span></span>
+                      <span style="height: 3px; border-radius: 2px; background: var(--surface-2); overflow: hidden; display: block"><span style="display: block; width: 78%; height: 100%; background: var(--accent)"></span></span>
+                      <span style="font-size: 9.5px; color: var(--label-2); display: flex; align-items: center; gap: 5px"><span class="dot" style="width: 6px; height: 6px; background: var(--info)"></span>Aura Xanh dương · Lv 14</span>
+                    </div>
+                  </div>
+                  <p style="font-size: 11px; line-height: 1.4"><b style="color: var(--accent-text)">Kai</b> · Protein hơi flop nha, còn thiếu 80 g. Ức gà trong Món của tôi đang chờ đó.</p>
+                  <div style="background: var(--surface); border-radius: 18px; padding: 12px; display: flex; gap: 12px; align-items: center">
+                    <div style="position: relative; width: 78px; height: 78px; flex-shrink: 0">
+                      <svg width="78" height="78" viewBox="0 0 78 78"><circle cx="39" cy="39" r="33" fill="none" stroke-width="7" style="stroke: var(--surface-2)"></circle><circle cx="39" cy="39" r="33" fill="none" stroke-width="7" stroke-linecap="round" stroke-dasharray="88 208" transform="rotate(-90 39 39)" style="stroke: var(--accent)"></circle></svg>
+                      <span style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center"><span class="num" style="font-size: 16px; line-height: 1">1.240</span><span style="font-size: 8px; color: var(--label-2); margin-top: 2px">kcal còn lại</span></span>
+                    </div>
+                    <div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+                      <sc-for list="{{ miniMacros }}" as="m" hint-placeholder-count="4">
+                        <span style="display: flex; flex-direction: column; gap: 3px">
+                          <span style="display: flex; justify-content: space-between; font-size: 9px"><span style="color: var(--label-2)">{{ m.name }}</span><span style="font-weight: 600">{{ m.value }}</span></span>
+                          <span style="display: block; height: 3px; border-radius: 2px; background: var(--surface-2); overflow: hidden"><span style="display: block; width: {{ m.w }}; height: 100%; background: {{ m.color }}"></span></span>
+                        </span>
+                      </sc-for>
+                    </div>
+                  </div>
+                  <div style="background: var(--surface); border-radius: 18px; overflow: hidden">
+                    <sc-for list="{{ miniRows }}" as="r" hint-placeholder-count="3">
+                      <div style="display: flex; align-items: center; gap: 9px; min-height: 40px; padding: 0 12px; border-top: {{ r.border }}">
+                        <span style="width: 22px; height: 22px; border-radius: 6px; background: {{ r.bg }}; display: flex; align-items: center; justify-content: center; color: var(--on-accent)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{ r.icon }}"></path></svg></span>
+                        <span style="flex: 1; font-size: 12px">{{ r.name }}</span>
+                        <span style="font-size: 11px; color: var(--label-2)">{{ r.value }}</span>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+                <div style="position: absolute; left: 10px; right: 10px; bottom: 14px; display: flex; gap: 7px; align-items: center">
+                  <span class="glass" style="flex: 1; height: 46px; border-radius: 23px; padding: 3px; display: flex; gap: 2px">
+                    <sc-for list="{{ miniTabs }}" as="tb" hint-placeholder-count="4">
+                      <span style="flex: 1; border-radius: 20px; background: {{ tb.bg }}; color: {{ tb.color }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 7.5px; font-weight: 600"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ tb.icon }}"></path></svg>{{ tb.label }}</span>
+                    </sc-for>
+                  </span>
+                  <span class="glass-accent" style="width: 46px; height: 46px; border-radius: 23px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M9 4.5h6l1.6 2H20a1.5 1.5 0 0 1 1.5 1.5v10.5A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5V8A1.5 1.5 0 0 1 4 6.5h3.4z"></path></svg></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <section id="tinh-nang" aria-labelledby="w1-feat" class="sec">
+      <div class="wrap" style="display: flex; flex-direction: column; gap: 40px">
+        <div class="head">
+          <p class="eyebrow">Tính năng chữ ký</p>
+          <h2 id="w1-feat" class="h2">Ăn, ngủ, tập gộp lại thành một ngày rõ ràng</h2>
+          <p class="lead">Không chỉ đếm calo. AuraFit biến con số thành việc cần làm tiếp theo, và giải thích được mọi con số.</p>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 24px">
+
+          <article class="card" style="flex: 1 1 460px; min-width: 0; padding: 28px; display: flex; flex-direction: column; gap: 18px">
+            <div style="display: flex; gap: 14px; align-items: center">
+              <span class="icon-tile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5h6l1.6 2H20a1.5 1.5 0 0 1 1.5 1.5v10.5A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5V8A1.5 1.5 0 0 1 4 6.5h3.4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg></span>
+              <h3 style="font-size: 22px; font-weight: 700">Chụp món, AI ước tính</h3>
+            </div>
+            <p class="muted" style="font-size: 16px; line-height: 1.55">Chụp hoặc kéo ảnh vào, AI tách từng món và ước tính kcal, protein, carb, fat. Bạn chỉnh khẩu phần trước khi lưu. Món hay ăn nằm trong Món của tôi để lần sau ghi một chạm.</p>
+            <div class="viz" aria-hidden="true" style="display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch; margin-top: auto">
+              <div class="ph" style="flex: 0 0 140px; min-height: 150px; border-radius: 16px"><span>Ảnh món ăn</span></div>
+              <div style="flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 10px; justify-content: center">
+                <div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><b style="font-size: 16px">Cơm gà xối mỡ</b><span class="num" style="font-size: 18px">640 kcal</span></div>
+                <ul style="list-style: none; padding: 0; display: flex; flex-direction: column; font-size: 14px">
+                  <sc-for list="{{ aiItems }}" as="it" hint-placeholder-count="3">
+                    <li style="display: flex; justify-content: space-between; gap: 8px; min-height: 30px; align-items: center; border-top: {{ it.border }}"><span>{{ it.name }} <span class="muted">· {{ it.qty }}</span></span><span class="num" style="font-weight: 600">{{ it.kcal }}</span></li>
+                  </sc-for>
+                </ul>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px">
+                  <span class="mchip"><span class="dot" style="background: var(--protein)"></span>Protein 40 g</span>
+                  <span class="mchip"><span class="dot" style="background: var(--carb)"></span>Carb 81 g</span>
+                  <span class="mchip"><span class="dot" style="background: var(--fat)"></span>Fat 21 g</span>
+                </div>
+                <span class="muted" style="font-size: 13px">Chạm từng dòng để sửa khẩu phần</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" style="flex: 1 1 460px; min-width: 0; padding: 28px; display: flex; flex-direction: column; gap: 18px">
+            <div style="display: flex; gap: 14px; align-items: center">
+              <span class="icon-tile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg></span>
+              <h3 style="font-size: 22px; font-weight: 700">Ngày tự do & ngân sách tuần</h3>
+            </div>
+            <p class="muted" style="font-size: 16px; line-height: 1.55">Đi tiệc vẫn được. Trước khi bật ngày tự do, app báo giá: ăn thêm bao nhiêu, về đích muộn mấy ngày, hoặc bù nhẹ vào các ngày còn lại trong tuần.</p>
+            <div class="viz" aria-hidden="true" style="display: flex; flex-direction: column; gap: 12px; margin-top: auto">
+              <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px"><span class="muted">Tuần này</span><span><b class="num">9.290</b> / 15.050 kcal</span></div>
+              <div style="position: relative; display: flex; align-items: flex-end; gap: 10px; height: 84px; border-bottom: 0.5px solid var(--sep)">
+                <span style="position: absolute; left: 0; right: 0; bottom: 64px; border-top: 1.5px dashed var(--label-3)"></span>
+                <sc-for list="{{ weekBars }}" as="b" hint-placeholder-count="7">
+                  <span style="flex: 1; height: {{ b.h }}; border-radius: 6px 6px 2px 2px; background: {{ b.bg }}"></span>
+                </sc-for>
+              </div>
+              <div style="display: flex; gap: 10px; font-size: 11px; color: var(--label-2); margin-top: -6px">
+                <sc-for list="{{ weekBars }}" as="b" hint-placeholder-count="7"><span style="flex: 1; text-align: center; font-weight: {{ b.fw }}">{{ b.label }}</span></sc-for>
+              </div>
+              <p style="font-size: 14px; line-height: 1.45; background: var(--surface); border-radius: 14px; padding: 10px 12px">Bật hôm nay ≈ <b>+1.100 kcal</b>. Bù trong tuần: các ngày còn lại −180 kcal, về đích vẫn 14/03.</p>
+            </div>
+          </article>
+
+          <article class="card" style="flex: 1 1 460px; min-width: 0; padding: 28px; display: flex; flex-direction: column; gap: 18px">
+            <div style="display: flex; gap: 14px; align-items: center">
+              <span class="icon-tile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"></path></svg></span>
+              <h3 style="font-size: 22px; font-weight: 700">Huấn luyện viên game hoá</h3>
+            </div>
+            <p class="muted" style="font-size: 16px; line-height: 1.55">Kai hoặc Mira đổi nét mặt và hào quang theo dữ liệu thật của bạn. Mỗi ngày có điểm, streak và 3 nhiệm vụ nhỏ. Mỗi tuần có một Boss để hạ.</p>
+            <div class="viz" aria-hidden="true" style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-top: auto">
+              <svg width="84" height="98" viewBox="0 0 120 140" style="flex-shrink: 0">
+                <defs><radialGradient id="w1-aura-b" cx="50%" cy="55%" r="50%"><stop offset="0%" style="stop-color: var(--info); stop-opacity: 0.6"></stop><stop offset="65%" style="stop-color: var(--info); stop-opacity: 0.14"></stop><stop offset="100%" style="stop-color: var(--info); stop-opacity: 0"></stop></radialGradient></defs>
+                <ellipse cx="60" cy="78" rx="58" ry="62" fill="url(#w1-aura-b)"></ellipse>
+                <path class="kai-shirt" d="M28 138 C28 104 42 94 60 94 C78 94 92 104 92 138 Z"></path>
+                <circle class="kai-skin" cx="60" cy="62" r="27"></circle>
+                <path class="kai-hair" d="M33 60 C31 38 47 29 61 30 C77 31 90 41 87 60 C82 50 74 45 62 46 C51 46 41 51 33 60 Z"></path>
+                <path class="kai-hair" d="M42 45 L48 34 L53 44 Z"></path>
+                <circle class="kai-eye" cx="50" cy="65" r="3.2"></circle><circle class="kai-eye" cx="70" cy="65" r="3.2"></circle>
+                <path class="kai-line" d="M53 75 Q60 81 67 75" fill="none" stroke-width="2.4" stroke-linecap="round"></path>
+              </svg>
+              <div style="flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+                <div style="display: flex; flex-wrap: wrap; gap: 6px">
+                  <span class="mchip"><b class="num">78</b>/100 điểm</span>
+                  <span class="mchip">Streak 12 ngày</span>
+                  <span class="mchip">Boss Quỷ Đường 3/5</span>
+                </div>
+                <sc-for list="{{ quests }}" as="q" hint-placeholder-count="3">
+                  <span style="display: flex; align-items: center; gap: 8px; font-size: 14px">
+                    <span style="width: 18px; height: 18px; border-radius: 9px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: {{ q.bg }}; box-shadow: {{ q.ring }}; color: var(--on-accent)"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" style="opacity: {{ q.op }}"><path d="M5 12.5l4.5 4.5L19 7"></path></svg></span>
+                    <span style="flex: 1; min-width: 0">{{ q.name }}</span><span class="muted" style="font-size: 13px">+{{ q.xp }} XP</span>
+                  </span>
+                </sc-for>
+              </div>
+              <div style="flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding-top: 12px; border-top: 0.5px solid var(--sep)">
+                <span style="font-size: 14px; flex: 1 1 160px"><b>Boss tuần · Quỷ Đường</b><br><span class="muted" style="font-size: 13px">Đường dưới 50 g/ngày, 5/7 ngày</span></span>
+                <span style="display: flex; gap: 6px">
+                  <sc-for list="{{ bossDays }}" as="d" hint-placeholder-count="7">
+                    <span style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: var(--label-2)"><span style="width: 22px; height: 22px; border-radius: 7px; background: {{ d.bg }}; box-shadow: {{ d.ring }}"></span>{{ d.label }}</span>
+                  </sc-for>
+                </span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" style="flex: 1 1 460px; min-width: 0; padding: 28px; display: flex; flex-direction: column; gap: 18px">
+            <div style="display: flex; gap: 14px; align-items: center">
+              <span class="icon-tile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="2"></circle><path d="M6 8.5h12M12 8.5v6M9 21l3-6.5 3 6.5M7 8.5l-2 6M17 8.5l2 6"></path></svg></span>
+              <h3 style="font-size: 22px; font-weight: 700">Bản đồ hồi phục cơ</h3>
+            </div>
+            <p class="muted" style="font-size: 16px; line-height: 1.55">Sau mỗi buổi tập, app ước tính nhóm cơ nào còn mỏi và bao lâu nữa hồi phục, để buổi sau chọn đúng bài và đúng mức tạ.</p>
+            <div class="viz" style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center; margin-top: auto">
+              <div aria-hidden="true" style="position: relative; width: 120px; height: 208px; flex-shrink: 0; margin: 0 auto">
+                <span class="body-b" style="left: 46px; top: 0; width: 28px; height: 28px; border-radius: 14px; background: var(--fill)"></span>
+                <span class="body-b" style="left: 18px; top: 34px; width: 22px; height: 22px; border-radius: 11px; background: var(--rec-3)"></span>
+                <span class="body-b" style="left: 80px; top: 34px; width: 22px; height: 22px; border-radius: 11px; background: var(--rec-3)"></span>
+                <span class="body-b" style="left: 41px; top: 34px; width: 18px; height: 28px; background: var(--rec-4)"></span>
+                <span class="body-b" style="left: 61px; top: 34px; width: 18px; height: 28px; background: var(--rec-4)"></span>
+                <span class="body-b" style="left: 15px; top: 59px; width: 15px; height: 40px; background: var(--rec-1)"></span>
+                <span class="body-b" style="left: 90px; top: 59px; width: 15px; height: 40px; background: var(--rec-1)"></span>
+                <span class="body-b" style="left: 11px; top: 102px; width: 13px; height: 40px; background: var(--rec-1)"></span>
+                <span class="body-b" style="left: 96px; top: 102px; width: 13px; height: 40px; background: var(--rec-1)"></span>
+                <span class="body-b" style="left: 44px; top: 65px; width: 32px; height: 48px; background: var(--rec-2)"></span>
+                <span class="body-b" style="left: 40px; top: 117px; width: 18px; height: 54px; background: var(--rec-1)"></span>
+                <span class="body-b" style="left: 62px; top: 117px; width: 18px; height: 54px; background: var(--rec-1)"></span>
+                <span class="body-b" style="left: 42px; top: 174px; width: 14px; height: 34px; background: var(--rec-1)"></span>
+                <span class="body-b" style="left: 64px; top: 174px; width: 14px; height: 34px; background: var(--rec-1)"></span>
+              </div>
+              <div style="flex: 1 1 180px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+                <p style="font-size: 15px; line-height: 1.45"><b>Ngực 35 %</b> · còn khoảng 22 giờ<br><span class="muted">Chân và mông đã sẵn sàng</span></p>
+                <ul style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px">
+                  <sc-for list="{{ recLegend }}" as="l" hint-placeholder-count="4">
+                    <li style="display: flex; align-items: center; gap: 8px"><span style="width: 14px; height: 14px; border-radius: 4px; background: {{ l.color }}"></span>{{ l.label }}</li>
+                  </sc-for>
+                </ul>
+              </div>
+            </div>
+          </article>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+          <span class="muted" style="font-size: 15px; margin-right: 4px">Và còn:</span>
+          <sc-for list="{{ more }}" as="m" hint-placeholder-count="6">
+            <span style="display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 17px; background: var(--surface); box-shadow: var(--shadow-card); font-size: 14px; font-weight: 500">{{ m }}</span>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <section id="cong-cu" aria-labelledby="w1-tools" class="sec">
+      <div class="wrap" style="display: flex; flex-wrap: wrap; gap: 32px 48px; align-items: center">
+        <div class="head" style="flex: 1 1 340px; min-width: 0">
+          <p class="eyebrow">Công cụ miễn phí</p>
+          <h2 id="w1-tools" class="h2">Tính trước, chưa cần tài khoản</h2>
+          <p class="lead">Các máy tính dùng cùng công thức với app, có giải thích từng bước. Kết quả lưu được vào app khi bạn sẵn sàng.</p>
+        </div>
+        <div style="flex: 1.4 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+          <a href="WebTdee.dc.html" class="card" style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center; padding: 24px 28px; color: var(--label); border: 1.5px solid var(--accent)">
+            <span class="icon-tile" style="width: 56px; height: 56px; border-radius: 16px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"></rect><path d="M8.5 7h7M8.5 11h1M12 11h1M15.5 11h.01M8.5 14.5h1M12 14.5h1M15.5 14.5h.01M8.5 18h1M12 18h1"></path></svg></span>
+            <span style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <span style="font-size: 20px; font-weight: 700">Máy tính TDEE và BMR</span>
+              <span class="muted" style="font-size: 15px; line-height: 1.5">Biết bạn đốt bao nhiêu kcal mỗi ngày và nên ăn bao nhiêu để giảm, giữ hay tăng cân.</span>
+            </span>
+            <span style="display: inline-flex; align-items: center; gap: 6px; color: var(--accent-text); font-size: 16px; font-weight: 600">Mở công cụ<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+          </a>
+          <div style="display: flex; flex-wrap: wrap; gap: 16px">
+            <sc-for list="{{ soonTools }}" as="t" hint-placeholder-count="3">
+              <div class="card" style="flex: 1 1 180px; min-width: 0; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px">
+                <span class="soon" style="align-self: flex-start">Sắp có</span>
+                <span style="font-size: 16px; font-weight: 600">{{ t.name }}</span>
+                <span class="muted" style="font-size: 14px; line-height: 1.45">{{ t.desc }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="cai-dat" aria-labelledby="w1-install" class="sec">
+      <div class="wrap" style="display: flex; flex-direction: column; gap: 40px">
+        <div class="head">
+          <p class="eyebrow">Cài đặt</p>
+          <h2 id="w1-install" class="h2">Cài lên điện thoại, không cần App Store</h2>
+          <p class="lead">AuraFit là web app. Thêm vào màn hình chính là có biểu tượng riêng, mở toàn màn hình và nhận được nhắc nhở.</p>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 24px">
+          <sc-for list="{{ platforms }}" as="p" hint-placeholder-count="2">
+            <article class="card" style="flex: 1 1 420px; min-width: 0; padding: 28px; display: flex; flex-direction: column; gap: 22px">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap">
+                <h3 style="font-size: 22px; font-weight: 700">{{ p.name }}</h3>
+                <span class="soon" style="height: 28px; border-radius: 14px; font-size: 13px">{{ p.browser }}</span>
+              </div>
+              <ol style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: 18px">
+                <sc-for list="{{ p.steps }}" as="s" hint-placeholder-count="3">
+                  <li class="step">
+                    <span class="step-n" aria-hidden="true">{{ s.n }}</span>
+                    <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding-top: 4px">
+                      <span style="font-size: 17px; font-weight: 600">{{ s.title }}</span>
+                      <span class="muted" style="font-size: 15px; line-height: 1.5">{{ s.desc }}</span>
+                    </span>
+                    <span aria-hidden="true" style="width: 44px; height: 44px; border-radius: 12px; background: var(--fill-2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--label)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ s.icon }}"></path></svg></span>
+                  </li>
+                </sc-for>
+              </ol>
+            </article>
+          </sc-for>
+        </div>
+        <ul style="list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 12px 32px; font-size: 15px; line-height: 1.5; color: var(--label-2)">
+          <sc-for list="{{ installNotes }}" as="n" hint-placeholder-count="3">
+            <li style="flex: 1 1 300px; display: flex; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 2px; color: var(--label)"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 7.5h.01"></path></svg><span>{{ n }}</span></li>
+          </sc-for>
+        </ul>
+        <p style="font-size: 15px; color: var(--label-2)">Trên máy tính, mở bằng Chrome, Edge hoặc Safari: <a href="WebToday.dc.html" style="font-weight: 600">xem bố cục máy tính</a>.</p>
+      </div>
+    </section>
+
+    <section id="rieng-tu" aria-labelledby="w1-privacy" class="sec">
+      <div class="wrap" style="display: flex; flex-direction: column; gap: 40px">
+        <div class="head">
+          <p class="eyebrow">Quyền riêng tư</p>
+          <h2 id="w1-privacy" class="h2">Dữ liệu sức khoẻ là của bạn</h2>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 24px">
+          <sc-for list="{{ privacy }}" as="p" hint-placeholder-count="3">
+            <article class="card" style="flex: 1 1 300px; min-width: 0; padding: 28px; display: flex; flex-direction: column; gap: 14px">
+              <span class="icon-tile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ p.icon }}"></path></svg></span>
+              <h3 style="font-size: 20px; font-weight: 700">{{ p.title }}</h3>
+              <p class="muted" style="font-size: 16px; line-height: 1.55">{{ p.body }}</p>
+            </article>
+          </sc-for>
+        </div>
+        <p style="font-size: 15px"><a href="#phap-ly" style="font-weight: 600; display: inline-flex; align-items: center; min-height: 44px">Đọc chính sách quyền riêng tư</a></p>
+      </div>
+    </section>
+
+    <section id="cau-hoi" aria-labelledby="w1-faq" class="sec">
+      <div class="wrap" style="display: flex; flex-wrap: wrap; gap: 24px 48px">
+        <div class="head" style="flex: 1 1 300px; min-width: 0">
+          <p class="eyebrow">Câu hỏi</p>
+          <h2 id="w1-faq" class="h2">Câu hỏi thường gặp</h2>
+          <p class="lead">Chưa thấy câu bạn cần? Gửi câu hỏi tới <a href="mailto:hotro@example.com">hotro@example.com</a>.</p>
+        </div>
+        <div style="flex: 2 1 480px; min-width: 0; border-top: 0.5px solid var(--sep)">
+          <sc-for list="{{ faqs }}" as="q" hint-placeholder-count="6">
+            <div style="border-bottom: 0.5px solid var(--sep)">
+              <h3 style="font-size: inherit; font-weight: inherit">
+                <button type="button" class="faq-q" aria-expanded="{{ q.expanded }}" aria-controls="{{ q.panelId }}" onClick="{{ q.toggle }}">
+                  <span>{{ q.q }}</span>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{ q.rot }}"><path d="M6 9l6 6 6-6"></path></svg>
+                </button>
+              </h3>
+              <sc-if value="{{ q.open }}" hint-placeholder-val="{{ false }}">
+                <p id="{{ q.panelId }}" style="padding: 0 36px 20px 0; font-size: 16px; line-height: 1.6; color: var(--label-2)">{{ q.a }}</p>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="w1-cta" class="sec" style="padding-bottom: 96px">
+      <div class="wrap">
+        <div style="border-radius: 32px; padding: 48px 40px; background: var(--accent-soft); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px">
+          <div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+            <h2 id="w1-cta" class="h2" style="font-size: 34px">Bữa tiếp theo, thử chụp một tấm</h2>
+            <p style="font-size: 17px; line-height: 1.5">Mở trên trình duyệt, đăng nhập bằng email, xong trong một phút.</p>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 12px">
+            <a href="Welcome.dc.html" class="btn btn-primary btn-lg">Dùng ngay</a>
+            <a href="WebTdee.dc.html" class="btn btn-secondary btn-lg">Tính TDEE trước</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="phap-ly" style="border-top: 0.5px solid var(--sep); background: var(--bg-elev)">
+    <div class="wrap" style="padding-top: 48px; padding-bottom: 40px; display: flex; flex-direction: column; gap: 32px">
+      <div style="display: flex; flex-wrap: wrap; gap: 32px 48px">
+        <div style="flex: 2 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+          <a href="WebLanding.dc.html" class="logo" style="align-self: flex-start"><svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.5" fill="none" stroke="currentColor" stroke-width="2" opacity="0.4"></circle><circle cx="14" cy="14" r="7" fill="currentColor"></circle></svg>AuraFit</a>
+          <p class="muted" style="font-size: 14px; line-height: 1.5; max-width: 320px">App sức khoẻ hằng ngày: chụp món ăn, ngủ đủ, tập đều, có huấn luyện viên nhắc mỗi ngày.</p>
+        </div>
+        <sc-for list="{{ footCols }}" as="c" hint-placeholder-count="3">
+          <nav aria-label="{{ c.title }}" style="flex: 1 1 160px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+            <h2 style="font-size: 13px; font-weight: 600; color: var(--label); margin-bottom: 6px">{{ c.title }}</h2>
+            <sc-for list="{{ c.links }}" as="l" hint-placeholder-count="3">
+              <a href="{{ l.href }}" class="flink">{{ l.label }}</a>
+            </sc-for>
+          </nav>
+        </sc-for>
+      </div>
+      <div style="border-top: 0.5px solid var(--sep); padding-top: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.55; color: var(--label-2)">
+        <p>AuraFit không thay thế tư vấn y tế. Số kcal, macro và chỉ số là ước tính. Người có bệnh lý, đang mang thai hoặc dưới 18 tuổi nên hỏi ý kiến bác sĩ trước khi thay đổi chế độ ăn hoặc tập.</p>
+        <p>© 2026 AuraFit. Apple, iPhone, Safari là thương hiệu của Apple Inc.; Android, Chrome là thương hiệu của Google LLC.</p>
+      </div>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"light"},"$preview":{"width":1440,"height":5060}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { faq: 0 };
+  }
+  renderVals() {
+    const t = this.props.theme ?? 'light';
+    const ICON = {
+      drop: 'M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z',
+      moon: 'M20 14.5A8.5 8.5 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',
+      dumbbell: 'M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12',
+      home: 'M3.5 11L12 3.5l8.5 7.5V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z',
+      book: 'M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h10',
+      user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6',
+      compass: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z',
+      share: 'M12 3v12M8 7l4-4 4 4M6 11H5a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 5 21h14a1.5 1.5 0 0 0 1.5-1.5v-7A1.5 1.5 0 0 0 19 11h-1',
+      plusSq: 'M5.5 3.5h13a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2zM12 8v8M8 12h8',
+      check: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12.5l3 3 5-6',
+      dots: 'M12 5h.01M12 12h.01M12 19h.01',
+      install: 'M12 4v10M8 10l4 4 4-4M5 17v1.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V17'
+    };
+    const days = [['T2', 2050], ['T3', 2200], ['T4', 1980], ['T5', 2150], ['T6', 910], ['T7', 0], ['CN', 0]];
+    const weekBars = days.map(([label, v], i) => ({
+      label,
+      h: v === 0 ? '4px' : Math.round((v / 2700) * 84) + 'px',
+      bg: i === 4 ? 'var(--accent)' : v === 0 ? 'var(--fill)' : 'var(--label-3)',
+      fw: i === 4 ? '700' : '400'
+    }));
+    const quests = [
+      ['500 ml nước trước 10:00', 10, true],
+      ['Bữa tối từ 35 g protein', 30, false],
+      ['Ngủ trước 23:30', 20, false]
+    ].map(([name, xp, d]) => ({
+      name, xp,
+      bg: d ? 'var(--accent)' : 'transparent',
+      ring: d ? 'none' : 'inset 0 0 0 2px var(--label-3)',
+      op: d ? '1' : '0'
+    }));
+    const steps = (arr) => arr.map(([title, desc, icon], i) => ({ n: i + 1, title, desc, icon: ICON[icon] }));
+    const faqDefs = [
+      ['AuraFit có mất phí không?', 'Giai đoạn beta dùng miễn phí. Nếu sau này có gói Premium, giá và quyền lợi sẽ được công bố rõ trước khi tính phí. Giá dự kiến: [SỐ LIỆU].'],
+      ['AI ước tính calo từ ảnh chính xác đến đâu?', 'Ảnh chỉ cho ra ước tính: sai số phụ thuộc món, khẩu phần và góc chụp. Bạn luôn xem lại và sửa trước khi lưu; món hay ăn lưu vào Món của tôi để lần sau chính xác hơn. Sai số trung bình đo trong beta: [SỐ LIỆU].'],
+      ['Có cần tải app từ App Store hay CH Play không?', 'Không. Mở trên trình duyệt rồi thêm vào màn hình chính là dùng như app. Bản iOS gốc sẽ có sau.'],
+      ['Có đồng bộ với Apple Health không?', 'Bản web chưa đọc được Apple Health. Giấc ngủ, cân nặng, bước chân bạn nhập tay trong vài giây. Đồng bộ sẽ có ở bản iOS gốc.'],
+      ['Có nhắc nhở không?', 'Có trên Android và máy tính. Trên iPhone, cần thêm AuraFit vào màn hình chính (iOS 16.4 trở lên) thì mới nhận được thông báo.'],
+      ['Không tập gym có dùng được không?', 'Được. Phần lớn app xoay quanh ăn, ngủ, uống nước. Phần tập có giáo án tại nhà và không dụng cụ, bạn có thể tắt hẳn nếu không cần.']
+    ];
+    const faqs = faqDefs.map(([q, a], i) => {
+      const open = this.state.faq === i;
+      return {
+        q, a, open, expanded: open ? 'true' : 'false', rot: open ? 'rotate(180deg)' : 'none',
+        panelId: 'w1-faq-' + i,
+        toggle: () => this.setState({ faq: open ? -1 : i })
+      };
+    });
+    return {
+      themeClass: 'af ' + (t === 'dark' ? 'dark' : 'light'),
+      ticks: ['Món Việt quen thuộc', 'Sửa được mọi con số AI đưa ra', 'Cài lên điện thoại không qua App Store'],
+      miniMacros: [
+        { name: 'Protein', value: '60/140 g', w: '43%', color: 'var(--protein)' },
+        { name: 'Carb', value: '109/230 g', w: '47%', color: 'var(--carb)' },
+        { name: 'Fat', value: '30/65 g', w: '46%', color: 'var(--fat)' },
+        { name: 'Đường', value: '28/50 g', w: '56%', color: 'var(--sugar)' }
+      ],
+      miniRows: [
+        { name: 'Nước', value: '1,2 / 2,6 L', bg: 'var(--water)', icon: ICON.drop, border: '0' },
+        { name: 'Giấc ngủ', value: '7 g 12 p', bg: 'var(--sleep)', icon: ICON.moon, border: '0.5px solid var(--sep)' },
+        { name: 'Thân trên · Gym', value: '50 phút', bg: 'var(--success)', icon: ICON.dumbbell, border: '0.5px solid var(--sep)' }
+      ],
+      miniTabs: [
+        { label: 'Hôm nay', icon: ICON.home, bg: 'var(--fill)', color: 'var(--accent-text)' },
+        { label: 'Nhật ký', icon: ICON.book, bg: 'transparent', color: 'var(--label)' },
+        { label: 'Tập', icon: ICON.dumbbell, bg: 'transparent', color: 'var(--label)' },
+        { label: 'Tôi', icon: ICON.user, bg: 'transparent', color: 'var(--label)' }
+      ],
+      weekBars, quests,
+      aiItems: [['Cơm trắng', '1 đĩa', '280'], ['Đùi gà xối mỡ', '1 cái', '330'], ['Dưa leo, nước mắm', 'ít', '30']]
+        .map(([name, qty, kcal], i) => ({ name, qty, kcal, border: i === 0 ? '0' : '0.5px solid var(--sep)' })),
+      bossDays: ['hit', 'hit', 'miss', 'hit', 'today', 'next', 'next'].map((r, i) => ({
+        label: ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'][i],
+        bg: r === 'hit' ? 'var(--sugar)' : r === 'miss' ? 'var(--fill)' : 'transparent',
+        ring: r === 'today' ? 'inset 0 0 0 2px var(--sugar)' : r === 'next' ? 'inset 0 0 0 1.5px var(--sep)' : 'none'
+      })),
+      recLegend: [
+        { label: 'Mỏi nặng', color: 'var(--rec-4)' },
+        { label: 'Mỏi vừa', color: 'var(--rec-3)' },
+        { label: 'Hơi mỏi', color: 'var(--rec-2)' },
+        { label: 'Sẵn sàng', color: 'var(--rec-1)' }
+      ],
+      more: ['Ăn gì bây giờ?', 'Readiness mỗi sáng', 'Story bữa ăn với bạn bè', 'Streak đôi', 'Quét mã vạch', 'Giấc ngủ và nước'],
+      soonTools: [
+        { name: 'Máy tính macro', desc: 'Chia kcal thành protein, carb, fat.' },
+        { name: 'BMI và cân nặng hợp lý', desc: 'Theo ngưỡng cho người châu Á.' },
+        { name: 'Nước mỗi ngày', desc: 'Theo cân nặng và vận động.' }
+      ],
+      platforms: [
+        {
+          name: 'iPhone', browser: 'Safari',
+          steps: steps([
+            ['Mở trang này bằng Safari', 'Nếu đang ở Zalo hay Messenger, chọn mở bằng trình duyệt trước.', 'compass'],
+            ['Chạm Chia sẻ, chọn Thêm vào MH chính', 'Nút Chia sẻ nằm trên thanh địa chỉ hoặc trong menu ba chấm.', 'share'],
+            ['Giữ bật Mở dưới dạng web app, chạm Thêm', 'Mở AuraFit từ màn hình chính và đăng nhập lại một lần.', 'plusSq']
+          ])
+        },
+        {
+          name: 'Android', browser: 'Chrome',
+          steps: steps([
+            ['Mở trang này bằng Chrome', 'Link mở trong app nhắn tin thì chọn mở bằng Chrome.', 'compass'],
+            ['Chạm Cài đặt ứng dụng', 'Trong menu ba chấm, hoặc trên thông báo gợi ý cài của Chrome.', 'install'],
+            ['Xác nhận Cài đặt', 'AuraFit nằm cùng các app khác và nhận được nhắc nhở.', 'check']
+          ])
+        }
+      ],
+      installNotes: [
+        'Trên iPhone, nhắc nhở chỉ hoạt động khi đã thêm vào màn hình chính (iOS 16.4 trở lên).',
+        'Bản đã cài trên iPhone dùng kho lưu trữ riêng, nên cần đăng nhập lại một lần.',
+        'Dữ liệu nằm trên máy chủ, đổi máy hay cài lại vẫn còn nguyên.'
+      ],
+      privacy: [
+        { title: 'Được bảo vệ', body: 'Kết nối được mã hoá. Mỗi tài khoản chỉ đọc được dữ liệu của chính mình. Story bữa ăn chỉ bạn bè đã kết bạn mới thấy, qua ngày tự ẩn.', icon: 'M12 2.5l7.5 3.2v5.4c0 5.1-3.2 8.6-7.5 10.4-4.3-1.8-7.5-5.3-7.5-10.4V5.7zM9 12l2 2 4-4' },
+        { title: 'Không bán dữ liệu', body: 'AuraFit không bán, không cho thuê dữ liệu của bạn và không dùng dữ liệu sức khoẻ để chạy quảng cáo.', icon: 'M3 12l9-9h7.5a1.5 1.5 0 0 1 1.5 1.5V12l-9 9zM16 8h.01M4 4l16 16' },
+        { title: 'Xoá bất cứ lúc nào', body: 'Tải về toàn bộ dữ liệu hoặc xoá tài khoản ngay trong Cài đặt. Ảnh món ăn bị xoá cùng tài khoản.', icon: 'M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5' }
+      ],
+      faqs,
+      footCols: [
+        { title: 'Sản phẩm', links: [{ label: 'Tính năng', href: '#tinh-nang' }, { label: 'Cài lên điện thoại', href: '#cai-dat' }, { label: 'Bản máy tính', href: 'WebToday.dc.html' }] },
+        { title: 'Công cụ', links: [{ label: 'Tính TDEE và BMR', href: 'WebTdee.dc.html' }, { label: 'Câu hỏi thường gặp', href: '#cau-hoi' }, { label: 'hotro@example.com', href: 'mailto:hotro@example.com' }] },
+        { title: 'Pháp lý', links: [{ label: 'Điều khoản sử dụng', href: '#phap-ly' }, { label: 'Chính sách quyền riêng tư', href: '#phap-ly' }, { label: 'Miễn trừ y tế', href: '#phap-ly' }] }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

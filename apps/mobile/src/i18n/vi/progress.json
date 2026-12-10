@@ -30,6 +30,7 @@
   "heatmapA11y": "Lịch điểm ngày {{weeks}} tuần gần nhất, trung bình {{value}}",
   "heatmapLess": "Thấp",
   "heatmapMore": "Cao",
+  "heatmapHow": "Cách tính điểm ngày",
   "review": "Tổng kết tuần {{range}}",
   "reviewBody": "Điểm TB {{avg}} · {{passed}}/{{days}} ngày đạt · ngày tốt nhất {{best}} ({{bestScore}}).",
   "reviewDelta": "So với tuần trước: {{delta}} điểm.",

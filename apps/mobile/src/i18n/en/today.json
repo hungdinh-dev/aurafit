@@ -43,5 +43,8 @@
   "celebrateBanner": "Yesterday was an excellent day! See your results",
   "preview": "Preview mode – sign in to save meals, water and your score.",
   "noTargets": "No kcal target yet. Finish onboarding to compute it.",
-  "loadError": "Couldn't load today's data."
+  "loadError": "Couldn't load today's data.",
+  "scoreA11y": "Today's score {{score}} out of 100, provisional",
+  "scoreHint": "Shows how the score is calculated",
+  "howCalculated": "How it works"
 }

@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
 import { Text } from './Text';
-import { radii, spacing, typography } from './theme';
+import { MAX_FONT_SCALE, radii, spacing } from './theme';
 import { useTheme } from './useTheme';
 
 /** All TextInput props (including `ref`, React 19 style) plus: */
@@ -18,7 +18,8 @@ export type TextFieldProps = ComponentProps<typeof TextInput> & {
 
 /** Filled iOS-style text field (radius 14, height 52). */
 export function TextField({ label, message, error, numeric, style, ...rest }: TextFieldProps) {
-  const { colors } = useTheme();
+  // Text styles at the user's text size (Settings → Appearance), like <Text>.
+  const { colors, typography } = useTheme();
   return (
     <View style={styles.wrap}>
       {label ? (
@@ -30,6 +31,8 @@ export function TextField({ label, message, error, numeric, style, ...rest }: Te
         placeholderTextColor={colors.tertiaryLabel}
         selectionColor={colors.tint}
         accessibilityLabel={rest.accessibilityLabel ?? label}
+        // Same Dynamic Type cap as <Text variant="metric"> (the scaled typography assumes it).
+        maxFontSizeMultiplier={numeric ? MAX_FONT_SCALE.metric : undefined}
         {...rest}
         style={[
           numeric ? typography.metric : typography.body,

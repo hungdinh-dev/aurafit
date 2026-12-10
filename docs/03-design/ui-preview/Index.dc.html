@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>AuraFit – Mục lục màn hình</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.af{--font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue','Segoe UI',Roboto,sans-serif;--num:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,sans-serif;font-family:var(--font);color:var(--label);background:var(--bg);-webkit-font-smoothing:antialiased;box-sizing:border-box}
+.af *{box-sizing:border-box}
+.af.dark{--bg:#000000;--bg-elev:#0E0E10;--surface:#1C1C1E;--surface-2:#2C2C2E;--surface-3:#3A3A3C;--label:#FFFFFF;--label-2:#A1A1A8;--label-3:#8E8E93;--sep:#38383A;--fill:rgba(120,120,128,0.32);--fill-2:rgba(120,120,128,0.20);--accent:#4BE3A7;--accent-text:#4BE3A7;--on-accent:#00140C;--accent-soft:rgba(75,227,167,0.16);--success:#30D158;--warning:#FFB340;--danger:#FF6961;--danger-soft:rgba(255,69,58,0.16);--info:#5AB0FF;--protein:#8F84FF;--carb:#5AB0FF;--fat:#FFB36B;--sugar:#F58FB4;--water:#40C8E0;--sleep:#A79FFF;--fiber:#7BD88F;--rec-0:#4BE3A7;--rec-1:#6E6B7C;--rec-2:#A0678F;--rec-3:#D0577F;--rec-4:#FF6A8A;--glass-bg:rgba(28,28,30,0.72);--glass-solid:#2C2C2E;--glass-border:rgba(255,255,255,0.22);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.16),0 10px 30px rgba(0,0,0,0.5);--accent-glass:rgba(75,227,167,0.88);--scrim:rgba(0,0,0,0.55);--shadow-card:none}
+.af.light{--bg:#F2F2F7;--bg-elev:#FFFFFF;--surface:#FFFFFF;--surface-2:#F2F2F7;--surface-3:#E5E5EA;--label:#000000;--label-2:#636366;--label-3:#6E6E73;--sep:#D1D1D6;--fill:rgba(120,120,128,0.16);--fill-2:rgba(120,120,128,0.10);--accent:#0B7A53;--accent-text:#096B49;--on-accent:#FFFFFF;--accent-soft:rgba(11,122,83,0.10);--success:#1B7F37;--warning:#B25000;--danger:#D70015;--danger-soft:rgba(215,0,21,0.08);--info:#0062CC;--protein:#5E52E0;--carb:#1A6DBF;--fat:#A8590F;--sugar:#B83A72;--water:#08758C;--sleep:#6F63E0;--fiber:#2B7A3E;--rec-0:#12A272;--rec-1:#A9A6B8;--rec-2:#C27AA8;--rec-3:#D9507B;--rec-4:#E8335F;--glass-bg:rgba(250,250,252,0.72);--glass-solid:#FFFFFF;--glass-border:rgba(0,0,0,0.08);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.9),0 8px 24px rgba(0,0,0,0.10);--accent-glass:rgba(11,122,83,0.92);--scrim:rgba(0,0,0,0.28);--shadow-card:0 1px 2px rgba(0,0,0,0.04)}
+.af .glass{background:var(--glass-bg);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:0.5px solid var(--glass-border);box-shadow:var(--glass-shadow)}
+.af .glass-accent{background:var(--accent-glass);color:var(--on-accent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:0.5px solid rgba(255,255,255,0.45);box-shadow:inset 0 1px 0 rgba(255,255,255,0.5),0 10px 26px rgba(75,227,167,0.28)}
+@media (prefers-reduced-transparency: reduce){.af .glass{background:var(--glass-solid);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media (prefers-contrast: more){.af .glass{background:var(--glass-solid);border:1px solid var(--label-3)}}
+.af .num{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
+.af a{color:var(--accent-text);text-decoration:none}
+.af .scroll{overflow-y:auto;scrollbar-width:none}
+.af .scroll::-webkit-scrollbar{display:none}
+.af .scroll>*{flex-shrink:0}
+.af button{font-family:inherit;cursor:pointer}
+.af :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</helmet>
+<div class="{{ themeClass }}" style="width: 100%; background: var(--bg); color: var(--label)">
+  <div style="max-width: 1440px; margin: 0 auto; padding: 40px 40px 64px; display: flex; flex-direction: column; gap: 28px">
+    <header style="display: flex; flex-direction: column; gap: 8px">
+      <h1 style="margin: 0; font-size: 34px; font-weight: 700">Mục lục màn hình</h1>
+      <p style="margin: 0; font-size: 15px; color: var(--label-2); max-width: 760px; line-height: 1.5">109 artboard, nhóm theo trang của canvas. Mỗi thẻ ghi số màn, tên và mã chức năng (tra trong docs/FEATURES.md). Bấm một thẻ để mở màn đó ở chế độ Play.</p>
+    </header>
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-size: 22px; font-weight: 700">App – màn hiện có</h2>
+      <h3 style="margin: 8px 0 0; font-size: 15px; font-weight: 600; color: var(--label-2)">Ăn uống – tính năng lõi</h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px">
+        <a href="Main.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">1</span><span style="font-size: 15px; font-weight: 600">Hôm nay</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">PRG-01 · NUT-01 · NUT-10 · HLT-01 · HLT-04 · COA-01→04 · COA-06 · COA-07 · WRK-06 · 390×844</span>
+        </a>
+        <a href="Diary.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">2</span><span style="font-size: 15px; font-weight: 600">Nhật ký</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">NUT-08 · NUT-09 · FRD-02 · 390×844</span>
+        </a>
+        <a href="AddFood.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">3</span><span style="font-size: 15px; font-weight: 600">Thêm món</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">NUT-02 · NUT-04 · NUT-05 · NUT-06 · NUT-07 · NUT-10 · 390×844</span>
+        </a>
+        <a href="ConfirmMeal.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">4</span><span style="font-size: 15px; font-weight: 600">Xác nhận món</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">NUT-02 · NUT-03 · NUT-05 · 390×844</span>
+        </a>
+      </div>
+      <h3 style="margin: 8px 0 0; font-size: 15px; font-weight: 600; color: var(--label-2)">Huấn luyện viên &amp; tập luyện</h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px">
+        <a href="Character.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">5</span><span style="font-size: 15px; font-weight: 600">Chọn nhân vật &amp; giọng</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">ONB-04 · ONB-05 · COA-07 · 390×844</span>
+        </a>
+        <a href="Workout.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">6</span><span style="font-size: 15px; font-weight: 600">Buổi tập</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">WRK-04 · WRK-05 · WRK-06 · WRK-07 · 390×844</span>
+        </a>
+        <a href="Profile.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">7</span><span style="font-size: 15px; font-weight: 600">Tôi</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">COA-03 · COA-05 · PRG-04 · 390×1100</span>
+        </a>
+        <a href="Celebrate.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">8</span><span style="font-size: 15px; font-weight: 600">Tuyên dương</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">COA-08 · COA-02 · 390×844</span>
+        </a>
+      </div>
+      <h3 style="margin: 8px 0 0; font-size: 15px; font-weight: 600; color: var(--label-2)">Phục hồi cơ &amp; thư viện bài tập</h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px">
+        <a href="Recovery.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">9</span><span style="font-size: 15px; font-weight: 600">Phục hồi</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">WRK-10 · 390×844</span>
+        </a>
+        <a href="Library.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">10</span><span style="font-size: 15px; font-weight: 600">Thư viện bài tập</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">WRK-01 · WRK-09 · 390×844</span>
+        </a>
+        <a href="ExerciseDetail.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">11</span><span style="font-size: 15px; font-weight: 600">Chi tiết bài tập</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">WRK-09 · WRK-07 · 390×844</span>
+        </a>
+        <a href="RecoveryDetail.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">12</span><span style="font-size: 15px; font-weight: 600">Chi tiết phần cơ + Vì sao?</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">WRK-11 · 390×844</span>
+        </a>
+        <a href="MuscleMap.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">13</span><span style="font-size: 15px; font-weight: 600">Bản đồ cơ – bản mới</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">WRK-12 · 390×844</span>
+        </a>
+        <a href="MuscleMapOld.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">14</span><span style="font-size: 15px; font-weight: 600">Bản đồ cơ – bản cũ 2.5D</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">WRK-12 · 390×844</span>
+        </a>
+        <a href="RecoveryFull.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">9b</span><span style="font-size: 15px; font-weight: 600">Phục hồi – bản chi tiết 35 cơ</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">WRK-10 · 390×844</span>
+        </a>
+        <a href="RecoveryAnatomy.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">9c</span><span style="font-size: 15px; font-weight: 600">Phục hồi – bản giải phẫu 41 cơ</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">WRK-10 · 390×844</span>
+        </a>
+      </div>
+      <h3 style="margin: 8px 0 0; font-size: 15px; font-weight: 600; color: var(--label-2)">Bổ sung: đăng nhập, onboarding, dinh dưỡng, sức khoẻ</h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px">
+        <a href="Welcome.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">15</span><span style="font-size: 15px; font-weight: 600">Chào mừng &amp; đăng nhập</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">ONB-01 · ONB-02 · 390×844</span>
+        </a>
+        <a href="OnbBody.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">16</span><span style="font-size: 15px; font-weight: 600">Onboarding: về bạn</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">ONB-03 · 390×844</span>
+        </a>
+        <a href="OnbResult.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">17</span><span style="font-size: 15px; font-weight: 600">Onboarding: mục tiêu &amp; khắt khe</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">NUT-01 · ONB-04 · NUT-09 · 390×844</span>
+        </a>
+        <a href="TextLog.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">18</span><span style="font-size: 15px; font-weight: 600">Mô tả bữa ăn</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">NUT-04 · 390×844</span>
+        </a>
+        <a href="Barcode.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">19</span><span style="font-size: 15px; font-weight: 600">Quét mã vạch</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">NUT-07 · 390×844</span>
+        </a>
+        <a href="FreeDay.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">20</span><span style="font-size: 15px; font-weight: 600">Ngày tự do &amp; ngân sách tuần</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">NUT-09 · NUT-11 · 390×844</span>
+        </a>
+        <a href="HealthLog.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">21</span><span style="font-size: 15px; font-weight: 600">Sức khoẻ: cân nặng, giấc ngủ, TDEE</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">HLT-02 · HLT-03 · HLT-04 · 390×844</span>
+        </a>
+        <a href="AppleHealth.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">22</span><span style="font-size: 15px; font-weight: 600">Apple Health</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">HLT-05 · 390×844</span>
+        </a>
+      </div>
+      <h3 style="margin: 8px 0 0; font-size: 15px; font-weight: 600; color: var(--label-2)">Bổ sung: sống chất lượng, huấn luyện viên, tập, tiến độ, bạn bè, cài đặt</h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px">
+        <a href="Tasks.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">23</span><span style="font-size: 15px; font-weight: 600">Sống chất lượng (Daily Tasks)</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">TSK-01 · TSK-03 · 390×844</span>
+        </a>
+        <a href="Focus.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">24</span><span style="font-size: 15px; font-weight: 600">Làm việc tập trung</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">TSK-02 · 390×844</span>
+        </a>
+        <a href="Quests.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">25</span><span style="font-size: 15px; font-weight: 600">Nhiệm vụ &amp; Boss tuần</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">COA-04 · COA-05 · 390×844</span>
+        </a>
+        <a href="TrainPlan.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">26</span><span style="font-size: 15px; font-weight: 600">Tập: hồ sơ dụng cụ &amp; lịch tuần</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">WRK-02 · WRK-03 · ONB-06 · 390×844</span>
+        </a>
+        <a href="Progress.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">27</span><span style="font-size: 15px; font-weight: 600">Tiến độ: biểu đồ, heatmap, tổng kết tuần</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">PRG-02 · PRG-03 · PRG-04 · 390×844</span>
+        </a>
+        <a href="Friends.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">28</span><span style="font-size: 15px; font-weight: 600">Bạn bè &amp; streak đôi</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">FRD-01 · FRD-03 · 390×844</span>
+        </a>
+        <a href="StoryView.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">29</span><span style="font-size: 15px; font-weight: 600">Xem story bữa ăn</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">FRD-02 · 390×844</span>
+        </a>
+        <a href="Settings.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">30</span><span style="font-size: 15px; font-weight: 600">Cài đặt</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">ONB-02 · ONB-04 · NUT-12 · HLT-01 · COA-07 · 390×1180</span>
+        </a>
+      </div>
+      <h3 style="margin: 8px 0 0; font-size: 15px; font-weight: 600; color: var(--label-2)">Bổ sung beta: tập luyện khoa học (D-048)</h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px">
+        <a href="WorkoutSet.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">31</span><span style="font-size: 15px; font-weight: 600">Ghi set: RIR, nghỉ, bài dự phòng</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">WRK-14 · WRK-16 · WRK-17 · 390×844</span>
+        </a>
+        <a href="SpecialLoad.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">32</span><span style="font-size: 15px; font-weight: 600">Tải đặc biệt</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">WRK-19 · 390×844</span>
+        </a>
+        <a href="GymProfile.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">33</span><span style="font-size: 15px; font-weight: 600">Phòng gym &amp; máy tính bánh tạ</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">WRK-18 · 390×844</span>
+        </a>
+        <a href="Templates.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">34</span><span style="font-size: 15px; font-weight: 600">Chọn giáo án mẫu + lịch xoay vòng</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">WRK-20 · WRK-15 · 390×844</span>
+        </a>
+        <a href="VolumeZones.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">35</span><span style="font-size: 15px; font-weight: 600">Khối lượng tuần theo ngưỡng</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">WRK-13 · 390×844</span>
+        </a>
+      </div>
+    </section>
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-size: 22px; font-weight: 700">App – màn mới (12/2026)</h2>
+      <h3 style="margin: 8px 0 0; font-size: 15px; font-weight: 600; color: var(--label-2)">Lấp lỗ hổng luồng lõi: sửa bữa, sửa món AI, đăng nhập email, tóm tắt buổi tập, điểm ngày, chế độ nghỉ</h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px">
+        <a href="MealDetail.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">61</span><span style="font-size: 15px; font-weight: 600">Chi tiết bữa ăn</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">NUT-08 · NUT-05 · 390×1400</span>
+        </a>
+        <a href="EditFoodItem.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">62</span><span style="font-size: 15px; font-weight: 600">Sửa món AI đoán</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">NUT-02 · NUT-03 · NUT-13 · NUT-16 · 390×1340</span>
+        </a>
+        <a href="MyFoods.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">63</span><span style="font-size: 15px; font-weight: 600">Món của tôi &amp; gần đây</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">NUT-05 · NUT-06 · 390×844</span>
+        </a>
+        <a href="LoginOtp.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">64</span><span style="font-size: 15px; font-weight: 600">Đăng nhập bằng mã email</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">ONB-01 · PWA-01 · 390×844</span>
+        </a>
+        <a href="WorkoutSummary.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">65</span><span style="font-size: 15px; font-weight: 600">Tóm tắt buổi tập</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">WRK-04 · WRK-07 · 390×1400</span>
+        </a>
+        <a href="ScoreBreakdown.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">66</span><span style="font-size: 15px; font-weight: 600">Điểm hôm nay &amp; sẵn sàng tập</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">COA-01 · WRK-06 · 390×1400</span>
+        </a>
+        <a href="RestMode.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">67</span><span style="font-size: 15px; font-weight: 600">Chế độ nghỉ &amp; ẩn số</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">COA-09 · COA-10 · 390×1400</span>
+        </a>
+      </div>
+      <h3 style="margin: 8px 0 0; font-size: 15px; font-weight: 600; color: var(--label-2)">Nền tảng PWA: cài app, xin quyền, offline, giao diện, trạng thái</h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px">
+        <a href="InstallGuide.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">37</span><span style="font-size: 15px; font-weight: 600">Cài app vào màn hình chính</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">PWA-01 · 390×1500</span>
+        </a>
+        <a href="PermissionPrime.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">38</span><span style="font-size: 15px; font-weight: 600">Xin quyền đúng lúc</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">PWA-03 · NTF-03 · 390×844</span>
+        </a>
+        <a href="OfflineSync.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">39</span><span style="font-size: 15px; font-weight: 600">Mất mạng, đồng bộ, cập nhật</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">PWA-02 · PWA-04 · 390×844</span>
+        </a>
+        <a href="Appearance.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">40</span><span style="font-size: 15px; font-weight: 600">Giao diện</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">PWA-05 · 390×1830</span>
+        </a>
+        <a href="DiaryStates.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">41</span><span style="font-size: 15px; font-weight: 600">Nhật ký – rỗng, đang tải, lỗi</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">PWA-06 · NUT-08 · 390×1080</span>
+        </a>
+      </div>
+      <h3 style="margin: 8px 0 0; font-size: 15px; font-weight: 600; color: var(--label-2)">Công cụ tính: TDEE, macro, chỉ số cơ thể, nước – protein – chất xơ</h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px">
+        <a href="ToolsHub.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">42</span><span style="font-size: 15px; font-weight: 600">Công cụ</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">CAL-01 · 390×1080</span>
+        </a>
+        <a href="CalcTdee.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">43</span><span style="font-size: 15px; font-weight: 600">Máy tính TDEE / BMR</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">CAL-02 · 390×1320</span>
+        </a>
+        <a href="CalcMacro.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">44</span><span style="font-size: 15px; font-weight: 600">Máy tính macro</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">CAL-03 · 390×1380</span>
+        </a>
+        <a href="CalcBody.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">45</span><span style="font-size: 15px; font-weight: 600">Chỉ số cơ thể: BMI, % mỡ, cân nặng hợp lý</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">CAL-04 · 390×1220</span>
+        </a>
+        <a href="CalcWater.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">46</span><span style="font-size: 15px; font-weight: 600">Nước, protein, chất xơ</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">CAL-05 · 390×1200</span>
+        </a>
+      </div>
+      <h3 style="margin: 8px 0 0; font-size: 15px; font-weight: 600; color: var(--label-2)">Thông báo, tài khoản &amp; bảo mật, Premium, trợ giúp</h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px">
+        <a href="Notifications.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">53</span><span style="font-size: 15px; font-weight: 600">Thông báo</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">NTF-01 · 390×1460</span>
+        </a>
+        <a href="NotifSettings.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">54</span><span style="font-size: 15px; font-weight: 600">Cài đặt thông báo</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">NTF-02 · NTF-04 · 390×1500</span>
+        </a>
+        <a href="Account.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">55</span><span style="font-size: 15px; font-weight: 600">Tài khoản &amp; bảo mật</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">ACC-01 · 390×1420</span>
+        </a>
+        <a href="Sessions.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">56</span><span style="font-size: 15px; font-weight: 600">Phiên đăng nhập &amp; lịch sử</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">ACC-02 · ACC-03 · 390×980</span>
+        </a>
+        <a href="Passkeys.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">57</span><span style="font-size: 15px; font-weight: 600">Passkey &amp; xác minh 2 bước</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">ACC-04 · 390×1460</span>
+        </a>
+        <a href="PrivacyData.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">58</span><span style="font-size: 15px; font-weight: 600">Dữ liệu &amp; quyền riêng tư</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">ACC-05 · ACC-06 · ACC-07 · 390×1420</span>
+        </a>
+        <a href="Premium.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">59</span><span style="font-size: 15px; font-weight: 600">Gói Premium</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">PRM-01 · PRM-02 · 390×1390</span>
+        </a>
+        <a href="Help.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">60</span><span style="font-size: 15px; font-weight: 600">Trợ giúp &amp; phản hồi</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">HLP-01 · 390×1490</span>
+        </a>
+      </div>
+      <h3 style="margin: 8px 0 0; font-size: 15px; font-weight: 600; color: var(--label-2)">Thực đơn (đề xuất cho v1.x)</h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px">
+        <a href="MealPlanSetup.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">47</span><span style="font-size: 15px; font-weight: 600">Tạo thực đơn</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">PLN-01 · 390×1060</span>
+        </a>
+        <a href="MealPlanWeek.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">48</span><span style="font-size: 15px; font-weight: 600">Thực đơn tuần</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">PLN-02 · 390×1500</span>
+        </a>
+        <a href="MealSwap.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">49</span><span style="font-size: 15px; font-weight: 600">Đổi món tương đương</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">PLN-03 · 390×1010</span>
+        </a>
+        <a href="Recipes.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">50</span><span style="font-size: 15px; font-weight: 600">Công thức</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">PLN-04 · 390×1440</span>
+        </a>
+        <a href="RecipeDetail.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">51</span><span style="font-size: 15px; font-weight: 600">Chi tiết công thức</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">PLN-04 · 390×1500</span>
+        </a>
+        <a href="Grocery.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">52</span><span style="font-size: 15px; font-weight: 600">Danh sách đi chợ</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">PLN-05 · 390×1500</span>
+        </a>
+      </div>
+    </section>
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-size: 22px; font-weight: 700">Design system &amp; giao diện sáng</h2>
+      <h3 style="margin: 8px 0 0; font-size: 15px; font-weight: 600; color: var(--label-2)">Design system: token sáng/tối, kính, thành phần</h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px">
+        <a href="DesignSystem.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">36</span><span style="font-size: 15px; font-weight: 600">Design system: token sáng/tối, kính, thành phần</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">PWA-05 · Trang web</span>
+        </a>
+      </div>
+      <h3 style="margin: 8px 0 0; font-size: 15px; font-weight: 600; color: var(--label-2)">8 màn lõi – bản sáng</h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px">
+        <a href="MainLight.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px"></span><span style="font-size: 15px; font-weight: 600">1 · Hôm nay (sáng)</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">390×844</span>
+        </a>
+        <a href="DiaryLight.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px"></span><span style="font-size: 15px; font-weight: 600">2 · Nhật ký (sáng)</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">390×844</span>
+        </a>
+        <a href="AddFoodLight.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px"></span><span style="font-size: 15px; font-weight: 600">3 · Thêm món (sáng)</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">390×844</span>
+        </a>
+        <a href="ConfirmMealLight.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px"></span><span style="font-size: 15px; font-weight: 600">4 · Xác nhận món (sáng)</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">390×844</span>
+        </a>
+        <a href="WorkoutLight.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px"></span><span style="font-size: 15px; font-weight: 600">6 · Buổi tập (sáng)</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">390×844</span>
+        </a>
+        <a href="ProfileLight.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px"></span><span style="font-size: 15px; font-weight: 600">7 · Tôi (sáng)</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">390×1100</span>
+        </a>
+        <a href="SettingsLight.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px"></span><span style="font-size: 15px; font-weight: 600">30 · Cài đặt (sáng)</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">390×1180</span>
+        </a>
+        <a href="ProgressLight.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px"></span><span style="font-size: 15px; font-weight: 600">27 · Tiến độ (sáng)</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">390×844</span>
+        </a>
+      </div>
+      <h3 style="margin: 8px 0 0; font-size: 15px; font-weight: 600; color: var(--label-2)">Màn mới – bản sáng</h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px">
+        <a href="InstallGuideLight.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">37</span><span style="font-size: 15px; font-weight: 600">Cài app vào màn hình chính (sáng)</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">PWA-01 · 390×1500</span>
+        </a>
+        <a href="AppearanceLight.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">40</span><span style="font-size: 15px; font-weight: 600">Giao diện (sáng)</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">PWA-05 · 390×1830</span>
+        </a>
+        <a href="CalcTdeeLight.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">43</span><span style="font-size: 15px; font-weight: 600">Máy tính TDEE / BMR (sáng)</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">CAL-02 · 390×1320</span>
+        </a>
+        <a href="NotificationsLight.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">53</span><span style="font-size: 15px; font-weight: 600">Thông báo (sáng)</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">NTF-01 · 390×1460</span>
+        </a>
+        <a href="AccountLight.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">55</span><span style="font-size: 15px; font-weight: 600">Tài khoản &amp; bảo mật (sáng)</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">ACC-01 · 390×1420</span>
+        </a>
+        <a href="PrivacyDataLight.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">58</span><span style="font-size: 15px; font-weight: 600">Dữ liệu &amp; quyền riêng tư (sáng)</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">ACC-05 · ACC-06 · ACC-07 · 390×1420</span>
+        </a>
+        <a href="MealDetailLight.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">61</span><span style="font-size: 15px; font-weight: 600">Chi tiết bữa ăn (sáng)</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">NUT-08 · NUT-05 · 390×1400</span>
+        </a>
+        <a href="EditFoodItemLight.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">62</span><span style="font-size: 15px; font-weight: 600">Sửa món AI đoán (sáng)</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">NUT-02 · NUT-03 · NUT-13 · NUT-16 · 390×1340</span>
+        </a>
+      </div>
+    </section>
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-size: 22px; font-weight: 700">Web công khai &amp; desktop</h2>
+      <h3 style="margin: 8px 0 0; font-size: 15px; font-weight: 600; color: var(--label-2)">Web công khai (SEO) và app trên máy tính</h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px">
+        <a href="WebLanding.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">W1</span><span style="font-size: 15px; font-weight: 600">Trang giới thiệu</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">WEB-01 · Trang web</span>
+        </a>
+        <a href="WebTdee.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">W2</span><span style="font-size: 15px; font-weight: 600">Công cụ TDEE công khai</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">WEB-02 · CAL-02 · Trang web</span>
+        </a>
+        <a href="WebToday.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">W3</span><span style="font-size: 15px; font-weight: 600">App trên máy tính: Hôm nay</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">WEB-03 · PRG-01 · Trang web</span>
+        </a>
+      </div>
+    </section>
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-size: 22px; font-weight: 700">Admin</h2>
+      <h3 style="margin: 8px 0 0; font-size: 15px; font-weight: 600; color: var(--label-2)">Đăng nhập &amp; tổng quan</h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px">
+        <a href="AdminLogin.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">A1</span><span style="font-size: 15px; font-weight: 600">Đăng nhập quản trị</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">ADM-01 · Trang web</span>
+        </a>
+        <a href="AdminDashboard.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">A2</span><span style="font-size: 15px; font-weight: 600">Tổng quan</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">ADM-02 · Trang web</span>
+        </a>
+        <a href="AdminDashboardDark.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">A2</span><span style="font-size: 15px; font-weight: 600">Tổng quan (tối)</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">ADM-02 · Trang web</span>
+        </a>
+      </div>
+      <h3 style="margin: 8px 0 0; font-size: 15px; font-weight: 600; color: var(--label-2)">Người dùng, hỗ trợ, quyền riêng tư</h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px">
+        <a href="AdminUsers.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">A3</span><span style="font-size: 15px; font-weight: 600">Người dùng</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">ADM-03 · Trang web</span>
+        </a>
+        <a href="AdminUserDetail.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">A4</span><span style="font-size: 15px; font-weight: 600">Chi tiết người dùng</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">ADM-03 · Trang web</span>
+        </a>
+        <a href="AdminSupport.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">A18</span><span style="font-size: 15px; font-weight: 600">Hỗ trợ &amp; phản hồi</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">ADM-16 · Trang web</span>
+        </a>
+        <a href="AdminPrivacy.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">A17</span><span style="font-size: 15px; font-weight: 600">Yêu cầu quyền riêng tư</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">ADM-15 · Trang web</span>
+        </a>
+      </div>
+      <h3 style="margin: 8px 0 0; font-size: 15px; font-weight: 600; color: var(--label-2)">Bảo mật: vai trò, xác thực, lịch sử đăng nhập, nhật ký hoạt động, cài đặt chung</h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px">
+        <a href="AdminRoles.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">A5</span><span style="font-size: 15px; font-weight: 600">Vai trò &amp; phân quyền</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">ADM-04 · Trang web</span>
+        </a>
+        <a href="AdminAuth.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">A6</span><span style="font-size: 15px; font-weight: 600">Cài đặt xác thực</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">ADM-05 · Trang web</span>
+        </a>
+        <a href="AdminLogins.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">A7</span><span style="font-size: 15px; font-weight: 600">Lịch sử đăng nhập</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">ADM-06 · Trang web</span>
+        </a>
+        <a href="AdminAudit.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">A8</span><span style="font-size: 15px; font-weight: 600">Nhật ký hoạt động</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">ADM-07 · Trang web</span>
+        </a>
+        <a href="AdminSettings.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">A20</span><span style="font-size: 15px; font-weight: 600">Cài đặt chung</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">ADM-18 · Trang web</span>
+        </a>
+      </div>
+      <h3 style="margin: 8px 0 0; font-size: 15px; font-weight: 600; color: var(--label-2)">Nội dung &amp; tương tác: chiến dịch, món ăn, bài tập, kiểm duyệt</h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px">
+        <a href="AdminCampaigns.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">A9</span><span style="font-size: 15px; font-weight: 600">Thông báo &amp; chiến dịch</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">ADM-08 · Trang web</span>
+        </a>
+        <a href="AdminComposer.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">A10</span><span style="font-size: 15px; font-weight: 600">Soạn chiến dịch</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">ADM-08 · Trang web</span>
+        </a>
+        <a href="AdminFoods.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">A11</span><span style="font-size: 15px; font-weight: 600">Món ăn &amp; mã vạch</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">ADM-09 · Trang web</span>
+        </a>
+        <a href="AdminExercises.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">A12</span><span style="font-size: 15px; font-weight: 600">Bài tập, media &amp; giáo án mẫu</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">ADM-10 · Trang web</span>
+        </a>
+        <a href="AdminModeration.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">A13</span><span style="font-size: 15px; font-weight: 600">Kiểm duyệt</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">ADM-11 · Trang web</span>
+        </a>
+      </div>
+      <h3 style="margin: 8px 0 0; font-size: 15px; font-weight: 600; color: var(--label-2)">Vận hành: AI, feature flag, thanh toán, sức khoẻ hệ thống</h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px">
+        <a href="AdminAI.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">A14</span><span style="font-size: 15px; font-weight: 600">Theo dõi AI</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">ADM-12 · Trang web</span>
+        </a>
+        <a href="AdminFlags.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">A15</span><span style="font-size: 15px; font-weight: 600">Feature flag &amp; cấu hình</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">ADM-13 · Trang web</span>
+        </a>
+        <a href="AdminBilling.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">A16</span><span style="font-size: 15px; font-weight: 600">Gói &amp; thanh toán</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">ADM-14 · Trang web</span>
+        </a>
+        <a href="AdminHealth.dc.html" style="display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 0.5px solid var(--sep); color: var(--label)">
+          <span style="display: flex; gap: 8px; align-items: baseline"><span class="num" style="font-size: 15px; color: var(--accent-text); min-width: 28px">A19</span><span style="font-size: 15px; font-weight: 600">Sức khoẻ hệ thống</span></span>
+          <span style="font-size: 12px; color: var(--label-2); padding-left: 36px">ADM-17 · Trang web</span>
+        </a>
+      </div>
+    </section>
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-size: 22px; font-weight: 700">Mục lục</h2>
+
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"light"},"$preview":{"width":1440,"height":3960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { themeClass: 'af ' + ((this.props.theme ?? 'light') === 'light' ? 'light' : 'dark') };
+  }
+}
+</script>
+</body>
+</html>

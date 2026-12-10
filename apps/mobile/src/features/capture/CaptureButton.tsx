@@ -1,11 +1,13 @@
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GlassButton, spacing } from '@/ui';
 
-const SIZE = 62;
+/** Diameter of the capture button (pt). */
+export const CAPTURE_BUTTON_SIZE = 62;
+const SIZE = CAPTURE_BUTTON_SIZE;
 /** Height of the native tab bar area the button floats above (iOS 26 floating tab bar ≈ 62 pt). */
 const TAB_BAR = 62;
 
@@ -13,15 +15,34 @@ const TAB_BAR = 62;
 export const CAPTURE_BUTTON_CLEARANCE = SIZE + spacing.lg;
 
 /**
- * Floating mint glass button above the tab bar that opens the Add-food sheet (design-language §4).
- * Rendered by app/(tabs)/_layout.tsx as an overlay on top of the native tabs.
+ * Web tab bar geometry (app/(tabs)/_layout.web.tsx): a floating glass pill with the capture button
+ * beside it in the same row, as in the Main mockup. `gap` = space between pill and button.
+ */
+export const WEB_TAB_BAR = { height: CAPTURE_BUTTON_SIZE, gap: 10 } as const;
+
+/**
+ * Distance from the bottom edge to the web tab bar row. Like the iOS 26 floating bar it rests a
+ * little inside the home-indicator inset (`env(safe-area-inset-bottom)`), never closer than 12.
+ */
+export function webTabBarBottom(safeAreaBottom: number): number {
+  return Math.max(safeAreaBottom - spacing.sm, spacing.md);
+}
+
+/**
+ * Floating mint glass button that opens the Add-food sheet (design-language §4).
+ * Rendered by app/(tabs)/_layout.tsx above the native tabs; on web by _layout.web.tsx, in the
+ * tab bar row to the right of the glass pill.
  */
 export function CaptureButton() {
   const { t } = useTranslation('common');
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const position: ViewStyle =
+    Platform.OS === 'web'
+      ? { position: 'absolute', right: spacing.gutter + insets.right, bottom: webTabBarBottom(insets.bottom) }
+      : { position: 'absolute', right: spacing.gutter, bottom: insets.bottom + TAB_BAR + spacing.sm };
   return (
-    <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>
+    <View style={[StyleSheet.absoluteFill, styles.passThrough]}>
       <GlassButton
         testID="capture-button"
         prominent
@@ -30,8 +51,13 @@ export function CaptureButton() {
         accessibilityLabel={t('capture.label')}
         accessibilityHint={t('capture.hint')}
         onPress={() => router.push('/food/add')}
-        style={{ position: 'absolute', right: spacing.gutter, bottom: insets.bottom + TAB_BAR + spacing.sm }}
+        style={position}
       />
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  // Style form of pointerEvents="box-none" (the prop is deprecated on React Native Web).
+  passThrough: { pointerEvents: 'box-none' },
+});

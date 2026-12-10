@@ -253,6 +253,18 @@ export interface ExerciseBest {
   newRecords: workout.PersonalRecordHit[];
 }
 
+/** Best set of some logs: highest est. 1RM (sets ≤ 10 reps), else the largest load × reps. */
+export function bestOfLogs(
+  logs: readonly workout.SetLog[],
+  bodyweightKg?: number
+): { set: workout.SetLog; oneRmKg: number | null } | null {
+  if (logs.length === 0) return null;
+  const best = workout.bestEstimatedOneRm(logs, { bodyweightKg });
+  if (best) return { set: best.set, oneRmKg: best.oneRmKg };
+  const top = logs.reduce((a, b) => ((b.loadKg ?? 0) * (b.reps ?? 0) > (a.loadKg ?? 0) * (a.reps ?? 0) ? b : a));
+  return { set: top, oneRmKg: null };
+}
+
 /** WRK-07: best set of the session (by est. 1RM) and PRs versus previous bests. */
 export function exerciseBest(
   ex: DraftExercise,
@@ -260,16 +272,13 @@ export function exerciseBest(
   bodyweightKg?: number
 ): ExerciseBest | null {
   const logs = toSetLogs(ex);
-  if (logs.length === 0) return null;
-  const best = workout.bestEstimatedOneRm(logs, { bodyweightKg });
-  const top =
-    best?.set ??
-    logs.reduce((a, b) => ((b.loadKg ?? 0) * (b.reps ?? 0) > (a.loadKg ?? 0) * (a.reps ?? 0) ? b : a));
+  const best = bestOfLogs(logs, bodyweightKg);
+  if (!best) return null;
   const hasPrevious = Object.keys(previous).length > 0;
   return {
-    loadKg: top.loadKg,
-    reps: top.reps ?? 0,
-    oneRmKg: best?.oneRmKg ?? null,
+    loadKg: best.set.loadKg,
+    reps: best.set.reps ?? 0,
+    oneRmKg: best.oneRmKg,
     newRecords: hasPrevious ? workout.detectPersonalRecords(logs, previous, { bodyweightKg }) : [],
   };
 }

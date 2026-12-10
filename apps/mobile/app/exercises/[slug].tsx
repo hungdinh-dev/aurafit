@@ -156,6 +156,7 @@ export default function ExerciseDetailScreen() {
                 key={h.sessionId}
                 title={formatShortDate(h.date, fmt.language)}
                 subtitle={h.sets.map((s) => `${s.loadKg === null ? '—' : fmt.num(s.loadKg)} × ${s.reps ?? 0}`).join(' · ')}
+                onPress={() => router.push({ pathname: '/workout/summary/[sessionId]', params: { sessionId: h.sessionId } })}
               />
             ))}
           </GroupedList>

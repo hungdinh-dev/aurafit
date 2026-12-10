@@ -1,0 +1,3 @@
+# Private beta behind sign-in: nothing to index yet.
+User-agent: *
+Disallow: /

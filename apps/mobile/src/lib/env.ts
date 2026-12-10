@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod';
 
 /**
  * Public runtime config. Only EXPO_PUBLIC_* vars are inlined by Metro, and only when accessed

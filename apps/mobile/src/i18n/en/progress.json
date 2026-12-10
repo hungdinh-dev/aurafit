@@ -30,6 +30,7 @@
   "heatmapA11y": "Daily score calendar for the last {{weeks}} weeks, average {{value}}",
   "heatmapLess": "Low",
   "heatmapMore": "High",
+  "heatmapHow": "How the daily score works",
   "review": "Week in review {{range}}",
   "reviewBody": "Avg score {{avg}} · {{passed}}/{{days}} days passed · best day {{best}} ({{bestScore}}).",
   "reviewDelta": "Versus last week: {{delta}} points.",

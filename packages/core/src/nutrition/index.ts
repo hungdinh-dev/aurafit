@@ -12,3 +12,4 @@ export * from './weeklyBudget';
 export * from './freeDay';
 export * from './eta';
 export * from './suggest';
+export * from './calculator';

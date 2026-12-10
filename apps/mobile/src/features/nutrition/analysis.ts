@@ -1,5 +1,6 @@
 import { nutrition } from '@aurafit/core';
-import { z } from 'zod';
+
+import { z } from '@/lib/zod';
 
 export type MealSlot = nutrition.MealSlot;
 export type Nutrients = nutrition.Nutrients;
@@ -50,6 +51,8 @@ const QuestionSchema = z.object({
 const ItemSchema = z.object({
   name: z.string().min(1),
   portion_text: z.string().nullable().optional(),
+  /** Estimated weight of the portion (drinks: ml ≈ g). */
+  grams: z.number().positive().nullable().optional().catch(null),
   kcal: nonNeg,
   protein_g: nonNeg,
   carb_g: nonNeg,
@@ -85,6 +88,15 @@ export interface DraftItem {
   confidence: number | null;
   barcode?: string | null;
   savedFoodId?: string | null;
+  /** AI weight of `portionText` (portion units, NUT-13). */
+  grams?: number | null;
+  /** Portion factor relative to the reference of `portionText` (set by the item editor). */
+  quantity?: number;
+  /**
+   * Set once the user edited the item (screen 62): `nutrients` are final, no question applies any
+   * more, and these records (AI answers + edit marks) are stored in `meal_items.clarifications`.
+   */
+  edits?: nutrition.AppliedClarification[];
 }
 
 export interface DraftOption {
@@ -141,6 +153,7 @@ export function draftFromAnalysis(
       portionText: it.portion_text ?? null,
       nutrients: nutrition.roundNutrients(it),
       confidence: it.confidence ?? null,
+      grams: it.grams ?? null,
     })),
     questions,
     aiRequestId: res.ai_request_id ?? null,
@@ -162,7 +175,10 @@ export function defaultAnswers(questions: readonly DraftQuestion[]): Record<stri
 export interface ComputedItem extends DraftItem {
   /** Final nutrients after answers × portion (what is stored in meal_items). */
   final: Nutrients;
+  /** Applied answers + the item editor's records (`meal_items.clarifications`). */
   clarifications: nutrition.AppliedClarification[];
+  /** `meal_items.quantity`. */
+  quantity: number;
 }
 
 /**
@@ -182,9 +198,89 @@ export function computeDraft(
   const items = draft.items.map((item, idx) => ({
     ...item,
     final: nutrition.scaleNutrients(applied.items[idx] ?? item.nutrients, portion),
-    clarifications: nutrition.clarificationsForItem(applied.applied, idx),
+    clarifications: [...nutrition.clarificationsForItem(applied.applied, idx), ...(item.edits ?? [])],
+    quantity: Math.round((item.quantity ?? 1) * portion * 100) / 100,
   }));
   return { items, totals: nutrition.sumNutrients(items.map((i) => i.final)) };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Editing one draft item (screen 62)
+
+/** Questions with `itemIndex` null target the item with the most kcal – pin that before items change. */
+function pinQuestions(draft: Pick<MealDraft, 'items' | 'questions'>): DraftQuestion[] {
+  const main = nutrition.mainItemIndex(draft.items.map((i) => i.nutrients));
+  return draft.questions.map((q) => (q.itemIndex == null ? { ...q, itemIndex: main } : q));
+}
+
+function pruneAnswers(
+  answers: Readonly<Record<string, string>>,
+  questions: readonly DraftQuestion[],
+): Record<string, string> {
+  const ids = new Set(questions.map((q) => q.id));
+  return Object.fromEntries(Object.entries(answers).filter(([id]) => ids.has(id)));
+}
+
+/** A draft item in `meal_items` shape (what the item editor reads). */
+export type DraftItemRow = Nutrients & {
+  name: string;
+  portion_text: string | null;
+  quantity: number;
+  clarifications: nutrition.AppliedClarification[];
+  confidence: number | null;
+  saved_food_id: string | null;
+  grams: number | null;
+};
+
+/** Item `index` as the item editor sees it: answers applied, records for `meal_items.clarifications`. */
+export function draftItemRow(
+  draft: Pick<MealDraft, 'items' | 'questions'>,
+  answers: Readonly<Record<string, string>>,
+  index: number,
+): DraftItemRow | null {
+  const item = draft.items[index];
+  if (!item) return null;
+  const computed = computeDraft(draft, answers).items[index]!;
+  return {
+    ...computed.final,
+    name: item.name,
+    portion_text: item.portionText,
+    quantity: item.quantity ?? 1,
+    clarifications: computed.clarifications,
+    confidence: item.confidence,
+    saved_food_id: item.savedFoodId ?? null,
+    grams: item.grams ?? null,
+  };
+}
+
+/**
+ * Replaces item `index` with the editor's result. Its clarifying questions are dropped (the user has
+ * now set the item explicitly) together with their answers.
+ */
+export function replaceDraftItem<D extends Pick<MealDraft, 'items' | 'questions'>>(
+  draft: D,
+  answers: Readonly<Record<string, string>>,
+  index: number,
+  item: DraftItem,
+): { draft: D; answers: Record<string, string> } {
+  if (!draft.items[index]) return { draft, answers: { ...answers } };
+  const questions = pinQuestions(draft).filter((q) => q.itemIndex !== index);
+  const items = draft.items.map((it, i) => (i === index ? item : it));
+  return { draft: { ...draft, items, questions }, answers: pruneAnswers(answers, questions) };
+}
+
+/** Removes item `index` and its questions; later questions keep pointing at their items. */
+export function removeDraftItem<D extends Pick<MealDraft, 'items' | 'questions'>>(
+  draft: D,
+  answers: Readonly<Record<string, string>>,
+  index: number,
+): { draft: D; answers: Record<string, string> } {
+  if (!draft.items[index]) return { draft, answers: { ...answers } };
+  const questions = pinQuestions(draft)
+    .filter((q) => q.itemIndex !== index)
+    .map((q) => (q.itemIndex != null && q.itemIndex > index ? { ...q, itemIndex: q.itemIndex - 1 } : q));
+  const items = draft.items.filter((_, i) => i !== index);
+  return { draft: { ...draft, items, questions }, answers: pruneAnswers(answers, questions) };
 }
 
 export interface BarcodeRowLike {

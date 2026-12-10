@@ -18,6 +18,9 @@
   },
   "character": "Nhân vật",
   "login": "Đăng nhập",
+  "accountSecurity": "Tài khoản & bảo mật",
+  "privacyData": "Dữ liệu & quyền riêng tư",
+  "privacyDataValue": "Xuất · xoá",
   "strictness": "Mức khắt khe",
   "voice": "Giọng văn",
   "freeDays": "Ngày tự do mỗi tuần",
@@ -42,10 +45,55 @@
   "weighReminders": "Nhắc cân (T2 · T4 · T6)",
   "mealReminders": "Nhắc ghi bữa",
   "remindersNote": "Không bao giờ nhắc trong giờ yên lặng.",
+  "remindersWebLater": "Bản web chưa gửi được nhắc nhở – sẽ có khi bật thông báo đẩy.",
   "appleHealth": "Apple Health",
   "health": "Sức khoẻ: cân nặng, giấc ngủ",
   "signOutTitle": "Đăng xuất?",
   "signOutBody": "Dữ liệu vẫn được lưu trên tài khoản của bạn.",
   "previewNote": "Chế độ xem thử: đăng nhập để đổi cài đặt huấn luyện viên.",
-  "saveError": "Không lưu được. Thử lại nhé."
+  "saveError": "Không lưu được. Thử lại nhé.",
+  "appearance": {
+    "title": "Giao diện",
+    "theme": "Chủ đề",
+    "themes": {
+      "system": "Hệ thống",
+      "light": "Sáng",
+      "dark": "Tối"
+    },
+    "schemeInline": {
+      "light": "Sáng",
+      "dark": "Tối"
+    },
+    "themeNoteSystem": "Đang {{scheme}} theo cài đặt của máy. Đổi sáng/tối trên máy là app đổi theo.",
+    "themeNoteForced": "Luôn {{scheme}}, không theo cài đặt của máy.",
+    "textSize": "Cỡ chữ",
+    "textSizes": {
+      "xs": "Nhỏ",
+      "s": "Hơi nhỏ",
+      "m": "Mặc định",
+      "l": "Lớn",
+      "xl": "Rất lớn"
+    },
+    "textSizeOption": "Cỡ chữ {{size}}",
+    "textSizeSteps": "Cỡ chữ, 5 nấc",
+    "sizeGlyph": "A",
+    "previewTitle": "Cơm gà xối mỡ",
+    "previewMeta": "12:20 · Ảnh · AI · 640 kcal",
+    "followSystemSize": "Theo cỡ chữ của máy",
+    "sizeNoteSystem": "Đang theo Cỡ chữ trong Cài đặt của máy. Số lớn như kcal có giới hạn để không tràn.",
+    "sizeNoteManual": "Cỡ {{size}}: chữ thường {{px}} px. Số lớn như kcal có giới hạn để không tràn.",
+    "display": "Trợ năng hiển thị",
+    "stageA11y": "Xem trước thanh tab: {{state}}",
+    "stageState": {
+      "glass": "kính mờ",
+      "solid": "nền đặc",
+      "contrast": "nền đặc, viền rõ"
+    },
+    "reduceTransparency": "Giảm trong suốt",
+    "reduceTransparencyNote": "Kính mờ thành nền đặc. Tự bật khi máy đang bật Giảm độ trong suốt.",
+    "reduceTransparencyNoteWeb": "Kính mờ thành nền đặc. Safari chưa tự nhận cài đặt này của iPhone, nên cần bật ở đây.",
+    "increaseContrast": "Tăng tương phản",
+    "increaseContrastNote": "Chữ phụ đậm hơn, viền rõ hơn. Tự bật khi máy đang bật Tăng tương phản.",
+    "onInSystem": "Đang bật trong cài đặt của máy"
+  }
 }

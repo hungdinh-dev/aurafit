@@ -2,7 +2,7 @@ import { Children, Fragment, isValidElement } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { haptics } from './haptics';
-import { Symbol, type SFSymbol } from './Symbol';
+import { SymbolIcon, type SFSymbol } from './Symbol';
 import { Text } from './Text';
 import { MIN_TOUCH, radii, spacing } from './theme';
 import { useTheme } from './useTheme';
@@ -103,7 +103,7 @@ export function ListRow({
     <View style={[styles.row, { minHeight: subtitle ? 60 : MIN_TOUCH + 8 }]}>
       {icon ? (
         <View style={[styles.tile, { backgroundColor: iconColor ?? colors.icon.gray }]}>
-          <Symbol name={icon} size={17} color="#FFFFFF" weight="semibold" />
+          <SymbolIcon name={icon} size={17} color="#FFFFFF" weight="semibold" />
         </View>
       ) : null}
       <View style={styles.texts}>
@@ -122,7 +122,7 @@ export function ListRow({
         </Text>
       ) : null}
       {trailing}
-      {showChevron ? <Symbol name="chevron.right" size={13} color="tertiary" weight="semibold" /> : null}
+      {showChevron ? <SymbolIcon name="chevron.right" size={13} color="tertiary" weight="semibold" /> : null}
     </View>
   );
 

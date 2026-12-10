@@ -18,6 +18,9 @@
   },
   "character": "Character",
   "login": "Signed in",
+  "accountSecurity": "Account & security",
+  "privacyData": "Data & privacy",
+  "privacyDataValue": "Export · delete",
   "strictness": "Strictness",
   "voice": "Voice",
   "freeDays": "Free days per week",
@@ -42,10 +45,55 @@
   "weighReminders": "Weigh-in reminders (Mon · Wed · Fri)",
   "mealReminders": "Meal logging reminders",
   "remindersNote": "Never during quiet hours.",
+  "remindersWebLater": "Reminders aren't available in the web app yet – they arrive with push notifications.",
   "appleHealth": "Apple Health",
   "health": "Health: weight, sleep",
   "signOutTitle": "Sign out?",
   "signOutBody": "Your data stays saved in your account.",
   "previewNote": "Preview mode: sign in to change coach settings.",
-  "saveError": "Couldn't save. Please try again."
+  "saveError": "Couldn't save. Please try again.",
+  "appearance": {
+    "title": "Appearance",
+    "theme": "Theme",
+    "themes": {
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "schemeInline": {
+      "light": "light",
+      "dark": "dark"
+    },
+    "themeNoteSystem": "Currently {{scheme}}, following your device. Switch light/dark on your device and the app follows.",
+    "themeNoteForced": "Always {{scheme}}, whatever your device is set to.",
+    "textSize": "Text size",
+    "textSizes": {
+      "xs": "Small",
+      "s": "Slightly small",
+      "m": "Default",
+      "l": "Large",
+      "xl": "Extra large"
+    },
+    "textSizeOption": "Text size {{size}}",
+    "textSizeSteps": "Text size, 5 steps",
+    "sizeGlyph": "A",
+    "previewTitle": "Crispy chicken rice",
+    "previewMeta": "12:20 · Photo · AI · 640 kcal",
+    "followSystemSize": "Use device text size",
+    "sizeNoteSystem": "Following the text size in your device settings. Big numbers like kcal have a limit so they don't overflow.",
+    "sizeNoteManual": "{{size}}: body text {{px}} px. Big numbers like kcal have a limit so they don't overflow.",
+    "display": "Display accessibility",
+    "stageA11y": "Tab bar preview: {{state}}",
+    "stageState": {
+      "glass": "frosted glass",
+      "solid": "solid background",
+      "contrast": "solid background, clear edges"
+    },
+    "reduceTransparency": "Reduce transparency",
+    "reduceTransparencyNote": "Frosted glass becomes a solid background. Turns on automatically when Reduce Transparency is on in your device settings.",
+    "reduceTransparencyNoteWeb": "Frosted glass becomes a solid background. Safari doesn't pick up this iPhone setting yet, so turn it on here.",
+    "increaseContrast": "Increase contrast",
+    "increaseContrastNote": "Darker secondary text and clearer edges. Turns on automatically when Increase Contrast is on in your device settings.",
+    "onInSystem": "On in device settings"
+  }
 }

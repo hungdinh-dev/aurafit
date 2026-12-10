@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { Symbol, Text, radii, spacing, useTheme } from '@/ui';
+import { SymbolIcon, Text, radii, spacing, useTheme } from '@/ui';
 
 export interface ExerciseMediaProps {
   /** Licensed GIF / WebP / image URL (exercise_media). `null` → placeholder until media is licensed. */
@@ -31,7 +31,7 @@ export function ExerciseMedia({ mediaUrl, accessibilityLabel, height = 200 }: Ex
       accessible
       accessibilityLabel={`${accessibilityLabel}. ${t('exercise.mediaPlaceholder')}`}
       style={[styles.box, styles.placeholder, { height, backgroundColor: colors.surfaceNested }]}>
-      <Symbol name="figure.strengthtraining.traditional" size={44} color="tertiary" />
+      <SymbolIcon name="figure.strengthtraining.traditional" size={44} color="tertiary" />
       <Text variant="footnote" color="secondary" align="center">
         {t('exercise.mediaPlaceholder')}
       </Text>

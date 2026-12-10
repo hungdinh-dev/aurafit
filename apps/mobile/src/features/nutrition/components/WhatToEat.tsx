@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useFormat } from '@/features/coach/lib/format';
-import { Button, Symbol, Text, haptics, spacing, useTheme, MIN_TOUCH } from '@/ui';
+import { Button, SymbolIcon, Text, haptics, spacing, useTheme, MIN_TOUCH } from '@/ui';
 
 import { useLogSuggestion, type SavedFood } from '../api';
 import type { MealSlot } from '../analysis';
@@ -86,11 +86,11 @@ export function WhatToEat({
           setOpen((v) => !v);
         }}
         style={({ pressed }) => [styles.header, { opacity: pressed ? 0.6 : 1 }]}>
-        <Symbol name="sparkles" size={18} color="tint" weight="semibold" />
+        <SymbolIcon name="sparkles" size={18} color="tint" weight="semibold" />
         <Text variant="body" color="tint" weight="600" style={styles.flex}>
           {t('whatToEat')}
         </Text>
-        <Symbol name={open ? 'chevron.up' : 'chevron.down'} size={13} color="tertiary" weight="semibold" />
+        <SymbolIcon name={open ? 'chevron.up' : 'chevron.down'} size={13} color="tertiary" weight="semibold" />
       </Pressable>
       {open ? (
         <View style={styles.body}>

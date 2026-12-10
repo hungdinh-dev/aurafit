@@ -156,10 +156,6 @@
     "restPlus": "Thêm 15 giây nghỉ",
     "skip": "Bỏ qua",
     "finish": "Kết thúc buổi tập",
-    "finishTitle": "Kết thúc buổi tập?",
-    "finishBody": "Đã xong {{done}}/{{total}} set. Các set chưa xong sẽ không được tính.",
-    "finishConfirm": "Kết thúc",
-    "cancelSession": "Huỷ buổi tập",
     "cancelTitle": "Huỷ buổi tập này?",
     "cancelBody": "Các set đã ghi vẫn được giữ lại.",
     "swap": "Đổi bài",
@@ -176,7 +172,117 @@
       "title": "Hết giờ nghỉ",
       "body": "Vào set tiếp theo thôi!"
     },
-    "quickTitle": "Buổi tập nhanh"
+    "quickTitle": "Buổi tập nhanh",
+    "ended": "Buổi tập này đã kết thúc.",
+    "viewSummary": "Xem tóm tắt"
+  },
+  "summary": {
+    "title": "Xong buổi {{name}}",
+    "titleQuick": "Xong buổi tập nhanh",
+    "when": "{{date}} · {{from}} – {{to}}",
+    "notFound": "Không tìm thấy buổi tập này.",
+    "backToTrain": "Về trang Tập",
+    "skippedOne_other": "{{count}} set {{name}} chưa làm, sẽ ghi là bỏ qua.",
+    "skippedMany_other": "{{count}} set ở {{exercises}} bài chưa làm, sẽ ghi là bỏ qua.",
+    "skippedSaved_other": "Đã bỏ qua {{count}} set.",
+    "noSets": "Chưa ghi set nào. Ghi ít nhất 1 set để lưu buổi tập, hoặc huỷ buổi.",
+    "keepTraining": "Tập nốt",
+    "stats": {
+      "duration": "Thời lượng",
+      "sets": "Số set",
+      "volume": "Tổng khối lượng",
+      "records": "PR mới",
+      "minutes": "phút",
+      "of": "/ {{total}}",
+      "kg": "kg",
+      "recordsUnit": "kỷ lục",
+      "reps_other": "{{count}} rep",
+      "a11y": "{{label}}: {{value}} {{unit}}"
+    },
+    "delta": {
+      "faster": "{{value}} phút · nhanh hơn",
+      "slower": "{{value}} phút · lâu hơn",
+      "fewerSets": "{{value}} set · ít hơn",
+      "moreSets": "{{value}} set · nhiều hơn",
+      "volumeUp": "{{value}} · tăng {{pct}} %",
+      "volumeDown": "{{value}} · giảm {{pct}} %",
+      "same": "bằng lần trước"
+    },
+    "compare": "So với lần trước – {{name}}, {{date}} ({{volume}} · {{sets}} set · {{minutes}} phút).",
+    "firstTime": "Lần đầu tập buổi này trên app – lần sau sẽ có so sánh.",
+    "score": {
+      "pending": "Tính vào điểm Tập hôm nay",
+      "pendingBody": "Điểm ngày được chốt lúc {{hour}} giờ sáng hôm sau.",
+      "closed": "Tập {{points}} điểm · điểm ngày {{total}}",
+      "closedBody": "Điểm ngày {{date}} đã chốt.",
+      "view": "Xem",
+      "viewA11y": "Xem cách tính điểm ngày"
+    },
+    "records": {
+      "title": "PR mới",
+      "loading": "Đang so với lịch sử…",
+      "none": "Chưa có",
+      "kind": {
+        "est_1rm": "1RM",
+        "max_load": "Tạ",
+        "max_reps": "Rep",
+        "max_time": "Giây"
+      },
+      "detail": {
+        "est_1rm": "{{set}} · 1RM ước tính {{value}} (trước {{previous}})",
+        "max_load": "{{set}} · nặng nhất từ trước tới nay (trước {{previous}})",
+        "max_reps": "{{set}} · nhiều rep nhất (trước {{previous}})",
+        "max_time": "{{value}} giây · lâu nhất (trước {{previous}} giây)"
+      }
+    },
+    "exercises": {
+      "title": "Bài tập · set tốt nhất",
+      "best": "Tốt nhất {{set}}",
+      "bestOneRm": "Tốt nhất {{set}} · 1RM ~{{oneRm}}",
+      "none": "Chưa làm set nào",
+      "sets": "{{done}}/{{total}} set",
+      "setsDone_other": "{{count}} set"
+    },
+    "muscles": {
+      "title": "Nhóm cơ đã tập · số set",
+      "secondary": "{{name}} (phụ)",
+      "note": "Cơ phụ tính ½ set; set còn từ 5 rep dự trữ trở lên không tính.",
+      "rowA11y": "{{name}}: {{sets}} set"
+    },
+    "recovery": {
+      "title": "Ảnh hưởng tới phục hồi",
+      "eta": "Các cơ này cần thêm khoảng {{hours}} giờ để hồi phục. Tới lúc đó, Readiness của buổi dùng chúng sẽ thấp hơn.",
+      "ready": "Các cơ này đã hồi phục, sẵn sàng cho buổi tập nặng.",
+      "open": "Xem bản đồ hồi phục"
+    },
+    "rpe": {
+      "legend": "Cả buổi nặng cỡ nào? RPE 1–10 · không bắt buộc",
+      "none": "Chưa chọn. Chạm một số để ghi lại độ nặng của cả buổi.",
+      "value": "{{value}} · {{desc}}",
+      "a11y": "RPE {{value}}: {{desc}}",
+      "desc": {
+        "1": "Rất nhẹ, như khởi động",
+        "2": "Rất nhẹ",
+        "3": "Nhẹ",
+        "4": "Nhẹ, thở vẫn đều",
+        "5": "Vừa sức",
+        "6": "Vừa, còn khoảng 4 rep mỗi set",
+        "7": "Nặng, còn khoảng 3 rep mỗi set",
+        "8": "Nặng, còn khoảng 2 rep mỗi set",
+        "9": "Rất nặng, chỉ còn 1 rep",
+        "10": "Hết sức, không thêm được rep nào"
+      }
+    },
+    "note": {
+      "label": "Ghi chú",
+      "placeholder": "Ví dụ: vai trái hơi mỏi ở set cuối",
+      "deviceOnly": "RPE và ghi chú hiện chỉ lưu trên máy này."
+    },
+    "save": "Lưu buổi tập",
+    "done": "Xong",
+    "cancel": "Huỷ buổi tập",
+    "keep": "Giữ buổi tập",
+    "saveError": "Chưa lưu được buổi tập. Kiểm tra mạng rồi thử lại."
   },
   "set": {
     "title": "Ghi set",

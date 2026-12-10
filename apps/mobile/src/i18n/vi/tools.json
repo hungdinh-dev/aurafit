@@ -1,0 +1,224 @@
+{
+  "entry": {
+    "title": "Công cụ tính",
+    "subtitle": "TDEE · BMR · lộ trình"
+  },
+  "hub": {
+    "title": "Công cụ",
+    "docTitle": "Công cụ tính",
+    "lead": "Máy tính nhanh, điền sẵn số đo trong hồ sơ của bạn.",
+    "leadSignedOut": "Máy tính nhanh, chạy ngay trên máy của bạn – không cần tài khoản.",
+    "profileCaption": "Số đo đang dùng",
+    "profileCaptionDate": "Số đo đang dùng · cân ngày {{date}}",
+    "profileMissing": "Hồ sơ chưa đủ số đo – máy tính dùng số mẫu và bạn sửa được.",
+    "sections": {
+      "energy": "Năng lượng & cơ thể",
+      "training": "Tập luyện"
+    },
+    "tools": {
+      "tdee": {
+        "title": "TDEE & BMR",
+        "sub": "kcal mỗi ngày, lộ trình về đích",
+        "value": "TDEE của bạn: {{kcal}} kcal"
+      },
+      "plates": {
+        "title": "Bánh tạ",
+        "sub": "Xếp bánh cho mức tạ bất kỳ"
+      }
+    },
+    "disclaimer": "Kết quả là ước tính từ các công thức phổ biến, không thay cho chẩn đoán hay tư vấn của bác sĩ, chuyên gia dinh dưỡng."
+  },
+  "sex": {
+    "male": "Nam",
+    "female": "Nữ"
+  },
+  "summary": "{{sex}} · {{age}} tuổi · {{height}} cm · {{weight}} kg · {{activity}}",
+  "summaryBf": "{{sex}} · {{age}} tuổi · {{height}} cm · {{weight}} kg · {{activity}} · mỡ {{bf}} %",
+  "tdee": {
+    "title": "TDEE & BMR",
+    "resultTitle": "Kết quả",
+    "docTitle": "Máy tính TDEE & BMR",
+    "step1": "Bước 1/2 · Số đo",
+    "step2": "Bước 2/2 · Kết quả",
+    "lead": "Ước tính năng lượng bạn đốt mỗi ngày để đặt mục tiêu ăn uống.",
+    "prefilled": "Đã điền sẵn từ hồ sơ. Sửa ở đây chỉ dùng cho phép tính, chưa lưu vào hồ sơ.",
+    "prefilledMissing": "Hồ sơ chưa có {{fields}} – đang dùng số mẫu, hãy sửa cho đúng.",
+    "signedOut": "Tính ngay trên máy: số đo không gửi đi đâu và không cần tài khoản.",
+    "fields": {
+      "sex": "giới tính",
+      "age": "tuổi",
+      "height": "chiều cao",
+      "weight": "cân nặng",
+      "activity": "mức vận động",
+      "bodyFat": "% mỡ"
+    },
+    "sexLabel": "Giới tính",
+    "age": "Tuổi",
+    "ageUnit": "tuổi",
+    "height": "Chiều cao",
+    "heightUnit": "cm",
+    "weight": "Cân nặng",
+    "weightUnit": "kg",
+    "decrease": "Giảm {{name}}",
+    "increase": "Tăng {{name}}",
+    "issues": {
+      "age_out_of_range": "Tuổi cần trong khoảng 13–100.",
+      "height_out_of_range": "Chiều cao cần trong khoảng 100–250 cm.",
+      "weight_out_of_range": "Cân nặng cần trong khoảng 25–350 kg."
+    },
+    "knowBf": "Tôi biết % mỡ cơ thể",
+    "knowBfSub": "Dùng công thức Katch-McArdle, sát hơn với người nhiều cơ",
+    "bf": "% mỡ",
+    "bfName": "% mỡ",
+    "activityLabel": "Mức vận động",
+    "activities": {
+      "sedentary": {
+        "name": "Ít vận động",
+        "desc": "Ngồi nhiều, gần như không tập",
+        "steps": "Ví dụ: dưới 5.000 bước/ngày"
+      },
+      "light": {
+        "name": "Vận động nhẹ",
+        "desc": "Đi lại nhẹ, tập 1–3 buổi/tuần",
+        "steps": "Ví dụ: 5.000–7.500 bước/ngày"
+      },
+      "moderate": {
+        "name": "Vận động vừa",
+        "desc": "Tập 3–5 buổi/tuần",
+        "steps": "Ví dụ: 7.500–10.000 bước/ngày"
+      },
+      "active": {
+        "name": "Vận động nhiều",
+        "desc": "Tập nặng 6–7 buổi/tuần",
+        "steps": "Ví dụ: 10.000–12.500 bước/ngày"
+      },
+      "very_active": {
+        "name": "Rất nhiều",
+        "desc": "Lao động chân tay hoặc tập 2 buổi/ngày",
+        "steps": "Ví dụ: trên 12.500 bước/ngày"
+      }
+    },
+    "activityHint": "Chọn theo cả tuần, không theo ngày chăm nhất.",
+    "highActivity": {
+      "title": "Bạn vận động nhiều đến vậy?",
+      "body": "Mức này dành cho người tập nặng 6–7 buổi/tuần hoặc lao động chân tay. Nhiều người chọn cao hơn thực tế; app sẽ tự chỉnh sau 2–3 tuần ghi chép.",
+      "confirm": "Đúng, chọn mức này"
+    },
+    "formulaCaption": "Công thức tự chọn",
+    "formulas": {
+      "mifflin_st_jeor": "Mifflin-St Jeor",
+      "katch_mcardle": "Katch-McArdle"
+    },
+    "formulaNotes": {
+      "no_body_fat": "Mặc định cho đa số người. Tự chuyển sang Katch-McArdle khi bạn nhập % mỡ.",
+      "body_fat_known": "Dựa trên khối nạc {{lbm}} kg. Tắt “Tôi biết % mỡ” để quay về Mifflin-St Jeor.",
+      "body_fat_obese": "Với % mỡ từ {{cutoff}} % trở lên, Mifflin-St Jeor đáng tin hơn nên app vẫn dùng công thức này.",
+      "body_fat_out_of_range": "% mỡ cần trong khoảng 3–60 %, nên app dùng Mifflin-St Jeor."
+    },
+    "estimate": "TDEE ước tính",
+    "kcalValue": "{{kcal}} kcal",
+    "seeResult": "Xem kết quả",
+    "edit": "Sửa",
+    "editA11y": "Sửa số đo",
+    "tdeeCaption": "TDEE · năng lượng để giữ cân",
+    "kcalPerDay": "kcal/ngày",
+    "band": "Khoảng {{low}}–{{high}} kcal, sai số ±10 %",
+    "tdeeA11y": "TDEE {{kcal}} kcal mỗi ngày, khoảng {{low}} đến {{high}}",
+    "bmrCaption": "BMR · khi nghỉ ngơi",
+    "factorCaption": "Hệ số vận động",
+    "formulaLine": "{{formula}} · {{activity}} · sàn an toàn {{floor}} kcal",
+    "goalLabel": "Mục tiêu",
+    "goals": {
+      "lose_fat": "Giảm mỡ",
+      "maintain": "Giữ cân",
+      "gain_muscle": "Tăng cơ"
+    },
+    "targetWeight": "Cân mục tiêu",
+    "toLose": "Cần giảm {{kg}} kg",
+    "toGain": "Cần tăng {{kg}} kg",
+    "atTarget": "Bạn đang ở mục tiêu",
+    "targetName": "cân mục tiêu 0,5 kg",
+    "ratesLabel": "Tốc độ · kcal/ngày",
+    "paces": {
+      "slow": "Chậm",
+      "medium": "Vừa",
+      "fast": "Nhanh"
+    },
+    "maintainRow": "Giữ cân",
+    "maintainSub": "Ăn bằng TDEE",
+    "rateSub": "{{kg}} kg/tuần · {{pct}} % cân nặng",
+    "rateSubFloor": "Thực tế {{kg}} kg/tuần thay vì {{planned}}",
+    "eta": {
+      "onTrack_other": "Về {{target}} kg sau {{count}} tuần · {{date}}",
+      "reached": "Đã ở cân mục tiêu",
+      "wrongDirection": "Xa dần {{target}} kg",
+      "stalled": "Chưa về {{target}} kg với tốc độ này",
+      "keep": "Giữ quanh {{kg}} kg"
+    },
+    "pills": {
+      "floor": "Chạm sàn",
+      "fast": "Nhanh so với cân nặng"
+    },
+    "rateA11y": "{{name}}, {{kcal}} kcal mỗi ngày. {{sub}}. {{eta}}",
+    "floorNotice": "Tốc độ có nhãn “Chạm sàn” bị nâng lên sàn an toàn {{floor}} kcal nên sẽ chậm hơn. Muốn nhanh hơn, hãy vận động thêm thay vì ăn ít đi.",
+    "fastNotice": {
+      "lose": "Giảm hơn 1 % cân nặng mỗi tuần dễ mất cơ. Nên chọn tốc độ chậm hơn.",
+      "gain": "Tăng hơn 0,5 % cân nặng mỗi tuần phần lớn là tăng mỡ. Nên chọn tốc độ chậm hơn."
+    },
+    "lossBlocked": {
+      "under_18": "Dưới 18 tuổi, app không đề xuất giảm cân. Hãy hỏi bác sĩ hoặc chuyên gia dinh dưỡng; dưới đây là mức giữ cân.",
+      "underweight": "BMI của bạn dưới 18,5 nên app không đề xuất giảm cân. Hãy hỏi bác sĩ hoặc chuyên gia dinh dưỡng; dưới đây là mức giữ cân.",
+      "at_floor": "TDEE của bạn đã sát sàn an toàn nên ăn ít hơn nữa không an toàn. Muốn giảm, hãy vận động thêm; dưới đây là mức giữ cân."
+    },
+    "rateNote": "1 kg mỡ ≈ 7.700 kcal. Thời gian về đích tính theo tốc độ ban đầu, bắt đầu từ hôm nay ({{date}}).",
+    "macros": {
+      "title": "Chia macro mỗi ngày",
+      "protein": "Protein",
+      "carb": "Carb",
+      "fat": "Chất béo",
+      "grams": "{{g}} g",
+      "pct": "{{pct}} %",
+      "itemA11y": "{{name}} {{g}} gam, {{pct}} % năng lượng",
+      "barA11y": "Tỉ lệ năng lượng: protein {{p}} %, carb {{c}} %, chất béo {{f}} %",
+      "limits": "Đường thêm ≤ {{sugar}} g · chất xơ ≥ {{fiber}} g · natri < {{sodium}} mg",
+      "note": "Protein {{gkg}} g/kg, chất béo ≥ 0,6 g/kg (khoảng 25 % năng lượng), còn lại là carb."
+    },
+    "roadmap": {
+      "title_other": "Dự báo {{count}} tuần",
+      "now": "Nay",
+      "week_other": "{{count}} tuần",
+      "targetLine": "Mục tiêu {{kg}} kg",
+      "chartA11y": "Dự báo cân nặng {{weeks}} tuần: từ {{from}} kg đến {{to}} kg, mục tiêu {{target}} kg",
+      "chartA11yKeep": "Dự báo cân nặng {{weeks}} tuần: giữ quanh {{from}} kg",
+      "captionReach": "Chạm {{target}} kg ở tuần {{week}}, sau đó chuyển sang giữ cân.",
+      "captionEnd": "Sau {{weeks}} tuần: {{kg}} kg ({{diff}} kg).",
+      "captionKeep": "Giữ quanh {{kg}} kg.",
+      "fluctuation": "Cân thực tế dao động 0,5–1 kg mỗi ngày do nước và muối."
+    },
+    "why": {
+      "title": "Vì sao con số này?",
+      "bmrMifflin": "BMR là năng lượng cơ thể đốt khi nghỉ. Mifflin-St Jeor: 10 × {{w}} + 6,25 × {{h}} − 5 × {{age}} {{s}} = {{bmr}} kcal.",
+      "bmrKatch": "BMR là năng lượng cơ thể đốt khi nghỉ. Katch-McArdle dựa trên khối nạc: {{w}} kg × (1 − {{bf}} %) = {{lbm}} kg; BMR = 370 + 21,6 × {{lbm}} = {{bmr}} kcal.",
+      "tdee": "TDEE = BMR × {{factor}} ({{activity}}) = {{tdee}} kcal. Ăn đúng mức này thì cân gần như đứng yên.",
+      "deltaKeep": "Giữ cân: ăn quanh {{tdee}} kcal. 1 kg mỡ chứa khoảng 7.700 kcal, nên lệch 100 kcal mỗi ngày ≈ 0,4 kg mỗi tháng.",
+      "deltaLose": "1 kg mỡ chứa khoảng 7.700 kcal. Giảm {{kg}} kg/tuần cần thiếu khoảng {{kcal}} kcal mỗi ngày.",
+      "deltaGain": "1 kg mỡ chứa khoảng 7.700 kcal. Tăng {{kg}} kg/tuần cần dư khoảng {{kcal}} kcal mỗi ngày.",
+      "floor": "Sàn an toàn: không đề xuất dưới max(BMR, {{min}} kcal) = {{floor}} kcal, để đủ năng lượng giữ cơ và tập luyện.",
+      "footer": "Công thức chỉ là điểm xuất phát, sai số khoảng ±10 %. Sau 2–3 tuần ghi cân nặng và bữa ăn, app tự chỉnh TDEE theo số liệu thật của bạn."
+    },
+    "disclaimer": "Kết quả là ước tính, không thay cho tư vấn y tế. Không dành cho người dưới 18 tuổi, đang mang thai hoặc cho con bú, hay có bệnh lý như tuyến giáp, tiểu đường, rối loạn ăn uống – hãy hỏi bác sĩ.",
+    "apply": "Dùng làm mục tiêu",
+    "applyA11y": "Dùng {{kcal}} kcal mỗi ngày làm mục tiêu",
+    "signUp": "Tạo tài khoản để lưu",
+    "signUpNote": "Cần tài khoản để lưu mục tiêu. Sau 2–3 tuần ghi cân nặng, app tự hiệu chỉnh TDEE theo số liệu thật của bạn.",
+    "previewNote": "Chế độ xem thử không lưu được mục tiêu.",
+    "applyTitle": "Đặt {{kcal}} kcal/ngày làm mục tiêu?",
+    "applyBody": "Từ hôm nay: {{kcal}} kcal · protein {{p}} g · carb {{c}} g · chất béo {{f}} g. Mục tiêu: {{goal}}.",
+    "applyCurrent": "Mục tiêu hiện tại: {{kcal}} kcal.",
+    "applyProfile": "Hồ sơ sẽ cập nhật: {{fields}}.",
+    "applyConfirm": "Đặt mục tiêu",
+    "goalPace": "{{goal}} · {{pace}} ({{kg}} kg/tuần)",
+    "applied": "Đã đặt mục tiêu {{kcal}} kcal/ngày.",
+    "applyError": "Chưa lưu được mục tiêu. Thử lại nhé."
+  }
+}

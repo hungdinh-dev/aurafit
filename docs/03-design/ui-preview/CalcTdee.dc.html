@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>AuraFit – Máy tính TDEE / BMR</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>
+body{margin:0}
+.af{--font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue','Segoe UI',Roboto,sans-serif;--num:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,sans-serif;font-family:var(--font);color:var(--label);background:var(--bg);-webkit-font-smoothing:antialiased;box-sizing:border-box}
+.af *{box-sizing:border-box}
+.af.dark{--bg:#000000;--bg-elev:#0E0E10;--surface:#1C1C1E;--surface-2:#2C2C2E;--surface-3:#3A3A3C;--label:#FFFFFF;--label-2:#A1A1A8;--label-3:#8E8E93;--sep:#38383A;--fill:rgba(120,120,128,0.32);--fill-2:rgba(120,120,128,0.20);--accent:#4BE3A7;--accent-text:#4BE3A7;--on-accent:#00140C;--accent-soft:rgba(75,227,167,0.16);--success:#30D158;--warning:#FFB340;--danger:#FF6961;--danger-soft:rgba(255,69,58,0.16);--info:#5AB0FF;--protein:#8F84FF;--carb:#5AB0FF;--fat:#FFB36B;--sugar:#F58FB4;--water:#40C8E0;--sleep:#A79FFF;--fiber:#7BD88F;--rec-0:#4BE3A7;--rec-1:#6E6B7C;--rec-2:#A0678F;--rec-3:#D0577F;--rec-4:#FF6A8A;--glass-bg:rgba(28,28,30,0.72);--glass-solid:#2C2C2E;--glass-border:rgba(255,255,255,0.22);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.16),0 10px 30px rgba(0,0,0,0.5);--accent-glass:rgba(75,227,167,0.88);--scrim:rgba(0,0,0,0.55);--shadow-card:none}
+.af.light{--bg:#F2F2F7;--bg-elev:#FFFFFF;--surface:#FFFFFF;--surface-2:#F2F2F7;--surface-3:#E5E5EA;--label:#000000;--label-2:#636366;--label-3:#6E6E73;--sep:#D1D1D6;--fill:rgba(120,120,128,0.16);--fill-2:rgba(120,120,128,0.10);--accent:#0B7A53;--accent-text:#096B49;--on-accent:#FFFFFF;--accent-soft:rgba(11,122,83,0.10);--success:#1B7F37;--warning:#B25000;--danger:#D70015;--danger-soft:rgba(215,0,21,0.08);--info:#0062CC;--protein:#5E52E0;--carb:#1A6DBF;--fat:#A8590F;--sugar:#B83A72;--water:#08758C;--sleep:#6F63E0;--fiber:#2B7A3E;--rec-0:#12A272;--rec-1:#A9A6B8;--rec-2:#C27AA8;--rec-3:#D9507B;--rec-4:#E8335F;--glass-bg:rgba(250,250,252,0.72);--glass-solid:#FFFFFF;--glass-border:rgba(0,0,0,0.08);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.9),0 8px 24px rgba(0,0,0,0.10);--accent-glass:rgba(11,122,83,0.92);--scrim:rgba(0,0,0,0.28);--shadow-card:0 1px 2px rgba(0,0,0,0.04)}
+.af .glass{background:var(--glass-bg);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:0.5px solid var(--glass-border);box-shadow:var(--glass-shadow)}
+.af .glass-accent{background:var(--accent-glass);color:var(--on-accent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:0.5px solid rgba(255,255,255,0.45);box-shadow:inset 0 1px 0 rgba(255,255,255,0.5),0 10px 26px rgba(75,227,167,0.28)}
+@media (prefers-reduced-transparency: reduce){.af .glass{background:var(--glass-solid);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media (prefers-contrast: more){.af .glass{background:var(--glass-solid);border:1px solid var(--label-3)}}
+.af .num{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
+.af a{color:var(--accent-text);text-decoration:none}
+.af .scroll{overflow-y:auto;scrollbar-width:none}
+.af .scroll::-webkit-scrollbar{display:none}
+.af .scroll>*{flex-shrink:0}
+.af button{font-family:inherit;cursor:pointer}
+.af :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.af.dark{--seg-on:var(--surface-3);--seg-shadow:none;--warning-soft:rgba(255,179,64,0.14)}
+.af.light{--seg-on:var(--surface);--seg-shadow:0 1px 3px rgba(0,0,0,0.12);--warning-soft:rgba(178,80,0,0.08)}
+.af button{color:var(--label);font-size:inherit}
+.af h1,.af h2,.af p{margin:0}
+.af .hbtn{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;color:var(--label);padding:0;flex:none}
+.af .card{background:var(--surface);border-radius:26px;box-shadow:var(--shadow-card)}
+.af .cap{font-size:13px;line-height:1.4;color:var(--label-2)}
+.af .sec{font-size:13px;color:var(--label-2);padding:0 16px}
+.af .seg{display:flex;background:var(--fill-2);border-radius:12px}
+.af .seg button{flex:1;min-width:0;height:44px;padding:3px;border:0;background:none;font-size:15px}
+.af .seg button>span{display:flex;align-items:center;justify-content:center;height:100%;border-radius:9px;white-space:nowrap}
+.af .stp{width:44px;height:44px;flex:none;border:0;border-radius:22px;background:var(--fill);display:flex;align-items:center;justify-content:center;padding:0}
+.af .btn{height:50px;border-radius:25px;border:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:600;padding:0 16px;white-space:nowrap}
+.af .btn-pri{background:var(--accent);color:var(--on-accent)}
+.af .btn-sec{background:var(--fill);color:var(--label)}
+.af .sw{width:59px;height:44px;padding:0 4px;border:0;background:none;display:flex;align-items:center;flex:none}
+.af .sw>span{width:51px;height:31px;border-radius:16px;padding:2px;display:flex}
+.af .sw>span>span{width:27px;height:27px;border-radius:14px;background:#FFFFFF;box-shadow:0 2px 6px rgba(0,0,0,0.2)}
+.af .bar{position:absolute;left:16px;right:16px;bottom:26px;border-radius:33px;padding:8px;display:flex;align-items:center;gap:8px}
+.af .toast{position:absolute;left:16px;right:16px;bottom:104px;border-radius:18px;padding:12px 16px;display:flex;align-items:center;gap:10px;font-size:15px;color:var(--label)}
+.af .link{background:none;border:0;padding:0 4px;min-height:44px;color:var(--accent-text);font-size:15px;font-weight:600}
+.af .radio{width:22px;height:22px;border-radius:11px;flex:none}
+.af .act{width:100%;display:flex;align-items:center;gap:12px;padding:12px 16px;border:0;background:none;text-align:left}
+.af .pill-warn{font-size:12px;font-weight:600;color:var(--warning);background:var(--warning-soft);padding:2px 8px;border-radius:10px;white-space:nowrap}
+</style></helmet>
+<div class="{{ themeClass }}" style="width: 390px; height: 1320px; position: relative; overflow: hidden">
+  <div class="scroll" style="position: absolute; inset: 0">
+    <div style="padding: 12px 16px 128px; display: flex; flex-direction: column; gap: 16px">
+
+      <sc-if value="{{ isInput }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; align-items: center; justify-content: space-between">
+          <a href="ToolsHub.dc.html" class="glass hbtn" aria-label="Quay lại Công cụ">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+          <span class="cap">Bước 1/2 · Số đo</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="font-size: 34px; font-weight: 700; line-height: 1.1">TDEE &amp; BMR</h1>
+          <p style="font-size: 15px; line-height: 1.4; color: var(--label-2)">Ước tính năng lượng bạn đốt mỗi ngày để đặt mục tiêu ăn uống.</p>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span class="sec">Giới tính</span>
+          <div class="seg">
+            <sc-for list="{{ sexes }}" as="s" hint-placeholder-count="2">
+              <button onClick="{{ s.pick }}" aria-pressed="{{ s.pressed }}"><span style="background: {{ s.bg }}; font-weight: {{ s.weight }}; box-shadow: {{ s.shadow }}">{{ s.label }}</span></button>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+          <sc-for list="{{ steppers }}" as="st" hint-placeholder-count="3">
+            <div class="card" style="border-radius: 22px; padding: 12px 8px; display: flex; flex-direction: column; align-items: center; gap: 2px">
+              <span class="cap">{{ st.label }}</span>
+              <span class="num" style="font-size: 34px; line-height: 1.15">{{ st.value }}</span>
+              <span class="cap">{{ st.unit }}</span>
+              <div style="display: flex; gap: 8px; margin-top: 8px">
+                <button class="stp" onClick="{{ st.dec }}" aria-label="{{ st.decLabel }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+                <button class="stp" onClick="{{ st.inc }}" aria-label="{{ st.incLabel }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+
+        <div class="card" style="padding: 4px 8px 4px 16px; display: flex; flex-direction: column">
+          <div style="display: flex; align-items: center; gap: 12px; min-height: 64px">
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 17px">Tôi biết % mỡ cơ thể</span>
+              <span class="cap">Dùng công thức Katch-McArdle, sát hơn với người nhiều cơ</span>
+            </span>
+            <button class="sw" role="switch" aria-checked="{{ bfChecked }}" aria-label="Tôi biết % mỡ cơ thể" onClick="{{ toggleBf }}"><span style="background: {{ swBg }}; justify-content: {{ swAlign }}"><span></span></span></button>
+          </div>
+          <sc-if value="{{ knowBf }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; align-items: center; gap: 8px; min-height: 60px; border-top: 0.5px solid var(--sep)">
+              <span style="flex: 1; font-size: 17px">% mỡ</span>
+              <button class="stp" onClick="{{ bfDec }}" aria-label="Giảm 1 % mỡ"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+              <span class="num" style="width: 72px; text-align: center; font-size: 24px">{{ bfText }}</span>
+              <button class="stp" onClick="{{ bfInc }}" aria-label="Tăng 1 % mỡ"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+            </div>
+            <div style="border-top: 0.5px solid var(--sep)">
+              <a href="CalcBody.dc.html" style="min-height: 48px; display: flex; align-items: center; font-size: 15px; font-weight: 600">Chưa biết? Ước tính bằng thước dây</a>
+            </div>
+          </sc-if>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span class="sec">Mức vận động</span>
+          <div class="card" style="overflow: hidden">
+            <sc-for list="{{ acts }}" as="lv" hint-placeholder-count="5">
+              <button class="act" onClick="{{ lv.pick }}" aria-pressed="{{ lv.pressed }}" style="border-top: {{ lv.border }}">
+                <span class="radio" style="box-shadow: {{ lv.ring }}"></span>
+                <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                  <span style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+                    <span style="font-size: 17px; font-weight: 600">{{ lv.name }}</span>
+                    <span class="num" style="font-size: 15px; color: var(--label-2)">× {{ lv.k }}</span>
+                  </span>
+                  <span style="font-size: 15px; color: var(--label-2)">{{ lv.desc }}</span>
+                  <span style="font-size: 13px; color: var(--label-2)">{{ lv.steps }}</span>
+                </span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+
+        <div class="card" style="padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--accent-text); flex: none; margin-top: 2px"><rect x="5" y="3" width="14" height="18" rx="3"></rect><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"></path></svg>
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <span class="cap">Công thức tự chọn</span>
+            <span style="font-size: 17px; font-weight: 600">{{ formulaName }}</span>
+            <span class="cap">{{ formulaNote }}</span>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isResult }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; align-items: center; justify-content: space-between">
+          <button class="glass hbtn" onClick="{{ toInput }}" aria-label="Quay lại sửa số đo">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+          <span class="cap">Bước 2/2 · Kết quả</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <h1 style="font-size: 34px; font-weight: 700; line-height: 1.1">Kết quả</h1>
+          <div style="display: flex; align-items: center; gap: 8px">
+            <span style="flex: 1; font-size: 15px; line-height: 1.4; color: var(--label-2)">{{ summary }}</span>
+            <button class="link" onClick="{{ toInput }}">Sửa</button>
+          </div>
+        </div>
+
+        <div class="card" style="padding: 16px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <span class="cap">TDEE · năng lượng để giữ cân</span>
+            <span class="num" style="font-size: 52px; line-height: 1.05">{{ tdeeText }} <span style="font-size: 17px; font-weight: 600; color: var(--label-2)">kcal/ngày</span></span>
+          </div>
+          <div style="height: 0.5px; background: var(--sep)"></div>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+            <div style="display: flex; flex-direction: column; gap: 2px">
+              <span class="cap">BMR · khi nghỉ ngơi</span>
+              <span class="num" style="font-size: 24px">{{ bmrText }} <span style="font-size: 13px; font-weight: 600; color: var(--label-2)">kcal</span></span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 2px">
+              <span class="cap">Hệ số vận động</span>
+              <span class="num" style="font-size: 24px">× {{ actK }}</span>
+            </div>
+          </div>
+          <span class="cap">{{ formulaLine }}</span>
+        </div>
+
+        <div class="card" style="padding: 8px 8px 8px 16px; display: flex; align-items: center; gap: 8px">
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 17px">Cân mục tiêu</span>
+            <span class="cap">{{ distText }}</span>
+          </span>
+          <button class="stp" onClick="{{ tDec }}" aria-label="Giảm mục tiêu 0,5 kg"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+          <span class="num" style="width: 84px; text-align: center; font-size: 20px">{{ targetText }}</span>
+          <button class="stp" onClick="{{ tInc }}" aria-label="Tăng mục tiêu 0,5 kg"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span class="sec">Mục tiêu theo tốc độ · kcal/ngày</span>
+          <div class="card" style="overflow: hidden">
+            <sc-for list="{{ rates }}" as="r" hint-placeholder-count="4">
+              <button class="act" onClick="{{ r.pick }}" aria-pressed="{{ r.pressed }}" style="border-top: {{ r.border }}">
+                <span class="radio" style="box-shadow: {{ r.ring }}"></span>
+                <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                  <span style="display: flex; align-items: center; gap: 8px">
+                    <span style="font-size: 17px; font-weight: 600">{{ r.name }}</span>
+                    <sc-if value="{{ r.floored }}" hint-placeholder-val="{{ false }}"><span class="pill-warn">Chạm sàn</span></sc-if>
+                    <span style="flex: 1"></span>
+                    <span class="num" style="font-size: 22px">{{ r.kcal }}</span>
+                  </span>
+                  <span style="display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 8px; font-size: 13px; line-height: 1.4; color: var(--label-2)">
+                    <span>{{ r.sub }}</span><span>{{ r.eta }}</span>
+                  </span>
+                </span>
+              </button>
+            </sc-for>
+          </div>
+          <span class="cap" style="padding: 0 16px">1 kg mỡ ≈ 7 700 kcal. Thời gian về đích tính theo tốc độ ban đầu, ngày bắt đầu 10/12/2026.</span>
+        </div>
+
+        <sc-if value="{{ anyFloored }}" hint-placeholder-val="{{ false }}">
+          <div style="border-radius: 22px; padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start; background: var(--warning-soft)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--warning); flex: none"><path d="M12 3.5l9.5 16.5h-19z"></path><path d="M12 10v4.5"></path><path d="M12 17.6v.01"></path></svg>
+            <span style="font-size: 15px; line-height: 1.45">{{ floorText }}</span>
+          </div>
+        </sc-if>
+
+        <div class="card" style="padding: 16px; display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+            <span style="font-size: 17px; font-weight: 600">Dự báo 12 tuần</span>
+            <span class="cap">{{ rateName }}</span>
+          </div>
+          <svg width="326" height="150" viewBox="0 0 326 150" role="img" aria-label="{{ chart.label }}">
+            <line x1="36" x2="318" y1="12" y2="12" stroke-width="1" style="stroke: var(--sep)"></line>
+            <line x1="36" x2="318" y1="126" y2="126" stroke-width="1" style="stroke: var(--sep)"></line>
+            <path d="{{ chart.area }}" style="fill: var(--accent-soft)"></path>
+            <line x1="36" x2="318" y1="{{ chart.ty }}" y2="{{ chart.ty }}" stroke-width="1.5" style="stroke: var(--label-2); stroke-dasharray: 4 4"></line>
+            <polyline points="{{ chart.pts }}" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="stroke: var(--accent)"></polyline>
+            <circle cx="{{ chart.ex }}" cy="{{ chart.ey }}" r="4.5" style="fill: var(--accent)"></circle>
+            <text x="0" y="16" style="fill: var(--label-2); font-size: 12px">{{ chart.yTop }}</text>
+            <text x="0" y="126" style="fill: var(--label-2); font-size: 12px">{{ chart.yBot }}</text>
+            <text x="318" y="{{ chart.tly }}" text-anchor="end" style="fill: var(--label-2); font-size: 12px">{{ chart.tl }}</text>
+            <text x="36" y="146" style="fill: var(--label-2); font-size: 12px">Nay</text>
+            <text x="130" y="146" text-anchor="middle" style="fill: var(--label-2); font-size: 12px">4 tuần</text>
+            <text x="224" y="146" text-anchor="middle" style="fill: var(--label-2); font-size: 12px">8 tuần</text>
+            <text x="318" y="146" text-anchor="end" style="fill: var(--label-2); font-size: 12px">12 tuần</text>
+          </svg>
+          <span class="cap">{{ chart.caption }}</span>
+        </div>
+
+        <div class="card" style="overflow: hidden">
+          <button onClick="{{ toggleWhy }}" aria-expanded="{{ whyExpanded }}" style="width: 100%; min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 16px; border: 0; background: none; text-align: left">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="color: var(--accent-text); flex: none"><circle cx="12" cy="12" r="9"></circle><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6"></path><path d="M12 17v.01"></path></svg>
+            <span style="flex: 1; font-size: 17px; font-weight: 600">Vì sao con số này?</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--label-2); transform: {{ whyRot }}"><path d="M9 5l7 7-7 7"></path></svg>
+          </button>
+          <sc-if value="{{ why }}" hint-placeholder-val="{{ false }}">
+            <div style="padding: 0 16px 16px; display: flex; flex-direction: column; gap: 12px">
+              <sc-for list="{{ whyItems }}" as="wi" hint-placeholder-count="4">
+                <div style="display: flex; gap: 12px">
+                  <span class="num" style="width: 24px; height: 24px; border-radius: 12px; background: var(--fill-2); font-size: 13px; display: flex; align-items: center; justify-content: center; flex: none">{{ wi.n }}</span>
+                  <span style="font-size: 15px; line-height: 1.45">{{ wi.text }}</span>
+                </div>
+              </sc-for>
+              <span class="cap">Công thức chỉ là điểm xuất phát, sai số khoảng ±10 %. Sau 2–3 tuần ghi cân nặng và bữa ăn, app tự chỉnh TDEE theo số liệu thật của bạn. Kết quả không thay cho tư vấn y tế.</span>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+
+    </div>
+  </div>
+
+  <sc-if value="{{ saved }}" hint-placeholder-val="{{ false }}">
+    <div class="glass toast" aria-live="polite">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--accent-text); flex: none"><path d="M5 12.5l4.5 4.5L19 7"></path></svg>
+      <span>{{ savedText }}</span>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isInput }}" hint-placeholder-val="{{ true }}">
+    <div class="glass bar" style="padding-left: 22px">
+      <div style="flex: 1; display: flex; flex-direction: column">
+        <span style="font-size: 13px">TDEE ước tính</span>
+        <span class="num" style="font-size: 22px">{{ tdeeText }} <span style="font-size: 15px">kcal</span></span>
+      </div>
+      <button class="btn btn-pri" onClick="{{ toResult }}" style="padding: 0 24px">Xem kết quả</button>
+    </div>
+  </sc-if>
+  <sc-if value="{{ isResult }}" hint-placeholder-val="{{ false }}">
+    <div class="glass bar">
+      <a href="CalcMacro.dc.html" class="btn btn-sec" style="flex: 1">Chia macro</a>
+      <button class="btn btn-pri" onClick="{{ save }}" style="flex: 1.45">Dùng làm mục tiêu</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"state":{"editor":"enum","options":["input","result","result-floor"],"default":"input"},"$preview":{"width":390,"height":1320}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { step: null, edits: {}, why: false, saved: false };
+  }
+  componentDidUpdate(prev) {
+    if (prev.state !== this.props.state) this.setState({ step: null, edits: {}, why: false, saved: false });
+  }
+  renderVals() {
+    const t = this.props.theme ?? 'dark';
+    const mode = this.props.state ?? 'input';
+    const NB = ' ';
+    const fmt = (n, d) => {
+      const p = Math.abs(n).toFixed(d || 0).split('.');
+      return (n < 0 ? '−' : '') + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, NB) + (p[1] ? ',' + p[1] : '');
+    };
+    const kg = (n) => fmt(n, Number.isInteger(n) ? 0 : 1);
+    const dec = (n) => String(n).replace('.', ',');
+    const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+    // gam/tuần (số nguyên, có dấu) → "−0,37"
+    const kgW = (g) => { const c = Math.round(Math.abs(g) / 10); return (g < 0 ? '−' : '+') + Math.floor(c / 100) + ',' + String(c % 100).padStart(2, '0'); };
+
+    const BASE = mode === 'result-floor'
+      ? { sex: 'female', age: 45, h: 155, w: 52, knowBf: false, bf: 30, act: 0, target: 48, rate: 'lose' }
+      : { sex: 'male', age: 28, h: 172, w: 74, knowBf: false, bf: 17, act: 2, target: 68, rate: 'lose' };
+    const v = Object.assign({}, BASE, this.state.edits);
+    const set = (patch) => this.setState({ edits: Object.assign({}, this.state.edits, patch), saved: false });
+    const step = this.state.step || (mode === 'input' ? 'input' : 'result');
+
+    const ACT = [
+      { k: 1.2, name: 'Ít vận động', desc: 'Ngồi nhiều, gần như không tập', steps: 'Ví dụ: dưới 5 000 bước/ngày' },
+      { k: 1.375, name: 'Vận động nhẹ', desc: 'Đi lại nhẹ, tập 1–3 buổi/tuần', steps: 'Ví dụ: 5 000–7 500 bước/ngày' },
+      { k: 1.55, name: 'Vận động vừa', desc: 'Tập 3–5 buổi/tuần', steps: 'Ví dụ: 7 500–10 000 bước/ngày' },
+      { k: 1.725, name: 'Vận động nhiều', desc: 'Tập nặng 6–7 buổi/tuần', steps: 'Ví dụ: 10 000–12 500 bước/ngày' },
+      { k: 1.9, name: 'Rất nhiều', desc: 'Lao động chân tay hoặc tập 2 buổi/ngày', steps: 'Ví dụ: trên 12 500 bước/ngày' }
+    ];
+    const male = v.sex === 'male';
+    const A = ACT[v.act];
+    const mifflin = 10 * v.w + 6.25 * v.h - 5 * v.age + (male ? 5 : -161);
+    const lbm = v.w * (1 - v.bf / 100);
+    const katch = 370 + 21.6 * lbm;
+    const bmrRaw = v.knowBf ? katch : mifflin;
+    const bmr = Math.round(bmrRaw);
+    const tdee = Math.round(bmrRaw * A.k);
+    const minSex = male ? 1500 : 1200;
+    const floorKcal = Math.max(bmr, minSex);
+    const effFloor = Math.min(floorKcal, tdee);
+
+    // ----- Bước 1 -----
+    const segBtn = (label, on, pick) => ({ label, pick, pressed: on ? 'true' : 'false', bg: on ? 'var(--seg-on)' : 'transparent', weight: on ? '600' : '400', shadow: on ? 'var(--seg-shadow)' : 'none' });
+    const sexes = [
+      segBtn('Nam', male, () => set({ sex: 'male' })),
+      segBtn('Nữ', !male, () => set({ sex: 'female' }))
+    ];
+    const stp = (label, value, unit, name, stepV, lo, hi, cur, key) => ({
+      label, value, unit,
+      decLabel: 'Giảm ' + name, incLabel: 'Tăng ' + name,
+      dec: () => set({ [key]: clamp(Math.round((cur - stepV) * 2) / 2, lo, hi) }),
+      inc: () => set({ [key]: clamp(Math.round((cur + stepV) * 2) / 2, lo, hi) })
+    });
+    const steppers = [
+      stp('Tuổi', String(v.age), 'tuổi', 'tuổi', 1, 15, 80, v.age, 'age'),
+      stp('Chiều cao', String(v.h), 'cm', 'chiều cao 1 cm', 1, 130, 210, v.h, 'h'),
+      stp('Cân nặng', kg(v.w), 'kg', 'cân nặng 0,5 kg', 0.5, 35, 200, v.w, 'w')
+    ];
+    const acts = ACT.map((a, i) => {
+      const on = i === v.act;
+      return {
+        name: a.name, desc: a.desc, steps: a.steps, k: dec(a.k),
+        pressed: on ? 'true' : 'false',
+        ring: on ? 'inset 0 0 0 7px var(--accent)' : 'inset 0 0 0 2px var(--label-3)',
+        border: i === 0 ? '0' : '0.5px solid var(--sep)',
+        pick: () => set({ act: i })
+      };
+    });
+    const formulaName = v.knowBf ? 'Katch-McArdle' : 'Mifflin-St Jeor';
+    const formulaNote = v.knowBf
+      ? 'Dựa trên khối nạc ' + fmt(lbm, 1) + ' kg. Tắt "Tôi biết % mỡ" để quay về Mifflin-St Jeor.'
+      : 'Mặc định cho đa số người. Tự chuyển sang Katch-McArdle khi bạn nhập % mỡ.';
+
+    // ----- Bước 2 -----
+    const RATES = [
+      { id: 'fast', name: 'Giảm nhanh', pct: -0.75 },
+      { id: 'lose', name: 'Giảm', pct: -0.5 },
+      { id: 'keep', name: 'Giữ cân', pct: 0 },
+      { id: 'gain', name: 'Tăng nhẹ', pct: 0.25 }
+    ];
+    const distG = Math.round((v.w - v.target) * 1000); // > 0: cần giảm
+    const d0 = new Date(2026, 11, 10);
+    const dateAfter = (weeks) => { const d = new Date(d0.getTime() + weeks * 7 * 86400000); return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(); };
+    const rows = RATES.map((R) => {
+      const g = Math.round(v.w * R.pct * 10); // gam/tuần theo % cân nặng
+      const raw = tdee + (g * 11) / 10; // 7 700 kcal/kg ÷ 7 ngày = 1,1 kcal mỗi gam/tuần
+      const floored = R.pct < 0 && raw < effFloor;
+      const kcal = floored ? effFloor : Math.round(raw);
+      const gReal = floored ? Math.round((kcal - tdee) / 1.1) : g;
+      let eta;
+      if (gReal === 0) eta = R.pct === 0 ? 'Giữ quanh ' + kg(v.w) + ' kg' : 'Không giảm được';
+      else if (distG === 0) eta = 'Đã ở mục tiêu';
+      else if ((distG > 0 && gReal < 0) || (distG < 0 && gReal > 0)) {
+        const weeks = Math.ceil(Math.abs(distG) / Math.abs(gReal));
+        eta = 'Về ' + kg(v.target) + ' kg: ' + weeks + ' tuần · ' + dateAfter(weeks);
+      } else eta = 'Xa dần ' + kg(v.target) + ' kg';
+      const sub = R.pct === 0 ? 'Ăn bằng TDEE'
+        : floored ? 'Thực tế ' + kgW(gReal) + ' kg/tuần, thay vì ' + kgW(g)
+        : (R.pct > 0 ? '+' : '−') + dec(Math.abs(R.pct)) + ' %/tuần · ' + kgW(g) + ' kg';
+      return Object.assign({}, R, { g, gReal, kcal, floored, eta, sub });
+    });
+    const sel = rows.find((r) => r.id === v.rate) || rows[1];
+    const rates = rows.map((r, i) => {
+      const on = r.id === sel.id;
+      return {
+        name: r.name, kcal: fmt(r.kcal), sub: r.sub, eta: r.eta, floored: r.floored,
+        pressed: on ? 'true' : 'false',
+        ring: on ? 'inset 0 0 0 7px var(--accent)' : 'inset 0 0 0 2px var(--label-3)',
+        border: i === 0 ? '0' : '0.5px solid var(--sep)',
+        pick: () => set({ rate: r.id })
+      };
+    });
+    const nFloored = rows.filter((r) => r.floored).length;
+    const floorText = (nFloored === 1 ? 'Mức giảm nhanh' : 'Hai mức giảm') + ' chạm sàn an toàn ' + fmt(effFloor) + ' kcal nên sẽ chậm hơn. Muốn nhanh hơn, hãy vận động thêm thay vì ăn ít đi.';
+
+    // Biểu đồ 12 tuần
+    const W = [];
+    for (let i = 0; i <= 12; i++) {
+      let x = v.w + (sel.gReal * i) / 1000;
+      if (sel.gReal < 0 && v.target < v.w) x = Math.max(x, v.target);
+      if (sel.gReal > 0 && v.target > v.w) x = Math.min(x, v.target);
+      W.push(Math.round(x * 100) / 100);
+    }
+    const yMax = Math.ceil(Math.max(...W, v.target) + 0.5);
+    const yMin = Math.floor(Math.min(...W, v.target) - 0.5);
+    const X = (i) => 36 + (i * 282) / 12;
+    const Y = (val) => 12 + ((yMax - val) / (yMax - yMin)) * 114;
+    const r1 = (n) => Math.round(n * 10) / 10;
+    const pts = W.map((val, i) => r1(X(i)) + ',' + r1(Y(val))).join(' ');
+    const area = 'M' + W.map((val, i) => r1(X(i)) + ' ' + r1(Y(val))).join(' L') + ' L318 126 L36 126 Z';
+    const end = W[12];
+    const hitWeek = W.findIndex((x) => x === v.target);
+    const ty = r1(Y(v.target));
+    const chart = {
+      pts, area, ty, ex: 318, ey: r1(Y(end)),
+      tly: ty - 6 < 24 ? ty + 16 : ty - 6,
+      tl: 'Mục tiêu ' + kg(v.target) + ' kg',
+      yTop: String(yMax), yBot: String(yMin),
+      label: 'Dự báo cân nặng 12 tuần: từ ' + kg(v.w) + ' kg đến ' + fmt(end, 1) + ' kg, mục tiêu ' + kg(v.target) + ' kg',
+      caption: sel.gReal === 0
+        ? 'Giữ quanh ' + kg(v.w) + ' kg. Cân thực tế dao động 0,5–1 kg mỗi ngày do nước và muối.'
+        : (hitWeek > 0 && v.w !== v.target
+          ? 'Chạm ' + kg(v.target) + ' kg ở tuần ' + hitWeek + ', sau đó chuyển sang giữ cân.'
+          : 'Sau 12 tuần: ' + fmt(end, 1) + ' kg (' + (end < v.w ? '−' : '+') + fmt(Math.abs(end - v.w), 1) + ' kg).') + ' Cân thực tế dao động 0,5–1 kg mỗi ngày.'
+    };
+
+    const actName = A.name.toLowerCase();
+    const whyItems = [
+      {
+        n: '1',
+        text: v.knowBf
+          ? 'BMR là năng lượng cơ thể đốt khi nghỉ. Katch-McArdle dựa trên khối nạc: ' + kg(v.w) + ' kg × (1 − ' + v.bf + ' %) = ' + fmt(lbm, 1) + ' kg; BMR = 370 + 21,6 × ' + fmt(lbm, 1) + ' = ' + fmt(bmr) + ' kcal.'
+          : 'BMR là năng lượng cơ thể đốt khi nghỉ. Mifflin-St Jeor: 10 × ' + kg(v.w) + ' + 6,25 × ' + v.h + ' − 5 × ' + v.age + (male ? ' + 5' : ' − 161') + ' = ' + fmt(bmr) + ' kcal.'
+      },
+      { n: '2', text: 'TDEE = BMR × ' + dec(A.k) + ' (' + actName + ') = ' + fmt(tdee) + ' kcal. Ăn đúng mức này thì cân gần như đứng yên.' },
+      {
+        n: '3',
+        text: sel.g === 0
+          ? 'Giữ cân: ăn quanh ' + fmt(tdee) + ' kcal. 1 kg mỡ chứa khoảng 7 700 kcal, nên lệch 100 kcal mỗi ngày ≈ 0,4 kg mỗi tháng.'
+          : '1 kg mỡ chứa khoảng 7 700 kcal. ' + (sel.g < 0 ? 'Giảm ' : 'Tăng ') + kgW(sel.g).slice(1) + ' kg/tuần cần ' + (sel.g < 0 ? 'thiếu' : 'dư') + ' khoảng ' + fmt(Math.abs(sel.g) * 1.1) + ' kcal mỗi ngày.'
+      },
+      { n: '4', text: 'Sàn an toàn: không đề xuất dưới max(BMR, ' + fmt(minSex) + ' kcal) = ' + fmt(floorKcal) + ' kcal, để đủ năng lượng giữ cơ và tập luyện.' }
+    ];
+
+    const summary = (male ? 'Nam' : 'Nữ') + ' · ' + v.age + ' tuổi · ' + v.h + ' cm · ' + kg(v.w) + ' kg · ' + actName + (v.knowBf ? ' · mỡ ' + v.bf + ' %' : '');
+    const distText = distG > 0 ? 'Cần giảm ' + kg(v.w - v.target) + ' kg' : distG < 0 ? 'Cần tăng ' + kg(v.target - v.w) + ' kg' : 'Bạn đang ở mục tiêu';
+
+    const swOn = v.knowBf;
+    return {
+      themeClass: 'af ' + (t === 'light' ? 'light' : 'dark'),
+      isInput: step === 'input', isResult: step === 'result',
+      sexes, steppers, acts, formulaName, formulaNote,
+      knowBf: swOn, bfChecked: swOn ? 'true' : 'false',
+      swBg: swOn ? 'var(--success)' : 'var(--fill)', swAlign: swOn ? 'flex-end' : 'flex-start',
+      toggleBf: () => set({ knowBf: !swOn }),
+      bfText: v.bf + ' %',
+      bfDec: () => set({ bf: clamp(v.bf - 1, 5, 50) }),
+      bfInc: () => set({ bf: clamp(v.bf + 1, 5, 50) }),
+      tdeeText: fmt(tdee), bmrText: fmt(bmr), actK: dec(A.k),
+      formulaLine: formulaName + ' · ' + actName + ' · sàn an toàn ' + fmt(floorKcal) + ' kcal',
+      summary, distText,
+      targetText: kg(v.target) + ' kg',
+      tDec: () => set({ target: clamp(v.target - 0.5, 35, 200) }),
+      tInc: () => set({ target: clamp(v.target + 0.5, 35, 200) }),
+      rates, anyFloored: nFloored > 0, floorText,
+      rateName: sel.name + ' · ' + fmt(sel.kcal) + ' kcal',
+      chart,
+      why: this.state.why, whyExpanded: this.state.why ? 'true' : 'false',
+      whyRot: this.state.why ? 'rotate(90deg)' : 'none',
+      toggleWhy: () => this.setState({ why: !this.state.why }),
+      whyItems,
+      toResult: () => this.setState({ step: 'result', saved: false }),
+      toInput: () => this.setState({ step: 'input', saved: false }),
+      saved: this.state.saved,
+      savedText: 'Đã đặt mục tiêu ' + fmt(sel.kcal) + ' kcal/ngày',
+      save: () => {
+        this.setState({ saved: true });
+        setTimeout(() => this.setState({ saved: false }), 2600);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

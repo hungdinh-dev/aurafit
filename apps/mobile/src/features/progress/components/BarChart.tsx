@@ -5,8 +5,6 @@ import { Text, spacing, useTheme } from '@/ui';
 import type { BarChart as Chart } from '../chart';
 
 const HEIGHT = 120;
-/** Over-target colour (Progress mockup, data colour). */
-const OVER_COLOR = '#FFB36B';
 
 /** Simple vertical bar chart drawn with Views (no chart library). */
 export function BarChart({ chart, accessibilityLabel }: { chart: Chart; accessibilityLabel: string }) {
@@ -29,7 +27,8 @@ export function BarChart({ chart, accessibilityLabel }: { chart: Chart; accessib
               style={{
                 height: Math.max(3, b.ratio * HEIGHT),
                 borderRadius: 4,
-                backgroundColor: b.ratio === 0 ? colors.fill : b.over ? OVER_COLOR : colors.tint,
+                // Over target: the `fat` data colour (Progress mockup) – ≥ 5:1 on the card in both themes.
+                backgroundColor: b.ratio === 0 ? colors.fill : b.over ? colors.data.fat : colors.tint,
               }}
             />
           </View>

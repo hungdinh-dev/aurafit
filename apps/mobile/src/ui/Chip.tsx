@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
 import { haptics } from './haptics';
-import { Symbol, type SFSymbol } from './Symbol';
+import { SymbolIcon, type SFSymbol } from './Symbol';
 import { Text } from './Text';
 import { radii, spacing } from './theme';
 import { useTheme } from './useTheme';
@@ -41,7 +41,7 @@ export function Chip({ label, selected = false, onPress, symbol, disabled, style
         },
         style,
       ]}>
-      {symbol ? <Symbol name={symbol} size={14} color={fg} weight="semibold" /> : null}
+      {symbol ? <SymbolIcon name={symbol} size={14} color={fg} weight="semibold" /> : null}
       <Text variant="subheadline" weight="500" color={fg} numberOfLines={1}>
         {label}
       </Text>

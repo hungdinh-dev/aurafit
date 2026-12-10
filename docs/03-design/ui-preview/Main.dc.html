@@ -9,25 +9,45 @@
 <x-dc>
 <helmet>
 <style>
-body{margin:0;background:#000}
-a{color:#4BE3A7}a:hover{color:#7BF0C2}
+body{margin:0}
+.af{--font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue','Segoe UI',Roboto,sans-serif;--num:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,sans-serif;font-family:var(--font);color:var(--label);background:var(--bg);-webkit-font-smoothing:antialiased;box-sizing:border-box}
+.af *{box-sizing:border-box}.af.dark{--bg:#000000;--bg-elev:#0E0E10;--surface:#1C1C1E;--surface-2:#2C2C2E;--surface-3:#3A3A3C;--label:#FFFFFF;--label-2:#A1A1A8;--label-3:#8E8E93;--sep:#38383A;--fill:rgba(120,120,128,0.32);--fill-2:rgba(120,120,128,0.20);--accent:#4BE3A7;--accent-text:#4BE3A7;--on-accent:#00140C;--accent-soft:rgba(75,227,167,0.16);--success:#30D158;--warning:#FFB340;--danger:#FF6961;--danger-soft:rgba(255,69,58,0.16);--info:#5AB0FF;--protein:#8F84FF;--carb:#5AB0FF;--fat:#FFB36B;--sugar:#F58FB4;--water:#40C8E0;--sleep:#A79FFF;--fiber:#7BD88F;--rec-0:#4BE3A7;--rec-1:#6E6B7C;--rec-2:#A0678F;--rec-3:#D0577F;--rec-4:#FF6A8A;--glass-bg:rgba(28,28,30,0.72);--glass-solid:#2C2C2E;--glass-border:rgba(255,255,255,0.22);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.16),0 10px 30px rgba(0,0,0,0.5);--accent-glass:rgba(75,227,167,0.88);--scrim:rgba(0,0,0,0.55);--shadow-card:none}
+.af.light{--bg:#F2F2F7;--bg-elev:#FFFFFF;--surface:#FFFFFF;--surface-2:#F2F2F7;--surface-3:#E5E5EA;--label:#000000;--label-2:#636366;--label-3:#6E6E73;--sep:#D1D1D6;--fill:rgba(120,120,128,0.16);--fill-2:rgba(120,120,128,0.10);--accent:#0B7A53;--accent-text:#096B49;--on-accent:#FFFFFF;--accent-soft:rgba(11,122,83,0.10);--success:#1B7F37;--warning:#B25000;--danger:#D70015;--danger-soft:rgba(215,0,21,0.08);--info:#0062CC;--protein:#5E52E0;--carb:#1A6DBF;--fat:#A8590F;--sugar:#B83A72;--water:#08758C;--sleep:#6F63E0;--fiber:#2B7A3E;--rec-0:#12A272;--rec-1:#A9A6B8;--rec-2:#C27AA8;--rec-3:#D9507B;--rec-4:#E8335F;--glass-bg:rgba(250,250,252,0.72);--glass-solid:#FFFFFF;--glass-border:rgba(0,0,0,0.08);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.9),0 8px 24px rgba(0,0,0,0.10);--accent-glass:rgba(11,122,83,0.92);--scrim:rgba(0,0,0,0.28);--shadow-card:0 1px 2px rgba(0,0,0,0.04)}
+.af .glass{background:var(--glass-bg);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:0.5px solid var(--glass-border);box-shadow:var(--glass-shadow)}
+.af .glass-accent{background:var(--accent-glass);color:var(--on-accent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:0.5px solid rgba(255,255,255,0.45);box-shadow:inset 0 1px 0 rgba(255,255,255,0.5),0 10px 26px rgba(75,227,167,0.28)}
+@media (prefers-reduced-transparency: reduce){.af .glass{background:var(--glass-solid);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media (prefers-contrast: more){.af .glass{background:var(--glass-solid);border:1px solid var(--label-3)}}
+.af .num{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
+.af a{color:var(--accent-text);text-decoration:none}
+.af .scroll{overflow-y:auto;scrollbar-width:none}
+.af .scroll::-webkit-scrollbar{display:none}
+.af .scroll>*{flex-shrink:0}
+.af button{font-family:inherit;cursor:pointer}
+.af :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Riêng màn: giữ đúng giá trị cũ ở theme tối, thêm giá trị cho theme sáng */
+.af *{box-sizing:revert} /* màn cũ dựng theo content-box: giữ đúng bố cục cũ */
+.af.dark a:hover{color:#7BF0C2}
+.af.light a:hover{color:#085C3F}
+.af.dark{--streak:#FF9F0A;--shield:#64D2FF;--glass-divider:rgba(255,255,255,0.25);--aura-blue:#5AB0FF}
+.af.light{--streak:#A65200;--shield:#0071A4;--glass-divider:rgba(0,0,0,0.12);--aura-blue:#1F7FE0}
 </style>
 </helmet>
-<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #000000; color: #FFFFFF; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'Segoe UI', Roboto, sans-serif; box-sizing: border-box">
+<div class="{{ themeClass }}" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: var(--bg); color: var(--label); font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'Segoe UI', Roboto, sans-serif; box-sizing: border-box">
   <div style="padding: 12px 16px 0; display: flex; flex-direction: column; gap: 20px">
 
-    <div style="display: flex; justify-content: flex-end">
-      <div style="display: flex; align-items: center; height: 44px; border-radius: 22px; padding: 0 4px; background: rgba(58,58,64,0.45); backdrop-filter: blur(28px) saturate(180%); -webkit-backdrop-filter: blur(28px) saturate(180%); border: 0.5px solid rgba(255,255,255,0.22); box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 8px 24px rgba(0,0,0,0.4)">
-        <button aria-label="Streak 12 ngày" style="height: 44px; padding: 0 12px; border: 0; background: none; color: #FF9F0A; display: flex; align-items: center; gap: 5px; font: 600 16px ui-rounded, 'SF Pro Rounded', -apple-system, sans-serif">
+    <div style="display: flex; justify-content: flex-end; gap: 8px">
+      <a href="Notifications.dc.html" aria-label="Thông báo, 2 chưa đọc" class="glass" style="position: relative; width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; color: var(--label)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"></path><path d="M10 20a2.2 2.2 0 0 0 4 0"></path></svg><span aria-hidden="true" style="position: absolute; top: 9px; right: 10px; width: 8px; height: 8px; border-radius: 4px; background: var(--danger)"></span></a>
+      <div class="glass" style="display: flex; align-items: center; height: 44px; border-radius: 22px; padding: 0 4px">
+        <button aria-label="Streak 12 ngày" style="height: 44px; padding: 0 12px; border: 0; background: none; color: var(--streak); display: flex; align-items: center; gap: 5px; font: 600 16px ui-rounded, 'SF Pro Rounded', -apple-system, sans-serif">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5c1.2 3.2 4.8 5.2 4.8 9.8a4.8 4.8 0 0 1-9.6 0c0-2.3 1.1-3.6 2.3-4.6.1 2.1 1.2 3.3 2.4 3.4-.2-3.3-1.1-5.6.1-8.6z"></path></svg>12</button>
-        <span style="width: 0.5px; height: 20px; background: rgba(255,255,255,0.25)"></span>
-        <button aria-label="2 khiên, 1 mảnh khiên" style="height: 44px; padding: 0 12px; border: 0; background: none; color: #64D2FF; display: flex; align-items: center; gap: 5px; font: 600 16px ui-rounded, 'SF Pro Rounded', -apple-system, sans-serif">
+        <span style="width: 0.5px; height: 20px; background: var(--glass-divider)"></span>
+        <button aria-label="2 khiên, 1 mảnh khiên" style="height: 44px; padding: 0 12px; border: 0; background: none; color: var(--shield); display: flex; align-items: center; gap: 5px; font: 600 16px ui-rounded, 'SF Pro Rounded', -apple-system, sans-serif">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l7.5 3.2v5.4c0 5.1-3.2 8.6-7.5 10.4-4.3-1.8-7.5-5.3-7.5-10.4V5.7z"></path></svg>2</button>
       </div>
     </div>
 
     <div style="display: flex; flex-direction: column; gap: 2px; margin-top: -8px">
-      <span style="font-size: 13px; color: #A1A1A8">Thứ Sáu, 13 tháng 11</span>
+      <span style="font-size: 13px; color: var(--label-2)">Thứ Sáu, 13 tháng 11</span>
       <h1 style="margin: 0; font-size: 34px; font-weight: 700; letter-spacing: 0.01em">Hôm nay</h1>
     </div>
 
@@ -58,91 +78,92 @@ a{color:#4BE3A7}a:hover{color:#7BF0C2}
         </svg>
       </sc-if>
       <div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
-        <div style="display: flex; align-items: baseline; gap: 4px"><span style="font: 700 52px/1 ui-rounded, 'SF Pro Rounded', -apple-system, sans-serif">78</span><span style="font-size: 15px; color: #A1A1A8">/100</span></div>
-        <div style="height: 4px; border-radius: 2px; background: #2C2C2E; overflow: hidden"><div style="width: 78%; height: 100%; background: #4BE3A7"></div></div>
-        <span style="font-size: 13px; color: #A1A1A8">Còn 17 điểm để thành ngày xuất sắc</span>
-        <span style="font-size: 13px; color: #A1A1A8; display: flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #5AB0FF"></span>Aura Xanh dương · Lv 14</span>
+        <a href="ScoreBreakdown.dc.html" aria-label="Điểm hôm nay 78 trên 100 – xem cách tính" style="display: flex; align-items: baseline; gap: 4px; color: var(--label); text-decoration: none"><span style="font: 700 52px/1 ui-rounded, 'SF Pro Rounded', -apple-system, sans-serif">78</span><span style="font-size: 15px; color: var(--label-2)">/100</span></a>
+        <div style="height: 4px; border-radius: 2px; background: var(--surface-2); overflow: hidden"><div style="width: 78%; height: 100%; background: var(--accent)"></div></div>
+        <span style="font-size: 13px; color: var(--label-2)">Còn 17 điểm để thành ngày xuất sắc</span>
+        <span style="font-size: 13px; color: var(--label-2); display: flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 4px; background: var(--aura-blue)"></span>Aura Xanh dương · Lv 14</span>
       </div>
     </div>
 
-    <p style="margin: 0; font-size: 15px; line-height: 1.45; color: #EBEBF5"><span style="color: #4BE3A7; font-weight: 600">{{ charName }}</span> · Protein hơi flop nha, còn thiếu 80 g. Ức gà trong Món của tôi đang chờ đó.</p>
+    <p style="margin: 0; font-size: 15px; line-height: 1.45; color: var(--label)"><span style="color: var(--accent-text); font-weight: 600">{{ charName }}</span> · Protein hơi flop nha, còn thiếu 80 g. Ức gà trong Món của tôi đang chờ đó.</p>
 
-    <section aria-label="Dinh dưỡng hôm nay" style="background: #1C1C1E; border-radius: 26px; overflow: hidden">
+    <section aria-label="Dinh dưỡng hôm nay" style="background: var(--surface); border-radius: 26px; overflow: hidden">
       <div style="padding: 16px; display: flex; gap: 18px; align-items: center">
         <div style="position: relative; width: 112px; height: 112px; flex-shrink: 0">
           <svg width="112" height="112" viewBox="0 0 112 112" aria-hidden="true">
-            <circle cx="56" cy="56" r="48" fill="none" stroke="#2C2C2E" stroke-width="10"></circle>
-            <circle cx="56" cy="56" r="48" fill="none" stroke="#4BE3A7" stroke-width="10" stroke-linecap="round" stroke-dasharray="127 302" transform="rotate(-90 56 56)"></circle>
+            <circle cx="56" cy="56" r="48" fill="none" style="stroke: var(--surface-2)" stroke-width="10"></circle>
+            <circle cx="56" cy="56" r="48" fill="none" style="stroke: var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="127 302" transform="rotate(-90 56 56)"></circle>
           </svg>
           <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center">
             <span style="font: 700 24px/1 ui-rounded, 'SF Pro Rounded', -apple-system, sans-serif">1.240</span>
-            <span style="font-size: 11px; color: #A1A1A8; margin-top: 3px">kcal còn lại</span>
+            <span style="font-size: 11px; color: var(--label-2); margin-top: 3px">kcal còn lại</span>
           </div>
         </div>
         <div style="flex: 1; display: flex; flex-direction: column; gap: 9px">
           <sc-for list="{{ macros }}" as="m" hint-placeholder-count="4">
             <div style="display: flex; flex-direction: column; gap: 4px">
-              <div style="display: flex; justify-content: space-between; font-size: 12px"><span style="color: #A1A1A8">{{ m.name }}</span><span style="font-weight: 600">{{ m.value }}</span></div>
-              <div style="height: 4px; border-radius: 2px; background: #2C2C2E; overflow: hidden"><div style="width: {{ m.w }}; height: 100%; background: {{ m.color }}; border-radius: 2px"></div></div>
+              <div style="display: flex; justify-content: space-between; font-size: 12px"><span style="color: var(--label-2)">{{ m.name }}</span><span style="font-weight: 600">{{ m.value }}</span></div>
+              <div style="height: 4px; border-radius: 2px; background: var(--surface-2); overflow: hidden"><div style="width: {{ m.w }}; height: 100%; background: {{ m.color }}; border-radius: 2px"></div></div>
             </div>
           </sc-for>
         </div>
       </div>
-      <a href="AddFood.dc.html" style="display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 16px; border-top: 0.5px solid #38383A; color: #4BE3A7; font-size: 15px; font-weight: 600; text-decoration: none">Ăn gì bây giờ?
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5A5A60" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a>
+      <a href="AddFood.dc.html" style="display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 16px; border-top: 0.5px solid var(--sep); color: var(--accent-text); font-size: 15px; font-weight: 600; text-decoration: none">Ăn gì bây giờ?
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style="stroke: var(--label-3)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a>
     </section>
 
-    <section aria-label="Sức khoẻ và tập luyện" style="background: #1C1C1E; border-radius: 26px; overflow: hidden">
+    <section aria-label="Sức khoẻ và tập luyện" style="background: var(--surface); border-radius: 26px; overflow: hidden">
       <div style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 8px 0 16px">
         <span style="width: 30px; height: 30px; border-radius: 8px; background: #0A84FF; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"></path></svg></span>
         <span style="flex: 1; font-size: 17px">Nước</span>
-        <span style="font-size: 15px; color: #A1A1A8">1,2 / 2,6 L</span>
-        <button style="height: 44px; padding: 0 14px; border-radius: 22px; border: 0; background: #2C2C2E; color: #4BE3A7; font: 600 15px -apple-system, 'Segoe UI', sans-serif">+250</button>
+        <span style="font-size: 15px; color: var(--label-2)">1,2 / 2,6 L</span>
+        <button style="height: 44px; padding: 0 14px; border-radius: 22px; border: 0; background: var(--surface-2); color: var(--accent-text); font: 600 15px -apple-system, 'Segoe UI', sans-serif">+250</button>
       </div>
-      <a href="HealthLog.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 16px; border-top: 0.5px solid #38383A; margin-left: 58px; padding-left: 0; color: #FFFFFF; text-decoration: none">
+      <a href="HealthLog.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 16px; border-top: 0.5px solid var(--sep); margin-left: 58px; padding-left: 0; color: var(--label); text-decoration: none">
         <span style="flex: 1; font-size: 17px; display: flex; align-items: center; gap: 12px; margin-left: -42px"><span style="width: 30px; height: 30px; border-radius: 8px; background: #5E5CE6; display: flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg></span>Giấc ngủ</span>
-        <span style="font-size: 15px; color: #A1A1A8">7 g 12 p</span>
+        <span style="font-size: 15px; color: var(--label-2)">7 g 12 p</span>
       </a>
-      <a href="Workout.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 16px 0 0; border-top: 0.5px solid #38383A; margin-left: 58px; color: #FFFFFF; text-decoration: none">
-        <span style="flex: 1; display: flex; align-items: center; gap: 12px; margin-left: -42px"><span style="width: 30px; height: 30px; border-radius: 8px; background: #30D158; display: flex; align-items: center; justify-content: center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"></path></svg></span>
-          <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px">Thân trên · Gym</span><span style="font-size: 13px; color: #A1A1A8">50 phút · Readiness 82</span></span></span>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5A5A60" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a>
-      <a href="Quests.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 16px 0 0; border-top: 0.5px solid #38383A; margin-left: 58px; color: #FFFFFF; text-decoration: none">
+      <a href="Workout.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 16px 0 0; border-top: 0.5px solid var(--sep); margin-left: 58px; color: var(--label); text-decoration: none">
+        <span style="flex: 1; display: flex; align-items: center; gap: 12px; margin-left: -42px"><span style="width: 30px; height: 30px; border-radius: 8px; background: var(--success); display: flex; align-items: center; justify-content: center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"></path></svg></span>
+          <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px">Thân trên · Gym</span><span style="font-size: 13px; color: var(--label-2)">50 phút · Readiness 82</span></span></span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style="stroke: var(--label-3)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a>
+      <a href="Quests.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 16px 0 0; border-top: 0.5px solid var(--sep); margin-left: 58px; color: var(--label); text-decoration: none">
         <span style="flex: 1; font-size: 17px; display: flex; align-items: center; gap: 12px; margin-left: -42px"><span style="width: 30px; height: 30px; border-radius: 8px; background: #FF9F0A; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span>Nhiệm vụ</span>
-        <span style="font-size: 15px; color: #A1A1A8">1/3 · +60 XP</span>
+        <span style="font-size: 15px; color: var(--label-2)">1/3 · +60 XP</span>
       </a>
     </section>
   </div>
 
   <div style="position: absolute; left: 16px; right: 16px; bottom: 26px; display: flex; gap: 10px; align-items: center">
-    <nav aria-label="Điều hướng chính" style="flex: 1; height: 62px; border-radius: 31px; padding: 4px; display: flex; gap: 2px; background: rgba(58,58,64,0.45); backdrop-filter: blur(28px) saturate(180%); -webkit-backdrop-filter: blur(28px) saturate(180%); border: 0.5px solid rgba(255,255,255,0.22); box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 10px 30px rgba(0,0,0,0.5)">
-      <a href="Main.dc.html" style="flex: 1; border-radius: 27px; background: rgba(255,255,255,0.14); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #4BE3A7; font-size: 10px; font-weight: 600; text-decoration: none">
+    <nav aria-label="Điều hướng chính" class="glass" style="flex: 1; height: 62px; border-radius: 31px; padding: 4px; display: flex; gap: 2px">
+      <a href="Main.dc.html" style="flex: 1; border-radius: 27px; background: var(--fill); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--accent-text); font-size: 10px; font-weight: 600; text-decoration: none">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.5 11L12 3.5l8.5 7.5V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"></path></svg>Hôm nay</a>
-      <a href="Diary.dc.html" style="flex: 1; border-radius: 27px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #EBEBF5; font-size: 10px; font-weight: 500; text-decoration: none">
+      <a href="Diary.dc.html" style="flex: 1; border-radius: 27px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--label); font-size: 10px; font-weight: 500; text-decoration: none">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"></path><path d="M5 17a3 3 0 0 1 3-3h10"></path></svg>Nhật ký</a>
-      <a href="TrainPlan.dc.html" style="flex: 1; border-radius: 27px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #EBEBF5; font-size: 10px; font-weight: 500; text-decoration: none">
+      <a href="TrainPlan.dc.html" style="flex: 1; border-radius: 27px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--label); font-size: 10px; font-weight: 500; text-decoration: none">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"></path></svg>Tập</a>
-      <a href="Profile.dc.html" style="flex: 1; border-radius: 27px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #EBEBF5; font-size: 10px; font-weight: 500; text-decoration: none">
+      <a href="Profile.dc.html" style="flex: 1; border-radius: 27px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--label); font-size: 10px; font-weight: 500; text-decoration: none">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1-4 4-6 8-6s7 2 8 6"></path></svg>Tôi</a>
     </nav>
-    <a href="AddFood.dc.html" aria-label="Chụp món" style="width: 62px; height: 62px; border-radius: 31px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: #00140C; background: rgba(75,227,167,0.88); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 0.5px solid rgba(255,255,255,0.45); box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 10px 26px rgba(75,227,167,0.28)">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 4.5h6l1.6 2H20a1.5 1.5 0 0 1 1.5 1.5v10.5A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5V8A1.5 1.5 0 0 1 4 6.5h3.4z"></path><circle cx="12" cy="13" r="3.6" fill="#4BE3A7"></circle></svg></a>
+    <a href="AddFood.dc.html" aria-label="Chụp món" class="glass-accent" style="width: 62px; height: 62px; border-radius: 31px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: var(--on-accent)">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 4.5h6l1.6 2H20a1.5 1.5 0 0 1 1.5 1.5v10.5A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5V8A1.5 1.5 0 0 1 4 6.5h3.4z"></path><circle cx="12" cy="13" r="3.6" style="fill: var(--accent)"></circle></svg></a>
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"character":{"editor":"enum","options":["Kai","Mira"],"default":"Kai"},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"character":{"editor":"enum","options":["Kai","Mira"],"default":"Kai"},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   renderVals() {
     const c = this.props.character ?? 'Kai';
     return {
+      themeClass: 'af ' + ((this.props.theme ?? 'dark') === 'light' ? 'light' : 'dark'),
       isKai: c !== 'Mira',
       isMira: c === 'Mira',
       charName: c === 'Mira' ? 'Mira' : 'Kai',
       macros: [
-        { name: 'Protein', value: '60/140 g', w: '43%', color: '#8F84FF' },
-        { name: 'Carb', value: '109/230 g', w: '47%', color: '#5AB0FF' },
-        { name: 'Fat', value: '30/65 g', w: '46%', color: '#FFB36B' },
-        { name: 'Đường', value: '28/50 g', w: '56%', color: '#F58FB4' }
+        { name: 'Protein', value: '60/140 g', w: '43%', color: 'var(--protein)' },
+        { name: 'Carb', value: '109/230 g', w: '47%', color: 'var(--carb)' },
+        { name: 'Fat', value: '30/65 g', w: '46%', color: 'var(--fat)' },
+        { name: 'Đường', value: '28/50 g', w: '56%', color: 'var(--sugar)' }
       ]
     };
   }

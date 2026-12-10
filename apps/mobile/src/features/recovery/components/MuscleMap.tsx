@@ -16,13 +16,14 @@
  *
  * Current rendering: rows of tappable tiles ordered head-to-toe, one row per muscle and one tile
  * per head – accessible (44-pt targets, VoiceOver labels) and good enough until the art lands.
+ * Tile text is black or white, whichever reads better on the data colour (any theme).
  */
 import { workout } from '@aurafit/core';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useCatalogNames } from '@/features/workout/catalog';
-import { MIN_TOUCH, Text, haptics, radii, spacing, useTheme } from '@/ui';
+import { MIN_TOUCH, Text, haptics, radii, readableTextOn, spacing, useTheme } from '@/ui';
 
 export type MuscleMapView = 'front' | 'back';
 
@@ -99,6 +100,9 @@ export function MuscleMap({
               const value = values[head];
               const isSelected = selected === head;
               const label = valueLabel ? valueLabel(head, value) : value ? `${Math.round(value.percent)}%` : '–';
+              // Data colour → black/white text (≥ 4.5:1 on every recovery/volume colour); no value →
+              // translucent `fill` tile with normal label text.
+              const ink = value ? readableTextOn(value.color, colors.surfaceNested) : colors.label;
               const a11y =
                 headAccessibilityLabel?.(head, value) ??
                 t('recovery.pct', { value: value ? Math.round(value.percent) : 0 }) + ' · ' + names.headFull(head);
@@ -121,11 +125,11 @@ export function MuscleMap({
                       opacity: pressed ? 0.75 : 1,
                     },
                   ]}>
-                  <Text variant="caption" weight="600" color="#FFFFFF" numberOfLines={1}>
+                  <Text variant="caption" weight="600" color={ink} numberOfLines={1}>
                     {label}
                   </Text>
                   {workout.MUSCLE_HEADS_BY_MUSCLE[muscle].length > 1 ? (
-                    <Text variant="caption" color="rgba(255,255,255,0.8)" numberOfLines={1} style={styles.headName}>
+                    <Text variant="caption" color={ink} numberOfLines={1} style={styles.headName}>
                       {names.head(head)}
                     </Text>
                   ) : null}

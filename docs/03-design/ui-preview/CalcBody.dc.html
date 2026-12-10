@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>AuraFit – Chỉ số cơ thể</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>
+body{margin:0}
+.af{--font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue','Segoe UI',Roboto,sans-serif;--num:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,sans-serif;font-family:var(--font);color:var(--label);background:var(--bg);-webkit-font-smoothing:antialiased;box-sizing:border-box}
+.af *{box-sizing:border-box}
+.af.dark{--bg:#000000;--bg-elev:#0E0E10;--surface:#1C1C1E;--surface-2:#2C2C2E;--surface-3:#3A3A3C;--label:#FFFFFF;--label-2:#A1A1A8;--label-3:#8E8E93;--sep:#38383A;--fill:rgba(120,120,128,0.32);--fill-2:rgba(120,120,128,0.20);--accent:#4BE3A7;--accent-text:#4BE3A7;--on-accent:#00140C;--accent-soft:rgba(75,227,167,0.16);--success:#30D158;--warning:#FFB340;--danger:#FF6961;--danger-soft:rgba(255,69,58,0.16);--info:#5AB0FF;--protein:#8F84FF;--carb:#5AB0FF;--fat:#FFB36B;--sugar:#F58FB4;--water:#40C8E0;--sleep:#A79FFF;--fiber:#7BD88F;--rec-0:#4BE3A7;--rec-1:#6E6B7C;--rec-2:#A0678F;--rec-3:#D0577F;--rec-4:#FF6A8A;--glass-bg:rgba(28,28,30,0.72);--glass-solid:#2C2C2E;--glass-border:rgba(255,255,255,0.22);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.16),0 10px 30px rgba(0,0,0,0.5);--accent-glass:rgba(75,227,167,0.88);--scrim:rgba(0,0,0,0.55);--shadow-card:none}
+.af.light{--bg:#F2F2F7;--bg-elev:#FFFFFF;--surface:#FFFFFF;--surface-2:#F2F2F7;--surface-3:#E5E5EA;--label:#000000;--label-2:#636366;--label-3:#6E6E73;--sep:#D1D1D6;--fill:rgba(120,120,128,0.16);--fill-2:rgba(120,120,128,0.10);--accent:#0B7A53;--accent-text:#096B49;--on-accent:#FFFFFF;--accent-soft:rgba(11,122,83,0.10);--success:#1B7F37;--warning:#B25000;--danger:#D70015;--danger-soft:rgba(215,0,21,0.08);--info:#0062CC;--protein:#5E52E0;--carb:#1A6DBF;--fat:#A8590F;--sugar:#B83A72;--water:#08758C;--sleep:#6F63E0;--fiber:#2B7A3E;--rec-0:#12A272;--rec-1:#A9A6B8;--rec-2:#C27AA8;--rec-3:#D9507B;--rec-4:#E8335F;--glass-bg:rgba(250,250,252,0.72);--glass-solid:#FFFFFF;--glass-border:rgba(0,0,0,0.08);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.9),0 8px 24px rgba(0,0,0,0.10);--accent-glass:rgba(11,122,83,0.92);--scrim:rgba(0,0,0,0.28);--shadow-card:0 1px 2px rgba(0,0,0,0.04)}
+.af .glass{background:var(--glass-bg);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:0.5px solid var(--glass-border);box-shadow:var(--glass-shadow)}
+.af .glass-accent{background:var(--accent-glass);color:var(--on-accent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:0.5px solid rgba(255,255,255,0.45);box-shadow:inset 0 1px 0 rgba(255,255,255,0.5),0 10px 26px rgba(75,227,167,0.28)}
+@media (prefers-reduced-transparency: reduce){.af .glass{background:var(--glass-solid);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media (prefers-contrast: more){.af .glass{background:var(--glass-solid);border:1px solid var(--label-3)}}
+.af .num{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
+.af a{color:var(--accent-text);text-decoration:none}
+.af .scroll{overflow-y:auto;scrollbar-width:none}
+.af .scroll::-webkit-scrollbar{display:none}
+.af .scroll>*{flex-shrink:0}
+.af button{font-family:inherit;cursor:pointer}
+.af :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.af.dark{--seg-on:var(--surface-3);--seg-shadow:none;--warning-soft:rgba(255,179,64,0.14)}
+.af.light{--seg-on:var(--surface);--seg-shadow:0 1px 3px rgba(0,0,0,0.12);--warning-soft:rgba(178,80,0,0.08)}
+.af button{color:var(--label);font-size:inherit}
+.af h1,.af h2,.af p{margin:0}
+.af .hbtn{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;color:var(--label);padding:0;flex:none}
+.af .card{background:var(--surface);border-radius:26px;box-shadow:var(--shadow-card)}
+.af .cap{font-size:13px;line-height:1.4;color:var(--label-2)}
+.af .sec{font-size:13px;color:var(--label-2);padding:0 16px}
+.af .seg{display:flex;background:var(--fill-2);border-radius:12px}
+.af .seg button{flex:1;min-width:0;height:44px;padding:3px;border:0;background:none;font-size:15px}
+.af .seg button>span{display:flex;align-items:center;justify-content:center;height:100%;border-radius:9px;white-space:nowrap}
+.af .stp{width:44px;height:44px;flex:none;border:0;border-radius:22px;background:var(--fill);display:flex;align-items:center;justify-content:center;padding:0}
+.af .btn{height:50px;border-radius:25px;border:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:600;padding:0 16px;white-space:nowrap}
+.af .btn-pri{background:var(--accent);color:var(--on-accent)}
+.af .btn-sec{background:var(--fill);color:var(--label)}
+.af .sw{width:59px;height:44px;padding:0 4px;border:0;background:none;display:flex;align-items:center;flex:none}
+.af .sw>span{width:51px;height:31px;border-radius:16px;padding:2px;display:flex}
+.af .sw>span>span{width:27px;height:27px;border-radius:14px;background:#FFFFFF;box-shadow:0 2px 6px rgba(0,0,0,0.2)}
+.af .bar{position:absolute;left:16px;right:16px;bottom:26px;border-radius:33px;padding:8px;display:flex;align-items:center;gap:8px}
+.af .toast{position:absolute;left:16px;right:16px;bottom:104px;border-radius:18px;padding:12px 16px;display:flex;align-items:center;gap:10px;font-size:15px;color:var(--label)}
+.af .link{background:none;border:0;padding:0 4px;min-height:44px;color:var(--accent-text);font-size:15px;font-weight:600}
+.af .radio{width:22px;height:22px;border-radius:11px;flex:none}
+.af .dot{width:10px;height:10px;border-radius:5px;flex:none}
+.af .pill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:14px;background:var(--fill-2);font-size:15px;font-weight:600;white-space:nowrap}
+.af .mrow{display:flex;align-items:center;gap:8px;min-height:60px;padding:6px 8px 6px 16px}
+.af .tabs button{font-size:14px}
+</style></helmet>
+<div class="{{ themeClass }}" style="width: 390px; height: 1220px; position: relative; overflow: hidden">
+  <div class="scroll" style="position: absolute; inset: 0">
+    <div style="padding: 12px 16px 40px; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; align-items: center">
+        <a href="ToolsHub.dc.html" class="glass hbtn" aria-label="Quay lại Công cụ">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="font-size: 34px; font-weight: 700; line-height: 1.1">Chỉ số cơ thể</h1>
+        <p style="font-size: 15px; line-height: 1.4; color: var(--label-2)">BMI, % mỡ và khoảng cân nặng hợp lý.</p>
+      </div>
+      <div class="seg tabs">
+        <sc-for list="{{ tabs }}" as="tb" hint-placeholder-count="3">
+          <button onClick="{{ tb.pick }}" aria-pressed="{{ tb.pressed }}" style="flex: {{ tb.flex }}"><span style="background: {{ tb.bg }}; font-weight: {{ tb.weight }}; box-shadow: {{ tb.shadow }}">{{ tb.label }}</span></button>
+        </sc-for>
+      </div>
+
+      <sc-if value="{{ showHW }}" hint-placeholder-val="{{ true }}">
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+          <sc-for list="{{ hw }}" as="st" hint-placeholder-count="2">
+            <div class="card" style="border-radius: 22px; padding: 12px 12px 12px 16px; display: flex; align-items: center; gap: 4px">
+              <span style="flex: 1; display: flex; flex-direction: column">
+                <span class="cap">{{ st.label }}</span>
+                <span class="num" style="font-size: 28px; line-height: 1.15">{{ st.value }}<span style="font-size: 15px; color: var(--label-2)"> {{ st.unit }}</span></span>
+              </span>
+              <div style="display: flex; flex-direction: column; gap: 6px">
+                <button class="stp" onClick="{{ st.inc }}" aria-label="{{ st.incLabel }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+                <button class="stp" onClick="{{ st.dec }}" aria-label="{{ st.decLabel }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isBmi }}" hint-placeholder-val="{{ true }}">
+        <div class="card" style="padding: 16px; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 12px">
+            <span style="display: flex; flex-direction: column; gap: 2px">
+              <span class="cap">BMI của bạn</span>
+              <span class="num" style="font-size: 52px; line-height: 1.05">{{ bmiText }}</span>
+            </span>
+            <span class="pill" style="margin-bottom: 8px"><span class="dot" style="background: {{ bmiCat.color }}"></span>{{ bmiCat.name }}</span>
+          </div>
+          <div aria-hidden="true" style="position: relative; padding-top: 6px">
+            <div style="display: flex; gap: 2px; height: 12px">
+              <sc-for list="{{ bands }}" as="b" hint-placeholder-count="4">
+                <span style="flex: {{ b.flex }}; background: {{ b.color }}; border-radius: {{ b.radius }}"></span>
+              </sc-for>
+            </div>
+            <span style="position: absolute; top: 0; left: {{ needle }}; width: 6px; height: 24px; margin-left: -3px; border-radius: 3px; background: var(--label); box-shadow: 0 0 0 2px var(--surface)"></span>
+            <div style="position: relative; height: 20px; margin-top: 8px; font-size: 12px; color: var(--label-2)">
+              <span style="position: absolute; left: 20.6%; transform: translateX(-50%)">18,5</span>
+              <span style="position: absolute; left: 47.1%; transform: translateX(-50%)">23</span>
+              <span style="position: absolute; left: 58.8%; transform: translateX(-50%)">25</span>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column">
+            <sc-for list="{{ legend }}" as="lg" hint-placeholder-count="4">
+              <div style="display: flex; align-items: center; gap: 10px; min-height: 36px; border-top: {{ lg.border }}; font-weight: {{ lg.weight }}">
+                <span class="dot" style="background: {{ lg.color }}"></span>
+                <span style="flex: 1; font-size: 15px">{{ lg.name }}</span>
+                <span class="num" style="font-size: 15px; font-weight: {{ lg.weight }}; color: {{ lg.rangeColor }}">{{ lg.range }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <span class="cap">Ngưỡng châu Á – Thái Bình Dương (WHO, 2000): thấp hơn mốc quốc tế 25 / 30 vì người châu Á gặp nguy cơ tiểu đường, tim mạch ở BMI thấp hơn. {{ normalRange }}</span>
+        </div>
+
+        <div class="card" style="padding: 16px; display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; gap: 12px; align-items: center">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="color: var(--info); flex: none"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5"></path><path d="M12 7.6v.01"></path></svg>
+            <span style="font-size: 17px; font-weight: 600">BMI không phân biệt cơ và mỡ</span>
+          </div>
+          <p style="font-size: 15px; line-height: 1.45">Người tập tạ nhiều cơ có thể bị xếp thừa cân dù ít mỡ. Ngược lại, người gầy mà ít cơ vẫn có thể nhiều mỡ. Hãy xem thêm % mỡ và vòng eo.</p>
+          <button class="link" onClick="{{ goBf }}" style="align-self: flex-start; padding: 0">Ước tính % mỡ bằng thước dây</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isBf }}" hint-placeholder-val="{{ false }}">
+        <div class="seg">
+          <sc-for list="{{ sexes }}" as="s" hint-placeholder-count="2">
+            <button onClick="{{ s.pick }}" aria-pressed="{{ s.pressed }}"><span style="background: {{ s.bg }}; font-weight: {{ s.weight }}; box-shadow: {{ s.shadow }}">{{ s.label }}</span></button>
+          </sc-for>
+        </div>
+
+        <div class="card" style="padding: 16px; display: flex; gap: 16px; align-items: center">
+          <svg width="104" height="196" viewBox="0 0 104 196" role="img" aria-label="Vị trí đo: 1 cổ, 2 eo, 3 hông" style="flex: none">
+            <circle cx="52" cy="22" r="15" style="fill: var(--fill)"></circle>
+            <rect x="45" y="34" width="14" height="14" rx="4" style="fill: var(--fill)"></rect>
+            <path d="M24 52 Q52 42 80 52 L75 100 Q72 110 76 122 L80 150 L24 150 L28 122 Q32 110 29 100 Z" style="fill: var(--fill)"></path>
+            <path d="M25 54 L15 112 M79 54 L89 112" fill="none" stroke-width="9" stroke-linecap="round" style="stroke: var(--fill)"></path>
+            <path d="M36 150 L37 192 M68 150 L67 192" fill="none" stroke-width="13" stroke-linecap="round" style="stroke: var(--fill)"></path>
+            <ellipse cx="52" cy="42" rx="11" ry="3.5" fill="none" stroke-width="2" style="stroke: var(--accent-text); stroke-dasharray: 3 2"></ellipse>
+            <ellipse cx="52" cy="106" rx="25" ry="4" fill="none" stroke-width="2" style="stroke: var(--accent-text); stroke-dasharray: 3 2"></ellipse>
+            <ellipse cx="52" cy="140" rx="29" ry="4.5" fill="none" stroke-width="2" style="stroke: {{ hipStroke }}; stroke-dasharray: 3 2"></ellipse>
+            <text x="70" y="38" style="fill: var(--label-2); font-size: 12px; font-weight: 600">1</text>
+            <text x="92" y="104" style="fill: var(--label-2); font-size: 12px; font-weight: 600">2</text>
+            <text x="92" y="138" style="fill: var(--label-2); font-size: 12px; font-weight: 600">3</text>
+          </svg>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 10px">
+            <span style="font-size: 15px; line-height: 1.4"><b>1 · Cổ</b><br><span style="color: var(--label-2)">Ngay dưới yết hầu</span></span>
+            <span style="font-size: 15px; line-height: 1.4"><b>2 · Eo</b><br><span style="color: var(--label-2)">{{ waistHow }}</span></span>
+            <span style="font-size: 15px; line-height: 1.4"><b>3 · Hông</b><br><span style="color: var(--label-2)">{{ hipHow }}</span></span>
+            <span class="cap">Thước sát da, không siết, thở ra bình thường.</span>
+          </div>
+        </div>
+
+        <div class="card" style="overflow: hidden">
+          <sc-for list="{{ meas }}" as="me" hint-placeholder-count="4">
+            <div class="mrow" style="border-top: {{ me.border }}">
+              <span style="flex: 1; font-size: 17px">{{ me.label }}</span>
+              <button class="stp" onClick="{{ me.dec }}" aria-label="{{ me.decLabel }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+              <span class="num" style="width: 84px; text-align: center; font-size: 20px">{{ me.value }}</span>
+              <button class="stp" onClick="{{ me.inc }}" aria-label="{{ me.incLabel }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+            </div>
+          </sc-for>
+        </div>
+
+        <div class="card" style="padding: 16px; display: flex; flex-direction: column; gap: 14px">
+          <sc-if value="{{ bfOk }}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 12px">
+              <span style="display: flex; flex-direction: column; gap: 2px">
+                <span class="cap">% mỡ ước tính · US Navy</span>
+                <span class="num" style="font-size: 52px; line-height: 1.05">{{ bfText }}</span>
+              </span>
+              <span class="pill" style="margin-bottom: 8px">{{ bfCat }}</span>
+            </div>
+            <span class="cap" style="margin-top: -6px">{{ bfScale }}</span>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+              <div style="border-radius: 16px; background: var(--fill-2); padding: 10px 12px; display: flex; flex-direction: column">
+                <span class="cap">Khối nạc</span>
+                <span class="num" style="font-size: 22px">{{ lbmText }} kg</span>
+              </div>
+              <div style="border-radius: 16px; background: var(--fill-2); padding: 10px 12px; display: flex; flex-direction: column">
+                <span class="cap">Khối mỡ</span>
+                <span class="num" style="font-size: 22px">{{ fatText }} kg</span>
+              </div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ bfBad }}" hint-placeholder-val="{{ false }}">
+            <span style="font-size: 15px; line-height: 1.45">Số đo chưa hợp lệ: vòng eo (cộng hông với nữ) phải lớn hơn vòng cổ.</span>
+          </sc-if>
+          <div style="display: flex; align-items: center; gap: 12px; padding-top: 12px; border-top: 0.5px solid var(--sep)">
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 17px">Eo / chiều cao</span>
+              <span class="cap">Nên dưới 0,5: vòng eo chưa tới nửa chiều cao</span>
+            </span>
+            <span style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px">
+              <span class="num" style="font-size: 24px">{{ whtrText }}</span>
+              <span style="font-size: 13px; font-weight: 600; color: {{ whtrColor }}">{{ whtrStatus }}</span>
+            </span>
+          </div>
+        </div>
+        <p class="cap" style="padding: 0 16px">Công thức US Navy (đơn vị cm), sai số khoảng ±3–4 %. Đo buổi sáng, 2–3 lần lấy trung bình. Phân loại theo bảng tham khảo của ACE.</p>
+      </sc-if>
+
+      <sc-if value="{{ isIdeal }}" hint-placeholder-val="{{ false }}">
+        <div class="card" style="padding: 16px; display: flex; flex-direction: column; gap: 12px">
+          <span class="cap">Khoảng cân nặng hợp lý</span>
+          <span class="num" style="font-size: 40px; line-height: 1.05">{{ idealText }} <span style="font-size: 17px; color: var(--label-2)">kg</span></span>
+          <span class="cap" style="margin-top: -6px">{{ idealNote }}</span>
+          <div aria-hidden="true" style="position: relative; height: 56px; margin-top: 4px">
+            <span style="position: absolute; left: 0; right: 0; top: 20px; height: 10px; border-radius: 5px; background: var(--fill)"></span>
+            <span style="position: absolute; top: 20px; height: 10px; border-radius: 5px; background: var(--success); left: {{ band.left }}; width: {{ band.width }}"></span>
+            <span style="position: absolute; top: 12px; width: 6px; height: 26px; margin-left: -3px; border-radius: 3px; background: var(--label); box-shadow: 0 0 0 2px var(--surface); left: {{ band.me }}"></span>
+            <span style="position: absolute; top: -6px; font-size: 12px; font-weight: 600; transform: translateX(-50%); white-space: nowrap; left: {{ band.me }}">{{ band.meLabel }}</span>
+            <span style="position: absolute; top: 38px; font-size: 12px; color: var(--label-2); transform: translateX(-50%); left: {{ band.left }}">{{ band.lo }}</span>
+            <span style="position: absolute; top: 38px; font-size: 12px; color: var(--label-2); transform: translateX(-50%); left: {{ band.right }}">{{ band.hi }}</span>
+          </div>
+          <span style="font-size: 15px; font-weight: 600">{{ idealStatus }}</span>
+        </div>
+
+        <div class="card" style="padding: 16px 8px 16px 16px; display: flex; flex-direction: column; gap: 10px">
+          <span style="font-size: 17px; font-weight: 600">Theo % mỡ cơ thể</span>
+          <span class="cap" style="padding-right: 8px">{{ tbfIntro }}</span>
+          <div style="display: flex; align-items: center; gap: 8px">
+            <span style="flex: 1; font-size: 17px">Mỡ mục tiêu</span>
+            <button class="stp" onClick="{{ tbfDec }}" aria-label="Giảm 1 % mỡ mục tiêu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+            <span class="num" style="width: 64px; text-align: center; font-size: 20px">{{ tbfText }}</span>
+            <button class="stp" onClick="{{ tbfInc }}" aria-label="Tăng 1 % mỡ mục tiêu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+          </div>
+          <div style="display: flex; align-items: baseline; justify-content: space-between; padding: 10px 8px 0 0; border-top: 0.5px solid var(--sep)">
+            <span style="font-size: 15px; color: var(--label-2)">Cân nặng tương ứng</span>
+            <span class="num" style="font-size: 28px">≈ {{ tbfWeight }} <span style="font-size: 15px; color: var(--label-2)">kg</span></span>
+          </div>
+        </div>
+        <p class="cap" style="padding: 0 16px">Khoảng tham khảo cho người trưởng thành; không áp dụng cho trẻ em, phụ nữ mang thai và vận động viên chuyên nghiệp. Với người tập tạ, mốc theo % mỡ thường sát thực tế hơn BMI.</p>
+      </sc-if>
+
+      <p class="cap" style="padding: 0 16px">Kết quả là ước tính, không thay cho chẩn đoán hay tư vấn y tế.</p>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"state":{"editor":"enum","options":["bmi","bodyfat","ideal"],"default":"bmi"},"$preview":{"width":390,"height":1220}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: null, sex: 'male', h: 172, w: 74, neck: 38, waist: 85, hip: 98, tbf: 15 };
+  }
+  componentDidUpdate(prev) {
+    if (prev.state !== this.props.state) this.setState({ tab: null });
+  }
+  renderVals() {
+    const t = this.props.theme ?? 'dark';
+    const s = this.state;
+    const tab = s.tab || this.props.state || 'bmi';
+    const NB = ' ';
+    const fmt = (n, d) => {
+      const p = Math.abs(n).toFixed(d || 0).split('.');
+      return (n < 0 ? '−' : '') + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, NB) + (p[1] ? ',' + p[1] : '');
+    };
+    const num = (n) => fmt(n, Number.isInteger(n) ? 0 : 1);
+    const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+    const r1 = (n) => Math.round(n * 10) / 10;
+    const male = s.sex === 'male';
+    const segBtn = (label, on, pick) => ({ label, pick, pressed: on ? 'true' : 'false', bg: on ? 'var(--seg-on)' : 'transparent', weight: on ? '600' : '400', shadow: on ? 'var(--seg-shadow)' : 'none' });
+    const set = (k, v, lo, hi) => this.setState({ [k]: clamp(Math.round(v * 2) / 2, lo, hi) });
+
+    const tabs = [
+      Object.assign(segBtn('BMI', tab === 'bmi', () => this.setState({ tab: 'bmi' })), { flex: '0.8' }),
+      Object.assign(segBtn('% mỡ', tab === 'bodyfat', () => this.setState({ tab: 'bodyfat' })), { flex: '0.85' }),
+      Object.assign(segBtn('Cân nặng hợp lý', tab === 'ideal', () => this.setState({ tab: 'ideal' })), { flex: '1.35' })
+    ];
+    const hw = [
+      { label: 'Chiều cao', value: num(s.h), unit: 'cm', incLabel: 'Tăng chiều cao 1 cm', decLabel: 'Giảm chiều cao 1 cm', inc: () => set('h', s.h + 1, 130, 210), dec: () => set('h', s.h - 1, 130, 210) },
+      { label: 'Cân nặng', value: num(s.w), unit: 'kg', incLabel: 'Tăng cân nặng 0,5 kg', decLabel: 'Giảm cân nặng 0,5 kg', inc: () => set('w', s.w + 0.5, 30, 200), dec: () => set('w', s.w - 0.5, 30, 200) }
+    ];
+
+    // ----- BMI (ngưỡng châu Á – Thái Bình Dương) -----
+    const m = s.h / 100;
+    const bmi = r1(s.w / (m * m));
+    const CATS = [
+      { name: 'Gầy', range: 'dưới 18,5', color: 'var(--info)', flex: 3.5, test: (b) => b < 18.5 },
+      { name: 'Bình thường', range: '18,5 – 22,9', color: 'var(--success)', flex: 4.5, test: (b) => b < 23 },
+      { name: 'Thừa cân', range: '23 – 24,9', color: 'var(--warning)', flex: 2, test: (b) => b < 25 },
+      { name: 'Béo phì', range: 'từ 25', color: 'var(--danger)', flex: 7, test: () => true }
+    ];
+    const ci = CATS.findIndex((c) => c.test(bmi));
+    const bands = CATS.map((c, i) => ({ flex: String(c.flex), color: c.color, radius: i === 0 ? '6px 0 0 6px' : i === 3 ? '0 6px 6px 0' : '0' }));
+    const needle = (((clamp(bmi, 15, 32) - 15) / 17) * 100).toFixed(1) + '%';
+    const legend = CATS.map((c, i) => ({
+      name: c.name, range: c.range, color: c.color,
+      weight: i === ci ? '700' : '400',
+      rangeColor: i === ci ? 'var(--label)' : 'var(--label-2)',
+      border: i === 0 ? '0' : '0.5px solid var(--sep)'
+    }));
+    const lo = r1(18.5 * m * m), hi = r1(22.9 * m * m);
+
+    // ----- % mỡ US Navy -----
+    const log = Math.log10;
+    const a = male ? s.waist - s.neck : s.waist + s.hip - s.neck;
+    const bfOk = a > 0;
+    const bfRaw = !bfOk ? 0 : male
+      ? 495 / (1.0324 - 0.19077 * log(s.waist - s.neck) + 0.15456 * log(s.h)) - 450
+      : 495 / (1.29579 - 0.35004 * log(s.waist + s.hip - s.neck) + 0.221 * log(s.h)) - 450;
+    const bf = r1(clamp(bfRaw, 2, 60));
+    const ACE = male
+      ? [[6, 'Thiết yếu'], [14, 'Vận động viên'], [18, 'Cân đối'], [25, 'Trung bình'], [999, 'Cao']]
+      : [[14, 'Thiết yếu'], [21, 'Vận động viên'], [25, 'Cân đối'], [32, 'Trung bình'], [999, 'Cao']];
+    const bfCat = ACE.find((x) => bf < x[0])[1];
+    const lbm = s.w * (1 - bf / 100);
+    const whtr = s.waist / s.h;
+    const whtrR = Math.round(whtr * 100) / 100;
+    const meas = [
+      { label: 'Cổ', key: 'neck', lo: 20, hi: 70 },
+      { label: 'Eo', key: 'waist', lo: 40, hi: 180 },
+      { label: 'Hông', key: 'hip', lo: 50, hi: 180, female: true },
+      { label: 'Chiều cao', key: 'h', lo: 130, hi: 210 }
+    ].filter((x) => !x.female || !male).map((x, i) => ({
+      label: x.label, value: num(s[x.key]) + ' cm',
+      border: i === 0 ? '0' : '0.5px solid var(--sep)',
+      decLabel: 'Giảm ' + x.label.toLowerCase() + ' 0,5 cm', incLabel: 'Tăng ' + x.label.toLowerCase() + ' 0,5 cm',
+      dec: () => set(x.key, s[x.key] - 0.5, x.lo, x.hi),
+      inc: () => set(x.key, s[x.key] + 0.5, x.lo, x.hi)
+    }));
+
+    // ----- Cân nặng hợp lý -----
+    const sMin = Math.floor(Math.min(lo, s.w) - 6), sMax = Math.ceil(Math.max(hi, s.w) + 6);
+    const P = (kg) => (((kg - sMin) / (sMax - sMin)) * 100).toFixed(1) + '%';
+    const band = {
+      left: P(lo), right: P(hi), width: (((hi - lo) / (sMax - sMin)) * 100).toFixed(1) + '%',
+      me: P(s.w), meLabel: 'Bạn ' + num(s.w) + ' kg', lo: fmt(lo, 1), hi: fmt(hi, 1)
+    };
+    const idealStatus = s.w > hi ? 'Cao hơn khoảng ' + fmt(r1(s.w - hi), 1) + ' kg so với mốc trên'
+      : s.w < lo ? 'Thấp hơn khoảng ' + fmt(r1(lo - s.w), 1) + ' kg so với mốc dưới'
+      : 'Bạn đang trong khoảng hợp lý';
+    const tbfW = lbm / (1 - s.tbf / 100);
+
+    return {
+      themeClass: 'af ' + (t === 'light' ? 'light' : 'dark'),
+      tabs, hw,
+      isBmi: tab === 'bmi', isBf: tab === 'bodyfat', isIdeal: tab === 'ideal',
+      showHW: tab !== 'bodyfat',
+      bmiText: fmt(bmi, 1), bmiCat: CATS[ci], bands, needle, legend,
+      normalRange: 'Ở ' + s.h + ' cm, BMI bình thường ứng với ' + fmt(lo, 1) + '–' + fmt(hi, 1) + ' kg.',
+      goBf: () => this.setState({ tab: 'bodyfat' }),
+      sexes: [segBtn('Nam', male, () => this.setState({ sex: 'male' })), segBtn('Nữ', !male, () => this.setState({ sex: 'female' }))],
+      waistHow: male ? 'Ngang rốn' : 'Chỗ nhỏ nhất',
+      hipHow: male ? 'Chỉ cần với nữ' : 'Chỗ mông nở nhất',
+      hipStroke: male ? 'var(--label-3)' : 'var(--accent-text)',
+      meas,
+      bfOk, bfBad: !bfOk,
+      bfText: fmt(bf, 1) + ' %', bfCat,
+      bfScale: male ? 'Nam: 14–17 % cân đối · 18–24 % trung bình · từ 25 % là cao' : 'Nữ: 21–24 % cân đối · 25–31 % trung bình · từ 32 % là cao',
+      lbmText: fmt(lbm, 1), fatText: fmt(s.w - lbm, 1),
+      whtrText: whtrR.toFixed(2).replace('.', ','),
+      whtrStatus: whtr < 0.5 ? 'Tốt' : whtr < 0.6 ? 'Nên giảm vòng eo' : 'Nguy cơ cao',
+      whtrColor: whtr < 0.5 ? 'var(--accent-text)' : whtr < 0.6 ? 'var(--warning)' : 'var(--danger)',
+      idealText: fmt(lo, 1) + ' – ' + fmt(hi, 1),
+      idealNote: 'BMI 18,5–22,9 ở chiều cao ' + s.h + ' cm (chuẩn châu Á)',
+      band, idealStatus,
+      tbfIntro: 'Giữ khối nạc ' + fmt(lbm, 1) + ' kg (từ tab % mỡ: ' + fmt(bf, 1) + ' %) và hạ mỡ về mức mục tiêu.',
+      tbfText: s.tbf + ' %',
+      tbfDec: () => this.setState({ tbf: clamp(s.tbf - 1, 8, 35) }),
+      tbfInc: () => this.setState({ tbf: clamp(s.tbf + 1, 8, 35) }),
+      tbfWeight: fmt(tbfW, 1)
+    };
+  }
+}
+</script>
+</body>
+</html>

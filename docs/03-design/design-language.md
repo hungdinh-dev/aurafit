@@ -27,20 +27,43 @@ Mục tiêu: AuraFit trông và cảm giác như **một app gốc của iOS**: 
 - Tôn trọng **Dynamic Type**: bố cục không vỡ khi người dùng phóng to chữ.
 - SF Pro hiển thị tiếng Việt đầy đủ dấu, không cần tải font ngoài.
 
-## 3. Màu
+## 3. Màu (cập nhật 12/2026 – token sáng/tối)
 
-| Vai trò | Tối | Sáng |
-|---|---|---|
-| Nền | systemBackground `#000000` | `#F2F2F7` (grouped) |
-| Bề mặt nhóm | secondarySystemGroupedBackground `#1C1C1E` | `#FFFFFF` |
-| Bề mặt lồng | `#2C2C2E` | `#E5E5EA` |
-| Chữ chính / phụ | label / secondaryLabel (60 %) | như hệ thống |
-| Đường kẻ | separator | như hệ thống |
-| **Màu nhấn (tint)** | Bạc hà `#4BE3A7` | Bạc hà đậm `#0F9D6B` |
-| Dữ liệu | Protein `#8F84FF` · Carb `#5AB0FF` · Fat `#FFB36B` · Đường `#F58FB4` · Nước `#5AB0FF` · Ngủ `#A79FFF` | bản đậm hơn cho nền sáng |
-| Hào quang Aura | Xám → Xanh lá → Xanh dương → Tím → Vàng → Đỏ lửa | – |
+Nguồn số liệu: `docs/01-discovery/research/04-pwa-liquid-glass-theme.md` §4. Bảng đầy đủ và thành phần sống: artboard **36 · Design system** trên canvas. Tỉ lệ tương phản tính theo WCAG; chữ thường cần ≥ 4.5:1.
 
-Trong code dùng **màu ngữ nghĩa của iOS** (PlatformColor), nên tự đổi theo sáng/tối và chế độ tương phản cao.
+| Vai trò | Biến CSS | Tối | Sáng | Tương phản (sáng) |
+|---|---|---|---|---|
+| Nền | `--bg` | `#000000` | `#F2F2F7` | – |
+| Bề mặt nhóm | `--surface` | `#1C1C1E` | `#FFFFFF` | – |
+| Bề mặt lồng | `--surface-2` | `#2C2C2E` | `#F2F2F7` | – |
+| Chữ chính | `--label` | `#FFFFFF` | `#000000` | 21 |
+| Chữ phụ | `--label-2` | `#A1A1A8` | `#636366` | 6.0 trên trắng · 5.4 trên nền |
+| Chữ mờ | `--label-3` | `#8E8E93` | `#6E6E73` | 5.1 · 4.5 (không dùng trên bề mặt lồng) |
+| Đường kẻ | `--sep` | `#38383A` | `#D1D1D6` | – |
+| **Màu nhấn (nền nút)** | `--accent` | Bạc hà `#4BE3A7` | Bạc hà đậm `#0B7A53` | chữ trắng trên nút 5.35 |
+| Màu nhấn dạng chữ / link | `--accent-text` | `#4BE3A7` | `#096B49` | 6.5 · 5.9 |
+| Thành công · cảnh báo · nguy hiểm | `--success` `--warning` `--danger` | `#30D158` · `#FFB340` · `#FF6961` | `#1B7F37` · `#B25000` · `#D70015` | ≥ 4.5 trên trắng |
+| Protein · Carb · Fat | `--protein` `--carb` `--fat` | `#8F84FF` · `#5AB0FF` · `#FFB36B` | `#5E52E0` · `#1A6DBF` · `#A8590F` | ≥ 5.1 |
+| Đường · Nước · Ngủ · Chất xơ | `--sugar` `--water` `--sleep` `--fiber` | `#F58FB4` · `#40C8E0` · `#A79FFF` · `#7BD88F` | `#B83A72` · `#08758C` · `#6F63E0` · `#2B7A3E` | ≥ 4.6 |
+| Thang phục hồi (hồi phục → mỏi nặng) | `--rec-0…4` | `#4BE3A7` · `#6E6B7C` · `#A0678F` · `#D0577F` · `#FF6A8A` | `#12A272` · `#A9A6B8` · `#C27AA8` · `#D9507B` · `#E8335F` | luôn kèm % bằng chữ |
+| Kính | `--glass-bg` | `rgba(28,28,30,0.72)` | `rgba(250,250,252,0.72)` | chữ trên kính chỉ dùng `--label` |
+| Hào quang Aura | – | Xám → Xanh lá → Xanh dương → Tím → Vàng → Đỏ lửa | như tối | – |
+
+Thay đổi so với bản trước:
+
+- Màu nhấn sáng `#0F9D6B` chỉ đạt khoảng 3.5:1 nên đổi sang `#0B7A53` (nền nút) và `#096B49` (chữ).
+- Nước tách khỏi Carb.
+- Kính tối đổi từ `rgba(58,58,64,0.45)` sang `rgba(28,28,30,0.72)`: chữ trắng trên kính vẫn ≥ 6.7:1 khi phía dưới là ảnh trắng (bản cũ chỉ 2.4:1). Đỏ cảnh báo tối đổi sang `#FF6961` để chữ đỏ trên nền đỏ nhạt đạt 5:1.
+- Màu dữ liệu ở theme sáng đậm hơn để làm chữ được.
+
+Trong app iOS gốc dùng **màu ngữ nghĩa của iOS** (PlatformColor) khi có tương đương; trên web dùng biến CSS ở trên, đổi theo lớp `dark` / `light` trên phần tử gốc (Hệ thống / Sáng / Tối chọn trong màn Giao diện).
+
+### 3.1 Liquid Glass trên web
+
+1. Kính chỉ cho lớp điều khiển nổi (tab bar, nút header, thanh hành động, sheet, toast), tối đa 4 khối kính mỗi màn.
+2. Trên kính chỉ đặt chữ màu chính; tab đang chọn dùng nền màu nhấn hoặc nền `--fill`, chữ `--accent-text`.
+3. Safari chưa hỗ trợ `prefers-reduced-transparency`, nên app có công tắc **Giảm trong suốt** riêng: kính → nền đặc `--glass-solid`.
+4. `prefers-contrast: more` → kính thành nền đặc có viền.
 
 ## 4. Liquid Glass – dùng ở đâu
 

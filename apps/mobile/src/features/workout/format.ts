@@ -35,6 +35,18 @@ export function formatDateTime(iso: string, language: Language): string {
   }).format(new Date(iso));
 }
 
+/** "Thứ Sáu, 13/11" / "Friday, 11/13". */
+export function formatLongDate(iso: string, language: Language): string {
+  return new Intl.DateTimeFormat(localeOf(language), { weekday: 'long', day: 'numeric', month: 'numeric' }).format(
+    new Date(iso)
+  );
+}
+
+/** "17:32" / "05:32 PM". */
+export function formatTime(iso: string, language: Language): string {
+  return new Intl.DateTimeFormat(localeOf(language), { hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+}
+
 export function formatWeekday(date: Date, language: Language): string {
   return new Intl.DateTimeFormat(localeOf(language), { weekday: 'long' }).format(date);
 }

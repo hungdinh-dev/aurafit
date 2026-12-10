@@ -8,9 +8,26 @@ import { useCatalogNames } from '@/features/workout/catalog';
 import { PreviewNote, PushedHeader } from '@/features/workout/components/common';
 import { useWorkoutStore } from '@/features/workout/store';
 import { useWorkoutFormat } from '@/features/workout/useFormat';
-import { Button, Card, Chip, GroupedList, ListRow, Screen, SegmentedControl, Stepper, Text, haptics, spacing } from '@/ui';
+import {
+  Button,
+  Card,
+  Chip,
+  GroupedList,
+  ListRow,
+  Screen,
+  SegmentedControl,
+  Stepper,
+  Text,
+  contrastRatio,
+  haptics,
+  spacing,
+  useTheme,
+} from '@/ui';
 
-/** Plate colours (competition plate convention, GymProfile mockup). Data colours. */
+/**
+ * Plate colours (competition plate convention, GymProfile mockup). Data colours – the same in both
+ * themes; a plate too close to the card colour (white 5 kg / yellow 15 kg in light mode) gets an edge.
+ */
 const PLATE_COLORS: Readonly<Record<string, string>> = {
   '25': '#FF453A',
   '20': '#0A84FF',
@@ -39,6 +56,7 @@ function GymEditor({ profile }: { profile: GymProfile }) {
   const kind = profile.kind;
   const setKind = useWorkoutStore((s) => s.setProfileKind);
   const save = useSaveGymProfile();
+  const { colors } = useTheme();
   const [draft, setDraft] = useState<GymProfile>(profile);
   const [target, setTarget] = useState(72.5);
 
@@ -154,13 +172,22 @@ function GymEditor({ profile }: { profile: GymProfile }) {
           style={{ justifyContent: 'space-between' }}
         />
         <View style={styles.bar} accessible accessibilityLabel={t('gym.perSide', { plates: loadout.perSide.map((p) => fmt.kg(p)).join(' + ') })}>
-          <View style={[styles.sleeve]} />
-          {loadout.perSide.map((kg, i) => (
-            <View
-              key={`${kg}-${i}`}
-              style={[styles.plate, { height: 28 + kg * 2.4, backgroundColor: PLATE_COLORS[String(kg)] ?? '#8E8E93' }]}
-            />
-          ))}
+          <View style={[styles.sleeve, { backgroundColor: colors.separatorStrong }]} />
+          {loadout.perSide.map((kg, i) => {
+            const color = PLATE_COLORS[String(kg)] ?? colors.separatorStrong;
+            // Graphics need 3:1 against the card (WCAG 1.4.11) – otherwise draw the plate's edge.
+            const edge = contrastRatio(color, colors.surface) < 3;
+            return (
+              <View
+                key={`${kg}-${i}`}
+                style={[
+                  styles.plate,
+                  { height: 28 + kg * 2.4, backgroundColor: color },
+                  edge ? { borderWidth: 1, borderColor: colors.separatorStrong } : null,
+                ]}
+              />
+            );
+          })}
         </View>
         <Text variant="subheadline">
           {loadout.perSide.length
@@ -189,6 +216,6 @@ function GymEditor({ profile }: { profile: GymProfile }) {
 
 const styles = StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'center', gap: 3, minHeight: 90 },
-  sleeve: { width: 40, height: 10, borderRadius: 3, backgroundColor: '#8E8E93' },
+  sleeve: { width: 40, height: 10, borderRadius: 3 },
   plate: { width: 14, borderRadius: 3 },
 });

@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>AuraFit – A3 Người dùng</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.af{--font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue','Segoe UI',Roboto,sans-serif;--num:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,sans-serif;font-family:var(--font);color:var(--label);background:var(--bg);-webkit-font-smoothing:antialiased;box-sizing:border-box}
+.af *{box-sizing:border-box}
+.af.dark{--bg:#000000;--bg-elev:#0E0E10;--surface:#1C1C1E;--surface-2:#2C2C2E;--surface-3:#3A3A3C;--label:#FFFFFF;--label-2:#A1A1A8;--label-3:#8E8E93;--sep:#38383A;--fill:rgba(120,120,128,0.32);--fill-2:rgba(120,120,128,0.20);--accent:#4BE3A7;--accent-text:#4BE3A7;--on-accent:#00140C;--accent-soft:rgba(75,227,167,0.16);--success:#30D158;--warning:#FFB340;--danger:#FF6961;--danger-soft:rgba(255,69,58,0.16);--info:#5AB0FF;--protein:#8F84FF;--carb:#5AB0FF;--fat:#FFB36B;--sugar:#F58FB4;--water:#40C8E0;--sleep:#A79FFF;--fiber:#7BD88F;--rec-0:#4BE3A7;--rec-1:#6E6B7C;--rec-2:#A0678F;--rec-3:#D0577F;--rec-4:#FF6A8A;--glass-bg:rgba(28,28,30,0.72);--glass-solid:#2C2C2E;--glass-border:rgba(255,255,255,0.22);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.16),0 10px 30px rgba(0,0,0,0.5);--accent-glass:rgba(75,227,167,0.88);--scrim:rgba(0,0,0,0.55);--shadow-card:none}
+.af.light{--bg:#F2F2F7;--bg-elev:#FFFFFF;--surface:#FFFFFF;--surface-2:#F2F2F7;--surface-3:#E5E5EA;--label:#000000;--label-2:#636366;--label-3:#6E6E73;--sep:#D1D1D6;--fill:rgba(120,120,128,0.16);--fill-2:rgba(120,120,128,0.10);--accent:#0B7A53;--accent-text:#096B49;--on-accent:#FFFFFF;--accent-soft:rgba(11,122,83,0.10);--success:#1B7F37;--warning:#B25000;--danger:#D70015;--danger-soft:rgba(215,0,21,0.08);--info:#0062CC;--protein:#5E52E0;--carb:#1A6DBF;--fat:#A8590F;--sugar:#B83A72;--water:#08758C;--sleep:#6F63E0;--fiber:#2B7A3E;--rec-0:#12A272;--rec-1:#A9A6B8;--rec-2:#C27AA8;--rec-3:#D9507B;--rec-4:#E8335F;--glass-bg:rgba(250,250,252,0.72);--glass-solid:#FFFFFF;--glass-border:rgba(0,0,0,0.08);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.9),0 8px 24px rgba(0,0,0,0.10);--accent-glass:rgba(11,122,83,0.92);--scrim:rgba(0,0,0,0.28);--shadow-card:0 1px 2px rgba(0,0,0,0.04)}
+.af .glass{background:var(--glass-bg);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:0.5px solid var(--glass-border);box-shadow:var(--glass-shadow)}
+.af .glass-accent{background:var(--accent-glass);color:var(--on-accent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:0.5px solid rgba(255,255,255,0.45);box-shadow:inset 0 1px 0 rgba(255,255,255,0.5),0 10px 26px rgba(75,227,167,0.28)}
+@media (prefers-reduced-transparency: reduce){.af .glass{background:var(--glass-solid);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media (prefers-contrast: more){.af .glass{background:var(--glass-solid);border:1px solid var(--label-3)}}
+.af .num{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
+.af a{color:var(--accent-text);text-decoration:none}
+.af .scroll{overflow-y:auto;scrollbar-width:none}
+.af .scroll::-webkit-scrollbar{display:none}
+.af .scroll>*{flex-shrink:0}
+.af button{font-family:inherit;cursor:pointer}
+.af :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Admin: nền nhạt cho pill trạng thái, suy ra từ token màu trạng thái */
+.af.light{--success-soft:rgba(27,127,55,0.10);--warning-soft:rgba(178,80,0,0.09);--info-soft:rgba(0,98,204,0.08);--dlg-shadow:0 24px 64px rgba(0,0,0,0.18);--on-danger:#FFFFFF;--ok-t:#176B2F;--bad-t:#D70015;--hm1:rgba(11,122,83,0.07);--hm2:rgba(11,122,83,0.16);--hm3:rgba(11,122,83,0.28);--hm4:rgba(11,122,83,0.42);--hm5:rgba(11,122,83,0.58);--hm-t:#000000;--hm-t2:#000000}
+.af.dark{--success-soft:rgba(48,209,88,0.16);--warning-soft:rgba(255,179,64,0.14);--info-soft:rgba(90,176,255,0.16);--dlg-shadow:0 24px 64px rgba(0,0,0,0.6);--on-danger:#000000;--ok-t:#30D158;--bad-t:#FF6961;--hm1:rgba(75,227,167,0.10);--hm2:rgba(75,227,167,0.20);--hm3:rgba(75,227,167,0.32);--hm4:rgba(75,227,167,0.62);--hm5:rgba(75,227,167,0.85);--hm-t:#FFFFFF;--hm-t2:#00140C}
+.af .nav a{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:10px;color:var(--label);font-size:14px}
+.af .nav a:hover{background:var(--fill-2)}
+.af .nav a[aria-current="page"]{background:var(--accent-soft);color:var(--accent-text);font-weight:600}
+.af .nav-g{font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--label-2);padding:0 10px;margin:0 0 4px}
+.af .cnt{margin-left:auto;min-width:22px;height:20px;padding:0 7px;border-radius:10px;background:var(--fill);color:var(--label);font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+@media (max-width: 720px){.af nav.nav{max-width:none !important;flex-basis:100% !important;border-right:0 !important;border-bottom:0.5px solid var(--sep)}.af main{padding:16px 16px 40px !important}}
+.af .card{background:var(--surface);border:0.5px solid var(--sep);border-radius:16px;box-shadow:var(--shadow-card)}
+.af .sec-h{margin:0;font-size:16px;font-weight:600}
+.af .muted{color:var(--label-2)}
+.af .tbl{width:100%;border-collapse:collapse;font-size:13px}
+.af .tbl th{position:sticky;top:0;background:var(--surface-2);color:var(--label-2);text-align:left;padding:10px 12px;font-weight:600;font-size:12px;white-space:nowrap}
+.af .tbl td{padding:10px 12px;vertical-align:middle;border-top:0.5px solid var(--sep)}
+.af .tbl tbody tr:hover{background:var(--fill-2)}
+.af .tbl .r{text-align:right;white-space:nowrap}
+.af .tbl .nw{white-space:nowrap}
+.af .tbl tr.sel{background:var(--accent-soft)}
+.af .pill{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:11px;font-size:12px;font-weight:600;white-space:nowrap}
+.af .pill.ok{background:var(--success-soft);color:var(--ok-t)}
+.af .pill.warn{background:var(--warning-soft);color:var(--warning)}
+.af .pill.bad{background:var(--danger-soft);color:var(--bad-t)}
+.af .pill.info{background:var(--info-soft);color:var(--info)}
+.af .pill.neutral{background:var(--fill-2);color:var(--label-2)}
+.af .pill.acc{background:var(--accent-soft);color:var(--accent-text)}
+.af .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border-radius:18px;border:0;font-size:14px;font-weight:600;white-space:nowrap;background:var(--fill);color:var(--label)}
+.af .btn.sm{height:32px;padding:0 12px;font-size:13px}
+.af .btn.primary{background:var(--accent);color:var(--on-accent)}
+.af .btn.danger{background:var(--danger-soft);color:var(--bad-t)}
+.af .btn.solid-danger{background:var(--danger);color:var(--on-danger)}
+.af .btn.ghost{background:transparent;color:var(--accent-text);padding:0 8px}
+.af .btn:disabled{opacity:0.45;cursor:not-allowed}
+.af .chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:16px;border:0;font-size:13px;font-weight:500;background:var(--fill-2);color:var(--label);white-space:nowrap}
+.af .chip.on{background:var(--accent-soft);color:var(--accent-text);font-weight:600}
+.af .inp{height:36px;border-radius:10px;border:0.5px solid var(--sep);background:var(--surface);color:var(--label);font:inherit;font-size:14px;padding:0 10px;min-width:0}
+.af.dark .inp{background:var(--surface-2)}
+.af .inp::placeholder{color:var(--label-2)}
+.af textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
+.af .lbl{font-size:13px;color:var(--label-2);font-weight:500}
+.af .sw{width:44px;height:26px;border-radius:13px;border:0;padding:2px;background:var(--fill);display:inline-flex;align-items:center;justify-content:flex-start;flex:none}
+.af .sw .knob{width:22px;height:22px;border-radius:11px;background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,0.25)}
+.af .sw.on{background:var(--success);justify-content:flex-end}
+.af .kpi{padding:16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.af .kpi .v{font-size:28px;line-height:1.15;white-space:nowrap}
+.af .up{color:var(--ok-t);font-size:13px}
+.af .down{color:var(--bad-t);font-size:13px}
+.af .flat{color:var(--label-2);font-size:13px}
+.af .mono{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:12.5px}
+.af .bar{height:8px;border-radius:4px;background:var(--fill-2);position:relative;overflow:hidden}
+.af .bar > span{position:absolute;top:0;bottom:0;left:0;border-radius:4px}
+.af .note{background:var(--warning-soft);border:0.5px solid var(--warning);border-radius:12px}
+.af .dlg{box-shadow:var(--dlg-shadow)}
+.af .badge{min-width:18px;height:18px;border-radius:9px;padding:0 5px;background:var(--danger);color:var(--on-danger);font-size:11px;display:inline-flex;align-items:center;justify-content:center}
+.af .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.af .tab{height:36px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:var(--label);font-size:14px;font-weight:500;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.af .tab.on{background:var(--surface);color:var(--label);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,0.12)}
+.af.dark .tab.on{background:var(--surface-3)}
+/* Bảng dạng lưới div (không dùng table: trình duyệt đẩy sc-for ra khỏi bảng) */
+.af .gt{font-size:13px}
+.af .gt .gh,.af .gt .gr{display:grid;align-items:center}
+.af .gt .gh{background:var(--surface-2);color:var(--label-2);font-size:12px;font-weight:600}
+.af .gt .gh > div{padding:10px 12px;white-space:nowrap}
+.af .gt .gr{border-top:0.5px solid var(--sep)}
+.af .gt .gr:hover{background:var(--fill-2)}
+.af .gt .gr.sel{background:var(--accent-soft)}
+.af .gt .gr > div{padding:10px 12px;min-width:0}
+.af .gt .r{text-align:right;white-space:nowrap}
+.af .gt .nw{white-space:nowrap}
+/* Riêng nhóm A1–A7 */
+.af .av{width:32px;height:32px;border-radius:16px;background:var(--accent-soft);color:var(--accent-text);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none}
+.af .seg{display:inline-flex;padding:2px;border-radius:10px;background:var(--fill-2)}
+.af .seg button{height:32px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:var(--label);font-size:13px;font-weight:500;white-space:nowrap}
+.af .seg button.on{background:var(--surface);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,0.12)}
+.af.dark .seg button.on{background:var(--surface-3)}
+.af .hm{text-align:center;font-size:12px;font-weight:600;border-radius:6px;padding:7px 4px;font-variant-numeric:tabular-nums}
+.af .hm0{background:var(--fill-2);color:var(--label-2)}
+.af .hm1{background:var(--hm1);color:var(--hm-t)}
+.af .hm2{background:var(--hm2);color:var(--hm-t)}
+.af .hm3{background:var(--hm3);color:var(--hm-t)}
+.af .hm4{background:var(--hm4);color:var(--hm-t2)}
+.af .hm5{background:var(--hm5);color:var(--hm-t2)}
+.af .hmx{background:transparent}
+.af .mk{display:inline-flex;align-items:center;gap:3px;height:20px;padding:0 6px;border-radius:6px;background:var(--fill-2);color:var(--label);font-size:11.5px;font-weight:600;white-space:nowrap}
+.af .ib{width:36px;height:36px;border-radius:18px;border:0;background:var(--fill-2);color:var(--label);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.af .kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:0 24px}
+.af .kv > div{display:flex;flex-direction:column;gap:3px;padding:12px 0;border-top:0.5px solid var(--sep);min-width:0}
+.af .kv dt{font-size:12px;color:var(--label-2);font-weight:500}
+.af .kv dd{margin:0;font-size:14px}
+.af .otp{width:48px;height:56px;border-radius:12px;border:1px solid var(--sep);background:var(--surface);color:var(--label);text-align:center;font-family:var(--num);font-size:24px;font-weight:700}
+.af.dark .otp{background:var(--surface-2)}
+.af .otp.err{border:1.5px solid var(--danger)}
+.af .menu{background:var(--bg-elev);border:0.5px solid var(--sep);border-radius:14px;box-shadow:var(--dlg-shadow);padding:6px}
+.af .menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:36px;padding:6px 10px;border:0;border-radius:9px;background:transparent;color:var(--label);font-size:14px;text-align:left}
+.af .menu button:hover{background:var(--fill-2)}
+.af .wm{position:absolute;inset:0;pointer-events:none;display:flex;flex-wrap:wrap;align-content:space-around;justify-content:space-around;overflow:hidden;opacity:0.13;font-size:13px;font-weight:700;color:var(--label)}
+.af .wm span{transform:rotate(-18deg);white-space:nowrap;padding:18px 24px}
+</style>
+</helmet>
+<div class="{{ themeClass }}" style="width: 100%; position: relative; background: var(--bg); color: var(--label); display: flex; flex-wrap: wrap; align-items: flex-start">
+  <nav class="nav" aria-label="Menu quản trị" style="flex: 1 1 256px; max-width: 264px; background: var(--surface); border-right: 0.5px solid var(--sep); padding: 16px 12px 24px; display: flex; flex-direction: column; gap: 18px; align-self: stretch">
+    <div style="display: flex; align-items: center; gap: 8px; padding: 0 4px">
+      <span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: var(--on-accent); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; flex: none">A</span>
+      <span style="font-size: 15px; font-weight: 700; white-space: nowrap">AuraFit Admin</span>
+      <span class="pill bad" style="margin-left: auto; padding: 0 7px">Production</span>
+    </div>
+    <div>
+      <p class="nav-g">Tổng quan</p>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <a href="AdminDashboard.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"></rect><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"></rect><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"></rect><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"></rect></svg><span>Tổng quan</span></a>
+      </div>
+    </div>
+    <div>
+      <p class="nav-g">Người dùng</p>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <a href="AdminUsers.dc.html" aria-current="page"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7"></path><path d="M18 14.5c2.1.6 3.5 2.6 3.5 5.5"></path></svg><span>Người dùng</span></a>
+        <a href="AdminSupport.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9.5L5 19.5V16H4z"></path><path d="M8 9.5h8M8 12.5h5"></path></svg><span>Hỗ trợ &amp; phản hồi</span><span class="cnt num">5</span></a>
+        <a href="AdminPrivacy.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v6c0 4.4-3.2 7.8-7.5 9-4.3-1.2-7.5-4.6-7.5-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg><span>Yêu cầu quyền riêng tư</span><span class="cnt num">2</span></a>
+      </div>
+    </div>
+    <div>
+      <p class="nav-g">Nội dung</p>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <a href="AdminFoods.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11h17a8.5 8.5 0 0 1-17 0z"></path><path d="M9 7.5c0-1.4 1-1.8 1-3.2M13.5 7.5c0-1.4 1-1.8 1-3.2"></path></svg><span>Món ăn &amp; mã vạch</span></a>
+        <a href="AdminExercises.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"></path></svg><span>Bài tập &amp; giáo án</span></a>
+        <a href="AdminModeration.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 21V4h11l-2.2 4 2.2 4H5.5"></path></svg><span>Kiểm duyệt</span><span class="cnt num">12</span></a>
+      </div>
+    </div>
+    <div>
+      <p class="nav-g">Tương tác</p>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <a href="AdminCampaigns.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10v4h3l6.5 4.5v-13L6.5 10z"></path><path d="M16.5 9a4 4 0 0 1 0 6"></path></svg><span>Thông báo &amp; chiến dịch</span></a>
+      </div>
+    </div>
+    <div>
+      <p class="nav-g">Vận hành</p>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <a href="AdminAI.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3.5l1.7 4.8 4.8 1.7-4.8 1.7L11 16.5l-1.7-4.8L4.5 10l4.8-1.7z"></path><path d="M18 15l.8 1.9 1.9.8-1.9.8L18 20.5l-.8-1.9-1.9-.8 1.9-.8z"></path></svg><span>Theo dõi AI</span></a>
+        <a href="AdminFlags.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="10" rx="5"></rect><circle cx="16.5" cy="12" r="2.8"></circle></svg><span>Feature flag</span></a>
+        <a href="AdminBilling.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"></rect><path d="M3 10h18M7 15h4"></path></svg><span>Gói &amp; thanh toán</span></a>
+        <a href="AdminHealth.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.2-5.5 4.6 11 2.2-5.5h5"></path></svg><span>Sức khoẻ hệ thống</span></a>
+      </div>
+    </div>
+    <div>
+      <p class="nav-g">Bảo mật</p>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <a href="AdminRoles.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="12" r="4"></circle><path d="M12 12h8.5M17.5 12v3M20.5 12v2.2"></path></svg><span>Vai trò &amp; phân quyền</span></a>
+        <a href="AdminAuth.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"></rect><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"></path></svg><span>Cài đặt xác thực</span></a>
+        <a href="AdminLogins.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg><span>Lịch sử đăng nhập</span></a>
+        <a href="AdminAudit.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8.5L19 7.5V21H6z"></path><path d="M9 11.5h7M9 15h7M9 8h3"></path></svg><span>Nhật ký hoạt động</span></a>
+        <a href="AdminSettings.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9.5M18.5 7H20M4 17h3.5M12.5 17H20"></path><circle cx="16" cy="7" r="2.3"></circle><circle cx="10" cy="17" r="2.3"></circle></svg><span>Cài đặt chung</span></a>
+      </div>
+    </div>
+    <div style="margin-top: auto; display: flex; align-items: flex-start; gap: 10px; padding: 12px 10px; border-radius: 14px; background: var(--surface-2)">
+      <span aria-hidden="true" style="width: 34px; height: 34px; border-radius: 17px; background: var(--accent-soft); color: var(--accent-text); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex: none">LM</span>
+      <div style="display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1">
+        <span style="font-size: 14px; font-weight: 600">Lê Minh</span>
+        <span style="font-size: 12px; color: var(--label-2)">Super admin</span>
+        <span style="font-size: 12px; color: var(--label-2)">Phiên hết hạn sau 7 giờ 42 phút</span>
+        <a href="AdminLogin.dc.html" style="font-size: 13px; font-weight: 600; padding: 6px 0 0; align-self: flex-start">Đăng xuất</a>
+      </div>
+    </div>
+  </nav>
+  <main style="flex: 999 1 560px; min-width: 0; padding: 20px 32px 48px; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+      <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+        <nav aria-label="Đường dẫn" style="font-size: 13px; color: var(--label-2)">Người dùng / Danh sách</nav>
+        <h1 style="margin: 0; font-size: 24px; font-weight: 700">Người dùng</h1>
+      </div>
+      <div style="margin-left: auto; flex: 1 1 auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; align-items: center">
+        <label for="gq" class="vh">Tìm kiếm toàn cục</label>
+        <div style="position: relative; flex: 0 1 300px; min-width: 200px">
+          <span style="position: absolute; left: 10px; top: 10px; color: var(--label-2)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg></span>
+          <input id="gq" type="search" placeholder="Tìm người dùng, email, mã… (Ctrl K)" style="width: 100%; height: 36px; border: 0; border-radius: 10px; background: var(--fill-2); color: var(--label); font: inherit; font-size: 14px; padding: 0 10px 0 32px">
+        </div>
+        <button aria-label="Cảnh báo hệ thống, 3 mục mới" style="position: relative; width: 36px; height: 36px; border-radius: 18px; border: 0; background: var(--fill-2); color: var(--label); display: inline-flex; align-items: center; justify-content: center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path></svg><span class="badge num" aria-hidden="true" style="position: absolute; top: -3px; right: -3px">3</span></button>
+        <button class="btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M4.5 19.5h15"></path></svg>Xuất tổng hợp</button>
+      </div>
+    </div>
+    <section aria-label="Tổng số theo trạng thái" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr)); gap: 12px">
+      <sc-for list="{{ stats }}" as="s" hint-placeholder-count="4">
+        <div class="card kpi" style="padding: 14px 16px">
+          <span style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--label-2)"><span class="{{ s.pill }}" style="height: 8px; width: 8px; padding: 0; border-radius: 4px"></span>{{ s.label }}</span>
+          <span class="num" style="font-size: 24px">{{ s.value }}</span>
+          <span style="font-size: 12px; color: var(--label-2)">{{ s.note }}</span>
+        </div>
+      </sc-for>
+    </section>
+
+    <section class="card" aria-label="Danh sách người dùng" style="overflow: hidden">
+      <div style="display: flex; flex-direction: column; gap: 10px; padding: 12px 16px; border-bottom: 0.5px solid var(--sep)">
+        <div role="group" aria-label="Lọc theo trạng thái" style="display: flex; flex-wrap: wrap; gap: 8px">
+          <sc-for list="{{ statusChips }}" as="c" hint-placeholder-count="5">
+            <button class="{{ c.cls }}" aria-pressed="{{ c.pressed }}" onClick="{{ c.pick }}">{{ c.label }}<span class="num" style="font-size: 12px; opacity: 0.8">{{ c.count }}</span></button>
+          </sc-for>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+          <label for="uq" class="vh">Tìm người dùng</label>
+          <div style="position: relative; flex: 1 1 220px; max-width: 280px">
+            <span style="position: absolute; left: 10px; top: 10px; color: var(--label-2)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg></span>
+            <input id="uq" type="search" class="inp" value="{{ query }}" placeholder="Email đầy đủ, username hoặc mã usr_…" style="width: 100%; padding-left: 32px">
+          </div>
+          <label for="fplan" class="vh">Gói</label>
+          <select id="fplan" class="inp">
+            <option>Mọi gói</option>
+            <option>Miễn phí</option>
+            <option>Premium</option>
+            <option>Premium khuyến mại</option>
+          </select>
+          <label for="fsrc" class="vh">Nguồn đăng ký</label>
+          <select id="fsrc" class="inp">
+            <option>Mọi nguồn</option>
+            <option>Danh sách beta</option>
+            <option>Mã mời</option>
+            <option>Lời mời bạn bè</option>
+            <option>Web công khai</option>
+          </select>
+          <button class="btn sm" aria-haspopup="dialog" aria-label="Khoảng ngày tham gia: 01/01/2026 đến 10/12/2026"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg>Tham gia: 01/01 – 10/12/2026<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5l6 6 6-6"></path></svg></button>
+          <button class="{{ flagChip.cls }}" aria-pressed="{{ flagChip.pressed }}" onClick="{{ flagChip.toggle }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 21V4h11l-2.2 4 2.2 4H5.5"></path></svg>Có cờ rủi ro</button>
+          <button class="btn sm" style="margin-left: auto"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9.5M18.5 7H20M4 17h3.5M12.5 17H20"></path><circle cx="16" cy="7" r="2.3"></circle><circle cx="10" cy="17" r="2.3"></circle></svg>Cột</button>
+          <button class="btn sm">Lưu bộ lọc</button>
+        </div>
+        <p style="margin: 0; font-size: 12px; color: var(--label-2)">Email đã che. Tìm chính xác theo email đầy đủ, username hoặc mã – không tìm theo một phần email. Mỗi lần tìm được ghi vào nhật ký. Bảng không có cân nặng, mục tiêu hay bữa ăn.</p>
+      </div>
+
+      <sc-if value="{{ anySel }}" hint-placeholder-val="{{ true }}">
+        <div role="region" aria-label="Hành động hàng loạt" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 16px; background: var(--accent-soft); border-bottom: 0.5px solid var(--sep)">
+          <span style="font-size: 14px; font-weight: 600; color: var(--accent-text)">{{ selText }}</span>
+          <button class="btn sm"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5v-8h8l9 9-8 8z"></path><circle cx="8" cy="9" r="1.5"></circle></svg>Gắn nhãn</button>
+          <button class="btn sm"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 3.5L10 14"></path><path d="M20.5 3.5l-6.5 17-4-6.5-6.5-4z"></path></svg>Gửi thông báo</button>
+          <button class="btn sm"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M4.5 19.5h15"></path></svg>Xuất tổng hợp</button>
+          <span style="font-size: 12px; color: var(--label-2)">File xuất không có cột định danh · gửi tới hơn 1 000 người cần người thứ hai duyệt · không có khoá hay xoá hàng loạt</span>
+          <button class="btn ghost sm" style="margin-left: auto" onClick="{{ clearSel }}">Bỏ chọn</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showTable }}" hint-placeholder-val="{{ true }}">
+        <div style="overflow-x: auto">
+          <div role="table" aria-label="Danh sách người dùng" class="gt" style="min-width: 1072px">
+            <div role="rowgroup">
+              <div role="row" class="gh" style="grid-template-columns: 40px minmax(160px, 1.5fr) minmax(144px, 1fr) 88px 104px 88px 116px 56px 120px minmax(170px, 1fr)">
+                <div role="columnheader"><input type="checkbox" aria-label="Chọn tất cả trên trang" checked="{{ allSel }}" onChange="{{ toggleAll }}" style="accent-color: var(--accent); width: 16px; height: 16px"></div>
+                <div role="columnheader">Người dùng</div>
+                <div role="columnheader">Email</div>
+                <div role="columnheader">Đăng nhập</div>
+                <div role="columnheader">Gói</div>
+                <div role="columnheader">Tham gia</div>
+                <div role="columnheader">Hoạt động cuối ▼</div>
+                <div role="columnheader" class="r">Streak</div>
+                <div role="columnheader">Trạng thái</div>
+                <div role="columnheader">Cờ rủi ro</div>
+              </div>
+            </div>
+            <div role="rowgroup">
+              <sc-for list="{{ rows }}" as="r" hint-placeholder-count="12">
+                <div role="row" class="{{ r.trCls }}" style="grid-template-columns: 40px minmax(160px, 1.5fr) minmax(144px, 1fr) 88px 104px 88px 116px 56px 120px minmax(170px, 1fr)">
+                  <div role="cell"><input type="checkbox" aria-label="{{ r.selLabel }}" checked="{{ r.checked }}" onChange="{{ r.toggle }}" style="accent-color: var(--accent); width: 16px; height: 16px"></div>
+                  <div role="cell">
+                    <div style="display: flex; align-items: center; gap: 10px">
+                      <span class="av" aria-hidden="true">{{ r.ini }}</span>
+                      <div style="display: flex; flex-direction: column; gap: 1px; min-width: 0">
+                        <a href="AdminUserDetail.dc.html" style="font-weight: 600; color: var(--label); white-space: nowrap">{{ r.name }}</a>
+                        <span style="color: var(--label-2); white-space: nowrap">@{{ r.user }}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div role="cell" class="nw">{{ r.email }}</div>
+                  <div role="cell" class="nw">{{ r.method }}</div>
+                  <div role="cell" class="nw"><span class="{{ r.planCls }}">{{ r.plan }}</span></div>
+                  <div role="cell" class="nw">{{ r.joined }}</div>
+                  <div role="cell" class="nw">{{ r.last }}</div>
+                  <div role="cell" class="r num">{{ r.streak }}</div>
+                  <div role="cell"><span class="{{ r.stCls }}"><span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 3px; background: currentColor"></span>{{ r.status }}</span></div>
+                  <div role="cell" class="nw"><span class="{{ r.flagCls }}">{{ r.flag }}</span></div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isLoading }}" hint-placeholder-val="{{ false }}">
+        <div aria-busy="true" aria-label="Đang tải danh sách" style="display: flex; flex-direction: column">
+          <sc-for list="{{ skeleton }}" as="k" hint-placeholder-count="8">
+            <div style="display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-top: 0.5px solid var(--sep)">
+              <span style="width: 16px; height: 16px; border-radius: 4px; background: var(--fill-2)"></span>
+              <span style="width: 32px; height: 32px; border-radius: 16px; background: var(--fill-2)"></span>
+              <span style="width: {{ k.w1 }}; height: 12px; border-radius: 6px; background: var(--fill-2)"></span>
+              <span style="width: 140px; height: 12px; border-radius: 6px; background: var(--fill-2)"></span>
+              <span style="width: 80px; height: 12px; border-radius: 6px; background: var(--fill-2)"></span>
+              <span style="width: {{ k.w2 }}; height: 12px; border-radius: 6px; background: var(--fill-2)"></span>
+              <span style="margin-left: auto; width: 72px; height: 20px; border-radius: 10px; background: var(--fill-2)"></span>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 56px 16px; text-align: center">
+          <span aria-hidden="true" style="color: var(--label-3)"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg></span>
+          <h2 style="margin: 0; font-size: 17px; font-weight: 600">Không tìm thấy người dùng</h2>
+          <p style="margin: 0; max-width: 460px; font-size: 15px; line-height: 1.45; color: var(--label-2)">Không có tài khoản khớp “{{ query }}”. Thử email đầy đủ, username chính xác hoặc mã người dùng (usr_…). Tài khoản đã xoá chỉ còn trong nhật ký hoạt động.</p>
+          <button class="btn primary" onClick="{{ resetSearch }}">Xoá tìm kiếm</button>
+        </div>
+      </sc-if>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 10px 16px; border-top: 0.5px solid var(--sep); font-size: 13px; color: var(--label-2)">
+        <span>{{ pageText }}</span>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px">
+          <label for="psize" class="vh">Số dòng mỗi trang</label>
+          <select id="psize" class="inp" style="height: 32px; font-size: 13px">
+            <option>25 / trang</option>
+            <option>50 / trang</option>
+            <option>100 / trang</option>
+          </select>
+          <nav aria-label="Phân trang" style="display: flex; gap: 4px">
+            <button class="btn sm" disabled aria-label="Trang trước" style="width: 32px; padding: 0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5.5L8.5 12l6.5 6.5"></path></svg></button>
+            <button class="btn sm primary" aria-current="page" style="min-width: 32px; padding: 0 10px">1</button>
+            <button class="btn sm" style="min-width: 32px; padding: 0 10px; background: transparent">2</button>
+            <button class="btn sm" style="min-width: 32px; padding: 0 10px; background: transparent">3</button>
+            <span aria-hidden="true" style="align-self: center; padding: 0 4px">…</span>
+            <button class="btn sm" style="min-width: 32px; padding: 0 10px; background: transparent">{{ lastPage }}</button>
+            <button class="btn sm" aria-label="Trang sau" style="width: 32px; padding: 0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5.5l6.5 6.5L9 18.5"></path></svg></button>
+          </nav>
+        </div>
+      </div>
+    </section>
+  </main>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"state":{"editor":"enum","options":["default","none","empty","loading"],"default":"default"},"$preview":{"width":1440,"height":1350}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {};
+  }
+  renderVals() {
+    const P = this.props;
+    const theme = (P.theme ?? 'light') === 'dark' ? 'dark' : 'light';
+    const tweak = P.state ?? 'default';
+    const ov = this.state.src === tweak ? (this.state.ov || {}) : {};
+    const set = (o) => this.setState({ src: tweak, ov: Object.assign({}, ov, o) });
+
+    const U = [
+      ['u1', 'Nguyễn Thu Hà', 'thuha.fit', 't', 'Google', 'Premium', '12/03/2026', '2 phút trước', 86, 'active', ''],
+      ['u2', 'Bùi Khánh Linh', 'linhbui', 'k', 'Google', 'Premium KM', '09/09/2026', '15 phút trước', 41, 'active', 'Quốc gia mới'],
+      ['u3', 'Đỗ Minh Khôi', 'khoido', 'm', 'Email OTP', 'Miễn phí', '03/12/2026', '40 phút trước', 7, 'active', ''],
+      ['u4', 'Lê Hoàng Nam', 'namle', 'n', 'Passkey', 'Premium', '02/01/2026', '1 giờ trước', 152, 'active', ''],
+      ['u5', 'Huỳnh Bảo Ngọc', 'baongoc', 'b', 'Passkey', 'Premium', '19/02/2026', '3 giờ trước', 64, 'active', ''],
+      ['u6', 'Hồ Gia Huy', 'giahuy', 'h', 'Email OTP', 'Miễn phí', '14/10/2026', 'Hôm nay 09:58', 23, 'active', 'Di chuyển bất thường'],
+      ['u7', 'Phạm Minh Anh', 'minhanh.eats', 'a', 'Google', 'Miễn phí', '21/08/2026', 'Hôm nay 09:31', 0, 'locked', 'Bị báo cáo (3)'],
+      ['u8', 'Trần Quốc Bảo', 'baotran', 'q', 'Email OTP', 'Miễn phí', '05/06/2026', 'Hôm qua 21:14', 14, 'active', 'Chạm hạn mức AI'],
+      ['u9', 'Ngô Phương Thảo', 'thaongo', 'p', 'Google', 'Miễn phí', '28/07/2026', '2 ngày trước', 0, 'active', 'Sửa AI bất thường'],
+      ['u10', 'Trương Đức Long', 'duclong', 'l', 'Email OTP', 'Miễn phí', '30/11/2026', '6 ngày trước', 0, 'active', 'Nhiều tài khoản / IP'],
+      ['u11', 'Đặng Thanh Tùng', 'tungdang', 'd', 'Google', 'Miễn phí', '17/04/2026', '26 ngày trước', 0, 'deleting', ''],
+      ['u12', 'Võ Ngọc Trâm', 'tramvo', 'v', 'Email OTP', 'Miễn phí', '09/12/2026', 'Chưa đăng nhập', 0, 'unverified', '']
+    ];
+    const ST = {
+      all: { label: 'Tất cả', count: 12480 },
+      active: { label: 'Hoạt động', count: 11902, pill: 'pill ok' },
+      locked: { label: 'Khoá tạm', count: 23, pill: 'pill bad' },
+      deleting: { label: 'Chờ xoá', count: 41, pill: 'pill warn' },
+      unverified: { label: 'Chưa xác minh', count: 514, pill: 'pill neutral' }
+    };
+    const fmt = (v) => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    const flagTone = (f) => (/báo cáo/.test(f) ? 'pill bad' : /AI bất|hạn mức/.test(f) ? 'pill info' : 'pill warn');
+
+    const status = ov.status || 'all';
+    const flagOnly = !!ov.flagOnly;
+    const defSel = tweak === 'default' ? { u2: true, u6: true, u10: true } : {};
+    const sel = ov.sel || defSel;
+    const isEmpty = tweak === 'empty' && !ov.cleared;
+    const isLoading = tweak === 'loading';
+    const query = isEmpty ? 'khong.tontai@example.com' : '';
+
+    let list = U.filter((u) => (status === 'all' || u[9] === status) && (!flagOnly || u[10]));
+    if (isEmpty || isLoading) list = [];
+    const rows = list.map((u) => {
+      const [id, name, user, e, method, plan, joined, last, streak, st, flag] = u;
+      const checked = !!sel[id];
+      const parts = name.split(' ');
+      return {
+        name, user, method, joined, last,
+        ini: (parts[parts.length - 2][0] + parts[parts.length - 1][0]).toUpperCase(),
+        email: e + '••••@example.com',
+        plan, planCls: plan === 'Miễn phí' ? '' : 'pill acc',
+        streak: streak ? String(streak) : '–',
+        status: ST[st].label, stCls: ST[st].pill,
+        flag: flag || '—', flagCls: flag ? flagTone(flag) : '',
+        checked, trCls: checked ? 'gr sel' : 'gr',
+        selLabel: 'Chọn ' + name, openLabel: 'Mở chi tiết ' + name,
+        toggle: () => {
+          const n = Object.assign({}, sel);
+          if (n[id]) delete n[id]; else n[id] = true;
+          set({ sel: n });
+        }
+      };
+    });
+    const nSel = Object.keys(sel).length;
+    const allSel = rows.length > 0 && rows.every((r) => r.checked);
+    const total = flagOnly ? (status === 'all' ? 312 : Math.min(ST[status].count, 23)) : ST[status].count;
+
+    const statusChips = Object.keys(ST).map((k) => ({
+      label: ST[k].label, count: fmt(ST[k].count),
+      cls: 'chip' + (k === status ? ' on' : ''), pressed: k === status ? 'true' : 'false',
+      pick: () => set({ status: k })
+    }));
+
+    return {
+      themeClass: 'af ' + theme,
+      stats: [
+        { label: 'Tổng tài khoản', value: '12 480', note: '▲ 1 942 trong 30 ngày', pill: 'pill acc' },
+        { label: 'Hoạt động', value: '11 902', note: '95,4 % tổng số', pill: 'pill ok' },
+        { label: 'Khoá tạm', value: '23', note: '3 khoá hôm nay · 2 chờ người thứ hai', pill: 'pill bad' },
+        { label: 'Chờ xoá', value: '41', note: 'Tự xoá sau 30 ngày kể từ khi yêu cầu', pill: 'pill warn' },
+        { label: 'Chưa xác minh', value: '514', note: 'Gửi OTP nhưng chưa nhập mã', pill: 'pill neutral' }
+      ],
+      statusChips,
+      flagChip: { cls: 'chip' + (flagOnly ? ' on' : ''), pressed: flagOnly ? 'true' : 'false', toggle: () => set({ flagOnly: !flagOnly }) },
+      query,
+      anySel: nSel > 0 && !isEmpty && !isLoading,
+      selText: nSel + ' người đã chọn',
+      clearSel: () => set({ sel: {} }),
+      allSel,
+      toggleAll: () => {
+        if (allSel) set({ sel: {} });
+        else { const n = {}; list.forEach((u) => { n[u[0]] = true; }); set({ sel: n }); }
+      },
+      showTable: !isEmpty && !isLoading,
+      rows,
+      isLoading,
+      skeleton: [180, 140, 200, 160, 120, 190, 150, 170].map((w) => ({ w1: w + 'px', w2: (w / 2) + 'px' })),
+      isEmpty,
+      resetSearch: () => set({ cleared: true }),
+      pageText: isEmpty ? '0 kết quả' : isLoading ? 'Đang tải…' : 'Hiển thị 1–' + Math.min(25, total) + ' trên ' + fmt(total),
+      lastPage: String(Math.max(1, Math.ceil(total / 25)))
+    };
+  }
+}
+</script>
+</body>
+</html>

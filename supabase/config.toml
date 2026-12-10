@@ -75,3 +75,12 @@ verify_jwt = false
 # Cron (CRON_SECRET) or user JWT – verified inside the function.
 [functions.weekly-review]
 verify_jwt = false
+
+# Account & privacy (screen 58). export-data: user JWT only.
+[functions.export-data]
+verify_jwt = true
+
+# User JWT (schedule the deletion) or pg_cron with CRON_SECRET (purge due deletions) –
+# verified inside the function, like weekly-review.
+[functions.delete-account]
+verify_jwt = false

@@ -1,0 +1,171 @@
+<!doctype html>
+<!--
+  Web HTML shell. With `web.output: "single"` (app.json) Expo uses public/index.html as the
+  template (app/+html.tsx is only read for "static"/"server" output). Expo fills the lang and title
+  placeholders from web.lang / web.name (it replaces only the first occurrence, so never write the
+  placeholder names elsewhere in this file) and appends favicon.ico, the CSS and the JS bundle.
+  CSP lives in public/_headers: editing the inline script below means updating its sha256 there.
+-->
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>%WEB_TITLE%</title>
+    <meta name="description" content="Theo dõi ăn uống, tập luyện và sức khoẻ mỗi ngày." />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F2F2F7" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
+    <meta name="application-name" content="AuraFit" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="AuraFit" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+    <!--
+      Runs before the first paint (keep it ES5, one line; its sha256 is pinned in public/_headers):
+      1. iOS only: maximum-scale=1 stops Safari zooming the page when an input under 16px gets
+         focus. iOS still allows pinch-zoom (it ignores maximum-scale for gestures); Android keeps
+         the plain viewport so pinch-zoom is never blocked there.
+      2. Theme chosen in Settings → Appearance (localStorage "aurafit.appearance" → JSON .theme,
+         written by src/features/appearance/store.ts): "light" / "dark" sets data-theme +
+         color-scheme on <html> and both theme-color metas, so the page never flashes the system
+         theme. Same logic as src/features/appearance/platform.web.ts.
+      3. Chrome / Edge install prompt (`beforeinstallprompt`) can fire before the app's JS runs:
+         keep it on window.__afBip (no mini-infobar); src/features/pwa/installPrompt.web.ts
+         shows it from the install banner / guide (screen 37).
+    -->
+    <script>(function(w,d,n){if(/iPhone|iPad|iPod/.test(n.userAgent)||(/Macintosh/.test(n.userAgent)&&n.maxTouchPoints>1)){var v=d.querySelector('meta[name=viewport]');if(v)v.content+=', maximum-scale=1';}try{var t=JSON.parse(localStorage.getItem('aurafit.appearance')||'{}').theme;if(t==='light'||t==='dark'){var r=d.documentElement,m=d.querySelectorAll('meta[name=theme-color]');r.setAttribute('data-theme',t);r.style.colorScheme=t;for(var i=0;i<m.length;i++)m[i].content=t==='dark'?'#000000':'#F2F2F7';}}catch(e){}w.addEventListener('beforeinstallprompt',function(e){e.preventDefault();w.__afBip=e;});})(window,document,navigator);</script>
+    <style id="expo-reset">
+      /* react-native-web root reset: full-height page, scrolling happens inside <ScrollView>. */
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        overflow: hidden;
+        margin: 0;
+      }
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+
+      /* Tokens (design-language.md §3): --bg light #F2F2F7 / dark #000000. Painting html/body
+         early avoids a white flash; Safari 26+ also tints its toolbar from the body colour. */
+      html,
+      body {
+        background-color: #f2f2f7;
+        color: #000;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+        -webkit-tap-highlight-color: transparent;
+        /* No double-tap zoom delay; pinch-zoom still works. */
+        touch-action: manipulation;
+        /* No whole-page rubber-band / pull-to-refresh; inner ScrollViews keep their own bounce. */
+        overscroll-behavior: none;
+      }
+      body {
+        overscroll-behavior: none;
+      }
+      @media (prefers-color-scheme: dark) {
+        html,
+        body {
+          background-color: #000;
+          color: #fff;
+        }
+      }
+
+      /* Placeholder until React mounts (React replaces the children of #root on first render). */
+      .boot {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font: 700 30px/1 ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+        letter-spacing: -0.5px;
+        text-shadow: 0 0 28px rgba(11, 122, 83, 0.35);
+      }
+      @media (prefers-color-scheme: dark) {
+        .boot {
+          text-shadow: 0 0 28px rgba(75, 227, 167, 0.55);
+        }
+      }
+
+      /* Desktop / tablet / landscape: phone-width column on a neutral backdrop. The transform
+         makes #root the containing block, so position:fixed overlays stay inside the column. */
+      @media (min-width: 520px) {
+        html,
+        body {
+          background-color: #e5e5ea;
+        }
+        #root {
+          width: 100%;
+          max-width: 480px;
+          margin: 0 auto;
+          background-color: #f2f2f7;
+          box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 16px 48px rgba(0, 0, 0, 0.12);
+          transform: translateZ(0);
+        }
+      }
+      @media (min-width: 520px) and (prefers-color-scheme: dark) {
+        html,
+        body {
+          background-color: #1c1c1e;
+        }
+        #root {
+          background-color: #000;
+          box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 16px 48px rgba(0, 0, 0, 0.6);
+        }
+      }
+
+      /* Theme forced in Settings → Appearance: <html data-theme="light|dark"> (set by the inline
+         script above and src/features/appearance/platform.web.ts) beats prefers-color-scheme.
+         No attribute = follow the system (rules above). */
+      html[data-theme='light'],
+      html[data-theme='light'] body {
+        background-color: #f2f2f7;
+        color: #000;
+      }
+      html[data-theme='dark'],
+      html[data-theme='dark'] body {
+        background-color: #000;
+        color: #fff;
+      }
+      html[data-theme='light'] .boot {
+        text-shadow: 0 0 28px rgba(11, 122, 83, 0.35);
+      }
+      html[data-theme='dark'] .boot {
+        text-shadow: 0 0 28px rgba(75, 227, 167, 0.55);
+      }
+      @media (min-width: 520px) {
+        html[data-theme='light'],
+        html[data-theme='light'] body {
+          background-color: #e5e5ea;
+        }
+        html[data-theme='light'] #root {
+          background-color: #f2f2f7;
+          box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 16px 48px rgba(0, 0, 0, 0.12);
+        }
+        html[data-theme='dark'],
+        html[data-theme='dark'] body {
+          background-color: #1c1c1e;
+        }
+        html[data-theme='dark'] #root {
+          background-color: #000;
+          box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 16px 48px rgba(0, 0, 0, 0.6);
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <noscript>Hãy bật JavaScript để dùng AuraFit.</noscript>
+    <div id="root"><div class="boot" aria-hidden="true">AuraFit</div></div>
+  </body>
+</html>

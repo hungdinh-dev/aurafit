@@ -6,8 +6,17 @@ import { kv } from '@/lib/storage';
 
 const IDS_KEY = 'aurafit.water-reminder-ids';
 
+/**
+ * Whether this build can deliver reminders. Native: local notifications. Web: not yet – browsers
+ * cannot schedule local notifications, and Web Push (server-sent, iPhone only once the PWA is on
+ * the Home Screen) arrives in W4. Until then the web functions below are silent no-ops (no
+ * permission prompt); settings can use this flag to say reminders come later on the web.
+ */
+export const remindersAvailable = Platform.OS !== 'web';
+
 /** Cancels the water reminders scheduled earlier today. */
 export async function cancelWaterReminders(): Promise<void> {
+  if (!remindersAvailable) return;
   const raw = kv.getString(IDS_KEY);
   kv.remove(IDS_KEY);
   if (!raw) return;
@@ -42,7 +51,7 @@ export async function scheduleWaterReminders(input: {
   body: string;
 }): Promise<number> {
   await cancelWaterReminders();
-  if (!input.enabled || Platform.OS === 'web') return 0;
+  if (!input.enabled || !remindersAvailable) return 0;
   const perm = await Notifications.getPermissionsAsync();
   if (!perm.granted) {
     const asked = await Notifications.requestPermissionsAsync();

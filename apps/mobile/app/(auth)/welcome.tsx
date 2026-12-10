@@ -2,24 +2,22 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { AuraLogo, DevConfigWarning, LanguageToggle } from '@/features/auth/components';
+import { AuraLogo, DevConfigWarning, GoogleButton, LanguageToggle } from '@/features/auth/components';
 import { authErrorMessage } from '@/features/auth/errors';
-import { useSignInWithGoogle } from '@/lib/auth';
+import { useGoogleSignIn } from '@/features/auth/useGoogleSignIn';
+import { InstallBanner } from '@/features/pwa/components/InstallBanner';
 import { isSupabaseConfigured } from '@/lib/supabase';
-import { Button, Screen, Text, haptics, spacing } from '@/ui';
+import { Button, Screen, Text, spacing } from '@/ui';
 
-/** Welcome & sign-in entry (mockup: Welcome.dc.html, screen 15 – ONB-01, ONB-02). */
+/**
+ * Welcome & sign-in entry (mockup: Welcome.dc.html, screen 15 – ONB-01, ONB-02).
+ * Web hides Google until the project has the provider enabled; email (screen 64) is then the
+ * primary action.
+ */
 export default function WelcomeScreen() {
   const { t } = useTranslation(['auth', 'common']);
   const router = useRouter();
-  const google = useSignInWithGoogle();
-
-  const onGoogle = () =>
-    google.mutate(undefined, {
-      onSuccess: (result) => {
-        if (result === 'success') haptics.success();
-      },
-    });
+  const google = useGoogleSignIn();
 
   return (
     <Screen contentStyle={styles.content} gap={spacing.xl}>
@@ -41,22 +39,19 @@ export default function WelcomeScreen() {
       </View>
 
       <View style={styles.actions}>
+        {/* Web, not installed: install before signing in (screen 37 · PWA-01). Native: nothing. */}
+        <InstallBanner placement="welcome" />
         <DevConfigWarning />
-        <Button
-          title={t('auth:google')}
-          variant="inverted"
-          symbol="g.circle.fill"
-          loading={google.isPending}
-          disabled={!isSupabaseConfigured}
-          onPress={onGoogle}
-        />
+        {google.available ? (
+          <GoogleButton loading={google.loading} disabled={!isSupabaseConfigured} onPress={google.start} />
+        ) : null}
         <Button
           title={t('auth:email')}
-          variant="gray"
+          variant={google.available ? 'gray' : 'filled'}
           disabled={!isSupabaseConfigured}
           onPress={() => router.push('/sign-in')}
         />
-        {google.isError ? (
+        {google.error ? (
           <Text variant="footnote" color="destructive" align="center">
             {authErrorMessage(google.error, t)}
           </Text>

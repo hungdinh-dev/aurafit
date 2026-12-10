@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>AuraFit – Tóm tắt buổi tập</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>
+body{margin:0}
+.af{--font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue','Segoe UI',Roboto,sans-serif;--num:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,sans-serif;font-family:var(--font);color:var(--label);background:var(--bg);-webkit-font-smoothing:antialiased;box-sizing:border-box}
+.af *{box-sizing:border-box}
+.af.dark{--bg:#000000;--bg-elev:#0E0E10;--surface:#1C1C1E;--surface-2:#2C2C2E;--surface-3:#3A3A3C;--label:#FFFFFF;--label-2:#A1A1A8;--label-3:#8E8E93;--sep:#38383A;--fill:rgba(120,120,128,0.32);--fill-2:rgba(120,120,128,0.20);--accent:#4BE3A7;--accent-text:#4BE3A7;--on-accent:#00140C;--accent-soft:rgba(75,227,167,0.16);--success:#30D158;--warning:#FFB340;--danger:#FF6961;--danger-soft:rgba(255,69,58,0.16);--info:#5AB0FF;--protein:#8F84FF;--carb:#5AB0FF;--fat:#FFB36B;--sugar:#F58FB4;--water:#40C8E0;--sleep:#A79FFF;--fiber:#7BD88F;--rec-0:#4BE3A7;--rec-1:#6E6B7C;--rec-2:#A0678F;--rec-3:#D0577F;--rec-4:#FF6A8A;--glass-bg:rgba(28,28,30,0.72);--glass-solid:#2C2C2E;--glass-border:rgba(255,255,255,0.22);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.16),0 10px 30px rgba(0,0,0,0.5);--accent-glass:rgba(75,227,167,0.88);--scrim:rgba(0,0,0,0.55);--shadow-card:none}
+.af.light{--bg:#F2F2F7;--bg-elev:#FFFFFF;--surface:#FFFFFF;--surface-2:#F2F2F7;--surface-3:#E5E5EA;--label:#000000;--label-2:#636366;--label-3:#6E6E73;--sep:#D1D1D6;--fill:rgba(120,120,128,0.16);--fill-2:rgba(120,120,128,0.10);--accent:#0B7A53;--accent-text:#096B49;--on-accent:#FFFFFF;--accent-soft:rgba(11,122,83,0.10);--success:#1B7F37;--warning:#B25000;--danger:#D70015;--danger-soft:rgba(215,0,21,0.08);--info:#0062CC;--protein:#5E52E0;--carb:#1A6DBF;--fat:#A8590F;--sugar:#B83A72;--water:#08758C;--sleep:#6F63E0;--fiber:#2B7A3E;--rec-0:#12A272;--rec-1:#A9A6B8;--rec-2:#C27AA8;--rec-3:#D9507B;--rec-4:#E8335F;--glass-bg:rgba(250,250,252,0.72);--glass-solid:#FFFFFF;--glass-border:rgba(0,0,0,0.08);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.9),0 8px 24px rgba(0,0,0,0.10);--accent-glass:rgba(11,122,83,0.92);--scrim:rgba(0,0,0,0.28);--shadow-card:0 1px 2px rgba(0,0,0,0.04)}
+.af .glass{background:var(--glass-bg);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:0.5px solid var(--glass-border);box-shadow:var(--glass-shadow)}
+.af .glass-accent{background:var(--accent-glass);color:var(--on-accent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:0.5px solid rgba(255,255,255,0.45);box-shadow:inset 0 1px 0 rgba(255,255,255,0.5),0 10px 26px rgba(75,227,167,0.28)}
+@media (prefers-reduced-transparency: reduce){.af .glass{background:var(--glass-solid);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media (prefers-contrast: more){.af .glass{background:var(--glass-solid);border:1px solid var(--label-3)}}
+.af .num{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
+.af a{color:var(--accent-text);text-decoration:none}
+.af .scroll{overflow-y:auto;scrollbar-width:none}
+.af .scroll::-webkit-scrollbar{display:none}
+.af .scroll>*{flex-shrink:0}
+.af button{font-family:inherit;cursor:pointer}
+.af :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Bổ sung chung cho nhóm màn lõi (61–67) */
+.af.dark{--seg-on:var(--surface-3);--seg-shadow:none;--warning-soft:rgba(255,179,64,0.14);--success-soft:rgba(48,209,88,0.14);--track:var(--surface-3);--photo:#4A4220;--photo-ink:#C9B98A}
+.af.light{--seg-on:var(--surface);--seg-shadow:0 1px 3px rgba(0,0,0,0.12);--warning-soft:rgba(178,80,0,0.08);--success-soft:rgba(27,127,55,0.08);--track:var(--surface-3);--photo:#E8DDBF;--photo-ink:#6B5A2E}
+.af button{color:var(--label);font-size:inherit}
+.af h1,.af h2,.af h3,.af p,.af fieldset{margin:0}
+.af fieldset{border:0;padding:0;min-width:0}
+.af legend{padding:0}
+.af .h1{font-size:34px;font-weight:700;line-height:1.12}
+.af .hbtn{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;color:var(--label);padding:0;flex:none}
+.af .card{background:var(--surface);border-radius:26px;box-shadow:var(--shadow-card);overflow:hidden}
+.af .cap{font-size:13px;line-height:1.4;color:var(--label-2)}
+.af .sec{font-size:13px;line-height:1.3;color:var(--label-2);padding:0 16px}
+.af .seg{display:flex;background:var(--fill-2);border-radius:12px}
+.af .seg button{flex:1;min-width:0;height:44px;padding:3px;border:0;background:none;font-size:15px;color:var(--label)}
+.af .seg button>span{display:flex;align-items:center;justify-content:center;height:100%;border-radius:9px;white-space:nowrap}
+.af .stp{width:44px;height:44px;flex:none;border:0;border-radius:22px;background:var(--fill);color:var(--label);display:flex;align-items:center;justify-content:center;padding:0}
+.af .btn{height:50px;border-radius:25px;border:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:600;padding:0 18px;white-space:nowrap}
+.af .btn-pri{background:var(--accent);color:var(--on-accent)}
+.af .btn-sec{background:var(--fill);color:var(--label)}
+.af .btn-danger{background:var(--danger-soft);color:var(--danger)}
+.af .sw{width:59px;height:44px;padding:0 4px;border:0;background:none;display:flex;align-items:center;flex:none}
+.af .sw>span{width:51px;height:31px;border-radius:16px;padding:2px;display:flex}
+.af .sw>span>span{width:27px;height:27px;border-radius:14px;background:#FFFFFF;box-shadow:0 2px 6px rgba(0,0,0,0.2)}
+.af .row{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 16px}
+.af .act{width:100%;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 16px;border:0;background:none;text-align:left;color:var(--label);font-size:17px}
+.af .bar{position:absolute;left:16px;right:16px;bottom:26px;border-radius:33px;padding:8px;display:flex;align-items:center;gap:8px;z-index:5}
+.af .toast{position:absolute;left:16px;right:16px;border-radius:18px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:10px;min-height:56px;font-size:15px;color:var(--label);z-index:9}
+.af .link{background:none;border:0;padding:0 10px;min-height:44px;min-width:44px;color:var(--accent-text);font-size:15px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.af .chip{min-height:44px;padding:0 14px;border-radius:22px;border:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:500;white-space:nowrap}
+.af .input{width:100%;height:50px;border-radius:14px;border:0;background:var(--surface-2);color:var(--label);padding:0 16px;font-size:17px;font-family:inherit;outline:none}
+.af.light .input{background:var(--surface);border:0.5px solid var(--sep)}
+.af .input::placeholder{color:var(--label-2)}
+.af .input:focus-visible{outline:2px solid var(--accent);outline-offset:0}
+.af .scrim{position:absolute;inset:0;background:var(--scrim);z-index:7}
+.af .sheet{position:absolute;left:0;right:0;bottom:0;background:var(--bg-elev);border-radius:34px 34px 0 0;padding:8px 16px 34px;z-index:8;display:flex;flex-direction:column;gap:12px}
+.af .grab{align-self:center;width:36px;height:5px;border-radius:3px;background:var(--label-3);flex:none}
+.af .dialog{position:absolute;left:28px;right:28px;background:var(--bg-elev);border-radius:26px;padding:20px 16px 12px;z-index:8;display:flex;flex-direction:column;gap:8px;box-shadow:0 20px 60px rgba(0,0,0,0.35)}
+.af .tile{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none;background:var(--fill-2)}
+.af .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.af .track{height:4px;border-radius:2px;background:var(--track);overflow:hidden}
+.af .track>span{display:block;height:100%;border-radius:2px}
+.af .stat{background:var(--surface);border-radius:22px;box-shadow:var(--shadow-card);padding:14px 16px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.af .rpe{height:48px;border:0;border-radius:14px;font-size:17px}
+.af textarea.input{height:64px;padding:12px 16px;resize:none;line-height:1.4}
+</style></helmet>
+<div class="{{ themeClass }}" style="width: 390px; height: 1400px; position: relative; overflow: hidden">
+  <div style="padding: 12px 16px 112px; display: flex; flex-direction: column; gap: 12px">
+
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <a href="Workout.dc.html" class="glass hbtn" aria-label="Quay lại buổi tập">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+      <button class="glass hbtn" onClick="{{ share }}" aria-label="Tạo ảnh chia sẻ buổi tập">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="M7.5 7.5L12 3l4.5 4.5"></path><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"></path></svg></button>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 4px; margin-top: -4px">
+      <span class="cap" style="font-size: 15px">Thứ Sáu, 13/11 · 17:32 – 18:24 · Gym</span>
+      <h1 class="h1">Xong buổi Thân trên</h1>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 6px 6px 6px 14px; border-radius: 18px; background: var(--surface)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="color: var(--label-2); flex: none"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 7.6v.1"></path></svg>
+      <span style="flex: 1; font-size: 15px; line-height: 1.35">3 set Đẩy cáp tay sau chưa làm, sẽ ghi là bỏ qua.</span>
+      <a href="Workout.dc.html" class="link">Tập nốt</a>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{ stats }}" as="s" hint-placeholder-count="4">
+          <div class="stat">
+            <span class="cap">{{ s.label }}</span>
+            <span><span class="num" style="font-size: 28px">{{ s.value }}</span><span style="font-size: 15px; color: var(--label-2)"> {{ s.unit }}</span></span>
+            <span style="font-size: 13px; line-height: 1.35; color: {{ s.deltaColor }}">{{ s.delta }}</span>
+          </div>
+        </sc-for>
+      </div>
+      <p class="cap" style="padding: 0 16px"><span aria-hidden="true">▲▼ </span>So với buổi Thân trên lần trước, thứ Hai 9/11 (5.640 kg · 18 set · 55 phút).</p>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 6px 6px 6px 14px; border-radius: 18px; background: var(--fill-2)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" style="color: var(--accent-text); flex: none"><path d="M13 2.5L4.5 13.5h6.5l-1 8 8.5-11h-6.5z"></path></svg>
+      <span style="flex: 1; display: flex; flex-direction: column; gap: 1px">
+        <span style="font-size: 15px; font-weight: 600">+12 điểm hôm nay</span>
+        <span class="cap">Tập 12/15 vì xong 16/19 set · điểm ngày 66 → 78</span>
+      </span>
+      <a href="ScoreBreakdown.dc.html" class="link">Xem</a>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span class="sec">PR mới</span>
+      <section class="card" aria-label="Kỷ lục mới">
+        <sc-for list="{{ prs }}" as="p" hint-placeholder-count="2">
+          <div style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 16px; border-top: {{ p.border }}">
+            <span class="tile" style="background: var(--accent-soft); color: var(--accent-text)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5.5"></circle><path d="M8.6 13.3L7 21l5-2.8 5 2.8-1.6-7.7"></path></svg></span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 17px">{{ p.name }}</span>
+              <span class="cap">{{ p.detail }}</span>
+            </span>
+            <span style="height: 24px; padding: 0 9px; border-radius: 12px; display: flex; align-items: center; font-size: 12px; font-weight: 700; background: var(--accent-soft); color: var(--accent-text)">{{ p.kind }}</span>
+          </div>
+        </sc-for>
+      </section>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span class="sec">Nhóm cơ đã tập · số set</span>
+      <section class="card">
+        <div style="padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 8px">
+          <sc-for list="{{ muscles }}" as="m" hint-placeholder-count="5">
+            <div style="display: flex; align-items: center; gap: 12px">
+              <span style="width: 112px; flex: none; font-size: 15px">{{ m.name }}</span>
+              <span class="track" aria-hidden="true" style="flex: 1; height: 8px; border-radius: 4px"><span style="width: {{ m.w }}; border-radius: 4px; background: var(--accent)"></span></span>
+              <span class="num" style="width: 48px; flex: none; text-align: right; font-size: 15px">{{ m.sets }}</span>
+            </div>
+          </sc-for>
+          <p class="cap">Cơ phụ tính ½ set · cần khoảng 48 giờ để hồi phục.</p>
+        </div>
+        <a href="Recovery.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 16px; border-top: 0.5px solid var(--sep); font-size: 17px; font-weight: 600">
+          <span style="flex: 1">Xem bản đồ hồi phục</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a>
+      </section>
+    </div>
+
+    <fieldset style="display: flex; flex-direction: column; gap: 8px">
+      <legend class="sec" style="margin-bottom: 8px">Cả buổi nặng cỡ nào? RPE 1–10 · không bắt buộc</legend>
+      <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{ rpe }}" as="r" hint-placeholder-count="10">
+          <button class="rpe num" onClick="{{ r.pick }}" aria-pressed="{{ r.pressed }}" aria-label="{{ r.aria }}" style="background: {{ r.bg }}; color: {{ r.color }}">{{ r.n }}</button>
+        </sc-for>
+      </div>
+      <p aria-live="polite" style="font-size: 15px; padding: 0 16px; color: var(--label-2)">{{ rpeText }}</p>
+    </fieldset>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <label for="wk-note" class="sec">Ghi chú</label>
+      <textarea id="wk-note" class="input" placeholder="Ví dụ: vai trái hơi mỏi ở set cuối"></textarea>
+    </div>
+  </div>
+
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div class="glass toast" role="status" style="bottom: 108px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.7 2.7L16 9.5"></path></svg>
+      <span style="flex: 1">Đã tạo ảnh chia sẻ, không kèm cân nặng cơ thể</span>
+      <button class="link" onClick="{{ closeToast }}">Đóng</button>
+    </div>
+  </sc-if>
+
+  <div class="glass bar">
+    <a href="Main.dc.html" class="btn btn-pri" style="flex: 1">Lưu buổi tập</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":1400}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { rpe: 7, toast: false };
+  }
+  renderVals() {
+    const t = this.props.theme ?? 'dark';
+    const st = this.state;
+    const stats = [
+      { label: 'Thời lượng', value: '52', unit: 'phút', delta: '▼ 3 phút · nhanh hơn', deltaColor: 'var(--label-2)' },
+      { label: 'Số set', value: '16', unit: '/ 19', delta: '▼ 2 set · ít hơn', deltaColor: 'var(--label-2)' },
+      { label: 'Tổng khối lượng', value: '6.079', unit: 'kg', delta: '▲ 439 kg · tăng 7,8 %', deltaColor: 'var(--success)' },
+      { label: 'PR mới', value: '2', unit: 'kỷ lục', delta: 'Đẩy ngực · Kéo xô', deltaColor: 'var(--label-2)' }
+    ];
+    const prs = [
+      { name: 'Đẩy ngực ngang tạ đòn', detail: '62,5 kg × 9 · 1RM ước tính 81 kg (trước 80)', kind: '1RM' },
+      { name: 'Kéo xô', detail: '52,5 kg × 9 · nặng nhất từ trước tới nay (trước 50)', kind: 'Tạ' }
+    ].map((p, i) => Object.assign(p, { border: i === 0 ? '0' : '0.5px solid var(--sep)' }));
+    const muscles = [
+      { name: 'Vai', sets: '8', v: 8 },
+      { name: 'Lưng', sets: '6', v: 6 },
+      { name: 'Ngực', sets: '4', v: 4 },
+      { name: 'Tay sau (phụ)', sets: '3,5', v: 3.5 },
+      { name: 'Tay trước (phụ)', sets: '3', v: 3 }
+    ].map((m) => Object.assign(m, { w: Math.round((m.v / 10) * 100) + '%' }));
+    const desc = {
+      1: 'Rất nhẹ, như khởi động', 2: 'Rất nhẹ', 3: 'Nhẹ', 4: 'Nhẹ, thở vẫn đều', 5: 'Vừa sức',
+      6: 'Vừa, còn khoảng 4 rep mỗi set', 7: 'Nặng, còn khoảng 3 rep mỗi set', 8: 'Nặng, còn khoảng 2 rep mỗi set',
+      9: 'Rất nặng, chỉ còn 1 rep', 10: 'Hết sức, không thêm được rep nào'
+    };
+    const rpe = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => {
+      const on = st.rpe === n;
+      return {
+        n,
+        aria: 'RPE ' + n + ': ' + desc[n],
+        pressed: on ? 'true' : 'false',
+        bg: on ? 'var(--accent)' : 'var(--fill-2)',
+        color: on ? 'var(--on-accent)' : 'var(--label)',
+        pick: () => this.setState({ rpe: on ? 0 : n })
+      };
+    });
+    return {
+      themeClass: 'af ' + (t === 'light' ? 'light' : 'dark'),
+      stats, prs, muscles, rpe,
+      rpeText: st.rpe ? st.rpe + ' · ' + desc[st.rpe] : 'Chưa chọn. Chạm một số để app chỉnh tải buổi sau.',
+      share: () => this.setState({ toast: true }),
+      closeToast: () => this.setState({ toast: false }),
+      hasToast: st.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

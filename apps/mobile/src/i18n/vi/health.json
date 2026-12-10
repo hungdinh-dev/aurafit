@@ -56,7 +56,13 @@
     "denied": "Chưa được cấp quyền. Mở ứng dụng Sức khoẻ để cho phép AuraFit.",
     "granted": "Đã kết nối Apple Health.",
     "connected": "Đã kết nối",
-    "notConnected": "Chưa kết nối"
+    "notConnected": "Chưa kết nối",
+    "web": {
+      "title": "Apple Health không dùng được trên trình duyệt",
+      "body": "Trình duyệt không đọc được dữ liệu từ Apple Health. Bạn ghi cân nặng và giấc ngủ bằng tay trong màn Sức khoẻ – chỉ mất vài giây.",
+      "logManually": "Ghi cân nặng và giấc ngủ",
+      "note": "Kết nối Apple Health sẽ có trong ứng dụng iPhone."
+    }
   },
   "reminders": {
     "waterTitle": "Đến giờ uống nước",

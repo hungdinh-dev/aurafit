@@ -35,7 +35,7 @@ Cập nhật 16/11/2026, nhánh `feat/m0-finish`. Tiêu chí của M0 (implement
    - để ở chế độ **Testing** và thêm Gmail của bạn vào **Test users**.
 3. Vào **Clients → Create client**:
    - Application type: **Web application**;
-   - Authorized redirect URIs: `https://xtqdgpwgeifjvwcudtom.supabase.co/auth/v1/callback`.
+   - Authorized redirect URIs: `https://benfpcvucjkcfsjvuflv.supabase.co/auth/v1/callback`.
 
    Tạo xong bạn có **Client ID** và **Client secret**.
 4. Vào Supabase Dashboard → **Authentication → Sign In / Providers → Google**:

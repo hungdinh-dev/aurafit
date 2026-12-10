@@ -2,11 +2,12 @@ import { nutrition, time } from '@aurafit/core';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActionSheetIOS, Alert, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { localNowMin, localToday } from '@/features/coach/lib/clock';
 import { useFormat } from '@/features/coach/lib/format';
 import { MEAL_SLOTS, asMealSlot, slotForTime, type MealSlot } from '@/features/nutrition/analysis';
+import { useIsOnline } from '@/features/pwa/useIsOnline';
 import {
   useLogSavedFood,
   useRecentMeals,
@@ -25,9 +26,10 @@ import {
   ListRow,
   SegmentedControl,
   SheetContent,
-  Symbol,
+  SymbolIcon,
   Text,
   TextField,
+  dialog,
   haptics,
   spacing,
   useTheme,
@@ -37,7 +39,9 @@ import {
 
 /** Thêm món (sheet – NUT-02/04/05/06/07/10). */
 export default function AddFoodSheet() {
-  const { t } = useTranslation(['nutrition', 'common', 'today']);
+  const { t } = useTranslation(['nutrition', 'common', 'today', 'pwa']);
+  // Photos and AI analysis need a connection; My foods / recent / barcode entry still work offline.
+  const online = useIsOnline();
   const router = useRouter();
   const { colors } = useTheme();
   const f = useFormat();
@@ -82,23 +86,14 @@ export default function AddFoodSheet() {
   const logFood = (food: SavedFood, portion: number) =>
     logSaved.mutate({ food, portion, slot }, { onSuccess: () => done(slot), onError: fail });
 
-  const choosePortion = (food: SavedFood) => {
-    const options = nutrition.PORTION_MULTIPLIERS.map((p) => `×${f.num(p, 1)}`);
-    const title = t('nutrition:add.portionTitle', { name: food.name });
-    if (Platform.OS === 'ios') {
-      ActionSheetIOS.showActionSheetWithOptions(
-        { title, options: [...options, t('common:actions.cancel')], cancelButtonIndex: options.length },
-        (i) => {
-          const p = nutrition.PORTION_MULTIPLIERS[i];
-          if (p !== undefined) logFood(food, p);
-        },
-      );
-    } else {
-      Alert.alert(title, undefined, [
-        ...nutrition.PORTION_MULTIPLIERS.slice(0, 2).map((p) => ({ text: `×${f.num(p, 1)}`, onPress: () => logFood(food, p) })),
-        { text: t('common:actions.cancel'), style: 'cancel' as const },
-      ]);
-    }
+  // iOS: action sheet · Android: alert with the first 2 portions · web: drawn sheet (dialog.web.tsx).
+  const choosePortion = async (food: SavedFood) => {
+    const portion = await dialog.choose({
+      title: t('nutrition:add.portionTitle', { name: food.name }),
+      options: nutrition.PORTION_MULTIPLIERS.map((p) => ({ label: `×${f.num(p, 1)}`, value: p })),
+      cancelLabel: t('common:actions.cancel'),
+    });
+    if (portion != null) logFood(food, portion);
   };
 
   const repeatMeal = (meal: MealWithItems) =>
@@ -135,11 +130,17 @@ export default function AddFoodSheet() {
       />
 
       <View style={styles.actions}>
-        <ActionTile symbol="camera.fill" label={t('nutrition:add.photo')} prominent onPress={() => void takePhoto('camera')} />
-        <ActionTile symbol="photo.on.rectangle" label={t('nutrition:add.library')} onPress={() => void takePhoto('library')} />
-        <ActionTile symbol="text.bubble.fill" label={t('nutrition:add.describe')} onPress={() => router.replace({ pathname: '/food/text', params: { slot } })} />
+        <ActionTile symbol="camera.fill" label={t('nutrition:add.photo')} prominent disabled={!online} onPress={() => void takePhoto('camera')} />
+        <ActionTile symbol="photo.on.rectangle" label={t('nutrition:add.library')} disabled={!online} onPress={() => void takePhoto('library')} />
+        <ActionTile symbol="text.bubble.fill" label={t('nutrition:add.describe')} disabled={!online} onPress={() => router.replace({ pathname: '/food/text', params: { slot } })} />
         <ActionTile symbol="barcode.viewfinder" label={t('nutrition:add.barcode')} onPress={() => router.replace({ pathname: '/food/barcode', params: { slot } })} />
       </View>
+
+      {!online ? (
+        <Text variant="footnote" color="secondary">
+          {t('pwa:offline.needsNetwork')}
+        </Text>
+      ) : null}
 
       {!user ? (
         <Text variant="footnote" color="secondary">
@@ -173,9 +174,9 @@ export default function AddFoodSheet() {
               const first = best.parts[0];
               const food = (saved.data ?? []).find((x) => x.id === first?.foodId);
               if (food && first && best.parts.length === 1) logFood(food, first.portion);
-              else if (food) choosePortion(food);
+              else if (food) void choosePortion(food);
             }}
-            trailing={<Symbol name="plus.circle.fill" size={26} color="tint" />}
+            trailing={<SymbolIcon name="plus.circle.fill" size={26} color="tint" />}
           />
         </GroupedList>
       ) : null}
@@ -193,7 +194,7 @@ export default function AddFoodSheet() {
             accessibilityHint={t('nutrition:add.repeatA11y')}
             disabled={busy}
             onPress={() => repeatMeal(lastSameSlot)}
-            trailing={<Symbol name="plus.circle.fill" size={26} color="tint" />}
+            trailing={<SymbolIcon name="plus.circle.fill" size={26} color="tint" />}
           />
         </GroupedList>
       ) : null}
@@ -210,10 +211,17 @@ export default function AddFoodSheet() {
             }
             accessibilityLabel={t('nutrition:add.logA11y', { name: food.name })}
             disabled={busy}
-            onPress={() => choosePortion(food)}
-            trailing={<Symbol name="plus.circle.fill" size={26} color="tint" />}
+            onPress={() => void choosePortion(food)}
+            trailing={<SymbolIcon name="plus.circle.fill" size={26} color="tint" />}
           />
         ))}
+        {user ? (
+          <ListRow
+            title={t('nutrition:add.seeAll')}
+            accessibilityLabel={t('nutrition:add.seeAllA11y')}
+            onPress={() => router.replace({ pathname: '/food/my-foods', params: { slot } })}
+          />
+        ) : null}
       </GroupedList>
 
       {recentMeals.length > 0 ? (
@@ -240,24 +248,28 @@ function ActionTile({
   label,
   onPress,
   prominent,
+  disabled = false,
 }: {
   symbol: SFSymbol;
   label: string;
   onPress: () => void;
   prominent?: boolean;
+  disabled?: boolean;
 }) {
   const { colors } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
       onPress={() => {
         haptics.light();
         onPress();
       }}
-      style={({ pressed }) => [styles.tile, { opacity: pressed ? 0.7 : 1 }]}>
+      style={({ pressed }) => [styles.tile, { opacity: disabled ? 0.4 : pressed ? 0.7 : 1 }]}>
       <View style={[styles.tileIcon, { backgroundColor: prominent ? colors.tint : colors.surfaceNested }]}>
-        <Symbol name={symbol} size={22} color={prominent ? colors.onTint : colors.label} weight="semibold" />
+        <SymbolIcon name={symbol} size={22} color={prominent ? colors.onTint : colors.label} weight="semibold" />
       </View>
       <Text variant="caption" align="center" numberOfLines={2}>
         {label}

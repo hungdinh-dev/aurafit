@@ -1,0 +1,167 @@
+{
+  "offline": {
+    "title": "You're offline",
+    "subtitle": "You can still see what's loaded. New changes sync when you're back online.",
+    "waiting_one": "{{count}} change waiting to sync",
+    "waiting_other": "{{count}} changes waiting to sync",
+    "needsNetwork": "Food photos and AI analysis need a connection.",
+    "keepOpen": "Keep the app open until syncing is done – closing it now loses unsent changes.",
+    "pill": "Offline",
+    "pillLabel": "You're offline. Show details",
+    "pillLabelWaiting_one": "You're offline, {{count}} change waiting to sync. Show details",
+    "pillLabelWaiting_other": "You're offline, {{count}} changes waiting to sync. Show details",
+    "collapse": "Collapse",
+    "backOnline": "Back online"
+  },
+  "sync": {
+    "syncing_one": "Syncing {{count}} change",
+    "syncing_other": "Syncing {{count}} changes",
+    "progress": "{{done}}/{{total}}",
+    "progressLabel": "Sync progress",
+    "synced": "All synced",
+    "failed_one": "{{count}} change couldn't be sent",
+    "failed_other": "{{count}} changes couldn't be sent",
+    "failedBody": "Open it again and save once the connection is stable.",
+    "dismiss": "Close sync message",
+    "showList_one": "Show {{count}} change",
+    "showList_other": "Show {{count}} changes",
+    "hideList": "Hide list",
+    "listLabel": "Changes waiting to sync",
+    "item": "{{kind}} · {{time}}",
+    "state": {
+      "waiting": "Waiting to sync",
+      "sending": "Sending…",
+      "done": "Synced",
+      "failed": "Not sent"
+    },
+    "kinds": {
+      "change": "Change",
+      "meal": "Meal",
+      "water": "Water",
+      "workout": "Workout",
+      "task": "Task",
+      "weight": "Weight",
+      "settings": "Settings"
+    }
+  },
+  "update": {
+    "title": "New version available",
+    "body": "Reload to use it. Your workout in progress and saved data are kept.",
+    "requiredTitle": "Reload to open this screen",
+    "requiredBody": "AuraFit was just updated, so this screen couldn't open. Reload to continue – saved data is kept.",
+    "waitingChanges_one": "{{count}} change hasn't been sent yet. Reload after it syncs so nothing is lost.",
+    "waitingChanges_other": "{{count}} changes haven't been sent yet. Reload after they sync so nothing is lost.",
+    "later": "Later",
+    "reload": "Reload"
+  },
+  "banner": {
+    "label": "Install app suggestion",
+    "title": "Install the app on your home screen",
+    "body": "Full screen, one tap from your home screen, and it still opens offline. Reminders are coming in a later version.",
+    "bodyDesktop": "Open AuraFit in its own window, away from your other tabs.",
+    "inAppTitle": "Open in {{browser}} to install",
+    "inAppBody": "The browser inside {{app}} can't install apps.",
+    "howTo": "See how to install",
+    "howToOpen": "See how to open it",
+    "install": "Install app",
+    "hide": "Hide install suggestion",
+    "hidden": "Hidden. The suggestion comes back in 7 days; Install app is always in Settings.",
+    "hiddenSignedOut": "Hidden. The suggestion comes back in 7 days."
+  },
+  "browsers": {
+    "safari": "Safari",
+    "chrome": "Chrome"
+  },
+  "inAppApps": {
+    "other": "another app"
+  },
+  "guide": {
+    "screenTitle": "Install app",
+    "title": "Add AuraFit to your Home Screen",
+    "subtitle": "Takes about 20 seconds, no App Store needed.",
+    "benefitsLabel": "Why install",
+    "benefitFullscreen": "Opens full screen, like a real app",
+    "benefitReminders": "Water and rest-timer reminders (coming soon)",
+    "benefitOffline": "Works offline for what's loaded",
+    "platformLabel": "Choose your device",
+    "platforms": {
+      "ios": "iPhone",
+      "android": "Android",
+      "desktop": "Computer"
+    },
+    "stepsLabel": "Install steps",
+    "stepLabel": "Step {{n}}: {{title}}",
+    "later": "Later",
+    "ios": {
+      "step1Title": "Tap Safari's Share button",
+      "step1Body": "In the bottom bar, tap ••• and then Share. If the bar already shows the Share icon, tap it directly.",
+      "step2Title": "Choose “Add to Home Screen”",
+      "step2Body": "Swipe the Share sheet up to find it. Keep “Open as Web App” on, then tap Add.",
+      "step3Title": "Open from the AuraFit icon",
+      "step3Body": "From now on, open the app from its Home Screen icon, not from a Safari tab.",
+      "otherBrowser": "Using Chrome, Edge or Firefox? Tap the Share button next to the address bar and choose “Add to Home Screen” (iOS 16.4 or later), or open this page in Safari.",
+      "notesTitle": "Good to know before installing",
+      "noteSignIn": "<bold>Sign in once more</bold> after installing. The installed app has its own storage, separate from Safari. Meals you logged stay on the server.",
+      "noteNotifications": "<bold>On iPhone only the installed app can get notifications</bold>, which upcoming reminders need.",
+      "signInToggle": "Installed – show how to sign in",
+      "signInTitle": "Sign in to the installed app",
+      "signInStep1": "Close Safari and open AuraFit from your Home Screen.",
+      "signInStep2": "Enter your email and get a 6-digit code.",
+      "signInStep3": "Your diary, streak and goals load automatically."
+    },
+    "android": {
+      "install": "Install app",
+      "installWaiting": "Waiting for Chrome to confirm…",
+      "installHint": "Chrome asks you to confirm. Once installed, AuraFit has its own icon and appears in your app list.",
+      "manualCaption": "No install dialog? Install from the Chrome menu",
+      "step1Title": "Tap ⋮ in the top-right corner",
+      "step1Body": "Chrome's menu sits next to the address bar.",
+      "step2Title": "Choose “Install app”",
+      "step2Body": "Some phones say “Add to Home screen”. Tap Install to confirm.",
+      "note": "On Android the installed app shares Chrome's sign-in, so you don't sign in again."
+    },
+    "desktop": {
+      "install": "Install AuraFit on this computer",
+      "installWaiting": "Waiting for the browser to confirm…",
+      "installHint": "Your browser asks you to confirm. Once installed, AuraFit opens in its own window.",
+      "manualCaption": "Install manually",
+      "chromeTitle": "Chrome, Edge",
+      "chromeBody": "Click the Install icon at the end of the address bar, or open the ⋮ menu and choose Install AuraFit.",
+      "safariTitle": "Safari on Mac",
+      "safariBody": "Open the File menu and choose Add to Dock.",
+      "note": "Firefox on desktop can't install web apps yet – use Chrome, Edge or Safari."
+    },
+    "accepted": "Installed. Open AuraFit from your Home Screen or app list.",
+    "dismissed": "Install cancelled. You can install any time from your browser's menu.",
+    "installed": {
+      "title": "AuraFit is installed",
+      "body": "You're using the installed app: full screen, one tap from your home screen.",
+      "nativeBody": "You're using the AuraFit app on this device – nothing to install."
+    },
+    "visual": {
+      "share": "Share",
+      "copy": "Copy",
+      "addToHome": "Add to Home Screen",
+      "webApp": "Open as Web App",
+      "installApp": "Install app",
+      "newTab": "New tab",
+      "openInBrowser": "Open in browser"
+    }
+  },
+  "inApp": {
+    "title": "Open in {{browser}} to install",
+    "body": "You're viewing AuraFit in {{app}}'s browser. It can't install apps, doesn't get notifications and may not keep you signed in.",
+    "step1": "<bold>Tap ••• or the compass icon</bold> in a corner of the screen.",
+    "step2": "<bold>Choose “Open in browser”</bold> or “Open in Safari”. On Android choose Chrome.",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "copyFailed": "Couldn't copy. Press and hold the link below to copy it.",
+    "linkLabel": "Link to this page",
+    "continueHere": "Continue here",
+    "caption": "Paste the link into {{browser}} and follow the install steps. Continuing here still lets you log meals, but you can't install the app."
+  },
+  "settingsRow": {
+    "title": "Install app",
+    "installed": "Installed"
+  }
+}

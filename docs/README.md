@@ -10,8 +10,13 @@ AuraFit được xây lại từ đầu. Thư mục này là **nguồn sự th�
 | **Toàn bộ chức năng** dạng bảng (mã, ưu tiên, mốc, bảng DB) | [FEATURES.md](FEATURES.md) |
 | **Tính năng mở rộng có nguồn khoa học** (rút từ SmartWorkout & openGym) | [02-features/feature-backlog.md](02-features/feature-backlog.md) |
 | **Màn hình ↔ mã chức năng** (màn nào có, chức năng nào chưa có màn) | [03-design/screen-map.md](03-design/screen-map.md) |
-| **Mã nguồn mockup 35 màn** | [03-design/ui-preview/](03-design/ui-preview/) |
+| **Mã nguồn mockup** (37 màn beta + màn mới 12/2026: app, web, admin) | [03-design/ui-preview/](03-design/ui-preview/) |
+| ⭐ **Mở rộng 12/2026** (rà soát, khảo sát, 61 mã đề xuất, PWA, admin, sáng/tối) – chờ duyệt | [03-design/expansion-2026-12.md](03-design/expansion-2026-12.md) |
+| Khảo sát app & web cùng loại (dinh dưỡng, tập luyện, admin, PWA) | [01-discovery/research/](01-discovery/research/) |
 | **Thiết kế database** theo từng chức năng, có phiên bản | [04-database/README.md](04-database/README.md) |
+| ⭐ **Web app trước** (Expo web + Cloudflare Pages, lộ trình W1–W4, các đợt giao diện) | [03-design/web-first-plan.md](03-design/web-first-plan.md) |
+| Cấu hình backend cho web (auth, email, phân quyền, CSP, môi trường) | [03-design/backend-config-plan.md](03-design/backend-config-plan.md) |
+| Deploy web lên Cloudflare Pages (build, env, header, URL Supabase) | [03-design/web-deploy-cloudflare.md](03-design/web-deploy-cloudflare.md) |
 | **Kế hoạch triển khai** (repo, việc từng mốc) | [03-design/implementation-plan.md](03-design/implementation-plan.md) |
 | Lộ trình M0 → M7 | [03-design/mvp-roadmap.md](03-design/mvp-roadmap.md) |
 | **Kế hoạch ra mắt công khai**, gói Premium, chi phí AI / MCP | [03-design/launch-plan.md](03-design/launch-plan.md) |
@@ -61,8 +66,13 @@ docs/
 │   ├── design-language.md        # HIG + Liquid Glass
 │   ├── mvp-roadmap.md
 │   ├── implementation-plan.md
-│   ├── screen-map.md             # 35 màn ↔ mã chức năng
+│   ├── screen-map.md             # màn ↔ mã chức năng (37 màn beta + màn mới 12/2026)
 │   ├── ui-preview/               # mã nguồn mockup (*.dc.html + canvas.json)
+│   ├── expansion-2026-12.md      # Mở rộng 12/2026 – đề xuất, chờ duyệt
+│   ├── web-first-plan.md         # Web trước: Expo web + Cloudflare Pages, W1–W4
+│   ├── backend-config-plan.md    # Cấu hình Supabase cho web
+│   ├── web-deploy-cloudflare.md  # Deploy lên Cloudflare Pages
+│   ├── audit/                    # Rà soát ý tưởng và các màn đã vẽ
 │   └── launch-plan.md            # Ra mắt công khai, Premium, chi phí AI / MCP
 ├── 04-database/                  # ⭐ Thiết kế DB theo module, có phiên bản
 │   ├── README.md                 # Quy ước, RLS, quy trình phiên bản, sơ đồ quan hệ
@@ -77,4 +87,4 @@ docs/
 - **Chức năng** có mã `NUT-02`, `COA-01`… (trong `FEATURES.md`). Commit, PR và migration ghi mã chức năng liên quan.
 - **Câu hỏi** có mã `Q1.3`; **quyết định** có mã `D-007`.
 - **Đổi schema database** ⇒ migration mới + cập nhật file module trong `04-database/` + một dòng `CHANGELOG.md`, trong cùng PR.
-- **Trạng thái tính năng:** 📝 Đã đặc tả · 🔨 Đang làm · ✅ Xong · ⏸️ Sau MVP.
+- **Trạng thái tính năng:** 📝 Đã đặc tả · 🔨 Đang làm · ✅ Xong · ⏸️ Sau MVP · 💡 Đề xuất, chưa chốt.

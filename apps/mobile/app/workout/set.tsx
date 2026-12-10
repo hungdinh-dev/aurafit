@@ -179,7 +179,7 @@ export default function WorkoutSetScreen() {
           />
         </View>
         <Pressable
-          accessibilityRole="link"
+          accessibilityRole="button"
           onPress={() =>
             router.push({ pathname: '/workout/special-load', params: { exercise: String(exIndex), set: String(setIndex) } })
           }

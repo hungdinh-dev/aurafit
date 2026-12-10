@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>AuraFit – Thông báo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>
+body{margin:0}
+.af{--font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue','Segoe UI',Roboto,sans-serif;--num:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,sans-serif;font-family:var(--font);color:var(--label);background:var(--bg);-webkit-font-smoothing:antialiased;box-sizing:border-box}
+.af *{box-sizing:border-box}
+.af.dark{--bg:#000000;--bg-elev:#0E0E10;--surface:#1C1C1E;--surface-2:#2C2C2E;--surface-3:#3A3A3C;--label:#FFFFFF;--label-2:#A1A1A8;--label-3:#8E8E93;--sep:#38383A;--fill:rgba(120,120,128,0.32);--fill-2:rgba(120,120,128,0.20);--accent:#4BE3A7;--accent-text:#4BE3A7;--on-accent:#00140C;--accent-soft:rgba(75,227,167,0.16);--success:#30D158;--warning:#FFB340;--danger:#FF6961;--danger-soft:rgba(255,69,58,0.16);--info:#5AB0FF;--protein:#8F84FF;--carb:#5AB0FF;--fat:#FFB36B;--sugar:#F58FB4;--water:#40C8E0;--sleep:#A79FFF;--fiber:#7BD88F;--rec-0:#4BE3A7;--rec-1:#6E6B7C;--rec-2:#A0678F;--rec-3:#D0577F;--rec-4:#FF6A8A;--glass-bg:rgba(28,28,30,0.72);--glass-solid:#2C2C2E;--glass-border:rgba(255,255,255,0.22);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.16),0 10px 30px rgba(0,0,0,0.5);--accent-glass:rgba(75,227,167,0.88);--scrim:rgba(0,0,0,0.55);--shadow-card:none}
+.af.light{--bg:#F2F2F7;--bg-elev:#FFFFFF;--surface:#FFFFFF;--surface-2:#F2F2F7;--surface-3:#E5E5EA;--label:#000000;--label-2:#636366;--label-3:#6E6E73;--sep:#D1D1D6;--fill:rgba(120,120,128,0.16);--fill-2:rgba(120,120,128,0.10);--accent:#0B7A53;--accent-text:#096B49;--on-accent:#FFFFFF;--accent-soft:rgba(11,122,83,0.10);--success:#1B7F37;--warning:#B25000;--danger:#D70015;--danger-soft:rgba(215,0,21,0.08);--info:#0062CC;--protein:#5E52E0;--carb:#1A6DBF;--fat:#A8590F;--sugar:#B83A72;--water:#08758C;--sleep:#6F63E0;--fiber:#2B7A3E;--rec-0:#12A272;--rec-1:#A9A6B8;--rec-2:#C27AA8;--rec-3:#D9507B;--rec-4:#E8335F;--glass-bg:rgba(250,250,252,0.72);--glass-solid:#FFFFFF;--glass-border:rgba(0,0,0,0.08);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.9),0 8px 24px rgba(0,0,0,0.10);--accent-glass:rgba(11,122,83,0.92);--scrim:rgba(0,0,0,0.28);--shadow-card:0 1px 2px rgba(0,0,0,0.04)}
+.af .glass{background:var(--glass-bg);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:0.5px solid var(--glass-border);box-shadow:var(--glass-shadow)}
+.af .glass-accent{background:var(--accent-glass);color:var(--on-accent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:0.5px solid rgba(255,255,255,0.45);box-shadow:inset 0 1px 0 rgba(255,255,255,0.5),0 10px 26px rgba(75,227,167,0.28)}
+@media (prefers-reduced-transparency: reduce){.af .glass{background:var(--glass-solid);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media (prefers-contrast: more){.af .glass{background:var(--glass-solid);border:1px solid var(--label-3)}}
+.af .num{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
+.af a{color:var(--accent-text);text-decoration:none}
+.af .scroll{overflow-y:auto;scrollbar-width:none}
+.af .scroll::-webkit-scrollbar{display:none}
+.af .scroll>*{flex-shrink:0}
+.af button{font-family:inherit;cursor:pointer}
+.af :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.af.dark{--seg-on:#3A3A3C;--tint-mint:rgba(75,227,167,0.16);--tint-blue:rgba(90,176,255,0.18);--tint-purple:rgba(167,159,255,0.20);--tint-orange:rgba(255,179,64,0.18);--tint-red:rgba(255,69,58,0.18);--tint-gray:rgba(120,120,128,0.26);--purple:#A79FFF;--red-text:#FF6961;--on-danger:#000000;--knob:0 2px 4px rgba(0,0,0,0.35)}
+.af.light{--seg-on:#FFFFFF;--tint-mint:rgba(11,122,83,0.10);--tint-blue:rgba(0,98,204,0.10);--tint-purple:rgba(94,79,224,0.10);--tint-orange:rgba(178,80,0,0.08);--tint-red:rgba(215,0,21,0.08);--tint-gray:rgba(120,120,128,0.14);--purple:#5E4FE0;--red-text:#D70015;--on-danger:#FFFFFF;--knob:0 2px 4px rgba(0,0,0,0.18),0 0 0 0.5px rgba(0,0,0,0.06)}
+.af{width:390px;position:relative;overflow:hidden}
+.af.dark{color-scheme:dark}
+.af.light{color-scheme:light}
+.af .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.af .page{padding:12px 16px 48px;display:flex;flex-direction:column;gap:24px}
+.af .fill{position:absolute;inset:0}
+.af .top{display:flex;align-items:center;gap:8px;min-height:44px}
+.af .spacer{flex:1}
+.af .hbtn{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;color:var(--label);flex-shrink:0;padding:0}
+.af .hpill{height:44px;border-radius:22px;padding:0 16px;display:flex;align-items:center;gap:6px;color:var(--label);font-size:15px;line-height:20px;font-weight:600;white-space:nowrap}
+.af .hpill:disabled{opacity:0.45;cursor:default}
+.af .lt{margin:0;font-size:34px;line-height:41px;font-weight:700}
+.af .lead{margin:4px 0 0;font-size:15px;line-height:20px;color:var(--label-2)}
+.af .t2{margin:0;font-size:22px;line-height:28px;font-weight:700}
+.af .hl{margin:0;font-size:17px;line-height:22px;font-weight:600}
+.af .body{margin:0;font-size:15px;line-height:21px;color:var(--label-2)}
+.af .sec{display:flex;flex-direction:column;gap:8px}
+.af .cap{margin:0;padding:0 16px;font-size:13px;line-height:18px;font-weight:400;color:var(--label-2)}
+.af .grp{background:var(--surface);border-radius:26px;overflow:hidden;box-shadow:var(--shadow-card)}
+.af .card{background:var(--surface);border-radius:26px;padding:16px;box-shadow:var(--shadow-card)}
+.af .row{display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 16px;margin:0;border:0;border-top:0.5px solid var(--sep);background:transparent;width:100%;text-align:left;color:var(--label);font-size:17px;line-height:22px;font-weight:400;text-decoration:none}
+.af .row.first{border-top:0}
+.af .ic{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px;font-weight:700}
+.af .grow{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.af .sub{font-size:13px;line-height:18px;color:var(--label-2)}
+.af .val{font-size:15px;line-height:20px;color:var(--label-2);flex-shrink:0;text-align:right}
+.af .chev{color:var(--label-3);flex-shrink:0}
+.af .tone-mint{background:var(--tint-mint);color:var(--accent-text)}
+.af .tone-blue{background:var(--tint-blue);color:var(--info)}
+.af .tone-purple{background:var(--tint-purple);color:var(--purple)}
+.af .tone-orange{background:var(--tint-orange);color:var(--warning)}
+.af .tone-red{background:var(--tint-red);color:var(--danger)}
+.af .tone-gray{background:var(--tint-gray);color:var(--label-2)}
+.af .sw{width:51px;height:44px;margin:-6px 0;border:0;padding:0;background:transparent;display:flex;align-items:center;flex-shrink:0}
+.af .sw .tr{width:51px;height:31px;border-radius:16px;padding:2px;display:flex;justify-content:flex-start;background:var(--fill);transition:background .2s}
+.af .sw .tr.on{justify-content:flex-end;background:var(--success)}
+.af .sw .kn{width:27px;height:27px;border-radius:14px;background:#FFFFFF;box-shadow:var(--knob)}
+.af .sw:disabled{cursor:not-allowed}
+.af .sw:disabled .tr{opacity:0.55}
+.af .btn{height:50px;border-radius:25px;border:0;padding:0 20px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;line-height:22px;font-weight:600;text-decoration:none;width:100%;flex-shrink:0;text-align:center}
+.af .btn.pri{background:var(--accent);color:var(--on-accent)}
+.af .btn.sec{background:var(--fill);color:var(--label)}
+.af .btn.ghost{background:transparent;color:var(--accent-text)}
+.af .btn.dng{background:var(--surface);color:var(--danger);box-shadow:var(--shadow-card)}
+.af .btn.dngsoft{background:var(--danger-soft);color:var(--danger)}
+.af .btn.dngfill{background:var(--danger);color:var(--on-danger)}
+.af .btn:disabled{background:var(--fill-2);color:var(--label-2);opacity:0.6;cursor:not-allowed}
+.af .pill{height:44px;border:4px solid transparent;background-clip:padding-box;border-radius:22px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:15px;line-height:20px;font-weight:600;text-decoration:none;flex-shrink:0;white-space:nowrap;background-color:var(--fill);color:var(--label)}
+.af .pill.pri{background-color:var(--accent);color:var(--on-accent)}
+.af .pill.tint{background-color:var(--accent-soft);color:var(--accent-text)}
+.af .pill.line{background-color:transparent;color:var(--danger);box-shadow:inset 0 0 0 1px var(--sep)}
+.af .chip{height:44px;border:4px solid transparent;background-clip:padding-box;border-radius:22px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;font-size:15px;line-height:20px;font-weight:500;white-space:nowrap;flex-shrink:0;background-color:var(--fill-2);color:var(--label)}
+.af .chip.on{background-color:var(--surface);background-image:linear-gradient(var(--accent-soft),var(--accent-soft));color:var(--accent-text);font-weight:600}
+.af .mchip{height:44px;border:8px solid transparent;background-clip:padding-box;border-radius:22px;padding:0 10px;display:inline-flex;align-items:center;gap:4px;font-size:13px;line-height:18px;font-weight:600;white-space:nowrap;flex-shrink:0;background-color:var(--fill-2);color:var(--label-2)}
+.af .mchip.on{background-color:var(--accent-soft);color:var(--accent-text)}
+.af .mchip:disabled{cursor:default}
+.af .seg{display:flex;padding:2px;border-radius:12px;background:var(--fill-2)}
+.af .seg button{flex:1;height:44px;border:0;border-radius:10px;background:transparent;color:var(--label);font-size:15px;line-height:20px;font-weight:500}
+.af .seg button.on{background:var(--seg-on);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,0.12)}
+.af .tag{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:11px;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap;flex-shrink:0}
+.af .tag.ok{background:var(--tint-mint);color:var(--accent-text)}
+.af .tag.warn{background:var(--tint-orange);color:var(--warning)}
+.af .tag.red{background:var(--tint-red);color:var(--red-text)}
+.af .tag.gray{background:var(--fill-2);color:var(--label-2)}
+.af .field{display:flex;flex-direction:column;gap:6px}
+.af .lbl{font-size:13px;line-height:18px;color:var(--label-2);padding-left:4px}
+.af .inp{height:50px;border-radius:14px;border:0.5px solid var(--sep);background:var(--surface-2);color:var(--label);padding:0 14px;font:400 17px/22px var(--font);width:100%}
+.af.light .inp{background:var(--surface)}
+.af .inp::placeholder{color:var(--label-2)}
+.af .check{display:flex;align-items:center;gap:12px;min-height:44px;font-size:15px;line-height:20px;color:var(--label)}
+.af .check input{width:22px;height:22px;margin:0;flex-shrink:0;accent-color:var(--accent)}
+.af .scrim{position:absolute;inset:0;background:var(--scrim);z-index:10}
+.af .sheet{position:absolute;left:0;right:0;bottom:0;z-index:11;background:var(--bg-elev);border-radius:34px 34px 0 0;padding:8px 16px 34px;display:flex;flex-direction:column;gap:16px}
+.af .grab{width:36px;height:5px;border-radius:3px;background:var(--label-3);align-self:center;flex-shrink:0}
+.af .alert{position:absolute;left:32px;right:32px;z-index:11;background:var(--bg-elev);border-radius:26px;padding:20px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.af .toast{position:absolute;left:16px;right:16px;bottom:26px;z-index:12;border-radius:18px;padding:12px 16px;display:flex;align-items:center;gap:10px;font-size:15px;line-height:20px;color:var(--label)}
+.af .mono{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.af .ok-text{color:var(--success)}
+.af .bar{height:6px;border-radius:3px;background:var(--fill);overflow:hidden}
+.af .nrow{padding:12px 16px;border-top:0.5px solid var(--sep)}
+.af .nrow.first{border-top:0}
+.af .nmain{display:flex;align-items:flex-start;gap:12px;width:100%;min-height:44px;padding:0;margin:0;border:0;background:transparent;color:var(--label);text-align:left}
+.af .nic{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.af .nhead{display:flex;align-items:baseline;gap:8px}
+.af .ntitle{flex:1;min-width:0;font-size:15px;line-height:20px;font-weight:400}
+.af .ntitle.unread{font-weight:600}
+.af .ntime{font-size:13px;line-height:18px;color:var(--label-2);flex-shrink:0}
+.af .ndesc{font-size:15px;line-height:20px;color:var(--label-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.af .ndot{width:10px;height:10px;border-radius:5px;flex-shrink:0;margin-top:5px;background:transparent}
+.af .ndot.on{background:var(--accent)}
+.af .nact{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;margin:6px 0 -4px 44px}
+.af .done{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding-left:4px;font-size:15px;line-height:20px;color:var(--label-2)}
+.af .cnt{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--accent);color:var(--on-accent);font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.af .hrow{display:flex;gap:0;margin:-12px -16px 0;padding:0 12px;overflow-x:auto;scrollbar-width:none}
+.af .hrow::-webkit-scrollbar{display:none}
+</style></helmet>
+<div class="{{ themeClass }}" style="height: 1460px">
+  <div class="page">
+    <div class="top">
+      <a href="Main.dc.html" class="hbtn glass" aria-label="Quay lại Hôm nay"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+      <span class="spacer"></span>
+      <sc-if value="{{ hasAny }}" hint-placeholder-val="{{ true }}"><button class="hpill glass" onClick="{{ markAll }}" disabled="{{ noUnread }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12.5l4.5 4.5 8.5-9.5M12 16.5l.5.5 9-10"></path></svg>Đánh dấu đã đọc hết</button></sc-if>
+      <a href="NotifSettings.dc.html" class="hbtn glass" aria-label="Cài đặt thông báo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"></path></svg></a>
+    </div>
+
+    <div>
+      <h1 class="lt">Thông báo</h1>
+      <p class="lead" role="status">{{ unreadText }}</p>
+    </div>
+
+    <sc-if value="{{ hasAny }}" hint-placeholder-val="{{ true }}">
+      <div class="hrow" role="group" aria-label="Lọc theo loại">
+        <sc-for list="{{ chips }}" as="c" hint-placeholder-count="5">
+          <button class="chip {{ c.cls }}" aria-pressed="{{ c.pressed }}" onClick="{{ c.pick }}">{{ c.label }}<sc-if value="{{ c.hasCount }}" hint-placeholder-val="{{ false }}"><span class="cnt">{{ c.count }}<span class="sr"> chưa đọc</span></span></sc-if></button>
+        </sc-for>
+      </div>
+
+      <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+        <section class="sec" aria-label="{{ g.title }}">
+          <h2 class="cap" style="font-weight: 600">{{ g.title }}</h2>
+          <div class="grp">
+            <sc-for list="{{ g.items }}" as="n" hint-placeholder-count="3">
+              <div class="nrow {{ n.first }}">
+                <button class="nmain" onClick="{{ n.toggle }}" aria-label="{{ n.aria }}">
+                  <span class="nic {{ n.tone }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ n.icon }}"></path></svg></span>
+                  <span class="grow">
+                    <span class="nhead"><span class="ntitle {{ n.wcls }}">{{ n.title }}</span><span class="ntime">{{ n.time }}</span></span>
+                    <span class="ndesc">{{ n.desc }}</span>
+                  </span>
+                  <span class="ndot {{ n.dotCls }}" aria-hidden="true"></span>
+                </button>
+                <sc-if value="{{ n.showInvite }}" hint-placeholder-val="{{ false }}">
+                  <div class="nact"><button class="pill pri" onClick="{{ n.accept }}">Chấp nhận lời mời</button><button class="pill" onClick="{{ n.decline }}">Từ chối</button></div>
+                </sc-if>
+                <sc-if value="{{ n.showInviteDone }}" hint-placeholder-val="{{ false }}">
+                  <div class="nact"><span class="done" role="status"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--success)"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>{{ n.inviteDoneText }}</span></div>
+                </sc-if>
+                <sc-if value="{{ n.showWater }}" hint-placeholder-val="{{ false }}">
+                  <div class="nact"><button class="pill tint" onClick="{{ n.logWater }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5c3.2 4 6 7.3 6 10.5a6 6 0 0 1-12 0c0-3.2 2.8-6.5 6-10.5z"></path></svg>Ghi nước +250 ml</button></div>
+                </sc-if>
+                <sc-if value="{{ n.showWaterDone }}" hint-placeholder-val="{{ false }}">
+                  <div class="nact"><span class="done" role="status"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--success)"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Đã ghi · 1,45 / 2,5 L</span><button class="pill" onClick="{{ n.undoWater }}">Hoàn tác</button></div>
+                </sc-if>
+                <sc-if value="{{ n.showBadge }}" hint-placeholder-val="{{ false }}">
+                  <div class="nact"><a class="pill tint" href="Profile.dc.html">Xem huy hiệu</a></div>
+                </sc-if>
+                <sc-if value="{{ n.showLunch }}" hint-placeholder-val="{{ false }}">
+                  <div class="nact"><a class="pill tint" href="AddFood.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5h6l1.6 2H20a1.5 1.5 0 0 1 1.5 1.5v10.5A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5V8A1.5 1.5 0 0 1 4 6.5h3.4zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"></path></svg>Chụp món</a></div>
+                </sc-if>
+                <sc-if value="{{ n.showSecurity }}" hint-placeholder-val="{{ false }}">
+                  <div class="nact"><a class="pill" href="Sessions.dc.html">Xem phiên đăng nhập</a></div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+      </sc-for>
+
+      <p class="cap" style="text-align: center">Chạm vào một thông báo để đổi giữa đã đọc và chưa đọc. Thông báo cũ hơn 30 ngày tự xoá.</p>
+    </sc-if>
+
+    <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding: 88px 20px 0">
+        <span style="width: 96px; height: 96px; border-radius: 48px; background: var(--fill-2); display: flex; align-items: center; justify-content: center; color: var(--label-3)"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0"></path></svg></span>
+        <h2 class="hl" style="margin-top: 8px">Yên ắng quá</h2>
+        <p class="body">Chưa có thông báo nào. Lời nhắc của Kai, lời mời kết bạn và huy hiệu mới sẽ xuất hiện ở đây.</p>
+        <a class="btn pri" href="NotifSettings.dc.html" style="width: auto; padding: 0 28px; margin-top: 12px">Chọn loại thông báo</a>
+        <a class="btn ghost" href="Main.dc.html" style="width: auto">Về Hôm nay</a>
+      </div>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"state":{"editor":"enum","options":["default","empty"],"default":"default"},"$preview":{"width":390,"height":1460}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { filter: 'all', read: {}, invite: 'pending', water: false };
+  }
+  componentDidUpdate(prev) {
+    if (prev.state !== this.props.state) this.setState({ filter: 'all', read: {}, invite: 'pending', water: false });
+  }
+  renderVals() {
+    const t = this.props.theme ?? 'dark';
+    const mode = this.props.state ?? 'default';
+    const s = this.state;
+    const I = {
+      chat: 'M4 5.5h16a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5v-3.5H4A1.5 1.5 0 0 1 2.5 16V7A1.5 1.5 0 0 1 4 5.5z',
+      drop: 'M12 3.5c3.2 4 6 7.3 6 10.5a6 6 0 0 1-12 0c0-3.2 2.8-6.5 6-10.5z',
+      userPlus: 'M10 11.5a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5zM3 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5M19 8v6M16 11h6',
+      sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4',
+      award: 'M12 14.5a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11zM8.5 13.2L7 21l5-2.8 5 2.8-1.5-7.8',
+      heart: 'M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z',
+      shield: 'M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6zM8.8 12l2.2 2.2 4.3-4.4',
+      target: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM12 12.5a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1z',
+      scale: 'M5 4.5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1zM8.5 10a3.5 3.5 0 0 1 7 0zM12 10l1.4-1.8'
+    };
+    const TYPES = {
+      coach: { label: 'Huấn luyện viên', tone: 'tone-mint' },
+      friend: { label: 'Bạn bè', tone: 'tone-purple' },
+      remind: { label: 'Nhắc nhở', tone: 'tone-blue' },
+      system: { label: 'Hệ thống', tone: 'tone-gray' }
+    };
+    const DATA = [
+      { id: 'lunch', day: 'today', type: 'coach', icon: I.chat, title: 'Kai: Bữa trưa đâu rồi?', desc: 'Đã 14:00 mà chưa thấy bữa trưa. Chụp một tấm để giữ số liệu nha.', time: '14:05', unread: true, act: 'lunch' },
+      { id: 'water', day: 'today', type: 'remind', icon: I.drop, title: 'Nước: 1,2 / 2,5 L', desc: 'Đang chậm hơn nhịp mọi ngày một chút. Một ly nữa là bắt kịp.', time: '13:30', unread: true, act: 'water' },
+      { id: 'invite', day: 'today', type: 'friend', icon: I.userPlus, title: 'Trần Ngọc Lan muốn kết bạn', desc: '@ngoclan.tran · 1 bạn chung là Minh', time: '11:20', unread: true, act: 'invite' },
+      { id: 'morning', day: 'today', type: 'coach', icon: I.sun, title: 'Tổng kết sáng', desc: 'Hôm qua 86 điểm, streak 12 ngày. Hôm nay thử đạt 110 g protein.', time: '07:00', unread: false },
+      { id: 'badge', day: 'yesterday', type: 'coach', icon: I.award, title: 'Huy hiệu mới: Tuần hoàn hảo', desc: '7/7 ngày đạt mục tiêu. Huy hiệu đã nằm trong Hồ sơ.', time: '21:10', unread: true, act: 'badge' },
+      { id: 'react', day: 'yesterday', type: 'friend', icon: I.heart, title: 'Minh thả tim story bữa tối', desc: 'Cơm gạo lứt, cá hồi áp chảo · 612 kcal', time: '19:48', unread: false },
+      { id: 'login', day: 'earlier', type: 'system', icon: I.shield, title: 'Đăng nhập mới: MacBook Air · Chrome', desc: 'Hà Nội (ước lượng) · 08/12 lúc 07:30. Không phải bạn? Kiểm tra ngay.', time: '08/12', unread: false, act: 'security' },
+      { id: 'boss', day: 'earlier', type: 'coach', icon: I.target, title: 'Boss tuần xuất hiện: Quỷ Đường', desc: 'Giữ đường dưới 50 g trong 5 ngày để hạ boss, thưởng 120 XP.', time: '07/12', unread: false },
+      { id: 'weigh', day: 'earlier', type: 'remind', icon: I.scale, title: 'Cân sáng thứ Hai', desc: 'Cân ngay sau khi thức dậy để xu hướng chính xác hơn.', time: '07/12', unread: false }
+    ];
+    const isUnread = (n) => (s.read[n.id] === undefined ? n.unread : !s.read[n.id]);
+    const setRead = (id, v) => this.setState({ read: Object.assign({}, this.state.read, { [id]: v }) });
+    const empty = mode === 'empty';
+    const all = empty ? [] : DATA;
+    const unreadAll = all.filter(isUnread).length;
+    const countFor = (k) => all.filter((n) => (k === 'all' || n.type === k) && isUnread(n)).length;
+    const chips = [['all', 'Tất cả'], ['coach', 'Huấn luyện viên'], ['friend', 'Bạn bè'], ['remind', 'Nhắc nhở'], ['system', 'Hệ thống']].map(([k, label]) => {
+      const c = countFor(k);
+      const on = s.filter === k;
+      return { label, cls: on ? 'on' : '', pressed: on ? 'true' : 'false', hasCount: c > 0, count: c, pick: () => this.setState({ filter: k }) };
+    });
+    const shown = all.filter((n) => s.filter === 'all' || n.type === s.filter);
+    const DAYS = [['today', 'Hôm nay'], ['yesterday', 'Hôm qua'], ['earlier', 'Trước đó']];
+    const groups = DAYS.map(([d, title]) => {
+      const items = shown.filter((n) => n.day === d).map((n, i) => {
+        const un = isUnread(n);
+        const tp = TYPES[n.type];
+        return {
+          title: n.title, desc: n.desc, time: n.time, icon: n.icon, tone: tp.tone,
+          first: i === 0 ? 'first' : '',
+          wcls: un ? 'unread' : '',
+          dotCls: un ? 'on' : '',
+          aria: (un ? 'Chưa đọc. ' : 'Đã đọc. ') + tp.label + '. ' + n.title + '. ' + n.desc + ' ' + n.time + '. Chạm để đánh dấu ' + (un ? 'đã đọc.' : 'chưa đọc.'),
+          toggle: () => setRead(n.id, un),
+          showLunch: n.act === 'lunch',
+          showInvite: n.act === 'invite' && s.invite === 'pending',
+          showInviteDone: n.act === 'invite' && s.invite !== 'pending',
+          inviteDoneText: s.invite === 'accepted' ? 'Đã là bạn bè với Lan' : 'Đã từ chối lời mời',
+          accept: () => this.setState({ invite: 'accepted', read: Object.assign({}, this.state.read, { invite: true }) }),
+          decline: () => this.setState({ invite: 'declined', read: Object.assign({}, this.state.read, { invite: true }) }),
+          showWater: n.act === 'water' && !s.water,
+          showWaterDone: n.act === 'water' && s.water,
+          logWater: () => this.setState({ water: true, read: Object.assign({}, this.state.read, { water: true }) }),
+          undoWater: () => this.setState({ water: false }),
+          showBadge: n.act === 'badge',
+          showSecurity: n.act === 'security'
+        };
+      });
+      return { title, items };
+    }).filter((g) => g.items.length > 0);
+    return {
+      themeClass: 'af ' + (t === 'light' ? 'light' : 'dark'),
+      hasAny: !empty,
+      isEmpty: empty,
+      noUnread: unreadAll === 0,
+      unreadText: empty ? 'Bạn đã xem hết mọi thứ.' : (unreadAll > 0 ? unreadAll + ' thông báo chưa đọc' : 'Đã đọc hết. Tuyệt!'),
+      markAll: () => {
+        const read = {};
+        DATA.forEach((n) => { read[n.id] = true; });
+        this.setState({ read });
+      },
+      chips,
+      groups
+    };
+  }
+}
+</script>
+</body>
+</html>

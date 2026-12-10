@@ -1,4 +1,5 @@
 import { time } from '@aurafit/core';
+import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -10,7 +11,7 @@ import { todayLocal, useCanSync } from '@/features/workout/api';
 import { ErrorCard, LoadingCard, PreviewNote, PushedHeader } from '@/features/workout/components/common';
 import { formatNumber, formatShortDate, localeOf } from '@/features/workout/format';
 import { useLanguage } from '@/i18n';
-import { Card, Chip, Screen, SegmentedControl, Text, spacing, useTheme } from '@/ui';
+import { Button, Card, Chip, Screen, SegmentedControl, Text, spacing, useTheme } from '@/ui';
 
 const RANGES: readonly Range[] = ['day', 'week', 'month', 'year'];
 const METRICS: readonly Metric[] = ['kcal', 'protein', 'water', 'sleep', 'weight'];
@@ -140,6 +141,15 @@ export default function ProgressScreen() {
             {t('heatmapMore')}
           </Text>
         </View>
+        <Button
+          title={t('heatmapHow')}
+          variant="plain"
+          size="medium"
+          symbol="questionmark.circle"
+          block={false}
+          onPress={() => router.push('/coach/score')}
+          style={{ alignSelf: 'flex-start' }}
+        />
       </Card>
 
       <Card style={{ gap: spacing.sm }}>

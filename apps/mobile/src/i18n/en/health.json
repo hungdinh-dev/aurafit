@@ -57,7 +57,13 @@
     "denied": "Permission not granted. Open the Health app to allow AuraFit.",
     "granted": "Apple Health connected.",
     "connected": "Connected",
-    "notConnected": "Not connected"
+    "notConnected": "Not connected",
+    "web": {
+      "title": "Apple Health isn't available in the browser",
+      "body": "Browsers can't read Apple Health data. Log your weight and sleep by hand on the Health screen – it only takes a few seconds.",
+      "logManually": "Log weight and sleep",
+      "note": "Apple Health sync comes with the iPhone app."
+    }
   },
   "reminders": {
     "waterTitle": "Time for some water",

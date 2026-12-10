@@ -8,7 +8,7 @@ import { localToday } from '@/features/coach/lib/clock';
 import { isRecord } from '@/features/coach/lib/json';
 import { useFormat } from '@/features/coach/lib/format';
 import { useMyProfile } from '@/features/profile/api';
-import { Card, GroupedList, ListRow, ProgressBar, Screen, Symbol, Text, spacing, useTheme } from '@/ui';
+import { Card, GroupedList, ListRow, ProgressBar, Screen, SymbolIcon, Text, spacing, useTheme } from '@/ui';
 
 const QUEST_CODES = new Set<string>(coach.QUEST_DEFINITIONS.map((d) => d.code));
 const STAT_CODES = new Set<string>(coach.STAT_CODES);
@@ -58,7 +58,7 @@ export default function QuestsScreen() {
                     <Text variant="subheadline" weight="600" color={done ? 'secondary' : 'tint'}>
                       {xpLabel}
                     </Text>
-                    <Symbol
+                    <SymbolIcon
                       name={done ? 'checkmark.circle.fill' : 'circle'}
                       size={24}
                       color={done ? colors.tint : colors.tertiaryLabel}

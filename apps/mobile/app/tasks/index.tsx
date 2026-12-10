@@ -1,13 +1,14 @@
 import { time } from '@aurafit/core';
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { BackHeader } from '@/features/coach/components/BackHeader';
 import { localToday } from '@/features/coach/lib/clock';
 import { useFormat } from '@/features/coach/lib/format';
 import { useDailySummaries } from '@/features/health/api';
+import { RowActionButton } from '@/features/nutrition/components/RowActionButton';
 import {
   TaskLimitError,
   useAddTask,
@@ -18,10 +19,14 @@ import {
   useTaskTemplates,
   type TaskDefinition,
 } from '@/features/tasks/api';
+import { restorableFocusSession } from '@/features/tasks/focusSession';
 import { DEFAULT_FOCUS_MIN, MAX_ACTIVE_TASKS, isTaskComplete, taskProgress, tasksForWeekday } from '@/features/tasks/logic';
 import { useLanguage } from '@/i18n';
 import { useAuth } from '@/lib/auth';
-import { Button, Chip, GroupedList, Screen, Stepper, Symbol, Text, TextField, haptics, spacing, useTheme, MIN_TOUCH } from '@/ui';
+import { Button, Chip, GroupedList, Screen, Stepper, SymbolIcon, Text, TextField, dialog, haptics, spacing, useTheme, MIN_TOUCH } from '@/ui';
+
+/** Web: a visible remove button per task – long-press cannot be discovered with a mouse or keyboard. */
+const REMOVE_BUTTON = Platform.OS === 'web';
 
 /** Sống chất lượng – daily tasks of 4 kinds (TSK-01) + template library (TSK-03). */
 export default function TasksScreen() {
@@ -41,6 +46,15 @@ export default function TasksScreen() {
   const remove = useRemoveTask();
   const [custom, setCustom] = useState('');
   const [error, setError] = useState<string | null>(null);
+  /** Task of a focus session still running (or paused) after leaving the timer / a reload. */
+  const readFocusTask = () => restorableFocusSession(user?.id ?? null, Date.now())?.taskId ?? null;
+  const [focusTaskId, setFocusTaskId] = useState(readFocusTask);
+  useFocusEffect(
+    useCallback(() => {
+      setFocusTaskId(readFocusTask());
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [user?.id]),
+  );
 
   const all = defs.data ?? [];
   const scheduled = tasksForWeekday(all, time.isoWeekday(today));
@@ -61,11 +75,16 @@ export default function TasksScreen() {
       { onError },
     );
 
-  const confirmRemove = (task: TaskDefinition) =>
-    Alert.alert(t('tasks:removeTitle'), t('tasks:removeBody'), [
-      { text: t('common:actions.cancel'), style: 'cancel' },
-      { text: t('tasks:remove'), style: 'destructive', onPress: () => remove.mutate(task.id, { onError }) },
-    ]);
+  const confirmRemove = async (task: TaskDefinition) => {
+    const ok = await dialog.confirm({
+      title: t('tasks:removeTitle'),
+      message: t('tasks:removeBody'),
+      confirmLabel: t('tasks:remove'),
+      cancelLabel: t('common:actions.cancel'),
+      destructive: true,
+    });
+    if (ok) remove.mutate(task.id, { onError });
+  };
 
   return (
     <>
@@ -109,9 +128,9 @@ export default function TasksScreen() {
                   <View
                     style={[
                       styles.check,
-                      done ? { backgroundColor: colors.tint } : { borderWidth: 2, borderColor: colors.separator },
+                      done ? { backgroundColor: colors.tint } : { borderWidth: 2, borderColor: colors.separatorStrong },
                     ]}>
-                    {done ? <Symbol name="checkmark" size={15} color={colors.onTint} weight="bold" /> : null}
+                    {done ? <SymbolIcon name="checkmark" size={15} color={colors.onTint} weight="bold" /> : null}
                   </View>
                 </Pressable>
               );
@@ -131,10 +150,11 @@ export default function TasksScreen() {
               );
             } else if (kind === 'timer') {
               meta = `${meta} · ${t('tasks:timerSessions', { done: f.num(value), target: f.num(target), min: DEFAULT_FOCUS_MIN })}`;
+              const resumes = focusTaskId === task.id;
               trailing = (
                 <Button
-                  title={t('tasks:start')}
-                  accessibilityLabel={t('tasks:startA11y', { name: task.title })}
+                  title={resumes ? t('tasks:resume') : t('tasks:start')}
+                  accessibilityLabel={resumes ? t('tasks:resumeA11y', { name: task.title }) : t('tasks:startA11y', { name: task.title })}
                   size="small"
                   variant="tinted"
                   onPress={() =>
@@ -154,12 +174,8 @@ export default function TasksScreen() {
                 </Text>
               );
             }
-            return (
-              <Pressable
-                key={task.id}
-                onLongPress={() => confirmRemove(task)}
-                accessibilityHint={t('tasks:removeTitle')}
-                style={styles.row}>
+            const content = (
+              <>
                 <View style={styles.texts}>
                   <Text variant="body" color={done ? 'secondary' : 'label'}>
                     {task.title}
@@ -169,6 +185,25 @@ export default function TasksScreen() {
                   </Text>
                 </View>
                 {trailing}
+              </>
+            );
+            return REMOVE_BUTTON ? (
+              <View key={task.id} style={[styles.row, styles.rowWithAction]}>
+                {content}
+                <RowActionButton
+                  symbol="trash"
+                  destructive
+                  accessibilityLabel={t('tasks:removeA11y', { name: task.title })}
+                  onPress={() => void confirmRemove(task)}
+                />
+              </View>
+            ) : (
+              <Pressable
+                key={task.id}
+                onLongPress={() => void confirmRemove(task)}
+                accessibilityHint={t('tasks:removeTitle')}
+                style={styles.row}>
+                {content}
               </Pressable>
             );
           })}
@@ -240,6 +275,8 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     minHeight: MIN_TOUCH + 16,
   },
+  /** The 44-pt remove button's glyph lines up with the 16-pt gutter. */
+  rowWithAction: { paddingRight: spacing.xs, gap: spacing.sm },
   texts: { flex: 1, gap: 2 },
   checkHit: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
   check: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },

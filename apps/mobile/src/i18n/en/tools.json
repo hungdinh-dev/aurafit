@@ -1,0 +1,227 @@
+{
+  "entry": {
+    "title": "Calculators",
+    "subtitle": "TDEE · BMR · roadmap"
+  },
+  "hub": {
+    "title": "Calculators",
+    "docTitle": "Calculators",
+    "lead": "Quick calculators, prefilled with the measurements in your profile.",
+    "leadSignedOut": "Quick calculators that run right on your device – no account needed.",
+    "profileCaption": "Measurements in use",
+    "profileCaptionDate": "Measurements in use · weighed {{date}}",
+    "profileMissing": "Your profile is missing some measurements – the calculator uses sample values you can edit.",
+    "sections": {
+      "energy": "Energy & body",
+      "training": "Training"
+    },
+    "tools": {
+      "tdee": {
+        "title": "TDEE & BMR",
+        "sub": "Calories per day, roadmap to your goal",
+        "value": "Your TDEE: {{kcal}} kcal"
+      },
+      "plates": {
+        "title": "Plates",
+        "sub": "Load the bar for any weight"
+      }
+    },
+    "disclaimer": "Results are estimates from common formulas and do not replace diagnosis or advice from a doctor or dietitian."
+  },
+  "sex": {
+    "male": "Male",
+    "female": "Female"
+  },
+  "summary": "{{sex}} · {{age}} y · {{height}} cm · {{weight}} kg · {{activity}}",
+  "summaryBf": "{{sex}} · {{age}} y · {{height}} cm · {{weight}} kg · {{activity}} · {{bf}} % fat",
+  "tdee": {
+    "title": "TDEE & BMR",
+    "resultTitle": "Results",
+    "docTitle": "TDEE & BMR calculator",
+    "step1": "Step 1/2 · Measurements",
+    "step2": "Step 2/2 · Results",
+    "lead": "Estimate how much energy you burn per day to set your eating target.",
+    "prefilled": "Prefilled from your profile. Changes here are only used for this calculation and are not saved to your profile.",
+    "prefilledMissing": "Your profile has no {{fields}} – sample values are used, please correct them.",
+    "signedOut": "Calculated on your device: your measurements are not sent anywhere and no account is needed.",
+    "fields": {
+      "sex": "sex",
+      "age": "age",
+      "height": "height",
+      "weight": "weight",
+      "activity": "activity level",
+      "bodyFat": "body fat %"
+    },
+    "sexLabel": "Sex",
+    "age": "Age",
+    "ageUnit": "years",
+    "height": "Height",
+    "heightUnit": "cm",
+    "weight": "Weight",
+    "weightUnit": "kg",
+    "decrease": "Decrease {{name}}",
+    "increase": "Increase {{name}}",
+    "issues": {
+      "age_out_of_range": "Age must be between 13 and 100.",
+      "height_out_of_range": "Height must be between 100 and 250 cm.",
+      "weight_out_of_range": "Weight must be between 25 and 350 kg."
+    },
+    "knowBf": "I know my body fat %",
+    "knowBfSub": "Uses the Katch-McArdle formula, more accurate for muscular people",
+    "bf": "Body fat",
+    "bfName": "body fat %",
+    "activityLabel": "Activity level",
+    "activities": {
+      "sedentary": {
+        "name": "Sedentary",
+        "desc": "Mostly sitting, almost no exercise",
+        "steps": "e.g. under 5,000 steps/day"
+      },
+      "light": {
+        "name": "Lightly active",
+        "desc": "Light walking, 1–3 workouts/week",
+        "steps": "e.g. 5,000–7,500 steps/day"
+      },
+      "moderate": {
+        "name": "Moderately active",
+        "desc": "3–5 workouts/week",
+        "steps": "e.g. 7,500–10,000 steps/day"
+      },
+      "active": {
+        "name": "Very active",
+        "desc": "Hard training 6–7 times/week",
+        "steps": "e.g. 10,000–12,500 steps/day"
+      },
+      "very_active": {
+        "name": "Extremely active",
+        "desc": "Manual labour or training twice a day",
+        "steps": "e.g. over 12,500 steps/day"
+      }
+    },
+    "activityHint": "Pick for the whole week, not your busiest day.",
+    "highActivity": {
+      "title": "Are you really that active?",
+      "body": "This level is for people who train hard 6–7 times a week or do manual labour. Many people pick a higher level than they really have; the app corrects it after 2–3 weeks of logging.",
+      "confirm": "Yes, choose it"
+    },
+    "formulaCaption": "Formula picked for you",
+    "formulas": {
+      "mifflin_st_jeor": "Mifflin-St Jeor",
+      "katch_mcardle": "Katch-McArdle"
+    },
+    "formulaNotes": {
+      "no_body_fat": "The default for most people. Switches to Katch-McArdle when you enter your body fat %.",
+      "body_fat_known": "Based on {{lbm}} kg of lean mass. Turn off “I know my body fat %” to go back to Mifflin-St Jeor.",
+      "body_fat_obese": "At {{cutoff}} % body fat or more, Mifflin-St Jeor is more reliable, so the app keeps using it.",
+      "body_fat_out_of_range": "Body fat must be between 3 and 60 %, so the app uses Mifflin-St Jeor."
+    },
+    "estimate": "Estimated TDEE",
+    "kcalValue": "{{kcal}} kcal",
+    "seeResult": "See results",
+    "edit": "Edit",
+    "editA11y": "Edit measurements",
+    "tdeeCaption": "TDEE · energy to keep your weight",
+    "kcalPerDay": "kcal/day",
+    "band": "Range {{low}}–{{high}} kcal, ±10 % error",
+    "tdeeA11y": "TDEE {{kcal}} kcal per day, range {{low}} to {{high}}",
+    "bmrCaption": "BMR · at rest",
+    "factorCaption": "Activity factor",
+    "formulaLine": "{{formula}} · {{activity}} · safety floor {{floor}} kcal",
+    "goalLabel": "Goal",
+    "goals": {
+      "lose_fat": "Lose fat",
+      "maintain": "Maintain",
+      "gain_muscle": "Build muscle"
+    },
+    "targetWeight": "Target weight",
+    "toLose": "{{kg}} kg to lose",
+    "toGain": "{{kg}} kg to gain",
+    "atTarget": "You're at your target",
+    "targetName": "target weight by 0.5 kg",
+    "ratesLabel": "Pace · kcal/day",
+    "paces": {
+      "slow": "Slow",
+      "medium": "Medium",
+      "fast": "Fast"
+    },
+    "maintainRow": "Maintain",
+    "maintainSub": "Eat at your TDEE",
+    "rateSub": "{{kg}} kg/week · {{pct}} % of body weight",
+    "rateSubFloor": "Actually {{kg}} kg/week instead of {{planned}}",
+    "eta": {
+      "onTrack_one": "{{target}} kg in {{count}} week · {{date}}",
+      "onTrack_other": "{{target}} kg in {{count}} weeks · {{date}}",
+      "reached": "Already at your target weight",
+      "wrongDirection": "Moving away from {{target}} kg",
+      "stalled": "Won't reach {{target}} kg at this pace",
+      "keep": "Stay around {{kg}} kg"
+    },
+    "pills": {
+      "floor": "At floor",
+      "fast": "Fast for your weight"
+    },
+    "rateA11y": "{{name}}, {{kcal}} kcal per day. {{sub}}. {{eta}}",
+    "floorNotice": "Paces marked “At floor” are raised to the {{floor}} kcal safety floor, so they will be slower. To go faster, move more rather than eat less.",
+    "fastNotice": {
+      "lose": "Losing more than 1 % of body weight per week tends to cost muscle. Consider a slower pace.",
+      "gain": "Gaining more than 0.5 % of body weight per week is mostly fat. Consider a slower pace."
+    },
+    "lossBlocked": {
+      "under_18": "Under 18, the app does not suggest weight loss. Please talk to a doctor or dietitian; maintenance is shown below.",
+      "underweight": "Your BMI is below 18.5, so the app does not suggest weight loss. Please talk to a doctor or dietitian; maintenance is shown below.",
+      "at_floor": "Your TDEE is already close to the safety floor, so eating less is not safe. To lose weight, move more; maintenance is shown below."
+    },
+    "rateNote": "1 kg of fat ≈ 7,700 kcal. Time to goal uses the starting pace, counted from today ({{date}}).",
+    "macros": {
+      "title": "Daily macro split",
+      "protein": "Protein",
+      "carb": "Carbs",
+      "fat": "Fat",
+      "grams": "{{g}} g",
+      "pct": "{{pct}} %",
+      "itemA11y": "{{name}} {{g}} grams, {{pct}} % of energy",
+      "barA11y": "Energy split: protein {{p}} %, carbs {{c}} %, fat {{f}} %",
+      "limits": "Added sugar ≤ {{sugar}} g · fibre ≥ {{fiber}} g · sodium < {{sodium}} mg",
+      "note": "Protein {{gkg}} g/kg, fat ≥ 0.6 g/kg (about 25 % of energy), carbs make up the rest."
+    },
+    "roadmap": {
+      "title_one": "{{count}}-week forecast",
+      "title_other": "{{count}}-week forecast",
+      "now": "Now",
+      "week_one": "{{count}} week",
+      "week_other": "{{count}} weeks",
+      "targetLine": "Target {{kg}} kg",
+      "chartA11y": "{{weeks}}-week weight forecast: from {{from}} kg to {{to}} kg, target {{target}} kg",
+      "chartA11yKeep": "{{weeks}}-week weight forecast: staying around {{from}} kg",
+      "captionReach": "Reaches {{target}} kg in week {{week}}, then switches to maintenance.",
+      "captionEnd": "After {{weeks}} weeks: {{kg}} kg ({{diff}} kg).",
+      "captionKeep": "Staying around {{kg}} kg.",
+      "fluctuation": "Real weight swings 0.5–1 kg a day with water and salt."
+    },
+    "why": {
+      "title": "Why this number?",
+      "bmrMifflin": "BMR is the energy your body burns at rest. Mifflin-St Jeor: 10 × {{w}} + 6.25 × {{h}} − 5 × {{age}} {{s}} = {{bmr}} kcal.",
+      "bmrKatch": "BMR is the energy your body burns at rest. Katch-McArdle uses lean mass: {{w}} kg × (1 − {{bf}} %) = {{lbm}} kg; BMR = 370 + 21.6 × {{lbm}} = {{bmr}} kcal.",
+      "tdee": "TDEE = BMR × {{factor}} ({{activity}}) = {{tdee}} kcal. Eating this much keeps your weight about the same.",
+      "deltaKeep": "Maintain: eat around {{tdee}} kcal. 1 kg of fat holds about 7,700 kcal, so 100 kcal a day off ≈ 0.4 kg a month.",
+      "deltaLose": "1 kg of fat holds about 7,700 kcal. Losing {{kg}} kg/week needs a deficit of about {{kcal}} kcal a day.",
+      "deltaGain": "1 kg of fat holds about 7,700 kcal. Gaining {{kg}} kg/week needs a surplus of about {{kcal}} kcal a day.",
+      "floor": "Safety floor: never below max(BMR, {{min}} kcal) = {{floor}} kcal, so you have enough energy to keep muscle and train.",
+      "footer": "Formulas are only a starting point, about ±10 % off. After 2–3 weeks of logging weight and meals, the app adjusts your TDEE to your real data."
+    },
+    "disclaimer": "Results are estimates and do not replace medical advice. Not for people under 18, pregnant or breastfeeding, or with conditions such as thyroid disease, diabetes or an eating disorder – please ask a doctor.",
+    "apply": "Use as my targets",
+    "applyA11y": "Use {{kcal}} kcal per day as my target",
+    "signUp": "Create an account to save",
+    "signUpNote": "You need an account to save targets. After 2–3 weeks of weigh-ins, the app fine-tunes your TDEE to your real data.",
+    "previewNote": "Preview mode cannot save targets.",
+    "applyTitle": "Set {{kcal}} kcal/day as your target?",
+    "applyBody": "From today: {{kcal}} kcal · protein {{p}} g · carbs {{c}} g · fat {{f}} g. Goal: {{goal}}.",
+    "applyCurrent": "Current target: {{kcal}} kcal.",
+    "applyProfile": "Your profile will be updated: {{fields}}.",
+    "applyConfirm": "Set target",
+    "goalPace": "{{goal}} · {{pace}} ({{kg}} kg/week)",
+    "applied": "Target set to {{kcal}} kcal/day.",
+    "applyError": "Couldn't save the target. Please try again."
+  }
+}

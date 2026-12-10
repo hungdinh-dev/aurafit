@@ -26,6 +26,7 @@ import {
   type DraftSet,
 } from './sessionLogic';
 import { useWorkoutStore } from './store';
+import { finishedFromActive } from './summary';
 
 export interface StartInput {
   title: string;
@@ -168,12 +169,17 @@ export function useSetActions() {
   return { complete, undo, syncError };
 }
 
+/**
+ * Save (`completed`) or cancel the running session – called from the workout summary (screen 65).
+ * A saved session is kept on the device for its summary (`finished`); then back to the Train tab.
+ * Resolves `false` when the server could not be updated (the session stays open).
+ */
 export function useFinishWorkout() {
   const finish = useFinishWorkoutSession();
   const [error, setError] = useState(false);
-  const run = async (status: 'completed' | 'cancelled') => {
+  const run = async (status: 'completed' | 'cancelled'): Promise<boolean> => {
     const active = useWorkoutStore.getState().active;
-    if (!active) return;
+    if (!active) return false;
     setError(false);
     if (!active.local) {
       try {
@@ -187,14 +193,18 @@ export function useFinishWorkout() {
       } catch {
         haptics.error();
         setError(true);
-        return;
+        return false;
       }
     }
     await skipRest();
-    if (status === 'completed') haptics.heavy();
-    useWorkoutStore.getState().end();
-    if (router.canGoBack()) router.back();
-    else router.replace('/train');
+    const state = useWorkoutStore.getState();
+    if (status === 'completed') {
+      haptics.heavy();
+      state.recordFinished(finishedFromActive(state.active ?? active, new Date().toISOString()));
+    }
+    state.end();
+    router.dismissTo('/train');
+    return true;
   };
   return { finish: run, isPending: finish.isPending, error };
 }

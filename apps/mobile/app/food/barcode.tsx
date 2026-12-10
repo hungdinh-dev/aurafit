@@ -2,17 +2,64 @@ import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'ex
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
 
 import { BackHeader } from '@/features/coach/components/BackHeader';
 import { localNowMin } from '@/features/coach/lib/clock';
 import { useFormat } from '@/features/coach/lib/format';
 import { asMealSlot, barcodeNutrients, slotForTime } from '@/features/nutrition/analysis';
 import { useBarcodeProduct, useSaveMeal } from '@/features/nutrition/api';
+import { useBarcodeDecoderReady } from '@/features/nutrition/barcodeDecoder';
+import { normalizeBarcode } from '@/features/nutrition/barcodeInput';
 import { useAuth } from '@/lib/auth';
-import { Button, Card, GroupedList, ListRow, Screen, Stepper, Text, haptics, radii, spacing, useTheme } from '@/ui';
+import { Button, Card, GroupedList, ListRow, Screen, Stepper, Text, TextField, haptics, radii, spacing, useTheme } from '@/ui';
 
 const BARCODE_TYPES = ['ean13', 'ean8', 'upc_a', 'upc_e'] as const;
+
+/**
+ * Web: `CameraView` scans with the browser's BarcodeDetector, or on Safari / Firefox with the
+ * `barcode-detector` polyfill that expo-camera ships (ZXing WebAssembly, self-hosted under
+ * public/zxing/ – see barcodeDecoder.web.ts; the camera mounts once it is configured).
+ * The camera needs HTTPS (or localhost) and a device camera, so the web screen also lets the user
+ * type the number printed under the barcode.
+ */
+const IS_WEB = Platform.OS === 'web';
+const webCameraSupported = () => !!globalThis.navigator?.mediaDevices?.getUserMedia;
+
+function ManualBarcodeEntry({ noCamera, onSubmit }: { noCamera: boolean; onSubmit: (code: string) => void }) {
+  const { t } = useTranslation('nutrition');
+  const [value, setValue] = useState('');
+  const [invalid, setInvalid] = useState(false);
+  const submit = () => {
+    const code = normalizeBarcode(value);
+    setInvalid(!code);
+    if (code) onSubmit(code);
+  };
+  return (
+    <View style={{ gap: spacing.md }}>
+      {noCamera ? <Text variant="body">{t('barcode.manual.noCamera')}</Text> : null}
+      <TextField
+        label={noCamera ? t('barcode.manual.labelAlone') : t('barcode.manual.label')}
+        placeholder={t('barcode.manual.placeholder')}
+        value={value}
+        onChangeText={(v) => {
+          setValue(v);
+          setInvalid(false);
+        }}
+        inputMode="numeric"
+        keyboardType="number-pad"
+        autoComplete="off"
+        autoCorrect={false}
+        maxLength={18}
+        returnKeyType="search"
+        onSubmitEditing={submit}
+        error={invalid}
+        message={invalid ? t('barcode.manual.invalid') : undefined}
+      />
+      <Button title={t('barcode.manual.submit')} variant="tinted" size="medium" disabled={!value.trim()} onPress={submit} />
+    </View>
+  );
+}
 
 /** Quét mã vạch (NUT-07): camera → barcode_products (open food DB cache, no AI) → servings → save. */
 export default function BarcodeScreen() {
@@ -24,7 +71,10 @@ export default function BarcodeScreen() {
   const params = useLocalSearchParams<{ slot?: string }>();
   const slot = params.slot ? asMealSlot(params.slot) : slotForTime(localNowMin());
   const [permission, requestPermission] = useCameraPermissions();
+  const decoderReady = useBarcodeDecoderReady();
   const [code, setCode] = useState<string | null>(null);
+  /** Web only: no camera API (insecure context) or the camera failed to start (none, blocked). */
+  const [cameraFailed, setCameraFailed] = useState(() => IS_WEB && !webCameraSupported());
   const [servings, setServings] = useState(1);
   const product = useBarcodeProduct(code);
   const save = useSaveMeal();
@@ -55,6 +105,7 @@ export default function BarcodeScreen() {
             confidence: null,
             barcode: p.barcode,
             clarifications: [],
+            quantity: 1,
           },
         ],
       },
@@ -82,25 +133,34 @@ export default function BarcodeScreen() {
     <>
       <BackHeader />
       <Screen title={t('nutrition:barcode.title')}>
-        {!permission ? null : !permission.granted ? (
+        {cameraFailed || !permission ? null : !permission.granted ? (
           <Card style={{ gap: spacing.md }}>
             <Text variant="body">{t('nutrition:barcode.permission')}</Text>
             <Button title={t('nutrition:barcode.grant')} size="medium" onPress={() => void requestPermission()} />
           </Card>
         ) : !code ? (
           <View style={[styles.camera, { backgroundColor: colors.surfaceNested }]}>
-            <CameraView
-              style={StyleSheet.absoluteFill}
-              facing="back"
-              barcodeScannerSettings={{ barcodeTypes: [...BARCODE_TYPES] }}
-              onBarcodeScanned={onScanned}
-            />
-            <View pointerEvents="none" style={[styles.frame, { borderColor: colors.tint }]} />
-            <Text variant="subheadline" weight="600" color="#FFFFFF" style={styles.hint}>
-              {t('nutrition:barcode.hint')}
-            </Text>
+            {decoderReady ? (
+              <>
+                <CameraView
+                  style={StyleSheet.absoluteFill}
+                  facing="back"
+                  barcodeScannerSettings={{ barcodeTypes: [...BARCODE_TYPES] }}
+                  onBarcodeScanned={onScanned}
+                  onMountError={IS_WEB ? () => setCameraFailed(true) : undefined}
+                />
+                <View pointerEvents="none" style={[styles.frame, { borderColor: colors.tint }]} />
+                <Text variant="subheadline" weight="600" color="#FFFFFF" style={styles.hint}>
+                  {t('nutrition:barcode.hint')}
+                </Text>
+              </>
+            ) : (
+              <ActivityIndicator color={colors.tint} />
+            )}
           </View>
         ) : null}
+
+        {IS_WEB && !code ? <ManualBarcodeEntry noCamera={cameraFailed} onSubmit={setCode} /> : null}
 
         {code && product.isLoading ? (
           <Card style={styles.row}>

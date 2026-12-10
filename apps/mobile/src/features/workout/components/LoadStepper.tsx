@@ -1,7 +1,7 @@
 import { workout } from '@aurafit/core';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { MIN_TOUCH, Symbol, Text, haptics, radii, spacing, useTheme } from '@/ui';
+import { MIN_TOUCH, SymbolIcon, Text, haptics, radii, spacing, useTheme } from '@/ui';
 
 export interface LoadStepperProps {
   value: number;
@@ -40,7 +40,7 @@ export function LoadStepper({ value, onChange, spec, format, accessibilityLabel,
         disabled={!canDec}
         onPress={() => go(down)}
         style={({ pressed }) => [styles.btn, { backgroundColor: colors.fill, opacity: !canDec ? 0.35 : pressed ? 0.6 : 1 }]}>
-        <Symbol name="minus" size={18} weight="semibold" />
+        <SymbolIcon name="minus" size={18} weight="semibold" />
       </Pressable>
       <Text variant="metricLarge" style={styles.value} numberOfLines={1} adjustsFontSizeToFit>
         {format(value)}
@@ -50,7 +50,7 @@ export function LoadStepper({ value, onChange, spec, format, accessibilityLabel,
         disabled={!canInc}
         onPress={() => go(up)}
         style={({ pressed }) => [styles.btn, { backgroundColor: colors.fill, opacity: !canInc ? 0.35 : pressed ? 0.6 : 1 }]}>
-        <Symbol name="plus" size={18} weight="semibold" />
+        <SymbolIcon name="plus" size={18} weight="semibold" />
       </Pressable>
     </View>
   );

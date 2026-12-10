@@ -24,15 +24,6 @@ import {
   type SFSymbol,
 } from '@/ui';
 
-/** Aura tier colours (Profile mockup – data colours of the character aura). */
-const TIER_COLORS: Readonly<Record<coach.AuraTier, string>> = {
-  gray: '#8E8E93',
-  green: '#4BE3A7',
-  blue: '#5AB0FF',
-  purple: '#8F84FF',
-  gold: '#FFD27A',
-  red: '#FF7A59',
-};
 
 /** Routes owned by other modules (typed loosely so this tab compiles before they exist). */
 const ROUTES = {
@@ -40,11 +31,13 @@ const ROUTES = {
   tasks: '/tasks' as Href,
   health: '/health/log' as Href,
   quests: '/coach/quests' as Href,
+  tools: '/tools' as Href,
+  help: '/help' as Href,
 };
 
 /** Tôi – Profile mockup: level / XP / Aura, 30-day stats, weekly boss, links. */
 export default function MeScreen() {
-  const { t } = useTranslation(['progress', 'common']);
+  const { t } = useTranslation(['progress', 'common', 'tools', 'help']);
   const { colors } = useTheme();
   const [language] = useLanguage();
   const canSync = useCanSync();
@@ -62,6 +55,8 @@ export default function MeScreen() {
   const tierIndex = coach.AURA_TIER_ORDER.indexOf(tier);
   const nextTier = [...coach.AURA_TIERS].sort((a, b) => a.min - b.min).find((x) => x.min > aura);
   const friendCount = friends.data?.friends.length ?? 0;
+  // Aura tier colours (Profile mockup): theme tokens, readable as `metric` text in both themes.
+  const tierColors: Readonly<Record<coach.AuraTier, string>> = colors.aura;
 
   const links: { key: string; title: string; icon: SFSymbol; color: string; value?: string; href: Href }[] = [
     { key: 'progress', title: t('me.links.progress'), icon: 'chart.xyaxis.line', color: colors.icon.mint, href: '/progress' },
@@ -76,6 +71,7 @@ export default function MeScreen() {
     { key: 'quests', title: t('me.links.quests'), icon: 'checklist', color: colors.icon.orange, href: ROUTES.quests },
     { key: 'tasks', title: t('me.links.tasks'), icon: 'leaf.fill', color: colors.icon.green, href: ROUTES.tasks },
     { key: 'health', title: t('me.links.health'), icon: 'heart.text.square.fill', color: colors.icon.red, href: ROUTES.health },
+    { key: 'tools', title: t('tools:entry.title'), icon: 'plus.forwardslash.minus', color: colors.icon.blue, href: ROUTES.tools },
   ];
 
   return (
@@ -96,7 +92,7 @@ export default function MeScreen() {
           progress={lp.xpForNextLevel ? lp.xpIntoLevel / lp.xpForNextLevel : 0}
           size={84}
           strokeWidth={8}
-          color={TIER_COLORS[tier]}
+          color={tierColors[tier]}
           accessibilityLabel={t('me.xp', {
             xp: formatNumber(lp.xpIntoLevel, language, 0),
             next: formatNumber(lp.xpForNextLevel, language, 0),
@@ -122,14 +118,14 @@ export default function MeScreen() {
       <Card style={{ gap: spacing.md }}>
         <View className="flex-row items-center justify-between">
           <Text variant="headline">{t('me.aura')}</Text>
-          <Text variant="metric" color={TIER_COLORS[tier]}>
+          <Text variant="metric" color={tierColors[tier]}>
             {formatNumber(aura, language, 0)}
           </Text>
         </View>
         <View className="flex-row" style={{ gap: spacing.xs }}>
           {coach.AURA_TIER_ORDER.map((tr, i) => (
             <View key={tr} style={{ flex: 1, gap: spacing.xs }}>
-              <View style={{ height: 6, borderRadius: 3, backgroundColor: TIER_COLORS[tr], opacity: i <= tierIndex ? 1 : 0.25 }} />
+              <View style={{ height: 6, borderRadius: 3, backgroundColor: tierColors[tr], opacity: i <= tierIndex ? 1 : 0.25 }} />
               <Text variant="caption" color={tr === tier ? 'label' : 'tertiary'} numberOfLines={1}>
                 {t(`me.tier.${tr}`)}
               </Text>
@@ -219,6 +215,12 @@ export default function MeScreen() {
           iconColor={colors.icon.gray}
           title={t('me.links.settings')}
           onPress={() => router.push(ROUTES.settings)}
+        />
+        <ListRow
+          icon="questionmark.circle.fill"
+          iconColor={colors.icon.teal}
+          title={t('help:entry.title')}
+          onPress={() => router.push(ROUTES.help)}
         />
       </GroupedList>
     </Screen>

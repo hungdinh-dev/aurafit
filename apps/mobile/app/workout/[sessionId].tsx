@@ -1,7 +1,7 @@
 import { workout } from '@aurafit/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { usePersonalBests } from '@/features/workout/api';
 import { useCatalogNames } from '@/features/workout/catalog';
@@ -9,16 +9,11 @@ import { EmptyCard, PreviewNote, PushedHeader } from '@/features/workout/compone
 import { RestTimerCard } from '@/features/workout/components/RestTimerCard';
 import { formatClock } from '@/features/workout/format';
 import { useElapsed } from '@/features/workout/restTimer';
-import {
-  addSet,
-  exerciseBest,
-  removeLastSet,
-  sessionProgress,
-  swapExercise,
-} from '@/features/workout/sessionLogic';
+import { addSet, exerciseBest, removeLastSet, swapExercise } from '@/features/workout/sessionLogic';
 import { useWorkoutStore } from '@/features/workout/store';
 import { useWorkoutFormat } from '@/features/workout/useFormat';
-import { useFinishWorkout, useSetActions } from '@/features/workout/useWorkoutActions';
+import { useKeepScreenAwake } from '@/features/workout/useKeepScreenAwake';
+import { useSetActions } from '@/features/workout/useWorkoutActions';
 import {
   Button,
   Card,
@@ -27,8 +22,9 @@ import {
   ListRow,
   MIN_TOUCH,
   Screen,
-  Symbol,
+  SymbolIcon,
   Text,
+  dialog,
   haptics,
   spacing,
   useTheme,
@@ -42,57 +38,65 @@ export default function WorkoutSessionScreen() {
   const names = useCatalogNames();
   const fmt = useWorkoutFormat();
   const active = useWorkoutStore((s) => (s.active?.id === sessionId ? s.active : null));
+  const ended = useWorkoutStore((s) => !!sessionId && s.finished.some((f) => f.id === sessionId));
+  useKeepScreenAwake(active != null);
   const setCurrent = useWorkoutStore((s) => s.setCurrent);
   const updateExercise = useWorkoutStore((s) => s.updateExercise);
   const setExercises = useWorkoutStore((s) => s.setExercises);
   const elapsed = useElapsed(active?.startedAt);
   const actions = useSetActions();
-  const finisher = useFinishWorkout();
   const index = active ? Math.min(active.currentIndex, Math.max(0, active.exercises.length - 1)) : 0;
   const ex = active?.exercises[index];
   const bests = usePersonalBests(ex?.slug);
 
   if (!active) {
+    // A saved session (e.g. browser back after "Lưu buổi tập") points to its summary.
     return (
-      <Screen title={t('workout:session.notFound')}>
+      <Screen title={t(ended ? 'workout:session.ended' : 'workout:session.notFound')}>
         <PushedHeader />
-        <EmptyCard symbol="figure.strengthtraining.traditional" body={t('workout:session.notFound')}>
-          <Button title={t('common:actions.back')} variant="gray" onPress={() => router.back()} />
+        <EmptyCard
+          symbol="figure.strengthtraining.traditional"
+          body={t(ended ? 'workout:session.ended' : 'workout:session.notFound')}>
+          {ended ? (
+            <Button
+              title={t('workout:session.viewSummary')}
+              variant="gray"
+              onPress={() => router.replace({ pathname: '/workout/summary/[sessionId]', params: { sessionId } })}
+            />
+          ) : (
+            <Button title={t('common:actions.back')} variant="gray" onPress={() => router.back()} />
+          )}
         </EmptyCard>
       </Screen>
     );
   }
 
-  const progress = sessionProgress(active.exercises);
   const best = ex ? exerciseBest(ex, bests.data ?? {}) : null;
   const total = active.exercises.length;
   const next = active.exercises.slice(index + 1);
 
-  const confirmFinish = () => {
-    haptics.warning();
-    Alert.alert(t('workout:session.finishTitle'), t('workout:session.finishBody', progress), [
-      { text: t('common:actions.cancel'), style: 'cancel' },
-      { text: t('workout:session.cancelSession'), style: 'destructive', onPress: () => void finisher.finish('cancelled') },
-      { text: t('workout:session.finishConfirm'), onPress: () => void finisher.finish('completed') },
-    ]);
+  // Screen 65: review the session (sets left, PRs, RPE…) before saving it there.
+  const openSummary = () => {
+    haptics.light();
+    router.push({ pathname: '/workout/summary/[sessionId]', params: { sessionId: active.id } });
   };
 
   const openSet = (setIndex: number) =>
     router.push({ pathname: '/workout/set', params: { exercise: String(index), set: String(setIndex) } });
 
-  const swapOptions = () => {
+  const swapOptions = async () => {
     if (!ex) return;
     const candidates = workout.findBackupExercises(ex.mainSlug, { limit: 4, excludeSlugs: [ex.slug] });
     const slugs = [...new Set([ex.backupSlug, ex.slug !== ex.mainSlug ? ex.mainSlug : null, ...candidates.map((c) => c.slug)])]
       .filter((s): s is string => !!s && s !== ex.slug)
       .slice(0, 5);
-    Alert.alert(t('workout:session.swapTitle'), undefined, [
-      ...slugs.map((slug) => ({
-        text: names.exercise(slug),
-        onPress: () => updateExercise(index, (e) => swapExercise(e, slug, active.inventory)),
-      })),
-      { text: t('common:actions.cancel'), style: 'cancel' as const },
-    ]);
+    const slug = await dialog.choose({
+      presentation: 'alert',
+      title: t('workout:session.swapTitle'),
+      options: slugs.map((s) => ({ label: names.exercise(s), value: s })),
+      cancelLabel: t('common:actions.cancel'),
+    });
+    if (slug) updateExercise(index, (e) => swapExercise(e, slug, active.inventory));
   };
 
   return (
@@ -109,7 +113,7 @@ export default function WorkoutSessionScreen() {
         )}
       />
       {active.local ? <PreviewNote /> : null}
-      {actions.syncError || finisher.error ? (
+      {actions.syncError ? (
         <Text variant="footnote" color="destructive">
           {t('workout:session.saveError')}
         </Text>
@@ -137,7 +141,7 @@ export default function WorkoutSessionScreen() {
             />
           </View>
 
-          <Pressable accessibilityRole="link" onPress={() => openSet(Math.max(0, ex.sets.findIndex((s) => !s.done)))}>
+          <Pressable accessibilityRole="button" onPress={() => openSet(Math.max(0, ex.sets.findIndex((s) => !s.done)))}>
             <Text variant="subheadline" color="secondary">
               {t('workout:session.scheme', {
                 sets: ex.sets.length,
@@ -189,9 +193,9 @@ export default function WorkoutSessionScreen() {
                       styles.check,
                       s.done
                         ? { backgroundColor: colors.tint }
-                        : { borderWidth: 2, borderColor: colors.separator },
+                        : { borderWidth: 2, borderColor: colors.separatorStrong },
                     ]}>
-                    {s.done ? <Symbol name="checkmark" size={16} color="onTint" weight="bold" /> : null}
+                    {s.done ? <SymbolIcon name="checkmark" size={16} color="onTint" weight="bold" /> : null}
                   </Pressable>
                 </View>
               );
@@ -219,7 +223,7 @@ export default function WorkoutSessionScreen() {
               symbol="arrow.triangle.2.circlepath"
               variant="gray"
               size="small"
-              onPress={swapOptions}
+              onPress={() => void swapOptions()}
             />
             <Button
               title={t('workout:session.removeExercise')}
@@ -245,7 +249,7 @@ export default function WorkoutSessionScreen() {
 
           {best ? (
             <View className="flex-row items-center" style={{ gap: spacing.sm }}>
-              <Symbol name="trophy.fill" size={16} color={colors.streak} />
+              <SymbolIcon name="trophy.fill" size={16} color={colors.streak} />
               <Text variant="footnote" color="secondary" style={{ flex: 1 }}>
                 {best.oneRmKg
                   ? t('workout:session.pr', { kg: fmt.kg(best.loadKg), reps: best.reps, oneRm: fmt.kg(best.oneRmKg) })
@@ -276,12 +280,7 @@ export default function WorkoutSessionScreen() {
         </GroupedList>
       ) : null}
 
-      <Button
-        title={t('workout:session.finish')}
-        symbol="flag.checkered"
-        loading={finisher.isPending}
-        onPress={confirmFinish}
-      />
+      <Button title={t('workout:session.finish')} symbol="flag.checkered" onPress={openSummary} />
     </Screen>
   );
 }

@@ -1,9 +1,9 @@
 import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { haptics } from './haptics';
-import { Symbol, type SFSymbol } from './Symbol';
+import { SymbolIcon, type SFSymbol } from './Symbol';
 import { Text } from './Text';
-import { MIN_TOUCH, radii, spacing } from './theme';
+import { MIN_TOUCH, radii, readableTextOn, spacing } from './theme';
 import { useTheme } from './useTheme';
 
 export type ButtonVariant = 'filled' | 'tinted' | 'gray' | 'plain' | 'inverted';
@@ -53,13 +53,17 @@ export function Button({
   testID,
 }: ButtonProps) {
   const { colors, isDark } = useTheme();
-  const accent = destructive ? colors.destructive : colors.tint;
+  // `tint` is the fill accent; as text the ≥ 4.5:1 `tintText` variant.
+  const accentFill = destructive ? colors.destructive : colors.tint;
+  const accentText = destructive ? colors.destructive : colors.tintText;
 
   const palette: Record<ButtonVariant, { bg: string; fg: string; border?: string }> = {
-    filled: { bg: accent, fg: destructive ? '#FFFFFF' : colors.onTint },
-    tinted: { bg: destructive ? 'rgba(255,69,58,0.16)' : colors.tintSoft, fg: accent },
+    // Destructive: black on the dark-theme red (#FF6961 – white is only 2.8:1), white on the
+    // light-theme red.
+    filled: { bg: accentFill, fg: destructive ? readableTextOn(colors.destructive) : colors.onTint },
+    tinted: { bg: destructive ? colors.destructiveSoft : colors.tintSoft, fg: accentText },
     gray: { bg: colors.fill, fg: colors.label, border: isDark ? colors.glassBorder : undefined },
-    plain: { bg: 'transparent', fg: accent },
+    plain: { bg: 'transparent', fg: accentText },
     inverted: { bg: colors.label, fg: colors.background },
   };
   const { bg, fg, border } = palette[variant];
@@ -97,7 +101,7 @@ export function Button({
         <View style={styles.row}>
           {leading ??
             (symbol ? (
-              <Symbol name={symbol} size={size === 'small' ? 15 : 19} color={fg} weight="semibold" />
+              <SymbolIcon name={symbol} size={size === 'small' ? 15 : 19} color={fg} weight="semibold" />
             ) : null)}
           <Text
             variant={size === 'small' ? 'subheadline' : 'headline'}

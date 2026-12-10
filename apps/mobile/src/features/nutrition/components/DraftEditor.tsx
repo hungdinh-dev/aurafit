@@ -1,49 +1,49 @@
+import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Switch, View } from 'react-native';
 
 import { useFormat } from '@/features/coach/lib/format';
-import {
-  Card,
-  GroupedList,
-  ListRow,
-  SegmentedControl,
-  Stepper,
-  Text,
-  TextField,
-  spacing,
-  useTheme,
-} from '@/ui';
+import { Card, GroupedList, ListRow, SegmentedControl, Text, TextField, spacing, useTheme } from '@/ui';
 
-import { computeDraft, defaultAnswers, type MealDraft } from '../analysis';
+import { computeDraft, type MealDraft } from '../analysis';
+import { useMealDraft } from '../draft';
+import { useItemLabels } from './itemLabels';
 
-/** Editing state of a draft: clarifying answers (on device), portion, "save to My foods". */
+/**
+ * Editing state of the draft in `useMealDraft`: clarifying answers live in the store (so the item
+ * editor, screen 62, starts from the same numbers); "save to My foods" is local.
+ */
 export function useDraftEditing(draft: MealDraft | null) {
-  const [answers, setAnswers] = useState<Record<string, string>>(() => (draft ? defaultAnswers(draft.questions) : {}));
-  const [portion, setPortion] = useState(1);
+  const answers = useMealDraft((s) => s.answers);
+  const setAnswer = useMealDraft((s) => s.setAnswer);
   const [saveToLibrary, setSaveToLibrary] = useState(false);
   const [saveName, setSaveName] = useState('');
   const [prevDraft, setPrevDraft] = useState(draft);
   if (draft !== prevDraft) {
-    // New analysis → reset answers to the AI defaults (render-time state sync, no effect).
+    // New analysis → default name (render-time state sync, no effect). Item edits keep a typed name.
+    const fresh = !prevDraft || draft?.aiRequestId !== prevDraft.aiRequestId;
     setPrevDraft(draft);
-    setAnswers(draft ? defaultAnswers(draft.questions) : {});
-    setPortion(1);
-    setSaveName(draft?.items[0]?.name ?? '');
+    if (fresh) setSaveName(draft?.items[0]?.name ?? '');
   }
-  const computed = useMemo(() => (draft ? computeDraft(draft, answers, portion) : null), [draft, answers, portion]);
-  return { answers, setAnswers, portion, setPortion, saveToLibrary, setSaveToLibrary, saveName, setSaveName, computed };
+  const computed = useMemo(() => (draft ? computeDraft(draft, answers) : null), [draft, answers]);
+  return { answers, setAnswer, saveToLibrary, setSaveToLibrary, saveName, setSaveName, computed };
 }
 
 export type DraftEditing = ReturnType<typeof useDraftEditing>;
 
 const signed = (n: number) => (n === 0 ? '±0' : `${n > 0 ? '+' : '−'}${Math.abs(n)}`);
 
-/** Totals, clarifying questions (≤ 3), items, portion and "save to My foods" (NUT-03 / NUT-05). */
+/**
+ * Totals, clarifying questions (≤ 3), items and "save to My foods" (NUT-03 / NUT-05). Tapping an
+ * item opens "Sửa món" (screen 62) for its name, portion and cooking method.
+ */
 export function DraftEditor({ draft, editing }: { draft: MealDraft; editing: DraftEditing }) {
   const { t } = useTranslation(['nutrition', 'common', 'today']);
+  const router = useRouter();
   const { colors } = useTheme();
   const f = useFormat();
+  const labels = useItemLabels();
   const totals = editing.computed?.totals;
 
   return (
@@ -81,7 +81,7 @@ export function DraftEditor({ draft, editing }: { draft: MealDraft; editing: Dra
           <SegmentedControl
             accessibilityLabel={q.question}
             value={editing.answers[q.id] ?? ''}
-            onChange={(v) => editing.setAnswers((a) => ({ ...a, [q.id]: v }))}
+            onChange={(v) => editing.setAnswer(q.id, v)}
             options={q.labels.map((o) => ({
               value: o.id,
               label: `${o.label} ${signed(o.kcalDelta)}`,
@@ -91,34 +91,31 @@ export function DraftEditor({ draft, editing }: { draft: MealDraft; editing: Dra
         </View>
       ))}
 
-      <GroupedList header={t('nutrition:confirm.items')}>
-        {(editing.computed?.items ?? []).map((item, i) => (
-          <ListRow
-            key={`${item.name}-${i}`}
-            title={item.name}
-            subtitle={item.portionText ?? undefined}
-            value={t('nutrition:kcalValue', { kcal: f.num(item.final.kcal) })}
-          />
-        ))}
+      <GroupedList header={t('nutrition:confirm.items')} footer={t('nutrition:confirm.itemsHint')}>
+        {(editing.computed?.items ?? []).map((item, i) => {
+          const badge = labels.badge({
+            confidence: item.confidence,
+            clarifications: item.clarifications,
+            saved_food_id: item.savedFoodId,
+            barcode: item.barcode,
+          });
+          return (
+            <ListRow
+              key={`${item.name}-${i}`}
+              title={item.name}
+              subtitle={[item.portionText, badge].filter(Boolean).join(' · ') || undefined}
+              value={t('nutrition:kcalValue', { kcal: f.num(item.final.kcal) })}
+              accessibilityLabel={t('nutrition:confirm.editItemA11y', {
+                name: item.name,
+                kcal: f.num(item.final.kcal),
+              })}
+              onPress={() => router.push({ pathname: '/food/edit-item', params: { mode: 'draft', index: String(i) } })}
+            />
+          );
+        })}
       </GroupedList>
 
       <GroupedList>
-        <ListRow
-          title={t('nutrition:confirm.portion')}
-          trailing={
-            <Stepper
-              value={editing.portion}
-              onChange={editing.setPortion}
-              min={0.5}
-              max={4}
-              step={0.5}
-              format={(v) => t('nutrition:confirm.portionValue', { value: f.num(v, 1) })}
-              accessibilityLabel={t('nutrition:confirm.portion')}
-              decrementLabel={t('common:actions.decrease')}
-              incrementLabel={t('common:actions.increase')}
-            />
-          }
-        />
         <ListRow
           title={t('nutrition:confirm.saveToLibrary')}
           trailing={

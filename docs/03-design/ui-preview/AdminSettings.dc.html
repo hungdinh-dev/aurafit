@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>AuraFit – Admin · Cài đặt chung</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.af{--font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue','Segoe UI',Roboto,sans-serif;--num:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,sans-serif;font-family:var(--font);color:var(--label);background:var(--bg);-webkit-font-smoothing:antialiased;box-sizing:border-box}
+.af *{box-sizing:border-box}
+.af.dark{--bg:#000000;--bg-elev:#0E0E10;--surface:#1C1C1E;--surface-2:#2C2C2E;--surface-3:#3A3A3C;--label:#FFFFFF;--label-2:#A1A1A8;--label-3:#8E8E93;--sep:#38383A;--fill:rgba(120,120,128,0.32);--fill-2:rgba(120,120,128,0.20);--accent:#4BE3A7;--accent-text:#4BE3A7;--on-accent:#00140C;--accent-soft:rgba(75,227,167,0.16);--success:#30D158;--warning:#FFB340;--danger:#FF6961;--danger-soft:rgba(255,69,58,0.16);--info:#5AB0FF;--protein:#8F84FF;--carb:#5AB0FF;--fat:#FFB36B;--sugar:#F58FB4;--water:#40C8E0;--sleep:#A79FFF;--fiber:#7BD88F;--rec-0:#4BE3A7;--rec-1:#6E6B7C;--rec-2:#A0678F;--rec-3:#D0577F;--rec-4:#FF6A8A;--glass-bg:rgba(28,28,30,0.72);--glass-solid:#2C2C2E;--glass-border:rgba(255,255,255,0.22);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.16),0 10px 30px rgba(0,0,0,0.5);--accent-glass:rgba(75,227,167,0.88);--scrim:rgba(0,0,0,0.55);--shadow-card:none}
+.af.light{--bg:#F2F2F7;--bg-elev:#FFFFFF;--surface:#FFFFFF;--surface-2:#F2F2F7;--surface-3:#E5E5EA;--label:#000000;--label-2:#636366;--label-3:#6E6E73;--sep:#D1D1D6;--fill:rgba(120,120,128,0.16);--fill-2:rgba(120,120,128,0.10);--accent:#0B7A53;--accent-text:#096B49;--on-accent:#FFFFFF;--accent-soft:rgba(11,122,83,0.10);--success:#1B7F37;--warning:#B25000;--danger:#D70015;--danger-soft:rgba(215,0,21,0.08);--info:#0062CC;--protein:#5E52E0;--carb:#1A6DBF;--fat:#A8590F;--sugar:#B83A72;--water:#08758C;--sleep:#6F63E0;--fiber:#2B7A3E;--rec-0:#12A272;--rec-1:#A9A6B8;--rec-2:#C27AA8;--rec-3:#D9507B;--rec-4:#E8335F;--glass-bg:rgba(250,250,252,0.72);--glass-solid:#FFFFFF;--glass-border:rgba(0,0,0,0.08);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.9),0 8px 24px rgba(0,0,0,0.10);--accent-glass:rgba(11,122,83,0.92);--scrim:rgba(0,0,0,0.28);--shadow-card:0 1px 2px rgba(0,0,0,0.04)}
+.af .glass{background:var(--glass-bg);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:0.5px solid var(--glass-border);box-shadow:var(--glass-shadow)}
+.af .glass-accent{background:var(--accent-glass);color:var(--on-accent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:0.5px solid rgba(255,255,255,0.45);box-shadow:inset 0 1px 0 rgba(255,255,255,0.5),0 10px 26px rgba(75,227,167,0.28)}
+@media (prefers-reduced-transparency: reduce){.af .glass{background:var(--glass-solid);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media (prefers-contrast: more){.af .glass{background:var(--glass-solid);border:1px solid var(--label-3)}}
+.af .num{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
+.af a{color:var(--accent-text);text-decoration:none}
+.af .scroll{overflow-y:auto;scrollbar-width:none}
+.af .scroll::-webkit-scrollbar{display:none}
+.af .scroll>*{flex-shrink:0}
+.af button{font-family:inherit;cursor:pointer}
+.af :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Admin: nền nhạt cho pill trạng thái, suy ra từ token màu trạng thái */
+.af.light{--success-soft:rgba(27,127,55,0.10);--warning-soft:rgba(178,80,0,0.09);--info-soft:rgba(0,98,204,0.08);--dlg-shadow:0 24px 64px rgba(0,0,0,0.18);--on-danger:#FFFFFF}
+.af.dark{--success-soft:rgba(48,209,88,0.16);--warning-soft:rgba(255,179,64,0.14);--info-soft:rgba(90,176,255,0.16);--dlg-shadow:0 24px 64px rgba(0,0,0,0.6);--on-danger:#000000}
+.af .nav a{display:flex;align-items:center;gap:10px;min-height:36px;padding:6px 10px;border-radius:10px;color:var(--label);font-size:14px;line-height:1.25}
+.af .nav a svg{flex:none}
+.af .nav a:hover{background:var(--fill-2)}
+.af .nav a[aria-current="page"]{background:var(--accent-soft);color:var(--accent-text);font-weight:600}
+.af .nav-g{font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--label-2);padding:0 10px;margin:0 0 4px}
+.af .cnt{margin-left:auto;min-width:22px;height:20px;padding:0 7px;border-radius:10px;background:var(--fill);color:var(--label);font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.af .card{background:var(--surface);border:0.5px solid var(--sep);border-radius:16px;box-shadow:var(--shadow-card)}
+.af .sec-h{margin:0;font-size:16px;font-weight:600}
+.af .muted{color:var(--label-2)}
+/* Bảng dữ liệu dựng bằng div grid (không dùng thẻ table để sc-for không bị trình phân tích HTML đẩy ra ngoài) */
+.af .tbl{width:100%;font-size:13px}
+.af .tbl .tr{display:grid;align-items:center}
+.af .tbl .thead .tr{background:var(--surface-2)}
+.af .tbl .th{color:var(--label-2);padding:10px 12px;font-weight:600;font-size:12px;min-width:0;line-height:1.3}
+.af .tbl .td{padding:10px 12px;min-width:0;overflow-wrap:anywhere}
+.af .tbl .tbody .tr,.af .tbl .tfoot .tr{border-top:0.5px solid var(--sep)}
+.af .tbl .tbody .tr:hover{background:var(--fill-2)}
+.af .tbl .r{text-align:right;white-space:nowrap}
+.af .tbl .nw{white-space:nowrap;overflow-wrap:normal}
+.af .tbl .tr.sel,.af .tbl .tr.sel:hover{background:var(--accent-soft)}
+.af .tbl .tfoot .tr{font-weight:600;background:var(--surface-2)}
+.af .pill{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:11px;font-size:12px;font-weight:600;white-space:nowrap}
+.af .pill.ok{background:var(--success-soft);color:var(--success)}
+.af .pill.warn{background:var(--warning-soft);color:var(--warning)}
+.af .pill.bad{background:var(--danger-soft);color:var(--danger)}
+.af .pill.info{background:var(--info-soft);color:var(--info)}
+.af .pill.neutral{background:var(--fill-2);color:var(--label-2)}
+.af .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border-radius:18px;border:0;font-size:14px;font-weight:600;white-space:nowrap;background:var(--fill);color:var(--label)}
+.af .btn.sm{height:32px;padding:0 12px;font-size:13px}
+.af .btn.primary{background:var(--accent);color:var(--on-accent)}
+.af .btn.danger{background:var(--danger-soft);color:var(--danger)}
+.af .btn.ghost{background:transparent;color:var(--accent-text);padding:0 8px}
+.af .btn:disabled{opacity:0.45;cursor:not-allowed}
+.af .chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:16px;border:0;font-size:13px;font-weight:500;background:var(--fill-2);color:var(--label);white-space:nowrap}
+.af .chip.on{background:var(--accent-soft);color:var(--accent-text);font-weight:600}
+.af .inp{height:36px;border-radius:10px;border:0.5px solid var(--sep);background:var(--surface);color:var(--label);font:inherit;font-size:14px;padding:0 10px;min-width:0}
+.af.dark .inp{background:var(--surface-2)}
+.af textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
+.af .lbl{font-size:13px;color:var(--label-2);font-weight:500}
+.af .sw{width:44px;height:26px;border-radius:13px;border:0;padding:2px;background:var(--fill);display:inline-flex;align-items:center;justify-content:flex-start;flex:none}
+.af .sw .knob{width:22px;height:22px;border-radius:11px;background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,0.25)}
+.af .sw.on{background:var(--success);justify-content:flex-end}
+.af .kpi{padding:16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.af .kpi .v{font-size:28px;line-height:1.15}
+.af .up{color:var(--success);font-size:13px}
+.af .down{color:var(--danger);font-size:13px}
+.af .mono{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:12.5px}
+.af .bar{height:8px;border-radius:4px;background:var(--fill-2);position:relative;overflow:hidden}
+.af .bar > span{position:absolute;top:0;bottom:0;left:0;border-radius:4px}
+.af .note{background:var(--warning-soft);border:0.5px solid var(--warning);border-radius:12px}
+.af .dlg{box-shadow:var(--dlg-shadow)}
+.af .badge{min-width:18px;height:18px;border-radius:9px;padding:0 5px;background:var(--danger);color:var(--on-danger);font-size:11px;display:inline-flex;align-items:center;justify-content:center}
+.af .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.af .tab{height:36px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:var(--label);font-size:14px;font-weight:500}
+.af .tab.on{background:var(--surface);color:var(--label);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,0.12)}
+.af.dark .tab.on{background:var(--surface-3)}
+</style>
+</helmet>
+<div class="{{ themeClass }}" style="width: 100%; position: relative; background: var(--bg); color: var(--label); display: flex; flex-wrap: wrap; align-items: flex-start">
+  <nav class="nav" aria-label="Menu quản trị" style="flex: 1 1 240px; max-width: 264px; background: var(--surface); border-right: 0.5px solid var(--sep); padding: 16px 12px 24px; display: flex; flex-direction: column; gap: 18px; align-self: stretch">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 0 4px">
+      <span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: var(--on-accent); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px">A</span>
+      <span style="font-size: 15px; font-weight: 700">AuraFit Admin</span>
+      <span class="pill bad" style="margin-left: auto">Production</span>
+    </div>
+    <div>
+      <p class="nav-g">Tổng quan</p>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <a href="AdminDashboard.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"></rect><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"></rect><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"></rect><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"></rect></svg><span>Tổng quan</span></a>
+      </div>
+    </div>
+    <div>
+      <p class="nav-g">Người dùng</p>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <a href="AdminUsers.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7"></path><path d="M18 14.5c2.1.6 3.5 2.6 3.5 5.5"></path></svg><span>Người dùng</span></a>
+        <a href="AdminSupport.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9.5L5 19.5V16H4z"></path><path d="M8 9.5h8M8 12.5h5"></path></svg><span>Hỗ trợ &amp; phản hồi</span><span class="cnt num">5</span></a>
+        <a href="AdminPrivacy.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v6c0 4.4-3.2 7.8-7.5 9-4.3-1.2-7.5-4.6-7.5-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg><span>Yêu cầu quyền riêng tư</span><span class="cnt num">2</span></a>
+      </div>
+    </div>
+    <div>
+      <p class="nav-g">Nội dung</p>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <a href="AdminFoods.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11h17a8.5 8.5 0 0 1-17 0z"></path><path d="M9 7.5c0-1.4 1-1.8 1-3.2M13.5 7.5c0-1.4 1-1.8 1-3.2"></path></svg><span>Món ăn &amp; mã vạch</span></a>
+        <a href="AdminExercises.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"></path></svg><span>Bài tập &amp; giáo án</span></a>
+        <a href="AdminModeration.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 21V4h11l-2.2 4 2.2 4H5.5"></path></svg><span>Kiểm duyệt</span><span class="cnt num">12</span></a>
+      </div>
+    </div>
+    <div>
+      <p class="nav-g">Tương tác</p>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <a href="AdminCampaigns.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10v4h3l6.5 4.5v-13L6.5 10z"></path><path d="M16.5 9a4 4 0 0 1 0 6"></path></svg><span>Thông báo &amp; chiến dịch</span></a>
+      </div>
+    </div>
+    <div>
+      <p class="nav-g">Vận hành</p>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <a href="AdminAI.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3.5l1.7 4.8 4.8 1.7-4.8 1.7L11 16.5l-1.7-4.8L4.5 10l4.8-1.7z"></path><path d="M18 15l.8 1.9 1.9.8-1.9.8L18 20.5l-.8-1.9-1.9-.8 1.9-.8z"></path></svg><span>Theo dõi AI</span></a>
+        <a href="AdminFlags.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="10" rx="5"></rect><circle cx="16.5" cy="12" r="2.8"></circle></svg><span>Feature flag</span></a>
+        <a href="AdminBilling.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"></rect><path d="M3 10h18M7 15h4"></path></svg><span>Gói &amp; thanh toán</span></a>
+        <a href="AdminHealth.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.2-5.5 4.6 11 2.2-5.5h5"></path></svg><span>Sức khoẻ hệ thống</span></a>
+      </div>
+    </div>
+    <div>
+      <p class="nav-g">Bảo mật</p>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <a href="AdminRoles.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="12" r="4"></circle><path d="M12 12h8.5M17.5 12v3M20.5 12v2.2"></path></svg><span>Vai trò &amp; phân quyền</span></a>
+        <a href="AdminAuth.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"></rect><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"></path></svg><span>Cài đặt xác thực</span></a>
+        <a href="AdminLogins.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg><span>Lịch sử đăng nhập</span></a>
+        <a href="AdminAudit.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8.5L19 7.5V21H6z"></path><path d="M9 11.5h7M9 15h7M9 8h3"></path></svg><span>Nhật ký hoạt động</span></a>
+        <a href="AdminSettings.dc.html" aria-current="page"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9.5M18.5 7H20M4 17h3.5M12.5 17H20"></path><circle cx="16" cy="7" r="2.3"></circle><circle cx="10" cy="17" r="2.3"></circle></svg><span>Cài đặt chung</span></a>
+      </div>
+    </div>
+    <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 14px; background: var(--surface-2)">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <span aria-hidden="true" style="width: 34px; height: 34px; border-radius: 17px; background: var(--accent-soft); color: var(--accent-text); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex: none">LM</span>
+        <div style="display: flex; flex-direction: column; gap: 1px; min-width: 0">
+          <span style="font-size: 14px; font-weight: 600">Lê Minh</span>
+          <span style="font-size: 12px; color: var(--label-2)">Super admin</span>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+        <span style="font-size: 12px; color: var(--label-2)">Phiên hết hạn sau 7 giờ 42 phút</span>
+        <a href="AdminLogin.dc.html" style="margin-left: auto; font-size: 13px; font-weight: 600; padding: 6px 2px">Đăng xuất</a>
+      </div>
+    </div>
+  </nav>
+  <main style="flex: 999 1 560px; min-width: 0; padding: 20px 32px 48px; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+      <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+        <nav aria-label="Đường dẫn" style="font-size: 13px; color: var(--label-2)">Bảo mật / Cài đặt chung</nav>
+        <h1 style="margin: 0; font-size: 24px; font-weight: 700">Cài đặt chung</h1>
+      </div>
+      <div style="margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+        <label for="gq" class="vh">Tìm kiếm toàn cục</label>
+        <div style="position: relative; flex: 0 1 300px; width: 300px; max-width: 100%">
+          <span style="position: absolute; left: 10px; top: 10px; color: var(--label-2)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg></span>
+          <input id="gq" type="search" placeholder="Tìm người dùng, email, mã… (Ctrl K)" style="width: 100%; height: 36px; border: 0; border-radius: 10px; background: var(--fill-2); color: var(--label); font: inherit; font-size: 14px; padding: 0 10px 0 32px">
+        </div>
+        <button aria-label="Cảnh báo hệ thống, 3 mục mới" style="position: relative; width: 36px; height: 36px; border-radius: 18px; border: 0; background: var(--fill-2); color: var(--label); display: inline-flex; align-items: center; justify-content: center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path></svg><span class="badge num" aria-hidden="true" style="position: absolute; top: -3px; right: -3px">3</span></button>
+        <a href="AdminAudit.dc.html" class="btn" style="color: var(--label)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8.5L19 7.5V21H6z"></path><path d="M9 11.5h7M9 15h7M9 8h3"></path></svg>Lịch sử thay đổi</a>
+      </div>
+    </div>
+
+    <div class="note" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 14px; font-size: 13px">
+      <span style="color: var(--warning); display: inline-flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"></rect><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"></path></svg></span>
+      <span style="flex: 1 1 360px">Chỉ <strong>Owner</strong> sửa được. Lưu thay đổi cần <strong>MFA lại + lý do</strong>; mỗi thay đổi ghi bản trước / sau vào Nhật ký hoạt động. Vai trò khác chỉ xem.</span>
+      <a href="#luu" style="font-weight: 600">{{ dirtyCount }} thay đổi chưa lưu</a>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start">
+      <div style="flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+        <section class="card" aria-labelledby="h-info" style="padding: 6px 16px 8px">
+          <h2 id="h-info" class="sec-h" style="padding: 10px 0">Thông tin ứng dụng</h2>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 10px 0; border-top: 0.5px solid var(--sep)">
+            <label for="s-name" style="flex: 0 0 200px; font-size: 14px; font-weight: 500">Tên ứng dụng</label>
+            <div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <input id="s-name" class="inp" value="AuraFit">
+            </div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 10px 0; border-top: 0.5px solid var(--sep)">
+            <label for="s-app" style="flex: 0 0 200px; font-size: 14px; font-weight: 500">Tên miền app</label>
+            <div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <input id="s-app" class="inp mono" value="app.example.com">
+            </div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 10px 0; border-top: 0.5px solid var(--sep)">
+            <label for="s-adm" style="flex: 0 0 200px; font-size: 14px; font-weight: 500">Tên miền admin</label>
+            <div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <input id="s-adm" class="inp mono" value="admin.example.com">
+              <span style="font-size: 12px; color: var(--label-2)">Admin chạy ở tên miền riêng, chỉ origin này gọi được admin-api.</span>
+            </div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 10px 0; border-top: 0.5px solid var(--sep)">
+            <label for="s-sup" style="flex: 0 0 200px; font-size: 14px; font-weight: 500">Email hỗ trợ</label>
+            <div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <input id="s-sup" class="inp" type="email" value="hotro@example.com">
+              <span style="font-size: 12px; color: var(--label-2)">Hiện trong app, trang hỗ trợ và chân email.</span>
+            </div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 10px 0; border-top: 0.5px solid var(--sep)">
+            <label for="s-dpo" style="flex: 0 0 200px; font-size: 14px; font-weight: 500">Liên hệ DPO</label>
+            <div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <input id="s-dpo" class="inp" type="email" value="dpo@example.com">
+              <span style="font-size: 12px; color: var(--label-2)">Người phụ trách: Phạm Thu Trang. Nhận yêu cầu quyền riêng tư và báo cáo sự cố.</span>
+            </div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 10px 0; border-top: 0.5px solid var(--sep)">
+            <label for="s-pp" style="flex: 0 0 200px; font-size: 14px; font-weight: 500">Link chính sách riêng tư</label>
+            <div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <input id="s-pp" class="inp mono" value="https://example.com/privacy">
+            </div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 10px 0; border-top: 0.5px solid var(--sep)">
+            <label for="s-tos" style="flex: 0 0 200px; font-size: 14px; font-weight: 500">Link điều khoản</label>
+            <div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <input id="s-tos" class="inp mono" value="https://example.com/terms">
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="h-locale" style="padding: 6px 16px 8px">
+          <h2 id="h-locale" class="sec-h" style="padding: 10px 0">Ngôn ngữ &amp; thời gian</h2>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 10px 0; border-top: 0.5px solid var(--sep)">
+            <label for="s-lang" style="flex: 0 0 200px; font-size: 14px; font-weight: 500">Ngôn ngữ mặc định</label>
+            <div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <select id="s-lang" class="inp"><option>Tiếng Việt (vi)</option><option>English (en)</option></select>
+              <span style="font-size: 12px; color: var(--label-2)">Hỗ trợ: Tiếng Việt, English. Người dùng đổi được trong Cài đặt.</span>
+            </div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 10px 0; border-top: 0.5px solid var(--sep)">
+            <label for="s-tz" style="flex: 0 0 200px; font-size: 14px; font-weight: 500">Múi giờ mặc định</label>
+            <div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <select id="s-tz" class="inp"><option>Asia/Ho_Chi_Minh (UTC+7)</option><option>Asia/Bangkok (UTC+7)</option><option>UTC</option></select>
+              <span style="font-size: 12px; color: var(--label-2)">Dùng khi người dùng chưa có múi giờ riêng (profiles.timezone).</span>
+            </div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 10px 0; border-top: 0.5px solid var(--sep)">
+            <label for="s-close" style="flex: 0 0 200px; font-size: 14px; font-weight: 500">Giờ chốt ngày</label>
+            <div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <div style="display: flex; gap: 8px; align-items: center"><input id="s-close" class="inp num" inputmode="numeric" value="03:00" style="width: 120px"><span style="font-size: 13px; color: var(--label-2)">Asia/Ho_Chi_Minh · cron close-day</span></div>
+              <span style="font-size: 12px; color: var(--label-2)">Bữa ghi trước 03:00 tính vào ngày hôm trước. Đổi giờ này ảnh hưởng điểm ngày và streak.</span>
+            </div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 10px 0; border-top: 0.5px solid var(--sep)">
+            <label for="s-week" style="flex: 0 0 200px; font-size: 14px; font-weight: 500">Ngày bắt đầu tuần</label>
+            <div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <select id="s-week" class="inp"><option>Thứ Hai</option><option>Chủ Nhật</option></select>
+              <span style="font-size: 12px; color: var(--label-2)">Dùng cho ngân sách tuần, boss tuần, TDEE theo tuần.</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="h-prod" style="padding: 6px 16px 8px">
+          <h2 id="h-prod" class="sec-h" style="padding: 10px 0">Mặc định sản phẩm</h2>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 10px 0; border-top: 0.5px solid var(--sep)">
+            <label for="s-quota" style="flex: 0 0 200px; font-size: 14px; font-weight: 500">Hạn mức AI</label>
+            <div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center"><span id="s-quota" style="font-size: 14px">Miễn phí 15 ảnh · 50 chữ · 10 giọng nói / ngày</span><a href="AdminAI.dc.html" style="font-size: 13px; font-weight: 600">Sửa ở Theo dõi AI</a></div>
+            </div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 10px 0; border-top: 0.5px solid var(--sep)">
+            <label for="s-quiet" style="flex: 0 0 200px; font-size: 14px; font-weight: 500">Giờ yên lặng mặc định</label>
+            <div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <div style="display: flex; gap: 8px; align-items: center"><input id="s-quiet" class="inp num" inputmode="numeric" value="22:00" style="width: 120px"><span>đến</span><input class="inp num" inputmode="numeric" value="07:00" aria-label="Giờ yên lặng kết thúc" style="width: 120px"></div>
+              <span style="font-size: 12px; color: var(--label-2)">Không gửi thông báo marketing và nhắc nhở trong khoảng này.</span>
+            </div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 10px 0; border-top: 0.5px solid var(--sep)">
+            <label for="s-cap" style="flex: 0 0 200px; font-size: 14px; font-weight: 500">Giới hạn tần suất</label>
+            <div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center"><input id="s-cap" class="inp num" type="number" value="3" style="width: 72px"><span style="font-size: 13px">marketing / tuần</span><input class="inp num" type="number" value="2" aria-label="Nhắc nhở coach mỗi ngày" style="width: 72px"><span style="font-size: 13px">nhắc coach / ngày</span></div>
+            </div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 10px 0; border-top: 0.5px solid var(--sep)">
+            <label for="s-min" style="flex: 0 0 200px; font-size: 14px; font-weight: 500">Phiên bản tối thiểu</label>
+            <div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center"><span style="font-size: 13px">Web</span><input id="s-min" class="inp mono" value="1.4.0" style="width: 90px"><span style="font-size: 13px">iOS</span><input class="inp mono" value="1.3.2" aria-label="Phiên bản iOS tối thiểu" style="width: 90px"></div>
+              <span style="font-size: 12px; color: var(--label-2)">Thấp hơn: app hiện màn yêu cầu cập nhật.</span>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <div style="flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+        <section class="card" aria-labelledby="h-maint" style="padding: 16px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <div style="display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0">
+              <h2 id="h-maint" class="sec-h">Chế độ bảo trì</h2>
+              <span style="font-size: 13px; color: var(--label-2)">{{ maint.note }}</span>
+            </div>
+            <span class="pill {{ maint.pill }}">{{ maint.state }}</span>
+            <button class="sw {{ maint.cls }}" role="switch" aria-checked="{{ maint.aria }}" aria-label="Bật chế độ bảo trì" onClick="{{ toggleMaint }}"><span class="knob"></span></button>
+          </div>
+          <label for="m-vi" class="lbl">Thông điệp (Tiếng Việt) <sc-if value="{{ dirty.msg }}" hint-placeholder-val="{{ true }}"><span class="pill warn" style="margin-left: 4px">Đã sửa</span></sc-if></label>
+          <textarea id="m-vi" class="inp" rows="2" style="margin-top: -6px">AuraFit đang bảo trì từ 01:00 đến 02:00 ngày 14/12. Dữ liệu của bạn vẫn an toàn; bữa ghi lúc này sẽ được lưu khi có mạng.</textarea>
+          <label for="m-en" class="lbl">Thông điệp (English)</label>
+          <textarea id="m-en" class="inp" rows="2" style="margin-top: -6px">AuraFit is under maintenance from 01:00 to 02:00 (UTC+7) on 14/12. Your data is safe.</textarea>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+            <label for="m-from" class="lbl">Lịch</label>
+            <input id="m-from" class="inp num" value="14/12/2026 01:00" style="width: 160px">
+            <span>–</span>
+            <input class="inp num" value="14/12/2026 02:00" aria-label="Kết thúc bảo trì" style="width: 160px">
+          </div>
+          <label style="display: flex; gap: 8px; align-items: center; font-size: 14px"><input type="checkbox" checked style="width: 18px; height: 18px; accent-color: var(--accent)">Admin và nhóm beta nội bộ vẫn dùng được</label>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <span class="lbl">Xem trước banner trong app</span>
+            <div style="display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 14px; background: var(--surface-2); font-size: 13px; line-height: 1.45">
+              <span style="color: var(--warning); display: inline-flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5"></path><path d="M14.5 6.5l2-2 3 3-2 2"></path></svg></span>
+              <span>AuraFit đang bảo trì từ 01:00 đến 02:00 ngày 14/12. Dữ liệu của bạn vẫn an toàn; bữa ghi lúc này sẽ được lưu khi có mạng.</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="h-legal" style="overflow: hidden">
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 16px; border-bottom: 0.5px solid var(--sep)">
+            <div style="display: flex; flex-direction: column; gap: 2px">
+              <h2 id="h-legal" class="sec-h">Phiên bản văn bản pháp lý</h2>
+              <span style="font-size: 13px; color: var(--label-2)">Thay đổi lớn: app hỏi đồng ý lại và ghi consent_records. Xem tỉ lệ ở <a href="AdminPrivacy.dc.html">Quyền riêng tư</a>.</span>
+            </div>
+          </div>
+          <div style="overflow-x: auto">
+            <div class="tbl" role="table" style="min-width: 590px">
+              <div role="rowgroup" class="thead"><div role="row" class="tr" style="grid-template-columns: minmax(160px,1.5fr) 190px 100px 140px"><div role="columnheader" class="th">Văn bản</div><div role="columnheader" class="th">Hiện hành</div><div role="columnheader" class="th">Áp dụng từ</div><div role="columnheader" class="th"><span class="vh">Thao tác</span></div></div></div>
+              <div role="rowgroup" class="tbody">
+                <sc-for list="{{ legal }}" as="l" hint-placeholder-count="5">
+                  <div role="row" class="tr" style="grid-template-columns: minmax(160px,1.5fr) 190px 100px 140px">
+                    <div role="cell" class="td" style="font-weight: 600">{{ l.name }}</div>
+                    <div role="cell" class="td mono nw">{{ l.ver }}</div>
+                    <div role="cell" class="td nw num" style="color: var(--label-2)">{{ l.from }}</div>
+                    <div role="cell" class="td nw"><button class="btn sm" onClick="{{ l.publish }}">Đăng bản mới…</button></div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="h-alert" style="padding: 6px 16px 8px">
+          <h2 id="h-alert" class="sec-h" style="padding: 10px 0">Liên hệ cảnh báo</h2>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 10px 0; border-top: 0.5px solid var(--sep)">
+            <label for="s-backup" style="flex: 0 0 200px; font-size: 14px; font-weight: 500">Hộp thư dự phòng <sc-if value="{{ dirty.backup }}" hint-placeholder-val="{{ true }}"><span class="pill warn" style="margin-left: 4px">Đã sửa</span></sc-if></label>
+            <div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <input id="s-backup" class="inp" type="email" value="chu-du-an.du-phong@example.com">
+              <span style="font-size: 12px; color: var(--label-2)">Nhận cảnh báo hành động nhạy cảm khi đội chỉ có một người (thay người thứ hai: chờ 24 giờ + email tới đây, có nút huỷ). Nên khác tên miền với email chính.</span>
+            </div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 10px 0; border-top: 0.5px solid var(--sep)">
+            <label for="s-oncall" style="flex: 0 0 200px; font-size: 14px; font-weight: 500">Email cảnh báo hệ thống</label>
+            <div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <input id="s-oncall" class="inp" type="email" value="truc-ky-thuat@example.com">
+              <span style="font-size: 12px; color: var(--label-2)">Cron lỗi, chi phí AI vượt ngưỡng, lỗi trên 5 % trong 1 giờ, sự cố dữ liệu.</span>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: flex-end; padding: 8px 0"><button class="btn sm">Gửi email thử</button></div>
+        </section>
+
+      </div>
+    </div>
+
+    <section class="card" aria-labelledby="h-ret" style="overflow: hidden">
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 16px; border-bottom: 0.5px solid var(--sep)">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <h2 id="h-ret" class="sec-h">Thời hạn lưu giữ dữ liệu</h2>
+          <span style="font-size: 13px; color: var(--label-2)">Đề xuất, cần DPO / luật sư duyệt. Job dọn dẹp đọc từ app_settings.</span>
+        </div>
+      </div>
+      <div style="overflow-x: auto">
+        <div class="tbl" role="table" style="min-width: 790px">
+          <div role="rowgroup" class="thead"><div role="row" class="tr" style="grid-template-columns: minmax(200px,1fr) 330px minmax(260px,1.5fr)"><div role="columnheader" class="th">Loại dữ liệu</div><div role="columnheader" class="th">Thời hạn</div><div role="columnheader" class="th">Ghi chú</div></div></div>
+          <div role="rowgroup" class="tbody">
+            <sc-for list="{{ retention }}" as="r" hint-placeholder-count="8">
+              <div role="row" class="tr" style="grid-template-columns: minmax(200px,1fr) 330px minmax(260px,1.5fr)">
+                <div role="cell" class="td"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">{{ r.name }}</span><span class="mono" style="color: var(--label-2)">{{ r.table }}</span></div></div>
+                <div role="cell" class="td nw">
+                  <div style="display: flex; gap: 6px; align-items: center">
+                    <sc-if value="{{ r.editable }}" hint-placeholder-val="{{ true }}"><input class="inp num" type="number" value="{{ r.n }}" aria-label="Thời hạn lưu {{ r.name }}" style="width: 72px; height: 32px"><span>{{ r.unit }}</span></sc-if>
+                    <sc-if value="{{ r.fixed }}" hint-placeholder-val="{{ false }}"><span>{{ r.text }}</span></sc-if>
+                    <sc-if value="{{ r.dirty }}" hint-placeholder-val="{{ false }}"><span class="pill warn">{{ r.was }}</span></sc-if>
+                  </div>
+                </div>
+                <div role="cell" class="td" style="color: var(--label-2);">{{ r.note }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="luu" class="card" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px 16px">
+      <span style="flex: 1 1 360px; font-size: 14px"><strong>{{ dirtyCount }} thay đổi chưa lưu:</strong> <span style="color: var(--label-2)">{{ dirtyText }}</span></span>
+      <button class="btn">Huỷ thay đổi</button>
+      <button class="btn primary" onClick="{{ openSave }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"></rect><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"></path></svg>Lưu (MFA lại + lý do)…</button>
+    </div>
+  </main>
+  <sc-if value="{{ dlg.open }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: var(--scrim); display: flex; justify-content: center; align-items: flex-start; padding: 120px 16px 16px; z-index: 20">
+      <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-title" style="width: 100%; max-width: 500px; background: var(--bg-elev); border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; align-items: flex-start; gap: 12px">
+          <span style="width: 36px; height: 36px; border-radius: 18px; background: {{ dlg.iconBg }}; color: {{ dlg.iconColor }}; display: inline-flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"></rect><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"></path></svg></span>
+          <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+            <h2 id="dlg-title" style="margin: 0; font-size: 18px; font-weight: 700">{{ dlg.title }}</h2>
+            <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--label-2)">{{ dlg.body }}</p>
+          </div>
+        </div>
+        <sc-if value="{{ dlg.hasFacts }}" hint-placeholder-val="{{ true }}">
+          <div style="border-radius: 12px; background: var(--surface-2); padding: 4px 12px; font-size: 13px">
+            <sc-for list="{{ dlg.facts }}" as="f" hint-placeholder-count="2">
+              <div style="display: flex; gap: 12px; padding: 8px 0; border-top: {{ f.border }}">
+                <span style="color: var(--label-2); flex: 0 0 120px">{{ f.k }}</span>
+                <span style="font-weight: 600; min-width: 0">{{ f.v }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <label for="dlg-reason" class="lbl">Lý do (bắt buộc, ghi vào nhật ký)</label>
+        <textarea id="dlg-reason" class="inp" rows="3" placeholder="{{ dlg.reasonHint }}" style="margin-top: -8px"></textarea>
+        <sc-if value="{{ dlg.typeConfirm }}" hint-placeholder-val="{{ false }}">
+          <label for="dlg-type" class="lbl">Gõ <strong>{{ dlg.typeWord }}</strong> để xác nhận</label>
+          <input id="dlg-type" class="inp" autocomplete="off" style="margin-top: -8px">
+        </sc-if>
+        <label for="dlg-otp" class="lbl">Xác thực lại (MFA) – mã 6 số từ ứng dụng xác thực</label>
+        <input id="dlg-otp" class="inp num" inputmode="numeric" autocomplete="one-time-code" placeholder="000 000" style="margin-top: -8px; width: 160px; letter-spacing: 0.2em; font-size: 16px">
+        <p style="margin: 0; font-size: 12px; color: var(--label-2)">{{ dlg.foot }}</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end">
+          <button class="btn" onClick="{{ dlg.close }}">Huỷ</button>
+          <button class="btn {{ dlg.ctaCls }}" onClick="{{ dlg.close }}">{{ dlg.cta }}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"light"},"state":{"editor":"enum","options":["default","confirm"],"default":"default"},"$preview":{"width":1440,"height":2230}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { dlg: null, maint: false, doc: 'privacy_policy' };
+  }
+  renderVals() {
+    const t = this.props.theme ?? 'light';
+    const st = this.props.state ?? 'default';
+    const mkDlg = (key, defs) => {
+      const d = key ? defs[key] : null;
+      const close = () => this.setState({ dlg: null });
+      if (!d) return { open: false, title: '', body: '', facts: [], hasFacts: false, cta: '', ctaCls: '', close, iconBg: 'var(--fill)', iconColor: 'var(--label)', reasonHint: '', typeConfirm: false, typeWord: '', foot: '' };
+      const facts = (d.facts || []).map((f, i) => ({ k: f[0], v: f[1], border: i === 0 ? '0' : '0.5px solid var(--sep)' }));
+      const danger = d.tone === 'danger';
+      return {
+        open: true, title: d.title, body: d.body, facts, hasFacts: facts.length > 0, cta: d.cta,
+        ctaCls: danger ? 'danger' : 'primary', close,
+        iconBg: danger ? 'var(--danger-soft)' : 'var(--accent-soft)', iconColor: danger ? 'var(--danger)' : 'var(--accent-text)',
+        reasonHint: d.reasonHint || 'Ví dụ: mã ticket, sự cố, quyết định đã thống nhất…',
+        typeConfirm: !!d.typeWord, typeWord: d.typeWord || '',
+        foot: d.foot || 'Ghi vào Nhật ký hoạt động kèm lý do, bản trước và bản sau. Phiên xác thực lại có hiệu lực 5 phút.'
+      };
+    };
+    const fmt = (n, d) => { const s = d ? Number(n).toFixed(d) : String(Math.round(n)); const p = s.split('.'); return p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + (p[1] ? ',' + p[1] : ''); };
+    const on = this.state.maint;
+    const maint = { state: on ? 'Đang bật' : 'Đang tắt', pill: on ? 'warn' : 'neutral', cls: on ? 'on' : '', aria: on ? 'true' : 'false', note: on ? 'App hiện banner và tạm khoá ghi dữ liệu mới.' : 'Đã lên lịch thông điệp, chưa bật. Bật cần MFA lại + lý do.' };
+    const legal = [['Điều khoản sử dụng', 'terms', 'v1.3', '01/11/2026'], ['Chính sách quyền riêng tư', 'privacy_policy', 'v2.1', '01/11/2026'], ['Đồng ý xử lý dữ liệu sức khoẻ', 'health_data', 'v1.2', '15/09/2026'], ['Đồng ý ảnh cải thiện AI', 'ai_quality_research', 'v1.0', '15/10/2026'], ['Đồng ý nhận tin marketing', 'marketing', 'v1.1', '20/10/2026']]
+      .map((l) => ({ name: l[0], ver: l[1] + ' ' + l[2], from: l[3], publish: () => this.setState({ dlg: 'publish', doc: l[1] }) }));
+    const R = [
+      ['Sự kiện đăng nhập', 'auth_events', 180, 'ngày', '', 'IP đầy đủ giữ 90 ngày rồi cắt còn /24'],
+      ['Nhật ký hoạt động', 'audit_logs', 2, 'năm', '', 'Bằng chứng tuân thủ; chỉ ghi thêm, có chuỗi băm'],
+      ['Sổ sự cố dữ liệu', 'data_incidents', 0, '', 'Tối thiểu 5 năm sau khắc phục', 'Theo NĐ 356/2025 (tóm tắt)'],
+      ['Nhật ký đồng ý', 'consent_records', 0, '', 'Suốt thời gian có tài khoản + thời hạn khiếu nại', 'NĐ 330/2026 phạt khi không lưu nhật ký đồng ý'],
+      ['Thông báo đã gửi', 'notifications', 60, 'ngày', 'trước: 90', 'Hộp thư trong app đọc từ bảng này'],
+      ['Bản chụp ảnh bị báo cáo', 'reported-content', 30, 'ngày', '', 'Tính từ khi đóng báo cáo, trừ khi giữ để điều tra'],
+      ['File xuất dữ liệu', 'exports', 7, 'ngày', '', 'Link ký hạn 7 ngày; cron cleanup-exports'],
+      ['Ticket hỗ trợ', 'support_tickets', 24, 'tháng', '', 'Tính từ khi đóng ticket']
+    ];
+    const retention = R.map((r) => ({ name: r[0], table: r[1], n: r[2], unit: r[3], editable: r[2] > 0, fixed: r[2] === 0, text: r[4], dirty: r[4].indexOf('trước') === 0, was: r[4], note: r[5] }));
+    const dirty = { backup: true, msg: true };
+    const changes = ['Hộp thư dự phòng', 'Thông điệp bảo trì (vi)', 'Lưu thông báo 90 → 60 ngày'];
+    const defs = {
+      save: {
+        title: 'Lưu ' + changes.length + ' thay đổi cài đặt chung?', tone: 'primary', cta: 'Lưu thay đổi',
+        body: 'Thay đổi áp dụng ngay cho toàn hệ thống. Bản trước được lưu trong Nhật ký hoạt động.',
+        facts: [['Hộp thư dự phòng', 'chu-du-an@example.com → chu-du-an.du-phong@example.com'], ['Thông điệp bảo trì', 'Cập nhật nội dung tiếng Việt'], ['Lưu thông báo', '90 → 60 ngày (job dọn dẹp chạy tối nay)']]
+      },
+      maint: {
+        title: on ? 'Tắt chế độ bảo trì?' : 'Bật chế độ bảo trì ngay?', tone: 'danger', cta: on ? 'Tắt bảo trì' : 'Bật bảo trì',
+        body: on ? 'App trở lại bình thường sau tối đa 5 phút.' : 'Người dùng thấy banner và không ghi dữ liệu mới cho tới khi tắt. Admin và nhóm beta nội bộ vẫn dùng được.',
+        facts: [['Phạm vi', 'Web, PWA, iOS · 12 480 người dùng'], ['Kết thúc tự động', '14/12/2026 02:00']]
+      },
+      publish: {
+        title: 'Đăng phiên bản mới cho ' + this.state.doc + '?', tone: 'danger', cta: 'Đăng phiên bản',
+        body: 'Với thay đổi lớn, mọi người dùng được hỏi đồng ý lại khi mở app; ai chưa đồng ý bị giới hạn tính năng liên quan. Mỗi lần đồng ý ghi một dòng consent_records.',
+        facts: [['Văn bản', this.state.doc], ['Loại thay đổi', 'Lớn – hỏi đồng ý lại'], ['Áp dụng từ', '01/01/2027']]
+      }
+    };
+    const key = this.state.dlg || (st === 'confirm' ? 'save' : null);
+    return {
+      themeClass: 'af ' + (t === 'dark' ? 'dark' : 'light'),
+      maint, legal, retention, dirty, dirtyCount: changes.length, dirtyText: changes.join(' · '),
+      toggleMaint: () => this.setState({ dlg: 'maint', maint: this.state.maint }),
+      openSave: () => this.setState({ dlg: 'save' }),
+      dlg: mkDlg(key, defs)
+    };
+  }
+}
+</script>
+</body>
+</html>

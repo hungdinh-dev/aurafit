@@ -6,6 +6,7 @@ import { time, workout } from '@aurafit/core';
 import { useEffect, useMemo, useState } from 'react';
 
 import { todayLocal, useTrainingSets } from '@/features/workout/api';
+import { useTheme, type ThemeColors } from '@/ui';
 
 /** Current time, refreshed every minute (recovery decays continuously). */
 export function useNowIso(): string {
@@ -54,7 +55,11 @@ export function useWeeklyVolume() {
   return { volume, range, isLoading, isError, refetch };
 }
 
-/** WRK-12 volume band colours (data colours from the MuscleMap mockup). */
+/**
+ * WRK-12 volume band colours (heat-map data colours from the MuscleMap mockup), the same in both
+ * themes. Never put text on them with a fixed colour – MuscleMap picks black/white per tile
+ * (`readableTextOn`); legends always carry a text label.
+ */
 export const VOLUME_COLORS: Readonly<Record<workout.VolumeMapBand, string>> = {
   low: '#2F6BFF',
   moderate: '#2ECC52',
@@ -62,9 +67,15 @@ export const VOLUME_COLORS: Readonly<Record<workout.VolumeMapBand, string>> = {
   very_high: '#FF6A1A',
 };
 
-/** WRK-13 zone colours (VolumeZones mockup). */
-export const ZONE_COLORS: Readonly<Record<workout.VolumeZone, string>> = {
-  below_stimulus: '#5AB0FF',
-  effective: '#4BE3A7',
-  overload_risk: '#FF9F0A',
-};
+/**
+ * WRK-13 zone colours (VolumeZones mockup) as theme tokens: carb blue · brand mint · warning.
+ * Readable as text on the card in both themes (≥ 4.5:1), unlike the old fixed dark-theme hexes.
+ */
+export function zoneColors(colors: ThemeColors): Readonly<Record<workout.VolumeZone, string>> {
+  return { below_stimulus: colors.data.carb, effective: colors.tint, overload_risk: colors.warning };
+}
+
+export function useZoneColors(): Readonly<Record<workout.VolumeZone, string>> {
+  return zoneColors(useTheme().colors);
+}
+

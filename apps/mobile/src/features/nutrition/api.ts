@@ -1,14 +1,25 @@
 import { nutrition, time } from '@aurafit/core';
-import { StorageBuckets, type Tables, type TablesInsert } from '@aurafit/db';
+import { StorageBuckets, type Tables, type TablesInsert, type TablesUpdate } from '@aurafit/db';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { z } from 'zod';
 
 import { localToday } from '@/features/coach/lib/clock';
 import { isRecord, toJson } from '@/features/coach/lib/json';
 import { useAuth } from '@/lib/auth';
 import { assertSupabase, isSupabaseConfigured, supabase } from '@/lib/supabase';
+import { z } from '@/lib/zod';
 
 import { AnalyzeResponseSchema, type AnalyzeResponse, type ComputedItem, type MealSlot } from './analysis';
+import {
+  addPartsToMeal,
+  insertSavedFood,
+  restoreMeal,
+  restoreMealItem,
+  restoreSavedFood,
+  savedFoodFromMeal,
+  undoAdd,
+  type AddPart,
+  type AddResult,
+} from './mealOps';
 
 export type MealEntry = Tables<'meal_entries'>;
 export type MealItem = Tables<'meal_items'>;
@@ -27,6 +38,9 @@ export const nutritionKeys = {
   intake: (uid: string, start: string, end: string) => ['nutrition', 'intake', uid, start, end] as const,
   saved: (uid: string) => ['nutrition', 'saved', uid] as const,
   recent: (uid: string) => ['nutrition', 'recent', uid] as const,
+  recentSince: (uid: string, since: string) => ['nutrition', 'recent-since', uid, since] as const,
+  meal: (uid: string, id: string) => ['nutrition', 'meal', uid, id] as const,
+  photo: (path: string) => ['nutrition', 'photo', path] as const,
   barcode: (code: string) => ['nutrition', 'barcode', code] as const,
   freeDays: (uid: string, start: string, end: string) => ['nutrition', 'free-days', uid, start, end] as const,
 };
@@ -243,13 +257,11 @@ export function useSaveMeal() {
       slot: MealSlot;
       source: 'photo' | 'text' | 'barcode';
       items: ComputedItem[];
-      quantity?: number;
       photoPath?: string | null;
       aiRequestId?: string | null;
       saveAs?: string | null;
     }) => {
       if (!user) throw new Error('not_signed_in');
-      const quantity = input.quantity ?? 1;
       await insertMeal({
         userId: user.id,
         slot: input.slot,
@@ -259,7 +271,7 @@ export function useSaveMeal() {
         items: input.items.map((i) => ({
           name: i.name,
           portion_text: i.portionText,
-          quantity,
+          quantity: i.quantity > 0 ? i.quantity : 1,
           ...nutrientsOf(i.final),
           confidence: i.confidence,
           clarifications: i.clarifications.length > 0 ? toJson(i.clarifications) : null,
@@ -327,9 +339,9 @@ export function useRepeatMeal() {
   const qc = useQueryClient();
   const { user } = useAuth();
   return useMutation({
-    mutationFn: async ({ meal, slot }: { meal: MealWithItems; slot: MealSlot }) => {
+    mutationFn: async ({ meal, slot }: { meal: MealWithItems; slot: MealSlot }): Promise<string> => {
       if (!user) throw new Error('not_signed_in');
-      await insertMeal({
+      return insertMeal({
         userId: user.id,
         slot,
         source: 'recent',
@@ -371,6 +383,7 @@ export function useLogSuggestion() {
   });
 }
 
+/** Deletes a meal (items cascade). The caller keeps the `MealWithItems` to offer undo (`useRestoreMeal`). */
 export function useDeleteMeal() {
   const qc = useQueryClient();
   return useMutation({
@@ -380,6 +393,271 @@ export function useDeleteMeal() {
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: nutritionKeys.all }),
+  });
+}
+
+/** Undo of a deleted meal: re-inserts the entry and its items with the same ids. */
+export function useRestoreMeal() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (meal: MealWithItems) => {
+      assertSupabase();
+      await restoreMeal(supabase, meal);
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: nutritionKeys.all }),
+  });
+}
+
+/** One meal with its items (Meal detail, screen 61). `null` once deleted / not visible. */
+export function useMeal(id: string | undefined) {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  return useQuery({
+    queryKey: nutritionKeys.meal(user?.id ?? 'anonymous', id ?? ''),
+    enabled: !!user && isSupabaseConfigured && !!id,
+    // Opened from the Diary: show the row already in the day list while the detail loads.
+    placeholderData: () => {
+      for (const [, meals] of qc.getQueriesData<MealWithItems[]>({ queryKey: ['nutrition', 'meals'] })) {
+        const hit = meals?.find((m) => m.id === id);
+        if (hit) return hit;
+      }
+      return undefined;
+    },
+    queryFn: async (): Promise<MealWithItems | null> => {
+      assertSupabase();
+      const { data, error } = await supabase
+        .from('meal_entries')
+        .select(MEAL_SELECT)
+        .eq('id', id!)
+        .eq('user_id', user!.id)
+        .maybeSingle();
+      if (error) throw error;
+      return (data as MealWithItems | null) ?? null;
+    },
+  });
+}
+
+/** Signed URL (1 h) of a photo in the private `meal-photos` bucket. */
+export function useMealPhotoUrl(path: string | null | undefined) {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: nutritionKeys.photo(path ?? ''),
+    enabled: !!path && !!user && isSupabaseConfigured,
+    staleTime: 50 * 60_000,
+    queryFn: async (): Promise<string> => {
+      assertSupabase();
+      const { data, error } = await supabase.storage.from(StorageBuckets.mealPhotos).createSignedUrl(path!, 3600);
+      if (error) throw error;
+      return data.signedUrl;
+    },
+  });
+}
+
+type MealPatch = Pick<TablesUpdate<'meal_entries'>, 'meal_slot' | 'eaten_at' | 'is_shared'>;
+
+/** Slot / time / share of a meal – saved at once, shown optimistically ("Thay đổi được lưu ngay"). */
+export function useUpdateMeal() {
+  const qc = useQueryClient();
+  const { user } = useAuth();
+  return useMutation({
+    mutationFn: async ({ id, patch }: { id: string; patch: MealPatch }) => {
+      assertSupabase();
+      const { error } = await supabase.from('meal_entries').update(patch).eq('id', id);
+      if (error) throw error;
+    },
+    onMutate: async ({ id, patch }) => {
+      const key = nutritionKeys.meal(user?.id ?? 'anonymous', id);
+      await qc.cancelQueries({ queryKey: key });
+      const previous = qc.getQueryData<MealWithItems | null>(key);
+      if (previous) qc.setQueryData<MealWithItems | null>(key, { ...previous, ...patch } as MealWithItems);
+      return { key, previous };
+    },
+    onError: (_e, _v, ctx) => {
+      if (ctx?.previous) qc.setQueryData(ctx.key, ctx.previous);
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: nutritionKeys.all }),
+  });
+}
+
+type ItemUpdate = Pick<
+  TablesUpdate<'meal_items'>,
+  | 'name'
+  | 'portion_text'
+  | 'quantity'
+  | 'kcal'
+  | 'protein_g'
+  | 'carb_g'
+  | 'fat_g'
+  | 'sugar_g'
+  | 'fiber_g'
+  | 'sodium_mg'
+  | 'clarifications'
+  | 'saved_food_id'
+>;
+
+/** Saves an edited item of a logged meal (screen 62, detail flow). */
+export function useUpdateMealItem() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, patch }: { id: string; patch: ItemUpdate }) => {
+      assertSupabase();
+      const { error } = await supabase.from('meal_items').update(patch).eq('id', id);
+      if (error) throw error;
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: nutritionKeys.all }),
+  });
+}
+
+/** Removes one item; keep the row to undo with `useRestoreMealItem`. */
+export function useDeleteMealItem() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (itemId: string) => {
+      assertSupabase();
+      const { error } = await supabase.from('meal_items').delete().eq('id', itemId);
+      if (error) throw error;
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: nutritionKeys.all }),
+  });
+}
+
+export function useRestoreMealItem() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (item: MealItem) => {
+      assertSupabase();
+      await restoreMealItem(supabase, item);
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: nutritionKeys.all }),
+  });
+}
+
+/** "Lưu thành Món của tôi": the meal becomes a combo (or a single saved item). Returns its id. */
+export function useSaveMealAsFood() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ meal, name }: { meal: MealWithItems; name: string }): Promise<string> => {
+      assertSupabase();
+      return insertSavedFood(supabase, savedFoodFromMeal(meal, name));
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: nutritionKeys.all }),
+  });
+}
+
+/**
+ * Adds a saved food / recent item to `mealId`, or to a new meal (today, `slot`) when there is none
+ * yet; counts the saved food's use (NUT-05). Undo with `useUndoAdd`.
+ */
+export function useAddToMeal() {
+  const qc = useQueryClient();
+  const { user } = useAuth();
+  return useMutation({
+    mutationFn: async (input: {
+      mealId: string | null;
+      slot: MealSlot;
+      source: 'library' | 'recent';
+      parts: AddPart[];
+      food?: SavedFood | null;
+    }): Promise<AddResult> => {
+      assertSupabase();
+      if (!user) throw new Error('not_signed_in');
+      return addPartsToMeal(supabase, { ...input, userId: user.id, localDate: localToday() });
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: nutritionKeys.all }),
+  });
+}
+
+export function useUndoAdd() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (res: AddResult) => {
+      assertSupabase();
+      await undoAdd(supabase, res);
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: nutritionKeys.all }),
+  });
+}
+
+/** Rename / rescale a saved food; a combo's items are rescaled with it. */
+export function useUpdateSavedFood() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      food,
+      name,
+      nutrients,
+      factor,
+    }: {
+      food: SavedFood;
+      name: string;
+      /** New totals (items: the edited numbers; combos: ignored, derived from the parts). */
+      nutrients: nutrition.Nutrients;
+      /** Portion change applied to a combo's parts. */
+      factor: number;
+    }) => {
+      assertSupabase();
+      const combo = food.kind === 'combo' && food.saved_food_items.length > 0;
+      const parts = combo
+        ? food.saved_food_items.map((p) => ({ id: p.id, n: nutrition.scaleNutrients(p, factor) }))
+        : [];
+      const totals = combo ? nutrition.sumNutrients(parts.map((p) => p.n)) : nutrientsOf(nutrients);
+      const { error } = await supabase
+        .from('saved_foods')
+        .update({ name: name.trim().slice(0, 120) || food.name, ...totals })
+        .eq('id', food.id);
+      if (error) throw error;
+      for (const p of parts) {
+        const { error: e2 } = await supabase.from('saved_food_items').update(p.n).eq('id', p.id);
+        if (e2) throw e2;
+      }
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: nutritionKeys.all }),
+  });
+}
+
+/** Deletes a saved food (its parts cascade); keep the row to undo with `useRestoreSavedFood`. */
+export function useDeleteSavedFood() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (foodId: string) => {
+      assertSupabase();
+      const { error } = await supabase.from('saved_foods').delete().eq('id', foodId);
+      if (error) throw error;
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: nutritionKeys.all }),
+  });
+}
+
+export function useRestoreSavedFood() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (food: SavedFood) => {
+      assertSupabase();
+      await restoreSavedFood(supabase, food);
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: nutritionKeys.all }),
+  });
+}
+
+/** Meals since `days` ago, newest first (Recent tab and dish search, NUT-06). */
+export function useRecentMealsSince(days = 14) {
+  const { user } = useAuth();
+  const since = time.addDays(localToday(), -days);
+  return useQuery({
+    queryKey: nutritionKeys.recentSince(user?.id ?? 'anonymous', since),
+    enabled: !!user && isSupabaseConfigured,
+    queryFn: async (): Promise<MealWithItems[]> => {
+      assertSupabase();
+      const { data, error } = await supabase
+        .from('meal_entries')
+        .select(MEAL_SELECT)
+        .eq('user_id', user!.id)
+        .gte('local_date', since)
+        .order('eaten_at', { ascending: false })
+        .limit(80);
+      if (error) throw error;
+      return (data ?? []) as MealWithItems[];
+    },
   });
 }
 
@@ -412,7 +690,10 @@ export class QuotaExceededError extends Error {
   }
 }
 
-async function invokeAnalysis(fn: 'analyze-meal' | 'analyze-text', body: Record<string, unknown>): Promise<AnalyzeResponse> {
+async function invokeAnalysis(
+  fn: 'analyze-meal' | 'analyze-text',
+  body: Record<string, unknown>,
+): Promise<AnalyzeResponse> {
   assertSupabase();
   const { data, error } = await supabase.functions.invoke(fn, { body });
   if (error) {

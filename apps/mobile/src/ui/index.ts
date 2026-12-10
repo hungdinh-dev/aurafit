@@ -7,7 +7,7 @@ export { useTheme, resolveColor, type Theme, type SemanticColor } from './useThe
 export { hasLiquidGlass } from './glass';
 export { haptics } from './haptics';
 export { Text, type TextProps } from './Text';
-export { Symbol, type SymbolProps, type SFSymbol } from './Symbol';
+export { SymbolIcon, type SymbolProps, type SFSymbol } from './Symbol';
 export { Screen, type ScreenProps } from './Screen';
 export { Card, type CardProps } from './Card';
 export { GroupedList, ListRow, type GroupedListProps, type ListRowProps } from './GroupedList';
@@ -20,3 +20,6 @@ export { SegmentedControl, type SegmentedControlProps, type SegmentOption } from
 export { Chip, type ChipProps } from './Chip';
 export { TextField, type TextFieldProps } from './TextField';
 export { sheetOptions, SheetContent, type SheetOptionsInput, type SheetContentProps } from './Sheet';
+export { dialog, DialogHost } from './dialog';
+export { GestureRoot, type GestureRootProps } from './GestureRoot';
+export type { DialogApi, ConfirmOptions, ChooseOptions, ChoiceOption, NotifyOptions } from './dialog.types';

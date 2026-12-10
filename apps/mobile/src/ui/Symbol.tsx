@@ -13,12 +13,18 @@ export type SymbolProps = {
   /** Match the weight of adjacent text (HIG). */
   weight?: SymbolWeight;
   style?: StyleProp<ViewStyle>;
-  /** Rendered where SF Symbols are unavailable (Android/web). Defaults to an empty box of `size`. */
+  /**
+   * Rendered where no icon is available: Android, and on web for names missing from symbolMap.ts.
+   * Defaults to an empty box of `size`.
+   */
   fallback?: React.ReactNode;
 };
 
-/** SF Symbol (expo-symbols) – decorative by default (hidden from VoiceOver). */
-export function Symbol({ name, size = 22, color = 'label', weight = 'regular', style, fallback }: SymbolProps) {
+/**
+ * SF Symbol (expo-symbols) – decorative by default (hidden from VoiceOver).
+ * Web uses Symbol.web.tsx: the mapped Material Symbol (SF Symbols may not ship off Apple platforms).
+ */
+export function SymbolIcon({ name, size = 22, color = 'label', weight = 'regular', style, fallback }: SymbolProps) {
   const { colors } = useTheme();
   return (
     <SymbolView
