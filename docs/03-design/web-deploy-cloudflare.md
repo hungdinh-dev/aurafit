@@ -2,6 +2,45 @@
 
 > Cập nhật: 10/12/2026 · Thay phần "Vercel" trong `web-first-plan.md` và `backend-config-plan.md` §4. Giới hạn và giao diện Dashboard có thể đổi – kiểm tra lại lúc làm.
 
+## 0. Kế hoạch deploy – theo mẫu brain-rizz
+
+Cách làm giống brain-rizz:
+- Web tĩnh trên **Cloudflare Pages**, dùng luồng "legacy Pages" nối GitHub. Pages tự build và deploy mỗi lần push `main`.
+- Dùng địa chỉ miễn phí `*.pages.dev`, chưa mua tên miền.
+- Dữ liệu ở Supabase.
+- Đăng nhập Google để chế độ **Testing**.
+
+Khác brain-rizz: AuraFit **không có game server**, nên không cần Render, Fly hay UptimeRobot. Phần chạy nền là Edge Function và pg_cron, nằm luôn trong Supabase.
+
+### Bản đang chạy (điền sau khi deploy)
+
+| Thành phần | Địa chỉ | Ghi chú |
+|---|---|---|
+| Web | `https://aurafit.pages.dev` (chờ tạo; nếu tên đã có người dùng, Cloudflare thêm hậu tố) | Cloudflare Pages Free. Tự build khi push `main`; các nhánh khác có bản preview riêng |
+| Dữ liệu, API | Supabase `benfpcvucjkcfsjvuflv` (Singapore, gói Free) | Edge Function `analyze-meal`, `analyze-text`, `close-day`, `weekly-review`, `export-data`, `delete-account`. Cron `close-day` chạy mỗi giờ, `weekly-review` chạy tối Chủ nhật |
+| Đăng nhập | Google (Testing) + mã OTP qua email | Máy gửi mail mặc định của Supabase chỉ gửi tới email thành viên team project, nên người beta khác đăng nhập bằng Google (xem bước 6) |
+| AI | Gemini, key đặt trong Edge Function secrets | Hạn mức 15 ảnh và 50 lần mô tả mỗi ngày cho mỗi tài khoản |
+| Chi phí | 0 USD (Cloudflare Free, Supabase Free) + tiền gọi Gemini nếu dùng key trả phí | |
+
+### Thứ tự deploy
+
+| # | Việc | Ai | Hướng dẫn |
+|---|---|---|---|
+| 1 | Áp backend đợt 3–4: 3 migration, Edge Function `export-data` và `delete-account`, 2 cron, tạo lại type `@aurafit/db` | Phiên Claude Code CLI (tab c3) | `.claude/aurafit-backend-wave3-4.md` |
+| 2 | Đặt các secret mà phiên CLI đang chờ (cron, `GEMINI_API_KEY`) trong Supabase Dashboard, rồi trả lời "xong" ở tab c3 | Bạn | Hướng dẫn trong tab c3; `m0-checklist.md` §4 |
+| 3 | Tạo project Cloudflare Pages và nhập biến môi trường. Build đầu tiên ra địa chỉ `https://<tên>.pages.dev` | Bạn | §2 |
+| 4 | Supabase → Authentication → URL Configuration: Site URL và Redirect URLs theo địa chỉ ở bước 3 | Bạn | §7 |
+| 5 | Google: bật provider trong Supabase. Thêm địa chỉ Pages vào **Authorized JavaScript origins** của client Web. Bật **Manual linking** để nút "Liên kết Google" chạy | Bạn | `m0-checklist.md` §1 |
+| 6 | Email: mẫu Magic Link có `{{ .Token }}`. Muốn người ngoài team nhận được mã OTP thì cần Custom SMTP (Resend, Brevo…), mà SMTP lại cần tên miền | Bạn | `m0-checklist.md` §2, `backend-config-plan.md` §1.5 |
+| 7 | Kiểm tra sau deploy | Claude + bạn | §8 |
+
+Ghi chú:
+- **Google ở chế độ Testing:** brain-rizz đã thử thực tế: app chỉ xin `openid`, `email`, `profile` nên **mọi tài khoản Google đều đăng nhập được**, không cần thêm Test users. Điểm trừ: màn chọn tài khoản của Google hiện domain `benfpcvucjkcfsjvuflv.supabase.co` thay vì tên app. Muốn hiện tên và logo phải Publish app, xác minh thương hiệu và có trang chính sách quyền riêng tư.
+- **Ai cũng đăng ký được:** link công khai thì ai cũng tạo được tài khoản và dùng hạn mức AI. Hiện chưa có allowlist (`backend-config-plan.md` §1.4). Với beta nhỏ, chỉ gửi link cho người quen; `robots.txt` đã chặn Google index trang.
+- **Chưa có tên miền riêng:** phiên đăng nhập và bản PWA đã cài gắn với địa chỉ `*.pages.dev`. Sau này chuyển sang tên miền riêng thì người dùng phải đăng nhập lại và cài lại app.
+- **CI không chặn deploy:** brain-rizz chỉ deploy server khi CI xanh (`checksPass` trên Render). Cloudflare Pages ở đây build mọi commit lên `main` bất kể CI. GitHub Actions của tài khoản từng bị khoá vì thanh toán (`m0-checklist.md`), nên trước khi push `main` hãy chạy `npm run typecheck && npm run lint && npm test`.
+- **Supabase Free** có thể tạm dừng project nếu lâu không có hoạt động (Supabase gửi email báo trước). Khi đã có người dùng hằng ngày thì không đáng lo.
+
 ## 1. Repo đã có gì
 
 | File | Vai trò |
@@ -19,7 +58,13 @@ Mọi file trong `public/` được chép nguyên vào `dist/` khi build.
 
 ## 2. Tạo project (Git)
 
-Dashboard → **Workers & Pages** → Create → **Pages** → Connect to Git → chọn repo.
+Làm giống brain-rizz:
+
+1. Cloudflare Dashboard → **Workers & Pages** → **Create application**.
+2. Kéo xuống cuối trang, chọn **"Need to use the legacy Pages workflow? Continue to Pages"**.
+3. **Import an existing Git repository** → GitHub → cho Cloudflare đọc repo `aurafit` → chọn repo.
+
+Không chọn "Continue with GitHub" ở đầu trang: đó là luồng Workers chạy `npx wrangler deploy`. Repo không có cấu hình wrangler, và tài liệu này (SPA fallback §5, `_headers` §6) viết cho Pages.
 
 | Mục | Giá trị |
 |---|---|
