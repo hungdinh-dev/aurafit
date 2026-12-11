@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from 'react';
 import { startClientConfig } from '@/features/appConfig/api';
 import { SigningOutOverlay } from '@/features/auth/SigningOutOverlay';
 import { useOnboardingStatus } from '@/features/profile/api';
+import { BootScreen } from '@/features/pwa/components/BootScreen';
 import { PwaBanners } from '@/features/pwa/components/PwaBanners';
 import { SafeAreaFix } from '@/features/pwa/components/SafeAreaFix';
 import { startPwa } from '@/features/pwa/start';
@@ -109,7 +110,8 @@ function RootNavigator() {
     if (ready) void SplashScreen.hideAsync();
   }, [ready]);
 
-  if (!ready && !started) return null;
+  // Web: name + spinner (native: the splash screen is still up and this renders nothing).
+  if (!ready && !started) return <BootScreen />;
 
   const onboarded = isSignedIn && onboarding.completed;
   return (

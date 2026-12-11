@@ -2,6 +2,7 @@
   "appName": "AuraFit",
   "loading": "Đang tải…",
   "signingOut": "Đang đăng xuất…",
+  "reloadSlow": "Tải lâu quá? Tải lại trang",
   "tabs": {
     "today": "Hôm nay",
     "diary": "Nhật ký",

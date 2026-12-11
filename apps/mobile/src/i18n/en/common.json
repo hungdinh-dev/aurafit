@@ -2,6 +2,7 @@
   "appName": "AuraFit",
   "loading": "Loading…",
   "signingOut": "Signing out…",
+  "reloadSlow": "Taking too long? Reload the page",
   "tabs": {
     "today": "Today",
     "diary": "Diary",
