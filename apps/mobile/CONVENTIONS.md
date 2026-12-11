@@ -12,7 +12,8 @@ apps/mobile/
 │   ├── _layout.tsx           # providers + auth guard (Stack.Protected)
 │   ├── index.tsx             # "/" → redirects to welcome / basics / today
 │   ├── (auth)/               # welcome, sign-in            – shown when signed out
-│   ├── (onboarding)/         # basics (+ goal, coach…)     – signed in, onboarding not done
+│   ├── survey/               # entry survey v2 + plan + save – outside every guard (before sign-up, redo)
+│   ├── admin/                # admin screens (role checked by the server) – opened from Settings
 │   ├── (tabs)/               # today, diary, train, me     – native tabs + capture button
 │   ├── food/add.tsx          # sheet (formSheet), registered in app/_layout.tsx
 │   └── auth/callback.tsx     # OAuth deep-link fallback
@@ -108,7 +109,8 @@ export function useMealsForDay(day: LocalDate) {
 
 - `useAuth()` → `{ session, user, initialized, isSignedIn, devPreview }`; `useSession()`, `useUser()`.
 - Actions: `signInWithGoogle()`, `sendEmailOtp(email)`, `verifyEmailOtp(email, code)`, `signOut()` + mutation hooks `useSignInWithGoogle()`, `useSendEmailOtp()`, `useVerifyEmailOtp()`, `useSignOut()`.
-- `app/_layout.tsx` guards groups with `Stack.Protected`: signed out → `(auth)`; signed in without `profiles.onboarding_completed_at` → `(onboarding)`; otherwise `(tabs)`. Don't navigate manually after sign-in/out – changing auth state re-routes.
+- `app/_layout.tsx` guards groups with `Stack.Protected`: signed out → `(auth)`; `profiles.onboarding_completed_at` set → `(tabs)`. `app/index.tsx` sends a signed-in account without a plan to `/survey`. The survey (`app/survey/*`) is outside every guard (it runs before the account exists and for `/survey?mode=redo`), so its save screen opens `/today` itself. Otherwise don't navigate manually after sign-in/out – changing auth state re-routes.
+- Admin: `useAdminRole()` (`features/admin/api.ts`) shows the Settings "Quản trị" group; every admin RPC checks the role on the server, publish / roll back also need a sign-in within 15 minutes (`reauth_required` → email code). Live survey / accent: `features/appConfig` (`get_client_config()`).
 - Finish onboarding with `useCompleteOnboarding()` (`src/features/profile/api.ts`).
 - Without `.env` (no Supabase) the welcome screen shows a dev warning and a "preview without account" button (`__DEV__` only).
 

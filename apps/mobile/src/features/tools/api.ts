@@ -2,7 +2,7 @@ import type { nutrition } from '@aurafit/core';
 import type { TablesUpdate } from '@aurafit/db';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { toJson } from '@/features/coach/lib/json';
+import { toJsonValue } from '@/features/coach/lib/json';
 import { useAuth } from '@/lib/auth';
 import { assertSupabase, supabase } from '@/lib/supabase';
 
@@ -75,7 +75,7 @@ export function useApplyCalculatorTargets() {
         reason: 'manual',
         effective_from: today,
         ...result.targets,
-        explanation: toJson({
+        explanation: toJsonValue({
           ...result.explanation,
           origin: 'calculator',
           bmrFormula: result.energy.bmr.formula,

@@ -1,5 +1,5 @@
 import { Trans, useTranslation } from 'react-i18next';
-import { Platform, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Button, Text, TextField, spacing, useTheme } from '@/ui';
 
@@ -23,10 +23,13 @@ function Spacer() {
   return <View style={styles.spacer} />;
 }
 
-/** Email form. Web also offers Google here (users may land on /sign-in directly). */
+/**
+ * Email form, with Google above it when available (users land here from Welcome's "Already have an
+ * account? Sign in" and from the survey's save screen, so it is the only sign-in screen on every platform).
+ */
 export function EmailStep({ flow, google }: { flow: EmailOtpFlow; google: GoogleState }) {
   const { t } = useTranslation(['auth', 'common']);
-  const showGoogle = Platform.OS === 'web' && google.available;
+  const showGoogle = google.available;
   return (
     <>
       <View style={styles.titleBlock}>

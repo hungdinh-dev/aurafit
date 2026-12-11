@@ -139,14 +139,24 @@ export function GoogleMark({ color }: { color: string }) {
   );
 }
 
-/** "Continue with Google" (inverted pill). */
-export function GoogleButton({ onPress, loading, disabled }: { onPress: () => void; loading?: boolean; disabled?: boolean }) {
+/** "Continue with Google" (inverted pill). `title` overrides the default "Sign in with Google". */
+export function GoogleButton({
+  onPress,
+  loading,
+  disabled,
+  title,
+}: {
+  onPress: () => void;
+  loading?: boolean;
+  disabled?: boolean;
+  title?: string;
+}) {
   const { t } = useTranslation('auth');
   const { colors } = useTheme();
   const web = Platform.OS === 'web';
   return (
     <Button
-      title={t('google')}
+      title={title ?? t('google')}
       variant="inverted"
       symbol={web ? undefined : 'g.circle.fill'}
       leading={web ? <GoogleMark color={colors.background} /> : undefined}

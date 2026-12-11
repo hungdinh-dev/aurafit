@@ -278,7 +278,7 @@ describe('viewFromClosedRow', () => {
     expect(view.detail.nutrition.kcal).toBe(coach.NUTRITION_PTS.kcal);
     expect(() => buildScoreRows(view)).not.toThrow();
 
-    const penalised = viewFromClosedRow(row({ breakdown: null, penalty_pts: 5, result: 'weird', total: 50 }));
+    const penalised = viewFromClosedRow(row({ breakdown: null as unknown as DailyScoreRow['breakdown'], penalty_pts: 5, result: 'weird', total: 50 }));
     expect(penalised.freeDay).toBe('excess');
     expect(penalised.result).toBe('fail');
   });

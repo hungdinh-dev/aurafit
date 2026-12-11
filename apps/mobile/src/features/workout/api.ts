@@ -202,7 +202,7 @@ export function useSaveGymProfile() {
         name: profile.name,
         kind: profile.kind,
         equipment_codes: profile.equipment,
-        inventory: profile.inventory as Json,
+        inventory: profile.inventory as NonNullable<Json>,
       };
       if (profile.id) {
         const { error } = await supabase.from('equipment_profiles').update(row).eq('id', profile.id);

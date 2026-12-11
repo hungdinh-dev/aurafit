@@ -4,8 +4,9 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter, type Theme as NavigationTheme } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
+import { startClientConfig } from '@/features/appConfig/api';
 import { SigningOutOverlay } from '@/features/auth/SigningOutOverlay';
 import { useOnboardingStatus } from '@/features/profile/api';
 import { PwaBanners } from '@/features/pwa/components/PwaBanners';
@@ -20,6 +21,8 @@ void SplashScreen.preventAutoHideAsync();
 startAuthListener();
 // Web: connection state for TanStack Query, install prompt, service worker (production only).
 startPwa();
+// Published accent (cached) + live survey/theme config (features/appConfig, admin A23/A24).
+startClientConfig();
 
 export default function RootLayout() {
   return (
@@ -83,8 +86,11 @@ function AppTheme({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * Auth guard: (auth) when signed out → (onboarding) until profile.onboarding_completed_at → (tabs).
+ * Auth guard: (auth) when signed out, (tabs) once profile.onboarding_completed_at is set.
  * Stack.Protected removes unreachable groups and redirects automatically when state changes.
+ * The entry survey (survey/*) is outside every guard: it runs before the account exists, for a
+ * signed-in account without a plan (app/index.tsx sends it there) and for "redo my plan"; its save
+ * screen opens Today itself.
  */
 function RootNavigator() {
   const { colors } = useTheme();
@@ -93,13 +99,17 @@ function RootNavigator() {
   // English (not bundled) loads at startup when it is the saved / device language – no flash of keys.
   const languageReady = useLanguageReady();
   const ready = initialized && languageReady && (!isSignedIn || onboarding.ready);
+  // Only the first start waits (splash). Later onboarding-status fetches – right after signing in on
+  // the survey's save screen – keep the navigator mounted, so that screen stays and saves the plan.
+  const [started, setStarted] = useState(false);
+  if (ready && !started) setStarted(true);
   useLeaveOnSignOut(isSignedIn);
 
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync();
   }, [ready]);
 
-  if (!ready) return null;
+  if (!ready && !started) return null;
 
   const onboarded = isSignedIn && onboarding.completed;
   return (
@@ -107,9 +117,6 @@ function RootNavigator() {
       <Stack.Screen name="index" />
       <Stack.Protected guard={!isSignedIn}>
         <Stack.Screen name="(auth)" />
-      </Stack.Protected>
-      <Stack.Protected guard={isSignedIn && !onboarded}>
-        <Stack.Screen name="(onboarding)" />
       </Stack.Protected>
       <Stack.Protected guard={onboarded}>
         {/* Title = back label of screens pushed over the tabs (otherwise "(tabs), back" for screen readers). */}
@@ -119,6 +126,7 @@ function RootNavigator() {
           options={sheetOptions({ detents: [0.6, 1], backgroundColor: colors.surface })}
         />
       </Stack.Protected>
+      <Stack.Screen name="survey" />
       <Stack.Screen name="auth/callback" />
     </Stack>
   );

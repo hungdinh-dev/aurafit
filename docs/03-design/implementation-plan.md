@@ -27,7 +27,7 @@ aurafit/
 │   ├── app/                         # Expo Router – mỗi file là một màn
 │   │   ├── _layout.tsx              # Provider: i18n, Query, theme, auth guard
 │   │   ├── (auth)/welcome.tsx · sign-in.tsx
-│   │   ├── (onboarding)/basics.tsx · goal.tsx · coach.tsx · character.tsx · ready.tsx
+│   │   ├── survey/index · [key] · build · plan · save (khảo sát v2, thay (onboarding) từ 11/12/2026)
 │   │   ├── (tabs)/_layout.tsx       # Hôm nay · Nhật ký · [＋ chụp] · Tập · Tôi
 │   │   ├── (tabs)/today.tsx · diary.tsx · train.tsx · me.tsx
 │   │   ├── food/add.tsx · confirm.tsx · library.tsx · barcode.tsx

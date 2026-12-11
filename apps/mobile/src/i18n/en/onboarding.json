@@ -1,90 +1,378 @@
 {
-  "basics": {
-    "title": "About you",
-    "body": "Height, weight, age and activity level let AuraFit compute your targets.",
-    "finish": "Start using AuraFit"
+  "survey": {
+    "title": "Survey",
+    "back": "Back",
+    "count": "{{current}}/{{total}}",
+    "progressLabel": "Question {{current}} of {{total}}, {{section}} section",
+    "continue": "Continue",
+    "seePlan": "See my plan",
+    "pickOne": "Pick an option to continue",
+    "loading": "Getting the questions ready…",
+    "recommended": "Recommended",
+    "warn": "Faster than advised",
+    "multi": {
+      "none": "Nothing picked yet.",
+      "count": "{{count}}/{{max}} picked.",
+      "full": "All {{max}} picked. Remove one to change.",
+      "order": "priority {{n}}"
+    }
   },
-  "progress": "Step {{step}}/{{total}}",
-  "sex": "Sex",
-  "male": "Male",
-  "female": "Female",
-  "birthYear": "Birth year",
-  "height": "Height",
-  "weight": "Weight",
-  "unitCm": "cm",
-  "unitKg": "kg",
-  "activity": "Daily activity",
-  "activities": {
-    "sedentary": { "label": "Low", "desc": "Mostly sitting, hardly any training" },
-    "light": { "label": "Light", "desc": "1–2 workouts a week" },
-    "moderate": { "label": "Moderate", "desc": "3–5 workouts a week" },
-    "active": { "label": "High", "desc": "6–7 workouts a week or physical work" }
+  "units": {
+    "cm": "cm",
+    "kg": "kg",
+    "kgPerWeek": "{{value}} kg/week"
   },
-  "goal": "Goal",
-  "goals": {
-    "lose_fat": { "label": "Lose fat", "sub": "kcal deficit" },
-    "maintain": { "label": "Maintain", "sub": "balanced" },
-    "gain_muscle": { "label": "Build muscle", "sub": "small surplus" }
+  "stepper": {
+    "decrease": "Decrease {{label}}",
+    "increase": "Increase {{label}}"
   },
-  "pace": "Pace",
-  "paces": {
-    "slow": "Slow",
-    "medium": "Medium",
-    "fast": "Fast",
-    "auto": "App decides"
+  "about": {
+    "privacy": "Nobody else sees them.",
+    "sexLabel": "Biological sex",
+    "birthYear": "Birth year",
+    "age": "You turn {{age}} this year",
+    "sexNote": "The BMR formula only has male and female. Pick the one closest to your body.",
+    "pickSex": "Pick your sex to continue",
+    "ageIssue": "Birth year must give an age between 13 and 100."
   },
-  "paceLose": "−{{kg}} kg/week",
-  "paceGain": "+{{kg}} kg/week",
-  "paceMaintain": "Maintaining doesn't need a pace.",
-  "paceAuto": "The app picks it from your body fat, experience and adherence.",
-  "seeTargets": "See my targets",
-  "issues": {
-    "age_out_of_range": "Birth year must give an age between 13 and 100.",
-    "height_out_of_range": "Height must be between 100 and 250 cm.",
-    "weight_out_of_range": "Weight must be between 25 and 350 kg."
+  "size": {
+    "height": "Height",
+    "weight": "Weight",
+    "editLater": "You can change this any time in your profile.",
+    "fix": "Fix your measurements to continue",
+    "issues": {
+      "height_out_of_range": "Height must be between 100 and 250 cm.",
+      "weight_out_of_range": "Weight must be between 25 and 350 kg."
+    }
   },
-  "result": {
-    "title": "Daily targets",
-    "kcal": "{{kcal}} kcal",
-    "bmr": "BMR (resting energy)",
-    "tdee": "× {{factor}} activity = TDEE {{tdee}}",
-    "lose": "Lose {{kg}} kg/week",
-    "gain": "Gain {{kg}} kg/week",
-    "maintain": "Maintain",
-    "floor": "Raised to the safe minimum of {{kcal}} kcal (never below BMR and 1,200/1,500 kcal).",
-    "autoPace": "The app chose a {{pace}} pace: {{reason}}.",
+  "target": {
+    "context": "Now {{weight}} kg, {{height}} cm tall.",
+    "label": "Target",
+    "diffLine": "{{diff}} kg · {{pct}}% of your current weight",
+    "bmiLine": "BMI {{now}} → {{target}}. {{note}}",
+    "bmiScale": "BMI scale: now {{now}}, target {{target}}, healthy range 18.5 to 24.9",
+    "okHealthy": "Still within the healthy BMI range of 18.5–24.9.",
+    "okAboveLose": "Still above 24.9. Reach this milestone, then set the next one.",
+    "okAboveGain": "BMI above 24.9. If you lift, part of the gain can be muscle.",
+    "cannotLose": "Your weight is already close to BMI 18.5. Skip this question or go back and pick Maintain.",
+    "issues": {
+      "below_healthy": "Below the healthy BMI of 18.5: the app won't set a target under {{min}} kg.",
+      "not_lower": "A fat-loss target must be below {{weight}} kg.",
+      "not_higher": "A muscle-gain target must be above {{weight}} kg.",
+      "too_far": "Pick a closer milestone, at most {{max}} kg. Reach it, then set the next.",
+      "out_of_range": "Target weight must be between 25 and 350 kg."
+    },
+    "skip": "No number yet, skip",
+    "fix": "Adjust the target to continue"
+  },
+  "training": {
+    "kindsLabel": "What you train, pick several",
+    "daysLabel": "Training days",
+    "daysCount_one": "{{count}} session/week",
+    "daysCount_other": "{{count}} sessions/week",
+    "none": "Not training",
+    "dayShort": {
+      "1": "Mo",
+      "2": "Tu",
+      "3": "We",
+      "4": "Th",
+      "5": "Fr",
+      "6": "Sa",
+      "7": "Su"
+    },
+    "dayLong": {
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday",
+      "7": "Sunday"
+    },
+    "hints": {
+      "none": "No problem. In week one AuraFit suggests walking and 2 short home workouts; you pick the days later.",
+      "noKind": "Pick at least one activity.",
+      "noDay": "Pick at least one training day.",
+      "sports": "Football or badminton days count as workouts. If a match comes up, move that day in your schedule.",
+      "many_one": "{{count}} days in a row is a lot. AuraFit adds lighter days so your muscles can recover.",
+      "many_other": "{{count}} days in a row is a lot. AuraFit adds lighter days so your muscles can recover.",
+      "default_one": "A {{count}}-session weekly plan, weights going up with every session you log.",
+      "default_other": "A {{count}}-session weekly plan, weights going up with every session you log."
+    },
+    "need": "Pick an activity and at least 1 day"
+  },
+  "pace": {
+    "context": "From {{from}} kg to {{to}} kg.",
+    "kgPerWeek": "{{value}} kg/week",
+    "byDate": "{{target}} kg around {{date}}",
+    "autoNow": "Right now the app picks {{pace}}: {{reason}}.",
+    "paces": {
+      "slow": "Gentle",
+      "medium": "Steady",
+      "fast": "Fast"
+    },
     "reasons": {
       "body_fat_high": "higher body fat makes a faster pace safe",
       "body_fat_mid": "average body fat",
       "body_fat_low": "low body fat, so slower to keep muscle",
       "bmi_high": "higher BMI makes a faster pace safe",
       "bmi_mid": "average BMI",
-      "bmi_low": "low BMI, so slower to keep muscle",
+      "bmi_low": "your BMI isn't high, so slower to keep muscle",
       "experience_beginner": "beginners gain muscle faster",
       "experience_intermediate": "some training experience, so a slower gain",
       "experience_advanced": "years of training, so a slower gain",
-      "experience_unknown": "default for beginners",
+      "experience_unknown": "the default for new lifters",
       "low_adherence": "one step slower after an uneven week",
       "user_choice": "your choice",
       "maintain": "maintain"
     },
-    "protein": "Protein",
-    "carb": "Carbs",
-    "fat": "Fat",
-    "grams": "{{g}} g",
-    "sugarMax": "Sugar ≤ {{g}} g",
-    "strictnessTitle": "How strict should your coach be?",
+    "estimate": "Estimated per day",
+    "kcal": "{{kcal}} kcal",
+    "deficit": "About {{kcal}} kcal below your TDEE of {{tdee}}.",
+    "surplus": "About {{kcal}} kcal above your TDEE of {{tdee}}.",
+    "floor": "Raised to the safe minimum of {{kcal}} kcal.",
+    "pickToSee": "Pick a pace to see the estimate."
+  },
+  "coach": {
     "freeDays": "Free days per week",
     "freeDaysSub": "Compensated within the week by default",
-    "error": "Some details are missing. Go back one step."
+    "weeklyNote": "Can change at most once a week."
   },
-  "character": {
-    "title": "Pick your companion",
-    "body": "Their aura glows brighter as you live healthily. You can change this any time.",
-    "name": "Name",
-    "namePlaceholder": "Companion name",
-    "voice": "Voice",
-    "start": "Start with {{name}}",
-    "saveError": "Couldn't save your details. Check your connection and try again."
+  "build": {
+    "title": "Building your 12-week plan",
+    "done": "Your plan is ready",
+    "pct": "{{pct}}%",
+    "a11y": "Building your plan, {{pct}}%",
+    "steps": {
+      "bmr": "Resting energy",
+      "targets": "Daily calories and protein",
+      "schedule": "Training schedule",
+      "pillars": "Balancing your pillars",
+      "week1": "Week-one tasks"
+    },
+    "values": {
+      "kcal": "{{kcal}} kcal",
+      "targets": "{{kcal}} · {{protein}} g",
+      "anyDays": "Days of your choice",
+      "pillars_one": "{{count}} priority",
+      "pillars_other": "{{count}} priorities",
+      "tasks_one": "{{count}} task",
+      "tasks_other": "{{count}} tasks"
+    },
+    "cta": "See my plan"
+  },
+  "plan": {
+    "edit": "Edit answers",
+    "range_one": "{{start}} → {{end}} · {{count}} week",
+    "range_other": "{{start}} → {{end}} · {{count}} weeks",
+    "title": "Your plan",
+    "intro": "A little better than yesterday, every day. Start small, add a bit each week.",
+    "balance": {
+      "title": "Balance wheel",
+      "note": "Home and your daily tasks follow this priority order.",
+      "a11y": "Balance wheel, priorities: {{list}}"
+    },
+    "daily": {
+      "title": "Every day",
+      "kcal": "{{kcal}} kcal",
+      "protein": "Protein",
+      "carb": "Carbs",
+      "fat": "Fat",
+      "grams": "{{g}} g",
+      "water": "Water",
+      "waterValue": "{{liters}} L",
+      "waterWhy": "{{ml}} ml per kg of body weight",
+      "sugar": "Sugar",
+      "sugarValue": "≤ {{g}} g",
+      "sugarWhy": "At most 10% of your energy",
+      "floor": "Raised to the safe minimum of {{kcal}} kcal."
+    },
+    "weight": {
+      "title": "Expected weight",
+      "toTarget": "{{from}} → {{to}} kg, around {{date}} at {{rate}} kg/week",
+      "noDate": "{{from}} → {{to}} kg at {{rate}} kg/week",
+      "noTarget": "{{rate}} kg/week. No target weight yet, so no goal date.",
+      "maintain": "Stay around {{weight}} kg",
+      "note": "The goal date is an estimate. AuraFit recalculates it every week from your real weight."
+    },
+    "built": {
+      "title": "Built from your answers",
+      "subtitle": "Each answer shapes part of the plan",
+      "labels": {
+        "focus": "You want to improve",
+        "goal": "Goal",
+        "obstacle": "Gets in your way",
+        "training": "Training",
+        "coach": "Coach"
+      },
+      "goalValue": "{{goal}} {{from}} → {{to}} kg",
+      "effect": "→ {{effect}}",
+      "trainingValue": "{{days}}, {{kinds}}",
+      "coachValue_one": "{{level}}, {{count}} free day",
+      "coachValue_other": "{{level}}, {{count}} free days",
+      "effects": {
+        "focus": "Home and your daily tasks follow this priority order",
+        "lose": "A {{kcal}} kcal deficit, {{gkg}} g/kg protein to keep muscle",
+        "gain": "A {{kcal}} kcal surplus, {{gkg}} g/kg protein",
+        "maintain": "Eat around your TDEE of {{tdee}} kcal, {{gkg}} g/kg protein",
+        "trainingNone": "Week one suggests walking and 2 home workouts",
+        "training_one": "A {{count}}-session weekly plan on exactly these days",
+        "training_other": "A {{count}}-session weekly plan on exactly these days",
+        "coach": "Calories may drift ±{{pct}}%, streak kept from {{pass}} points"
+      }
+    },
+    "roadmap": {
+      "title": "12-week roadmap",
+      "now": "{{when}} · starts today",
+      "p1": {
+        "when": "Weeks 1–2",
+        "title": "Get started",
+        "desc": "Log meals 5 of 7 days, light workouts, get to know each feature."
+      },
+      "p2": {
+        "when": "Weeks 3–6",
+        "title": "Build a rhythm",
+        "desc": "Enough protein 5 of 7 days, add weight every session, sleep enough."
+      },
+      "p3": {
+        "when": "Weeks 7–12",
+        "title": "Keep the momentum",
+        "desc": "Weekly challenges, review the plan with your coach.",
+        "descTarget": "Weekly challenges, review the plan with your coach, get ready to maintain once you reach {{target}} kg."
+      }
+    },
+    "week1": {
+      "title_one": "Week 1: {{count}} small task",
+      "title_other": "Week 1: {{count}} small tasks",
+      "why": {
+        "time": "You're short on time, so every week-one task takes under 20 minutes.",
+        "motivation": "You tend to drop off after a few days, so week one has just 3 small tasks. Do them and next week adds one more.",
+        "start": "You're not sure where to start, so every task comes with step-by-step guidance.",
+        "emotional": "Parties happen, so week one already counts on a free day.",
+        "schedule": "Your schedule changes a lot, so week-one tasks have no fixed times."
+      },
+      "days": "Days: {{days}}",
+      "anyDays": "Days of your choice"
+    },
+    "freq": {
+      "today": "Today",
+      "sessions_one": "{{count}} session",
+      "sessions_other": "{{count}} sessions",
+      "daily": "Every day",
+      "fiveOfSeven": "5 of 7 days",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "whenNeeded": "When cravings hit"
+    },
+    "tasks": {
+      "photoDinner": {
+        "title": "Snap your dinner",
+        "desc": "Just a photo, the app splits the dishes and counts calories"
+      },
+      "workoutLight": {
+        "title": "First workout: 3 exercises, 30 minutes",
+        "desc": "Light weights to learn the moves"
+      },
+      "workoutHome": {
+        "title": "20-minute home workout",
+        "desc": "4 exercises, no equipment"
+      },
+      "workoutGuided": {
+        "title": "A workout guided move by move",
+        "desc": "3 exercises, about 30 minutes"
+      },
+      "workoutAnyDays": {
+        "title": "Workouts on days you pick",
+        "desc": "Move a day in your schedule with one tap"
+      },
+      "walk": {
+        "title": "Walk every day",
+        "desc": "Commutes and errands count"
+      },
+      "logMeals": {
+        "title": "Log meals 5 of 7 days",
+        "desc": "Missing 2 days still keeps your streak"
+      },
+      "logMealsBusy": {
+        "title": "Log meals 5 of 7 days",
+        "desc": "On busy days one meal is enough"
+      },
+      "protein": {
+        "title": "Hit {{protein}} g of protein",
+        "desc": "The diary suggests high-protein dishes"
+      },
+      "freeDay": {
+        "title": "A free day, already planned",
+        "desc": "Eat freely, the app balances the other days"
+      },
+      "craving": {
+        "title": "Note each craving",
+        "desc": "Next week shows when cravings usually hit"
+      }
+    },
+    "tools": {
+      "title": "What you'll use",
+      "photo": {
+        "title": "Photo calorie counting",
+        "desc": "Pho, broken rice, bun cha… check it, then save"
+      },
+      "program": {
+        "title": "A program that adds weight",
+        "desc": "Based on the weights and reps you log"
+      },
+      "recovery": {
+        "title": "Muscle recovery map",
+        "desc": "See which muscles should rest today"
+      },
+      "tasks": {
+        "title": "Daily tasks and a focus timer",
+        "desc": "Small habits for a better tomorrow"
+      },
+      "coach": {
+        "title": "Coach",
+        "desc": "Nudges that match the strictness you picked"
+      }
+    },
+    "footer": "Change your plan any time by redoing the survey. Your diary, weight and training history stay.",
+    "cta": "Save my plan"
+  },
+  "save": {
+    "summaryTitle": "Your plan",
+    "coachPart": "{{level}} coach",
+    "kcalPerDay": "kcal per day",
+    "title": "Save your plan to keep going",
+    "body": "Create an account with Google or a 6-digit code sent by email. No password.",
+    "bullets": {
+      "keep": "Keep your {{kcal}} kcal plan and the answers you just gave",
+      "devices": "Change phones and keep your diary and training schedule",
+      "delete": "Delete your account and data any time"
+    },
+    "google": "Continue with Google",
+    "email": "Get a code by email",
+    "existingHint": "Already have an account? Use that Google account or email; AuraFit asks before changing your plan.",
+    "legal": "By continuing you agree to the Terms and the Privacy Policy.",
+    "backToPlan": "Back to the plan",
+    "backToOptions": "Back, choose another way",
+    "signedInTitle": "Save your plan",
+    "signedInBody": "Save it to get started. You can change it any time.",
+    "redoTitle": "Use the new plan",
+    "redoBody": "The new plan replaces your current one from today. Your diary, weight and training history stay.",
+    "saveButton": "Save my plan",
+    "saving": "Saving your plan…",
+    "checking": "Checking your account…",
+    "error": "Couldn't save your plan. Check your connection and try again.",
+    "errorIncomplete": "Some questions are still open. Go back to finish them.",
+    "done": "Saved. Opening AuraFit…",
+    "existing": {
+      "title": "This account already has a plan",
+      "body": "Choose the plan to use. Your diary, weight and training history stay.",
+      "useNew": "Use the new plan",
+      "keep": "Keep my current plan",
+      "keepNote": "Keeping your current plan discards the answers you just gave."
+    },
+    "strictnessKept": {
+      "title": "Kept your current strictness",
+      "message": "Strictness can only change once a week. The rest of your plan has been saved."
+    }
   }
 }

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>AuraFit – Câu 4: giới tính, năm sinh</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>
+body{margin:0}
+.af{--font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue','Segoe UI',Roboto,sans-serif;--num:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,sans-serif;font-family:var(--font);color:var(--label);background:var(--bg);-webkit-font-smoothing:antialiased;box-sizing:border-box}
+.af *{box-sizing:border-box}
+.af.dark{--bg:#000000;--bg-elev:#0E0E10;--surface:#1C1C1E;--surface-2:#2C2C2E;--surface-3:#3A3A3C;--label:#FFFFFF;--label-2:#A1A1A8;--label-3:#8E8E93;--sep:#38383A;--fill:rgba(120,120,128,0.32);--fill-2:rgba(120,120,128,0.20);--accent:#4BE3A7;--accent-text:#4BE3A7;--on-accent:#00140C;--accent-soft:rgba(75,227,167,0.16);--success:#30D158;--warning:#FFB340;--danger:#FF6961;--danger-soft:rgba(255,69,58,0.16);--info:#5AB0FF;--protein:#8F84FF;--carb:#5AB0FF;--fat:#FFB36B;--sugar:#F58FB4;--water:#40C8E0;--sleep:#A79FFF;--fiber:#7BD88F;--rec-0:#4BE3A7;--rec-1:#6E6B7C;--rec-2:#A0678F;--rec-3:#D0577F;--rec-4:#FF6A8A;--glass-bg:rgba(28,28,30,0.72);--glass-solid:#2C2C2E;--glass-border:rgba(255,255,255,0.22);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.16),0 10px 30px rgba(0,0,0,0.5);--accent-glass:rgba(75,227,167,0.88);--scrim:rgba(0,0,0,0.55);--shadow-card:none}
+.af.light{--bg:#F2F2F7;--bg-elev:#FFFFFF;--surface:#FFFFFF;--surface-2:#F2F2F7;--surface-3:#E5E5EA;--label:#000000;--label-2:#636366;--label-3:#6E6E73;--sep:#D1D1D6;--fill:rgba(120,120,128,0.16);--fill-2:rgba(120,120,128,0.10);--accent:#0B7A53;--accent-text:#096B49;--on-accent:#FFFFFF;--accent-soft:rgba(11,122,83,0.10);--success:#1B7F37;--warning:#B25000;--danger:#D70015;--danger-soft:rgba(215,0,21,0.08);--info:#0062CC;--protein:#5E52E0;--carb:#1A6DBF;--fat:#A8590F;--sugar:#B83A72;--water:#08758C;--sleep:#6F63E0;--fiber:#2B7A3E;--rec-0:#12A272;--rec-1:#A9A6B8;--rec-2:#C27AA8;--rec-3:#D9507B;--rec-4:#E8335F;--glass-bg:rgba(250,250,252,0.72);--glass-solid:#FFFFFF;--glass-border:rgba(0,0,0,0.08);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.9),0 8px 24px rgba(0,0,0,0.10);--accent-glass:rgba(11,122,83,0.92);--scrim:rgba(0,0,0,0.28);--shadow-card:0 1px 2px rgba(0,0,0,0.04)}
+.af .glass{background:var(--glass-bg);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:0.5px solid var(--glass-border);box-shadow:var(--glass-shadow)}
+.af .glass-accent{background:var(--accent-glass);color:var(--on-accent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:0.5px solid rgba(255,255,255,0.45);box-shadow:inset 0 1px 0 rgba(255,255,255,0.5),0 10px 26px rgba(75,227,167,0.28)}
+@media (prefers-reduced-transparency: reduce){.af .glass{background:var(--glass-solid);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media (prefers-contrast: more){.af .glass{background:var(--glass-solid);border:1px solid var(--label-3)}}
+.af .num{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
+.af a{color:var(--accent-text);text-decoration:none}
+.af .scroll{overflow-y:auto;scrollbar-width:none}
+.af .scroll::-webkit-scrollbar{display:none}
+.af .scroll>*{flex-shrink:0}
+.af button{font-family:inherit;cursor:pointer}
+.af :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Bổ sung chung cho nhóm màn lõi (61–67) */
+.af.dark{--seg-on:var(--surface-3);--seg-shadow:none;--warning-soft:rgba(255,179,64,0.14);--success-soft:rgba(48,209,88,0.14);--track:var(--surface-3);--photo:#4A4220;--photo-ink:#C9B98A}
+.af.light{--seg-on:var(--surface);--seg-shadow:0 1px 3px rgba(0,0,0,0.12);--warning-soft:rgba(178,80,0,0.08);--success-soft:rgba(27,127,55,0.08);--track:var(--surface-3);--photo:#E8DDBF;--photo-ink:#6B5A2E}
+.af button{color:var(--label);font-size:inherit}
+.af h1,.af h2,.af h3,.af p,.af fieldset{margin:0}
+.af fieldset{border:0;padding:0;min-width:0}
+.af legend{padding:0}
+.af .h1{font-size:34px;font-weight:700;line-height:1.12}
+.af .hbtn{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;color:var(--label);padding:0;flex:none}
+.af .card{background:var(--surface);border-radius:26px;box-shadow:var(--shadow-card);overflow:hidden}
+.af .cap{font-size:13px;line-height:1.4;color:var(--label-2)}
+.af .sec{font-size:13px;line-height:1.3;color:var(--label-2);padding:0 16px}
+.af .seg{display:flex;background:var(--fill-2);border-radius:12px}
+.af .seg button{flex:1;min-width:0;height:44px;padding:3px;border:0;background:none;font-size:15px;color:var(--label)}
+.af .seg button>span{display:flex;align-items:center;justify-content:center;height:100%;border-radius:9px;white-space:nowrap}
+.af .stp{width:44px;height:44px;flex:none;border:0;border-radius:22px;background:var(--fill);color:var(--label);display:flex;align-items:center;justify-content:center;padding:0}
+.af .btn{height:50px;border-radius:25px;border:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:600;padding:0 18px;white-space:nowrap}
+.af .btn-pri{background:var(--accent);color:var(--on-accent)}
+.af .btn-sec{background:var(--fill);color:var(--label)}
+.af .btn-danger{background:var(--danger-soft);color:var(--danger)}
+.af .sw{width:59px;height:44px;padding:0 4px;border:0;background:none;display:flex;align-items:center;flex:none}
+.af .sw>span{width:51px;height:31px;border-radius:16px;padding:2px;display:flex}
+.af .sw>span>span{width:27px;height:27px;border-radius:14px;background:#FFFFFF;box-shadow:0 2px 6px rgba(0,0,0,0.2)}
+.af .row{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 16px}
+.af .act{width:100%;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 16px;border:0;background:none;text-align:left;color:var(--label);font-size:17px}
+.af .bar{position:absolute;left:16px;right:16px;bottom:26px;border-radius:33px;padding:8px;display:flex;align-items:center;gap:8px;z-index:5}
+.af .toast{position:absolute;left:16px;right:16px;border-radius:18px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:10px;min-height:56px;font-size:15px;color:var(--label);z-index:9}
+.af .link{background:none;border:0;padding:0 10px;min-height:44px;min-width:44px;color:var(--accent-text);font-size:15px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.af .chip{min-height:44px;padding:0 14px;border-radius:22px;border:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:500;white-space:nowrap}
+.af .input{width:100%;height:50px;border-radius:14px;border:0;background:var(--surface-2);color:var(--label);padding:0 16px;font-size:17px;font-family:inherit;outline:none}
+.af.light .input{background:var(--surface);border:0.5px solid var(--sep)}
+.af .input::placeholder{color:var(--label-2)}
+.af .input:focus-visible{outline:2px solid var(--accent);outline-offset:0}
+.af .scrim{position:absolute;inset:0;background:var(--scrim);z-index:7}
+.af .sheet{position:absolute;left:0;right:0;bottom:0;background:var(--bg-elev);border-radius:34px 34px 0 0;padding:8px 16px 34px;z-index:8;display:flex;flex-direction:column;gap:12px}
+.af .grab{align-self:center;width:36px;height:5px;border-radius:3px;background:var(--label-3);flex:none}
+.af .dialog{position:absolute;left:28px;right:28px;background:var(--bg-elev);border-radius:26px;padding:20px 16px 12px;z-index:8;display:flex;flex-direction:column;gap:8px;box-shadow:0 20px 60px rgba(0,0,0,0.35)}
+.af .tile{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none;background:var(--fill-2)}
+.af .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.af .track{height:4px;border-radius:2px;background:var(--track);overflow:hidden}
+.af .track>span{display:block;height:100%;border-radius:2px}
+.af .li{display:flex;align-items:flex-start;gap:8px;font-size:15px;line-height:1.4}
+.af .li svg{flex:none;margin-top:3px;color:var(--accent-text)}
+.af .rchip{min-height:44px;border:0;border-radius:22px;padding:0 4px;font-size:15px;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.af .swrow{display:flex;align-items:center;gap:12px;min-height:68px;padding:8px 8px 8px 16px}
+/* Vào app lần đầu (72–81) */
+.af.dark{--hero:radial-gradient(120% 85% at 50% 38%,#123A2B 0%,#07150F 55%,#000000 100%);--hero-fade:linear-gradient(180deg,rgba(0,0,0,0) 0%,#000000 100%);--warning-soft:rgba(255,179,64,0.14)}
+.af.light{--hero:radial-gradient(120% 85% at 50% 38%,#D9F3E7 0%,#EAF4EF 55%,#F2F2F7 100%);--hero-fade:linear-gradient(180deg,rgba(242,242,247,0) 0%,#F2F2F7 100%);--warning-soft:rgba(178,80,0,0.08)}
+.af{background:var(--bg)}
+.af .gbtn{background:var(--label);color:var(--bg)}
+.af a.btn{text-decoration:none}
+.af .qh{font-size:30px;font-weight:700;line-height:1.15;letter-spacing:-0.3px}
+.af .qs{font-size:16px;line-height:1.4;color:var(--label-2)}
+.af .opt{width:100%;display:flex;align-items:center;gap:14px;padding:12px 16px;border:0;border-radius:20px;text-align:left;min-height:64px;color:var(--label)}
+.af .rd{width:24px;height:24px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--on-accent)}
+.af .badge{height:22px;padding:0 8px;border-radius:11px;display:inline-flex;align-items:center;font-size:12px;font-weight:600;white-space:nowrap}
+.af .cta{height:56px;border-radius:28px}
+</style></helmet>
+<div class="{{ themeClass }}" style="width: 390px; height: 844px; position: relative; overflow: hidden; display: flex; flex-direction: column; padding: 12px 20px 34px; gap: 22px">
+  <header style="display: flex; align-items: center; gap: 14px">
+    <a href="OnbObstacle.dc.html" class="glass hbtn" aria-label="Quay lại"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+    <div role="progressbar" aria-label="Tiến độ" aria-valuemin="0" aria-valuemax="10" aria-valuenow="4" aria-valuetext="Cơ thể, câu 4 trên 10" style="flex: 1; height: 6px; border-radius: 3px; background: var(--fill); overflow: hidden">
+      <span style="display: block; height: 100%; width: 40%; border-radius: 3px; background: var(--accent)"></span></div>
+    <span class="num" aria-hidden="true" style="width: 30px; text-align: right; font-size: 15px; color: var(--label-2)">4/10</span>
+  </header>
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <span class="cap" style="font-size: 13px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--accent-text)">Cơ thể</span>
+    <h1 class="qh">Về bạn</h1>
+    <p class="qs">Hai con số để tính năng lượng cơ thể đốt lúc nghỉ (BMR). Không ai khác thấy.</p>
+  </div>
+
+  <section aria-labelledby="ab-s" style="display: flex; flex-direction: column; gap: 10px">
+    <span id="ab-s" style="font-size: 15px; color: var(--label-2)">Giới tính sinh học</span>
+    <div role="radiogroup" aria-labelledby="ab-s" style="display: flex; gap: 10px">
+      <sc-for list="{{ sexes }}" as="x" hint-placeholder-count="2">
+        <button role="radio" aria-checked="{{ x.checked }}" onClick="{{ x.pick }}" class="opt" style="flex: 1; justify-content: center; min-height: 56px; font-size: 17px; font-weight: 600; background: {{ x.bg }}; box-shadow: {{ x.ring }}">{{ x.label }}</button>
+      </sc-for>
+    </div>
+  </section>
+  <section aria-labelledby="ab-y" style="display: flex; flex-direction: column; gap: 6px">
+    <span id="ab-y" style="font-size: 15px; color: var(--label-2)">Năm sinh</span>
+    <div style="position: relative">
+      <span aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 96px; height: 48px; border-radius: 16px; background: var(--surface); box-shadow: inset 0 0 0 2px var(--accent)"></span>
+      <div role="listbox" aria-labelledby="ab-y" style="position: relative; display: flex; flex-direction: column">
+        <sc-for list="{{ years }}" as="y" hint-placeholder-count="5">
+          <button role="option" aria-selected="{{ y.sel }}" onClick="{{ y.pick }}" class="num" style="height: 48px; border: 0; background: none; padding: 0; font-size: {{ y.size }}; color: {{ y.color }}; opacity: {{ y.op }}">{{ y.v }}</button>
+        </sc-for>
+      </div>
+    </div>
+    <p aria-live="polite" style="text-align: center; font-size: 16px; margin-top: 4px">Năm nay bạn <span class="num" style="font-size: 19px">{{ age }}</span> tuổi</p>
+  </section>
+  <p class="cap" style="padding: 0 4px">Công thức BMR chỉ có hai mức nam, nữ. Chọn mức gần với cơ thể bạn nhất.</p>
+  <span style="flex: 1"></span>
+  <sc-if value="{{ ready }}" hint-placeholder-val="{{ true }}">
+    <a href="OnbSize.dc.html" class="btn btn-pri cta">Tiếp tục</a>
+  </sc-if>
+  <sc-if value="{{ notReady }}" hint-placeholder-val="{{ false }}">
+    <button class="btn btn-sec cta" disabled="{{ true }}" style="color: var(--label-2)">Chọn giới tính để tiếp tục</button>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"sex":{"editor":"enum","options":["none","male","female"],"default":"male"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sex: (props && props.sex) || 'none', year: 1999 };
+  }
+  componentDidUpdate(prev) {
+    if (prev.sex !== this.props.sex) this.setState({ sex: this.props.sex || 'none' });
+  }
+  renderVals() {
+    const t = this.props.theme ?? 'dark';
+    const s = this.state;
+    const years = [-2, -1, 0, 1, 2].map((d) => {
+      const v = s.year + d;
+      const far = Math.abs(d);
+      return {
+        v: String(v), sel: d === 0 ? 'true' : 'false',
+        size: d === 0 ? '28px' : far === 1 ? '22px' : '19px',
+        color: d === 0 ? 'var(--label)' : 'var(--label-2)',
+        op: d === 0 ? '1' : far === 1 ? '0.75' : '0.4',
+        pick: () => this.setState({ year: Math.min(2013, Math.max(1926, v)) })
+      };
+    });
+    const has = s.sex === 'male' || s.sex === 'female';
+    return {
+      themeClass: 'af ' + (t === 'light' ? 'light' : 'dark'),
+      sexes: [['male', 'Nam'], ['female', 'Nữ']].map(([k, label]) => {
+        const on = s.sex === k;
+        return { label, checked: on ? 'true' : 'false', bg: on ? 'var(--accent-soft)' : 'var(--surface)', ring: on ? 'inset 0 0 0 2px var(--accent)' : 'none', pick: () => this.setState({ sex: k }) };
+      }),
+      years, age: String(2026 - s.year),
+      ready: has, notReady: !has
+    };
+  }
+}
+</script>
+</body>
+</html>

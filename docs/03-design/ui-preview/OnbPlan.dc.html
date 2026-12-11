@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>AuraFit – Kế hoạch 12 tuần (trang dài)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>
+body{margin:0}
+.af{--font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue','Segoe UI',Roboto,sans-serif;--num:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,sans-serif;font-family:var(--font);color:var(--label);background:var(--bg);-webkit-font-smoothing:antialiased;box-sizing:border-box}
+.af *{box-sizing:border-box}
+.af.dark{--bg:#000000;--bg-elev:#0E0E10;--surface:#1C1C1E;--surface-2:#2C2C2E;--surface-3:#3A3A3C;--label:#FFFFFF;--label-2:#A1A1A8;--label-3:#8E8E93;--sep:#38383A;--fill:rgba(120,120,128,0.32);--fill-2:rgba(120,120,128,0.20);--accent:#4BE3A7;--accent-text:#4BE3A7;--on-accent:#00140C;--accent-soft:rgba(75,227,167,0.16);--success:#30D158;--warning:#FFB340;--danger:#FF6961;--danger-soft:rgba(255,69,58,0.16);--info:#5AB0FF;--protein:#8F84FF;--carb:#5AB0FF;--fat:#FFB36B;--sugar:#F58FB4;--water:#40C8E0;--sleep:#A79FFF;--fiber:#7BD88F;--rec-0:#4BE3A7;--rec-1:#6E6B7C;--rec-2:#A0678F;--rec-3:#D0577F;--rec-4:#FF6A8A;--glass-bg:rgba(28,28,30,0.72);--glass-solid:#2C2C2E;--glass-border:rgba(255,255,255,0.22);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.16),0 10px 30px rgba(0,0,0,0.5);--accent-glass:rgba(75,227,167,0.88);--scrim:rgba(0,0,0,0.55);--shadow-card:none}
+.af.light{--bg:#F2F2F7;--bg-elev:#FFFFFF;--surface:#FFFFFF;--surface-2:#F2F2F7;--surface-3:#E5E5EA;--label:#000000;--label-2:#636366;--label-3:#6E6E73;--sep:#D1D1D6;--fill:rgba(120,120,128,0.16);--fill-2:rgba(120,120,128,0.10);--accent:#0B7A53;--accent-text:#096B49;--on-accent:#FFFFFF;--accent-soft:rgba(11,122,83,0.10);--success:#1B7F37;--warning:#B25000;--danger:#D70015;--danger-soft:rgba(215,0,21,0.08);--info:#0062CC;--protein:#5E52E0;--carb:#1A6DBF;--fat:#A8590F;--sugar:#B83A72;--water:#08758C;--sleep:#6F63E0;--fiber:#2B7A3E;--rec-0:#12A272;--rec-1:#A9A6B8;--rec-2:#C27AA8;--rec-3:#D9507B;--rec-4:#E8335F;--glass-bg:rgba(250,250,252,0.72);--glass-solid:#FFFFFF;--glass-border:rgba(0,0,0,0.08);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.9),0 8px 24px rgba(0,0,0,0.10);--accent-glass:rgba(11,122,83,0.92);--scrim:rgba(0,0,0,0.28);--shadow-card:0 1px 2px rgba(0,0,0,0.04)}
+.af .glass{background:var(--glass-bg);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:0.5px solid var(--glass-border);box-shadow:var(--glass-shadow)}
+.af .glass-accent{background:var(--accent-glass);color:var(--on-accent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:0.5px solid rgba(255,255,255,0.45);box-shadow:inset 0 1px 0 rgba(255,255,255,0.5),0 10px 26px rgba(75,227,167,0.28)}
+@media (prefers-reduced-transparency: reduce){.af .glass{background:var(--glass-solid);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media (prefers-contrast: more){.af .glass{background:var(--glass-solid);border:1px solid var(--label-3)}}
+.af .num{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
+.af a{color:var(--accent-text);text-decoration:none}
+.af .scroll{overflow-y:auto;scrollbar-width:none}
+.af .scroll::-webkit-scrollbar{display:none}
+.af .scroll>*{flex-shrink:0}
+.af button{font-family:inherit;cursor:pointer}
+.af :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Bổ sung chung cho nhóm màn lõi (61–67) */
+.af.dark{--seg-on:var(--surface-3);--seg-shadow:none;--warning-soft:rgba(255,179,64,0.14);--success-soft:rgba(48,209,88,0.14);--track:var(--surface-3);--photo:#4A4220;--photo-ink:#C9B98A}
+.af.light{--seg-on:var(--surface);--seg-shadow:0 1px 3px rgba(0,0,0,0.12);--warning-soft:rgba(178,80,0,0.08);--success-soft:rgba(27,127,55,0.08);--track:var(--surface-3);--photo:#E8DDBF;--photo-ink:#6B5A2E}
+.af button{color:var(--label);font-size:inherit}
+.af h1,.af h2,.af h3,.af p,.af fieldset{margin:0}
+.af fieldset{border:0;padding:0;min-width:0}
+.af legend{padding:0}
+.af .h1{font-size:34px;font-weight:700;line-height:1.12}
+.af .hbtn{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;color:var(--label);padding:0;flex:none}
+.af .card{background:var(--surface);border-radius:26px;box-shadow:var(--shadow-card);overflow:hidden}
+.af .cap{font-size:13px;line-height:1.4;color:var(--label-2)}
+.af .sec{font-size:13px;line-height:1.3;color:var(--label-2);padding:0 16px}
+.af .seg{display:flex;background:var(--fill-2);border-radius:12px}
+.af .seg button{flex:1;min-width:0;height:44px;padding:3px;border:0;background:none;font-size:15px;color:var(--label)}
+.af .seg button>span{display:flex;align-items:center;justify-content:center;height:100%;border-radius:9px;white-space:nowrap}
+.af .stp{width:44px;height:44px;flex:none;border:0;border-radius:22px;background:var(--fill);color:var(--label);display:flex;align-items:center;justify-content:center;padding:0}
+.af .btn{height:50px;border-radius:25px;border:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:600;padding:0 18px;white-space:nowrap}
+.af .btn-pri{background:var(--accent);color:var(--on-accent)}
+.af .btn-sec{background:var(--fill);color:var(--label)}
+.af .btn-danger{background:var(--danger-soft);color:var(--danger)}
+.af .sw{width:59px;height:44px;padding:0 4px;border:0;background:none;display:flex;align-items:center;flex:none}
+.af .sw>span{width:51px;height:31px;border-radius:16px;padding:2px;display:flex}
+.af .sw>span>span{width:27px;height:27px;border-radius:14px;background:#FFFFFF;box-shadow:0 2px 6px rgba(0,0,0,0.2)}
+.af .row{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 16px}
+.af .act{width:100%;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 16px;border:0;background:none;text-align:left;color:var(--label);font-size:17px}
+.af .bar{position:absolute;left:16px;right:16px;bottom:26px;border-radius:33px;padding:8px;display:flex;align-items:center;gap:8px;z-index:5}
+.af .toast{position:absolute;left:16px;right:16px;border-radius:18px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:10px;min-height:56px;font-size:15px;color:var(--label);z-index:9}
+.af .link{background:none;border:0;padding:0 10px;min-height:44px;min-width:44px;color:var(--accent-text);font-size:15px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.af .chip{min-height:44px;padding:0 14px;border-radius:22px;border:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:500;white-space:nowrap}
+.af .input{width:100%;height:50px;border-radius:14px;border:0;background:var(--surface-2);color:var(--label);padding:0 16px;font-size:17px;font-family:inherit;outline:none}
+.af.light .input{background:var(--surface);border:0.5px solid var(--sep)}
+.af .input::placeholder{color:var(--label-2)}
+.af .input:focus-visible{outline:2px solid var(--accent);outline-offset:0}
+.af .scrim{position:absolute;inset:0;background:var(--scrim);z-index:7}
+.af .sheet{position:absolute;left:0;right:0;bottom:0;background:var(--bg-elev);border-radius:34px 34px 0 0;padding:8px 16px 34px;z-index:8;display:flex;flex-direction:column;gap:12px}
+.af .grab{align-self:center;width:36px;height:5px;border-radius:3px;background:var(--label-3);flex:none}
+.af .dialog{position:absolute;left:28px;right:28px;background:var(--bg-elev);border-radius:26px;padding:20px 16px 12px;z-index:8;display:flex;flex-direction:column;gap:8px;box-shadow:0 20px 60px rgba(0,0,0,0.35)}
+.af .tile{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none;background:var(--fill-2)}
+.af .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.af .track{height:4px;border-radius:2px;background:var(--track);overflow:hidden}
+.af .track>span{display:block;height:100%;border-radius:2px}
+.af .li{display:flex;align-items:flex-start;gap:8px;font-size:15px;line-height:1.4}
+.af .li svg{flex:none;margin-top:3px;color:var(--accent-text)}
+.af .rchip{min-height:44px;border:0;border-radius:22px;padding:0 4px;font-size:15px;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.af .swrow{display:flex;align-items:center;gap:12px;min-height:68px;padding:8px 8px 8px 16px}
+/* Vào app lần đầu (72–81) */
+.af.dark{--hero:radial-gradient(120% 85% at 50% 38%,#123A2B 0%,#07150F 55%,#000000 100%);--hero-fade:linear-gradient(180deg,rgba(0,0,0,0) 0%,#000000 100%);--warning-soft:rgba(255,179,64,0.14)}
+.af.light{--hero:radial-gradient(120% 85% at 50% 38%,#D9F3E7 0%,#EAF4EF 55%,#F2F2F7 100%);--hero-fade:linear-gradient(180deg,rgba(242,242,247,0) 0%,#F2F2F7 100%);--warning-soft:rgba(178,80,0,0.08)}
+.af{background:var(--bg)}
+.af .gbtn{background:var(--label);color:var(--bg)}
+.af a.btn{text-decoration:none}
+.af .qh{font-size:30px;font-weight:700;line-height:1.15;letter-spacing:-0.3px}
+.af .qs{font-size:16px;line-height:1.4;color:var(--label-2)}
+.af .opt{width:100%;display:flex;align-items:center;gap:14px;padding:12px 16px;border:0;border-radius:20px;text-align:left;min-height:64px;color:var(--label)}
+.af .rd{width:24px;height:24px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--on-accent)}
+.af .badge{height:22px;padding:0 8px;border-radius:11px;display:inline-flex;align-items:center;font-size:12px;font-weight:600;white-space:nowrap}
+.af .cta{height:56px;border-radius:28px}
+</style></helmet>
+<div class="{{ themeClass }}" style="width: 390px; height: 3560px; position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 22px; padding: 12px 20px 34px">
+  <header style="display: flex; align-items: center; justify-content: space-between">
+    <a href="OnbCoach.dc.html" class="glass hbtn" aria-label="Quay lại"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+    <a href="OnbFocus.dc.html" class="link">Sửa câu trả lời</a>
+  </header>
+
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <span class="cap" style="font-size: 13px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--accent-text)">11/12/2026 → 5/3/2027 · 12 tuần</span>
+    <h1 class="qh">Kế hoạch của bạn</h1>
+    <p class="qs">Mỗi ngày tốt hơn hôm qua một chút: ăn đủ, vận động đều, ngủ sâu hơn, đầu óc nhẹ hơn. Bắt đầu nhỏ, tăng dần mỗi tuần.</p>
+  </div>
+
+  <section class="card" aria-labelledby="pl-bal" style="flex: none; padding: 16px 0 14px; display: flex; flex-direction: column; align-items: center; gap: 8px">
+    <div style="align-self: stretch; padding: 0 16px; display: flex; flex-direction: column; gap: 4px">
+      <h2 id="pl-bal" style="font-size: 18px; font-weight: 700">Vòng cân bằng</h2>
+      <p class="cap" style="font-size: 14px">Ưu tiên của bạn: Ăn uống, Sức mạnh</p>
+    </div>
+    <figure role="img" aria-label="6 trụ cột, điểm bắt đầu và mục tiêu tuần 12: Ăn uống 40 lên 75, Sức mạnh 55 lên 75, Tim mạch 45 lên 65, Ngủ, hồi phục 50 lên 70, Tinh thần 50 lên 65, Thói quen 35 lên 70" style="margin: 0">
+      <svg width="340" height="310" viewBox="0 0 340 310" aria-hidden="true"><polygon points="170.0,127.5 189.5,138.8 189.5,161.3 170.0,172.5 150.5,161.3 150.5,138.8" fill="none" stroke="var(--sep)" stroke-width="1"></polygon><polygon points="170.0,105.0 209.0,127.5 209.0,172.5 170.0,195.0 131.0,172.5 131.0,127.5" fill="none" stroke="var(--sep)" stroke-width="1"></polygon><polygon points="170.0,82.5 228.5,116.3 228.5,183.8 170.0,217.5 111.5,183.8 111.5,116.3" fill="none" stroke="var(--sep)" stroke-width="1"></polygon><polygon points="170.0,60.0 247.9,105.0 247.9,195.0 170.0,240.0 92.1,195.0 92.1,105.0" fill="none" stroke="var(--sep)" stroke-width="1"></polygon><line x1="170" y1="150" x2="170.0" y2="60.0" stroke="var(--sep)" stroke-width="1"></line><line x1="170" y1="150" x2="247.9" y2="105.0" stroke="var(--sep)" stroke-width="1"></line><line x1="170" y1="150" x2="247.9" y2="195.0" stroke="var(--sep)" stroke-width="1"></line><line x1="170" y1="150" x2="170.0" y2="240.0" stroke="var(--sep)" stroke-width="1"></line><line x1="170" y1="150" x2="92.1" y2="195.0" stroke="var(--sep)" stroke-width="1"></line><line x1="170" y1="150" x2="92.1" y2="105.0" stroke="var(--sep)" stroke-width="1"></line>
+          <polygon points="170.0,82.5 228.5,116.3 220.7,179.3 170.0,213.0 119.3,179.3 115.4,118.5" fill="var(--accent)" fill-opacity="0.22" stroke="var(--accent)" stroke-width="2"></polygon>
+          <polygon points="170.0,114.0 212.9,125.3 205.1,170.3 170.0,195.0 131.0,172.5 142.7,134.3" fill="none" stroke="var(--label-2)" stroke-width="2" stroke-dasharray="5 4"></polygon><circle cx="170.0" cy="82.5" r="3.5" fill="var(--accent)"></circle><circle cx="228.5" cy="116.3" r="3.5" fill="var(--accent)"></circle><circle cx="220.7" cy="179.3" r="3.5" fill="var(--accent)"></circle><circle cx="170.0" cy="213.0" r="3.5" fill="var(--accent)"></circle><circle cx="119.3" cy="179.3" r="3.5" fill="var(--accent)"></circle><circle cx="115.4" cy="118.5" r="3.5" fill="var(--accent)"></circle><text x="170.0" y="42.0" text-anchor="middle" font-size="13" font-weight="600" fill="var(--label)">Ăn uống</text><text x="170.0" y="58.0" text-anchor="middle" font-size="12" fill="var(--label-2)">40 → 75</text><text x="261.8" y="98.0" text-anchor="start" font-size="13" font-weight="600" fill="var(--label)">Sức mạnh</text><text x="261.8" y="114.0" text-anchor="start" font-size="12" fill="var(--label-2)">55 → 75</text><text x="261.8" y="210.0" text-anchor="start" font-size="13" font-weight="600" fill="var(--label)">Tim mạch</text><text x="261.8" y="226.0" text-anchor="start" font-size="12" fill="var(--label-2)">45 → 65</text><text x="170.0" y="266.0" text-anchor="middle" font-size="13" font-weight="600" fill="var(--label)">Ngủ, hồi phục</text><text x="170.0" y="282.0" text-anchor="middle" font-size="12" fill="var(--label-2)">50 → 70</text><text x="78.2" y="210.0" text-anchor="end" font-size="13" font-weight="600" fill="var(--label)">Tinh thần</text><text x="78.2" y="226.0" text-anchor="end" font-size="12" fill="var(--label-2)">50 → 65</text><text x="78.2" y="98.0" text-anchor="end" font-size="13" font-weight="600" fill="var(--label)">Thói quen</text><text x="78.2" y="114.0" text-anchor="end" font-size="12" fill="var(--label-2)">35 → 70</text></svg>
+    </figure>
+    <div aria-hidden="true" style="display: flex; gap: 18px; font-size: 13px; color: var(--label-2)">
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; border-top: 2px dashed var(--label-2)"></span>Bây giờ</span>
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 4px; background: var(--accent); opacity: 0.5"></span>Mục tiêu tuần 12</span>
+    </div>
+    <p class="cap" style="padding: 0 16px; font-size: 13px">Điểm bây giờ ước tính từ câu trả lời. Sau 7 ngày, AuraFit thay bằng số thật từ nhật ký ăn, buổi tập, giấc ngủ và check-in tâm trạng.</p>
+  </section>
+
+  <section aria-labelledby="pl-day" style="flex: none; display: flex; flex-direction: column; gap: 10px">
+    <h2 id="pl-day" class="cap" style="padding: 0 4px; font-size: 13px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase">Mỗi ngày</h2>
+    <div class="card" aria-label="1.900 kcal mỗi ngày; đạm 143 g, tinh bột 213 g, béo 53 g" style="padding: 16px; display: flex; align-items: center; gap: 16px">
+      <div aria-hidden="true" style="position: relative; width: 112px; height: 112px; flex: none">
+        <svg width="112" height="112" viewBox="0 0 136 136">
+          <g transform="rotate(-90 68 68)">
+            <sc-for list="{{ segs }}" as="s" hint-placeholder-count="3">
+              <circle cx="68" cy="68" r="58" fill="none" stroke-width="13" stroke-linecap="round" style="stroke: {{ s.color }}" stroke-dasharray="{{ s.dash }}" stroke-dashoffset="{{ s.off }}"></circle>
+            </sc-for>
+          </g>
+        </svg>
+        <span style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center">
+          <span class="num" style="font-size: 26px; line-height: 1">1.900</span><span class="cap" style="font-size: 12px">kcal</span></span>
+      </div>
+      <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+        <sc-for list="{{ macros }}" as="m" hint-placeholder-count="3">
+          <div style="display: flex; align-items: center; gap: 8px">
+            <span style="width: 10px; height: 10px; border-radius: 5px; flex: none; background: {{ m.color }}"></span>
+            <span style="flex: 1; font-size: 15px">{{ m.label }}</span>
+            <span class="num" style="font-size: 16px">{{ m.g }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+      <sc-for list="{{ daily }}" as="d" hint-placeholder-count="4">
+        <div class="card" style="padding: 12px 14px; display: flex; flex-direction: column; gap: 4px">
+          <span style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--label-2)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: {{ d.color }}"><path d="{{ d.icon }}"></path></svg>{{ d.k }}</span>
+          <span><span class="num" style="font-size: 22px">{{ d.v }}</span> <span class="cap" style="font-size: 13px">{{ d.u }}</span></span>
+          <span class="cap" style="font-size: 12px">{{ d.why }}</span>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="pl-w" style="flex: none; padding: 16px 16px 12px; display: flex; flex-direction: column; gap: 6px">
+    <h2 id="pl-w" style="font-size: 18px; font-weight: 700">Cân nặng dự kiến</h2>
+    <p class="cap" style="font-size: 14px">65 → 60 kg, khoảng 19/2/2027 với nhịp −0,5 kg/tuần</p>
+    <figure role="img" aria-label="Biểu đồ ước tính: từ 65 kg hôm nay xuống 60 kg ở tuần 10, sau đó giữ" style="margin: 4px 0 0"><svg width="318" height="138" viewBox="0 0 350 152" aria-hidden="true"><line x1="34" x2="336" y1="33.7" y2="33.7" stroke="var(--sep)" stroke-width="1"></line><text x="28" y="37.7" text-anchor="end" font-size="11" fill="var(--label-2)">65</text><line x1="34" x2="336" y1="73.0" y2="73.0" stroke="var(--sep)" stroke-width="1"></line><text x="28" y="77.0" text-anchor="end" font-size="11" fill="var(--label-2)">62,5</text><line x1="34" x2="336" y1="112.3" y2="112.3" stroke="var(--sep)" stroke-width="1"></line><text x="28" y="116.3" text-anchor="end" font-size="11" fill="var(--label-2)">60</text>
+          <path d="M34.0 33.7 L59.2 41.6 L84.3 49.4 L109.5 57.3 L134.7 65.1 L159.8 73.0 L185.0 80.9 L210.2 88.7 L235.3 96.6 L260.5 104.4 L285.7 112.3 L310.8 112.3 L336.0 112.3 L336 128 L34 128 Z" fill="var(--accent)" fill-opacity="0.12"></path>
+          <path d="M34.0 33.7 L59.2 41.6 L84.3 49.4 L109.5 57.3 L134.7 65.1 L159.8 73.0 L185.0 80.9 L210.2 88.7 L235.3 96.6 L260.5 104.4 L285.7 112.3 L310.8 112.3 L336.0 112.3" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 0"></path>
+          <circle cx="34" cy="33.7" r="5" fill="var(--label)"></circle>
+          <circle cx="285.7" cy="112.3" r="6" fill="var(--accent)" stroke="var(--surface)" stroke-width="3"></circle>
+          <text x="285.7" y="100.3" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent-text)">60 kg · ~19/2</text><text x="34.0" y="146" text-anchor="middle" font-size="11" fill="var(--label-2)">Hôm nay</text><text x="134.7" y="146" text-anchor="middle" font-size="11" fill="var(--label-2)">Tuần 4</text><text x="235.3" y="146" text-anchor="middle" font-size="11" fill="var(--label-2)">Tuần 8</text><text x="336.0" y="146" text-anchor="middle" font-size="11" fill="var(--label-2)">Tuần 12</text></svg></figure>
+    <p class="cap" style="font-size: 13px">Đường này là ước tính. Mỗi tuần AuraFit vẽ lại theo cân nặng thật; giảm nhanh hơn 1% cân nặng/tuần thì app nhắc ăn thêm.</p>
+  </section>
+
+  <section class="card" aria-labelledby="pl-src" style="flex: none">
+    <div style="padding: 14px 16px 4px; display: flex; flex-direction: column; gap: 2px">
+      <h2 id="pl-src" style="font-size: 18px; font-weight: 700">Dựng từ câu trả lời của bạn</h2>
+      <p class="cap" style="font-size: 14px">Mỗi câu trả lời đổi một phần của kế hoạch</p>
+    </div>
+    <sc-for list="{{ built }}" as="b" hint-placeholder-count="5">
+      <div style="display: flex; gap: 12px; padding: 12px 16px; border-top: {{ b.border }}">
+        <span class="num" style="width: 22px; flex: none; font-size: 14px; color: var(--accent-text)">{{ b.n }}</span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+          <span class="cap" style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px">{{ b.k }}</span>
+          <span style="font-size: 16px; font-weight: 600">{{ b.v }}</span>
+          <span style="font-size: 14px; line-height: 1.35; color: var(--label-2)">→ {{ b.effect }}</span>
+        </span>
+      </div>
+    </sc-for>
+  </section>
+
+  <section aria-labelledby="pl-road" style="flex: none; display: flex; flex-direction: column; gap: 10px">
+    <h2 id="pl-road" class="cap" style="padding: 0 4px; font-size: 13px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase">Lộ trình 12 tuần</h2>
+    <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
+      <sc-for list="{{ phases }}" as="ph" hint-placeholder-count="3">
+        <li style="display: flex; gap: 14px">
+          <span aria-hidden="true" style="display: flex; flex-direction: column; align-items: center; width: 16px; flex: none">
+            <span style="width: 16px; height: 16px; border-radius: 8px; margin-top: 4px; background: {{ ph.dot }}; box-shadow: {{ ph.ring }}"></span>
+            <span style="flex: 1; width: 2px; background: var(--sep); opacity: {{ ph.lineOp }}"></span>
+          </span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding-bottom: 18px">
+            <span class="cap" style="font-size: 13px; font-weight: 600; color: {{ ph.whenColor }}">{{ ph.when }}</span>
+            <span style="font-size: 17px; font-weight: 700">{{ ph.title }}</span>
+            <span style="font-size: 14px; line-height: 1.4; color: var(--label-2)">{{ ph.desc }}</span>
+          </span>
+        </li>
+      </sc-for>
+    </ol>
+  </section>
+
+  <section aria-labelledby="pl-wk" style="flex: none; display: flex; flex-direction: column; gap: 10px">
+    <h2 id="pl-wk" class="cap" style="padding: 0 4px; font-size: 13px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase">Tuần 1: 3 việc nhỏ</h2>
+    <p style="padding: 0 4px; font-size: 15px; line-height: 1.4">{{ why }}</p>
+    <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+      <sc-for list="{{ tasks }}" as="k" hint-placeholder-count="3">
+        <li class="card" style="padding: 12px 14px; display: flex; flex-direction: column; gap: 10px">
+          <span style="display: flex; gap: 12px; align-items: center">
+            <span class="tile" style="width: 40px; height: 40px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-text); flex: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ k.icon }}"></path></svg></span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 16px; font-weight: 600">{{ k.title }}</span>
+              <span class="cap" style="font-size: 14px">{{ k.desc }}</span>
+            </span>
+          </span>
+          <span aria-label="{{ k.daysLabel }}" style="display: flex; align-items: center; gap: 5px">
+            <sc-for list="{{ k.days }}" as="dd" hint-placeholder-count="7">
+              <span aria-hidden="true" class="num" style="flex: 1; height: 26px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 11px; background: {{ dd.bg }}; color: {{ dd.color }}">{{ dd.d }}</span>
+            </sc-for>
+            <span class="cap" style="width: 68px; text-align: right; font-size: 12px">{{ k.freq }}</span>
+          </span>
+        </li>
+      </sc-for>
+    </ol>
+  </section>
+
+  <section class="card" aria-labelledby="pl-tools" style="flex: none">
+    <h2 id="pl-tools" style="padding: 14px 16px 4px; font-size: 18px; font-weight: 700">Bạn sẽ dùng</h2>
+    <sc-for list="{{ tools }}" as="u" hint-placeholder-count="6">
+      <div class="row" style="min-height: 58px; border-top: {{ u.border }}; gap: 12px; align-items: center">
+        <span class="tile" style="width: 34px; height: 34px; border-radius: 10px; background: var(--fill-2); color: var(--accent-text); flex: none"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ u.icon }}"></path></svg></span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 8px 0">
+          <span style="font-size: 15px; font-weight: 600">{{ u.t }}</span>
+          <span class="cap" style="font-size: 13px">{{ u.d }}</span>
+        </span>
+      </div>
+    </sc-for>
+  </section>
+
+  <div class="card" style="flex: none; padding: 12px 16px; display: flex; gap: 12px; align-items: flex-start">
+    <span class="tile" style="width: 32px; height: 32px; border-radius: 10px; background: var(--accent-soft); color: var(--accent-text); flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4M12 8v4l3 2"></path></svg></span>
+    <span style="font-size: 14px; line-height: 1.4">Kế hoạch lưu theo phiên bản. Muốn làm lại khảo sát: <strong>Hồ sơ → Kế hoạch → Làm lại</strong>. Bản cũ vẫn xem lại được, nhật ký và lịch sử tập giữ nguyên.</span>
+  </div>
+
+  <span style="flex: 1"></span>
+  <a href="OnbSave.dc.html" class="btn btn-pri cta" style="flex: none">Lưu kế hoạch</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"obstacle":{"editor":"enum","options":["quit","time","start","emotion","schedule"],"default":"quit"},"$preview":{"width":390,"height":3560}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const t = this.props.theme ?? 'dark';
+    const ob = this.props.obstacle || 'quit';
+    const C = 2 * Math.PI * 58;
+    const parts = [['var(--protein)', 572], ['var(--carb)', 852], ['var(--fat)', 477]];
+    const total = parts.reduce((a, x) => a + x[1], 0);
+    let acc = 0;
+    const segs = parts.map(([color, k]) => {
+      const len = (k / total) * C;
+      const seg = { color, dash: Math.max(0, len - 14).toFixed(1) + ' ' + C.toFixed(1), off: (-(acc + 7)).toFixed(1) };
+      acc += len;
+      return seg;
+    });
+    const CAM = 'M4 8.5A2.5 2.5 0 0 1 6.5 6h1.8l1.4-2h4.6l1.4 2h1.8A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5zM12 15.8a3.3 3.3 0 1 0 0-6.6 3.3 3.3 0 0 0 0 6.6z';
+    const DB = 'M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12';
+    const CAL = 'M4 7h16M4 7v12h16V7M8 3v4M16 3v4M9 13l2 2 4-4';
+    const WALK = 'M13 4.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM10 21l2-6 3 3v3M9 11l2-3 4 2 2 3M11 8l-1 5';
+    const ALL = [0, 1, 2, 3, 4, 5, 6];
+    // days: indices T2..CN; today is Friday (4)
+    const P = {
+      quit: ['Hăng hái vài ngày rồi bỏ', 'Bạn hay bỏ dở sau vài ngày, nên tuần đầu chỉ có 3 việc nhỏ. Làm đủ thì tuần sau thêm một việc.', [
+        ['Chụp ảnh bữa tối', 'Chỉ cần chụp, chưa cần ăn đúng calo', CAM, [4], 'Hôm nay'],
+        ['Buổi tập đầu: 3 bài, 30 phút', 'Tạ nhẹ để làm quen động tác', DB, [0, 2, 5], '3 buổi'],
+        ['Ghi bữa ăn 5 trên 7 ngày', 'Hụt 2 ngày vẫn giữ được chuỗi', CAL, ALL, '5/7 ngày']]],
+      time: ['Không có thời gian', 'Bạn ít thời gian, nên mỗi việc tuần đầu dưới 20 phút.', [
+        ['Chụp ảnh bữa tối', 'Khoảng 10 giây mỗi bữa', CAM, [4], 'Hôm nay'],
+        ['Tập tại chỗ 20 phút', '4 bài, không cần dụng cụ', DB, [0, 2, 5], '3 buổi'],
+        ['Đi bộ 6.000 bước mỗi ngày', 'Tính cả đi làm, đi chợ', WALK, ALL, 'Mỗi ngày']]],
+      start: ['Không biết bắt đầu từ đâu', 'Bạn chưa biết bắt đầu từ đâu, nên việc nào cũng có hướng dẫn từng bước.', [
+        ['Chụp ảnh bữa tối', 'App tách món và tính calo giúp bạn', CAM, [4], 'Hôm nay'],
+        ['Buổi tập có video từng động tác', '3 bài, khoảng 30 phút', DB, [0, 2, 5], '3 buổi'],
+        ['Ăn đủ 143 g đạm', 'Nhật ký gợi ý món nhiều đạm', CAL, [1, 3, 6], '3 ngày']]],
+      emotion: ['Ăn theo cảm xúc, tiệc tùng', 'Bữa tiệc là chuyện bình thường, nên tuần đầu có sẵn 1 ngày tự do.', [
+        ['Chụp ảnh bữa tối', 'Chỉ ghi lại, không chấm điểm', CAM, [4], 'Hôm nay'],
+        ['Ngày tự do đã đặt sẵn', 'Ăn thoải mái, app bù vào các ngày khác', CAL, [5], 'Thứ bảy'],
+        ['Ghi 1 chạm mỗi lần thèm ăn', 'Tuần sau xem bạn hay thèm lúc nào', DB, ALL, 'Khi thèm']]],
+      schedule: ['Giờ giấc thất thường', 'Giờ giấc của bạn hay đổi, nên việc tuần đầu không gắn giờ.', [
+        ['Chụp ảnh bữa tối', 'Lúc nào ăn thì chụp lúc đó', CAM, [4], 'Hôm nay'],
+        ['3 buổi tập, tự chọn ngày', 'Đổi ngày trong Lịch tập bằng 1 chạm', DB, [], 'Bất kỳ 3 ngày'],
+        ['Ghi bữa ăn 5 trên 7 ngày', 'Ngày bận chỉ cần ghi 1 bữa', CAL, ALL, '5/7 ngày']]]
+    }[ob];
+    const D = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+    const built = [
+      ['Muốn cải thiện', 'Ăn uống, sức mạnh', 'Trang chủ đặt Nhật ký và Lịch tập lên đầu; vòng cân bằng ưu tiên 2 trụ này'],
+      ['Mục tiêu', 'Giảm mỡ 65 → 60 kg', 'Ăn thâm hụt 550 kcal, đạm 2,2 g/kg để giữ cơ'],
+      ['Hay vướng', P[0], 'Tuần đầu chỉ 3 việc nhỏ, tăng dần'],
+      ['Lịch tập', 'T2 · T4 · T7, tạ và bóng đá', 'Giáo án 3 buổi; ngày đá bóng tính là buổi tập'],
+      ['Huấn luyện viên', 'Tiêu chuẩn, 1 ngày tự do', 'Calo được lệch ±10%, giữ chuỗi từ 70 điểm']
+    ];
+    return {
+      themeClass: 'af ' + (t === 'light' ? 'light' : 'dark'),
+      segs,
+      macros: [
+        { label: 'Đạm', g: '143 g', color: 'var(--protein)' },
+        { label: 'Tinh bột', g: '213 g', color: 'var(--carb)' },
+        { label: 'Béo', g: '53 g', color: 'var(--fat)' }
+      ],
+      daily: [
+        { k: 'Nước', v: '2,3', u: 'lít', why: '35 ml cho mỗi kg', color: 'var(--water)', icon: 'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z' },
+        { k: 'Bước chân', v: '7.000', u: 'bước', why: 'Tăng 500 mỗi tuần', color: 'var(--accent)', icon: 'M3 12h4l2.5-6 4 12 2.5-6H21' },
+        { k: 'Ngủ', v: '7–8', u: 'giờ', why: 'Đi ngủ trước 23:30', color: 'var(--sleep)', icon: 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z' },
+        { k: 'Tâm trạng', v: '1', u: 'chạm/tối', why: 'Check-in 5 giây', color: 'var(--sugar)', icon: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01' }
+      ],
+      built: built.map(([k, v, effect], i) => ({ n: '0' + (i + 1), k, v, effect, border: i === 0 ? '0' : '0.5px solid var(--sep)' })),
+      phases: [
+        ['Tuần 1–2', 'Làm quen', 'Ghi bữa ăn 5/7 ngày, 3 buổi tập nhẹ, check-in tâm trạng mỗi tối.', true],
+        ['Tuần 3–6', 'Tạo nhịp', 'Đủ đạm 5/7 ngày, tăng tạ theo từng buổi, 7.000 bước, ngủ trước 23:30.', false],
+        ['Tuần 7–12', 'Giữ đà', 'Thử thách tuần, tuần 8 xem lại kế hoạch cùng huấn luyện viên, chuẩn bị giữ cân sau khi chạm 60 kg.', false]
+      ].map(([when, title, desc, now], i) => ({
+        when: now ? when + ' · bắt đầu hôm nay' : when, title, desc,
+        dot: now ? 'var(--accent)' : 'transparent', ring: now ? 'none' : 'inset 0 0 0 2px var(--label-3)',
+        whenColor: now ? 'var(--accent-text)' : 'var(--label-2)', lineOp: i === 2 ? '0' : '1'
+      })),
+      why: P[1],
+      tasks: P[2].map(([title, desc, icon, days, freq]) => ({
+        title, desc, icon, freq,
+        daysLabel: days.length ? 'Ngày: ' + days.map((i) => D[i]).join(', ') : 'Tự chọn ngày',
+        days: D.map((d, i) => {
+          const on = days.includes(i);
+          return { d, bg: on ? 'var(--accent)' : 'var(--fill-2)', color: on ? 'var(--on-accent)' : 'var(--label-2)' };
+        })
+      })),
+      tools: [
+        ['Chụp ảnh tính calo', 'Phở, cơm tấm, bún chả… sửa lại rồi mới lưu', 'M4 8.5A2.5 2.5 0 0 1 6.5 6h1.8l1.4-2h4.6l1.4 2h1.8A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z'],
+        ['Giáo án tự tăng tạ', 'Theo số tạ và số rep bạn ghi mỗi buổi', 'M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12'],
+        ['Bản đồ hồi phục cơ', 'Biết nhóm cơ nào nên nghỉ hôm nay', 'M12 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM7 21l1-8-3-3 7-1 7 1-3 3 1 8'],
+        ['Việc mỗi ngày, hẹn giờ tập trung', 'Thói quen nhỏ cho ngày mai tốt hơn', 'M4 6.5l2 2 3.5-3.5M4 14l2 2 3.5-3.5M13 7h7M13 14.5h7'],
+        ['Check-in tâm trạng, giấc ngủ', 'Thấy tâm trạng liên quan thế nào tới ăn, tập, ngủ', 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z'],
+        ['Huấn luyện viên', 'Nhắc theo mức khắt khe bạn chọn, đổi 1 lần/tuần', 'M5 18.5c0-3.6 3.1-6 7-6s7 2.4 7 6M12 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z']
+      ].map(([t2, d, icon], i) => ({ t: t2, d, icon, border: i === 0 ? '0' : '0.5px solid var(--sep)' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

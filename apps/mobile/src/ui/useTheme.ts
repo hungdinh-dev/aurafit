@@ -4,6 +4,7 @@ import { Appearance, Dimensions, Platform } from 'react-native';
 import { textSizeScale, useAppearance, type ThemePreference } from '@/features/appearance/store';
 import { getSystemAccessibility, subscribeSystemAccessibility } from '@/features/appearance/systemAccessibility';
 
+import { getAccentOverride, subscribeAccentOverride } from './accent';
 import {
   radii,
   scaleTypography,
@@ -43,6 +44,7 @@ function snapshot(): Theme {
   const prefs = useAppearance.getState();
   const os = getSystemAccessibility();
   const fontScale = IS_WEB ? 1 : Dimensions.get('window').fontScale || 1;
+  const accent = getAccentOverride();
   const key = [
     system,
     prefs.theme,
@@ -54,6 +56,7 @@ function snapshot(): Theme {
     os.increaseContrast,
     os.textScale,
     fontScale,
+    accent.version,
   ].join('|');
   if (cached?.key === key) return cached.theme;
 
@@ -66,7 +69,10 @@ function snapshot(): Theme {
   const theme: Theme = {
     scheme,
     isDark: scheme === 'dark',
-    colors: themeColors(scheme, increaseContrast),
+    // Admin-published accent (features/appConfig) over the built-in tokens.
+    colors: accent.value
+      ? { ...themeColors(scheme, increaseContrast), ...accent.value[scheme] }
+      : themeColors(scheme, increaseContrast),
     spacing,
     radii,
     typography: prefs.followSystemTextSize && !IS_WEB ? typography : scaleTypography(wanted, fontScale),
@@ -93,6 +99,7 @@ function subscribe(listener: () => void) {
     Appearance.addChangeListener(emit);
     useAppearance.subscribe(emit);
     subscribeSystemAccessibility(emit);
+    subscribeAccentOverride(emit);
     if (!IS_WEB) Dimensions.addEventListener('change', emit);
   }
   listeners.add(listener);

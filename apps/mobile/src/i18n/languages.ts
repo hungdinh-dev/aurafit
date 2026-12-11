@@ -4,6 +4,7 @@
 // One JSON file per module namespace and language. To add a namespace: create vi/<ns>.json and
 // en/<ns>.json, import vi/<ns>.json here and en/<ns>.json in resources.ts. The shape test keeps vi/en in sync.
 import viAccount from "./vi/account.json";
+import viAdmin from "./vi/admin.json";
 import viHelp from "./vi/help.json";
 import viTools from "./vi/tools.json";
 import viPwa from "./vi/pwa.json";
@@ -41,6 +42,7 @@ export const vi = {
   help: viHelp,
   tools: viTools,
   pwa: viPwa,
+  admin: viAdmin,
 } as const;
 
 export type Namespace = keyof typeof vi;

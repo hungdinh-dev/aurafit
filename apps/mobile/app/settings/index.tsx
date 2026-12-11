@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Platform, View } from 'react-native';
 
+import { useAdminRole } from '@/features/admin/api';
 import { ThemedSwitch } from '@/features/appearance/components';
 import { useAppearance } from '@/features/appearance/store';
 import {
@@ -58,7 +59,7 @@ const switchSkeleton = <Skeleton width={51} height={31} radius={radii.pill} />;
 
 /** Cài đặt (ONB-02, ONB-04, NUT-12, HLT-01, COA-07). */
 export default function SettingsScreen() {
-  const { t } = useTranslation(['settings', 'coach', 'common', 'health', 'account', 'tools', 'help']);
+  const { t } = useTranslation(['settings', 'coach', 'common', 'health', 'account', 'tools', 'help', 'admin']);
   const router = useRouter();
   const { colors } = useTheme();
   const themePreference = useAppearance((a) => a.theme);
@@ -74,6 +75,9 @@ export default function SettingsScreen() {
   const today = localToday();
   const water = useWaterToday(today);
   const weighIns = useWeighIns(30);
+  // Admin role of this account (null for normal users): shows the "Quản trị" group. The server
+  // checks the role again on every admin call.
+  const adminRole = useAdminRole().data;
 
   // While changes are saving, show them already (the controls would otherwise sit still until the refetch).
   const pendingPatch = usePendingCoachSettings();
@@ -377,6 +381,14 @@ export default function SettingsScreen() {
             subtitle={t('tools:entry.subtitle')}
             onPress={() => router.push('/tools/tdee')}
           />
+          {/* Entry survey again (redo mode): saves a new goal + targets, keeps history. */}
+          <ListRow
+            icon="arrow.clockwise"
+            iconColor={colors.icon.mint}
+            title={t('settings:redoPlan')}
+            subtitle={t('settings:redoPlanSubtitle')}
+            onPress={() => router.push('/survey?mode=redo')}
+          />
         </GroupedList>
 
         <GroupedList
@@ -386,6 +398,18 @@ export default function SettingsScreen() {
           {switchRow('weighReminders', t('settings:weighReminders'), undefined, !remindersAvailable)}
           {switchRow('mealReminders', t('settings:mealReminders'), undefined, !remindersAvailable)}
         </GroupedList>
+
+        {adminRole ? (
+          <GroupedList header={t('settings:groups.admin')}>
+            <ListRow
+              icon="lock.shield.fill"
+              iconColor={colors.icon.indigo}
+              title={t('settings:adminEntry')}
+              value={t(`admin:roles.${adminRole}`)}
+              onPress={() => router.push('/admin')}
+            />
+          </GroupedList>
+        ) : null}
 
         <GroupedList header={t('settings:groups.privacy')}>
           {/* HealthKit does not exist in browsers. */}

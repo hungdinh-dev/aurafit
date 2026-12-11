@@ -1,82 +1,148 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import type { ResolvedQuestion } from '@/features/appConfig/survey';
 import { localToday } from '@/features/coach/lib/clock';
-import { toJson } from '@/features/coach/lib/json';
+import { isRecord, toJsonValue } from '@/features/coach/lib/json';
 import { useCompleteOnboarding } from '@/features/profile/api';
 import { useLanguage } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { deviceTimeZone } from '@/lib/locale';
-import { assertSupabase, supabase } from '@/lib/supabase';
+import { assertSupabase, isSupabaseConfigured, supabase } from '@/lib/supabase';
 
-import { birthDateFromYear, computeOnboardingTargets, type OnboardingDraft } from './store';
+import type { SurveyDraft, SurveyMode } from './draft';
+import { buildFinishPayload } from './finish';
+
+export const onboardingKeys = {
+  all: ['onboarding'] as const,
+  lastAnswers: (uid: string) => ['onboarding', 'lastAnswers', uid] as const,
+};
+
+/** The draft could not be turned into a plan (a question is missing or the body data is invalid). */
+export class SurveyIncompleteError extends Error {
+  constructor(readonly reason: 'incomplete' | 'invalid_body_profile') {
+    super(reason);
+    this.name = 'SurveyIncompleteError';
+  }
+}
+
+export type FinishVars = {
+  draft: SurveyDraft;
+  questions: readonly ResolvedQuestion[];
+  surveyVersion: number;
+  /** May differ from `draft.mode`: an already onboarded account that keeps the new plan saves as `redo`. */
+  mode: SurveyMode;
+};
+
+export type FinishResult = {
+  /** Strictness changes are limited to one per 7 days (DB guard): the current level was kept. */
+  strictnessKept: boolean;
+};
+
+const isStrictnessLock = (error: { code?: string; message?: string }) =>
+  error.code === 'P0001' && /strictness/i.test(error.message ?? '');
 
 /**
- * Saves everything collected in onboarding (ONB-03/04/05, NUT-01) and then marks onboarding
- * complete (which re-routes to the tabs). Targets are stored as a `manual` row: RLS only lets
- * clients insert `manual` nutrition_targets (server writes `initial`/`weekly_adjust`).
+ * Saves the survey as the account's plan (OnbSave.dc.html, board 81): profile, a new goal row,
+ * today's weight, a `manual` nutrition_targets row (RLS only lets clients insert `manual`),
+ * coach settings and the raw answers (survey_responses). Onboarding mode then marks onboarding
+ * complete; redo keeps onboarding_completed_at, the companion and the coach voice.
+ * Navigation is up to the caller: survey/* sits outside the guarded groups.
  */
-export function useFinishOnboarding() {
+export function useFinishSurvey() {
   const qc = useQueryClient();
   const { user } = useAuth();
   const [language] = useLanguage();
   const complete = useCompleteOnboarding();
   return useMutation({
-    mutationFn: async (draft: OnboardingDraft) => {
+    mutationKey: ['onboarding', 'finish'],
+    mutationFn: async (vars: FinishVars): Promise<FinishResult> => {
+      const built = buildFinishPayload({
+        ...vars,
+        today: localToday(),
+        nowIso: new Date().toISOString(),
+        language,
+        timeZone: deviceTimeZone(),
+      });
+      if (!built.ok) throw new SurveyIncompleteError(built.error);
+      let strictnessKept = false;
+
       if (user) {
         assertSupabase();
-        const today = localToday();
-        const { result } = computeOnboardingTargets(draft, today);
-        if (!result) throw new Error('invalid_body_profile');
+        const p = built.payload;
 
-        const { error: pErr } = await supabase
-          .from('profiles')
-          .update({
-            sex: draft.sex,
-            birth_date: birthDateFromYear(draft.birthYear),
-            height_cm: draft.heightCm,
-            activity_level: draft.activity,
-            character: draft.character,
-            character_name: draft.characterName.trim().slice(0, 30) || null,
-            locale: language,
-            timezone: deviceTimeZone(),
-          })
-          .eq('user_id', user.id);
+        const { error: pErr } = await supabase.from('profiles').update(p.profile).eq('user_id', user.id);
         if (pErr) throw pErr;
 
-        const { error: gErr } = await supabase
-          .from('goals')
-          .insert({ user_id: user.id, goal_type: draft.goal, pace: draft.pace, effective_from: today });
+        const { error: gErr } = await supabase.from('goals').insert({ user_id: user.id, ...p.goal });
         if (gErr) throw gErr;
 
         const { error: wErr } = await supabase.from('health_samples').insert({
           user_id: user.id,
           type: 'weight',
           unit: 'kg',
-          value: Math.round(draft.weightKg * 10) / 10,
+          value: p.weight.value,
           source: 'manual',
-          start_at: new Date().toISOString(),
-          local_date: today,
-          metadata: { origin: 'onboarding' },
+          start_at: p.weight.start_at,
+          local_date: p.weight.local_date,
+          metadata: { origin: 'survey' },
         });
         if (wErr) throw wErr;
 
+        const { explanation, ...targets } = p.targets;
         const { error: tErr } = await supabase.from('nutrition_targets').insert({
           user_id: user.id,
           reason: 'manual',
-          effective_from: today,
-          ...result.targets,
-          explanation: toJson({ ...result.explanation, origin: 'onboarding' }),
+          effective_from: p.goal.effective_from,
+          ...targets,
+          explanation: toJsonValue(explanation),
         });
         if (tErr) throw tErr;
 
-        const { error: cErr } = await supabase
-          .from('coach_settings')
-          .update({ strictness: draft.strictness, voice: draft.voice, free_days_per_week: draft.freeDaysPerWeek })
-          .eq('user_id', user.id);
-        if (cErr) throw cErr;
+        const { error: cErr } = await supabase.from('coach_settings').update(p.coach).eq('user_id', user.id);
+        if (cErr) {
+          if (!isStrictnessLock(cErr)) throw cErr;
+          // Changed strictness less than 7 days ago: keep it, save the rest.
+          const { strictness: _kept, ...rest } = p.coach;
+          const { error: retryErr } = await supabase.from('coach_settings').update(rest).eq('user_id', user.id);
+          if (retryErr) throw retryErr;
+          strictnessKept = true;
+        }
+
+        // Raw answers last and best effort: a missing table (migration not applied yet) must not
+        // block anyone from finishing onboarding.
+        const { error: rErr } = await supabase.from('survey_responses').insert({
+          mode: p.response.mode,
+          survey_version: p.response.survey_version,
+          answers: toJsonValue(p.response.answers),
+        });
+        if (rErr && __DEV__ && process.env.NODE_ENV !== 'test') console.warn('[AuraFit] survey_responses:', rErr.message);
       }
-      await complete.mutateAsync();
+
+      if (vars.mode === 'onboarding') await complete.mutateAsync();
+      return { strictnessKept };
     },
     onSuccess: () => qc.invalidateQueries(),
+  });
+}
+
+/** Answers of the account's last saved survey (pre-fills "redo"); null when there are none. */
+export function useLastSurveyAnswers(enabled: boolean) {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: onboardingKeys.lastAnswers(user?.id ?? 'anonymous'),
+    enabled: enabled && !!user && isSupabaseConfigured,
+    retry: false,
+    queryFn: async (): Promise<Record<string, unknown> | null> => {
+      assertSupabase();
+      const { data, error } = await supabase
+        .from('survey_responses')
+        .select('answers')
+        .eq('user_id', user!.id)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (error) throw error;
+      return isRecord(data?.answers) ? data.answers : null;
+    },
   });
 }

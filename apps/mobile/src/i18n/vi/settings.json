@@ -14,13 +14,17 @@
     "coach": "Huấn luyện viên",
     "nutrition": "Dinh dưỡng",
     "reminders": "Nhắc nhở",
-    "privacy": "Dữ liệu & quyền riêng tư"
+    "privacy": "Dữ liệu & quyền riêng tư",
+    "admin": "Quản trị"
   },
   "character": "Nhân vật",
   "login": "Đăng nhập",
   "accountSecurity": "Tài khoản & bảo mật",
   "privacyData": "Dữ liệu & quyền riêng tư",
   "privacyDataValue": "Xuất · xoá",
+  "adminEntry": "Trang quản trị",
+  "redoPlan": "Làm lại khảo sát & kế hoạch",
+  "redoPlanSubtitle": "Trả lời lại để AuraFit lập kế hoạch mới",
   "strictness": "Mức khắt khe",
   "voice": "Giọng văn",
   "freeDays": "Ngày tự do mỗi tuần",

@@ -9,6 +9,7 @@ Mã nguồn 110 artboard của artifact **AuraFit UI Preview** (https://claude.a
 - Đối chiếu màn ↔ chức năng: [`../screen-map.md`](../screen-map.md).
 - Các file dùng định dạng "Design canvas" (`{{ biến }}`, `sc-for`, `sc-if`, lớp `Component extends DCLogic`) và cần `support.js` của artifact để chạy, nên mở trực tiếp bằng trình duyệt sẽ không hiển thị đúng. Xem bản chạy được ở link artifact.
 - Đây là tài liệu tham khảo cho `apps/mobile`, không phải code của app.
+- Khảo sát vào app v2 (màn 72, 75–89: `WelcomeSnap`, `Onb*`, bản đồ câu hỏi `OnbMap`) và admin A23 `AdminSurvey`, A24 `AdminTheme` được chép vào đây 11/12/2026 khi bắt đầu code (`apps/mobile/app/survey`, `apps/mobile/app/admin`). Canvas có thể đã sửa tiếp sau ngày đó.
 
 ## Thành phần bên thứ ba
 

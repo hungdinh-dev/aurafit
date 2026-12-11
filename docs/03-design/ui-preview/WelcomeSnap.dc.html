@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>AuraFit – Màn chào: chụp ảnh biết calo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>
+body{margin:0}
+.af{--font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue','Segoe UI',Roboto,sans-serif;--num:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,sans-serif;font-family:var(--font);color:var(--label);background:var(--bg);-webkit-font-smoothing:antialiased;box-sizing:border-box}
+.af *{box-sizing:border-box}
+.af.dark{--bg:#000000;--bg-elev:#0E0E10;--surface:#1C1C1E;--surface-2:#2C2C2E;--surface-3:#3A3A3C;--label:#FFFFFF;--label-2:#A1A1A8;--label-3:#8E8E93;--sep:#38383A;--fill:rgba(120,120,128,0.32);--fill-2:rgba(120,120,128,0.20);--accent:#4BE3A7;--accent-text:#4BE3A7;--on-accent:#00140C;--accent-soft:rgba(75,227,167,0.16);--success:#30D158;--warning:#FFB340;--danger:#FF6961;--danger-soft:rgba(255,69,58,0.16);--info:#5AB0FF;--protein:#8F84FF;--carb:#5AB0FF;--fat:#FFB36B;--sugar:#F58FB4;--water:#40C8E0;--sleep:#A79FFF;--fiber:#7BD88F;--rec-0:#4BE3A7;--rec-1:#6E6B7C;--rec-2:#A0678F;--rec-3:#D0577F;--rec-4:#FF6A8A;--glass-bg:rgba(28,28,30,0.72);--glass-solid:#2C2C2E;--glass-border:rgba(255,255,255,0.22);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.16),0 10px 30px rgba(0,0,0,0.5);--accent-glass:rgba(75,227,167,0.88);--scrim:rgba(0,0,0,0.55);--shadow-card:none}
+.af.light{--bg:#F2F2F7;--bg-elev:#FFFFFF;--surface:#FFFFFF;--surface-2:#F2F2F7;--surface-3:#E5E5EA;--label:#000000;--label-2:#636366;--label-3:#6E6E73;--sep:#D1D1D6;--fill:rgba(120,120,128,0.16);--fill-2:rgba(120,120,128,0.10);--accent:#0B7A53;--accent-text:#096B49;--on-accent:#FFFFFF;--accent-soft:rgba(11,122,83,0.10);--success:#1B7F37;--warning:#B25000;--danger:#D70015;--danger-soft:rgba(215,0,21,0.08);--info:#0062CC;--protein:#5E52E0;--carb:#1A6DBF;--fat:#A8590F;--sugar:#B83A72;--water:#08758C;--sleep:#6F63E0;--fiber:#2B7A3E;--rec-0:#12A272;--rec-1:#A9A6B8;--rec-2:#C27AA8;--rec-3:#D9507B;--rec-4:#E8335F;--glass-bg:rgba(250,250,252,0.72);--glass-solid:#FFFFFF;--glass-border:rgba(0,0,0,0.08);--glass-shadow:inset 0 1px 0 rgba(255,255,255,0.9),0 8px 24px rgba(0,0,0,0.10);--accent-glass:rgba(11,122,83,0.92);--scrim:rgba(0,0,0,0.28);--shadow-card:0 1px 2px rgba(0,0,0,0.04)}
+.af .glass{background:var(--glass-bg);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:0.5px solid var(--glass-border);box-shadow:var(--glass-shadow)}
+.af .glass-accent{background:var(--accent-glass);color:var(--on-accent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:0.5px solid rgba(255,255,255,0.45);box-shadow:inset 0 1px 0 rgba(255,255,255,0.5),0 10px 26px rgba(75,227,167,0.28)}
+@media (prefers-reduced-transparency: reduce){.af .glass{background:var(--glass-solid);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media (prefers-contrast: more){.af .glass{background:var(--glass-solid);border:1px solid var(--label-3)}}
+.af .num{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
+.af a{color:var(--accent-text);text-decoration:none}
+.af .scroll{overflow-y:auto;scrollbar-width:none}
+.af .scroll::-webkit-scrollbar{display:none}
+.af .scroll>*{flex-shrink:0}
+.af button{font-family:inherit;cursor:pointer}
+.af :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Bổ sung chung cho nhóm màn lõi (61–67) */
+.af.dark{--seg-on:var(--surface-3);--seg-shadow:none;--warning-soft:rgba(255,179,64,0.14);--success-soft:rgba(48,209,88,0.14);--track:var(--surface-3);--photo:#4A4220;--photo-ink:#C9B98A}
+.af.light{--seg-on:var(--surface);--seg-shadow:0 1px 3px rgba(0,0,0,0.12);--warning-soft:rgba(178,80,0,0.08);--success-soft:rgba(27,127,55,0.08);--track:var(--surface-3);--photo:#E8DDBF;--photo-ink:#6B5A2E}
+.af button{color:var(--label);font-size:inherit}
+.af h1,.af h2,.af h3,.af p,.af fieldset{margin:0}
+.af fieldset{border:0;padding:0;min-width:0}
+.af legend{padding:0}
+.af .h1{font-size:34px;font-weight:700;line-height:1.12}
+.af .hbtn{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;color:var(--label);padding:0;flex:none}
+.af .card{background:var(--surface);border-radius:26px;box-shadow:var(--shadow-card);overflow:hidden}
+.af .cap{font-size:13px;line-height:1.4;color:var(--label-2)}
+.af .sec{font-size:13px;line-height:1.3;color:var(--label-2);padding:0 16px}
+.af .seg{display:flex;background:var(--fill-2);border-radius:12px}
+.af .seg button{flex:1;min-width:0;height:44px;padding:3px;border:0;background:none;font-size:15px;color:var(--label)}
+.af .seg button>span{display:flex;align-items:center;justify-content:center;height:100%;border-radius:9px;white-space:nowrap}
+.af .stp{width:44px;height:44px;flex:none;border:0;border-radius:22px;background:var(--fill);color:var(--label);display:flex;align-items:center;justify-content:center;padding:0}
+.af .btn{height:50px;border-radius:25px;border:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:600;padding:0 18px;white-space:nowrap}
+.af .btn-pri{background:var(--accent);color:var(--on-accent)}
+.af .btn-sec{background:var(--fill);color:var(--label)}
+.af .btn-danger{background:var(--danger-soft);color:var(--danger)}
+.af .sw{width:59px;height:44px;padding:0 4px;border:0;background:none;display:flex;align-items:center;flex:none}
+.af .sw>span{width:51px;height:31px;border-radius:16px;padding:2px;display:flex}
+.af .sw>span>span{width:27px;height:27px;border-radius:14px;background:#FFFFFF;box-shadow:0 2px 6px rgba(0,0,0,0.2)}
+.af .row{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 16px}
+.af .act{width:100%;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 16px;border:0;background:none;text-align:left;color:var(--label);font-size:17px}
+.af .bar{position:absolute;left:16px;right:16px;bottom:26px;border-radius:33px;padding:8px;display:flex;align-items:center;gap:8px;z-index:5}
+.af .toast{position:absolute;left:16px;right:16px;border-radius:18px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:10px;min-height:56px;font-size:15px;color:var(--label);z-index:9}
+.af .link{background:none;border:0;padding:0 10px;min-height:44px;min-width:44px;color:var(--accent-text);font-size:15px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.af .chip{min-height:44px;padding:0 14px;border-radius:22px;border:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:500;white-space:nowrap}
+.af .input{width:100%;height:50px;border-radius:14px;border:0;background:var(--surface-2);color:var(--label);padding:0 16px;font-size:17px;font-family:inherit;outline:none}
+.af.light .input{background:var(--surface);border:0.5px solid var(--sep)}
+.af .input::placeholder{color:var(--label-2)}
+.af .input:focus-visible{outline:2px solid var(--accent);outline-offset:0}
+.af .scrim{position:absolute;inset:0;background:var(--scrim);z-index:7}
+.af .sheet{position:absolute;left:0;right:0;bottom:0;background:var(--bg-elev);border-radius:34px 34px 0 0;padding:8px 16px 34px;z-index:8;display:flex;flex-direction:column;gap:12px}
+.af .grab{align-self:center;width:36px;height:5px;border-radius:3px;background:var(--label-3);flex:none}
+.af .dialog{position:absolute;left:28px;right:28px;background:var(--bg-elev);border-radius:26px;padding:20px 16px 12px;z-index:8;display:flex;flex-direction:column;gap:8px;box-shadow:0 20px 60px rgba(0,0,0,0.35)}
+.af .tile{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none;background:var(--fill-2)}
+.af .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.af .track{height:4px;border-radius:2px;background:var(--track);overflow:hidden}
+.af .track>span{display:block;height:100%;border-radius:2px}
+.af .li{display:flex;align-items:flex-start;gap:8px;font-size:15px;line-height:1.4}
+.af .li svg{flex:none;margin-top:3px;color:var(--accent-text)}
+.af .rchip{min-height:44px;border:0;border-radius:22px;padding:0 4px;font-size:15px;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.af .swrow{display:flex;align-items:center;gap:12px;min-height:68px;padding:8px 8px 8px 16px}
+/* Vào app lần đầu (72–81) */
+.af.dark{--hero:radial-gradient(120% 85% at 50% 38%,#123A2B 0%,#07150F 55%,#000000 100%);--hero-fade:linear-gradient(180deg,rgba(0,0,0,0) 0%,#000000 100%);--warning-soft:rgba(255,179,64,0.14)}
+.af.light{--hero:radial-gradient(120% 85% at 50% 38%,#D9F3E7 0%,#EAF4EF 55%,#F2F2F7 100%);--hero-fade:linear-gradient(180deg,rgba(242,242,247,0) 0%,#F2F2F7 100%);--warning-soft:rgba(178,80,0,0.08)}
+.af{background:var(--bg)}
+.af .gbtn{background:var(--label);color:var(--bg)}
+.af a.btn{text-decoration:none}
+.af .qh{font-size:30px;font-weight:700;line-height:1.15;letter-spacing:-0.3px}
+.af .qs{font-size:16px;line-height:1.4;color:var(--label-2)}
+.af .opt{width:100%;display:flex;align-items:center;gap:14px;padding:12px 16px;border:0;border-radius:20px;text-align:left;min-height:64px;color:var(--label)}
+.af .rd{width:24px;height:24px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--on-accent)}
+.af .badge{height:22px;padding:0 8px;border-radius:11px;display:inline-flex;align-items:center;font-size:12px;font-weight:600;white-space:nowrap}
+.af .cta{height:56px;border-radius:28px}
+</style></helmet>
+<div class="{{ themeClass }}" style="width: 390px; height: 844px; position: relative; overflow: hidden; display: flex; flex-direction: column">
+  <section aria-label="Minh hoạ: chụp một tô phở và đĩa quẩy, app nhận ra món và calo" style="position: relative; height: 470px; flex: none; background: var(--hero); overflow: hidden">
+    <div style="position: absolute; left: 20px; right: 20px; top: 12px; display: flex; align-items: center; justify-content: space-between; z-index: 3">
+      <span style="display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700"><svg width="24" height="24" viewBox="0 0 168 168" aria-hidden="true"><circle cx="84" cy="84" r="62" fill="none" stroke="currentColor" stroke-width="14" style="color: var(--accent)"></circle><circle cx="84" cy="84" r="32" style="fill: var(--accent)"></circle></svg>AuraFit</span>
+      <button class="glass chip" onClick="{{ toggleLang }}" aria-label="Ngôn ngữ: {{ langName }}. Chạm để đổi" style="min-height: 36px; padding: 0 12px; font-size: 14px; font-weight: 600">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"></path></svg>{{ lang }}</button>
+    </div>
+
+      <svg width="340" height="340" viewBox="0 0 340 340" aria-hidden="true" style="position: absolute; left: 25px; top: 78px">
+        <defs>
+          <radialGradient id="ws-broth" cx="42%" cy="38%" r="68%"><stop offset="0" stop-color="#F4C985"></stop><stop offset="0.65" stop-color="#DB9A45"></stop><stop offset="1" stop-color="#B9772C"></stop></radialGradient>
+          <radialGradient id="ws-bowl" cx="38%" cy="32%" r="72%"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset="1" stop-color="#D9D3C7"></stop></radialGradient>
+          <linearGradient id="ws-quay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3C06D"></stop><stop offset="1" stop-color="#B8732B"></stop></linearGradient>
+        </defs>
+        <circle cx="178" cy="166" r="124" fill="#000000" opacity="0.3"></circle>
+        <circle cx="170" cy="158" r="124" fill="url(#ws-bowl)"></circle>
+        <circle cx="170" cy="158" r="115" fill="none" stroke="#2F5FA8" stroke-width="3" stroke-dasharray="2 7" opacity="0.75"></circle>
+        <circle cx="170" cy="158" r="104" fill="url(#ws-broth)"></circle>
+        <g fill="none" stroke="#FFF4DE" stroke-width="5" stroke-linecap="round" opacity="0.95">
+          <path d="M84 186c20-14 40 10 60-4s40 12 62-2 32 6 44 0"></path>
+          <path d="M88 204c22-12 38 10 58-2s42 10 62-4 28 6 42 2"></path>
+          <path d="M100 222c18-10 34 8 54-2s40 8 58-4 22 4 32 2"></path>
+          <path d="M120 238c16-6 30 6 46-2s32 6 44-2"></path>
+        </g>
+        <g>
+          <path d="M104 118c14-16 42-18 54-5 7 9-4 23-21 27-17 4-40-6-33-22z" fill="#B0634D"></path>
+          <path d="M112 118c11-8 30-10 41-2" fill="none" stroke="#E9A892" stroke-width="3" stroke-linecap="round"></path>
+          <path d="M166 96c17-7 40 0 46 13 4 11-11 19-28 19s-31-13-18-32z" fill="#C2735B"></path>
+          <path d="M172 102c12-4 26-2 34 6" fill="none" stroke="#EDB29C" stroke-width="3" stroke-linecap="round"></path>
+          <path d="M196 140c15-5 34 6 36 19 2 11-15 15-30 11-15-4-21-26-6-30z" fill="#A95B46"></path>
+          <path d="M136 150c12-6 30 0 32 10 2 9-12 13-24 10s-20-15-8-20z" fill="#BD6E57"></path>
+        </g>
+        <g fill="#3E9B4F">
+          <ellipse cx="150" cy="176" rx="10" ry="4.5" transform="rotate(-30 150 176)"></ellipse>
+          <ellipse cx="226" cy="190" rx="10" ry="4.5" transform="rotate(25 226 190)"></ellipse>
+          <ellipse cx="122" cy="168" rx="9" ry="4" transform="rotate(40 122 168)"></ellipse>
+          <ellipse cx="190" cy="214" rx="9" ry="4" transform="rotate(-15 190 214)"></ellipse>
+          <ellipse cx="212" cy="122" rx="8" ry="3.6" transform="rotate(60 212 122)"></ellipse>
+        </g>
+        <g fill="none" stroke="#8BD36A" stroke-width="2.6">
+          <circle cx="160" cy="132" r="4.5"></circle><circle cx="182" cy="176" r="4"></circle><circle cx="140" cy="200" r="4"></circle>
+          <circle cx="232" cy="164" r="4.5"></circle><circle cx="104" cy="152" r="4"></circle><circle cx="206" cy="204" r="3.6"></circle>
+        </g>
+        <g fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" opacity="0.85">
+          <path d="M168 190a12 12 0 0 1 20 4"></path><path d="M118 132a11 11 0 0 1 16-6"></path><path d="M224 140a10 10 0 0 1 12 10"></path>
+        </g>
+        <g><circle cx="244" cy="118" r="6" fill="#E0432F"></circle><circle cx="244" cy="118" r="2.2" fill="#F7C9A6"></circle>
+          <circle cx="98" cy="190" r="5.5" fill="#E0432F"></circle><circle cx="98" cy="190" r="2" fill="#F7C9A6"></circle></g>
+        <g fill="#8A5A3B">
+          <rect x="0" y="-4" width="190" height="8" rx="4" transform="translate(196 214) rotate(-58)"></rect>
+          <rect x="0" y="-4" width="190" height="8" rx="4" transform="translate(214 222) rotate(-54)"></rect>
+        </g>
+        <g>
+          <rect x="0" y="0" width="118" height="26" rx="13" fill="url(#ws-quay)" transform="translate(206 286) rotate(-12)"></rect>
+          <rect x="0" y="0" width="112" height="24" rx="12" fill="url(#ws-quay)" transform="translate(214 308) rotate(-10)"></rect>
+          <path d="M214 298l104-22M221 319l99-18" stroke="#9A5E22" stroke-width="1.6" opacity="0.6"></path>
+        </g>
+      </svg>
+    <svg width="300" height="300" viewBox="0 0 300 300" aria-hidden="true" style="position: absolute; left: 45px; top: 86px; color: var(--accent)">
+      <path d="M4 48V22A18 18 0 0 1 22 4h26M252 4h26a18 18 0 0 1 18 18v26M296 252v26a18 18 0 0 1-18 18h-26M48 296H22A18 18 0 0 1 4 278v-26" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"></path>
+    </svg>
+    <span aria-hidden="true" style="position: absolute; left: 62px; right: 62px; top: 262px; height: 2px; border-radius: 1px; background: linear-gradient(90deg, rgba(75,227,167,0), var(--accent), rgba(75,227,167,0)); box-shadow: 0 0 14px var(--accent)"></span>
+
+    <div aria-hidden="true" class="glass" style="position: absolute; left: 14px; top: 104px; border-radius: 16px; padding: 8px 12px; display: flex; flex-direction: column; gap: 1px; z-index: 2">
+      <span class="num" style="font-size: 18px">450 kcal</span><span style="font-size: 13px; color: var(--label-2)">Phở bò tái · 1 tô</span></div>
+    <span aria-hidden="true" style="position: absolute; left: 150px; top: 196px; width: 9px; height: 9px; border-radius: 5px; background: var(--accent); box-shadow: 0 0 0 4px rgba(75,227,167,0.3); z-index: 2"></span>
+
+    <div aria-hidden="true" class="glass" style="position: absolute; right: 14px; top: 304px; border-radius: 16px; padding: 8px 12px; display: flex; flex-direction: column; gap: 1px; z-index: 2">
+      <span class="num" style="font-size: 18px">260 kcal</span><span style="font-size: 13px; color: var(--label-2)">Quẩy · 2 cái</span></div>
+
+    <span aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 90px; background: var(--hero-fade)"></span>
+    <sc-if value="{{ isApp }}" hint-placeholder-val="{{ true }}">
+      <div aria-hidden="true" class="glass" style="position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); border-radius: 20px; height: 40px; padding: 0 14px; display: flex; align-items: center; gap: 8px; font-size: 14px; white-space: nowrap; z-index: 2">
+        <span style="width: 8px; height: 8px; border-radius: 4px; background: var(--accent)"></span>Cả bữa khoảng <span class="num">710 kcal</span> · đạm 38 g</div>
+    </sc-if>
+    <sc-if value="{{ isSafari }}" hint-placeholder-val="{{ false }}">
+      <div class="glass" role="note" style="position: absolute; left: 16px; right: 16px; bottom: 12px; border-radius: 18px; padding: 8px 8px 8px 14px; display: flex; align-items: center; gap: 10px; z-index: 2">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: var(--accent-text)"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"></rect><path d="M12 9v6M9 12h6"></path></svg>
+        <span style="flex: 1; font-size: 14px; line-height: 1.35">Cài vào màn hình chính trước, để câu trả lời và đăng nhập không phải làm lại.</span>
+        <a href="InstallGuide.dc.html" class="link" style="padding: 0 8px">Cách cài</a>
+      </div>
+    </sc-if>
+  </section>
+
+  <div style="flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 6px 24px 34px">
+    <h1 style="font-size: 27px; font-weight: 700; line-height: 1.18; letter-spacing: -0.3px; text-align: center">Chụp ảnh bữa ăn,<br>biết ngay bao nhiêu calo</h1>
+    <p style="font-size: 16px; line-height: 1.45; color: var(--label-2); text-align: center">AI ước tính calo, đạm, tinh bột, béo. Bạn xem lại, sửa rồi mới lưu.</p>
+    <ul aria-label="Cách ghi bữa ăn" style="list-style: none; margin: 4px 0 0; padding: 0; display: flex; justify-content: center; gap: 8px">
+      <li class="chip" style="min-height: 34px; padding: 0 12px; background: var(--fill-2); font-size: 14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--accent-text)"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.8l1.4-2h4.6l1.4 2h1.8A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"></path><circle cx="12" cy="12.5" r="3.3"></circle></svg>Chụp ảnh</li>
+      <li class="chip" style="min-height: 34px; padding: 0 12px; background: var(--fill-2); font-size: 14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--accent-text)"><path d="M5 7h14M5 12h14M5 17h9"></path></svg>Gõ tên món</li>
+      <li class="chip" style="min-height: 34px; padding: 0 12px; background: var(--fill-2); font-size: 14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--accent-text)"><path d="M4 5v14M7.5 5v14M10 5v14M13.5 5v14M16 5v14M20 5v14"></path></svg>Mã vạch</li>
+    </ul>
+    <span style="flex: 1"></span>
+    <a href="OnbFocus.dc.html" class="btn btn-pri cta">Bắt đầu</a>
+    <a href="LoginOtp.dc.html" class="link" style="align-self: center; font-size: 16px">Tôi đã có tài khoản</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"context":{"editor":"enum","options":["app","safari"],"default":"app"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { lang: 'vi' };
+  }
+  renderVals() {
+    const t = this.props.theme ?? 'dark';
+    const safari = this.props.context === 'safari';
+    const vi = this.state.lang === 'vi';
+    return {
+      themeClass: 'af ' + (t === 'light' ? 'light' : 'dark'),
+      isApp: !safari, isSafari: safari,
+      lang: vi ? 'VI' : 'EN', langName: vi ? 'Tiếng Việt' : 'English',
+      toggleLang: () => this.setState({ lang: vi ? 'en' : 'vi' })
+    };
+  }
+}
+</script>
+</body>
+</html>

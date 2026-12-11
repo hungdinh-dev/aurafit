@@ -14,13 +14,17 @@
     "coach": "Coach",
     "nutrition": "Nutrition",
     "reminders": "Reminders",
-    "privacy": "Data & privacy"
+    "privacy": "Data & privacy",
+    "admin": "Admin"
   },
   "character": "Character",
   "login": "Signed in",
   "accountSecurity": "Account & security",
   "privacyData": "Data & privacy",
   "privacyDataValue": "Export · delete",
+  "adminEntry": "Admin tools",
+  "redoPlan": "Redo survey & plan",
+  "redoPlanSubtitle": "Answer again to get a new plan",
   "strictness": "Strictness",
   "voice": "Voice",
   "freeDays": "Free days per week",

@@ -188,6 +188,16 @@ writes, friend meal visibility, invites, quotas columns, strictness weekly limit
   service-role write.
 - RPCs for clients: `find_user_by_username`, `redeem_invite`, `start_duo_streak`. Service-only:
   `due_close_days`, `apply_close_day`.
+- Admin (`20261211020000_admin_config_survey.sql`): `admin_users`, `app_config_versions`,
+  `app_config_drafts`, `admin_audit_log` have no client access at all. Clients read the live survey /
+  theme through `get_client_config()` (anon too: the survey runs before sign-up). Admins use
+  `admin_whoami`, `admin_get_config`, `admin_save_draft`, `admin_discard_draft`,
+  `admin_publish_config`, `admin_rollback_config` (security definer, role checked inside;
+  publish / rollback also need a sign-in within 15 minutes → `reauth_required`). Every admin write
+  goes to `admin_audit_log`. Grant a role in the SQL editor (never in a migration, it would put an
+  email in git):
+  `insert into public.admin_users (user_id, role) select id, 'owner' from auth.users where lower(email) = lower('<email>') on conflict (user_id) do update set role = excluded.role;`
+- `survey_responses`: entry survey / redo-plan answers, owner insert + select (column grants).
 
 ## 9. Deviations from `docs/04-database` (documented in CHANGELOG)
 

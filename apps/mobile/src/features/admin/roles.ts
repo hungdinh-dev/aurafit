@@ -1,0 +1,21 @@
+/**
+ * Admin roles (supabase/migrations/20261211020000_admin_config_survey.sql, `admin_users.role`).
+ * One account is a normal user AND, optionally, an admin: the role only unlocks the admin screens.
+ * The server checks the role on every admin call – these helpers only decide what to show.
+ */
+export const ADMIN_ROLES = ['owner', 'admin', 'content_editor', 'analyst', 'support'] as const;
+export type AdminRole = (typeof ADMIN_ROLES)[number];
+
+export function parseAdminRole(value: unknown): AdminRole | null {
+  return typeof value === 'string' && (ADMIN_ROLES as readonly string[]).includes(value) ? (value as AdminRole) : null;
+}
+
+/** `admin_get_config` / `admin_save_draft` / `admin_discard_draft`. */
+export function canEditConfig(role: AdminRole | null | undefined): boolean {
+  return role === 'owner' || role === 'admin' || role === 'content_editor';
+}
+
+/** `admin_publish_config` / `admin_rollback_config` (plus a sign-in within the last 15 minutes). */
+export function canPublishConfig(role: AdminRole | null | undefined): boolean {
+  return role === 'owner' || role === 'admin';
+}

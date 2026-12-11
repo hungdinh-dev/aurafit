@@ -5,6 +5,7 @@
 // To add a namespace: create vi/<ns>.json and en/<ns>.json, import vi/<ns>.json in languages.ts and
 // en/<ns>.json below. The shape test keeps vi/en in sync.
 import enAccount from "./en/account.json";
+import enAdmin from "./en/admin.json";
 import enHelp from "./en/help.json";
 import enTools from "./en/tools.json";
 import enPwa from "./en/pwa.json";
@@ -50,6 +51,7 @@ export const en = {
   help: enHelp,
   tools: enTools,
   pwa: enPwa,
+  admin: enAdmin,
 } satisfies Record<keyof typeof vi, object>;
 
 export const resources = { vi, en } as const;
