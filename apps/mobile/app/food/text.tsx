@@ -12,6 +12,8 @@ import { Reveal, SCREEN_GAP, useWasLoading } from '@/features/nutrition/componen
 import { useMealDraft } from '@/features/nutrition/draft';
 import { useIsOnline } from '@/features/pwa/useIsOnline';
 import { useAuth } from '@/lib/auth';
+import { useUnsavedChangesGuard } from '@/lib/useUnsavedChangesGuard';
+import { sfx } from '@/lib/sfx';
 import { Button, Screen, SkeletonGroup, SkeletonText, Text, TextField, haptics } from '@/ui';
 
 /** Mô tả bữa ăn (NUT-04): text (or keyboard dictation) → analyze-text → edit → save. */
@@ -34,6 +36,8 @@ export default function TextLogScreen() {
     [],
   );
   const editing = useDraftEditing(draft);
+  // The analysed draft is dropped when this screen closes, so ask first.
+  const { allowLeave } = useUnsavedChangesGuard(!!draft || text.trim().length > 0);
   const analyze = useAnalyzeText();
   const save = useSaveMeal();
   const meal = t(`nutrition:mealsLower.${slot}`);
@@ -66,6 +70,8 @@ export default function TextLogScreen() {
       {
         onSuccess: () => {
           haptics.success();
+          sfx.play('pop');
+          allowLeave();
           setDraft(null);
           router.back();
         },

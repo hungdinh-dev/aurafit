@@ -745,6 +745,33 @@ export type Database = {
           },
         ]
       }
+      exercise_favorites: {
+        Row: {
+          created_at: string
+          exercise_slug: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          exercise_slug: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          exercise_slug?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exercise_favorites_exercise_slug_fkey"
+            columns: ["exercise_slug"]
+            isOneToOne: false
+            referencedRelation: "exercises"
+            referencedColumns: ["slug"]
+          },
+        ]
+      }
       exercise_media: {
         Row: {
           attribution: string | null

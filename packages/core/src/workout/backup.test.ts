@@ -1,4 +1,5 @@
 import { adaptToEquipment, findBackupExercises, pickBackup, swapExercise, type PlannedExercise } from './backup';
+import { requireExercise } from './catalog/exercises';
 
 const planned = (slug: string, backup: string | null = null): PlannedExercise => ({
   exerciseSlug: slug,
@@ -16,7 +17,9 @@ const planned = (slug: string, backup: string | null = null): PlannedExercise =>
 describe('backup exercises (WRK-17)', () => {
   it('ranks same muscle + pattern first', () => {
     const list = findBackupExercises('lat_pulldown');
-    expect(list[0]?.slug).toMatch(/^(pull_up|chin_up)$/);
+    expect(list[0]?.slug).toMatch(/^(pull_up|chin_up|band_lat_pulldown)$/);
+    // Machine busy: a variation on the same cable station is ranked below other implements.
+    expect(list.findIndex((c) => c.slug === 'close_grip_lat_pulldown')).toBeGreaterThan(list.findIndex((c) => c.slug === 'pull_up'));
     expect(list.map((c) => c.slug)).not.toContain('lat_pulldown');
   });
 
@@ -24,7 +27,10 @@ describe('backup exercises (WRK-17)', () => {
     const list = findBackupExercises('barbell_bench_press', { availableEquipment: ['dumbbell'] });
     expect(list[0]?.slug).toBe('dumbbell_bench_press');
     expect(list.every((c) => !['barbell_bench_press', 'machine_chest_press', 'incline_barbell_bench_press'].includes(c.slug))).toBe(true);
-    expect(pickBackup('leg_extension', { availableEquipment: ['bodyweight'] })).toBeNull();
+    const quads = pickBackup('leg_extension', { availableEquipment: ['bodyweight'] });
+    expect(quads && requireExercise(quads)).toMatchObject({ equipment: 'bodyweight', primaryMuscle: 'quads' });
+    // No bodyweight forearm move measured in reps: nothing to offer.
+    expect(pickBackup('barbell_wrist_curl', { availableEquipment: ['bodyweight'] })).toBeNull();
   });
 
   it('swaps while keeping sets × reps × RIR', () => {

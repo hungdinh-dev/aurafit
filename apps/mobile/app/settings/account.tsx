@@ -18,6 +18,7 @@ import { securityChecks, securityLevel } from '@/features/account/security';
 import { BackHeader } from '@/features/coach/components/BackHeader';
 import { useMyProfile } from '@/features/profile/api';
 import { useAuth, useGoogleAvailable, useSignOut } from '@/lib/auth';
+import { useUnsavedChangesGuard } from '@/lib/useUnsavedChangesGuard';
 import {
   Button,
   Card,
@@ -93,6 +94,7 @@ export default function AccountScreen() {
   const savedName = profile.data?.display_name ?? '';
   const nameValue = nameDraft ?? savedName;
   const nameDirty = nameDraft !== null && nameDraft.trim() !== savedName;
+  useUnsavedChangesGuard(nameDirty || (emailOpen && newEmail.trim().length > 0));
   const shownName = savedName || (email ? email.split('@')[0]! : t('title'));
   const username = profile.data?.username ? `@${profile.data.username}` : null;
   /** First profile fetch (`isLoading`: a disabled query – preview without an account – never loads). */

@@ -47,7 +47,7 @@ function ex(
 }
 
 /**
- * The 90 seed exercises (`seed/exercises_v1.csv`). Movement patterns, default rep ranges
+ * The 146 seed exercises (`seed/exercises_v1.csv`). Movement patterns, default rep ranges
  * (compound 6–12, isolation 10–20 – feature-backlog.md §6 [20]; seconds / metres for
  * time / distance measures) and load steps are added here because the CSV does not carry them.
  */
@@ -142,6 +142,63 @@ export const EXERCISES: readonly Exercise[] = [
   ex('romanian_deadlift', 'legs', 'hamstrings', ['glutes', 'lower_back'], 'barbell', 'compound', 'intermediate', 'reps', false, 'hinge', 6, 12, 2.5),
   ex('walking_lunge', 'legs', 'quads', ['glutes', 'hamstrings'], 'dumbbell', 'compound', 'beginner', 'reps', true, 'lunge', 6, 12, 2),
   ex('calf_raise', 'legs', 'calves', [], 'bodyweight', 'isolation', 'beginner', 'reps', true, null, 10, 20, null),
+  // Library v2 (12/2026): more kettlebell, Smith machine, band, machine and cable variations.
+  ex('decline_barbell_bench_press', 'chest', 'chest', ['front_delts', 'triceps'], 'barbell', 'compound', 'intermediate', 'reps', false, 'push_h', 6, 12, 2.5),
+  ex('smith_machine_bench_press', 'chest', 'chest', ['front_delts', 'triceps'], 'smith_machine', 'compound', 'beginner', 'reps', false, 'push_h', 6, 12, 2.5),
+  ex('incline_cable_fly', 'chest', 'chest', ['front_delts'], 'cable', 'isolation', 'intermediate', 'reps', false, null, 10, 20, 5),
+  ex('band_chest_press', 'chest', 'chest', ['front_delts', 'triceps'], 'band', 'compound', 'beginner', 'reps', true, 'push_h', 10, 20, null),
+  ex('incline_push_up', 'chest', 'chest', ['front_delts', 'triceps'], 'bodyweight', 'compound', 'beginner', 'reps', true, 'push_h', 8, 20, null),
+  ex('decline_push_up', 'chest', 'chest', ['front_delts', 'triceps'], 'bodyweight', 'compound', 'intermediate', 'reps', true, 'push_h', 6, 15, null),
+  ex('kettlebell_floor_press', 'chest', 'chest', ['triceps', 'front_delts'], 'kettlebell', 'compound', 'beginner', 'reps', true, 'push_h', 6, 12, 4),
+  ex('straight_arm_pulldown', 'back', 'lats', ['upper_back'], 'cable', 'isolation', 'beginner', 'reps', false, null, 10, 20, 5),
+  ex('close_grip_lat_pulldown', 'back', 'lats', ['biceps', 'upper_back'], 'cable', 'compound', 'beginner', 'reps', false, 'pull_v', 6, 12, 5),
+  ex('chest_supported_dumbbell_row', 'back', 'upper_back', ['lats', 'rear_delts', 'biceps'], 'dumbbell', 'compound', 'beginner', 'reps', true, 'pull_h', 6, 12, 2),
+  ex('machine_row', 'back', 'upper_back', ['lats', 'biceps', 'rear_delts'], 'machine', 'compound', 'beginner', 'reps', false, 'pull_h', 6, 12, 5),
+  ex('kettlebell_row', 'back', 'lats', ['upper_back', 'biceps', 'rear_delts'], 'kettlebell', 'compound', 'beginner', 'reps', true, 'pull_h', 6, 12, 4),
+  ex('band_lat_pulldown', 'back', 'lats', ['biceps', 'upper_back'], 'band', 'compound', 'beginner', 'reps', true, 'pull_v', 10, 20, null),
+  ex('rack_pull', 'back', 'lower_back', ['glutes', 'traps', 'hamstrings'], 'barbell', 'compound', 'intermediate', 'reps', false, 'hinge', 5, 10, 2.5),
+  ex('good_morning', 'back', 'lower_back', ['hamstrings', 'glutes'], 'barbell', 'compound', 'intermediate', 'reps', false, 'hinge', 6, 12, 2.5),
+  ex('back_extension', 'back', 'lower_back', ['glutes', 'hamstrings'], 'bodyweight', 'isolation', 'beginner', 'reps', false, 'hinge', 10, 20, null),
+  ex('barbell_shrug', 'back', 'traps', ['forearms'], 'barbell', 'isolation', 'beginner', 'reps', false, null, 10, 20, 2.5),
+  ex('dumbbell_shrug', 'back', 'traps', ['forearms'], 'dumbbell', 'isolation', 'beginner', 'reps', true, null, 10, 20, 2),
+  ex('kettlebell_overhead_press', 'shoulders', 'front_delts', ['side_delts', 'triceps'], 'kettlebell', 'compound', 'beginner', 'reps', true, 'push_v', 6, 12, 4),
+  ex('smith_machine_shoulder_press', 'shoulders', 'front_delts', ['side_delts', 'triceps'], 'smith_machine', 'compound', 'beginner', 'reps', false, 'push_v', 6, 12, 2.5),
+  ex('landmine_press', 'shoulders', 'front_delts', ['chest', 'triceps'], 'barbell', 'compound', 'beginner', 'reps', false, 'push_v', 6, 12, 2.5),
+  ex('upright_row', 'shoulders', 'side_delts', ['traps', 'front_delts', 'biceps'], 'barbell', 'compound', 'intermediate', 'reps', false, null, 8, 15, 2.5),
+  ex('dumbbell_rear_delt_fly', 'shoulders', 'rear_delts', ['upper_back', 'traps'], 'dumbbell', 'isolation', 'beginner', 'reps', true, null, 10, 20, 2),
+  ex('machine_lateral_raise', 'shoulders', 'side_delts', [], 'machine', 'isolation', 'beginner', 'reps', false, null, 10, 20, 5),
+  ex('band_lateral_raise', 'shoulders', 'side_delts', ['traps'], 'band', 'isolation', 'beginner', 'reps', true, null, 12, 20, null),
+  ex('cable_rope_hammer_curl', 'biceps', 'biceps', ['forearms'], 'cable', 'isolation', 'beginner', 'reps', false, null, 10, 20, 5),
+  ex('bayesian_cable_curl', 'biceps', 'biceps', [], 'cable', 'isolation', 'intermediate', 'reps', false, null, 10, 20, 5),
+  ex('machine_preacher_curl', 'biceps', 'biceps', ['forearms'], 'machine', 'isolation', 'beginner', 'reps', false, null, 10, 20, 5),
+  ex('kettlebell_curl', 'biceps', 'biceps', ['forearms'], 'kettlebell', 'isolation', 'beginner', 'reps', true, null, 10, 15, 4),
+  ex('machine_dip', 'triceps', 'triceps', ['chest', 'front_delts'], 'machine', 'compound', 'beginner', 'reps', false, 'push_v', 8, 15, 5),
+  ex('smith_machine_close_grip_press', 'triceps', 'triceps', ['chest', 'front_delts'], 'smith_machine', 'compound', 'beginner', 'reps', false, 'push_h', 6, 12, 2.5),
+  ex('kettlebell_overhead_extension', 'triceps', 'triceps', [], 'kettlebell', 'isolation', 'beginner', 'reps', true, null, 10, 15, 4),
+  ex('band_overhead_extension', 'triceps', 'triceps', [], 'band', 'isolation', 'beginner', 'reps', true, null, 12, 20, null),
+  ex('reverse_cable_curl', 'forearms', 'forearms', ['biceps'], 'cable', 'isolation', 'beginner', 'reps', false, null, 10, 20, 5),
+  ex('ab_wheel_rollout', 'abs', 'abs', ['obliques', 'lats'], 'bodyweight', 'compound', 'intermediate', 'reps', true, 'core', 6, 15, null),
+  ex('hollow_body_hold', 'abs', 'abs', [], 'bodyweight', 'isolation', 'beginner', 'time', true, 'core', 15, 45, null),
+  ex('v_up', 'abs', 'abs', [], 'bodyweight', 'isolation', 'intermediate', 'reps', true, 'core', 8, 20, null),
+  ex('machine_crunch', 'abs', 'abs', [], 'machine', 'isolation', 'beginner', 'reps', false, 'core', 10, 20, 5),
+  ex('pallof_press', 'abs', 'obliques', ['abs'], 'cable', 'isolation', 'beginner', 'reps', false, 'core', 10, 15, 5),
+  ex('cable_woodchop', 'abs', 'obliques', ['abs'], 'cable', 'isolation', 'beginner', 'reps', false, 'core', 10, 15, 5),
+  ex('turkish_get_up', 'abs', 'abs', ['front_delts', 'glutes', 'obliques'], 'kettlebell', 'compound', 'advanced', 'reps', true, 'core', 3, 6, 4),
+  ex('smith_machine_hip_thrust', 'glutes', 'glutes', ['hamstrings'], 'smith_machine', 'compound', 'beginner', 'reps', false, 'hinge', 8, 15, 2.5),
+  ex('kettlebell_sumo_deadlift', 'glutes', 'glutes', ['adductors', 'hamstrings', 'quads'], 'kettlebell', 'compound', 'beginner', 'reps', true, 'hinge', 8, 15, 4),
+  ex('cable_pull_through', 'glutes', 'glutes', ['hamstrings'], 'cable', 'compound', 'beginner', 'reps', false, 'hinge', 10, 15, 5),
+  ex('banded_glute_bridge', 'glutes', 'glutes', ['hamstrings'], 'band', 'isolation', 'beginner', 'reps', true, 'hinge', 12, 20, null),
+  ex('hack_squat', 'legs', 'quads', ['glutes'], 'machine', 'compound', 'intermediate', 'reps', false, 'squat', 6, 12, 5),
+  ex('bodyweight_squat', 'legs', 'quads', ['glutes'], 'bodyweight', 'compound', 'beginner', 'reps', true, 'squat', 10, 25, null),
+  ex('jump_squat', 'legs', 'quads', ['glutes', 'calves'], 'bodyweight', 'compound', 'intermediate', 'reps', true, 'squat', 8, 15, null),
+  ex('wall_sit', 'legs', 'quads', ['glutes'], 'bodyweight', 'isolation', 'beginner', 'time', true, null, 20, 60, null),
+  ex('dumbbell_reverse_lunge', 'legs', 'quads', ['glutes', 'hamstrings'], 'dumbbell', 'compound', 'beginner', 'reps', true, 'lunge', 8, 12, 2),
+  ex('dumbbell_romanian_deadlift', 'legs', 'hamstrings', ['glutes', 'lower_back'], 'dumbbell', 'compound', 'beginner', 'reps', true, 'hinge', 6, 12, 2),
+  ex('seated_leg_curl', 'legs', 'hamstrings', [], 'machine', 'isolation', 'beginner', 'reps', false, null, 10, 20, 5),
+  ex('nordic_curl', 'legs', 'hamstrings', ['glutes'], 'bodyweight', 'isolation', 'advanced', 'reps', true, null, 3, 8, null),
+  ex('seated_calf_raise', 'legs', 'calves', [], 'machine', 'isolation', 'beginner', 'reps', false, null, 10, 20, 5),
+  ex('hip_adduction_machine', 'legs', 'adductors', [], 'machine', 'isolation', 'beginner', 'reps', false, null, 10, 20, 5),
+  ex('smith_machine_lunge', 'legs', 'quads', ['glutes', 'hamstrings'], 'smith_machine', 'compound', 'beginner', 'reps', false, 'lunge', 8, 12, 2.5),
 ];
 
 const bySlug = new Map(EXERCISES.map((e) => [e.slug, e] as const));

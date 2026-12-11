@@ -32,6 +32,8 @@ export type AppearancePrefs = {
   reduceTransparency: boolean;
   /** Stronger secondary text, separators and glass edges. Effective = this OR the OS setting. */
   increaseContrast: boolean;
+  /** Short sound effects (set done, rest over, workout finished…). They mix with the user's music. */
+  soundEffects: boolean;
 };
 
 export const DEFAULT_APPEARANCE: AppearancePrefs = {
@@ -40,6 +42,7 @@ export const DEFAULT_APPEARANCE: AppearancePrefs = {
   followSystemTextSize: true,
   reduceTransparency: false,
   increaseContrast: false,
+  soundEffects: true,
 };
 
 export const APPEARANCE_STORAGE_KEY = 'aurafit.appearance';
@@ -52,7 +55,7 @@ export function parseAppearance(raw: string | null): AppearancePrefs {
   try {
     const p = JSON.parse(raw) as Partial<Record<keyof AppearancePrefs, unknown>> | null;
     if (!p || typeof p !== 'object') return DEFAULT_APPEARANCE;
-    const bool = (k: 'followSystemTextSize' | 'reduceTransparency' | 'increaseContrast') =>
+    const bool = (k: 'followSystemTextSize' | 'reduceTransparency' | 'increaseContrast' | 'soundEffects') =>
       typeof p[k] === 'boolean' ? p[k] : DEFAULT_APPEARANCE[k];
     return {
       theme: isOneOf(THEME_PREFERENCES, p.theme) ? p.theme : DEFAULT_APPEARANCE.theme,
@@ -60,6 +63,7 @@ export function parseAppearance(raw: string | null): AppearancePrefs {
       followSystemTextSize: bool('followSystemTextSize'),
       reduceTransparency: bool('reduceTransparency'),
       increaseContrast: bool('increaseContrast'),
+      soundEffects: bool('soundEffects'),
     };
   } catch {
     return DEFAULT_APPEARANCE;

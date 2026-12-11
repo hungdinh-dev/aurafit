@@ -1,7 +1,7 @@
 import { workout } from '@aurafit/core';
 
 import type { ActiveProgram, PlanSession } from '../api';
-import { filterExercises, normalizeSearch } from '../library';
+import { countBy, exercisesInGroup, filterExercises, musclesOfGroup, normalizeSearch, viewForMuscles } from '../library';
 import { pickTodaySession, programWeek, sampleSession, trainingLoad, weekStrip } from '../plan';
 
 const session = (id: string, weekNo: number, dayOfWeek: number | null, rotationIndex: number): PlanSession => ({
@@ -95,14 +95,35 @@ describe('library filter', () => {
     expect(normalizeSearch('Đẩy Ngực')).toBe('day nguc');
   });
 
-  it('filters by group, equipment and search', () => {
+  it('filters by group, then equipment, plus search', () => {
     const name = (slug: string) => (slug === 'barbell_bench_press' ? 'Đẩy ngực ngang tạ đòn' : slug);
-    expect(filterExercises({ mode: 'group', group: 'chest', equipment: 'barbell', query: '' }, name)).toHaveLength(10);
-    expect(
-      filterExercises({ mode: 'equipment', group: 'chest', equipment: 'kettlebell', query: '' }, name).map((e) => e.slug)
-    ).toEqual(['kettlebell_swing', 'goblet_squat']);
-    expect(filterExercises({ mode: 'group', group: 'legs', equipment: 'barbell', query: 'day nguc ngang' }, name)[0]?.slug).toBe(
-      'barbell_bench_press'
+    const f = { query: '', favorites: [] as string[] };
+    const chest = filterExercises({ ...f, group: 'chest', equipment: 'all' }, name);
+    expect(chest.length).toBeGreaterThan(10);
+    expect(chest.every((e) => e.groupCode === 'chest')).toBe(true);
+    const chestBarbell = filterExercises({ ...f, group: 'chest', equipment: 'barbell' }, name);
+    expect(chestBarbell.map((e) => e.slug)).toContain('barbell_bench_press');
+    expect(chestBarbell.every((e) => e.groupCode === 'chest' && e.equipment === 'barbell')).toBe(true);
+    const kettlebell = filterExercises({ ...f, group: 'all', equipment: 'kettlebell' }, name).map((e) => e.slug);
+    expect(kettlebell).toEqual(expect.arrayContaining(['kettlebell_swing', 'goblet_squat']));
+    // Search ignores the group but keeps the equipment filter.
+    expect(filterExercises({ ...f, group: 'legs', equipment: 'all', query: 'day nguc ngang' }, name)[0]?.slug).toBe(
+      'barbell_bench_press',
     );
+    expect(filterExercises({ ...f, group: 'legs', equipment: 'cable', query: 'day nguc ngang' }, name)).toHaveLength(0);
+  });
+
+  it('lists favourites newest first and counts equipment within the group', () => {
+    const favorites = ['plank', 'barbell_bench_press', 'unknown_slug'];
+    expect(exercisesInGroup('favorites', favorites).map((e) => e.slug)).toEqual(['plank', 'barbell_bench_press']);
+    const counts = countBy('equipment', exercisesInGroup('chest', []));
+    expect(counts.barbell).toBeGreaterThan(0);
+    expect(counts.pullup_bar).toBeUndefined();
+  });
+
+  it('picks the figure side for a group', () => {
+    expect(viewForMuscles(musclesOfGroup('chest'))).toBe('front');
+    expect(viewForMuscles(musclesOfGroup('back'))).toBe('back');
+    expect(viewForMuscles(musclesOfGroup('glutes'))).toBe('back');
   });
 });

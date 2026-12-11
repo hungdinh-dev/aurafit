@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, Switch, View } from 'react-native';
 
 import { useFormat } from '@/features/coach/lib/format';
+import { useUnsavedChangesGuard } from '@/lib/useUnsavedChangesGuard';
 import { Button, GroupedList, ListRow, Text, TextField, haptics, spacing, useTheme } from '@/ui';
 
 import type { MealSlot } from '../analysis';
@@ -53,6 +54,7 @@ export function CreateFoodForm({ initialName = '', slot, canSave, saveBlockedRea
   const [details, setDetails] = useState(false);
   const [addToTray, setAddToTray] = useState(true);
   const [failed, setFailed] = useState(false);
+  const { allowLeave } = useUnsavedChangesGuard(JSON.stringify(fields) !== JSON.stringify({ ...EMPTY, name: initialName }));
   const set = (key: keyof CreateFoodFields) => (text: string) => setFields((prev) => ({ ...prev, [key]: text }));
   const defaultUnit = labels.unitLabel('serving', 1);
   const res = parseCreateFood(fields, f.locale, defaultUnit);
@@ -68,6 +70,7 @@ export function CreateFoodForm({ initialName = '', slot, canSave, saveBlockedRea
       {
         onSuccess: (row) => {
           haptics.success();
+          allowLeave();
           onDone(asFood(row), { saved: true, addToTray });
         },
         onError: () => {
@@ -81,6 +84,7 @@ export function CreateFoodForm({ initialName = '', slot, canSave, saveBlockedRea
   const addOnly = () => {
     if (!res.valid || !res.nutrients) return;
     haptics.light();
+    allowLeave();
     onDone(asFood(null), { saved: false, addToTray: true });
   };
 

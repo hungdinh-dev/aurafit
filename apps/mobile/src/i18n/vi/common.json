@@ -45,5 +45,11 @@
     "supabaseMissingTitle": "Chưa cấu hình Supabase",
     "supabaseMissingBody": "Sao chép apps/mobile/.env.example thành .env rồi điền EXPO_PUBLIC_SUPABASE_URL và EXPO_PUBLIC_SUPABASE_ANON_KEY. Đăng nhập đang tắt.",
     "previewWithoutAccount": "Xem thử không cần tài khoản (dev)"
+  },
+  "unsaved": {
+    "title": "Bỏ thay đổi chưa lưu?",
+    "message": "Bạn đã sửa nhưng chưa lưu. Rời màn này thì các thay đổi sẽ mất.",
+    "discard": "Bỏ thay đổi",
+    "keep": "Ở lại sửa tiếp"
   }
 }

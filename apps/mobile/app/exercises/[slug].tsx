@@ -8,6 +8,7 @@ import { useExerciseContent, useExerciseHistory, useGymProfile, usePersonalBests
 import { useCatalogNames } from '@/features/workout/catalog';
 import { EmptyCard, PushedHeader } from '@/features/workout/components/common';
 import { ExerciseMedia } from '@/features/workout/components/ExerciseMedia';
+import { useFavoriteExercises } from '@/features/workout/favorites';
 import { formatClock, formatShortDate } from '@/features/workout/format';
 import { draftForExercise } from '@/features/workout/sessionLogic';
 import { useWorkoutStore } from '@/features/workout/store';
@@ -54,6 +55,7 @@ export default function ExerciseDetailScreen() {
   const kind = useWorkoutStore((s) => s.profileKind);
   const { profile } = useGymProfile(kind);
   const starter = useStartWorkout();
+  const fav = useFavoriteExercises();
 
   if (!exercise) {
     return (
@@ -109,6 +111,8 @@ export default function ExerciseDetailScreen() {
     });
   };
 
+  const isFav = fav.isFavorite(exercise.slug);
+
   return (
     <Screen title={name} eyebrow={`${names.equipment(exercise.equipment)} · ${t(`level.${exercise.level}`)}`}>
       <PushedHeader />
@@ -121,6 +125,19 @@ export default function ExerciseDetailScreen() {
           <ExerciseMedia mediaUrl={content.data?.mediaUrl} accessibilityLabel={name} />
         </FadeIn>
       )}
+
+      <Button
+        title={isFav ? t('library.favOn') : t('library.favOff')}
+        symbol={isFav ? 'star.fill' : 'star'}
+        variant={isFav ? 'tinted' : 'gray'}
+        size="small"
+        accessibilityLabel={t(isFav ? 'library.removeFavorite' : 'library.addFavorite', { name })}
+        onPress={() => {
+          haptics.selection();
+          fav.toggle(exercise.slug);
+        }}
+        style={{ alignSelf: 'flex-start' }}
+      />
 
       <View className="flex-row flex-wrap" style={{ gap: spacing.sm }}>
         <Chip label={`${t('exercise.primary')}: ${names.muscle(exercise.primaryMuscle)}`} selected />

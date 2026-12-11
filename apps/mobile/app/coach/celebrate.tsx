@@ -11,6 +11,7 @@ import { asAuraTier, asVoice } from '@/features/coach/insights';
 import { localToday } from '@/features/coach/lib/clock';
 import { useMyProfile } from '@/features/profile/api';
 import { Button, Card, FadeIn, Screen, Skeleton, SkeletonGroup, SkeletonText, Text, haptics, radii, spacing } from '@/ui';
+import { sfx } from '@/lib/sfx';
 
 /** Tuyên dương (COA-08, COA-02): yesterday's closed score, shields, streak – all server values. */
 export default function CelebrateScreen() {
@@ -30,7 +31,10 @@ export default function CelebrateScreen() {
   const loading = score.isLoading || state.isLoading || profile.isLoading || settings.isLoading;
 
   useEffect(() => {
-    if (total != null) haptics.heavy();
+    if (total != null) {
+      haptics.heavy();
+      sfx.play('fanfare');
+    }
   }, [total]);
 
   const stats = [

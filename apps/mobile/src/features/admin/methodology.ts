@@ -718,8 +718,8 @@ export const METHOD_GROUPS: MethodGroup[] = [
         id: 'exercises',
         title: L(`Thư viện bài tập (${EXERCISE_COUNT} bài)`, `Exercise library (${EXERCISE_COUNT} exercises)`),
         summary: L(
-          `${EXERCISE_COUNT} bài, 10 bài mỗi nhóm cơ, do AuraFit soạn (tham khảo ý tưởng SmartWorkout và openGym, không chép dữ liệu).`,
-          `${EXERCISE_COUNT} exercises, 10 per muscle group, compiled by AuraFit (ideas from SmartWorkout and openGym, no data copied).`,
+          `${EXERCISE_COUNT} bài do AuraFit soạn: 90 bài gốc (10 bài mỗi nhóm cơ, tham khảo ý tưởng SmartWorkout và openGym, không chép dữ liệu) và 56 bài thêm 12/2026 cho đủ dụng cụ (tạ ấm, máy Smith, dây kháng lực, máy, cáp). Tên bài, cơ chính và dụng cụ là kiến thức phổ thông, không chép nội dung từ trang nào.`,
+          `${EXERCISE_COUNT} exercises compiled by AuraFit: the original 90 (10 per muscle group, ideas from SmartWorkout and openGym, no data copied) plus 56 added in 12/2026 to cover every equipment type (kettlebell, Smith machine, band, machine, cable). Names, primary muscles and equipment are common knowledge; no site's content was copied.`,
         ),
         details: [
           L(

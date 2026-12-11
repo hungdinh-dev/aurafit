@@ -5,9 +5,9 @@ import { analyzeSides, analyzeUnilateralSets, effectiveLoad } from './specialLoa
 import { headStimulus, muscleStimulus } from './stimulus';
 
 describe('catalog', () => {
-  it('has the 90 seed exercises, 18 muscles and 37 heads', () => {
-    expect(EXERCISES).toHaveLength(90);
-    expect(new Set(EXERCISES.map((e) => e.slug)).size).toBe(90);
+  it('has the 146 seed exercises, 18 muscles and 37 heads', () => {
+    expect(EXERCISES).toHaveLength(146);
+    expect(new Set(EXERCISES.map((e) => e.slug)).size).toBe(146);
     expect(MUSCLE_CODES).toHaveLength(18);
     expect(MUSCLE_HEAD_CODES).toHaveLength(37);
     expect(new Set(MUSCLE_HEAD_CODES).size).toBe(37);

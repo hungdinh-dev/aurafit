@@ -98,6 +98,11 @@
     "reduceTransparencyNoteWeb": "Frosted glass becomes a solid background. Safari doesn't pick up this iPhone setting yet, so turn it on here.",
     "increaseContrast": "Increase contrast",
     "increaseContrastNote": "Darker secondary text and clearer edges. Turns on automatically when Increase Contrast is on in your device settings.",
-    "onInSystem": "On in device settings"
+    "onInSystem": "On in device settings",
+    "sound": "Sound",
+    "soundNote": "Turn off if you prefer silence. Vibration on phones stays as it is.",
+    "soundEffects": "Sound effects",
+    "soundEffectsNote": "A sound when you finish a set, rest is over, a workout ends, you tick a task or log a meal.",
+    "soundTry": "Play a sample"
   }
 }

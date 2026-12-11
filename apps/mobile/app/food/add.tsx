@@ -70,6 +70,7 @@ import {
   MIN_TOUCH,
   type SFSymbol,
 } from '@/ui';
+import { sfx } from '@/lib/sfx';
 
 /** What the sheet shows; `browse` is the root, the others are pushed on top of it. */
 type SheetView =
@@ -230,6 +231,7 @@ export default function AddFoodSheet() {
       // Web offline: the mutation waits in the sync queue (banner) and runs when back online.
       save.mutate(input);
       haptics.success();
+      sfx.play('pop');
       showToast({ message: t('nutrition:tray.queued', { count, meal }) });
       finish();
       return;
@@ -237,6 +239,7 @@ export default function AddFoodSheet() {
     save.mutate(input, {
       onSuccess: (mealId) => {
         haptics.success();
+        sfx.play('pop');
         showToast({
           message: t('nutrition:tray.saved', { count, meal, kcal }),
           onUndo: async () => {
@@ -258,6 +261,7 @@ export default function AddFoodSheet() {
       {
         onSuccess: (mealId) => {
           haptics.success();
+          sfx.play('pop');
           showToast({
             message: t('nutrition:add.logged', { meal }),
             onUndo: async () => {

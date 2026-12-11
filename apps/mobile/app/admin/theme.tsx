@@ -46,6 +46,7 @@ import {
 } from '@/features/appConfig/theme';
 import { useLanguage } from '@/i18n';
 import { useAuth } from '@/lib/auth';
+import { useUnsavedChangesGuard } from '@/lib/useUnsavedChangesGuard';
 import { Button, GroupedList, ListRow, Screen, SkeletonRows, TextField, dialog, haptics, radii, spacing, useTheme } from '@/ui';
 
 /**
@@ -74,6 +75,8 @@ export default function AdminThemeScreen() {
     void dialog.notify({ title: t(adminErrorKey(error)) });
   };
   const gate = useReauthGate(fail);
+  // Local colour edits are lost when leaving before publishing.
+  useUnsavedChangesGuard(edit != null);
   const title = t('theme.title');
 
   if (access.state !== 'ok' || !allowed) {

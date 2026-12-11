@@ -98,6 +98,11 @@
     "reduceTransparencyNoteWeb": "Kính mờ thành nền đặc. Safari chưa tự nhận cài đặt này của iPhone, nên cần bật ở đây.",
     "increaseContrast": "Tăng tương phản",
     "increaseContrastNote": "Chữ phụ đậm hơn, viền rõ hơn. Tự bật khi máy đang bật Tăng tương phản.",
-    "onInSystem": "Đang bật trong cài đặt của máy"
+    "onInSystem": "Đang bật trong cài đặt của máy",
+    "sound": "Âm thanh",
+    "soundNote": "Tắt nếu bạn không muốn nghe tiếng. Rung trên điện thoại vẫn giữ nguyên.",
+    "soundEffects": "Âm thanh hiệu ứng",
+    "soundEffectsNote": "Tiếng khi xong một hiệp, hết giờ nghỉ, xong buổi tập, tick việc cần làm, ghi món ăn.",
+    "soundTry": "Nghe thử"
   }
 }

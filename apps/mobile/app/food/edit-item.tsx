@@ -35,6 +35,7 @@ import {
 import { gramsFor } from '@/features/nutrition/portion';
 import { useUndoToast } from '@/features/nutrition/undo';
 import { savedFoodRow, useFoodCandidates } from '@/features/nutrition/useFoodCandidates';
+import { useUnsavedChangesGuard } from '@/lib/useUnsavedChangesGuard';
 import { Button, MIN_TOUCH, Screen, Skeleton, Text, dialog, haptics, radii, spacing, useTheme } from '@/ui';
 
 type Mode = 'draft' | 'meal' | 'saved';
@@ -285,6 +286,8 @@ function EditorScaffold({
   const [initial] = useState(() => editStateFromRow(row, { aiGrams }));
   const [value, setValue] = useState(initial);
   const kcal = computeEdited(value).kcal;
+  // Saving or deleting navigates away on success, so release the guard first.
+  const { allowLeave } = useUnsavedChangesGuard(JSON.stringify(value) !== JSON.stringify(initial));
 
   const save = () => {
     const patch = itemPatch(value, {
@@ -295,6 +298,7 @@ function EditorScaffold({
         ? { portionText: row.portion_text, factor: initial.factor, unit: initial.unit }
         : undefined,
     });
+    allowLeave();
     onSave(value, patch);
   };
 
@@ -331,7 +335,10 @@ function EditorScaffold({
           block={false}
           loading={deleting}
           disabled={saving}
-          onPress={() => void onDelete()}
+          onPress={() => {
+            allowLeave();
+            void onDelete();
+          }}
         />
         <Button
           title={t('edit.save', { kcal: f.num(kcal) })}

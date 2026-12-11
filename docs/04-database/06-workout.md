@@ -207,7 +207,7 @@ PK (`exercise_id`, `equipment_code`). Một bài có thể có nhiều dụng c�
 
 ## 5. Dữ liệu khởi tạo
 
-[seed/exercises_v1.csv](seed/exercises_v1.csv) – **90 bài, 10 bài mỗi nhóm cơ**:
+[seed/exercises_v1.csv](seed/exercises_v1.csv) – **146 bài**: 90 bài gốc (10 bài mỗi nhóm cơ) và 56 bài thêm 12/2026 để mỗi loại dụng cụ đều có bài cho các nhóm cơ chính:
 - có tên Việt / Anh, cơ chính, cơ phụ, dụng cụ, mức độ, có tập ở nhà được không;
 - media gắn sau khi chốt nguồn có giấy phép (D-041);
 - hệ số theo **phần cơ** cho 90 bài sẽ thêm vào `seed/exercise_muscle_heads_v1.csv` ở M5. Trước khi có, mức kích thích của vùng chia đều cho các phần trong vùng.

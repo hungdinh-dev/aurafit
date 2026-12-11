@@ -27,6 +27,7 @@ import {
 } from './sessionLogic';
 import { useWorkoutStore } from './store';
 import { finishedFromActive } from './summary';
+import { sfx } from '@/lib/sfx';
 
 export interface StartInput {
   title: string;
@@ -49,6 +50,7 @@ export function useStartWorkout() {
   const run = async (input: StartInput) => {
     setError(false);
     haptics.light();
+    sfx.preload('tick', 'undo', 'chime', 'fanfare');
     const exercises = draftFromPlanned(input.exercises, {
       inventory: input.profile.inventory,
       setDelta: lighter ? -1 : 0,
@@ -105,6 +107,7 @@ export function useSetActions() {
     const result = completeSet(ex, setIndex, data, active.inventory);
     state.updateExercise(exerciseIndex, () => result.exercise);
     haptics.success();
+    sfx.play('tick');
     const done = result.exercise.sets[setIndex]!;
     if (active.local) {
       state.pushLocalHistory(toSetLogs({ ...result.exercise, sets: [done] }, active.id).map((s) => ({ ...s, setNo: setIndex + 1 })));
@@ -159,6 +162,7 @@ export function useSetActions() {
     if (!active || !ex || !set) return;
     state.updateExercise(exerciseIndex, (e) => uncompleteSet(e, setIndex));
     haptics.light();
+    sfx.play('undo');
     if (active.local) {
       state.removeLocalHistory((s) => s.sessionId === active.id && s.exerciseSlug === ex.slug && s.completedAt === set.completedAt);
     } else if (set.logId) {
@@ -200,6 +204,7 @@ export function useFinishWorkout() {
     const state = useWorkoutStore.getState();
     if (status === 'completed') {
       haptics.heavy();
+      sfx.play('fanfare');
       state.recordFinished(finishedFromActive(state.active ?? active, new Date().toISOString()));
     }
     state.end();

@@ -13,6 +13,7 @@ import { supplementDateOf, useLogDose, useSupplementLogs, useSupplements } from 
 import { useSupplementReminders } from '@/features/health/useSupplementReminders';
 import { useAuth } from '@/lib/auth';
 import { Button, Card, GroupedList, ListRow, Screen, SkeletonRows, Text, haptics, spacing, useTheme } from '@/ui';
+import { sfx } from '@/lib/sfx';
 
 /** Thực phẩm chức năng: today's doses to tick, consistency, the list (GĐ1 of health tracking v2). */
 export default function SupplementsScreen() {
@@ -77,12 +78,13 @@ export default function SupplementsScreen() {
                   key={`${item.supplementId}:${item.dose.key}`}
                   item={item}
                   disabled={!user}
-                  onSet={(status) =>
+                  onSet={(status) => {
+                    sfx.play(status === 'taken' ? 'tick' : 'undo');
                     logDose.mutate(
                       { supplementId: item.supplementId, date: today, doseKey: item.dose.key, status },
                       { onError: () => haptics.error() },
-                    )
-                  }
+                    );
+                  }}
                 />
               ))}
             </GroupedList>

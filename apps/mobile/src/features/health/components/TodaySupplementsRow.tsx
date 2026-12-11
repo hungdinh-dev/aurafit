@@ -5,6 +5,7 @@ import { Pressable, StyleSheet } from 'react-native';
 import { ListRow, SymbolIcon, haptics, useTheme } from '@/ui';
 
 import { supplementDateOf, useLogDose, useSupplementLogs, useSupplements } from '../tracking';
+import { sfx } from '@/lib/sfx';
 
 /** Today's supplement doses for the Today list: `null` until the user has added one. */
 export function useTodaySupplements(today: string, nowMin: number) {
@@ -54,6 +55,7 @@ export function TodaySupplementsRow({
             hitSlop={6}
             onPress={() => {
               haptics.success();
+              sfx.play('tick');
               logDose.mutate(
                 { supplementId: next.supplementId, date: today, doseKey: next.dose.key, status: 'taken' },
                 { onError: () => haptics.error() },

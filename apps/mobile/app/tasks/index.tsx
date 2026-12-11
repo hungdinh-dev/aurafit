@@ -44,6 +44,7 @@ import {
   useTheme,
   MIN_TOUCH,
 } from '@/ui';
+import { sfx } from '@/lib/sfx';
 
 /** Web: a visible remove button per task – long-press cannot be discovered with a mouse or keyboard. */
 const REMOVE_BUTTON = Platform.OS === 'web';
@@ -158,6 +159,7 @@ export default function TasksScreen() {
                       accessibilityLabel={done ? t('tasks:markUndone', { name: task.title }) : t('tasks:markDone', { name: task.title })}
                       onPress={() => {
                         haptics.light();
+                        sfx.play(done ? 'undo' : 'tick');
                         setValue(task, done ? 0 : 1);
                       }}
                       style={styles.checkHit}>

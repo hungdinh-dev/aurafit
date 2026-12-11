@@ -4,37 +4,78 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { EQUIPMENT_CODES } from '@/features/workout/api';
+import { EQUIPMENT_CODES, useCanSync } from '@/features/workout/api';
 import { useCatalogNames } from '@/features/workout/catalog';
 import { EmptyCard, PushedHeader } from '@/features/workout/components/common';
-import { MUSCLE_GROUPS, countBy, filterExercises, type LibraryMode } from '@/features/workout/library';
+import { ExerciseRow } from '@/features/workout/components/ExerciseRow';
+import { MuscleThumb } from '@/features/workout/components/MuscleThumb';
+import { useFavoriteExercises } from '@/features/workout/favorites';
+import {
+  MUSCLE_GROUPS,
+  countBy,
+  exercisesInGroup,
+  filterExercises,
+  musclesOfGroup,
+  type EquipmentFilter,
+  type GroupFilter,
+} from '@/features/workout/library';
 import { draftForExercise } from '@/features/workout/sessionLogic';
 import { useWorkoutStore } from '@/features/workout/store';
-import { GroupedList, ListRow, MIN_TOUCH, Screen, SegmentedControl, Text, TextField, haptics, radii, spacing, useTheme } from '@/ui';
+import { GroupedList, SymbolIcon, Screen, Text, TextField, haptics, radii, spacing, useTheme } from '@/ui';
 
-/** Thư viện bài tập – Library mockup: 9 groups × 9 equipment, search (WRK-01 / WRK-09). */
+const GROUP_COUNTS = countBy('group');
+const GROUP_MUSCLES = Object.fromEntries(MUSCLE_GROUPS.map((g) => [g, musclesOfGroup(g)])) as Record<
+  workout.MuscleGroupCode,
+  workout.MuscleCode[]
+>;
+
+/**
+ * Thư viện bài tập (library v2): one page – muscle group tiles with a body icon (plus Favourites and
+ * All), then the equipment chips of that group, then the list. Each account keeps favourites, so a
+ * workout starts from the user's own list instead of a new search (WRK-01 / WRK-09).
+ */
 export default function LibraryScreen() {
   const { pick } = useLocalSearchParams<{ pick?: string }>();
   const { t } = useTranslation('workout');
   const { colors } = useTheme();
   const names = useCatalogNames();
-  const [mode, setMode] = useState<LibraryMode>('group');
-  const [group, setGroup] = useState<workout.MuscleGroupCode>('chest');
-  const [equipment, setEquipment] = useState<workout.EquipmentCode>('dumbbell');
+  const canSync = useCanSync();
+  const fav = useFavoriteExercises();
+  const [groupPick, setGroupPick] = useState<GroupFilter | null>(null);
+  const [equipment, setEquipment] = useState<EquipmentFilter>('all');
   const [query, setQuery] = useState('');
   const active = useWorkoutStore((s) => s.active);
-  const counts = useMemo(() => countBy(mode), [mode]);
+
+  // Until the user picks, open on their favourites when they have some.
+  const group: GroupFilter = groupPick ?? (fav.slugs.length > 0 ? 'favorites' : 'chest');
+  const searching = query.trim().length > 0;
+
+  const groupList = useMemo(() => exercisesInGroup(group, fav.slugs), [group, fav.slugs]);
+  const equipmentCounts = useMemo(() => countBy('equipment', groupList), [groupList]);
   const list = useMemo(
-    () => filterExercises({ mode, group, equipment, query }, names.exercise),
-    [mode, group, equipment, query, names]
+    () => filterExercises({ group, equipment, query, favorites: fav.slugs }, names.exercise),
+    [group, equipment, query, fav.slugs, names],
   );
-  const keys: readonly string[] = mode === 'group' ? MUSCLE_GROUPS : EQUIPMENT_CODES;
-  const selected = mode === 'group' ? group : equipment;
-  const title = query
-    ? t('library.search')
-    : mode === 'group'
-      ? names.group(group)
-      : names.equipment(equipment);
+
+  const groupLabel = (g: GroupFilter) =>
+    g === 'favorites' ? t('library.favorites') : g === 'all' ? t('library.all') : names.group(g);
+  const header = [
+    searching ? t('library.search') : groupLabel(group),
+    equipment === 'all' ? null : names.equipment(equipment),
+    t('library.count', { count: list.length }),
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
+  const chooseGroup = (g: GroupFilter) => {
+    haptics.selection();
+    setQuery('');
+    setGroupPick(g);
+    // Keep the equipment filter only when the new group has exercises for it.
+    if (equipment !== 'all' && !exercisesInGroup(g, fav.slugs).some((e) => e.equipment === equipment)) {
+      setEquipment('all');
+    }
+  };
 
   const open = (slug: string) => {
     if (pick && active) {
@@ -48,6 +89,12 @@ export default function LibraryScreen() {
     router.push({ pathname: '/exercises/[slug]', params: { slug } });
   };
 
+  const tiles: GroupFilter[] = ['favorites', ...MUSCLE_GROUPS, 'all'];
+  const equipmentKeys: EquipmentFilter[] = [
+    'all',
+    ...EQUIPMENT_CODES.filter((k) => (equipmentCounts[k] ?? 0) > 0 || k === equipment),
+  ];
+
   return (
     <Screen title={t('library.title')}>
       <PushedHeader />
@@ -60,57 +107,133 @@ export default function LibraryScreen() {
         clearButtonMode="while-editing"
         returnKeyType="search"
       />
-      <SegmentedControl
-        options={[
-          { value: 'group', label: t('library.byGroup') },
-          { value: 'equipment', label: t('library.byEquipment') },
-        ]}
-        value={mode}
-        onChange={setMode}
-      />
-      <View style={styles.grid}>
-        {keys.map((k) => {
-          const on = k === selected && !query;
-          const label =
-            mode === 'group' ? names.group(k as workout.MuscleGroupCode) : names.equipment(k as workout.EquipmentCode);
-          return (
-            <Pressable
-              key={k}
-              accessibilityRole="button"
-              accessibilityState={{ selected: on }}
-              accessibilityLabel={`${label}, ${t('library.count', { count: counts[k] ?? 0 })}`}
-              onPress={() => {
-                haptics.selection();
-                setQuery('');
-                if (mode === 'group') setGroup(k as workout.MuscleGroupCode);
-                else setEquipment(k as workout.EquipmentCode);
-              }}
-              style={[styles.tile, { backgroundColor: on ? colors.tint : colors.surface }]}>
-              <Text variant="subheadline" weight="600" color={on ? 'onTint' : 'label'} numberOfLines={1}>
-                {label}
-              </Text>
-              <Text variant="caption" color={on ? 'onTint' : 'secondary'}>
-                {t('library.count', { count: counts[k] ?? 0 })}
-              </Text>
-            </Pressable>
-          );
-        })}
+
+      <View style={styles.section}>
+        <Text variant="footnote" weight="600" color="secondary" style={styles.caption}>
+          {t('library.byGroup')}
+        </Text>
+        <View style={styles.grid}>
+          {tiles.map((g) => {
+            const on = g === group && !searching;
+            const count = g === 'favorites' ? fav.slugs.length : g === 'all' ? workout.EXERCISES.length : (GROUP_COUNTS[g] ?? 0);
+            const label = groupLabel(g);
+            return (
+              <Pressable
+                key={g}
+                accessibilityRole="button"
+                accessibilityState={{ selected: on }}
+                accessibilityLabel={`${label}, ${t('library.count', { count })}`}
+                onPress={() => chooseGroup(g)}
+                style={({ pressed, hovered }) => [
+                  styles.tile,
+                  {
+                    backgroundColor: on ? colors.tintSoft : pressed || hovered ? colors.fill : colors.surface,
+                    borderColor: on ? colors.tint : colors.separator,
+                    borderWidth: on ? 2 : StyleSheet.hairlineWidth,
+                  },
+                ]}>
+                <View style={styles.tileIcon}>
+                  {g === 'favorites' ? (
+                    <SymbolIcon name="star.fill" size={26} color={colors.warning} />
+                  ) : g === 'all' ? (
+                    <SymbolIcon name="figure.strengthtraining.traditional" size={28} color={colors.tintText} />
+                  ) : (
+                    <MuscleThumb primary={GROUP_MUSCLES[g]} height={46} />
+                  )}
+                </View>
+                <Text variant="footnote" weight="600" color={on ? colors.tintText : 'label'} numberOfLines={1}>
+                  {label}
+                </Text>
+                <Text variant="caption" color="secondary" numberOfLines={1}>
+                  {t('library.count', { count })}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
       </View>
 
+      <View style={styles.section}>
+        <Text variant="footnote" weight="600" color="secondary" style={styles.caption}>
+          {t('library.byEquipment')}
+        </Text>
+        <View style={styles.chips}>
+          {equipmentKeys.map((k) => {
+            const on = k === equipment;
+            const count = k === 'all' ? groupList.length : (equipmentCounts[k] ?? 0);
+            const label = k === 'all' ? t('library.allEquipment') : names.equipment(k);
+            return (
+              <Pressable
+                key={k}
+                accessibilityRole="button"
+                accessibilityState={{ selected: on }}
+                accessibilityLabel={searching ? label : `${label}, ${t('library.count', { count })}`}
+                onPress={() => {
+                  haptics.selection();
+                  setEquipment(k);
+                }}
+                style={({ pressed, hovered }) => [
+                  styles.chip,
+                  {
+                    backgroundColor: on ? colors.tint : pressed || hovered ? colors.fill : colors.surface,
+                    borderColor: on ? colors.tint : colors.separator,
+                  },
+                ]}>
+                <Text variant="subheadline" weight={on ? '600' : '400'} color={on ? 'onTint' : 'label'}>
+                  {searching ? label : `${label} · ${count}`}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+
+      {!canSync && fav.slugs.length > 0 ? (
+        <Text variant="footnote" color="secondary" style={styles.caption}>
+          {t('library.favLocal')}
+        </Text>
+      ) : null}
+      {fav.error ? (
+        <Text variant="footnote" color="destructive" style={styles.caption}>
+          {t('library.favError')}
+        </Text>
+      ) : null}
+
       {list.length === 0 ? (
-        <EmptyCard symbol="magnifyingglass" body={t('library.empty')} />
+        group === 'favorites' && !searching && fav.slugs.length === 0 ? (
+          <EmptyCard symbol="star" body={t('library.favEmpty')} />
+        ) : (
+          <EmptyCard symbol="magnifyingglass" body={t('library.empty')} />
+        )
       ) : (
-        <GroupedList header={`${title} · ${t('library.count', { count: list.length })}`}>
-          {list.map((e) => (
-            <ListRow
-              key={e.slug}
-              title={names.exercise(e.slug)}
-              subtitle={mode === 'group' && !query ? names.equipment(e.equipment) : names.group(e.groupCode)}
-              icon={pick ? 'plus' : 'play.rectangle.fill'}
-              iconColor={pick ? colors.icon.mint : colors.icon.gray}
-              onPress={() => open(e.slug)}
-            />
-          ))}
+        <GroupedList header={header}>
+          {list.map((e) => {
+            const name = names.exercise(e.slug);
+            const isFav = fav.isFavorite(e.slug);
+            return (
+              <ExerciseRow
+                key={e.slug}
+                exercise={e}
+                title={name}
+                subtitle={[
+                  group === 'all' || group === 'favorites' || searching ? names.group(e.groupCode) : null,
+                  names.equipment(e.equipment),
+                  t(`level.${e.level}`),
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+                favorite={isFav}
+                favoriteLabel={t(isFav ? 'library.removeFavorite' : 'library.addFavorite', { name })}
+                onToggleFavorite={() => {
+                  // Stay on the group being viewed (the default would jump to Favourites after the first star).
+                  if (groupPick === null) setGroupPick(group);
+                  fav.toggle(e.slug);
+                }}
+                onPress={() => open(e.slug)}
+                pick={!!pick}
+              />
+            );
+          })}
         </GroupedList>
       )}
     </Screen>
@@ -118,14 +241,27 @@ export default function LibraryScreen() {
 }
 
 const styles = StyleSheet.create({
+  section: { gap: spacing.sm },
+  caption: { paddingHorizontal: spacing.xs },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   tile: {
-    width: '31.5%',
-    minHeight: MIN_TOUCH + 12,
+    width: '23.2%',
+    minWidth: 72,
+    maxWidth: 140,
     borderRadius: radii.inner,
-    paddingHorizontal: spacing.sm,
+    borderWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: spacing.xs,
     paddingVertical: spacing.sm,
-    justifyContent: 'center',
+    alignItems: 'center',
     gap: 2,
+  },
+  tileIcon: { height: 48, justifyContent: 'center', alignItems: 'center' },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  chip: {
+    minHeight: 36,
+    borderRadius: radii.pill,
+    borderWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: spacing.md,
+    justifyContent: 'center',
   },
 });

@@ -13,7 +13,8 @@ import {
 import { TEXT_SIZE_BODY, useAppearance } from '@/features/appearance/store';
 import { useSystemAccessibility } from '@/features/appearance/useSystemAccessibility';
 import { BackHeader } from '@/features/coach/components/BackHeader';
-import { Screen, Text, spacing, useTheme } from '@/ui';
+import { sfx } from '@/lib/sfx';
+import { Button, Screen, Text, spacing, useTheme } from '@/ui';
 
 /** Giao diện – Appearance.dc.html (screen 40 · PWA-05): theme, text size, transparency, contrast. */
 export default function AppearanceScreen() {
@@ -81,6 +82,27 @@ export default function AppearanceScreen() {
             />
           </Group>
         </Section>
+
+        <Section title={t('appearance.sound')} note={t('appearance.soundNote')}>
+          <Group>
+            <ToggleRow
+              title={t('appearance.soundEffects')}
+              description={t('appearance.soundEffectsNote')}
+              value={prefs.soundEffects}
+              system={false}
+              systemNote=""
+              onChange={(v) => {
+                prefs.set('soundEffects', v);
+                if (v) sfx.play('tick');
+              }}
+            />
+            {prefs.soundEffects ? (
+              <View style={styles.previewRow}>
+                <Button title={t('appearance.soundTry')} symbol="play.fill" variant="gray" size="small" onPress={() => sfx.play('fanfare')} />
+              </View>
+            ) : null}
+          </Group>
+        </Section>
       </Screen>
     </>
   );
@@ -104,6 +126,7 @@ function Section({ title, note, children }: { title: string; note?: string; chil
 }
 
 const styles = StyleSheet.create({
+  previewRow: { flexDirection: 'row', paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
   section: { gap: 6 },
   caption: { paddingHorizontal: spacing.lg },
   switchRow: {

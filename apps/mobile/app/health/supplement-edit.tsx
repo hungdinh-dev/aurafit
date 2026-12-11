@@ -11,6 +11,7 @@ import { unitLabel } from '@/features/health/supplementFormat';
 import { useArchiveSupplement, useSaveSupplement, useSupplements, type SupplementRow } from '@/features/health/tracking';
 import { toJson } from '@/features/coach/lib/json';
 import { useAuth } from '@/lib/auth';
+import { useUnsavedChangesGuard } from '@/lib/useUnsavedChangesGuard';
 import {
   Button,
   Card,
@@ -97,6 +98,11 @@ function SupplementForm({ existing }: { existing?: SupplementRow }) {
   const [note, setNote] = useState(existing?.note ?? '');
   const [error, setError] = useState<string | null>(null);
 
+  // Unsaved changes: compare with the values the form opened with.
+  const snapshot = JSON.stringify([name, kind, doseAmount, doseUnit, anchors, times, weekdays, ingredients, stock, remind, note]);
+  const [initial] = useState(snapshot);
+  const { allowLeave } = useUnsavedChangesGuard(snapshot !== initial);
+
   const toggleAnchor = (a: health.DoseAnchor) =>
     setAnchors((cur) => (cur.includes(a) ? cur.filter((x) => x !== a) : cur.length >= 6 ? cur : [...cur, a]));
   const toggleDay = (d: number) =>
@@ -137,6 +143,7 @@ function SupplementForm({ existing }: { existing?: SupplementRow }) {
       {
         onSuccess: () => {
           haptics.success();
+          allowLeave();
           router.back();
         },
         onError: () => {
@@ -160,6 +167,7 @@ function SupplementForm({ existing }: { existing?: SupplementRow }) {
     archive.mutate(existing.id, {
       onSuccess: () => {
         haptics.success();
+        allowLeave();
         router.back();
       },
       onError: () => haptics.error(),

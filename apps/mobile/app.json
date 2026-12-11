@@ -78,7 +78,8 @@
           "cameraPermission": "AuraFit dùng camera để chụp món ăn.",
           "microphonePermission": false
         }
-      ]
+      ],
+      ["expo-audio", { "microphonePermission": false, "recordAudioAndroid": false, "enableBackgroundPlayback": false }]
     ],
     "experiments": {
       "typedRoutes": true,

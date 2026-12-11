@@ -10,6 +10,8 @@ import { MeasureHistory, ToneLine } from '@/features/health/components/MeasurePa
 import { useAddMeasure, useDeleteMeasure, useExtrasItems, useMeasureSamples } from '@/features/health/tracking';
 import { useMyProfile } from '@/features/profile/api';
 import { useAuth } from '@/lib/auth';
+import { useUnsavedChangesGuard } from '@/lib/useUnsavedChangesGuard';
+import { sfx } from '@/lib/sfx';
 import { Button, Card, Chip, Screen, SegmentedControl, Text, TextField, haptics, spacing } from '@/ui';
 
 type Tab = 'bp' | 'waist' | 'labs';
@@ -55,6 +57,7 @@ function useSaveFeedback() {
     message,
     ok: () => {
       haptics.success();
+      sfx.play('pop');
       setMessage({ text: t('measures.saved'), error: false });
     },
     fail: (text?: string) => {
@@ -86,6 +89,7 @@ function BloodPressure() {
   const [sys, setSys] = useState('');
   const [dia, setDia] = useState('');
   const [pulse, setPulse] = useState('');
+  useUnsavedChangesGuard(!!(sys.trim() || dia.trim() || pulse.trim()));
 
   const readings = (samples.data ?? []).flatMap((s) => {
     const m = health.parseBpMetadata(s.metadata);
@@ -211,6 +215,7 @@ function Waist() {
   const remove = useDeleteMeasure();
   const fb = useSaveFeedback();
   const [cm, setCm] = useState('');
+  useUnsavedChangesGuard(cm.trim().length > 0);
 
   const sex = profile.data?.sex === 'male' || profile.data?.sex === 'female' ? profile.data.sex : null;
   const height = profile.data?.height_cm != null ? Number(profile.data.height_cm) : null;
@@ -312,6 +317,7 @@ function Labs() {
   const [refHigh, setRefHigh] = useState('');
   const [date, setDate] = useState(today);
   const [lab, setLab] = useState('');
+  useUnsavedChangesGuard(value.trim().length > 0);
 
   const pickTest = (next: health.LabTest) => {
     setTest(next);

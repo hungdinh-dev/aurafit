@@ -40,6 +40,7 @@ import {
 } from '@/features/appConfig/survey';
 import { useLanguage } from '@/i18n';
 import { useAuth } from '@/lib/auth';
+import { useUnsavedChangesGuard } from '@/lib/useUnsavedChangesGuard';
 import { Button, GroupedList, Screen, SkeletonRows, Text, TextField, dialog, haptics, spacing } from '@/ui';
 
 const LOCKED_COUNT = SURVEY_QUESTIONS.filter((q) => q.locked).length;
@@ -66,6 +67,7 @@ export default function AdminSurveyScreen() {
   const allowed = access.state === 'ok' && canEditConfig(access.role);
   const publisher = access.state === 'ok' && canPublishConfig(access.role);
   const ed = useSurveyEditor(allowed);
+  useUnsavedChangesGuard(ed.unsavedCount > 0);
   const save = useSaveDraft('survey');
   const discard = useDiscardDraft('survey');
   const publish = usePublishConfig('survey');

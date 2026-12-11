@@ -8,6 +8,8 @@ import { localToday } from '@/features/coach/lib/clock';
 import { useFormat } from '@/features/coach/lib/format';
 import { useAddMeasure, useMeasureSamples } from '@/features/health/tracking';
 import { useAuth } from '@/lib/auth';
+import { useUnsavedChangesGuard } from '@/lib/useUnsavedChangesGuard';
+import { sfx } from '@/lib/sfx';
 import {
   Button,
   Card,
@@ -39,6 +41,7 @@ export default function MoodScreen() {
   const [stress, setStress] = useState<health.MoodScore | null>(null);
   const [note, setNote] = useState('');
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
+  useUnsavedChangesGuard(mood != null || stress != null || note.trim().length > 0);
 
   const days = health.moodByDay(
     (samples.data ?? []).map((s) => ({
@@ -56,6 +59,7 @@ export default function MoodScreen() {
       {
         onSuccess: () => {
           haptics.success();
+          sfx.play('pop');
           setMessage({ text: t('health:mood.saved'), error: false });
           setMood(null);
           setStress(null);
@@ -192,6 +196,7 @@ function Breathing() {
         setStartedAt(null);
         setFinished(true);
         haptics.success();
+        sfx.play('chime');
       } else {
         setNow(ts);
       }

@@ -15,6 +15,7 @@ import i18n from '@/i18n';
 import { haptics } from '@/ui';
 
 import { useWorkoutStore, type RestState } from './store';
+import { sfx } from '@/lib/sfx';
 
 export const REST_STEP_SEC = 15;
 export const REST_MIN_SEC = 15;
@@ -127,7 +128,10 @@ export function useRestRemaining(): number | null {
   useEffect(() => {
     if (!rest) return;
     const msLeft = Math.max(0, rest.endsAt - Date.now());
-    const done = setTimeout(() => haptics.success(), msLeft);
+    const done = setTimeout(() => {
+      haptics.success();
+      sfx.play('chime');
+    }, msLeft);
     const clear = setTimeout(() => {
       if (useWorkoutStore.getState().rest?.endsAt === rest.endsAt) useWorkoutStore.getState().setRest(null);
     }, msLeft + 1500);

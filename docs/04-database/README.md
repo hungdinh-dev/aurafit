@@ -10,7 +10,7 @@ Database: **Supabase Postgres**. Mỗi chức năng có một file thiết kế 
 | [04-tasks.md](04-tasks.md) | Daily Tasks | TSK-* | v1 (thiết kế) |
 | [05-coach.md](05-coach.md) | Huấn luyện viên | COA-* | v1 (thiết kế) |
 | [06-workout.md](06-workout.md) | Tập luyện, thư viện bài tập, hồi phục cơ (vùng + phần cơ) | WRK-* | v1.3 (thiết kế) |
-| [seed/exercises_v1.csv](seed/exercises_v1.csv) | Dữ liệu khởi tạo | WRK-09 | 90 bài, 10 bài/nhóm cơ |
+| [seed/exercises_v1.csv](seed/exercises_v1.csv) | Dữ liệu khởi tạo | WRK-09 | 146 bài (90 gốc + 56 thêm 12/2026) |
 | [07-friends.md](07-friends.md) | Bạn bè | FRD-* | v1 (thiết kế) |
 | [CHANGELOG.md](CHANGELOG.md) | Toàn bộ | Lịch sử mọi phiên bản schema theo thời gian | – |
 

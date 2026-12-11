@@ -14,6 +14,7 @@ import { ExtrasSummary } from '@/features/nutrition/components/ExtrasSummary';
 import { useMyProfile } from '@/features/profile/api';
 import { useAuth } from '@/lib/auth';
 import { deviceTimeZone } from '@/lib/locale';
+import { useUnsavedChangesGuard } from '@/lib/useUnsavedChangesGuard';
 import { Button, Card, GroupedList, ListRow, Screen, SkeletonRows, Text, TextField, haptics, spacing, useTheme } from '@/ui';
 
 /** After this local time caffeine is counted as "late" (next to that night's sleep). */
@@ -43,6 +44,7 @@ export default function HeartScreen() {
   const [limitDraft, setLimitDraft] = useState<string | null>(null);
   const limitText = limitDraft ?? (limitMg != null ? String(limitMg) : '');
   const [limitMsg, setLimitMsg] = useState<{ text: string; error: boolean } | null>(null);
+  useUnsavedChangesGuard(limitDraft != null && limitDraft.trim() !== (limitMg != null ? String(limitMg) : ''));
 
   const all = items.data ?? [];
   const todayItems = all.filter((i) => i.local_date === today);

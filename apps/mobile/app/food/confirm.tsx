@@ -12,7 +12,9 @@ import { DraftEditor, DraftEditorSkeleton, useDraftEditing } from '@/features/nu
 import { Reveal, SCREEN_GAP, useWasLoading } from '@/features/nutrition/components/loading';
 import { compressMealPhoto, useMealDraft } from '@/features/nutrition/draft';
 import { useAuth } from '@/lib/auth';
+import { useUnsavedChangesGuard } from '@/lib/useUnsavedChangesGuard';
 import { Button, Card, Chip, Screen, SkeletonGroup, SkeletonText, Text, haptics, radii, spacing, useTheme } from '@/ui';
+import { sfx } from '@/lib/sfx';
 
 type Stage = 'idle' | 'uploading' | 'analyzing';
 
@@ -65,6 +67,8 @@ export default function ConfirmMealScreen() {
   const busy = pipeline.isPending;
   // First analysis: the result's shape pulses under the status line. A re-analysis keeps the draft.
   const firstRun = busy && !draft;
+  // An analysed photo is lost if the user leaves without saving.
+  const { allowLeave } = useUnsavedChangesGuard(!!draft || busy);
   const fade = useWasLoading(firstRun);
   const confidencePct = draft?.confidence != null ? Math.round(draft.confidence * 100) : null;
   const error = pipeline.error;
@@ -83,6 +87,8 @@ export default function ConfirmMealScreen() {
       {
         onSuccess: () => {
           haptics.success();
+          sfx.play('pop');
+          allowLeave();
           clear();
           router.back();
         },

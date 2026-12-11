@@ -11,6 +11,7 @@ jest.mock('expo-notifications', () => ({
   SchedulableTriggerInputTypes: { TIME_INTERVAL: 'timeInterval' },
 }));
 jest.mock('@/ui', () => ({ haptics: { success: jest.fn() } }));
+jest.mock('@/lib/sfx', () => ({ sfx: { play: jest.fn(), preload: jest.fn() } }));
 jest.mock('@/i18n', () => ({ __esModule: true, default: { t: (key: string) => key } }));
 
 const notifications = jest.mocked(Notifications);

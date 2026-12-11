@@ -33,6 +33,8 @@ export function similarity(a: Exercise, b: Exercise): number {
   const overlap = a.secondaryMuscles.filter((m) => b.secondaryMuscles.includes(m)).length;
   score += overlap * 0.5;
   score -= Math.abs(LEVEL_RANK[a.level] - LEVEL_RANK[b.level]) * 0.5;
+  // "Machine busy": a variation on the same implement is usually the same station, so prefer another one.
+  if (a.equipment === b.equipment && a.equipment !== 'bodyweight') score -= 2;
   return score;
 }
 

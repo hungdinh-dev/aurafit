@@ -40,6 +40,7 @@ import {
   radii,
   spacing,
 } from '@/ui';
+import { sfx } from '@/lib/sfx';
 
 const LENGTHS = ['25', '50', '90'] as const;
 /** Local notifications exist only in the native app; on web the screen stays on instead (W4: Web Push). */
@@ -140,6 +141,7 @@ export default function FocusScreen() {
     clearFocusSession();
     cancelNotification(s.notificationId);
     haptics.heavy();
+    sfx.play('fanfare');
     if (s.sessionId) finish.mutate({ sessionId: s.sessionId, completed: true });
     if (s.taskId) {
       const value = s.doneBefore + 1;

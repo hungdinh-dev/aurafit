@@ -89,3 +89,59 @@ lying_leg_curl,Lying Leg Curl,Móc đùi nằm máy,legs,hamstrings,calves,machi
 romanian_deadlift,Romanian Deadlift,Romanian deadlift (RDL),legs,hamstrings,glutes|lower_back,barbell,compound,intermediate,reps,no
 walking_lunge,Walking Lunge,Chùng chân bước,legs,quads,glutes|hamstrings,dumbbell,compound,beginner,reps,yes
 calf_raise,Standing Calf Raise,Nhón bắp chân,legs,calves,,bodyweight,isolation,beginner,reps,yes
+decline_barbell_bench_press,Decline Barbell Bench Press,Đẩy ngực dốc xuống tạ đòn,chest,chest,front_delts|triceps,barbell,compound,intermediate,reps,no
+smith_machine_bench_press,Smith Machine Bench Press,Đẩy ngực máy Smith,chest,chest,front_delts|triceps,smith_machine,compound,beginner,reps,no
+incline_cable_fly,Incline Cable Fly,Ép ngực cáp dốc lên,chest,chest,front_delts,cable,isolation,intermediate,reps,no
+band_chest_press,Band Chest Press,Đẩy ngực dây kháng lực,chest,chest,front_delts|triceps,band,compound,beginner,reps,yes
+incline_push_up,Incline Push-Up,Hít đất tay đặt cao,chest,chest,front_delts|triceps,bodyweight,compound,beginner,reps,yes
+decline_push_up,Decline Push-Up,Hít đất chân đặt cao,chest,chest,front_delts|triceps,bodyweight,compound,intermediate,reps,yes
+kettlebell_floor_press,Kettlebell Floor Press,Đẩy ngực tạ ấm trên sàn,chest,chest,triceps|front_delts,kettlebell,compound,beginner,reps,yes
+straight_arm_pulldown,Straight-Arm Pulldown,Kéo cáp tay thẳng,back,lats,upper_back,cable,isolation,beginner,reps,no
+close_grip_lat_pulldown,Close-Grip Lat Pulldown,Kéo xô tay hẹp,back,lats,biceps|upper_back,cable,compound,beginner,reps,no
+chest_supported_dumbbell_row,Chest-Supported Dumbbell Row,Chèo tạ đơn tựa ngực,back,upper_back,lats|rear_delts|biceps,dumbbell,compound,beginner,reps,yes
+machine_row,Machine Row,Chèo lưng bằng máy,back,upper_back,lats|biceps|rear_delts,machine,compound,beginner,reps,no
+kettlebell_row,Kettlebell Row,Chèo tạ ấm một tay,back,lats,upper_back|biceps|rear_delts,kettlebell,compound,beginner,reps,yes
+band_lat_pulldown,Band Lat Pulldown,Kéo xô dây kháng lực,back,lats,biceps|upper_back,band,compound,beginner,reps,yes
+rack_pull,Rack Pull,Kéo tạ đòn từ giá,back,lower_back,glutes|traps|hamstrings,barbell,compound,intermediate,reps,no
+good_morning,Good Morning,Cúi chào tạ đòn,back,lower_back,hamstrings|glutes,barbell,compound,intermediate,reps,no
+back_extension,Back Extension,Ưỡn lưng trên ghế La Mã,back,lower_back,glutes|hamstrings,bodyweight,isolation,beginner,reps,no
+barbell_shrug,Barbell Shrug,Nhún vai tạ đòn,back,traps,forearms,barbell,isolation,beginner,reps,no
+dumbbell_shrug,Dumbbell Shrug,Nhún vai tạ đơn,back,traps,forearms,dumbbell,isolation,beginner,reps,yes
+kettlebell_overhead_press,Kettlebell Overhead Press,Đẩy vai tạ ấm một tay,shoulders,front_delts,side_delts|triceps,kettlebell,compound,beginner,reps,yes
+smith_machine_shoulder_press,Smith Machine Shoulder Press,Đẩy vai máy Smith,shoulders,front_delts,side_delts|triceps,smith_machine,compound,beginner,reps,no
+landmine_press,Landmine Press,Đẩy tạ đòn landmine,shoulders,front_delts,chest|triceps,barbell,compound,beginner,reps,no
+upright_row,Barbell Upright Row,Kéo tạ đòn dọc thân,shoulders,side_delts,traps|front_delts|biceps,barbell,compound,intermediate,reps,no
+dumbbell_rear_delt_fly,Dumbbell Rear Delt Fly,Bay vai sau tạ đơn,shoulders,rear_delts,upper_back|traps,dumbbell,isolation,beginner,reps,yes
+machine_lateral_raise,Machine Lateral Raise,Nâng vai ngang bằng máy,shoulders,side_delts,,machine,isolation,beginner,reps,no
+band_lateral_raise,Band Lateral Raise,Nâng vai ngang dây kháng lực,shoulders,side_delts,traps,band,isolation,beginner,reps,yes
+cable_rope_hammer_curl,Cable Rope Hammer Curl,Cuốn búa cáp dây thừng,biceps,biceps,forearms,cable,isolation,beginner,reps,no
+bayesian_cable_curl,Bayesian Cable Curl,Cuốn cáp từ sau lưng,biceps,biceps,,cable,isolation,intermediate,reps,no
+machine_preacher_curl,Machine Preacher Curl,Cuốn tay trước bằng máy,biceps,biceps,forearms,machine,isolation,beginner,reps,no
+kettlebell_curl,Kettlebell Curl,Cuốn tạ ấm,biceps,biceps,forearms,kettlebell,isolation,beginner,reps,yes
+machine_dip,Seated Dip Machine,Ấn dip bằng máy,triceps,triceps,chest|front_delts,machine,compound,beginner,reps,no
+smith_machine_close_grip_press,Smith Machine Close-Grip Press,Đẩy tay hẹp máy Smith,triceps,triceps,chest|front_delts,smith_machine,compound,beginner,reps,no
+kettlebell_overhead_extension,Kettlebell Overhead Triceps Extension,Duỗi tay sau tạ ấm qua đầu,triceps,triceps,,kettlebell,isolation,beginner,reps,yes
+band_overhead_extension,Band Overhead Triceps Extension,Duỗi tay sau dây kháng lực qua đầu,triceps,triceps,,band,isolation,beginner,reps,yes
+reverse_cable_curl,Reverse Cable Curl,Cuốn ngược cáp,forearms,forearms,biceps,cable,isolation,beginner,reps,no
+ab_wheel_rollout,Ab Wheel Rollout,Lăn bánh xe bụng,abs,abs,obliques|lats,bodyweight,compound,intermediate,reps,yes
+hollow_body_hold,Hollow Body Hold,Giữ thân lõm,abs,abs,,bodyweight,isolation,beginner,time,yes
+v_up,V-Up,Gập người chữ V,abs,abs,,bodyweight,isolation,intermediate,reps,yes
+machine_crunch,Machine Crunch,Gập bụng bằng máy,abs,abs,,machine,isolation,beginner,reps,no
+pallof_press,Cable Pallof Press,Chống xoay cáp (Pallof),abs,obliques,abs,cable,isolation,beginner,reps,no
+cable_woodchop,Cable Woodchop,Chặt gỗ bằng cáp,abs,obliques,abs,cable,isolation,beginner,reps,no
+turkish_get_up,Turkish Get-Up,Đứng dậy kiểu Thổ Nhĩ Kỳ,abs,abs,front_delts|glutes|obliques,kettlebell,compound,advanced,reps,yes
+smith_machine_hip_thrust,Smith Machine Hip Thrust,Đẩy hông máy Smith,glutes,glutes,hamstrings,smith_machine,compound,beginner,reps,no
+kettlebell_sumo_deadlift,Kettlebell Sumo Deadlift,Deadlift sumo tạ ấm,glutes,glutes,adductors|hamstrings|quads,kettlebell,compound,beginner,reps,yes
+cable_pull_through,Cable Pull-Through,Kéo cáp qua háng,glutes,glutes,hamstrings,cable,compound,beginner,reps,no
+banded_glute_bridge,Banded Glute Bridge,Cầu mông với dây kháng lực,glutes,glutes,hamstrings,band,isolation,beginner,reps,yes
+hack_squat,Hack Squat,Squat máy hack,legs,quads,glutes,machine,compound,intermediate,reps,no
+bodyweight_squat,Bodyweight Squat,Squat không tạ,legs,quads,glutes,bodyweight,compound,beginner,reps,yes
+jump_squat,Jump Squat,Squat bật nhảy,legs,quads,glutes|calves,bodyweight,compound,intermediate,reps,yes
+wall_sit,Wall Sit,Ngồi tựa tường,legs,quads,glutes,bodyweight,isolation,beginner,time,yes
+dumbbell_reverse_lunge,Dumbbell Reverse Lunge,Bước lùi tạ đơn,legs,quads,glutes|hamstrings,dumbbell,compound,beginner,reps,yes
+dumbbell_romanian_deadlift,Dumbbell Romanian Deadlift,Romanian deadlift tạ đơn,legs,hamstrings,glutes|lower_back,dumbbell,compound,beginner,reps,yes
+seated_leg_curl,Seated Leg Curl,Móc đùi sau ngồi máy,legs,hamstrings,,machine,isolation,beginner,reps,no
+nordic_curl,Nordic Hamstring Curl,Gập đùi sau kiểu Nordic,legs,hamstrings,glutes,bodyweight,isolation,advanced,reps,yes
+seated_calf_raise,Seated Calf Raise,Nhón bắp chân ngồi máy,legs,calves,,machine,isolation,beginner,reps,no
+hip_adduction_machine,Hip Adduction Machine,Khép đùi bằng máy,legs,adductors,,machine,isolation,beginner,reps,no
+smith_machine_lunge,Smith Machine Split Squat,Chùng chân máy Smith,legs,quads,glutes|hamstrings,smith_machine,compound,beginner,reps,no
