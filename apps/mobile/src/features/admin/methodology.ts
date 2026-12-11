@@ -1,6 +1,6 @@
 import { coach, health, nutrition, workout } from '@aurafit/core';
 
-import type { LocalText } from '@/features/appConfig/survey';
+import { pickText, type Lang, type LocalText } from '@/features/appConfig/survey';
 import { GAIN_TARGET_MAX_SHARE, HEALTHY_BMI, HEIGHT_RANGE, WEIGHT_RANGE, AGE_RANGE } from '@/features/onboarding/draft';
 import { PLAN_WEEKS } from '@/features/onboarding/plan';
 
@@ -36,7 +36,14 @@ export type MethodItem = {
   status: MethodStatus;
 };
 
-export type MethodGroup = { id: string; title: LocalText; note?: LocalText; items: MethodItem[] };
+export type MethodGroup = {
+  id: string;
+  /** Tab label. */
+  short: LocalText;
+  title: LocalText;
+  note?: LocalText;
+  items: MethodItem[];
+};
 
 const L = (vi: string, en: string): LocalText => ({ vi, en });
 const pct = (x: number) => `${Math.round(x * 1000) / 10}%`;
@@ -52,7 +59,10 @@ const S = coach.STRICTNESS_RULES;
 const PILLARS = coach.PILLAR_MAX;
 const RW = workout.READINESS_WEIGHTS;
 const MUSCLES = Object.values(workout.MUSCLES);
-const hoursOf = (h: number) => MUSCLES.filter((m) => m.baseRecoveryHours === h).map((m) => m.code).join(', ');
+const hoursOf = (h: number) =>
+  MUSCLES.filter((m) => m.baseRecoveryHours === h)
+    .map((m) => m.code)
+    .join(', ');
 const RECOVERY_HOURS = [...new Set(MUSCLES.map((m) => m.baseRecoveryHours))].sort((a, b) => b - a);
 const FOOD_COUNT = nutrition.FOOD_DB.length;
 const EXERCISE_COUNT = workout.EXERCISES.length;
@@ -62,6 +72,7 @@ export const METHOD_GROUPS: MethodGroup[] = [
   // -------------------------------------------------------------------------------------------
   {
     id: 'energy',
+    short: L('Năng lượng', 'Energy'),
     title: L('Năng lượng: BMR, TDEE, calo mục tiêu', 'Energy: BMR, TDEE, calorie target'),
     items: [
       {
@@ -86,9 +97,15 @@ export const METHOD_GROUPS: MethodGroup[] = [
             'The −78 constant for unknown sex is the midpoint of +5 and −161, chosen by AuraFit.',
           ),
         ],
-        usedIn: L('Trang kế hoạch sau khảo sát, công cụ TDEE, mức calo tối thiểu.', 'Plan page after the survey, TDEE tool, calorie floor.'),
+        usedIn: L(
+          'Trang kế hoạch sau khảo sát, công cụ TDEE, mức calo tối thiểu.',
+          'Plan page after the survey, TDEE tool, calorie floor.',
+        ),
         sources: [
-          { label: 'Mifflin et al., Am J Clin Nutr 1990;51:241–7', url: 'https://pubmed.ncbi.nlm.nih.gov/2305711/' },
+          {
+            label: 'Mifflin et al., Am J Clin Nutr 1990;51:241–7',
+            url: 'https://pubmed.ncbi.nlm.nih.gov/2305711/',
+          },
         ],
         code: [`${CORE}/nutrition/energy.ts`, `${APP}/src/features/onboarding/draft.ts`],
         status: 'sourced',
@@ -114,7 +131,9 @@ export const METHOD_GROUPS: MethodGroup[] = [
         usedIn: L('Công cụ TDEE (Cài đặt → Công cụ).', 'TDEE tool (Settings → Tools).'),
         sources: [
           { label: 'McArdle, Katch & Katch, Exercise Physiology' },
-          { label: 'Frankenfield et al., J Am Diet Assoc 2005;105:775–89 (sai số ±10%)' },
+          {
+            label: 'Frankenfield et al., J Am Diet Assoc 2005;105:775–89 (sai số ±10%)',
+          },
           { label: 'ACE body-fat classification' },
         ],
         code: [`${CORE}/nutrition/calculator.ts`],
@@ -123,7 +142,10 @@ export const METHOD_GROUPS: MethodGroup[] = [
       {
         id: 'tdee',
         title: L('TDEE – năng lượng cả ngày', 'TDEE – total daily energy'),
-        summary: L('BMR nhân hệ số vận động chọn trong khảo sát, làm tròn tới 1 kcal.', 'BMR times the activity factor chosen in the survey, rounded to 1 kcal.'),
+        summary: L(
+          'BMR nhân hệ số vận động chọn trong khảo sát, làm tròn tới 1 kcal.',
+          'BMR times the activity factor chosen in the survey, rounded to 1 kcal.',
+        ),
         formula: [
           'TDEE = round(BMR × factor)',
           `factor: sedentary ${AF.sedentary} · light ${AF.light} · moderate ${AF.moderate} · active ${AF.active} · very_active ${AF.very_active}`,
@@ -139,7 +161,11 @@ export const METHOD_GROUPS: MethodGroup[] = [
           ),
         ],
         usedIn: L('Trang kế hoạch, công cụ TDEE, mục tiêu calo mỗi ngày.', 'Plan page, TDEE tool, daily calorie target.'),
-        sources: [{ label: 'McArdle, Katch & Katch, Exercise Physiology (hệ số như Harris–Benedict cổ điển)' }],
+        sources: [
+          {
+            label: 'McArdle, Katch & Katch, Exercise Physiology (hệ số như Harris–Benedict cổ điển)',
+          },
+        ],
         code: [`${CORE}/nutrition/energy.ts`, `${APP}/src/features/appConfig/survey.ts`],
         status: 'sourced',
       },
@@ -195,9 +221,14 @@ export const METHOD_GROUPS: MethodGroup[] = [
             `"Faster than advised" warning above ${pct(nutrition.MAX_ADVISED_LOSS_SHARE_PER_WEEK)} loss or ${pct(nutrition.MAX_ADVISED_GAIN_SHARE_PER_WEEK)} gain of body weight per week (Helms 2014, Aragon).`,
           ),
         ],
-        usedIn: L('Mọi mục tiêu calo (khảo sát, công cụ TDEE, chỉnh hằng tuần).', 'Every calorie target (survey, TDEE tool, weekly adjustment).'),
+        usedIn: L(
+          'Mọi mục tiêu calo (khảo sát, công cụ TDEE, chỉnh hằng tuần).',
+          'Every calorie target (survey, TDEE tool, weekly adjustment).',
+        ),
         sources: [
-          { label: 'NHLBI – dẫn trong docs/01-discovery/research/01-dinh-duong-va-may-tinh.md [S23]' },
+          {
+            label: 'NHLBI – dẫn trong docs/01-discovery/research/01-dinh-duong-va-may-tinh.md [S23]',
+          },
           { label: 'Helms et al., IJSNEM 2014' },
         ],
         code: [`${CORE}/nutrition/energy.ts`, `${CORE}/nutrition/calculator.ts`],
@@ -227,7 +258,9 @@ export const METHOD_GROUPS: MethodGroup[] = [
         ],
         usedIn: L('Câu tốc độ trong khảo sát, trang kế hoạch.', 'Pace question in the survey, plan page.'),
         sources: [
-          { label: 'WHO expert consultation, BMI for Asian populations, Lancet 2004' },
+          {
+            label: 'WHO expert consultation, BMI for Asian populations, Lancet 2004',
+          },
           { label: 'ACE body-fat classification' },
           { label: 'Helms et al., IJSNEM 2014' },
           { label: 'Alan Aragon – hướng dẫn tốc độ tăng cơ' },
@@ -258,7 +291,11 @@ export const METHOD_GROUPS: MethodGroup[] = [
           ),
         ],
         usedIn: L('Nhận xét hằng tuần, mục tiêu calo từ tuần sau.', 'Weekly review, calorie target from the next week.'),
-        sources: [{ label: 'FAO/WHO/UNU, Human energy requirements, 2004 (giới hạn 1,1–2,5 × BMR)' }],
+        sources: [
+          {
+            label: 'FAO/WHO/UNU, Human energy requirements, 2004 (giới hạn 1,1–2,5 × BMR)',
+          },
+        ],
         code: [`${CORE}/health/adaptiveTdee.ts`, `${SB}/functions/weekly-review/`],
         status: 'rule',
       },
@@ -291,6 +328,7 @@ export const METHOD_GROUPS: MethodGroup[] = [
   // -------------------------------------------------------------------------------------------
   {
     id: 'body',
+    short: L('Cơ thể', 'Body'),
     title: L('Cơ thể và cân nặng', 'Body and weight'),
     items: [
       {
@@ -365,7 +403,10 @@ export const METHOD_GROUPS: MethodGroup[] = [
           'Trung bình trượt hàm mũ để cân nặng hằng ngày bớt nhiễu (nước, muối, giờ cân).',
           'Exponential moving average that smooths daily noise (water, salt, time of weighing).',
         ),
-        formula: ['trend = trend_prev + 0.1 × (today − trend_prev)', 'rate = least-squares slope over 28 days (≥ 4 weigh-ins over ≥ 14 days)'],
+        formula: [
+          'trend = trend_prev + 0.1 × (today − trend_prev)',
+          'rate = least-squares slope over 28 days (≥ 4 weigh-ins over ≥ 14 days)',
+        ],
         details: [
           L(
             'Trên máy: giá trị mỗi ngày là trung bình các lần cân trong ngày. ⚠ Máy chủ (close-day) lại lấy lần cân cuối ngày, nên hai nơi có thể lệch nhẹ.',
@@ -373,7 +414,11 @@ export const METHOD_GROUPS: MethodGroup[] = [
           ),
         ],
         usedIn: L('Sức khoẻ → Cân nặng, TDEE thích ứng.', 'Health → Weight, adaptive TDEE.'),
-        sources: [{ label: 'John Walker, The Hacker’s Diet (trung bình trượt α = 0,1)' }],
+        sources: [
+          {
+            label: 'John Walker, The Hacker’s Diet (trung bình trượt α = 0,1)',
+          },
+        ],
         code: [`${CORE}/health/weightTrend.ts`, `${SB}/functions/close-day/load.ts`],
         status: 'sourced',
       },
@@ -383,12 +428,16 @@ export const METHOD_GROUPS: MethodGroup[] = [
   // -------------------------------------------------------------------------------------------
   {
     id: 'nutrients',
+    short: L('Dinh dưỡng', 'Nutrients'),
     title: L('Đạm, béo, tinh bột, nước', 'Protein, fat, carbs, water'),
     items: [
       {
         id: 'protein',
         title: L('Đạm', 'Protein'),
-        summary: L('Gam đạm theo kg cân nặng tham chiếu, cao nhất khi giảm mỡ.', 'Grams per kg of reference weight, highest when losing fat.'),
+        summary: L(
+          'Gam đạm theo kg cân nặng tham chiếu, cao nhất khi giảm mỡ.',
+          'Grams per kg of reference weight, highest when losing fat.',
+        ),
         formula: [
           `protein[g] = g/kg × refWeight · lose ${nutrition.PROTEIN_G_PER_KG.lose_fat} · maintain ${nutrition.PROTEIN_G_PER_KG.maintain} · gain ${nutrition.PROTEIN_G_PER_KG.gain_muscle}`,
           'refWeight = min(weight, weight at BMI 25)',
@@ -404,7 +453,9 @@ export const METHOD_GROUPS: MethodGroup[] = [
         sources: [
           { label: 'Morton et al., Br J Sports Med 2018' },
           { label: 'Helms et al., IJSNEM 2014' },
-          { label: 'ISSN position stand, Jäger et al. 2017 (cân nặng tham chiếu)' },
+          {
+            label: 'ISSN position stand, Jäger et al. 2017 (cân nặng tham chiếu)',
+          },
         ],
         code: [`${CORE}/nutrition/targets.ts`],
         status: 'sourced',
@@ -412,21 +463,31 @@ export const METHOD_GROUPS: MethodGroup[] = [
       {
         id: 'fat-carbs',
         title: L('Chất béo và tinh bột', 'Fat and carbohydrate'),
-        summary: L('Béo lấy mức lớn hơn giữa 0,6 g/kg và 25% calo; tinh bột là phần calo còn lại.', 'Fat is the larger of 0.6 g/kg and 25% of calories; carbs fill the rest.'),
+        summary: L(
+          'Béo lấy mức lớn hơn giữa 0,6 g/kg và 25% calo; tinh bột là phần calo còn lại.',
+          'Fat is the larger of 0.6 g/kg and 25% of calories; carbs fill the rest.',
+        ),
         formula: [
           `fat[g] = max(${nutrition.FAT_MIN_G_PER_KG} × refWeight, ${pct(nutrition.FAT_DEFAULT_SHARE)} × kcal / 9)`,
           'carbs[g] = max(0, (kcal − 4·protein − 9·fat) / 4)',
         ],
         details: [L('0,6 g/kg béo tối thiểu theo tài liệu nội bộ.', 'The 0.6 g/kg fat minimum comes from the internal doc.')],
         usedIn: L('Trang kế hoạch, Nhật ký.', 'Plan page, Diary.'),
-        sources: [{ label: 'IOM, Dietary Reference Intakes for Energy and Macronutrients, 2005 (AMDR béo 20–35%)' }],
+        sources: [
+          {
+            label: 'IOM, Dietary Reference Intakes for Energy and Macronutrients, 2005 (AMDR béo 20–35%)',
+          },
+        ],
         code: [`${CORE}/nutrition/targets.ts`],
         status: 'sourced',
       },
       {
         id: 'limits',
         title: L('Đường, chất xơ, natri', 'Sugar, fibre, sodium'),
-        summary: L('Giới hạn đường bổ sung và natri, mục tiêu chất xơ theo calo.', 'Limits for added sugar and sodium, fibre target per calories.'),
+        summary: L(
+          'Giới hạn đường bổ sung và natri, mục tiêu chất xơ theo calo.',
+          'Limits for added sugar and sodium, fibre target per calories.',
+        ),
         formula: [
           `sugar[g] ≤ floor(${pct(nutrition.SUGAR_MAX_SHARE)} × kcal / 4)`,
           `fibre[g] = round(kcal / 1000 × ${nutrition.FIBER_G_PER_1000_KCAL})`,
@@ -434,9 +495,15 @@ export const METHOD_GROUPS: MethodGroup[] = [
         ],
         usedIn: L('Nhật ký (chi tiết dinh dưỡng), điểm ngày (đường).', 'Diary (nutrient details), daily score (sugar).'),
         sources: [
-          { label: 'WHO Guideline: Sugars intake for adults and children, 2015' },
-          { label: 'IOM DRI 2005 / Dietary Guidelines for Americans (14 g/1.000 kcal)' },
-          { label: 'WHO Guideline: Sodium intake for adults and children, 2012' },
+          {
+            label: 'WHO Guideline: Sugars intake for adults and children, 2015',
+          },
+          {
+            label: 'IOM DRI 2005 / Dietary Guidelines for Americans (14 g/1.000 kcal)',
+          },
+          {
+            label: 'WHO Guideline: Sodium intake for adults and children, 2012',
+          },
         ],
         code: [`${CORE}/nutrition/targets.ts`],
         status: 'sourced',
@@ -462,7 +529,11 @@ export const METHOD_GROUPS: MethodGroup[] = [
           ),
         ],
         usedIn: L('Hôm nay (nước), trang kế hoạch, điểm ngày.', 'Today (water), plan page, daily score.'),
-        sources: [{ label: 'EFSA, Scientific Opinion on Dietary Reference Values for water, 2010 (chỉ khoảng 1,5–4 L)' }],
+        sources: [
+          {
+            label: 'EFSA, Scientific Opinion on Dietary Reference Values for water, 2010 (chỉ khoảng 1,5–4 L)',
+          },
+        ],
         code: [`${CORE}/health/water.ts`, `${SB}/functions/close-day/load.ts`],
         status: 'missing',
       },
@@ -472,6 +543,7 @@ export const METHOD_GROUPS: MethodGroup[] = [
   // -------------------------------------------------------------------------------------------
   {
     id: 'foods',
+    short: L('Món ăn', 'Foods'),
     title: L('Món ăn và dữ liệu dinh dưỡng', 'Foods and nutrition data'),
     note: L('Mọi số calo của món ăn đều là ước tính.', 'Every food calorie number is an estimate.'),
     items: [
@@ -498,8 +570,13 @@ export const METHOD_GROUPS: MethodGroup[] = [
         ],
         usedIn: L('Thêm món → Tìm món, Ăn gì bây giờ.', 'Add food → Search, What to eat now.'),
         sources: [
-          { label: 'Viện Dinh dưỡng – Bảng thành phần thực phẩm Việt Nam (ghi chung, không theo từng món)' },
-          { label: 'USDA FoodData Central (ghi chung, không theo từng món)', url: 'https://fdc.nal.usda.gov/' },
+          {
+            label: 'Viện Dinh dưỡng – Bảng thành phần thực phẩm Việt Nam (ghi chung, không theo từng món)',
+          },
+          {
+            label: 'USDA FoodData Central (ghi chung, không theo từng món)',
+            url: 'https://fdc.nal.usda.gov/',
+          },
         ],
         code: [`${CORE}/nutrition/foodDb.ts`],
         status: 'missing',
@@ -531,7 +608,11 @@ export const METHOD_GROUPS: MethodGroup[] = [
         ],
         usedIn: L('Chụp bữa ăn, Gõ món.', 'Snap a meal, Type a dish.'),
         sources: [{ label: 'Google Gemini (ước tính của AI, không phải số đo)' }],
-        code: [`${SB}/functions/analyze-meal/`, `${SB}/functions/analyze-text/`, `${SB}/functions/_shared/prompts/meal-analysis.ts`],
+        code: [
+          `${SB}/functions/analyze-meal/`,
+          `${SB}/functions/analyze-text/`,
+          `${SB}/functions/_shared/prompts/meal-analysis.ts`,
+        ],
         status: 'rule',
       },
       {
@@ -548,7 +629,12 @@ export const METHOD_GROUPS: MethodGroup[] = [
           ),
         ],
         usedIn: L('Thêm món → Mã vạch.', 'Add food → Barcode.'),
-        sources: [{ label: 'Open Food Facts (dự kiến, chưa làm)', url: 'https://world.openfoodfacts.org/' }],
+        sources: [
+          {
+            label: 'Open Food Facts (dự kiến, chưa làm)',
+            url: 'https://world.openfoodfacts.org/',
+          },
+        ],
         code: [`${APP}/app/food/barcode.tsx`, `${SB}/migrations/20261113000300_nutrition_init.sql`],
         status: 'missing',
       },
@@ -571,6 +657,7 @@ export const METHOD_GROUPS: MethodGroup[] = [
   // -------------------------------------------------------------------------------------------
   {
     id: 'plans',
+    short: L('Kế hoạch & tập', 'Plans & training'),
     title: L('Kế hoạch và tập luyện', 'Plans and training'),
     note: L(
       'Phần lớn trích dẫn [1]–[20] trong code tập luyện chưa được đối chiếu DOI (docs/02-features/feature-backlog.md).',
@@ -593,10 +680,7 @@ export const METHOD_GROUPS: MethodGroup[] = [
             'Buổi tập lấy đúng các ngày chọn ở câu 8; chưa tập thì 2 buổi tại nhà.',
             'Workouts use the days picked in question 8; people who do not train yet get 2 home sessions.',
           ),
-          L(
-            'Đây là quy tắc sản phẩm của AuraFit, chưa có nguồn.',
-            'These are AuraFit product rules, no source.',
-          ),
+          L('Đây là quy tắc sản phẩm của AuraFit, chưa có nguồn.', 'These are AuraFit product rules, no source.'),
         ],
         usedIn: L('Trang kế hoạch sau khảo sát.', 'Plan page after the survey.'),
         sources: [],
@@ -670,7 +754,9 @@ export const METHOD_GROUPS: MethodGroup[] = [
         sources: [
           { label: 'LeSuer et al. 1997 [18] (công thức 1RM)' },
           { label: 'Helms et al. 2016 [5]; Zourdos et al. 2016 [4] (RIR)' },
-          { label: 'Schoenfeld et al. 2016; Grgic et al. 2018 [15][16] (nghỉ giữa hiệp)' },
+          {
+            label: 'Schoenfeld et al. 2016; Grgic et al. 2018 [15][16] (nghỉ giữa hiệp)',
+          },
           { label: 'Ebben et al., J Strength Cond Res 2011 (chống đẩy)' },
         ],
         code: [`${CORE}/workout/oneRm.ts`, `${CORE}/workout/autoregulation.ts`, `${CORE}/workout/restDefaults.ts`],
@@ -697,6 +783,7 @@ export const METHOD_GROUPS: MethodGroup[] = [
   // -------------------------------------------------------------------------------------------
   {
     id: 'coach',
+    short: L('Điểm & HLV', 'Score & coach'),
     title: L('Điểm ngày, huấn luyện viên, phục hồi', 'Daily score, coach, recovery'),
     note: L(
       'Các ngưỡng ở đây là giá trị khởi đầu, ghi trong code là "chỉnh lại sau 2 tuần beta".',
@@ -730,7 +817,10 @@ export const METHOD_GROUPS: MethodGroup[] = [
       {
         id: 'strictness',
         title: L('Mức khắt khe của huấn luyện viên', 'Coach strictness'),
-        summary: L('Người dùng chọn trong khảo sát (câu 10). Quyết định calo được lệch bao nhiêu và giữ chuỗi từ bao nhiêu điểm.', 'Chosen in the survey (question 10). Sets the calorie tolerance and the score that keeps the streak.'),
+        summary: L(
+          'Người dùng chọn trong khảo sát (câu 10). Quyết định calo được lệch bao nhiêu và giữ chuỗi từ bao nhiêu điểm.',
+          'Chosen in the survey (question 10). Sets the calorie tolerance and the score that keeps the streak.',
+        ),
         formula: [
           `kcal ±: gentle ${pct(S.gentle.kcalTolerance)} · standard ${pct(S.standard.kcalTolerance)} · hardcore ${pct(S.hardcore.kcalTolerance)}`,
           `streak from: ${S.gentle.passThreshold} · ${S.standard.passThreshold} · ${S.hardcore.passThreshold} points · excellent day ${S.standard.excellentThreshold}`,
@@ -795,10 +885,17 @@ export const METHOD_GROUPS: MethodGroup[] = [
       {
         id: 'sleep',
         title: L('Giấc ngủ', 'Sleep'),
-        summary: L('Số giờ ngủ khuyến nghị theo tuổi; giờ thức được tính đúng giờ nếu lệch không quá 30 phút.', 'Recommended hours by age; wake-up counts as on time within 30 minutes.'),
+        summary: L(
+          'Số giờ ngủ khuyến nghị theo tuổi; giờ thức được tính đúng giờ nếu lệch không quá 30 phút.',
+          'Recommended hours by age; wake-up counts as on time within 30 minutes.',
+        ),
         formula: ['6–13 y: 9–11 h · 14–17 y: 8–10 h · 18–64 y: 7–9 h · 65+ y: 7–8 h'],
         usedIn: L('Sức khoẻ → Giấc ngủ, điểm ngày.', 'Health → Sleep, daily score.'),
-        sources: [{ label: 'National Sleep Foundation – Hirshkowitz et al., Sleep Health 2015' }],
+        sources: [
+          {
+            label: 'National Sleep Foundation – Hirshkowitz et al., Sleep Health 2015',
+          },
+        ],
         code: [`${CORE}/health/sleep.ts`],
         status: 'sourced',
       },
@@ -811,7 +908,9 @@ export const METHOD_GROUPS: MethodGroup[] = [
         ),
         formula: [
           'HRmax = 208 − 0.7 × age (override 100–230 bpm)',
-          `zones (% HRmax): ${Object.values(health.HR_ZONE_FLOOR).map((z) => Math.round(z * 100)).join(' · ')}`,
+          `zones (% HRmax): ${Object.values(health.HR_ZONE_FLOOR)
+            .map((z) => Math.round(z * 100))
+            .join(' · ')}`,
           'kcal = MET × weight[kg] × hours',
           `weekly goal ${health.WHO_WEEKLY_TARGET_MIN} min moderate-equivalent (vigorous counts double)`,
         ],
@@ -824,8 +923,12 @@ export const METHOD_GROUPS: MethodGroup[] = [
         usedIn: L('Sức khoẻ → Cardio.', 'Health → Cardio.'),
         sources: [
           { label: 'Tanaka, Monahan & Seals 2001 (HRmax)' },
-          { label: 'Compendium of Physical Activities (Ainsworth 2011); ACSM metabolic equations (MET)' },
-          { label: 'WHO Guidelines on physical activity and sedentary behaviour, 2020' },
+          {
+            label: 'Compendium of Physical Activities (Ainsworth 2011); ACSM metabolic equations (MET)',
+          },
+          {
+            label: 'WHO Guidelines on physical activity and sedentary behaviour, 2020',
+          },
         ],
         code: [`${CORE}/health/cardio.ts`],
         status: 'sourced',
@@ -842,4 +945,44 @@ export function methodCounts(groups: MethodGroup[] = METHOD_GROUPS): Record<Meth
     rule: items.filter((i) => i.status === 'rule').length,
     missing: items.filter((i) => i.status === 'missing').length,
   };
+}
+
+// --- Card grid layout (components/methodology.tsx) -------------------------------------------
+
+/** Columns for the width the grid gets: 3 on a wide admin, 2 on a small laptop, 1 on a phone. */
+export function gridColumns(width: number): number {
+  if (width >= 1000) return 3;
+  if (width >= 620) return 2;
+  return 1;
+}
+
+/** Rough height of a card in text lines, to balance the columns. */
+function cardWeight(item: MethodItem, lang: Lang, cols: number): number {
+  const perLine = cols === 3 ? 42 : 60;
+  const lines = (text: string) => Math.ceil(text.length / perLine);
+  return (
+    4 +
+    lines(pickText(item.title, lang)) +
+    lines(pickText(item.summary, lang)) +
+    (item.formula ?? []).reduce((n, l) => n + lines(l), 0) +
+    (item.details ?? []).reduce((n, d) => n + lines(pickText(d, lang)), 0) +
+    lines(pickText(item.usedIn, lang)) +
+    Math.max(1, item.sources.length) +
+    item.code.length
+  );
+}
+
+/** Masonry: each card, in order, goes to the column that is shortest so far. */
+export function splitColumns(items: MethodItem[], cols: number, lang: Lang): MethodItem[][] {
+  const columns: MethodItem[][] = Array.from({ length: cols }, () => []);
+  const heights = new Array<number>(cols).fill(0);
+  for (const item of items) {
+    let target = 0;
+    heights.forEach((h, i) => {
+      if (h < (heights[target] ?? 0)) target = i;
+    });
+    columns[target]?.push(item);
+    heights[target] = (heights[target] ?? 0) + cardWeight(item, lang, cols);
+  }
+  return columns;
 }

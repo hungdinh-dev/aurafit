@@ -288,15 +288,15 @@
       "rule": "Threshold AuraFit sets for the product (e.g. coach strictness). Not medical advice.",
       "missing": "No source recorded yet. Add one before relying on this number for advice."
     },
-    "filter": {
-      "all": "All ({{count}})",
-      "sourced": "Sourced ({{count}})",
-      "rule": "AuraFit rules ({{count}})",
-      "missing": "No source yet ({{count}})"
-    },
     "usedIn": "Users see it in",
     "source": "Source",
     "noSource": "No source recorded in the code.",
-    "code": "In the code"
+    "code": "In the code",
+    "all": "All",
+    "tab": "{{name}} · {{count}}",
+    "itemCount_one": "{{count}} item",
+    "itemCount_other": "{{count}} items",
+    "tileHint": "Filter by this status; press again to clear.",
+    "empty": "No items with the chosen status in this group."
   }
 }

@@ -1,4 +1,4 @@
-import { METHOD_GROUPS, methodCounts } from '../methodology';
+import { METHOD_GROUPS, gridColumns, methodCounts, splitColumns } from '../methodology';
 
 // Node APIs typed locally: the app's tsconfig deliberately leaves out @types/node.
 const fs = jest.requireActual<{ existsSync(file: string): boolean }>('fs');
@@ -40,5 +40,34 @@ describe('admin methodology page content', () => {
   it('formulas show the constants the app uses (no undefined / NaN)', () => {
     const text = JSON.stringify(METHOD_GROUPS);
     expect(text).not.toMatch(/undefined|NaN/);
+  });
+});
+
+describe('admin methodology page layout', () => {
+  it('uses 3 columns on a wide admin, 2 on a small laptop, 1 on a phone', () => {
+    expect(gridColumns(1128)).toBe(3);
+    expect(gridColumns(968)).toBe(2);
+    expect(gridColumns(343)).toBe(1);
+    expect(gridColumns(0)).toBe(1);
+  });
+
+  it('puts every card in exactly one column, keeping their order inside a column', () => {
+    for (const cols of [1, 2, 3]) {
+      const columns = splitColumns(items, cols, 'vi');
+      expect(columns).toHaveLength(cols);
+      const placed = columns.flat().map((i) => i.id);
+      expect([...placed].sort()).toEqual(items.map((i) => i.id).sort());
+      for (const col of columns) {
+        const order = col.map((i) => items.indexOf(i));
+        expect(order).toEqual([...order].sort((a, b) => a - b));
+      }
+    }
+  });
+
+  it('gives every group a tab label in both languages', () => {
+    for (const g of METHOD_GROUPS) {
+      expect(g.short.vi.trim()).not.toBe('');
+      expect(g.short.en.trim()).not.toBe('');
+    }
   });
 });

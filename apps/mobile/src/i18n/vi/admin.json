@@ -285,15 +285,14 @@
       "rule": "Ngưỡng do AuraFit tự đặt cho sản phẩm (ví dụ mức khắt khe). Không phải khuyến nghị y khoa.",
       "missing": "Chưa ghi được nguồn. Cần bổ sung trước khi dùng con số này để tư vấn."
     },
-    "filter": {
-      "all": "Tất cả ({{count}})",
-      "sourced": "Có nguồn ({{count}})",
-      "rule": "Quy tắc của AuraFit ({{count}})",
-      "missing": "Chưa có nguồn ({{count}})"
-    },
     "usedIn": "Người dùng thấy ở",
     "source": "Nguồn",
     "noSource": "Chưa ghi nguồn trong code.",
-    "code": "Trong code"
+    "code": "Trong code",
+    "all": "Tất cả",
+    "tab": "{{name}} · {{count}}",
+    "itemCount_other": "{{count}} mục",
+    "tileHint": "Lọc theo trạng thái này, bấm lại để bỏ lọc.",
+    "empty": "Nhóm này không có mục nào ở trạng thái đã chọn."
   }
 }
