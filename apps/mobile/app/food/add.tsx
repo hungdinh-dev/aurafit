@@ -56,6 +56,7 @@ import {
   GroupedList,
   ListRow,
   SegmentedControl,
+  SkeletonRows,
   SymbolIcon,
   Text,
   TextField,
@@ -539,7 +540,10 @@ export default function AddFoodSheet() {
                     { value: 'mine', label: t('nutrition:add.myFoods') },
                   ]}
                 />
-                {history[tab].length > 0 ? (
+                {saved.isLoading || recent.isLoading ? (
+                  // First load: placeholder rows instead of a flash of the "nothing yet" text.
+                  <SkeletonRows rows={4} subtitle />
+                ) : history[tab].length > 0 ? (
                   <GroupedList>
                     {history[tab].map(foodRow)}
                     {tab === 'mine' ? (

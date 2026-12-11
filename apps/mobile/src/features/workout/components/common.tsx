@@ -1,8 +1,8 @@
 import { Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Platform, View } from 'react-native';
+import { Platform, View } from 'react-native';
 
-import { Button, Card, SymbolIcon, Text, spacing, useTheme, type SFSymbol } from '@/ui';
+import { Button, Card, SkeletonCard, SkeletonRows, SymbolIcon, Text, spacing, useTheme, type SFSymbol } from '@/ui';
 
 /**
  * Native header for pushed screens (transparent bar with the iOS back button). The large title
@@ -26,16 +26,12 @@ export function PushedHeader({ headerRight }: { headerRight?: () => React.ReactN
   );
 }
 
-export function LoadingCard() {
-  const { t } = useTranslation('workout');
-  return (
-    <Card style={{ alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xl }}>
-      <ActivityIndicator accessibilityLabel={t('state.loading')} />
-      <Text variant="footnote" color="secondary">
-        {t('state.loading')}
-      </Text>
-    </Card>
-  );
+/**
+ * First-load placeholder (pulsing skeleton): a card with a heading and `lines` text lines, or a
+ * grouped list of `rows` rows. Prefer a skeleton shaped like the screen when there is one.
+ */
+export function LoadingCard({ rows, lines = 3, icon }: { rows?: number; lines?: number; icon?: boolean } = {}) {
+  return rows ? <SkeletonRows rows={rows} icon={icon} subtitle /> : <SkeletonCard lines={lines} />;
 }
 
 export function ErrorCard({ message, onRetry }: { message?: string; onRetry?: () => void }) {

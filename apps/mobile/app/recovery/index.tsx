@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { MuscleMap, viewForHead, type MuscleMapValue, type MuscleMapView } from '@/features/recovery/components/MuscleMap';
+import { MuscleMapSkeleton } from '@/features/recovery/components/MuscleMapSkeleton';
 import { HeadRow, RegionChips, SwatchLegend } from '@/features/recovery/components/RecoveryParts';
 import {
   RECOVERY_BANDS,
@@ -17,9 +18,9 @@ import {
 } from '@/features/recovery/useRecovery';
 import { useCanSync } from '@/features/workout/api';
 import { useCatalogNames } from '@/features/workout/catalog';
-import { ErrorCard, LoadingCard, PreviewNote, PushedHeader } from '@/features/workout/components/common';
+import { ErrorCard, PreviewNote, PushedHeader } from '@/features/workout/components/common';
 import { useWorkoutFormat } from '@/features/workout/useFormat';
-import { Card, GlassButton, GroupedList, ListRow, Screen, Text, radii, spacing, useTheme } from '@/ui';
+import { Card, FadeIn, GlassButton, GroupedList, ListRow, Screen, SkeletonRows, Text, radii, spacing, useTheme } from '@/ui';
 
 const TOTAL = workout.MUSCLE_HEAD_CODES.length;
 const FIGURE_HEIGHT = 396;
@@ -85,19 +86,24 @@ export default function RecoveryScreen() {
       }>
       <PushedHeader />
       {!canSync ? <PreviewNote /> : null}
-      {recovery.isLoading ? <LoadingCard /> : null}
       {recovery.isError ? <ErrorCard onRetry={recovery.refetch} /> : null}
 
       <Card padding={0} style={[styles.stage, { backgroundColor: colors.surface }]}>
         <View style={styles.figure}>
-          <MuscleMap
-            view={view}
-            values={values}
-            selected={selected}
-            onPressHead={choose}
-            height={FIGURE_HEIGHT}
-            accessibilityLabel={figureA11y}
-          />
+          {recovery.isLoading ? (
+            <MuscleMapSkeleton view={view} height={FIGURE_HEIGHT} />
+          ) : (
+            <FadeIn>
+              <MuscleMap
+                view={view}
+                values={values}
+                selected={selected}
+                onPressHead={choose}
+                height={FIGURE_HEIGHT}
+                accessibilityLabel={figureA11y}
+              />
+            </FadeIn>
+          )}
         </View>
         <View style={[styles.stat, styles.statLeft]} pointerEvents="none">
           <Text variant="metric">{days === null ? '–' : fmt.num(days, 0)}</Text>
@@ -153,19 +159,25 @@ export default function RecoveryScreen() {
         </Text>
       ) : null}
 
-      <GroupedList header={t('recovery.mostTired')} footer={tired.length ? undefined : t('recovery.allReady')}>
-        {tired.slice(0, 5).map((h) => (
-          <HeadRow
-            key={h}
-            head={heads[h]}
-            title={names.headFull(h)}
-            subtitle={names.muscle(heads[h].muscle)}
-            color={rc[heads[h].band]}
-            selected={h === selected}
-            onPress={() => choose(h)}
-          />
-        ))}
-      </GroupedList>
+      {recovery.isLoading ? (
+        <SkeletonRows rows={3} header icon subtitle value />
+      ) : (
+        <FadeIn>
+          <GroupedList header={t('recovery.mostTired')} footer={tired.length ? undefined : t('recovery.allReady')}>
+            {tired.slice(0, 5).map((h) => (
+              <HeadRow
+                key={h}
+                head={heads[h]}
+                title={names.headFull(h)}
+                subtitle={names.muscle(heads[h].muscle)}
+                color={rc[heads[h].band]}
+                selected={h === selected}
+                onPress={() => choose(h)}
+              />
+            ))}
+          </GroupedList>
+        </FadeIn>
+      )}
 
       <View style={{ gap: spacing.sm }}>
         <Text variant="title" accessibilityRole="header">

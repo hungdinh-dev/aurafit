@@ -94,7 +94,7 @@ export const ZONE_HEADS: Readonly<Record<BodyZone, readonly workout.MuscleHeadCo
   tibialis: ['tibialis_anterior'],
 };
 
-const FIGURES: Readonly<Record<MuscleMapView, BodyFigure>> = { front: FRONT_FIGURE, back: BACK_FIGURE };
+export const FIGURES: Readonly<Record<MuscleMapView, BodyFigure>> = { front: FRONT_FIGURE, back: BACK_FIGURE };
 
 function headsOnFigure(fig: BodyFigure): Set<workout.MuscleHeadCode> {
   const out = new Set<workout.MuscleHeadCode>();
@@ -127,7 +127,7 @@ function pressProps(fn: (() => void) | undefined): object {
 }
 
 /** Aspect ratio (width / height) of the figure's viewBox. */
-const ASPECT = 262 / 457.1;
+export const FIGURE_ASPECT = 262 / 457.1;
 
 export const MuscleMap = memo(function MuscleMap({
   view,
@@ -168,7 +168,7 @@ export const MuscleMap = memo(function MuscleMap({
     : null;
 
   const isSelectedZone = (zone: BodyZone | null) => !!zone && !!selected && ZONE_HEADS[zone].includes(selected);
-  const width = Math.round(height * ASPECT);
+  const width = Math.round(height * FIGURE_ASPECT);
 
   const shapes = fig.paths.map(([zone, d], i) => {
     if (!zone) return <Path key={i} d={d} fill={colors.recovery.body} />;

@@ -21,9 +21,10 @@ import {
   type MealWithItems,
   type SavedFood,
 } from '@/features/nutrition/api';
-import { FoodRow } from '@/features/nutrition/components/FoodRow';
+import { FoodRow, FoodRowSkeleton } from '@/features/nutrition/components/FoodRow';
 import { UndoToast } from '@/features/nutrition/components/UndoToast';
 import { useItemLabels } from '@/features/nutrition/components/itemLabels';
+import { Reveal, SCREEN_GAP, useWasLoading } from '@/features/nutrition/components/loading';
 import { editStateFromRow, itemPatch } from '@/features/nutrition/itemEdit';
 import {
   findSavedByName,
@@ -46,6 +47,7 @@ import {
   ListRow,
   Screen,
   SegmentedControl,
+  SkeletonGroup,
   SymbolIcon,
   Text,
   TextField,
@@ -267,9 +269,22 @@ export default function MyFoodsScreen() {
       ? t('nutrition:myFoods.kcalOnly', { kcal: f.num(food.kcal) })
       : t('nutrition:myFoods.meta', { portion: servingText(1), kcal: f.num(food.kcal) });
 
-  const loading = tab === 'recent' ? recent.isLoading : saved.isLoading;
+  // First load of what the tab is built from (Recent also marks saved items; Mine / Recent show
+  // the "repeat last meal" row from recent meals), so the list, tags and that row arrive together.
+  const loading = saved.isLoading || (tab !== 'combo' && recent.isLoading);
+  const fade = useWasLoading(loading);
   const failed = tab === 'recent' ? recent.isError : saved.isError;
   const count = tab === 'mine' ? items.length : tab === 'combo' ? combos.length : recents.length;
+  const listHeader =
+    tab === 'mine'
+      ? t('nutrition:myFoods.header.mine', { meal: mealName })
+      : tab === 'combo'
+        ? t('nutrition:myFoods.header.combo')
+        : t('nutrition:myFoods.header.recent');
+  /** Row-level pending state for the "…" actions (remove, save to My foods). */
+  const removing = (food: SavedFood) => removeFood.isPending && removeFood.variables === food.id;
+  const savingRecent = (r: RecentItem) =>
+    saveFood.isPending && saveFood.variables?.meal.meal_items[0]?.id === r.item.id;
 
   return (
     <View style={styles.fill}>
@@ -305,112 +320,120 @@ export default function MyFoodsScreen() {
               autoCorrect={false}
             />
 
-            {lastMeal && tab !== 'combo' ? (
-              <GroupedList>
-                <ListRow
-                  icon="arrow.clockwise"
-                  iconColor={colors.icon.teal}
-                  title={t('nutrition:myFoods.repeatTitle', {
-                    meal: mealName,
-                    when:
-                      lastMeal.local_date === time.addDays(today, -1)
-                        ? t('nutrition:add.yesterday')
-                        : t('nutrition:add.earlier'),
-                  })}
-                  subtitle={`${lastMeal.meal_items.map((i) => i.name).join(', ')} · ${t('nutrition:kcalValue', {
-                    kcal: f.num(lastMeal.meal_items.reduce((s, i) => s + i.kcal, 0)),
-                  })}`}
-                  accessibilityHint={t('nutrition:add.repeatA11y')}
-                  disabled={busy}
-                  onPress={() => repeatLast(lastMeal)}
-                  trailing={<SymbolIcon name="plus.circle.fill" size={26} color="tint" />}
-                />
-              </GroupedList>
-            ) : null}
-
             {loading ? (
-              <Card style={styles.center}>
-                <ActivityIndicator color={colors.secondaryLabel} />
-              </Card>
-            ) : failed ? (
-              <Card style={styles.center}>
-                <Text variant="subheadline" align="center">
-                  {t('nutrition:myFoods.loadError')}
-                </Text>
-                <Button
-                  title={t('common:actions.retry')}
-                  variant="gray"
-                  size="medium"
-                  onPress={() => void (tab === 'recent' ? recent.refetch() : saved.refetch())}
-                />
-              </Card>
-            ) : count === 0 ? (
-              <EmptyState tab={tab} searching={!!q} />
-            ) : tab === 'recent' ? (
-              <GroupedList header={t('nutrition:myFoods.header.recent')} footer={t('nutrition:myFoods.hint.recent')}>
-                {recents.map((r) => {
-                  const isSaved = !!r.item.saved_food_id || !!findSavedByName(saved.data ?? [], r.item.name);
-                  const minutes = time.localMinutesOfDay(r.meal.eaten_at, tz);
-                  const subtitle = [
-                    t('nutrition:myFoods.recentMeta', {
-                      when: whenOf(r.meal.local_date),
-                      time: time.formatTimeOfDay(minutes),
-                      source: t(`nutrition:meals.${asMealSlot(r.meal.meal_slot)}`),
-                    }),
-                    r.times > 1 ? t('nutrition:myFoods.times', { count: r.times }) : null,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ');
-                  return (
-                    <FoodRow
-                      key={r.item.id}
-                      title={r.item.name}
-                      subtitle={subtitle}
-                      meta={
-                        r.item.portion_text
-                          ? t('nutrition:myFoods.meta', { portion: r.item.portion_text, kcal: f.num(r.item.kcal) })
-                          : t('nutrition:myFoods.kcalOnly', { kcal: f.num(r.item.kcal) })
-                      }
-                      tag={isSaved ? undefined : t('nutrition:myFoods.notSaved')}
-                      addLabel={t('nutrition:myFoods.addA11y', { name: r.item.name, meal: mealName })}
-                      onAdd={() => addRecent(r)}
-                      moreLabel={t('nutrition:myFoods.moreA11y', { name: r.item.name })}
-                      onMore={() => void moreForRecent(r, isSaved)}
-                      busy={pendingKey === `recent:${r.item.id}`}
-                      disabled={busy && pendingKey !== `recent:${r.item.id}`}
-                    />
-                  );
-                })}
-              </GroupedList>
+              <SkeletonGroup>
+                <GroupedList header={listHeader} footer={t(`nutrition:myFoods.hint.${tab}`)}>
+                  {[0, 1, 2, 3, 4].map((i) => (
+                    <FoodRowSkeleton key={i} index={i} />
+                  ))}
+                </GroupedList>
+              </SkeletonGroup>
             ) : (
-              <GroupedList
-                header={
-                  tab === 'mine'
-                    ? t('nutrition:myFoods.header.mine', { meal: mealName })
-                    : t('nutrition:myFoods.header.combo')
-                }
-                footer={t(`nutrition:myFoods.hint.${tab}`)}>
-                {(tab === 'mine' ? items : combos).map((food) => (
-                  <FoodRow
-                    key={food.id}
-                    title={food.name}
-                    subtitle={
-                      isCombo(food)
-                        ? [food.saved_food_items.map((p) => p.name).join(', '), foodSubtitle(food)]
-                            .filter(Boolean)
-                            .join(' · ')
-                        : foodSubtitle(food) || undefined
-                    }
-                    meta={foodMeta(food)}
-                    addLabel={t('nutrition:myFoods.addA11y', { name: food.name, meal: mealName })}
-                    onAdd={() => addFood(food)}
-                    moreLabel={t('nutrition:myFoods.moreA11y', { name: food.name })}
-                    onMore={() => void moreForFood(food)}
-                    busy={pendingKey === `food:${food.id}`}
-                    disabled={busy && pendingKey !== `food:${food.id}`}
-                  />
-                ))}
-              </GroupedList>
+              <Reveal fade={fade} style={styles.stack}>
+                {lastMeal && tab !== 'combo' ? (
+                  <GroupedList>
+                    <ListRow
+                      icon="arrow.clockwise"
+                      iconColor={colors.icon.teal}
+                      title={t('nutrition:myFoods.repeatTitle', {
+                        meal: mealName,
+                        when:
+                          lastMeal.local_date === time.addDays(today, -1)
+                            ? t('nutrition:add.yesterday')
+                            : t('nutrition:add.earlier'),
+                      })}
+                      subtitle={`${lastMeal.meal_items.map((i) => i.name).join(', ')} · ${t('nutrition:kcalValue', {
+                        kcal: f.num(lastMeal.meal_items.reduce((s, i) => s + i.kcal, 0)),
+                      })}`}
+                      accessibilityHint={t('nutrition:add.repeatA11y')}
+                      disabled={busy}
+                      onPress={() => repeatLast(lastMeal)}
+                      trailing={
+                        repeat.isPending ? (
+                          <ActivityIndicator color={colors.tint} />
+                        ) : (
+                          <SymbolIcon name="plus.circle.fill" size={26} color="tint" />
+                        )
+                      }
+                    />
+                  </GroupedList>
+                ) : null}
+
+                {failed ? (
+                  <Card style={styles.center}>
+                    <Text variant="subheadline" align="center">
+                      {t('nutrition:myFoods.loadError')}
+                    </Text>
+                    <Button
+                      title={t('common:actions.retry')}
+                      variant="gray"
+                      size="medium"
+                      onPress={() => void (tab === 'recent' ? recent.refetch() : saved.refetch())}
+                    />
+                  </Card>
+                ) : count === 0 ? (
+                  <EmptyState tab={tab} searching={!!q} />
+                ) : tab === 'recent' ? (
+                  <GroupedList header={listHeader} footer={t('nutrition:myFoods.hint.recent')}>
+                    {recents.map((r) => {
+                      const isSaved = !!r.item.saved_food_id || !!findSavedByName(saved.data ?? [], r.item.name);
+                      const minutes = time.localMinutesOfDay(r.meal.eaten_at, tz);
+                      const subtitle = [
+                        t('nutrition:myFoods.recentMeta', {
+                          when: whenOf(r.meal.local_date),
+                          time: time.formatTimeOfDay(minutes),
+                          source: t(`nutrition:meals.${asMealSlot(r.meal.meal_slot)}`),
+                        }),
+                        r.times > 1 ? t('nutrition:myFoods.times', { count: r.times }) : null,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ');
+                      return (
+                        <FoodRow
+                          key={r.item.id}
+                          title={r.item.name}
+                          subtitle={subtitle}
+                          meta={
+                            r.item.portion_text
+                              ? t('nutrition:myFoods.meta', { portion: r.item.portion_text, kcal: f.num(r.item.kcal) })
+                              : t('nutrition:myFoods.kcalOnly', { kcal: f.num(r.item.kcal) })
+                          }
+                          tag={isSaved ? undefined : t('nutrition:myFoods.notSaved')}
+                          addLabel={t('nutrition:myFoods.addA11y', { name: r.item.name, meal: mealName })}
+                          onAdd={() => addRecent(r)}
+                          moreLabel={t('nutrition:myFoods.moreA11y', { name: r.item.name })}
+                          onMore={() => void moreForRecent(r, isSaved)}
+                          busy={pendingKey === `recent:${r.item.id}` || savingRecent(r)}
+                          disabled={busy && pendingKey !== `recent:${r.item.id}`}
+                        />
+                      );
+                    })}
+                  </GroupedList>
+                ) : (
+                  <GroupedList header={listHeader} footer={t(`nutrition:myFoods.hint.${tab}`)}>
+                    {(tab === 'mine' ? items : combos).map((food) => (
+                      <FoodRow
+                        key={food.id}
+                        title={food.name}
+                        subtitle={
+                          isCombo(food)
+                            ? [food.saved_food_items.map((p) => p.name).join(', '), foodSubtitle(food)]
+                                .filter(Boolean)
+                                .join(' · ')
+                            : foodSubtitle(food) || undefined
+                        }
+                        meta={foodMeta(food)}
+                        addLabel={t('nutrition:myFoods.addA11y', { name: food.name, meal: mealName })}
+                        onAdd={() => addFood(food)}
+                        moreLabel={t('nutrition:myFoods.moreA11y', { name: food.name })}
+                        onMore={() => void moreForFood(food)}
+                        busy={pendingKey === `food:${food.id}` || removing(food)}
+                        disabled={busy && pendingKey !== `food:${food.id}`}
+                      />
+                    ))}
+                  </GroupedList>
+                )}
+              </Reveal>
             )}
           </>
         )}
@@ -446,6 +469,7 @@ function EmptyState({ tab, searching }: { tab: Tab; searching: boolean }) {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  stack: { gap: SCREEN_GAP },
   center: { alignItems: 'center', justifyContent: 'center', gap: spacing.md },
   empty: { paddingVertical: spacing.xl },
   emptyCard: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xxl },

@@ -14,14 +14,20 @@ import { useAuth } from '@/lib/auth';
 import {
   Button,
   Card,
+  FadeIn,
   GlassButton,
   GroupedList,
   ListRow,
   Screen,
+  Skeleton,
+  SkeletonGroup,
+  SkeletonRows,
+  SkeletonText,
   Stepper,
   SymbolIcon,
   Text,
   haptics,
+  radii,
   spacing,
   useTheme,
   MIN_TOUCH,
@@ -98,27 +104,40 @@ export default function HealthLogScreen() {
             </Text>
           </View>
           <View style={styles.center}>
-            <Stepper
-              value={weightValue}
-              onChange={setWeight}
-              min={25}
-              max={350}
-              step={0.1}
-              format={(v) => t('health:log.weightValue', { value: f.num(v, 1) })}
-              accessibilityLabel={t('health:log.weightA11y')}
-              decrementLabel={t('common:actions.decrease')}
-              incrementLabel={t('common:actions.increase')}
-            />
+            {weighIns.isLoading ? (
+              <SkeletonGroup>
+                <Skeleton width={200} height={MIN_TOUCH} radius={radii.pill} />
+              </SkeletonGroup>
+            ) : (
+              <FadeIn>
+                <Stepper
+                  value={weightValue}
+                  onChange={setWeight}
+                  min={25}
+                  max={350}
+                  step={0.1}
+                  format={(v) => t('health:log.weightValue', { value: f.num(v, 1) })}
+                  accessibilityLabel={t('health:log.weightA11y')}
+                  decrementLabel={t('common:actions.decrease')}
+                  incrementLabel={t('common:actions.increase')}
+                />
+              </FadeIn>
+            )}
           </View>
-          {lastTrend != null ? (
-            <>
+          {weighIns.isLoading ? (
+            <SkeletonGroup style={{ gap: spacing.md }}>
+              <Skeleton height={64} radius={radii.tile} />
+              <SkeletonText variant="footnote" width="70%" />
+            </SkeletonGroup>
+          ) : lastTrend != null ? (
+            <FadeIn style={{ gap: spacing.md }}>
               <TrendSparkline points={last30} accessibilityLabel={t('health:log.trendChartA11y')} />
               <Text variant="footnote" color="secondary">
                 {rate != null
                   ? t('health:log.trend', { trend: f.num(lastTrend, 1), rate: (rate > 0 ? '+' : rate < 0 ? '−' : '') + f.num(Math.abs(rate), 2) })
                   : t('health:log.trendNoRate', { trend: f.num(lastTrend, 1) })}
               </Text>
-            </>
+            </FadeIn>
           ) : (
             <Text variant="footnote" color="secondary">
               {t('health:log.noWeight')}
@@ -147,66 +166,72 @@ export default function HealthLogScreen() {
           <Text variant="footnote" color="secondary" style={styles.caption}>
             {t('health:log.sleepTitle')}
           </Text>
-          <GroupedList footer={t('health:log.duration', duration)}>
-            <ListRow
-              icon="bed.double.fill"
-              iconColor={colors.icon.indigo}
-              title={t('health:log.bedtime')}
-              trailing={
-                <Stepper
-                  value={bedMin}
-                  onChange={(v) => setBed(wrap(v))}
-                  step={SLEEP_STEP}
-                  format={(v) => time.formatTimeOfDay(v)}
-                  accessibilityLabel={t('health:log.bedtime')}
-                  decrementLabel={t('health:log.earlier')}
-                  incrementLabel={t('health:log.later')}
+          {sleep.isLoading ? (
+            <SkeletonRows rows={3} icon />
+          ) : (
+            <FadeIn>
+              <GroupedList footer={t('health:log.duration', duration)}>
+                <ListRow
+                  icon="bed.double.fill"
+                  iconColor={colors.icon.indigo}
+                  title={t('health:log.bedtime')}
+                  trailing={
+                    <Stepper
+                      value={bedMin}
+                      onChange={(v) => setBed(wrap(v))}
+                      step={SLEEP_STEP}
+                      format={(v) => time.formatTimeOfDay(v)}
+                      accessibilityLabel={t('health:log.bedtime')}
+                      decrementLabel={t('health:log.earlier')}
+                      incrementLabel={t('health:log.later')}
+                    />
+                  }
                 />
-              }
-            />
-            <ListRow
-              icon="sunrise.fill"
-              iconColor={colors.icon.orange}
-              title={t('health:log.wake')}
-              trailing={
-                <Stepper
-                  value={wakeMin}
-                  onChange={(v) => setWake(wrap(v))}
-                  step={SLEEP_STEP}
-                  format={(v) => time.formatTimeOfDay(v)}
-                  accessibilityLabel={t('health:log.wake')}
-                  decrementLabel={t('health:log.earlier')}
-                  incrementLabel={t('health:log.later')}
+                <ListRow
+                  icon="sunrise.fill"
+                  iconColor={colors.icon.orange}
+                  title={t('health:log.wake')}
+                  trailing={
+                    <Stepper
+                      value={wakeMin}
+                      onChange={(v) => setWake(wrap(v))}
+                      step={SLEEP_STEP}
+                      format={(v) => time.formatTimeOfDay(v)}
+                      accessibilityLabel={t('health:log.wake')}
+                      decrementLabel={t('health:log.earlier')}
+                      incrementLabel={t('health:log.later')}
+                    />
+                  }
                 />
-              }
-            />
-            <ListRow
-              title={t('health:log.quality')}
-              trailing={
-                <View style={styles.stars} accessibilityRole="radiogroup" accessibilityLabel={t('health:log.quality')}>
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <Pressable
-                      key={n}
-                      accessibilityRole="radio"
-                      accessibilityState={{ selected: qualityValue === n }}
-                      accessibilityLabel={t('health:log.star', { count: n })}
-                      hitSlop={4}
-                      onPress={() => {
-                        haptics.selection();
-                        setQuality(n);
-                      }}
-                      style={styles.star}>
-                      <SymbolIcon
-                        name={qualityValue != null && n <= qualityValue ? 'star.fill' : 'star'}
-                        size={22}
-                        color={qualityValue != null && n <= qualityValue ? colors.streak : colors.tertiaryLabel}
-                      />
-                    </Pressable>
-                  ))}
-                </View>
-              }
-            />
-          </GroupedList>
+                <ListRow
+                  title={t('health:log.quality')}
+                  trailing={
+                    <View style={styles.stars} accessibilityRole="radiogroup" accessibilityLabel={t('health:log.quality')}>
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <Pressable
+                          key={n}
+                          accessibilityRole="radio"
+                          accessibilityState={{ selected: qualityValue === n }}
+                          accessibilityLabel={t('health:log.star', { count: n })}
+                          hitSlop={4}
+                          onPress={() => {
+                            haptics.selection();
+                            setQuality(n);
+                          }}
+                          style={styles.star}>
+                          <SymbolIcon
+                            name={qualityValue != null && n <= qualityValue ? 'star.fill' : 'star'}
+                            size={22}
+                            color={qualityValue != null && n <= qualityValue ? colors.streak : colors.tertiaryLabel}
+                          />
+                        </Pressable>
+                      ))}
+                    </View>
+                  }
+                />
+              </GroupedList>
+            </FadeIn>
+          )}
           <Button
             title={t('health:log.saveSleep')}
             variant="tinted"
@@ -242,46 +267,56 @@ export default function HealthLogScreen() {
         </GroupedList>
 
         <Card style={{ gap: spacing.sm }}>
-          {weekly && weeklyExp.previousTdeeKcal != null && weeklyExp.newTdeeKcal != null ? (
-            <>
-              <Text variant="footnote" color="secondary">
-                {t('health:log.tdeeDate', { date: f.dayMonth(weekly.effective_from) })}
-              </Text>
-              <Text variant="title">
-                {t('health:log.tdeeChange', { from: f.num(weeklyExp.previousTdeeKcal), to: f.num(weeklyExp.newTdeeKcal) })}
-              </Text>
-              <Text variant="subheadline" color="secondary">
-                {t('health:log.tdeeTarget', { kcal: f.num(weekly.kcal) })}
-              </Text>
-              <Button
-                title={showHow ? t('health:log.tdeeHide') : t('health:log.tdeeHow')}
-                variant="plain"
-                size="small"
-                onPress={() => setShowHow((v) => !v)}
-              />
-              {showHow ? (
-                <Text variant="footnote" color="secondary">
-                  {t('health:log.tdeeDetail', {
-                    intake: f.num(weeklyExp.avgIntakeKcal ?? null),
-                    change: f.num(weeklyExp.trendChangeKg ?? null, 2),
-                  })}
-                </Text>
-              ) : null}
-            </>
+          {targets.isLoading ? (
+            <SkeletonGroup style={{ gap: spacing.sm }}>
+              <SkeletonText variant="footnote" width="40%" />
+              <SkeletonText variant="title" width="70%" />
+              <SkeletonText lines={2} variant="subheadline" />
+            </SkeletonGroup>
           ) : (
-            <>
-              <Text variant="footnote" color="secondary">
-                {t('health:log.tdeeTitle')}
-              </Text>
-              {current?.tdee_kcal ? (
-                <Text variant="headline">
-                  {t('health:log.tdeeCurrent', { tdee: f.num(current.tdee_kcal), kcal: f.num(current.kcal) })}
-                </Text>
-              ) : null}
-              <Text variant="subheadline" color="secondary">
-                {t('health:log.tdeeEmpty', { weighIns: health.MIN_WEIGH_INS, days: health.MIN_LOGGED_DAYS })}
-              </Text>
-            </>
+            <FadeIn style={{ gap: spacing.sm }}>
+              {weekly && weeklyExp.previousTdeeKcal != null && weeklyExp.newTdeeKcal != null ? (
+                <>
+                  <Text variant="footnote" color="secondary">
+                    {t('health:log.tdeeDate', { date: f.dayMonth(weekly.effective_from) })}
+                  </Text>
+                  <Text variant="title">
+                    {t('health:log.tdeeChange', { from: f.num(weeklyExp.previousTdeeKcal), to: f.num(weeklyExp.newTdeeKcal) })}
+                  </Text>
+                  <Text variant="subheadline" color="secondary">
+                    {t('health:log.tdeeTarget', { kcal: f.num(weekly.kcal) })}
+                  </Text>
+                  <Button
+                    title={showHow ? t('health:log.tdeeHide') : t('health:log.tdeeHow')}
+                    variant="plain"
+                    size="small"
+                    onPress={() => setShowHow((v) => !v)}
+                  />
+                  {showHow ? (
+                    <Text variant="footnote" color="secondary">
+                      {t('health:log.tdeeDetail', {
+                        intake: f.num(weeklyExp.avgIntakeKcal ?? null),
+                        change: f.num(weeklyExp.trendChangeKg ?? null, 2),
+                      })}
+                    </Text>
+                  ) : null}
+                </>
+              ) : (
+                <>
+                  <Text variant="footnote" color="secondary">
+                    {t('health:log.tdeeTitle')}
+                  </Text>
+                  {current?.tdee_kcal ? (
+                    <Text variant="headline">
+                      {t('health:log.tdeeCurrent', { tdee: f.num(current.tdee_kcal), kcal: f.num(current.kcal) })}
+                    </Text>
+                  ) : null}
+                  <Text variant="subheadline" color="secondary">
+                    {t('health:log.tdeeEmpty', { weighIns: health.MIN_WEIGH_INS, days: health.MIN_LOGGED_DAYS })}
+                  </Text>
+                </>
+              )}
+            </FadeIn>
           )}
         </Card>
       </Screen>

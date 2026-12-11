@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { buildBars } from '@/features/progress/chart';
 import { BarChart } from '@/features/progress/components/BarChart';
+import { MuscleMapSkeleton } from '@/features/recovery/components/MuscleMapSkeleton';
 import { MuscleMap, viewForHead, type MuscleMapValue, type MuscleMapView } from '@/features/recovery/components/MuscleMap';
 import { PeriodPicker } from '@/features/recovery/components/PeriodPicker';
 import { SwatchLegend } from '@/features/recovery/components/RecoveryParts';
@@ -27,6 +28,7 @@ import { formatShortDate } from '@/features/workout/format';
 import { useWorkoutFormat } from '@/features/workout/useFormat';
 import {
   Card,
+  FadeIn,
   GlassButton,
   GroupedList,
   ListRow,
@@ -120,23 +122,29 @@ export default function MuscleMapScreen() {
 
       <Card padding={0} style={[styles.stage, { backgroundColor: colors.surface }]}>
         <View style={styles.figure}>
-          <MuscleMap
-            view={view}
-            values={values}
-            pick="max"
-            selected={selected}
-            onPressHead={choose}
-            height={FIGURE_HEIGHT}
-            accessibilityLabel={t('map.figureA11y', {
-              side: sideName,
-              period: label.title(period),
-              list: byMuscle
-                .filter((m) => m.sets > 0)
-                .slice(0, 4)
-                .map((m) => `${names.muscle(m.muscle)} ${fmt.num(m.sets, 1)}`)
-                .join(', ') || t('map.nothing'),
-            })}
-          />
+          {training.isLoading ? (
+            <MuscleMapSkeleton view={view} height={FIGURE_HEIGHT} />
+          ) : (
+            <FadeIn>
+              <MuscleMap
+                view={view}
+                values={values}
+                pick="max"
+                selected={selected}
+                onPressHead={choose}
+                height={FIGURE_HEIGHT}
+                accessibilityLabel={t('map.figureA11y', {
+                  side: sideName,
+                  period: label.title(period),
+                  list: byMuscle
+                    .filter((m) => m.sets > 0)
+                    .slice(0, 4)
+                    .map((m) => `${names.muscle(m.muscle)} ${fmt.num(m.sets, 1)}`)
+                    .join(', ') || t('map.nothing'),
+                })}
+              />
+            </FadeIn>
+          )}
         </View>
         <View style={[styles.stat, styles.statLeft]} pointerEvents="none">
           <Text variant="metric">{fmt.num(total.sessions, 0)}</Text>

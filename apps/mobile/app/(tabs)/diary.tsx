@@ -21,7 +21,22 @@ import { UndoToast } from '@/features/nutrition/components/UndoToast';
 import { useDayNutrition } from '@/features/nutrition/useDayNutrition';
 import { useDeleteMealWithUndo } from '@/features/nutrition/useMealActions';
 import { useAuth } from '@/lib/auth';
-import { Card, GroupedList, ListRow, ProgressBar, Screen, Text, haptics, spacing, useTheme } from '@/ui';
+import {
+  Card,
+  FadeIn,
+  GroupedList,
+  ListRow,
+  ProgressBar,
+  Screen,
+  Skeleton,
+  SkeletonGroup,
+  SkeletonRows,
+  SkeletonText,
+  Text,
+  haptics,
+  spacing,
+  useTheme,
+} from '@/ui';
 
 /** Height of the iOS 26 floating tab bar the capture button sits on (CaptureButton.tsx). */
 const NATIVE_TAB_BAR = 62;
@@ -55,6 +70,7 @@ export default function DiaryScreen() {
   const todayIsFree = (freeDays.data ?? []).some((d) => d.local_date === today);
   const quoteKcal = target ? nutrition.estimateFreeDayExtraKcal({ dailyTargetKcal: target }) : null;
   const future = time.compareDates(selected, today) > 0;
+  const freeDayLoading = freeDays.isLoading || settings.isLoading;
 
   return (
     <View style={styles.fill}>
@@ -87,68 +103,96 @@ export default function DiaryScreen() {
           })}
         </View>
 
-        <Card style={{ gap: spacing.sm }}>
-          <View style={styles.summary}>
-            <Text variant="headline">
-              {target != null
-                ? t('nutrition:diary.summary', { eaten: f.num(eaten), target: f.num(target) })
-                : t('nutrition:diary.eatenOnly', { eaten: f.num(eaten) })}
-            </Text>
-            {left != null ? (
-              <Text variant="subheadline" color={left < 0 ? 'warning' : 'tint'} weight="600">
-                {left < 0
-                  ? t('nutrition:diary.over', { kcal: f.num(-left) })
-                  : t('nutrition:diary.left', { kcal: f.num(left) })}
-              </Text>
-            ) : null}
-          </View>
-          <ProgressBar
-            progress={target ? eaten / target : 0}
-            color={left != null && left < 0 ? colors.warning : colors.tint}
-            height={6}
-            accessibilityLabel={t('nutrition:diary.summary', { eaten: f.num(eaten), target: f.num(target ?? 0) })}
-          />
+        <Card style={styles.stack}>
+          {day.isLoading ? (
+            <SkeletonGroup style={styles.stack}>
+              <View style={styles.summary}>
+                <SkeletonText variant="headline" width={170} />
+                <SkeletonText variant="subheadline" width={90} />
+              </View>
+              <Skeleton height={6} radius={3} />
+            </SkeletonGroup>
+          ) : (
+            <FadeIn style={styles.stack}>
+              <View style={styles.summary}>
+                <Text variant="headline">
+                  {target != null
+                    ? t('nutrition:diary.summary', { eaten: f.num(eaten), target: f.num(target) })
+                    : t('nutrition:diary.eatenOnly', { eaten: f.num(eaten) })}
+                </Text>
+                {left != null ? (
+                  <Text variant="subheadline" color={left < 0 ? 'warning' : 'tint'} weight="600">
+                    {left < 0
+                      ? t('nutrition:diary.over', { kcal: f.num(-left) })
+                      : t('nutrition:diary.left', { kcal: f.num(left) })}
+                  </Text>
+                ) : null}
+              </View>
+              <ProgressBar
+                progress={target ? eaten / target : 0}
+                color={left != null && left < 0 ? colors.warning : colors.tint}
+                height={6}
+                accessibilityLabel={t('nutrition:diary.summary', { eaten: f.num(eaten), target: f.num(target ?? 0) })}
+              />
+            </FadeIn>
+          )}
         </Card>
 
-        <GroupedList
-          header={t('nutrition:diary.meals')}
-          footer={
-            future
-              ? t('nutrition:diary.future')
-              : !day.isLoading && (day.meals ?? []).length === 0
-                ? t('nutrition:diary.empty')
-                : undefined
-          }>
-          {(day.meals ?? []).map((meal) => {
-            const kcal = meal.meal_items.reduce((s, i) => s + i.kcal, 0);
-            const names =
-              meal.meal_items.map((i) => i.name).join(', ') || t(`nutrition:meals.${asMealSlot(meal.meal_slot)}`);
-            return (
-              <MealRow
-                key={meal.id}
-                title={names}
-                subtitle={t('nutrition:diary.mealMeta', {
-                  time: f.clock(meal.eaten_at),
-                  source: t(`nutrition:sources.${sourceKey(meal.source)}`),
+        {/* Section caption drawn here (GroupedList's own style), so it stays put while the rows load. */}
+        <View style={styles.section}>
+          <Text variant="footnote" color="secondary" style={styles.caption} accessibilityRole="header">
+            {t('nutrition:diary.meals')}
+          </Text>
+          {day.isLoading ? (
+            <SkeletonRows rows={3} subtitle value />
+          ) : (
+            <FadeIn>
+              <GroupedList
+                footer={
+                  future
+                    ? t('nutrition:diary.future')
+                    : (day.meals ?? []).length === 0
+                      ? t('nutrition:diary.empty')
+                      : undefined
+                }>
+                {(day.meals ?? []).map((meal) => {
+                  const kcal = meal.meal_items.reduce((s, i) => s + i.kcal, 0);
+                  const names =
+                    meal.meal_items.map((i) => i.name).join(', ') || t(`nutrition:meals.${asMealSlot(meal.meal_slot)}`);
+                  return (
+                    <MealRow
+                      key={meal.id}
+                      title={names}
+                      subtitle={t('nutrition:diary.mealMeta', {
+                        time: f.clock(meal.eaten_at),
+                        source: t(`nutrition:sources.${sourceKey(meal.source)}`),
+                      })}
+                      value={t('nutrition:kcalValue', { kcal: f.num(kcal) })}
+                      onPress={() => router.push({ pathname: '/diary/meal/[id]', params: { id: meal.id } })}
+                      openHint={t('nutrition:diary.openHint')}
+                      onDelete={
+                        user
+                          ? () => void deleteMeal.run(meal)
+                          : undefined
+                      }
+                      deleting={deleteMeal.deletingId === meal.id}
+                      deleteLabel={t('common:actions.delete')}
+                      deleteA11yLabel={t('nutrition:diary.deleteA11y', { name: names })}
+                    />
+                  );
                 })}
-                value={t('nutrition:kcalValue', { kcal: f.num(kcal) })}
-                onPress={() => router.push({ pathname: '/diary/meal/[id]', params: { id: meal.id } })}
-                openHint={t('nutrition:diary.openHint')}
-                onDelete={user ? () => void deleteMeal.run(meal) : undefined}
-                deleteLabel={t('common:actions.delete')}
-                deleteA11yLabel={t('nutrition:diary.deleteA11y', { name: names })}
-              />
-            );
-          })}
-          {!future && user ? (
-            <ListRow
-              icon="plus"
-              iconColor={colors.icon.mint}
-              title={t('nutrition:diary.addMeal')}
-              onPress={() => router.push('/food/add')}
-            />
-          ) : null}
-        </GroupedList>
+                {!future && user ? (
+                  <ListRow
+                    icon="plus"
+                    iconColor={colors.icon.mint}
+                    title={t('nutrition:diary.addMeal')}
+                    onPress={() => router.push('/food/add')}
+                  />
+                ) : null}
+              </GroupedList>
+            </FadeIn>
+          )}
+        </View>
 
         <GroupedList>
           <ListRow
@@ -162,7 +206,10 @@ export default function DiaryScreen() {
                   ? t('nutrition:diary.freeDayHint', { kcal: f.num(quoteKcal) })
                   : undefined
             }
-            value={t('nutrition:diary.freeDayUsed', { used: usedFree, allowance })}
+            value={freeDayLoading ? undefined : t('nutrition:diary.freeDayUsed', { used: usedFree, allowance })}
+            // Value placeholder sits in `trailing`, so keep the chevron explicitly.
+            trailing={freeDayLoading ? <SkeletonText variant="subheadline" width={56} /> : undefined}
+            chevron
             onPress={() => router.push('/diary/free-day')}
           />
         </GroupedList>
@@ -181,4 +228,8 @@ const styles = StyleSheet.create({
   week: { flexDirection: 'row', justifyContent: 'space-between' },
   day: { width: 44, minHeight: 58, borderRadius: 22, alignItems: 'center', justifyContent: 'center', gap: 2 },
   summary: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
+  stack: { gap: spacing.sm },
+  /** GroupedList section + caption metrics (src/ui/GroupedList.tsx). */
+  section: { gap: 6 },
+  caption: { paddingHorizontal: spacing.lg },
 });

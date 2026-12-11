@@ -20,9 +20,26 @@ import { useTodayScore } from '@/features/coach/useTodayScore';
 import { useAddWater } from '@/features/health/api';
 import { useAuth } from '@/lib/auth';
 import { deviceTimeZone } from '@/lib/locale';
-import { Card, GroupedList, ListRow, ProgressRing, Screen, Text, haptics, spacing, useTheme } from '@/ui';
+import {
+  Card,
+  FadeIn,
+  GroupedList,
+  ListRow,
+  ProgressRing,
+  Screen,
+  Skeleton,
+  SkeletonGroup,
+  SkeletonText,
+  Text,
+  haptics,
+  radii,
+  spacing,
+  useTheme,
+} from '@/ui';
 
 const WATER_GLASS_ML = health.GLASS_PRESETS_ML[0];
+const PILLARS = Object.keys(coach.PILLAR_MAX);
+const PILLAR_TITLE_WIDTHS = ['52%', '38%', '46%', '30%', '42%', '34%'] as const;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
@@ -58,6 +75,43 @@ export default function ScoreScreen() {
       : null;
 
   const title = isToday ? t('coach:scoreInfo.title') : t('coach:scoreInfo.titleDay', { date: f.dayMonth(day) });
+  // First load: the closed row, or the inputs of the estimate when there is none (else it shows 0s).
+  const loading = closed.isLoading || (!closed.data && canEstimate && live.isLoading);
+
+  if (loading) {
+    return (
+      <>
+        <BackHeader />
+        <Screen title={title} eyebrow={f.longDate(day)}>
+          <SkeletonGroup style={styles.block}>
+            <Card style={styles.hero}>
+              <Skeleton width={112} height={112} radius={radii.pill} />
+              <View style={styles.heroText}>
+                <Skeleton width={112} height={28} radius={radii.pill} />
+                <SkeletonText lines={2} variant="subheadline" />
+                <SkeletonText variant="footnote" width="70%" />
+              </View>
+            </Card>
+            <GroupedList header={t('coach:scoreInfo.partsHeader')}>
+              {PILLARS.map((p, i) => (
+                <View key={p} style={styles.pillarSkeleton}>
+                  <Skeleton width={30} height={30} radius={radii.tile} />
+                  <View style={styles.pillarSkeletonBody}>
+                    <View style={styles.pillarSkeletonTitle}>
+                      <SkeletonText width={PILLAR_TITLE_WIDTHS[i % PILLAR_TITLE_WIDTHS.length]} style={styles.flex} />
+                      <SkeletonText variant="metric" width={44} />
+                    </View>
+                    <Skeleton height={6} radius={3} />
+                    <SkeletonText variant="footnote" width="75%" />
+                  </View>
+                </View>
+              ))}
+            </GroupedList>
+          </SkeletonGroup>
+        </Screen>
+      </>
+    );
+  }
 
   if (!view) {
     return (
@@ -66,7 +120,7 @@ export default function ScoreScreen() {
         <Screen title={title} eyebrow={f.longDate(day)}>
           <Card level="nested">
             <Text variant="subheadline" color={closed.isError ? 'destructive' : 'secondary'}>
-              {closed.isLoading ? '…' : closed.isError ? t('coach:scoreInfo.loadError') : t('coach:scoreInfo.notScored')}
+              {closed.isError ? t('coach:scoreInfo.loadError') : t('coach:scoreInfo.notScored')}
             </Text>
           </Card>
           <GroupedList>
@@ -156,159 +210,179 @@ export default function ScoreScreen() {
     <>
       <BackHeader />
       <Screen title={title} eyebrow={f.longDate(day)}>
-        {!user ? (
-          <Card level="nested">
-            <Text variant="footnote" color="secondary">
-              {t('coach:scoreInfo.preview')}
-            </Text>
-          </Card>
-        ) : null}
-
-        <Card style={styles.hero}>
-          <ProgressRing
-            progress={view.total / 100}
-            size={112}
-            strokeWidth={10}
-            color={colors.tint}
-            trackColor={colors.surfaceNested}
-            accessibilityLabel={t('coach:scoreInfo.ringA11y', { score: view.total })}>
-            <Text variant="metricLarge">{view.total}</Text>
-            <Text variant="caption" color="secondary">
-              {t('today:scoreOutOf')}
-            </Text>
-          </ProgressRing>
-          <View style={styles.heroText}>
-            <StatusPill
-              label={resultLabel}
-              tone={view.result === 'fail' ? 'warning' : 'tint'}
-              icon={view.result === 'fail' ? 'exclamationmark.circle' : view.result === 'excellent' ? 'star.fill' : 'checkmark.circle.fill'}
-            />
-            <Text variant="subheadline">
-              {head.toExcellent === 0
-                ? t('coach:scoreInfo.excellentReached', { threshold: head.excellentThreshold })
-                : t('coach:scoreInfo.toExcellent', { count: head.toExcellent, threshold: head.excellentThreshold })}
-            </Text>
-            {head.toPass > 0 ? (
-              <Text variant="footnote" color="warning">
-                {t('coach:scoreInfo.toPass', { count: head.toPass, threshold: head.passThreshold })}
-              </Text>
-            ) : null}
-            {statusLine ? (
+        <FadeIn style={styles.block}>
+          {!user ? (
+            <Card level="nested">
               <Text variant="footnote" color="secondary">
-                {statusLine}
+                {t('coach:scoreInfo.preview')}
               </Text>
-            ) : null}
-          </View>
-        </Card>
-
-        {closed.isError ? (
-          <Text variant="footnote" color="destructive">
-            {t('coach:scoreInfo.loadError')}
-          </Text>
-        ) : null}
-
-        <GroupedList
-          header={
-            head.canGain > 0 ? t('coach:scoreInfo.partsHeaderGain', { pts: head.canGain }) : t('coach:scoreInfo.partsHeader')
-          }
-          footer={view.tasksRedistributed ? t('coach:scoreInfo.redistributed', { pts: coach.PILLAR_MAX.tasks }) : undefined}>
-          {rows.map((row) => (
-            <PillarRow
-              key={row.pillar}
-              row={row}
-              view={view}
-              onAction={onAction}
-              actionDisabled={row.action === 'add_water' && (!user || addWater.isPending)}
-              waterGlassMl={WATER_GLASS_ML}
-            />
-          ))}
-        </GroupedList>
-
-        <GroupedList header={t('coach:scoreInfo.rulesHeader')}>
-          {view.penaltyPts > 0 ? (
-            <InfoRow
-              icon="exclamationmark.triangle.fill"
-              iconColor={colors.icon.orange}
-              title={t('coach:scoreInfo.penalty')}
-              value={t('coach:scoreInfo.penaltyValue', { pts: view.penaltyPts })}
-              valueColor={colors.warning}
-              body={t('coach:scoreInfo.freeDayExcess', { pts: view.penaltyPts })}
-            />
+            </Card>
           ) : null}
-          <InfoRow
-            icon="gearshape.fill"
-            iconColor={colors.icon.gray}
-            title={t('coach:scoreInfo.strictness')}
-            value={t(`coach:strictness.${view.strictness}`)}
-            body={strictnessBody}
-            onPress={isToday ? () => router.push('/settings') : undefined}
-          />
-          <InfoRow
-            icon="party.popper.fill"
-            iconColor={colors.icon.pink}
-            title={t('coach:scoreInfo.freeDays')}
-            value={
-              provisional
-                ? t('coach:scoreInfo.freeDaysValue', { used: live.freeDay.quotaUsed, allowance: live.freeDay.allowance })
-                : undefined
+
+          <Card style={styles.hero}>
+            <ProgressRing
+              progress={view.total / 100}
+              size={112}
+              strokeWidth={10}
+              color={colors.tint}
+              trackColor={colors.surfaceNested}
+              accessibilityLabel={t('coach:scoreInfo.ringA11y', { score: view.total })}>
+              <Text variant="metricLarge">{view.total}</Text>
+              <Text variant="caption" color="secondary">
+                {t('today:scoreOutOf')}
+              </Text>
+            </ProgressRing>
+            <View style={styles.heroText}>
+              <StatusPill
+                label={resultLabel}
+                tone={view.result === 'fail' ? 'warning' : 'tint'}
+                icon={view.result === 'fail' ? 'exclamationmark.circle' : view.result === 'excellent' ? 'star.fill' : 'checkmark.circle.fill'}
+              />
+              <Text variant="subheadline">
+                {head.toExcellent === 0
+                  ? t('coach:scoreInfo.excellentReached', { threshold: head.excellentThreshold })
+                  : t('coach:scoreInfo.toExcellent', { count: head.toExcellent, threshold: head.excellentThreshold })}
+              </Text>
+              {head.toPass > 0 ? (
+                <Text variant="footnote" color="warning">
+                  {t('coach:scoreInfo.toPass', { count: head.toPass, threshold: head.passThreshold })}
+                </Text>
+              ) : null}
+              {statusLine ? (
+                <Text variant="footnote" color="secondary">
+                  {statusLine}
+                </Text>
+              ) : null}
+            </View>
+          </Card>
+
+          {closed.isError ? (
+            <Text variant="footnote" color="destructive">
+              {t('coach:scoreInfo.loadError')}
+            </Text>
+          ) : null}
+
+          <GroupedList
+            header={
+              head.canGain > 0 ? t('coach:scoreInfo.partsHeaderGain', { pts: head.canGain }) : t('coach:scoreInfo.partsHeader')
             }
-            body={freeDayBody}
-            onPress={provisional && user ? () => router.push('/diary/free-day') : undefined}
-          />
-          <InfoRow
-            icon="shield.fill"
-            iconColor={colors.icon.teal}
-            title={t('coach:scoreInfo.shields')}
-            value={provisional ? String(live.shields) : undefined}
-            body={shieldBody}
-          />
-        </GroupedList>
+            footer={view.tasksRedistributed ? t('coach:scoreInfo.redistributed', { pts: coach.PILLAR_MAX.tasks }) : undefined}>
+            {rows.map((row) => (
+              <PillarRow
+                key={row.pillar}
+                row={row}
+                view={view}
+                onAction={onAction}
+                actionDisabled={row.action === 'add_water' && (!user || addWater.isPending)}
+                waterGlassMl={WATER_GLASS_ML}
+              />
+            ))}
+          </GroupedList>
 
-        <GroupedList header={t('coach:scoreInfo.moreHeader')}>
-          {isToday ? (
-            <ListRow
-              icon="bolt.heart.fill"
-              iconColor={colors.icon.indigo}
-              title={t('coach:scoreInfo.readinessRow')}
+          <GroupedList header={t('coach:scoreInfo.rulesHeader')}>
+            {view.penaltyPts > 0 ? (
+              <InfoRow
+                icon="exclamationmark.triangle.fill"
+                iconColor={colors.icon.orange}
+                title={t('coach:scoreInfo.penalty')}
+                value={t('coach:scoreInfo.penaltyValue', { pts: view.penaltyPts })}
+                valueColor={colors.warning}
+                body={t('coach:scoreInfo.freeDayExcess', { pts: view.penaltyPts })}
+              />
+            ) : null}
+            <InfoRow
+              icon="gearshape.fill"
+              iconColor={colors.icon.gray}
+              title={t('coach:scoreInfo.strictness')}
+              value={t(`coach:strictness.${view.strictness}`)}
+              body={strictnessBody}
+              onPress={isToday ? () => router.push('/settings') : undefined}
+            />
+            <InfoRow
+              icon="party.popper.fill"
+              iconColor={colors.icon.pink}
+              title={t('coach:scoreInfo.freeDays')}
               value={
-                ready.score === null
-                  ? t('coach:readinessInfo.none')
-                  : t('coach:scoreInfo.readinessValue', {
-                      score: ready.score,
-                      band: t(`coach:readinessInfo.band.${ready.band}`),
-                    })
+                provisional
+                  ? t('coach:scoreInfo.freeDaysValue', { used: live.freeDay.quotaUsed, allowance: live.freeDay.allowance })
+                  : undefined
               }
-              onPress={() => router.push('/coach/readiness')}
+              body={freeDayBody}
+              onPress={provisional && user ? () => router.push('/diary/free-day') : undefined}
             />
-          ) : null}
-          {isToday && y ? (
-            <ListRow
-              icon="checkmark.circle.fill"
-              iconColor={colors.icon.mint}
-              title={t('coach:scoreInfo.yesterday')}
-              value={String(y.total)}
-              onPress={() => router.push({ pathname: '/coach/score', params: { date: yesterday } })}
+            <InfoRow
+              icon="shield.fill"
+              iconColor={colors.icon.teal}
+              title={t('coach:scoreInfo.shields')}
+              value={provisional ? String(live.shields) : undefined}
+              body={shieldBody}
             />
-          ) : null}
-          <ListRow
-            icon="chart.bar.fill"
-            iconColor={colors.icon.green}
-            title={t('coach:scoreInfo.history')}
-            onPress={() => router.push('/progress')}
-          />
-        </GroupedList>
+          </GroupedList>
 
-        <Text variant="footnote" color="secondary" style={styles.footer}>
-          {provisional
-            ? t('coach:scoreInfo.footerProvisional', { time: f.clock(closeIso) })
-            : t('coach:scoreInfo.footerClosed')}
-        </Text>
+          <GroupedList header={t('coach:scoreInfo.moreHeader')}>
+            {isToday ? (
+              <ListRow
+                icon="bolt.heart.fill"
+                iconColor={colors.icon.indigo}
+                title={t('coach:scoreInfo.readinessRow')}
+                value={
+                  readiness.isLoading
+                    ? undefined
+                    : ready.score === null
+                      ? t('coach:readinessInfo.none')
+                      : t('coach:scoreInfo.readinessValue', {
+                          score: ready.score,
+                          band: t(`coach:readinessInfo.band.${ready.band}`),
+                        })
+                }
+                trailing={readiness.isLoading ? <SkeletonText variant="subheadline" width={64} /> : undefined}
+                chevron
+                onPress={() => router.push('/coach/readiness')}
+              />
+            ) : null}
+            {isToday && (y || yesterdayScore.isLoading) ? (
+              <ListRow
+                icon="checkmark.circle.fill"
+                iconColor={colors.icon.mint}
+                title={t('coach:scoreInfo.yesterday')}
+                value={y ? String(y.total) : undefined}
+                trailing={y ? undefined : <SkeletonText variant="subheadline" width={32} />}
+                chevron
+                onPress={() => router.push({ pathname: '/coach/score', params: { date: yesterday } })}
+              />
+            ) : null}
+            <ListRow
+              icon="chart.bar.fill"
+              iconColor={colors.icon.green}
+              title={t('coach:scoreInfo.history')}
+              onPress={() => router.push('/progress')}
+            />
+          </GroupedList>
+
+          <Text variant="footnote" color="secondary" style={styles.footer}>
+            {provisional
+              ? t('coach:scoreInfo.footerProvisional', { time: f.clock(closeIso) })
+              : t('coach:scoreInfo.footerClosed')}
+          </Text>
+        </FadeIn>
       </Screen>
     </>
   );
 }
 
 const styles = StyleSheet.create({
+  /** Same gap as the Screen's direct children (default 20). */
+  block: { gap: 20 },
+  flex: { flex: 1 },
+  pillarSkeleton: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.md,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
+  },
+  pillarSkeletonBody: { flex: 1, minWidth: 0, gap: spacing.xs },
+  pillarSkeletonTitle: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   hero: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
   heroText: { flex: 1, minWidth: 0, gap: spacing.sm },
   footer: { paddingHorizontal: spacing.lg },

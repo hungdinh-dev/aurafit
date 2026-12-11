@@ -13,12 +13,26 @@ import {
   useStartDuo,
 } from '@/features/friends/api';
 import { useCanSync } from '@/features/workout/api';
-import { EmptyCard, ErrorCard, LoadingCard, PushedHeader } from '@/features/workout/components/common';
-import { Button, Card, GroupedList, ListRow, Screen, Text, TextField, haptics, spacing, useTheme } from '@/ui';
+import { EmptyCard, ErrorCard, PushedHeader } from '@/features/workout/components/common';
+import {
+  Button,
+  Card,
+  FadeIn,
+  GroupedList,
+  ListRow,
+  Screen,
+  SkeletonRows,
+  SkeletonText,
+  Text,
+  TextField,
+  haptics,
+  spacing,
+  useTheme,
+} from '@/ui';
 
 /** Bạn bè – Friends mockup: invite link / code, add by username, requests, duo streak (FRD-01 / FRD-03). */
 export default function FriendsScreen() {
-  const { t } = useTranslation(['friends', 'progress']);
+  const { t } = useTranslation(['friends', 'progress', 'common']);
   const { colors } = useTheme();
   const canSync = useCanSync();
   const friends = useFriends();
@@ -92,14 +106,22 @@ export default function FriendsScreen() {
         ) : (
           <View
             accessible
-            accessibilityLabel={t('friends:invite.codeA11y', { code: invite.data ?? '' })}
+            accessibilityLabel={invite.isLoading ? t('common:loading') : t('friends:invite.codeA11y', { code: invite.data ?? '' })}
+            accessibilityState={{ busy: invite.isLoading }}
             style={{ backgroundColor: colors.surfaceNested, borderRadius: 16, padding: spacing.lg, alignItems: 'center', gap: spacing.xs }}>
             <Text variant="caption" color="secondary">
               {t('friends:invite.code')}
             </Text>
-            <Text variant="metricLarge" selectable>
-              {invite.data ?? '…'}
-            </Text>
+            {invite.isLoading ? (
+              // The panel is one accessible element already, so no SkeletonGroup here.
+              <SkeletonText variant="metricLarge" width="80%" style={{ alignSelf: 'stretch', alignItems: 'center' }} />
+            ) : (
+              <FadeIn>
+                <Text variant="metricLarge" selectable>
+                  {invite.data ?? '…'}
+                </Text>
+              </FadeIn>
+            )}
             <Text variant="caption" color="secondary" align="center">
               {t('friends:invite.qrNote')}
             </Text>
@@ -165,73 +187,83 @@ export default function FriendsScreen() {
         />
       </Card>
 
-      {friends.isLoading ? <LoadingCard /> : null}
+      {friends.isLoading ? <SkeletonRows rows={3} icon subtitle header /> : null}
       {friends.isError ? <ErrorCard message={t('friends:error')} onRetry={() => void friends.refetch()} /> : null}
 
-      {(friends.data?.incoming ?? []).map((r) => (
-        <Card key={r.friendshipId} style={{ gap: spacing.md }}>
-          <Text variant="subheadline">{t('friends:request.wants', { username: r.username ?? r.name })}</Text>
-          <View className="flex-row" style={{ gap: spacing.sm }}>
-            <Button
-              title={t('friends:request.decline')}
-              variant="gray"
-              size="medium"
-              block={false}
-              onPress={() => respond.mutate({ friendshipId: r.friendshipId, accept: false })}
-            />
-            <Button
-              title={t('friends:request.accept')}
-              variant="tinted"
-              size="medium"
-              block={false}
-              onPress={() => {
-                haptics.success();
-                respond.mutate({ friendshipId: r.friendshipId, accept: true });
-              }}
-            />
-          </View>
-        </Card>
-      ))}
-
-      {topDuo && duoFriend ? (
-        <Card style={{ gap: spacing.xs }}>
-          <Text variant="headline" color={colors.streak}>
-            {t('friends:duo.title', { name: duoFriend.name, count: topDuo.streak })}
-          </Text>
-          <Text variant="footnote" color="secondary">
-            {t('friends:duo.body')}
-          </Text>
-        </Card>
-      ) : null}
-
       {friends.data ? (
-        <GroupedList header={t('friends:list')} footer={friends.data.friends.length ? undefined : t('friends:empty')}>
-          {friends.data.friends.map((f) => (
-            <ListRow
-              key={f.userId}
-              icon="person.crop.circle.fill"
-              iconColor={colors.icon.indigo}
-              title={f.name}
-              subtitle={t('friends:meta', { streak: f.streak ?? 0, tier: tierName(f.auraTier) })}
-              accessibilityHint={t('friends:openStory', { name: f.name })}
-              trailing={
-                duoWith(f.userId) ? undefined : (
+        <FadeIn style={{ gap: 20 }}>
+          {friends.data.incoming.map((r) => {
+            const pending = respond.isPending && respond.variables?.friendshipId === r.friendshipId;
+            return (
+              <Card key={r.friendshipId} style={{ gap: spacing.md }}>
+                <Text variant="subheadline">{t('friends:request.wants', { username: r.username ?? r.name })}</Text>
+                <View className="flex-row" style={{ gap: spacing.sm }}>
                   <Button
-                    title={t('friends:duo.start')}
-                    variant="plain"
-                    size="small"
+                    title={t('friends:request.decline')}
+                    variant="gray"
+                    size="medium"
                     block={false}
-                    onPress={() => startDuo.mutate(f.userId, { onSuccess: () => haptics.success() })}
+                    loading={pending && respond.variables?.accept === false}
+                    disabled={pending}
+                    onPress={() => respond.mutate({ friendshipId: r.friendshipId, accept: false })}
                   />
-                )
-              }
-              onPress={() => router.push({ pathname: '/friends/[userId]', params: { userId: f.userId, name: f.name } })}
-            />
-          ))}
-          {friends.data.outgoing.map((f) => (
-            <ListRow key={f.friendshipId} title={f.username ? `@${f.username}` : f.name} value={t('friends:pendingOut')} />
-          ))}
-        </GroupedList>
+                  <Button
+                    title={t('friends:request.accept')}
+                    variant="tinted"
+                    size="medium"
+                    block={false}
+                    loading={pending && respond.variables?.accept === true}
+                    disabled={pending}
+                    onPress={() => {
+                      haptics.success();
+                      respond.mutate({ friendshipId: r.friendshipId, accept: true });
+                    }}
+                  />
+                </View>
+              </Card>
+            );
+          })}
+
+          {topDuo && duoFriend ? (
+            <Card style={{ gap: spacing.xs }}>
+              <Text variant="headline" color={colors.streak}>
+                {t('friends:duo.title', { name: duoFriend.name, count: topDuo.streak })}
+              </Text>
+              <Text variant="footnote" color="secondary">
+                {t('friends:duo.body')}
+              </Text>
+            </Card>
+          ) : null}
+
+          <GroupedList header={t('friends:list')} footer={friends.data.friends.length ? undefined : t('friends:empty')}>
+            {friends.data.friends.map((f) => (
+              <ListRow
+                key={f.userId}
+                icon="person.crop.circle.fill"
+                iconColor={colors.icon.indigo}
+                title={f.name}
+                subtitle={t('friends:meta', { streak: f.streak ?? 0, tier: tierName(f.auraTier) })}
+                accessibilityHint={t('friends:openStory', { name: f.name })}
+                trailing={
+                  duoWith(f.userId) ? undefined : (
+                    <Button
+                      title={t('friends:duo.start')}
+                      variant="plain"
+                      size="small"
+                      block={false}
+                      loading={startDuo.isPending && startDuo.variables === f.userId}
+                      onPress={() => startDuo.mutate(f.userId, { onSuccess: () => haptics.success() })}
+                    />
+                  )
+                }
+                onPress={() => router.push({ pathname: '/friends/[userId]', params: { userId: f.userId, name: f.name } })}
+              />
+            ))}
+            {friends.data.outgoing.map((f) => (
+              <ListRow key={f.friendshipId} title={f.username ? `@${f.username}` : f.name} value={t('friends:pendingOut')} />
+            ))}
+          </GroupedList>
+        </FadeIn>
       ) : null}
     </Screen>
   );

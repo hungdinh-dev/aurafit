@@ -28,10 +28,12 @@ import { useAuth } from '@/lib/auth';
 import {
   Button,
   Card,
+  FadeIn,
   GroupedList,
   ListRow,
   Screen,
   SegmentedControl,
+  SkeletonRows,
   SymbolIcon,
   Text,
   dialog,
@@ -107,7 +109,8 @@ export default function SessionsScreen() {
         {user && tab === 'devices' ? (
           <DevicesTab
             rows={sessions.data}
-            loading={sessions.isPending}
+            // First fetch only (signed in ⇒ the query is enabled; refetches keep the list).
+            loading={sessions.isLoading}
             unavailable={sessions.isError}
             unavailableText={isMissingBackend(sessions.error) ? t('sessions.devicesUnavailable') : t('errors.network')}
             others={others}
@@ -119,7 +122,7 @@ export default function SessionsScreen() {
         {user && tab === 'history' ? (
           <HistoryTab
             rows={history.data}
-            loading={history.isPending}
+            loading={history.isLoading}
             unavailableText={
               history.isError
                 ? isMissingBackend(history.error)
@@ -206,37 +209,37 @@ function DevicesTab({
       </Section>
 
       {unavailable ? null : loading ? (
-        <Text variant="footnote" color="secondary" align="center">
-          {t('loading')}
-        </Text>
+        <SkeletonRows rows={2} icon subtitle value header />
       ) : (
-        <GroupedList header={t('sessions.otherDevices')} footer={others.length === 0 ? t('sessions.noOthers') : undefined}>
-          {others.map((row) => {
-            const device = fmt.device(row.user_agent);
-            const detail = [t('sessions.lastActive', { when: fmt.when(row.last_active_at ?? row.created_at) }), row.ip_masked]
-              .filter(Boolean)
-              .join(' · ');
-            return (
-              <ListRow
-                key={row.id}
-                icon={deviceSymbol(parseUserAgent(row.user_agent).kind)}
-                iconColor={colors.icon.gray}
-                title={device}
-                subtitle={detail}
-                trailing={
-                  <Button
-                    title={t('sessions.signOutDevice')}
-                    variant="gray"
-                    size="small"
-                    loading={revoke.isPending && revoke.variables === row.id}
-                    accessibilityLabel={t('sessions.signOutDeviceA11y', { device })}
-                    onPress={() => void confirmRevoke(row)}
-                  />
-                }
-              />
-            );
-          })}
-        </GroupedList>
+        <FadeIn>
+          <GroupedList header={t('sessions.otherDevices')} footer={others.length === 0 ? t('sessions.noOthers') : undefined}>
+            {others.map((row) => {
+              const device = fmt.device(row.user_agent);
+              const detail = [t('sessions.lastActive', { when: fmt.when(row.last_active_at ?? row.created_at) }), row.ip_masked]
+                .filter(Boolean)
+                .join(' · ');
+              return (
+                <ListRow
+                  key={row.id}
+                  icon={deviceSymbol(parseUserAgent(row.user_agent).kind)}
+                  iconColor={colors.icon.gray}
+                  title={device}
+                  subtitle={detail}
+                  trailing={
+                    <Button
+                      title={t('sessions.signOutDevice')}
+                      variant="gray"
+                      size="small"
+                      loading={revoke.isPending && revoke.variables === row.id}
+                      accessibilityLabel={t('sessions.signOutDeviceA11y', { device })}
+                      onPress={() => void confirmRevoke(row)}
+                    />
+                  }
+                />
+              );
+            })}
+          </GroupedList>
+        </FadeIn>
       )}
 
       {unavailable || others.length > 0 ? (
@@ -278,35 +281,33 @@ function HistoryTab({
   let list: React.ReactNode;
   if (unavailableText) list = <Notice text={unavailableText} />;
   else if (loading || !rows) {
-    list = (
-      <Text variant="footnote" color="secondary" align="center">
-        {t('loading')}
-      </Text>
-    );
+    list = <SkeletonRows rows={4} icon subtitle value header />;
   } else {
     list = (
-      <GroupedList
-        header={t('sessions.historyCount', { count: rows.length })}
-        footer={rows.length === 0 ? t('sessions.historyEmpty') : undefined}>
-        {rows.map((row) => {
-          const status = row.is_current
-            ? t('sessions.thisDevice')
-            : row.is_active
-              ? t('sessions.stillSignedIn')
-              : t('sessions.signedOut');
-          const detail = [fmt.when(row.signed_in_at), fmt.method(row.method), row.ip_masked].filter(Boolean).join(' · ');
-          return (
-            <ListRow
-              key={row.id}
-              icon={deviceSymbol(parseUserAgent(row.user_agent).kind)}
-              iconColor={row.is_current ? colors.icon.green : colors.icon.gray}
-              title={fmt.device(row.user_agent)}
-              subtitle={detail}
-              value={status}
-            />
-          );
-        })}
-      </GroupedList>
+      <FadeIn>
+        <GroupedList
+          header={t('sessions.historyCount', { count: rows.length })}
+          footer={rows.length === 0 ? t('sessions.historyEmpty') : undefined}>
+          {rows.map((row) => {
+            const status = row.is_current
+              ? t('sessions.thisDevice')
+              : row.is_active
+                ? t('sessions.stillSignedIn')
+                : t('sessions.signedOut');
+            const detail = [fmt.when(row.signed_in_at), fmt.method(row.method), row.ip_masked].filter(Boolean).join(' · ');
+            return (
+              <ListRow
+                key={row.id}
+                icon={deviceSymbol(parseUserAgent(row.user_agent).kind)}
+                iconColor={row.is_current ? colors.icon.green : colors.icon.gray}
+                title={fmt.device(row.user_agent)}
+                subtitle={detail}
+                value={status}
+              />
+            );
+          })}
+        </GroupedList>
+      </FadeIn>
     );
   }
 

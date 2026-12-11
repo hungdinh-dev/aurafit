@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useFormat } from '@/features/coach/lib/format';
-import { Button, SymbolIcon, Text, haptics, spacing, useTheme, MIN_TOUCH } from '@/ui';
+import { Button, SkeletonGroup, SkeletonText, SymbolIcon, Text, haptics, spacing, useTheme, MIN_TOUCH } from '@/ui';
 
 import { useLogSuggestion, type SavedFood } from '../api';
 import type { MealSlot } from '../analysis';
@@ -51,11 +51,14 @@ export function WhatToEat({
   foods,
   slot,
   canLog,
+  loading = false,
 }: {
   remaining: nutrition.Nutrients | null;
   foods: SavedFood[] | undefined;
   slot: MealSlot;
   canLog: boolean;
+  /** Targets / food library still on first load: the opened panel shows a placeholder, not "no foods". */
+  loading?: boolean;
 }) {
   const { t } = useTranslation('today');
   const { colors } = useTheme();
@@ -94,7 +97,13 @@ export function WhatToEat({
       </Pressable>
       {open ? (
         <View style={styles.body}>
-          {best ? (
+          {loading ? (
+            <SkeletonGroup style={styles.skeleton}>
+              <SkeletonText variant="footnote" width="40%" />
+              <SkeletonText variant="headline" width="70%" />
+              <SkeletonText variant="subheadline" width="55%" />
+            </SkeletonGroup>
+          ) : best ? (
             <>
               <Text variant="footnote" color="secondary">
                 {t('suggest.title')}
@@ -152,4 +161,5 @@ const styles = StyleSheet.create({
   },
   flex: { flex: 1 },
   body: { paddingHorizontal: spacing.lg, paddingBottom: spacing.lg, gap: spacing.xs + 2 },
+  skeleton: { gap: spacing.xs + 2 },
 });

@@ -2,7 +2,7 @@ import { nutrition } from '@aurafit/core';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BackHeader } from '@/features/coach/components/BackHeader';
@@ -19,8 +19,9 @@ import {
   useUpdateMealItem,
   useUpdateSavedFood,
 } from '@/features/nutrition/api';
-import { ItemEditor } from '@/features/nutrition/components/ItemEditor';
+import { ItemEditor, ItemEditorSkeleton } from '@/features/nutrition/components/ItemEditor';
 import { useItemLabels } from '@/features/nutrition/components/itemLabels';
+import { Reveal, useWasLoading } from '@/features/nutrition/components/loading';
 import { useMealDraft } from '@/features/nutrition/draft';
 import {
   computeEdited,
@@ -34,7 +35,7 @@ import {
 import { gramsFor } from '@/features/nutrition/portion';
 import { useUndoToast } from '@/features/nutrition/undo';
 import { savedFoodRow, useFoodCandidates } from '@/features/nutrition/useFoodCandidates';
-import { Button, Card, Screen, Text, dialog, haptics, spacing, useTheme } from '@/ui';
+import { Button, MIN_TOUCH, Screen, Skeleton, Text, dialog, haptics, radii, spacing, useTheme } from '@/ui';
 
 type Mode = 'draft' | 'meal' | 'saved';
 
@@ -128,8 +129,9 @@ function MealItemEdit({ mealId, itemId }: { mealId?: string; itemId?: string }) 
   const restore = useRestoreMealItem();
   const show = useUndoToast((s) => s.show);
   const item = meal.data?.meal_items.find((i) => i.id === itemId);
+  const fade = useWasLoading(meal.isLoading);
 
-  if (meal.isLoading) return <Missing loading />;
+  if (meal.isLoading) return <EditorSkeleton mode="meal" title={t('edit.title')} deleteLabel={t('edit.delete')} />;
   if (!item) return <Missing message={meal.isError ? t('detail.loadError') : t('edit.notFound')} />;
 
   return (
@@ -140,6 +142,8 @@ function MealItemEdit({ mealId, itemId }: { mealId?: string; itemId?: string }) 
       title={t('edit.title')}
       deleteLabel={t('edit.delete')}
       saving={update.isPending}
+      deleting={remove.isPending}
+      fadeIn={fade}
       error={update.isError || remove.isError ? t('edit.saveError') : null}
       onSave={(_state, patch) =>
         update.mutate(
@@ -185,8 +189,11 @@ function SavedFoodEdit({ foodId }: { foodId?: string }) {
   const restore = useRestoreSavedFood();
   const show = useUndoToast((s) => s.show);
   const food = foods.data?.find((f) => f.id === foodId);
+  const fade = useWasLoading(foods.isLoading);
 
-  if (foods.isLoading) return <Missing loading />;
+  if (foods.isLoading) {
+    return <EditorSkeleton mode="saved" title={t('edit.titleSaved')} deleteLabel={t('edit.deleteSaved')} />;
+  }
   if (!food) return <Missing message={foods.isError ? t('myFoods.loadError') : t('edit.notFound')} />;
   const combo = food.kind === 'combo' && food.saved_food_items.length > 0 ? food.saved_food_items.length : null;
 
@@ -199,6 +206,8 @@ function SavedFoodEdit({ foodId }: { foodId?: string }) {
       title={t('edit.titleSaved')}
       deleteLabel={t('edit.deleteSaved')}
       saving={update.isPending}
+      deleting={remove.isPending}
+      fadeIn={fade}
       error={update.isError || remove.isError ? t('edit.saveError') : null}
       onSave={(state) =>
         update.mutate(
@@ -248,6 +257,8 @@ function EditorScaffold({
   title,
   deleteLabel,
   saving = false,
+  deleting = false,
+  fadeIn = false,
   error = null,
   comboCount = null,
   onSave,
@@ -259,14 +270,15 @@ function EditorScaffold({
   title: string;
   deleteLabel: string;
   saving?: boolean;
+  deleting?: boolean;
+  /** The editor replaced a skeleton (cold load): fade it in. */
+  fadeIn?: boolean;
   error?: string | null;
   comboCount?: number | null;
   onSave: (state: ItemEditState, patch: ItemPatch) => void;
   onDelete: () => void | Promise<void>;
 }) {
   const { t } = useTranslation('nutrition');
-  const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
   const f = useFormat();
   const labels = useItemLabels();
   const candidates = useFoodCandidates();
@@ -290,32 +302,26 @@ function EditorScaffold({
     <View style={styles.fill}>
       <BackHeader />
       <Screen title={title} scrollProps={{ keyboardShouldPersistTaps: 'handled' }}>
-        <ItemEditor
-          mode={mode}
-          value={value}
-          onChange={setValue}
-          initial={initial}
-          originalText={row.portion_text}
-          confidence={row.confidence ?? null}
-          wasEdited={isUserEdited(row.clarifications)}
-          candidates={mode === 'saved' ? [] : candidates}
-          comboCount={comboCount}
-        />
+        <Reveal fade={fadeIn}>
+          <ItemEditor
+            mode={mode}
+            value={value}
+            onChange={setValue}
+            initial={initial}
+            originalText={row.portion_text}
+            confidence={row.confidence ?? null}
+            wasEdited={isUserEdited(row.clarifications)}
+            candidates={mode === 'saved' ? [] : candidates}
+            comboCount={comboCount}
+          />
+        </Reveal>
         {error ? (
           <Text variant="footnote" color="destructive" accessibilityLiveRegion="polite">
             {error}
           </Text>
         ) : null}
       </Screen>
-      <View
-        style={[
-          styles.bar,
-          {
-            paddingBottom: Math.max(insets.bottom, spacing.md),
-            backgroundColor: colors.background,
-            borderTopColor: colors.separator,
-          },
-        ]}>
+      <EditorBar>
         <Button
           title={deleteLabel}
           variant="gray"
@@ -323,6 +329,7 @@ function EditorScaffold({
           symbol="trash"
           destructive
           block={false}
+          loading={deleting}
           disabled={saving}
           onPress={() => void onDelete()}
         />
@@ -334,26 +341,55 @@ function EditorScaffold({
           onPress={save}
           style={styles.flex}
         />
-      </View>
+      </EditorBar>
     </View>
   );
 }
 
-function Missing({ message, loading }: { message?: string; loading?: boolean }) {
+/** Bottom action bar (delete · save) above the home indicator. */
+function EditorBar({ children }: { children: React.ReactNode }) {
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  return (
+    <View
+      style={[
+        styles.bar,
+        {
+          paddingBottom: Math.max(insets.bottom, spacing.md),
+          backgroundColor: colors.background,
+          borderTopColor: colors.separator,
+        },
+      ]}>
+      {children}
+    </View>
+  );
+}
+
+/** A meal item / saved food opened cold (e.g. from a link): the editor's shape while it loads. */
+function EditorSkeleton({ mode, title, deleteLabel }: { mode: Mode; title: string; deleteLabel: string }) {
+  return (
+    <View style={styles.fill}>
+      <BackHeader />
+      <Screen title={title}>
+        <ItemEditorSkeleton mode={mode} />
+      </Screen>
+      <EditorBar>
+        <Button title={deleteLabel} variant="gray" size="medium" symbol="trash" destructive block={false} disabled />
+        <Skeleton width="auto" height={MIN_TOUCH} radius={radii.pill} style={styles.flex} />
+      </EditorBar>
+    </View>
+  );
+}
+
+function Missing({ message }: { message?: string }) {
   const { t } = useTranslation('nutrition');
   return (
     <View style={styles.fill}>
       <BackHeader />
       <Screen title={t('edit.title')}>
-        {loading ? (
-          <Card style={styles.center}>
-            <ActivityIndicator />
-          </Card>
-        ) : (
-          <Text variant="body" color="secondary">
-            {message}
-          </Text>
-        )}
+        <Text variant="body" color="secondary">
+          {message}
+        </Text>
       </Screen>
     </View>
   );
@@ -362,7 +398,6 @@ function Missing({ message, loading }: { message?: string; loading?: boolean }) 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   flex: { flex: 1 },
-  center: { alignItems: 'center', justifyContent: 'center' },
   bar: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -16,7 +16,7 @@ import {
   useWorkoutSessions,
 } from '@/features/workout/api';
 import { useCatalogNames } from '@/features/workout/catalog';
-import { ErrorCard, LoadingCard, PreviewNote } from '@/features/workout/components/common';
+import { ErrorCard, PreviewNote } from '@/features/workout/components/common';
 import { formatWeekday } from '@/features/workout/format';
 import { adaptSession, pickTodaySession, sampleSession, weekStrip } from '@/features/workout/plan';
 import { useWorkoutStore } from '@/features/workout/store';
@@ -26,11 +26,17 @@ import {
   Button,
   Card,
   Chip,
+  FadeIn,
   GroupedList,
   ListRow,
   Screen,
   SegmentedControl,
+  Skeleton,
+  SkeletonCard,
+  SkeletonRows,
+  SkeletonText,
   Text,
+  radii,
   spacing,
   useTheme,
 } from '@/ui';
@@ -54,7 +60,8 @@ export default function TrainScreen() {
   const setLighter = useWorkoutStore((s) => s.setLighter);
   const active = useWorkoutStore((s) => s.active);
 
-  const { profile } = useGymProfile(kind);
+  const gym = useGymProfile(kind);
+  const profile = gym.profile;
   const program = useActiveProgram();
   const sessions = useWorkoutSessions(time.addDays(weekFrom, -14));
   const training = useTrainingSets(14);
@@ -80,7 +87,13 @@ export default function TrainScreen() {
   );
 
   // Shared with Today and the readiness explanation (screen 66) so all three show the same number.
-  const readiness = useTodayReadiness(today, exercises.exercises).result;
+  const readinessToday = useTodayReadiness(today, exercises.exercises);
+  const readiness = readinessToday.result;
+
+  // First load only (isLoading is false for disabled queries – the signed-out preview keeps the
+  // sample session). Today's card needs the program, this week's sessions and the gym profile.
+  const weekLoading = program.isLoading || sessions.isLoading;
+  const planLoading = weekLoading || gym.isLoading;
 
   const title = target
     ? target.name
@@ -156,127 +169,183 @@ export default function TrainScreen() {
         />
       </View>
 
-      {program.isLoading ? <LoadingCard /> : null}
       {program.isError ? <ErrorCard onRetry={() => void program.refetch()} /> : null}
 
-      <Card style={{ gap: spacing.md }}>
-        <View className="flex-row items-center justify-between">
-          <Text variant="footnote" color="secondary">
-            {t('plan.today', { weekday })}
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={
-              readiness.score === null ? t('plan.readinessNone') : t('plan.readinessA11y', { score: readiness.score })
-            }
-            accessibilityHint={t('coach:readinessInfo.hint')}
-            hitSlop={12}
-            onFocus={readinessRing.onFocus}
-            onBlur={readinessRing.onBlur}
-            onPress={() => router.push('/coach/readiness')}
-            style={({ pressed }) => [
-              { minHeight: 44, justifyContent: 'center', borderRadius: 8, opacity: pressed ? 0.6 : 1 },
-              readinessRing.style,
-            ]}>
-            <Text variant="footnote" weight="600" color={readiness.band === 'low' ? 'warning' : 'tint'}>
-              {readiness.score === null ? t('plan.readinessNone') : `${t('plan.readiness')} ${readiness.score}`} ›
-            </Text>
-          </Pressable>
-        </View>
-
-        {isRestDay && !target ? null : (
-          <View style={{ gap: spacing.xs }}>
-            <Text variant="title">
-              {title} · {t(`equipmentKind.${kind}`)}
-            </Text>
-            <Text variant="subheadline" color="secondary">
-              {exercises.exercises.map((e) => names.exercise(e.exerciseSlug)).join(' · ')}
-            </Text>
-            {exercises.replaced.length > 0 ? (
+      {planLoading ? (
+        <TodayCardSkeleton label={t('plan.today', { weekday })} />
+      ) : (
+        <FadeIn>
+          <Card style={{ gap: spacing.md }}>
+            <View className="flex-row items-center justify-between">
               <Text variant="footnote" color="secondary">
-                {t('plan.replaced', { count: exercises.replaced.length })}
+                {t('plan.today', { weekday })}
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={
+                  readinessToday.isLoading
+                    ? t('state.loading')
+                    : readiness.score === null
+                      ? t('plan.readinessNone')
+                      : t('plan.readinessA11y', { score: readiness.score })
+                }
+                accessibilityHint={t('coach:readinessInfo.hint')}
+                accessibilityState={{ busy: readinessToday.isLoading }}
+                hitSlop={12}
+                onFocus={readinessRing.onFocus}
+                onBlur={readinessRing.onBlur}
+                onPress={() => router.push('/coach/readiness')}
+                style={({ pressed }) => [
+                  { minHeight: 44, justifyContent: 'center', borderRadius: 8, opacity: pressed ? 0.6 : 1 },
+                  readinessRing.style,
+                ]}>
+                {readinessToday.isLoading ? (
+                  <SkeletonText variant="footnote" width={READINESS_WIDTH} />
+                ) : (
+                  <FadeIn>
+                    <Text variant="footnote" weight="600" color={readiness.band === 'low' ? 'warning' : 'tint'}>
+                      {readiness.score === null ? t('plan.readinessNone') : `${t('plan.readiness')} ${readiness.score}`} ›
+                    </Text>
+                  </FadeIn>
+                )}
+              </Pressable>
+            </View>
+
+            {isRestDay && !target ? null : (
+              <View style={{ gap: spacing.xs }}>
+                <Text variant="title">
+                  {title} · {t(`equipmentKind.${kind}`)}
+                </Text>
+                <Text variant="subheadline" color="secondary">
+                  {exercises.exercises.map((e) => names.exercise(e.exerciseSlug)).join(' · ')}
+                </Text>
+                {exercises.replaced.length > 0 ? (
+                  <Text variant="footnote" color="secondary">
+                    {t('plan.replaced', { count: exercises.replaced.length })}
+                  </Text>
+                ) : null}
+              </View>
+            )}
+
+            {isRestDay ? (
+              <View style={{ gap: spacing.xs }}>
+                <Text variant="headline">{t('plan.restDay')}</Text>
+                <Text variant="footnote" color="secondary">
+                  {t('plan.restDayBody')}
+                </Text>
+              </View>
+            ) : null}
+
+            {readiness.score !== null ? (
+              <FadeIn style={{ gap: spacing.sm }}>
+                <Text variant="footnote" color="secondary">
+                  {t(`plan.advice.${readiness.recommendation}`)}
+                </Text>
+                {readiness.recommendation === 'lighter_session' ? (
+                  <Chip
+                    label={lighter ? t('plan.lighterOn') : t('plan.applyLighter')}
+                    selected={lighter}
+                    symbol="minus.circle"
+                    onPress={() => setLighter(!lighter)}
+                  />
+                ) : null}
+              </FadeIn>
+            ) : null}
+
+            {starter.error ? (
+              <Text variant="footnote" color="destructive">
+                {t('plan.startError')}
               </Text>
             ) : null}
-          </View>
-        )}
 
-        {isRestDay ? (
-          <View style={{ gap: spacing.xs }}>
-            <Text variant="headline">{t('plan.restDay')}</Text>
-            <Text variant="footnote" color="secondary">
-              {t('plan.restDayBody')}
-            </Text>
-          </View>
-        ) : null}
-
-        {readiness.score !== null ? (
-          <View style={{ gap: spacing.sm }}>
-            <Text variant="footnote" color="secondary">
-              {t(`plan.advice.${readiness.recommendation}`)}
-            </Text>
-            {readiness.recommendation === 'lighter_session' ? (
-              <Chip
-                label={lighter ? t('plan.lighterOn') : t('plan.applyLighter')}
-                selected={lighter}
-                symbol="minus.circle"
-                onPress={() => setLighter(!lighter)}
-              />
-            ) : null}
-          </View>
-        ) : null}
-
-        {starter.error ? (
-          <Text variant="footnote" color="destructive">
-            {t('plan.startError')}
-          </Text>
-        ) : null}
-
-        <Button
-          title={isRestDay ? t('plan.trainAnyway') : t('start')}
-          symbol="figure.strengthtraining.traditional"
-          variant={isRestDay ? 'tinted' : 'filled'}
-          loading={starter.isPending}
-          disabled={!!active || exercises.exercises.length === 0}
-          onPress={startNow}
-        />
-
-        {program_ ? (
-          <Text variant="footnote" color="secondary">
-            {t('plan.programMeta', { weeks: program_.totalWeeks, split: t(`split.${program_.split}`), week: weekNo })}
-            {nextDeload ? ` · ${t('plan.deloadAt', { week: nextDeload })}` : ''}
-          </Text>
-        ) : (
-          <View style={{ gap: spacing.sm }}>
-            <Text variant="footnote" color="secondary">
-              {t('plan.noProgramBody')}
-            </Text>
             <Button
-              title={t('plan.pickTemplate')}
-              variant="gray"
-              size="medium"
-              onPress={() => router.push('/workout/templates')}
+              title={isRestDay ? t('plan.trainAnyway') : t('start')}
+              symbol="figure.strengthtraining.traditional"
+              variant={isRestDay ? 'tinted' : 'filled'}
+              loading={starter.isPending}
+              disabled={!!active || exercises.exercises.length === 0}
+              onPress={startNow}
             />
-          </View>
-        )}
-      </Card>
 
-      <GroupedList header={t('plan.week')}>
-        {plan.strip.map((d) => (
-          <ListRow
-            key={d.date}
-            title={`${t(`weekdayShort.${d.dayOfWeek}` as 'weekdayShort.1')} · ${d.name ?? t('plan.status.rest')}`}
-            value={
-              d.status === 'done'
-                ? t('plan.status.done')
-                : d.status === 'today'
-                  ? t('plan.status.today')
-                  : undefined
-            }
-            icon={d.status === 'done' ? 'checkmark.circle.fill' : d.status === 'today' ? 'star.fill' : 'circle'}
-            iconColor={d.status === 'done' ? colors.icon.mint : d.status === 'today' ? colors.icon.orange : colors.icon.gray}
-          />
-        ))}
-      </GroupedList>
+            {program_ ? (
+              <Text variant="footnote" color="secondary">
+                {t('plan.programMeta', { weeks: program_.totalWeeks, split: t(`split.${program_.split}`), week: weekNo })}
+                {nextDeload ? ` · ${t('plan.deloadAt', { week: nextDeload })}` : ''}
+              </Text>
+            ) : (
+              <View style={{ gap: spacing.sm }}>
+                <Text variant="footnote" color="secondary">
+                  {t('plan.noProgramBody')}
+                </Text>
+                <Button
+                  title={t('plan.pickTemplate')}
+                  variant="gray"
+                  size="medium"
+                  onPress={() => router.push('/workout/templates')}
+                />
+              </View>
+            )}
+          </Card>
+        </FadeIn>
+      )}
+
+      {/* Section caption drawn here (GroupedList's own style), so it stays put while the week loads. */}
+      <View style={{ gap: 6 }}>
+        <Text variant="footnote" color="secondary" style={{ paddingHorizontal: spacing.lg }} accessibilityRole="header">
+          {t('plan.week')}
+        </Text>
+        {weekLoading ? (
+          <SkeletonRows rows={7} icon value />
+        ) : (
+          <FadeIn>
+            <GroupedList>
+              {plan.strip.map((d) => (
+                <ListRow
+                  key={d.date}
+                  title={`${t(`weekdayShort.${d.dayOfWeek}` as 'weekdayShort.1')} · ${d.name ?? t('plan.status.rest')}`}
+                  value={
+                    d.status === 'done'
+                      ? t('plan.status.done')
+                      : d.status === 'today'
+                        ? t('plan.status.today')
+                        : undefined
+                  }
+                  icon={d.status === 'done' ? 'checkmark.circle.fill' : d.status === 'today' ? 'star.fill' : 'circle'}
+                  iconColor={d.status === 'done' ? colors.icon.mint : d.status === 'today' ? colors.icon.orange : colors.icon.gray}
+                />
+              ))}
+            </GroupedList>
+          </FadeIn>
+        )}
+      </View>
     </Screen>
+  );
+}
+
+const READINESS_WIDTH = 96;
+
+/**
+ * First load of today's session card: the "Today, <weekday>" label stays, the readiness pill,
+ * session title, exercise line, start button and program line pulse in their places.
+ */
+function TodayCardSkeleton({ label }: { label: string }) {
+  return (
+    <SkeletonCard style={{ gap: spacing.md }}>
+      <View className="flex-row items-center justify-between">
+        <Text variant="footnote" color="secondary">
+          {label}
+        </Text>
+        <View style={{ minHeight: 44, justifyContent: 'center' }}>
+          <SkeletonText variant="footnote" width={READINESS_WIDTH} />
+        </View>
+      </View>
+      <View style={{ gap: spacing.xs }}>
+        <SkeletonText variant="title" width="65%" />
+        <SkeletonText variant="subheadline" lines={2} lastWidth="45%" />
+      </View>
+      {/* Large Button: 56 pt pill. */}
+      <Skeleton height={56} radius={radii.pill} />
+      <SkeletonText variant="footnote" width="55%" />
+    </SkeletonCard>
   );
 }

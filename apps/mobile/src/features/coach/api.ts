@@ -1,5 +1,5 @@
 import type { Tables, TablesUpdate } from '@aurafit/db';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useMutationState, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useAuth } from '@/lib/auth';
 import { assertSupabase, isSupabaseConfigured, supabase } from '@/lib/supabase';
@@ -48,10 +48,15 @@ export class StrictnessLockedError extends Error {
   }
 }
 
+const UPDATE_COACH_SETTINGS = ['coach', 'updateSettings'] as const;
+
 export function useUpdateCoachSettings() {
   const qc = useQueryClient();
   const { user } = useAuth();
   return useMutation({
+    mutationKey: UPDATE_COACH_SETTINGS,
+    // One save at a time, in tap order, so quick stepper taps never land out of order.
+    scope: { id: 'coach-settings' },
     mutationFn: async (patch: CoachSettingsPatch) => {
       assertSupabase();
       if (!user) throw new Error('not_signed_in');
@@ -63,6 +68,18 @@ export function useUpdateCoachSettings() {
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: coachKeys.all }),
   });
+}
+
+/**
+ * Every coach-settings change still saving or queued, merged in tap order. Lay it over
+ * `useCoachSettings().data` so controls show the new value at once instead of waiting for the refetch.
+ */
+export function usePendingCoachSettings(): CoachSettingsPatch | undefined {
+  const patches = useMutationState({
+    filters: { mutationKey: UPDATE_COACH_SETTINGS, status: 'pending' },
+    select: (m) => m.state.variables as CoachSettingsPatch | undefined,
+  });
+  return patches.length ? Object.assign({}, ...patches) : undefined;
 }
 
 /** Server-written streak / shields / XP / aura / mood (read-only for the app). */

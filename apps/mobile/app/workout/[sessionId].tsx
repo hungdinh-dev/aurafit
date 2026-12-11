@@ -17,6 +17,7 @@ import { useSetActions } from '@/features/workout/useWorkoutActions';
 import {
   Button,
   Card,
+  FadeIn,
   GlassButton,
   GroupedList,
   ListRow,
@@ -256,9 +257,12 @@ export default function WorkoutSessionScreen() {
                   : `${fmt.kg(best.loadKg)} × ${best.reps}`}
               </Text>
               {best.newRecords.length > 0 ? (
-                <Text variant="footnote" weight="700" color="tint">
-                  {t('workout:session.newPr')}
-                </Text>
+                // Shows once the earlier bests have loaded (or a set beats them): fade in, don't pop.
+                <FadeIn>
+                  <Text variant="footnote" weight="700" color="tint">
+                    {t('workout:session.newPr')}
+                  </Text>
+                </FadeIn>
               ) : null}
             </View>
           ) : null}

@@ -8,16 +8,33 @@ import { useDailyScores, useSeries } from '@/features/progress/api';
 import { buildBars, heatmapWeeks, weeklyReview, type Metric, type Range } from '@/features/progress/chart';
 import { BarChart } from '@/features/progress/components/BarChart';
 import { todayLocal, useCanSync } from '@/features/workout/api';
-import { ErrorCard, LoadingCard, PreviewNote, PushedHeader } from '@/features/workout/components/common';
+import { ErrorCard, PreviewNote, PushedHeader } from '@/features/workout/components/common';
 import { formatNumber, formatShortDate, localeOf } from '@/features/workout/format';
 import { useLanguage } from '@/i18n';
-import { Button, Card, Chip, Screen, SegmentedControl, Text, spacing, useTheme } from '@/ui';
+import {
+  Button,
+  Card,
+  Chip,
+  FadeIn,
+  Screen,
+  SegmentedControl,
+  Skeleton,
+  SkeletonGroup,
+  SkeletonText,
+  Text,
+  spacing,
+  useTheme,
+} from '@/ui';
 
 const RANGES: readonly Range[] = ['day', 'week', 'month', 'year'];
 const METRICS: readonly Metric[] = ['kcal', 'protein', 'water', 'sleep', 'weight'];
 const HEAT_WEEKS = 18;
 /** Heatmap steps 1–4 as mint opacity over the theme fill (step 0 = empty fill). */
 const HEAT_ALPHA = [0, 0.25, 0.45, 0.7, 1] as const;
+/** Bar heights (share of the plot) of the loading chart. */
+const CHART_SKELETON = [0.45, 0.7, 0.55, 0.85, 0.6, 0.4, 0.75] as const;
+/** Plot height of `BarChart`. */
+const CHART_HEIGHT = 120;
 
 /** Tiến độ – Progress mockup: day/week/month/year bars, daily score heatmap, weekly review (PRG-02/03/04). */
 export default function ProgressScreen() {
@@ -76,7 +93,6 @@ export default function ProgressScreen() {
         ))}
       </View>
 
-      {series.isLoading ? <LoadingCard /> : null}
       {series.isError ? <ErrorCard message={t('error')} onRetry={() => void series.refetch()} /> : null}
 
       <Card style={{ gap: spacing.md }}>
@@ -84,12 +100,39 @@ export default function ProgressScreen() {
           <Text variant="footnote" color="secondary">
             {t(`avgLabel.${metric}`)}
           </Text>
-          <Text variant="metric">{avgText}</Text>
+          {series.isLoading ? (
+            <SkeletonText variant="metric" width={72} />
+          ) : (
+            <FadeIn>
+              <Text variant="metric">{avgText}</Text>
+            </FadeIn>
+          )}
         </View>
-        <BarChart
-          chart={chart}
-          accessibilityLabel={t('chartA11y', { metric: t(`metric.${metric}`), range: t(`range.${range}`), avg: avgText })}
-        />
+        {series.isLoading ? (
+          <SkeletonGroup style={{ gap: spacing.xs }}>
+            <View style={styles.skeletonPlot}>
+              {CHART_SKELETON.map((r, i) => (
+                <View key={i} style={styles.skeletonCol}>
+                  <Skeleton height={Math.round(r * CHART_HEIGHT)} radius={4} />
+                </View>
+              ))}
+            </View>
+            <View className="flex-row">
+              {CHART_SKELETON.map((_, i) => (
+                <View key={i} style={styles.skeletonCol}>
+                  <SkeletonText variant="caption" width="60%" style={styles.centerItems} />
+                </View>
+              ))}
+            </View>
+          </SkeletonGroup>
+        ) : (
+          <FadeIn>
+            <BarChart
+              chart={chart}
+              accessibilityLabel={t('chartA11y', { metric: t(`metric.${metric}`), range: t(`range.${range}`), avg: avgText })}
+            />
+          </FadeIn>
+        )}
         {chart.targetRatio !== null && chart.max ? (
           <Text variant="caption" color="secondary">
             {t('targetNote', { target: formatNumber((chart.targetRatio ?? 0) * chart.max, language, 0) })}
@@ -104,32 +147,52 @@ export default function ProgressScreen() {
       <Card style={{ gap: spacing.md }}>
         <View className="flex-row items-center justify-between">
           <Text variant="headline">{t('heatmap', { weeks: HEAT_WEEKS })}</Text>
-          <Text variant="footnote" color="secondary">
-            {t('heatmapAvg', { value: heatAvg ?? '—' })}
-          </Text>
+          {scores.isLoading ? (
+            <SkeletonText variant="footnote" width={88} />
+          ) : (
+            <FadeIn>
+              <Text variant="footnote" color="secondary">
+                {t('heatmapAvg', { value: heatAvg ?? '—' })}
+              </Text>
+            </FadeIn>
+          )}
         </View>
-        <View
-          accessible
-          accessibilityRole="image"
-          accessibilityLabel={t('heatmapA11y', { weeks: HEAT_WEEKS, value: heatAvg ?? '—' })}
-          style={styles.heat}>
-          {heat.map((week, w) => (
-            <View key={w} style={styles.heatCol}>
-              {week.map((c) => (
-                <View
-                  key={c.date}
-                  style={[
-                    styles.cell,
-                    {
-                      backgroundColor: c.level === 0 ? colors.fill : colors.tint,
-                      opacity: c.level === 0 ? 1 : HEAT_ALPHA[c.level],
-                    },
-                  ]}
-                />
+        {scores.isLoading ? (
+          <SkeletonGroup style={styles.heat}>
+            {heat.map((week, w) => (
+              <View key={w} style={styles.heatCol}>
+                {week.map((c) => (
+                  <Skeleton key={c.date} width={13} height={13} radius={3} />
+                ))}
+              </View>
+            ))}
+          </SkeletonGroup>
+        ) : (
+          <FadeIn>
+            <View
+              accessible
+              accessibilityRole="image"
+              accessibilityLabel={t('heatmapA11y', { weeks: HEAT_WEEKS, value: heatAvg ?? '—' })}
+              style={styles.heat}>
+              {heat.map((week, w) => (
+                <View key={w} style={styles.heatCol}>
+                  {week.map((c) => (
+                    <View
+                      key={c.date}
+                      style={[
+                        styles.cell,
+                        {
+                          backgroundColor: c.level === 0 ? colors.fill : colors.tint,
+                          opacity: c.level === 0 ? 1 : HEAT_ALPHA[c.level],
+                        },
+                      ]}
+                    />
+                  ))}
+                </View>
               ))}
             </View>
-          ))}
-        </View>
+          </FadeIn>
+        )}
         <View className="flex-row items-center justify-end" style={{ gap: spacing.xs }}>
           <Text variant="caption" color="secondary">
             {t('heatmapLess')}
@@ -158,8 +221,12 @@ export default function ProgressScreen() {
             range: `${formatShortDate(reviewWeek, language)} – ${formatShortDate(time.addDays(reviewWeek, 6), language)}`,
           })}
         </Text>
-        {scores.isLoading ? null : review ? (
-          <>
+        {scores.isLoading ? (
+          <SkeletonGroup>
+            <SkeletonText lines={2} variant="subheadline" />
+          </SkeletonGroup>
+        ) : review ? (
+          <FadeIn style={{ gap: spacing.sm }}>
             <Text variant="subheadline">
               {t('reviewBody', {
                 avg: review.avg,
@@ -176,7 +243,7 @@ export default function ProgressScreen() {
                 {t('reviewDelta', { delta: `${review.avg - prev.avg >= 0 ? '+' : ''}${review.avg - prev.avg}` })}
               </Text>
             ) : null}
-          </>
+          </FadeIn>
         ) : (
           <Text variant="footnote" color="secondary">
             {t('reviewEmpty')}
@@ -191,4 +258,7 @@ const styles = StyleSheet.create({
   heat: { flexDirection: 'row', justifyContent: 'space-between' },
   heatCol: { gap: 3 },
   cell: { width: 13, height: 13, borderRadius: 3 },
+  skeletonPlot: { height: CHART_HEIGHT, flexDirection: 'row', alignItems: 'flex-end' },
+  skeletonCol: { flex: 1, marginHorizontal: 4, justifyContent: 'flex-end' },
+  centerItems: { alignItems: 'center' },
 });

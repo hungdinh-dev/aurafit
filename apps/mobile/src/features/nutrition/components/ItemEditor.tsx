@@ -10,6 +10,9 @@ import {
   ListRow,
   MIN_TOUCH,
   SegmentedControl,
+  Skeleton,
+  SkeletonGroup,
+  SkeletonText,
   SymbolIcon,
   Text,
   TextField,
@@ -374,6 +377,117 @@ export function ItemEditor({
   );
 }
 
+const MACRO_KEYS = ['protein', 'carb', 'fat', 'sugar'] as const;
+const EXTRA_WIDTHS = [96, 80, 112, 72];
+
+/**
+ * Loading stand-in for `ItemEditor` (a meal item / saved food opened cold): the same sections and
+ * heights, static captions real, values pulsing.
+ */
+export function ItemEditorSkeleton({ mode }: { mode: ItemEditorProps['mode'] }) {
+  const { t } = useTranslation(['nutrition', 'today']);
+  const { colors } = useTheme();
+  const stepButton = <Skeleton width={MIN_TOUCH + 4} height={MIN_TOUCH + 4} radius={radii.pill} />;
+  return (
+    <SkeletonGroup style={styles.gap}>
+      {mode !== 'saved' ? (
+        <Card style={styles.conf}>
+          <View style={styles.confHead}>
+            <Skeleton width={36} height={36} radius={radii.tile + 2} />
+            <View style={styles.flex}>
+              <SkeletonText variant="headline" width="50%" />
+              <SkeletonText variant="footnote" width="85%" />
+            </View>
+          </View>
+        </Card>
+      ) : null}
+
+      {/* Dish – same box as TextField */}
+      <View style={styles.field}>
+        <Text variant="footnote" color="secondary" style={styles.fieldCaption}>
+          {t('nutrition:edit.name')}
+        </Text>
+        <View style={[styles.fieldBox, { backgroundColor: colors.surface }]}>
+          <SkeletonText width="45%" />
+        </View>
+      </View>
+
+      <View style={styles.section}>
+        <Text variant="footnote" color="secondary" style={styles.caption}>
+          {t('nutrition:edit.portion')}
+        </Text>
+        <Card style={styles.portionCard}>
+          <View style={styles.stepRow}>
+            {stepButton}
+            <View style={styles.amount}>
+              <SkeletonText variant="metric" width={88} />
+              <SkeletonText variant="footnote" width={72} />
+            </View>
+            {stepButton}
+          </View>
+          <View style={styles.quick}>
+            {[0, 1, 2, 3].map((i) => (
+              <Skeleton key={i} width="auto" height={MIN_TOUCH} radius={radii.pill} style={styles.flex} />
+            ))}
+          </View>
+          <SkeletonText variant="footnote" width="60%" />
+        </Card>
+      </View>
+
+      <Card style={styles.nutrition}>
+        <View style={styles.kcalRow}>
+          <View style={styles.amountLineSkeleton}>
+            <SkeletonText variant="metric" width={72} />
+            <Text variant="subheadline" color="secondary">
+              {t('nutrition:kcal')}
+            </Text>
+          </View>
+        </View>
+        <View style={styles.macros}>
+          {MACRO_KEYS.map((key) => (
+            <View key={key} style={styles.macro}>
+              <View style={styles.macroName}>
+                <View style={[styles.dot, { backgroundColor: colors.data[key] }]} />
+                <Text variant="caption" color="secondary" numberOfLines={1}>
+                  {t(`today:macros.${key}`)}
+                </Text>
+              </View>
+              <SkeletonText variant="headline" width="70%" />
+            </View>
+          ))}
+        </View>
+      </Card>
+
+      {mode !== 'saved' ? (
+        <>
+          <View style={styles.section}>
+            <Text variant="footnote" color="secondary" style={styles.caption}>
+              {t('nutrition:cooking.title')}
+            </Text>
+            <Skeleton height={36} radius={10} />
+            <Text variant="footnote" color="secondary" style={styles.caption}>
+              {t('nutrition:cooking.hint')}
+            </Text>
+          </View>
+          <View style={styles.section}>
+            <Text variant="footnote" color="secondary" style={styles.caption}>
+              {t('nutrition:extras.title')}
+            </Text>
+            <View style={styles.chips}>
+              {EXTRA_WIDTHS.map((w) => (
+                <Skeleton key={w} width={w} height={34} radius={radii.pill} />
+              ))}
+            </View>
+            <Text variant="footnote" color="secondary" style={styles.caption}>
+              {t('nutrition:extras.hint')}
+            </Text>
+          </View>
+        </>
+      ) : null}
+    </SkeletonGroup>
+  );
+}
+
 function ConfidenceCard({ level }: { level: 'high' | 'mid' | 'low' | 'user' | 'none' }) {
   const { t } = useTranslation('nutrition');
   const { colors } = useTheme();
@@ -520,6 +634,11 @@ const styles = StyleSheet.create({
   },
   amount: { flex: 1, alignItems: 'center', gap: 2 },
   amountLine: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.xs },
+  amountLineSkeleton: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.xs },
+  // TextField's label + box (skeleton only).
+  field: { gap: 6 },
+  fieldCaption: { paddingHorizontal: spacing.xs },
+  fieldBox: { minHeight: 52, borderRadius: radii.field, paddingHorizontal: spacing.lg, justifyContent: 'center' },
   quick: { flexDirection: 'row', gap: spacing.sm },
   quickChip: { flex: 1, justifyContent: 'center', minHeight: MIN_TOUCH },
   nutrition: { gap: spacing.md },

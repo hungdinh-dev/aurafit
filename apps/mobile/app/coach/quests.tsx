@@ -8,7 +8,23 @@ import { localToday } from '@/features/coach/lib/clock';
 import { isRecord } from '@/features/coach/lib/json';
 import { useFormat } from '@/features/coach/lib/format';
 import { useMyProfile } from '@/features/profile/api';
-import { Card, GroupedList, ListRow, ProgressBar, Screen, SymbolIcon, Text, spacing, useTheme } from '@/ui';
+import {
+  Card,
+  FadeIn,
+  GroupedList,
+  ListRow,
+  ProgressBar,
+  Screen,
+  Skeleton,
+  SkeletonGroup,
+  SkeletonRows,
+  SkeletonText,
+  SymbolIcon,
+  Text,
+  radii,
+  spacing,
+  useTheme,
+} from '@/ui';
 
 const QUEST_CODES = new Set<string>(coach.QUEST_DEFINITIONS.map((d) => d.code));
 const STAT_CODES = new Set<string>(coach.STAT_CODES);
@@ -40,42 +56,57 @@ export default function QuestsScreen() {
     <>
       <BackHeader />
       <Screen title={t('coach:quest.title')}>
-        <GroupedList
-          header={list.length > 0 ? t('coach:quest.todayXp', { xp: earned, total }) : undefined}
-          footer={list.length > 0 ? t('coach:quest.footer') : t('coach:quest.empty')}>
-          {list.map((q) => {
-            const done = !!q.completed_at;
-            const xpLabel = '+' + q.xp_reward;
-            const stat = q.stat && STAT_CODES.has(q.stat) ? t(`coach:stats.${q.stat as coach.StatCode}`) : null;
-            return (
-              <ListRow
-                key={q.id}
-                title={t(`coach:quest.codes.${q.code as coach.QuestCode}`)}
-                subtitle={stat ? t('coach:quest.why', { stat }) : undefined}
-                accessibilityLabel={`${t(`coach:quest.codes.${q.code as coach.QuestCode}`)}, +${q.xp_reward} XP, ${done ? t('coach:quest.done') : t('coach:quest.notDone')}`}
-                trailing={
-                  <View style={styles.trailing}>
-                    <Text variant="subheadline" weight="600" color={done ? 'secondary' : 'tint'}>
-                      {xpLabel}
-                    </Text>
-                    <SymbolIcon
-                      name={done ? 'checkmark.circle.fill' : 'circle'}
-                      size={24}
-                      color={done ? colors.tint : colors.tertiaryLabel}
-                    />
-                  </View>
-                }
-              />
-            );
-          })}
-        </GroupedList>
+        {quests.isLoading ? (
+          <SkeletonRows rows={3} header subtitle value />
+        ) : (
+          <FadeIn>
+            <GroupedList
+              header={list.length > 0 ? t('coach:quest.todayXp', { xp: earned, total }) : undefined}
+              footer={list.length > 0 ? t('coach:quest.footer') : t('coach:quest.empty')}>
+              {list.map((q) => {
+                const done = !!q.completed_at;
+                const xpLabel = '+' + q.xp_reward;
+                const stat = q.stat && STAT_CODES.has(q.stat) ? t(`coach:stats.${q.stat as coach.StatCode}`) : null;
+                return (
+                  <ListRow
+                    key={q.id}
+                    title={t(`coach:quest.codes.${q.code as coach.QuestCode}`)}
+                    subtitle={stat ? t('coach:quest.why', { stat }) : undefined}
+                    accessibilityLabel={`${t(`coach:quest.codes.${q.code as coach.QuestCode}`)}, +${q.xp_reward} XP, ${done ? t('coach:quest.done') : t('coach:quest.notDone')}`}
+                    trailing={
+                      <View style={styles.trailing}>
+                        <Text variant="subheadline" weight="600" color={done ? 'secondary' : 'tint'}>
+                          {xpLabel}
+                        </Text>
+                        <SymbolIcon
+                          name={done ? 'checkmark.circle.fill' : 'circle'}
+                          size={24}
+                          color={done ? colors.tint : colors.tertiaryLabel}
+                        />
+                      </View>
+                    }
+                  />
+                );
+              })}
+            </GroupedList>
+          </FadeIn>
+        )}
 
         <Card style={{ gap: spacing.md }}>
           <Text variant="footnote" color="secondary">
             {t('coach:boss.week', { range: weekRange })}
           </Text>
-          {b && bossCode ? (
-            <>
+          {boss.isLoading || profile.isLoading ? (
+            <SkeletonGroup style={styles.bossBody}>
+              <View style={styles.bossHead}>
+                <SkeletonText variant="title" width="50%" style={styles.flex} />
+                <SkeletonText variant="metric" width={64} />
+              </View>
+              <Skeleton height={8} radius={radii.pill} />
+              <SkeletonText lines={2} variant="subheadline" />
+            </SkeletonGroup>
+          ) : b && bossCode ? (
+            <FadeIn style={styles.bossBody}>
               <View style={styles.bossHead}>
                 <Text variant="title" style={styles.flex}>
                   {t(`coach:boss.codes.${bossCode}.name`)}
@@ -111,7 +142,7 @@ export default function QuestsScreen() {
                 />
                 <ListRow icon="tshirt.fill" iconColor={colors.icon.indigo} title={t('coach:boss.rewardAccessory', { name: charName })} />
               </GroupedList>
-            </>
+            </FadeIn>
           ) : (
             <Text variant="subheadline" color="secondary">
               {t('coach:boss.empty')}
@@ -125,6 +156,8 @@ export default function QuestsScreen() {
 
 const styles = StyleSheet.create({
   trailing: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  /** Same gap as the boss card. */
+  bossBody: { gap: spacing.md },
   bossHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   flex: { flex: 1 },
 });

@@ -10,7 +10,7 @@ import { CharacterAvatar } from '@/features/coach/components/CharacterAvatar';
 import { asAuraTier, asVoice } from '@/features/coach/insights';
 import { localToday } from '@/features/coach/lib/clock';
 import { useMyProfile } from '@/features/profile/api';
-import { Button, Card, Screen, Text, haptics, spacing } from '@/ui';
+import { Button, Card, FadeIn, Screen, Skeleton, SkeletonGroup, SkeletonText, Text, haptics, radii, spacing } from '@/ui';
 
 /** Tuyên dương (COA-08, COA-02): yesterday's closed score, shields, streak – all server values. */
 export default function CelebrateScreen() {
@@ -26,6 +26,8 @@ export default function CelebrateScreen() {
   const name = profile.data?.character_name ?? (character === 'mira' ? 'Mira' : 'Kai');
   const total = score.data?.total ?? null;
   const streak = state.data?.streak ?? 0;
+  // Avatar, stats and the line all come from these: skeleton until their first load is done.
+  const loading = score.isLoading || state.isLoading || profile.isLoading || settings.isLoading;
 
   useEffect(() => {
     if (total != null) haptics.heavy();
@@ -41,12 +43,32 @@ export default function CelebrateScreen() {
     <>
       <BackHeader />
       <Screen title={t('coach:celebrate.title')}>
-        {total == null ? (
+        {loading ? (
+          <SkeletonGroup style={styles.block}>
+            <View style={styles.center}>
+              <Skeleton width={150} height={173} radius={radii.pill} />
+              <SkeletonText variant="metricLarge" width={96} />
+              <SkeletonText variant="subheadline" width={72} />
+            </View>
+            <Card level="nested">
+              <SkeletonText lines={2} variant="subheadline" />
+            </Card>
+            <View style={styles.stats}>
+              {[0, 1, 2].map((i) => (
+                <Card key={i} style={styles.stat}>
+                  <SkeletonText variant="metric" width={40} />
+                  <SkeletonText variant="caption" width="70%" style={styles.stretchCenter} />
+                </Card>
+              ))}
+            </View>
+            <Skeleton height={56} radius={radii.pill} />
+          </SkeletonGroup>
+        ) : total == null ? (
           <Text variant="body" color="secondary">
-            {score.isLoading ? null : t('coach:celebrate.empty')}
+            {t('coach:celebrate.empty')}
           </Text>
         ) : (
-          <>
+          <FadeIn style={styles.block}>
             <View style={styles.center}>
               <CharacterAvatar
                 character={character}
@@ -83,7 +105,7 @@ export default function CelebrateScreen() {
               symbol="square.and.arrow.up"
               onPress={() => void Share.share({ message: t('coach:celebrate.shareMessage', { score: total, streak }) })}
             />
-          </>
+          </FadeIn>
         )}
         <Button title={t('common:actions.continue')} onPress={() => router.back()} />
       </Screen>
@@ -92,7 +114,11 @@ export default function CelebrateScreen() {
 }
 
 const styles = StyleSheet.create({
+  /** Same gap as the Screen's direct children (default 20). */
+  block: { gap: 20 },
   center: { alignItems: 'center', gap: spacing.xs },
   stats: { flexDirection: 'row', gap: spacing.sm },
   stat: { flex: 1, alignItems: 'center', gap: 2 },
+  /** Full card width (so a % bar width resolves) with the bar centred. */
+  stretchCenter: { alignSelf: 'stretch', alignItems: 'center' },
 });

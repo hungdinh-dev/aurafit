@@ -4,11 +4,24 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, Switch, View } from 'react-native';
 
 import { useFormat } from '@/features/coach/lib/format';
-import { Card, GroupedList, ListRow, SegmentedControl, Text, TextField, spacing, useTheme } from '@/ui';
+import {
+  Card,
+  GroupedList,
+  ListRow,
+  SegmentedControl,
+  Skeleton,
+  SkeletonText,
+  Text,
+  TextField,
+  radii,
+  spacing,
+  useTheme,
+} from '@/ui';
 
 import { computeDraft, type MealDraft } from '../analysis';
 import { useMealDraft } from '../draft';
 import { useItemLabels } from './itemLabels';
+import { ListSkeleton } from './loading';
 
 /**
  * Editing state of the draft in `useMealDraft`: clarifying answers live in the store (so the item
@@ -141,9 +154,42 @@ export function DraftEditor({ draft, editing }: { draft: MealDraft; editing: Dra
   );
 }
 
+/**
+ * The result `DraftEditor` will show, pulsing while the AI works (static captions real). Put it
+ * in a `SkeletonGroup` with the screen's own heading placeholder.
+ */
+export function DraftEditorSkeleton() {
+  const { t } = useTranslation('nutrition');
+  return (
+    <View style={styles.gap}>
+      <Card>
+        <View style={styles.totalsSkeleton}>
+          <SkeletonText variant="metricLarge" width={112} />
+          <Text variant="headline" color="secondary">
+            {t('kcal')}
+          </Text>
+        </View>
+        <View style={styles.macros}>
+          {[0, 1, 2, 3].map((i) => (
+            <SkeletonText key={i} variant="subheadline" width={56} />
+          ))}
+        </View>
+      </Card>
+      <ListSkeleton header={t('confirm.items')} footer={t('confirm.itemsHint')} rows={2} subtitle value />
+      <GroupedList>
+        <ListRow
+          title={t('confirm.saveToLibrary')}
+          trailing={<Skeleton width={51} height={31} radius={radii.pill} />}
+        />
+      </GroupedList>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   gap: { gap: spacing.lg },
   totalsRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm },
+  totalsSkeleton: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm },
   macros: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, marginTop: spacing.xs },
   question: { gap: 6 },
   caption: { paddingHorizontal: spacing.lg },
