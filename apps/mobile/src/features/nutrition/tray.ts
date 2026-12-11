@@ -112,9 +112,14 @@ export function convertMode(item: TrayItem, mode: TrayMode): TrayItem {
     : { ...item, mode, amount: Math.round(servings * 100) / 100 };
 }
 
-/** Nutrients of an item (rounded to storage precision). */
+/**
+ * Nutrients of an item (rounded to storage precision). The portion editor keeps `amount` NaN while
+ * its field is empty or unparseable ("", "1,2,3"): that previews as zero, since `scaleNutrients`
+ * throws on a non-finite factor and the throw took the whole sheet down mid-edit.
+ */
 export function itemNutrients(item: Pick<TrayItem, 'food' | 'mode' | 'amount'>): nutrition.Nutrients {
-  const f = Math.max(0, servingsOf(item));
+  const servings = servingsOf(item);
+  const f = Number.isFinite(servings) ? Math.max(0, servings) : 0;
   if (isCombo(item.food)) return nutrition.sumNutrients(item.food.parts!.map((p) => nutrition.scaleNutrients(p.per, f)));
   return nutrition.scaleNutrients(item.food.per, f);
 }

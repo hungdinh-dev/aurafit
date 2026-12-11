@@ -110,6 +110,13 @@ describe('tray items', () => {
     expect(itemNutrients({ food: chicken, mode: 'gram', amount: 150 }).protein_g).toBeCloseTo(46.5);
   });
 
+  it('previews an empty or unparseable amount as zero instead of throwing', () => {
+    // PortionEditor sets amount = NaN while the field is cleared to type a new number.
+    expect(itemNutrients({ food: pho, mode: 'gram', amount: Number.NaN }).kcal).toBe(0);
+    expect(itemNutrients({ food: pho, mode: 'serving', amount: Number.NaN }).kcal).toBe(0);
+    expect(itemNutrients({ food: chicken, mode: 'gram', amount: Number.NaN }).protein_g).toBe(0);
+  });
+
   it('switches serving ↔ gram without changing the amount of food', () => {
     const g = convertMode({ food: pho, mode: 'serving', amount: 1.5 }, 'gram');
     expect(g).toMatchObject({ mode: 'gram', amount: 825 });

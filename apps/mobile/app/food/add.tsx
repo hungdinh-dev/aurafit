@@ -2,7 +2,7 @@ import { nutrition, time } from '@aurafit/core';
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AccessibilityInfo, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { localNowMin, localToday } from '@/features/coach/lib/clock';
@@ -385,7 +385,10 @@ export default function AddFoodSheet() {
         style={styles.fill}
         contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + spacing.lg + (showBar ? 84 : 0) }]}
         keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
+        // Web: react-native-web blurs the focused field on EVERY scroll event, not only a drag – the
+        // browser scrolling the field into view as the phone keyboard opens, or the list getting
+        // shorter as you type, closed the keyboard after one character (search, grams, quick add).
+        keyboardDismissMode={Platform.OS === 'web' ? 'none' : 'on-drag'}
         automaticallyAdjustKeyboardInsets>
         {message ? (
           <Text variant="footnote" color="secondary" accessibilityLiveRegion="polite">
