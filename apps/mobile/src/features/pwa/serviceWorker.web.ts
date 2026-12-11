@@ -42,6 +42,9 @@ let handlingChunkError = false;
 export function startServiceWorker(): void {
   if (started || typeof window === 'undefined' || typeof navigator === 'undefined') return;
   started = true;
+  // The app's code runs: from now on a failed script is a lazy chunk, handled below – not a startup
+  // script, which the inline script of public/index.html (4.) re-fetches and reloads for.
+  (window as unknown as { __afStarted?: boolean }).__afStarted = true;
   window.addEventListener('beforeunload', onBeforeUnload);
   if (__DEV__) {
     void unregisterAll();
@@ -240,7 +243,10 @@ async function handleChunkError(error: unknown) {
 async function probeDeploy(url: string | null): Promise<ChunkProbe> {
   try {
     if (url) {
-      const res = await fetch(url, { cache: 'no-store' });
+      // "reload" also replaces the browser's cached copy: right after a deploy that copy can be the
+      // index.html Pages served before the file reached this location (see public/index.html, 4.),
+      // so the next try of a "present" chunk loads the real file.
+      const res = await fetch(url, { cache: 'reload' });
       return classifyChunkResponse({ ok: res.ok, status: res.status, contentType: res.headers.get('content-type') });
     }
     // No URL in the error: compare our build with the one the server hands out now.

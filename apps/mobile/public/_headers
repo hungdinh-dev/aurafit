@@ -5,7 +5,8 @@
 #
 # CSP notes (checked against the exported bundle, see docs/03-design/web-deploy-cloudflare.md):
 # - script-src sha256: the inline pre-paint script in public/index.html (iOS viewport + saved
-#   Appearance theme + early capture of Chrome's install prompt). Edit that script and this hash
+#   Appearance theme + early capture of Chrome's install prompt + re-fetch of a startup script that
+#   came back as HTML right after a deploy). Edit that script and this hash
 #   must be recomputed, otherwise the browser blocks it (iOS input zoom, a theme flash on reload,
 #   a missed install prompt; nothing else breaks).
 # - worker-src 'self' covers the service worker /sw.js (scope /, registered in production only).
@@ -17,7 +18,7 @@
 #   Point previews at another Supabase project? Add its URL here too.
 
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-9xkRROHQIPwtU2MOJnhkD+LU8ZacWceDQc01GMNp598='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://benfpcvucjkcfsjvuflv.supabase.co; media-src 'self' blob: https://benfpcvucjkcfsjvuflv.supabase.co; font-src 'self' data:; connect-src 'self' data: blob: https://benfpcvucjkcfsjvuflv.supabase.co wss://benfpcvucjkcfsjvuflv.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-AILIv+ahb+aGgDek+F12LVhedTT+m/uTOMg2WGYk6jo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://benfpcvucjkcfsjvuflv.supabase.co; media-src 'self' blob: https://benfpcvucjkcfsjvuflv.supabase.co; font-src 'self' data:; connect-src 'self' data: blob: https://benfpcvucjkcfsjvuflv.supabase.co wss://benfpcvucjkcfsjvuflv.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
@@ -40,6 +41,9 @@
 
 # Content-hashed output of expo export (JS/CSS chunks, fonts, images). Never put un-hashed files
 # under public/assets/ or public/_expo/ – they would be cached for a year.
+# Caveat: Pages answers a not-yet-propagated file with index.html under the same header, so a
+# browser can cache that HTML for a year; public/index.html (inline script, 4.) and the chunk probe
+# in src/features/pwa/serviceWorker.web.ts re-fetch with cache "reload" to replace it.
 /_expo/static/*
   Cache-Control: public, max-age=31536000, immutable
 /assets/*

@@ -36,8 +36,16 @@
       3. Chrome / Edge install prompt (`beforeinstallprompt`) can fire before the app's JS runs:
          keep it on window.__afBip (no mini-infobar); src/features/pwa/installPrompt.web.ts
          shows it from the install banner / guide (screen 37).
+      4. A startup script under /_expo/static/ that fails (until the app sets window.__afStarted in
+         src/features/pwa/serviceWorker.web.ts): right after a deploy the new index.html can reach
+         a browser before its scripts reach that Cloudflare location; Pages then answers the script
+         URL with index.html, and the year-long "immutable" header of public/_headers makes the
+         browser keep that HTML in its cache. The failed file is re-fetched with cache "reload"
+         (replaces the cached copy) every 5 s for up to 2 min; once the server returns JavaScript
+         the page reloads – at most 3 times in 2 minutes (sessionStorage "aurafit.bootRetry"), so
+         a file that is real but still fails cannot loop. The static "Tải lại trang" link stays.
     -->
-    <script>(function(w,d,n){if(/iPhone|iPad|iPod/.test(n.userAgent)||(/Macintosh/.test(n.userAgent)&&n.maxTouchPoints>1)){var v=d.querySelector('meta[name=viewport]');if(v)v.content+=', maximum-scale=1';}try{var t=JSON.parse(localStorage.getItem('aurafit.appearance')||'{}').theme;if(t==='light'||t==='dark'){var r=d.documentElement,m=d.querySelectorAll('meta[name=theme-color]');r.setAttribute('data-theme',t);r.style.colorScheme=t;for(var i=0;i<m.length;i++)m[i].content=t==='dark'?'#000000':'#F2F2F7';}}catch(e){}w.addEventListener('beforeinstallprompt',function(e){e.preventDefault();w.__afBip=e;});})(window,document,navigator);</script>
+    <script>(function(w,d,n){if(/iPhone|iPad|iPod/.test(n.userAgent)||(/Macintosh/.test(n.userAgent)&&n.maxTouchPoints>1)){var v=d.querySelector('meta[name=viewport]');if(v)v.content+=', maximum-scale=1';}try{var t=JSON.parse(localStorage.getItem('aurafit.appearance')||'{}').theme;if(t==='light'||t==='dark'){var r=d.documentElement,m=d.querySelectorAll('meta[name=theme-color]');r.setAttribute('data-theme',t);r.style.colorScheme=t;for(var i=0;i<m.length;i++)m[i].content=t==='dark'?'#000000':'#F2F2F7';}}catch(e){}w.addEventListener('beforeinstallprompt',function(e){e.preventDefault();w.__afBip=e;});w.addEventListener('error',function(e){var s=e.target;if(w.__afStarted||!s||s.tagName!=='SCRIPT'||!/\/_expo\/static\//.test(s.src))return;(function f(n){var later=function(){if(n<24)setTimeout(function(){f(n+1);},5e3);};fetch(s.src,{cache:'reload',credentials:'same-origin'}).then(function(r){if(!r.ok||/text\/html/.test(r.headers.get('content-type')||''))return later();var k='aurafit.bootRetry',N=Date.now(),l;try{l=JSON.parse(sessionStorage.getItem(k)||'[]').filter(function(t){return N-t<12e4;});if(l.length>=3)return;l.push(N);sessionStorage.setItem(k,JSON.stringify(l));}catch(x){return;}w.location.reload();},later);})(0);},true);})(window,document,navigator);</script>
     <style id="expo-reset">
       /* react-native-web root reset: full-height page, scrolling happens inside <ScrollView>. */
       html,
