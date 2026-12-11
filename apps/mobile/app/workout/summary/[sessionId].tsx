@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Legend } from '@/features/recovery/components/Legend';
-import { BODY_ORDER, MuscleMap, type MuscleMapValue } from '@/features/recovery/components/MuscleMap';
+import { MuscleMap, type MuscleMapValue } from '@/features/recovery/components/MuscleMap';
+import { BODY_ORDER, useRecoveryColors } from '@/features/recovery/useRecovery';
 import { useCatalogNames } from '@/features/workout/catalog';
 import { EmptyCard, ErrorCard, LoadingCard, PreviewNote, PushedHeader } from '@/features/workout/components/common';
 import { formatLongDate, formatShortDate, formatTime } from '@/features/workout/format';
@@ -96,6 +97,7 @@ function SummaryBody({
   const { t } = useTranslation(['workout', 'common']);
   const { colors } = useTheme();
   const names = useCatalogNames();
+  const recoveryColors = useRecoveryColors();
   const fmt = useWorkoutFormat();
   const setReflection = useWorkoutStore((s) => s.setReflection);
   const updateFinished = useWorkoutStore((s) => s.updateFinished);
@@ -199,8 +201,14 @@ function SummaryBody({
   const trained = new Set(summary.muscles.map((m) => m.muscle));
   const recoveryMuscles = BODY_ORDER.filter((m) => trained.has(m));
   const recoveryValues: Partial<Record<workout.MuscleHeadCode, MuscleMapValue>> = {};
+  const rc = recoveryColors;
+  const worstOf = (m: workout.MuscleCode): workout.HeadRecovery | undefined =>
+    workout.MUSCLE_HEADS_BY_MUSCLE[m]
+      .map((h) => data.recovery?.heads[h])
+      .filter((h): h is workout.HeadRecovery => !!h)
+      .sort((a, b) => a.recoveryPct - b.recoveryPct)[0];
   for (const [head, h] of Object.entries(data.recovery?.heads ?? {}) as [workout.MuscleHeadCode, workout.HeadRecovery][]) {
-    recoveryValues[head] = { percent: h.recoveryPct, color: workout.RECOVERY_COLORS[h.band] };
+    recoveryValues[head] = { percent: h.recoveryPct, color: rc[h.band] };
   }
   const muscleScale = Math.max(10, summary.muscles[0]?.sets ?? 0);
 
@@ -371,23 +379,30 @@ function SummaryBody({
           <Text variant="footnote" color="secondary" accessibilityRole="header" style={styles.caption}>
             {t('workout:summary.recovery.title')}
           </Text>
-          <MuscleMap
-            view="front"
-            muscles={recoveryMuscles}
-            values={recoveryValues}
-            headAccessibilityLabel={(code, v) =>
-              t('workout:recovery.headA11y', {
-                name: names.headFull(code),
-                pct: Math.round(v?.percent ?? 100),
-                band: t(`workout:recovery.band.${data.recovery?.heads[code]?.band ?? 'ready'}`),
+          <View
+            style={styles.figures}
+            accessible
+            accessibilityRole="image"
+            accessibilityLabel={recoveryMuscles
+              .map((m) => {
+                const r = worstOf(m);
+                return r
+                  ? t('workout:recovery.headA11y', {
+                      name: names.muscle(m),
+                      pct: Math.round(r.recoveryPct),
+                      band: t(`workout:recovery.band.${r.band}`),
+                    })
+                  : names.muscle(m);
               })
-            }
-          />
+              .join('. ')}>
+            <MuscleMap view="front" muscles={recoveryMuscles} values={recoveryValues} height={250} />
+            <MuscleMap view="back" muscles={recoveryMuscles} values={recoveryValues} height={250} />
+          </View>
           <View style={styles.caption}>
             <Legend
               items={RECOVERY_BANDS.map((b) => ({
                 key: b,
-                color: workout.RECOVERY_COLORS[b],
+                color: recoveryColors[b],
                 label: `${t(`workout:recovery.band.${b}`)} ${t(`workout:recovery.bandRange.${b}`)}`,
               }))}
             />
@@ -558,6 +573,7 @@ function StatTile({ label, value, unit, details }: { label: string; value: strin
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  figures: { flexDirection: 'row', justifyContent: 'center', gap: spacing.lg },
   block: { gap: spacing.sm },
   caption: { paddingHorizontal: spacing.lg },
   notice: {

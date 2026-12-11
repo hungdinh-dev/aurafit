@@ -95,6 +95,21 @@ export function isUserEdited(clarifications: unknown): boolean {
   return parseMarks(clarifications).some((m) => m.questionId === MARK_USER);
 }
 
+/**
+ * Item logged from the built-in food database (manual add): `optionId` = the food's id. Kept
+ * through later edits (not an `edit.*` mark), no nutrient delta. Rows show "Ước tính".
+ */
+export const MARK_BUILTIN = 'food.db';
+
+export function builtinMark(foodId: string): EditMark {
+  return { questionId: MARK_BUILTIN, optionId: foodId, itemIndex: 0, delta: {}, isDefault: true };
+}
+
+/** Built-in food id of an item, if it was logged from the database. */
+export function builtinFoodIdOf(clarifications: unknown): string | null {
+  return parseMarks(clarifications).find((m) => m.questionId === MARK_BUILTIN)?.optionId ?? null;
+}
+
 // ---------------------------------------------------------------------------------------------
 // Nutrient arithmetic without intermediate rounding (rounding happens once, on save)
 

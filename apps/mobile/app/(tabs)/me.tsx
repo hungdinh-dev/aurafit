@@ -30,6 +30,7 @@ const ROUTES = {
   settings: '/settings' as Href,
   tasks: '/tasks' as Href,
   health: '/health/log' as Href,
+  cardio: '/health/cardio' as Href,
   quests: '/coach/quests' as Href,
   tools: '/tools' as Href,
   help: '/help' as Href,
@@ -37,7 +38,7 @@ const ROUTES = {
 
 /** Tôi – Profile mockup: level / XP / Aura, 30-day stats, weekly boss, links. */
 export default function MeScreen() {
-  const { t } = useTranslation(['progress', 'common', 'tools', 'help']);
+  const { t } = useTranslation(['progress', 'common', 'tools', 'help', 'health']);
   const { colors } = useTheme();
   const [language] = useLanguage();
   const canSync = useCanSync();
@@ -71,6 +72,7 @@ export default function MeScreen() {
     { key: 'quests', title: t('me.links.quests'), icon: 'checklist', color: colors.icon.orange, href: ROUTES.quests },
     { key: 'tasks', title: t('me.links.tasks'), icon: 'leaf.fill', color: colors.icon.green, href: ROUTES.tasks },
     { key: 'health', title: t('me.links.health'), icon: 'heart.text.square.fill', color: colors.icon.red, href: ROUTES.health },
+    { key: 'cardio', title: t('health:entry.cardio'), icon: 'bolt.heart.fill', color: colors.icon.pink, href: ROUTES.cardio },
     { key: 'tools', title: t('tools:entry.title'), icon: 'plus.forwardslash.minus', color: colors.icon.blue, href: ROUTES.tools },
   ];
 

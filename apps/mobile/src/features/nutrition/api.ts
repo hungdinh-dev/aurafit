@@ -248,21 +248,28 @@ async function insertMeal(input: {
 
 const nutrientsOf = (n: nutrition.NutrientLike): nutrition.Nutrients => nutrition.roundNutrients(n);
 
-/** Saves a confirmed draft (photo / text / barcode) and optionally adds it to "Món của tôi". */
+/**
+ * Saves a confirmed draft (photo / text / barcode) or the manual add tray (`library`: built-in
+ * foods, My foods, quick add) as ONE meal with its items, optionally adds it to "Món của tôi",
+ * and counts the use of the saved foods it contains (`countUse`). Resolves the new meal id.
+ */
 export function useSaveMeal() {
   const qc = useQueryClient();
   const { user } = useAuth();
   return useMutation({
+    // Offline (web) the mutation waits in the sync queue; the banner labels it as a meal.
+    meta: { sync: 'meal' },
     mutationFn: async (input: {
       slot: MealSlot;
-      source: 'photo' | 'text' | 'barcode';
+      source: 'photo' | 'text' | 'barcode' | 'library';
       items: ComputedItem[];
       photoPath?: string | null;
       aiRequestId?: string | null;
       saveAs?: string | null;
-    }) => {
+      countUse?: readonly { id: string; use_count: number }[];
+    }): Promise<string> => {
       if (!user) throw new Error('not_signed_in');
-      await insertMeal({
+      const mealId = await insertMeal({
         userId: user.id,
         slot: input.slot,
         source: input.source,
@@ -303,8 +310,44 @@ export function useSaveMeal() {
           if (e2) throw e2;
         }
       }
+      // Best effort: the meal is logged even if a counter update fails.
+      const now = new Date().toISOString();
+      for (const used of input.countUse ?? []) {
+        await supabase.from('saved_foods').update({ use_count: used.use_count + 1, last_used_at: now }).eq('id', used.id);
+      }
+      return mealId;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: nutritionKeys.all }),
+  });
+}
+
+/**
+ * "Tạo món mới": inserts a custom food into "Món của tôi" (kind `item`, nutrients of one serving;
+ * the serving is encoded in the name, see `nutrition.encodeSavedFoodName`). Resolves the new row.
+ */
+export function useCreateSavedFood() {
+  const qc = useQueryClient();
+  const { user } = useAuth();
+  return useMutation({
+    mutationFn: async (input: { name: string; nutrients: nutrition.Nutrients; slot: MealSlot }): Promise<SavedFood> => {
+      assertSupabase();
+      if (!user) throw new Error('not_signed_in');
+      const { data, error } = await supabase
+        .from('saved_foods')
+        .insert({
+          user_id: user.id,
+          name: input.name.trim().slice(0, 120),
+          kind: 'item',
+          usual_slot: input.slot,
+          use_count: 0,
+          ...nutrientsOf(input.nutrients),
+        })
+        .select('*')
+        .single();
+      if (error) throw error;
+      return { ...data, saved_food_items: [] };
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: nutritionKeys.all }),
   });
 }
 

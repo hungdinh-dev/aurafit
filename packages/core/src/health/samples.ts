@@ -12,7 +12,17 @@
 import { localDate, DEFAULT_TIME_ZONE, type Instant } from '../time';
 import type { LocalDate } from '../time';
 
-export type HealthMetric = 'weight' | 'water' | 'sleep_session' | 'steps' | 'active_energy' | 'resting_hr';
+export type HealthMetric =
+  | 'weight'
+  | 'water'
+  | 'sleep_session'
+  | 'steps'
+  | 'active_energy'
+  | 'resting_hr'
+  /** Cardio workout: value = duration (min), metadata = activity, distance, HR, kcal… (cardio.ts). */
+  | 'cardio_session'
+  /** Spot heart-rate reading (bpm). */
+  | 'heart_rate';
 export type HealthUnit = 'kg' | 'ml' | 'min' | 'count' | 'kcal' | 'bpm';
 /** `health_samples.source` (garmin / google_fit reserved for later adapters). */
 export type HealthSource = 'manual' | 'apple_health' | 'garmin' | 'google_fit';
@@ -24,6 +34,8 @@ export const CANONICAL_UNIT: Readonly<Record<HealthMetric, HealthUnit>> = {
   steps: 'count',
   active_energy: 'kcal',
   resting_hr: 'bpm',
+  cardio_session: 'min',
+  heart_rate: 'bpm',
 };
 
 /** Default order: devices before manual entry (docs: "thiết bị > nhập tay"). */

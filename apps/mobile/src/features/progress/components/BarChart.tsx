@@ -10,6 +10,13 @@ const HEIGHT = 120;
 export function BarChart({ chart, accessibilityLabel }: { chart: Chart; accessibilityLabel: string }) {
   const { colors } = useTheme();
   const narrow = chart.bars.length > 10;
+  const gap = narrow ? 1.5 : 4;
+  // Many bars: label every `step`-th bar and let its label use the empty cells after it (left
+  // aligned), so dates like "28/9" fit instead of being cut to "2…" inside one thin column.
+  const step = narrow ? Math.ceil(chart.bars.length / 5) : 1;
+  const labelGroups = chart.bars
+    .map((b, i) => ({ bar: b, span: Math.min(step, chart.bars.length - i) }))
+    .filter((_, i) => i % step === 0);
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel} style={{ gap: spacing.xs }}>
       <View style={[styles.plot, { height: HEIGHT }]}>
@@ -22,7 +29,7 @@ export function BarChart({ chart, accessibilityLabel }: { chart: Chart; accessib
           />
         ) : null}
         {chart.bars.map((b) => (
-          <View key={b.key} style={[styles.col, { marginHorizontal: narrow ? 1.5 : 4 }]}>
+          <View key={b.key} style={[styles.col, { marginHorizontal: gap }]}>
             <View
               style={{
                 height: Math.max(3, b.ratio * HEIGHT),
@@ -35,13 +42,11 @@ export function BarChart({ chart, accessibilityLabel }: { chart: Chart; accessib
         ))}
       </View>
       <View style={styles.labels}>
-        {chart.bars.map((b, i) => (
-          <View key={b.key} style={[styles.col, { marginHorizontal: narrow ? 1.5 : 4 }]}>
-            {!narrow || i % 2 === 0 ? (
-              <Text variant="caption" color="secondary" align="center" numberOfLines={1}>
-                {b.label}
-              </Text>
-            ) : null}
+        {labelGroups.map(({ bar, span }) => (
+          <View key={bar.key} style={{ flex: span, marginHorizontal: gap }}>
+            <Text variant="caption" color="secondary" align={step > 1 ? 'left' : 'center'} numberOfLines={1}>
+              {bar.label}
+            </Text>
           </View>
         ))}
       </View>

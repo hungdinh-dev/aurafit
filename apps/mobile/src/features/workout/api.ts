@@ -474,15 +474,34 @@ export function useRecentSetLogs(days = 8) {
       assertSupabase();
       const ids = await exerciseIds(qc);
       const since = new Date(Date.now() - days * 24 * 3_600_000).toISOString();
-      const { data, error } = await supabase
-        .from('set_logs')
-        .select(SET_COLUMNS)
-        .gte('completed_at', since)
-        .order('completed_at');
-      if (error) throw error;
-      return data.flatMap((r) => toSetLog(r, ids) ?? []);
+      // PostgREST caps a response at 1000 rows: page through long ranges (reports load a year).
+      const rows: SetRow[] = [];
+      for (let from = 0; ; from += SET_PAGE) {
+        const { data, error } = await supabase
+          .from('set_logs')
+          .select(SET_COLUMNS)
+          .gte('completed_at', since)
+          .order('completed_at')
+          .order('id')
+          .range(from, from + SET_PAGE - 1);
+        if (error) throw error;
+        rows.push(...data);
+        if (data.length < SET_PAGE || rows.length >= SET_MAX_ROWS) break;
+      }
+      return rows.flatMap((r) => toSetLog(r, ids) ?? []);
     },
   });
+}
+
+const SET_PAGE = 1000;
+const SET_MAX_ROWS = 20_000;
+
+/** Fetch windows (days) shared by the reports, so nearby ranges reuse one cached query. */
+const SET_WINDOWS = [8, 35, 100, 200, 400, 800] as const;
+
+/** Smallest shared window that covers `days` back from today. */
+export function setWindowFor(days: number): number {
+  return SET_WINDOWS.find((w) => w >= days) ?? 800;
 }
 
 /**

@@ -1,5 +1,5 @@
 import { health, time } from '@aurafit/core';
-import { useRouter } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -230,6 +230,16 @@ export default function HealthLogScreen() {
             </Text>
           ) : null}
         </View>
+
+        <GroupedList>
+          <ListRow
+            icon="bolt.heart.fill"
+            iconColor={colors.icon.pink}
+            title={t('health:entry.cardio')}
+            subtitle={t('health:entry.cardioSubtitle')}
+            onPress={() => router.push('/health/cardio' as Href)}
+          />
+        </GroupedList>
 
         <Card style={{ gap: spacing.sm }}>
           {weekly && weeklyExp.previousTdeeKcal != null && weeklyExp.newTdeeKcal != null ? (

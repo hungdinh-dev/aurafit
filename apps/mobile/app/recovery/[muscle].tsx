@@ -4,8 +4,8 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { MuscleMap, type MuscleMapValue } from '@/features/recovery/components/MuscleMap';
-import { useRecovery } from '@/features/recovery/useRecovery';
+import { MuscleMap, viewForHead, type MuscleMapValue } from '@/features/recovery/components/MuscleMap';
+import { useRecovery, useRecoveryColors } from '@/features/recovery/useRecovery';
 import { useCatalogNames } from '@/features/workout/catalog';
 import { EmptyCard, PushedHeader } from '@/features/workout/components/common';
 import { formatDateTime } from '@/features/workout/format';
@@ -22,6 +22,7 @@ export default function RecoveryDetailScreen() {
   const names = useCatalogNames();
   const fmt = useWorkoutFormat();
   const recovery = useRecovery();
+  const rc = useRecoveryColors();
   const muscle = isMuscle(params.muscle) ? params.muscle : null;
   const heads = muscle ? workout.MUSCLE_HEADS_BY_MUSCLE[muscle] : [];
   const initial =
@@ -49,7 +50,7 @@ export default function RecoveryDetailScreen() {
   const head = recovery.heads[selected];
   const values: Partial<Record<workout.MuscleHeadCode, MuscleMapValue>> = {};
   for (const h of heads) {
-    values[h] = { percent: recovery.heads[h].recoveryPct, color: workout.RECOVERY_COLORS[recovery.heads[h].band] };
+    values[h] = { percent: recovery.heads[h].recoveryPct, color: rc[recovery.heads[h].band] };
   }
   const headName = heads.length > 1 ? names.head(selected) : names.muscle(muscle);
 
@@ -60,7 +61,7 @@ export default function RecoveryDetailScreen() {
         <ProgressRing
           progress={region.recoveryPct / 100}
           size={88}
-          color={workout.RECOVERY_COLORS[region.band]}
+          color={rc[region.band]}
           accessibilityLabel={t('recovery.pct', { value: Math.round(region.recoveryPct) })}>
           <Text variant="metric">{t('recovery.pct', { value: Math.round(region.recoveryPct) })}</Text>
         </ProgressRing>
@@ -74,13 +75,16 @@ export default function RecoveryDetailScreen() {
         </View>
       </Card>
 
-      <MuscleMap
-        view={workout.MUSCLES[muscle].view === 'back' ? 'back' : 'front'}
-        muscles={[muscle]}
-        values={values}
-        selected={selected}
-        onPressHead={setSelected}
-      />
+      <View style={{ alignItems: 'center' }}>
+        <MuscleMap
+          view={viewForHead(selected, workout.MUSCLES[muscle].view === 'back' ? 'back' : 'front')}
+          muscles={[muscle]}
+          values={values}
+          selected={selected}
+          onPressHead={setSelected}
+          height={320}
+        />
+      </View>
 
       <GroupedList>
         {heads.map((h) => {
@@ -92,7 +96,7 @@ export default function RecoveryDetailScreen() {
               subtitle={r.hoursUntilReady > 0 ? t('recovery.remaining', { hours: fmt.num(r.hoursUntilReady, 0) }) : t('recovery.readyNow')}
               value={t('recovery.pct', { value: Math.round(r.recoveryPct) })}
               icon={h === selected ? 'largecircle.fill.circle' : 'circle.fill'}
-              iconColor={workout.RECOVERY_COLORS[r.band]}
+              iconColor={rc[r.band]}
               onPress={() => setSelected(h)}
             />
           );

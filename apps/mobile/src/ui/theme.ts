@@ -81,6 +81,18 @@ const dark = {
     red: '#FF7A59',
   },
   /**
+   * Recovery map scale (mockup 9c, `--rec-1…4`): fatigue gets lighter and pinker step by step.
+   * `body` = the figure's non-muscle outline (head, hands, knees, feet). Always paired with a
+   * text label (legend, chip) – never the only carrier of the level.
+   */
+  recovery: {
+    heavy: '#FF6A8A',
+    moderate: '#D0577F',
+    light: '#A0678F',
+    ready: '#6E6B7C',
+    body: '#4A4855',
+  },
+  /**
    * Tile colors behind ListRow icons (iOS Settings style). The glyph on them is white, so every
    * tile keeps white ≥ 3:1 (design-system `--tile-*`).
    */
@@ -149,6 +161,13 @@ const light: ThemeColors = {
     purple: '#5E52E0',
     gold: '#9A6700',
     red: '#C93A12',
+  },
+  recovery: {
+    heavy: '#E8335F',
+    moderate: '#D9507B',
+    light: '#C27AA8',
+    ready: '#A9A6B8',
+    body: '#D6D3DE',
   },
   icon: {
     blue: '#007AFF',

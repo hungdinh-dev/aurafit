@@ -105,6 +105,8 @@ export default function TrainScreen() {
 
   const links = [
     { key: 'recovery', label: t('plan.links.recovery'), href: '/recovery' as const, symbol: 'bolt.heart.fill' as const },
+    { key: 'map', label: t('plan.links.map'), href: '/recovery/map' as const, symbol: 'figure.arms.open' as const },
+    { key: 'report', label: t('plan.links.report'), href: '/progress/strength' as const, symbol: 'chart.line.uptrend.xyaxis' as const },
     { key: 'library', label: t('plan.links.library'), href: '/exercises' as const, symbol: 'books.vertical.fill' as const },
     { key: 'templates', label: t('plan.links.templates'), href: '/workout/templates' as const, symbol: 'list.bullet.rectangle' as const },
   ];

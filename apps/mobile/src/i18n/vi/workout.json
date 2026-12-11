@@ -29,8 +29,8 @@
       "light": "65–79 %",
       "ready": "≥ 80 %"
     },
-    "hint": "Chạm một vùng cơ để xem từng phần và lý do mỏi.",
-    "mostTired": "Mỏi nhất",
+    "hint": "Chạm một cơ trên hình hoặc trong danh sách để xem độ mỏi; chạm nhãn ở góc hình để xem lý do.",
+    "mostTired": "Cơ mỏi nhất",
     "remaining": "còn {{hours}} giờ",
     "readyNow": "sẵn sàng",
     "allReady": "Không có nhóm cơ nào đang mỏi.",
@@ -50,7 +50,30 @@
     },
     "map": "Bản đồ cơ",
     "volumeZones": "Khối lượng tuần",
-    "disclaimer": "Đây là ước tính định hướng từ các set bạn đã ghi, không phải đo sinh lý."
+    "disclaimer": "Đây là ước tính định hướng từ các set bạn đã ghi, không phải đo sinh lý.",
+    "statDays": "Ngày từ buổi tập trước",
+    "statFresh": "Phần cơ đã hồi phục",
+    "flipToBack": "Xoay sang mặt sau",
+    "flipToFront": "Xoay sang mặt trước",
+    "figureA11y": "{{side}}, {{total}} phần cơ. Mỏi nhất: {{list}}. Danh sách bên dưới có từng phần cơ.",
+    "figureA11yReady": "{{side}}: mọi phần cơ đã hồi phục.",
+    "notTrained": "Chưa tập",
+    "chipLevel": "{{level}} · {{pct}} %",
+    "openDetail": "Xem chi tiết {{name}}: {{level}}",
+    "byRegion": "Theo vùng cơ",
+    "region": {
+      "shoulders": "Vai",
+      "chest": "Ngực",
+      "arms": "Tay",
+      "core": "Bụng",
+      "back": "Lưng",
+      "glutes": "Mông",
+      "thighs": "Đùi",
+      "calves": "Bắp chân"
+    },
+    "empty": "7 ngày qua chưa có set nào, nên toàn bộ cơ đang ở màu xám (sẵn sàng). Ghi set khi tập để bản đồ đổi màu theo độ mỏi.",
+    "mapSubtitle": "Tập gì, bao nhiêu set – theo ngày, tuần, tháng",
+    "freshCount": "{{ready}}/{{total}}"
   },
   "units": {
     "kg": "{{value}} kg",
@@ -129,7 +152,9 @@
     "links": {
       "recovery": "Phục hồi",
       "library": "Thư viện",
-      "templates": "Giáo án"
+      "templates": "Giáo án",
+      "map": "Bản đồ cơ",
+      "report": "Báo cáo sức mạnh"
     }
   },
   "session": {
@@ -433,26 +458,39 @@
   },
   "map": {
     "title": "Bản đồ cơ",
-    "mode": {
-      "volume": "Khối lượng tuần",
-      "recovery": "Phục hồi"
-    },
     "volumeBand": {
       "low": "Thấp",
       "moderate": "Vừa",
       "high": "Khá cao",
       "very_high": "Cao"
     },
-    "volumeRange": {
-      "low": "< 6",
-      "moderate": "6–11",
-      "high": "12–17",
-      "very_high": "≥ 18"
-    },
-    "chipVolume": "{{level}} · {{sets}} set",
-    "chipRecovery": "{{level}} · {{pct}} %",
-    "summary": "Tuần này {{total}} set hiệu quả · cao nhất {{high}} ({{highSets}}) · thấp nhất {{low}} ({{lowSets}}).",
-    "placeholder": "Sơ đồ tạm – hình cơ thể chi tiết sẽ được cập nhật sau."
+    "figureA11y": "{{side}}, {{period}}. Tập nhiều nhất: {{list}} set. Danh sách nhóm cơ bên dưới.",
+    "nothing": "chưa tập nhóm nào",
+    "statSessions": "Buổi tập",
+    "statSets": "Set đã tập",
+    "volumeNone": "Chưa tập",
+    "legendUnit": "Số set hiệu quả (bài chính 1 set, bài phụ 0,5 set)",
+    "lastTrained": "Lần gần nhất: {{when}}",
+    "notTrainedIn": "Chưa tập trong {{period}}",
+    "wholeMuscle": "Cả {{name}}",
+    "tileSessions": "Buổi",
+    "tileExercises": "Bài tập",
+    "tileSets": "Set",
+    "tileLoad": "Khối lượng",
+    "compareNone": "Cả kỳ này và {{period}} đều chưa tập nhóm này.",
+    "compareUp": "Nhiều hơn {{period}} {{delta}} set (khi đó {{sets}} set).",
+    "compareDown": "Ít hơn {{period}} {{delta}} set (khi đó {{sets}} set).",
+    "compareSame": "Bằng {{period}} ({{sets}} set).",
+    "chartA11y": "Số set {{name}} theo ngày: {{values}}",
+    "exercisesHeader_other": "{{count}} bài tập đã tập",
+    "exercisesFooter": "Khối lượng = tạ × rep của các set làm việc. Chạm một bài để xem tạ tăng theo thời gian.",
+    "exercisesEmpty": "Không có bài nào tác động nhóm cơ này trong khoảng đã chọn.",
+    "best": "nặng nhất {{load}}",
+    "days_other": "{{count}} ngày",
+    "secondary": "cơ phụ",
+    "byMuscleHeader": "Theo nhóm cơ · {{period}}",
+    "muscleRowA11y": "{{name}}: {{sets}} set",
+    "footnote": "Đếm các set làm việc (bỏ set khởi động). Một bài tác động cơ chính 1 set, cơ phụ 0,5 set."
   },
   "volume": {
     "title": "Khối lượng tuần",
@@ -708,5 +746,98 @@
         }
       }
     }
+  },
+  "period": {
+    "kindLabel": "Khoảng thời gian",
+    "kind": {
+      "day": "Ngày",
+      "week": "Tuần",
+      "month": "Tháng"
+    },
+    "current": {
+      "day": "Hôm nay",
+      "week": "Tuần này",
+      "month": "Tháng này"
+    },
+    "previous": {
+      "day": "Hôm qua",
+      "week": "Tuần trước",
+      "month": "Tháng trước"
+    },
+    "prev": {
+      "day": "Ngày trước",
+      "week": "Tuần trước",
+      "month": "Tháng trước"
+    },
+    "next": {
+      "day": "Ngày sau",
+      "week": "Tuần sau",
+      "month": "Tháng sau"
+    }
+  },
+  "report": {
+    "title": "Báo cáo sức mạnh",
+    "eyebrow": "Tạ tăng theo bài tập và nhóm cơ",
+    "entrySubtitle": "Bài nào, nhóm cơ nào tăng bao nhiêu kg",
+    "exerciseEyebrow": "Tiến bộ theo thời gian",
+    "rangeLabel": "Khoảng thời gian báo cáo",
+    "range": {
+      "4w": "4 tuần",
+      "3m": "3 tháng",
+      "6m": "6 tháng",
+      "1y": "1 năm"
+    },
+    "window": "{{from}} – {{to}}",
+    "tileSessions": "Buổi tập",
+    "tileSets": "Set làm việc",
+    "tileTonnage": "Tổng khối lượng",
+    "tileImproved": "Bài tăng tạ",
+    "empty": "Chưa có set nào trong khoảng này. Ghi set khi tập để xem bài nào, nhóm cơ nào đang tăng.",
+    "exerciseEmpty": "Chưa có set nào của bài này trong khoảng đã chọn. Thử khoảng dài hơn.",
+    "topHeader": "Tăng nhiều nhất",
+    "topSub": "{{from}} → {{to}}",
+    "tabLabel": "Xem theo",
+    "tab": {
+      "exercises": "Theo bài tập",
+      "muscles": "Theo nhóm cơ"
+    },
+    "exercisesHeader_other": "{{count}} bài tập",
+    "metricNote": "1RM ước tính theo Epley từ các set ≤ 10 rep. Bài không có tạ tính theo số rep tốt nhất.",
+    "sessions_other": "{{count}} buổi",
+    "metric": {
+      "one_rm": "1RM",
+      "load": "Tạ nặng nhất",
+      "reps": "Rep tốt nhất",
+      "time": "Giữ lâu nhất",
+      "tonnage": "Khối lượng buổi"
+    },
+    "metricLong": {
+      "one_rm": "1RM ước tính hiện tại",
+      "load": "Tạ nặng nhất gần đây",
+      "reps": "Số rep tốt nhất gần đây",
+      "time": "Thời gian giữ tốt nhất gần đây"
+    },
+    "needTwo": "Cần ≥ 2 buổi",
+    "loadDelta": "tạ {{value}}",
+    "musclesHeader": "Nhóm cơ đã tập",
+    "musclesFooter": "Đường nhỏ là số set mỗi tuần. % = thay đổi 1RM (hoặc tạ) trung bình của các bài chính cho nhóm cơ. Chạm để xem chi tiết.",
+    "muscleSub": "{{sets}} set · TB {{perWeek}} set/tuần",
+    "strength": "sức mạnh",
+    "weeklyChart": "Số set mỗi tuần · tổng khối lượng {{total}}",
+    "targetLine": "Vạch đứt: mốc tối thiểu 10 set/tuần.",
+    "noPrimary": "Chưa có bài chính cho nhóm cơ này trong khoảng đã chọn (chỉ có bài phụ).",
+    "disclaimer": "Số liệu tính từ các set bạn đã ghi; 1RM là ước tính, không phải lần thử tối đa thật.",
+    "seconds": "{{value}} s",
+    "tonnes": "{{value}} tấn",
+    "sinceStart": "{{pct}} % từ đầu kỳ",
+    "chartA11y": "Biểu đồ {{name}}: {{values}}",
+    "statBest": "Tốt nhất",
+    "statFirst": "Đầu kỳ",
+    "sessionsHeader": "Các buổi tập",
+    "oneRmNote": "1RM ước tính = tạ × (1 + rep / 30), chỉ tính set ≤ 10 rep.",
+    "rowTop": "nặng nhất {{load}}",
+    "rowOneRm": "1RM {{value}}",
+    "rowReps": "tốt nhất {{value}}",
+    "howTo": "Hướng dẫn bài tập"
   }
 }

@@ -30,7 +30,7 @@
       "light": "65–79 %",
       "ready": "≥ 80 %"
     },
-    "hint": "Tap a muscle to see each part and why it is fatigued.",
+    "hint": "Tap a muscle on the figure or in the list to see its fatigue; tap the label in the corner for the reasons.",
     "mostTired": "Most fatigued",
     "remaining": "{{hours}} h left",
     "readyNow": "ready",
@@ -51,7 +51,30 @@
     },
     "map": "Muscle map",
     "volumeZones": "Weekly volume",
-    "disclaimer": "This is an estimate from the sets you logged, not a physiological measurement."
+    "disclaimer": "This is an estimate from the sets you logged, not a physiological measurement.",
+    "statDays": "Days since last workout",
+    "statFresh": "Muscle parts recovered",
+    "flipToBack": "Turn to the back",
+    "flipToFront": "Turn to the front",
+    "figureA11y": "{{side}}, {{total}} muscle parts. Most fatigued: {{list}}. The list below has every part.",
+    "figureA11yReady": "{{side}}: every muscle part is recovered.",
+    "notTrained": "Not trained",
+    "chipLevel": "{{level}} · {{pct}} %",
+    "openDetail": "Open {{name}}: {{level}}",
+    "byRegion": "By region",
+    "region": {
+      "shoulders": "Shoulders",
+      "chest": "Chest",
+      "arms": "Arms",
+      "core": "Core",
+      "back": "Back",
+      "glutes": "Glutes",
+      "thighs": "Thighs",
+      "calves": "Calves"
+    },
+    "empty": "No sets in the last 7 days, so every muscle is grey (ready). Log your sets and the map colours by fatigue.",
+    "mapSubtitle": "What you trained and how many sets – by day, week, month",
+    "freshCount": "{{ready}}/{{total}}"
   },
   "units": {
     "kg": "{{value}} kg",
@@ -134,7 +157,9 @@
     "links": {
       "recovery": "Recovery",
       "library": "Library",
-      "templates": "Programs"
+      "templates": "Programs",
+      "map": "Muscle map",
+      "report": "Strength report"
     }
   },
   "session": {
@@ -443,26 +468,41 @@
   },
   "map": {
     "title": "Muscle map",
-    "mode": {
-      "volume": "Weekly volume",
-      "recovery": "Recovery"
-    },
     "volumeBand": {
       "low": "Low",
       "moderate": "Moderate",
       "high": "High",
       "very_high": "Very high"
     },
-    "volumeRange": {
-      "low": "< 6",
-      "moderate": "6–11",
-      "high": "12–17",
-      "very_high": "≥ 18"
-    },
-    "chipVolume": "{{level}} · {{sets}} sets",
-    "chipRecovery": "{{level}} · {{pct}} %",
-    "summary": "This week {{total}} effective sets · highest {{high}} ({{highSets}}) · lowest {{low}} ({{lowSets}}).",
-    "placeholder": "Temporary diagram – the detailed body art will come later."
+    "figureA11y": "{{side}}, {{period}}. Most trained: {{list}} sets. Muscle list below.",
+    "nothing": "nothing trained",
+    "statSessions": "Workouts",
+    "statSets": "Sets done",
+    "volumeNone": "Not trained",
+    "legendUnit": "Effective sets (main muscle 1 set, helper muscle 0.5 set)",
+    "lastTrained": "Last trained: {{when}}",
+    "notTrainedIn": "Not trained {{period}}",
+    "wholeMuscle": "All {{name}}",
+    "tileSessions": "Workouts",
+    "tileExercises": "Exercises",
+    "tileSets": "Sets",
+    "tileLoad": "Volume",
+    "compareNone": "Not trained this period or {{period}}.",
+    "compareUp": "{{delta}} more sets than {{period}} ({{sets}} then).",
+    "compareDown": "{{delta}} fewer sets than {{period}} ({{sets}} then).",
+    "compareSame": "Same as {{period}} ({{sets}} sets).",
+    "chartA11y": "{{name}} sets per day: {{values}}",
+    "exercisesHeader_one": "{{count}} exercise trained",
+    "exercisesHeader_other": "{{count}} exercises trained",
+    "exercisesFooter": "Volume = load × reps of working sets. Tap an exercise to see its load over time.",
+    "exercisesEmpty": "No exercise trained this muscle in the selected period.",
+    "best": "top {{load}}",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "secondary": "helper muscle",
+    "byMuscleHeader": "By muscle · {{period}}",
+    "muscleRowA11y": "{{name}}: {{sets}} sets",
+    "footnote": "Working sets only (warm-ups excluded). An exercise counts 1 set for its main muscle, 0.5 for helpers."
   },
   "volume": {
     "title": "Weekly volume",
@@ -718,5 +758,100 @@
         }
       }
     }
+  },
+  "period": {
+    "kindLabel": "Period",
+    "kind": {
+      "day": "Day",
+      "week": "Week",
+      "month": "Month"
+    },
+    "current": {
+      "day": "Today",
+      "week": "This week",
+      "month": "This month"
+    },
+    "previous": {
+      "day": "Yesterday",
+      "week": "Last week",
+      "month": "Last month"
+    },
+    "prev": {
+      "day": "Previous day",
+      "week": "Previous week",
+      "month": "Previous month"
+    },
+    "next": {
+      "day": "Next day",
+      "week": "Next week",
+      "month": "Next month"
+    }
+  },
+  "report": {
+    "title": "Strength report",
+    "eyebrow": "Load gains by exercise and muscle",
+    "entrySubtitle": "Which exercise and muscle went up, and by how much",
+    "exerciseEyebrow": "Progress over time",
+    "rangeLabel": "Report period",
+    "range": {
+      "4w": "4 weeks",
+      "3m": "3 months",
+      "6m": "6 months",
+      "1y": "1 year"
+    },
+    "window": "{{from}} – {{to}}",
+    "tileSessions": "Workouts",
+    "tileSets": "Working sets",
+    "tileTonnage": "Total volume",
+    "tileImproved": "Exercises up",
+    "empty": "No sets in this period yet. Log your sets to see which exercises and muscles are going up.",
+    "exerciseEmpty": "No sets of this exercise in the selected period. Try a longer one.",
+    "topHeader": "Biggest gains",
+    "topSub": "{{from}} → {{to}}",
+    "tabLabel": "Show by",
+    "tab": {
+      "exercises": "By exercise",
+      "muscles": "By muscle"
+    },
+    "exercisesHeader_one": "{{count}} exercise",
+    "exercisesHeader_other": "{{count}} exercises",
+    "metricNote": "Estimated 1RM (Epley) from sets of ≤ 10 reps. Unloaded moves use the best rep count.",
+    "sessions_one": "{{count}} workout",
+    "sessions_other": "{{count}} workouts",
+    "metric": {
+      "one_rm": "1RM",
+      "load": "Top load",
+      "reps": "Best reps",
+      "time": "Longest hold",
+      "tonnage": "Session volume"
+    },
+    "metricLong": {
+      "one_rm": "Current estimated 1RM",
+      "load": "Recent top load",
+      "reps": "Recent best reps",
+      "time": "Recent longest hold"
+    },
+    "needTwo": "Needs ≥ 2 workouts",
+    "loadDelta": "load {{value}}",
+    "musclesHeader": "Muscles trained",
+    "musclesFooter": "The small line is sets per week. % = average 1RM (or load) change of the main exercises for that muscle. Tap for details.",
+    "muscleSub": "{{sets}} sets · avg {{perWeek}} sets/week",
+    "strength": "strength",
+    "weeklyChart": "Sets per week · total volume {{total}}",
+    "targetLine": "Dashed line: 10 sets/week minimum.",
+    "noPrimary": "No main exercise for this muscle in the selected period (only helper work).",
+    "disclaimer": "Figures come from the sets you logged; 1RM is an estimate, not a real max attempt.",
+    "seconds": "{{value}} s",
+    "tonnes": "{{value}} t",
+    "sinceStart": "{{pct}} % since the start",
+    "chartA11y": "{{name}} chart: {{values}}",
+    "statBest": "Best",
+    "statFirst": "Start",
+    "sessionsHeader": "Workouts",
+    "oneRmNote": "Estimated 1RM = load × (1 + reps / 30), sets of ≤ 10 reps only.",
+    "rowTop": "top {{load}}",
+    "rowOneRm": "1RM {{value}}",
+    "rowReps": "best {{value}}",
+    "howTo": "How to do it"
   }
 }
