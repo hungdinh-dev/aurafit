@@ -215,6 +215,13 @@ export async function completeWebAuthRedirect(
 export type GoogleSignInResult = 'success' | 'cancelled' | 'redirecting';
 
 /**
+ * Always show Google's account chooser. Without it Google silently reuses the account already
+ * signed in to the browser (Safari for an iPhone home-screen app), so after signing out of AuraFit
+ * there is no way to pick a different Google account.
+ */
+export const GOOGLE_QUERY_PARAMS = { prompt: 'select_account' } as const;
+
+/**
  * Google sign-in through Supabase OAuth.
  * Native: ASWebAuthenticationSession (expo-web-browser) + aurafit:// deep link.
  * Web: full-page redirect to Google and back to `<origin>/auth/callback` – no popup, popups don't
@@ -225,7 +232,7 @@ export async function signInWithGoogle(): Promise<GoogleSignInResult> {
   if (isWeb) {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: authRedirectUri() },
+      options: { redirectTo: authRedirectUri(), queryParams: GOOGLE_QUERY_PARAMS },
     });
     if (error) throw error;
     return 'redirecting';
@@ -233,7 +240,7 @@ export async function signInWithGoogle(): Promise<GoogleSignInResult> {
   const redirectTo = authRedirectUri();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
-    options: { redirectTo, skipBrowserRedirect: true },
+    options: { redirectTo, skipBrowserRedirect: true, queryParams: GOOGLE_QUERY_PARAMS },
   });
   if (error) throw error;
   const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
@@ -308,7 +315,7 @@ export async function linkGoogle(): Promise<GoogleSignInResult> {
   if (isWeb) {
     const { error } = await supabase.auth.linkIdentity({
       provider: 'google',
-      options: { redirectTo: authRedirectUri() },
+      options: { redirectTo: authRedirectUri(), queryParams: GOOGLE_QUERY_PARAMS },
     });
     if (error) throw error;
     return 'redirecting';
@@ -316,7 +323,7 @@ export async function linkGoogle(): Promise<GoogleSignInResult> {
   const redirectTo = authRedirectUri();
   const { data, error } = await supabase.auth.linkIdentity({
     provider: 'google',
-    options: { redirectTo, skipBrowserRedirect: true },
+    options: { redirectTo, skipBrowserRedirect: true, queryParams: GOOGLE_QUERY_PARAMS },
   });
   if (error) throw error;
   const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);

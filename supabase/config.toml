@@ -57,6 +57,21 @@ enable_confirmations = true
 otp_length = 6
 otp_expiry = 600
 
+# Email OTP (screen 64): both templates show only the 6-digit {{ .Token }}, no link. signInWithOtp
+# sends "Confirm signup" to a new address and "Magic Link" to a known one; the app verifies either
+# with verifyOtp({ type: 'email' }). A link would open in Safari, not in the iPhone home-screen app
+# (separate storage), so it could never sign the app in.
+# Hosted project: paste the same files into Dashboard → Authentication → Emails → Templates.
+# Don't use `supabase config push` for this: it would also push every other setting here that
+# differs from the hosted project (e.g. Google is enabled there, disabled here).
+[auth.email.template.magic_link]
+subject = "Mã đăng nhập AuraFit / Your AuraFit sign-in code"
+content_path = "./supabase/templates/magic_link.html"
+
+[auth.email.template.confirmation]
+subject = "Mã xác nhận AuraFit / Your AuraFit code"
+content_path = "./supabase/templates/confirmation.html"
+
 # Google sign-in (implementation-plan.md M0). Client id/secret come from env, never from git:
 #   SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID / SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET
 [auth.external.google]

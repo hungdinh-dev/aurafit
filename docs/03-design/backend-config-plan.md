@@ -66,7 +66,7 @@ Link web ai cũng mở được → ai cũng tạo được tài khoản → t�
 
 - **Máy gửi mặc định của Supabase chỉ dùng để thử**: gửi được rất ít email mỗi giờ, và theo chính sách hiện tại chỉ gửi tới email thành viên trong team project (kiểm tra lại). Nghĩa là **bạn bè beta sẽ không nhận được mã OTP** nếu không cấu hình SMTP riêng.
 - Cấu hình **Custom SMTP** (Resend, Brevo hoặc Amazon SES) với tên miền gửi riêng có SPF + DKIM, ví dụ `no-reply@<tên-miền>` → thêm một lý do nên mua tên miền sớm.
-- Mẫu email **Magic Link / OTP**, **Confirm signup**, **Invite**: song ngữ vi/en, có `{{ .Token }}`. Claude soạn sẵn nội dung.
+- Mẫu email **Magic Link / OTP**, **Confirm signup**, **Invite**: song ngữ vi/en, có `{{ .Token }}`. Bản Magic Link và Confirm signup đã soạn ở `supabase/templates/` (chỉ mã 6 số, không link: link mở bằng Safari nên không đăng nhập được app đã cài trên iPhone); dán vào Dashboard → Authentication → Emails → Templates.
 - **Rate limits** (Authentication → Rate Limits): đặt số email/giờ theo gói SMTP; giữ giới hạn xác minh OTP và làm mới token mặc định.
 
 ### 1.6 Phiên đăng nhập trên web
