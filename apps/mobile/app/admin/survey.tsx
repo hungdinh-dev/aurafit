@@ -1,7 +1,7 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RefreshControl, StyleSheet, View } from 'react-native';
+import { RefreshControl, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import {
   adminErrorKey,
@@ -22,29 +22,46 @@ import {
   adminContentStyle,
   useAdminAccess,
 } from '@/features/admin/components/common';
+import { AdminFrame, useAdminWide } from '@/features/admin/components/frame';
+import { QuestionEditor } from '@/features/admin/components/QuestionEditor';
 import { ReauthStep } from '@/features/admin/components/ReauthStep';
-import { QuestionRow, issueText } from '@/features/admin/components/survey';
-import { MAX_QUESTIONS, newCustomKey, surveyRows } from '@/features/admin/surveyEditor';
+import { QuestionPreview, QuestionRow, QuestionTable, issueText } from '@/features/admin/components/survey';
+import { AdminWidePage, HistoryTable, WideCard, WideColumns } from '@/features/admin/components/wide';
+import { MAX_QUESTIONS, newCustomKey, resolvedQuestion, surveyRows } from '@/features/admin/surveyEditor';
 import { useReauthGate } from '@/features/admin/useReauthGate';
 import { useSurveyEditor } from '@/features/admin/useSurveyEditor';
-import { SECTION_LABELS, SURVEY_QUESTIONS, SURVEY_SECTIONS, pickText, type SurveySection } from '@/features/appConfig/survey';
-import { BackHeader } from '@/features/coach/components/BackHeader';
+import {
+  SECTION_LABELS,
+  SURVEY_QUESTIONS,
+  SURVEY_SECTIONS,
+  pickText,
+  type Lang,
+  type SurveySection,
+} from '@/features/appConfig/survey';
 import { useLanguage } from '@/i18n';
 import { useAuth } from '@/lib/auth';
-import { Button, GroupedList, Screen, SkeletonRows, TextField, dialog, haptics, spacing } from '@/ui';
+import { Button, GroupedList, Screen, SkeletonRows, Text, TextField, dialog, haptics, spacing } from '@/ui';
 
 const LOCKED_COUNT = SURVEY_QUESTIONS.filter((q) => q.locked).length;
 
+/** Below this window width the wide table moves section and "show when" under the title. */
+const ROOMY_TABLE_MIN = 1320;
+
 /**
- * Khảo sát vào app – admin editor of the entry survey (AdminSurvey.dc.html · A23), phone-first.
- * Edits stay on this device until "Lưu nháp" (admin_save_draft) or "Xuất bản" (new version for
- * new users; existing plans are kept). Publishing / rolling back may ask for an email code first.
+ * Khảo sát vào app – admin editor of the entry survey (AdminSurvey.dc.html · A23). Phone: list,
+ * a question opens /admin/survey-question. Wide window: menu, table of questions on the left,
+ * the selected question's editor and preview on the right. Edits stay on this device until
+ * "Lưu nháp" (admin_save_draft) or "Xuất bản" (new version for new users; existing plans are
+ * kept). Publishing / rolling back may ask for an email code first.
  */
 export default function AdminSurveyScreen() {
   const { t } = useTranslation(['admin', 'common']);
   const router = useRouter();
+  const params = useLocalSearchParams<{ key?: string }>();
   const [language] = useLanguage();
+  const { width } = useWindowDimensions();
   const { user } = useAuth();
+  const wide = useAdminWide();
   const access = useAdminAccess();
   const allowed = access.state === 'ok' && canEditConfig(access.role);
   const publisher = access.state === 'ok' && canPublishConfig(access.role);
@@ -55,6 +72,9 @@ export default function AdminSurveyScreen() {
   const rollback = useRollbackConfig('survey');
   const [reorder, setReorder] = useState(false);
   const [note, setNote] = useState('');
+  /** Wide layout: question in the editor column, and the language of its texts. */
+  const [selected, setSelected] = useState<string | null>(typeof params.key === 'string' ? params.key : null);
+  const [editLang, setEditLang] = useState<Lang>(language);
 
   const fail = (error: unknown) => {
     haptics.error();
@@ -66,17 +86,15 @@ export default function AdminSurveyScreen() {
 
   if (access.state !== 'ok' || !allowed) {
     return (
-      <>
-        <BackHeader />
+      <AdminFrame>
         <AccessState access={access.state === 'ok' ? { state: 'none' } : access} title={title} />
-      </>
+      </AdminFrame>
     );
   }
 
   if (gate.pending) {
     return (
-      <>
-        <BackHeader />
+      <AdminFrame>
         <ReauthStep
           email={user?.email ?? null}
           purpose={gate.pending.purpose}
@@ -84,7 +102,7 @@ export default function AdminSurveyScreen() {
           onCancel={gate.cancel}
           onVerified={gate.retry}
         />
-      </>
+      </AdminFrame>
     );
   }
 
@@ -96,13 +114,15 @@ export default function AdminSurveyScreen() {
   const titleOf = (key: string) => rows.find((r) => r.key === key)?.title || t('survey.untitled');
   const busy = save.isPending || discard.isPending || publish.isPending || rollback.isPending;
   const hasDraft = !!data?.draft;
+  const sectionName = (s: SurveySection, lang: Lang = language) => pickText(SECTION_LABELS[s], lang);
 
-  const openQuestion = (key: string) => router.push({ pathname: '/admin/survey-question', params: { key } });
+  const openQuestion = (key: string) =>
+    wide ? setSelected(key) : router.push({ pathname: '/admin/survey-question', params: { key } });
 
   const addQuestion = async () => {
     const section = await dialog.choose<SurveySection>({
       title: t('survey.addTitle'),
-      options: SURVEY_SECTIONS.map((s) => ({ label: pickText(SECTION_LABELS[s], language), value: s })),
+      options: SURVEY_SECTIONS.map((s) => ({ label: sectionName(s), value: s })),
       cancelLabel: t('common:actions.cancel'),
     });
     if (!section) return;
@@ -176,9 +196,208 @@ export default function AdminSurveyScreen() {
       ? t('survey.publishChanges', { version: nextVersion, count: ed.publishCount })
       : t('survey.nothingToPublish');
 
-  return (
+  const status = (
     <>
-      <BackHeader />
+      <LiveStatus live={data?.live ?? null} draft={data?.draft} unsavedCount={ed.unsavedCount} extra={t('survey.audience')} />
+      {ed.unreadable ? <Notice tone="warning" text={t('survey.unreadable')} /> : null}
+      <Notice text={t('survey.lockedNote', { count: LOCKED_COUNT })} symbol="lock.fill" />
+    </>
+  );
+
+  const issuesNotice =
+    ed.issues.length > 0 ? (
+      <Notice
+        tone="danger"
+        title={t('survey.issuesTitle')}
+        text={ed.issues.map((i) => `• ${issueText(t, i, titleOf(i.key))}`).join('\n')}
+      />
+    ) : null;
+
+  const discardButton =
+    hasDraft || ed.unsavedCount > 0 ? (
+      <Button
+        title={hasDraft ? t('survey.discard') : t('survey.discardLocal')}
+        variant="gray"
+        size="medium"
+        destructive
+        loading={discard.isPending}
+        disabled={busy}
+        onPress={() => void discardDraft()}
+      />
+    ) : null;
+
+  const noteField = publisher ? (
+    <TextField
+      label={t('survey.note')}
+      placeholder={t('survey.notePlaceholder')}
+      value={note}
+      onChangeText={setNote}
+      maxLength={200}
+    />
+  ) : null;
+
+  const history = {
+    history: data?.history ?? [],
+    canRollback: publisher,
+    busyVersion: rollback.isPending ? (rollback.variables ?? null) : null,
+    onRollback: (entry: ConfigHistoryEntry) => void rollbackTo(entry),
+  };
+
+  // ---------------------------------------------------------------------------------------------
+  // Wide window: table + editor side by side (A23)
+
+  if (wide) {
+    const ordered = SURVEY_SECTIONS.flatMap((s) => rows.filter((r) => r.section === s));
+    const selectedKey = ordered.some((r) => r.key === selected) ? selected : (ordered[0]?.key ?? null);
+    const langRows = surveyRows(ed.current, editLang);
+    const selectedRow = langRows.find((r) => r.key === selectedKey);
+    const resolved = selectedKey ? resolvedQuestion(ed.current, selectedKey) : null;
+    const otherLang: Lang = editLang === 'vi' ? 'en' : 'vi';
+    const editorEyebrow = selectedRow ? `${selectedRow.key} · ${sectionName(selectedRow.section, editLang)}` : '';
+
+    return (
+      <AdminFrame>
+        <AdminWidePage
+          crumb={`${t('hub.content')} / ${title}`}
+          title={title}
+          actions={
+            ed.query.isLoading || ed.query.isError ? null : (
+              <>
+                {discardButton}
+                <Button
+                  title={t('survey.save')}
+                  variant="tinted"
+                  size="medium"
+                  block={false}
+                  loading={save.isPending}
+                  disabled={busy || ed.unsavedCount === 0}
+                  onPress={saveDraft}
+                />
+                {publisher ? (
+                  <Button
+                    title={publishLabel}
+                    size="medium"
+                    block={false}
+                    loading={publish.isPending}
+                    disabled={busy || ed.publishCount === 0 || ed.issues.length > 0}
+                    onPress={() => void publishNow()}
+                  />
+                ) : null}
+              </>
+            )
+          }>
+          {ed.query.isLoading ? (
+            <SkeletonRows rows={8} subtitle />
+          ) : ed.query.isError ? (
+            <>
+              <Notice tone="danger" title={t('loadError')} text={t(adminErrorKey(ed.query.error))} />
+              <Button title={t('common:actions.retry')} variant="gray" block={false} onPress={() => void ed.query.refetch()} />
+            </>
+          ) : (
+            <>
+              {status}
+              {issuesNotice}
+              <WideColumns
+                left={
+                  <>
+                    <WideCard
+                      title={t('survey.questions')}
+                      detail={t('survey.countWide', { on: enabledTotal, total: rows.length })}
+                      footer={reorder ? t('survey.reorderHint') : t('wide.tableHint')}
+                      right={
+                        <>
+                          <Button
+                            title={reorder ? t('common:actions.done') : t('survey.reorder')}
+                            variant="plain"
+                            size="small"
+                            onPress={() => setReorder((r) => !r)}
+                          />
+                          <Button
+                            title={t('survey.add')}
+                            symbol="plus"
+                            variant="tinted"
+                            size="small"
+                            disabled={ed.current.questions.length >= MAX_QUESTIONS}
+                            accessibilityHint={t('survey.addHint', { max: MAX_QUESTIONS })}
+                            onPress={() => void addQuestion()}
+                          />
+                        </>
+                      }>
+                      <QuestionTable
+                        rows={ordered}
+                        selectedKey={selectedKey}
+                        reorder={reorder}
+                        compact={width < ROOMY_TABLE_MIN}
+                        sectionOf={(r) => sectionName(r.section)}
+                        issueOf={(r) => {
+                          const issue = issueByKey.get(r.key);
+                          return issue ? t(`survey.issueShort.${issue.kind}`) : null;
+                        }}
+                        onSelect={setSelected}
+                        onToggle={(key, enabled) => ed.dispatch({ type: 'toggle', key, enabled })}
+                        onMove={(key, dir) => ed.dispatch({ type: 'move', key, dir })}
+                      />
+                    </WideCard>
+                    {noteField}
+                    {publisher ? null : (
+                      <Text variant="footnote" color="secondary" style={styles.caption}>
+                        {t('survey.editorOnly')}
+                      </Text>
+                    )}
+                  </>
+                }
+                right={
+                  selectedKey && selectedRow && resolved ? (
+                    <>
+                      <View style={styles.editorTitle}>
+                        <Text variant="footnote" color="secondary">
+                          {editorEyebrow}
+                        </Text>
+                        <Text variant="title" accessibilityRole="header">
+                          {selectedRow.n != null ? t('question.title', { n: selectedRow.n }) : t('question.titleOff')}
+                        </Text>
+                      </View>
+                      <QuestionEditor
+                        // A fresh editor per question: no half-typed text carried over.
+                        key={selectedKey}
+                        ed={ed}
+                        questionKey={selectedKey}
+                        lang={editLang}
+                        onLangChange={setEditLang}
+                        onRemoved={() => setSelected(null)}
+                      />
+                      <AdminSection
+                        title={t('question.preview')}
+                        note={t('question.previewNote', { lang: t(`common:language.${otherLang}`) })}>
+                        <View style={styles.preview}>
+                          <QuestionPreview
+                            question={resolved}
+                            n={selectedRow.n}
+                            total={langRows.filter((r) => r.n != null).length}
+                            lang={editLang}
+                            sectionLabel={sectionName(selectedRow.section, editLang)}
+                          />
+                        </View>
+                      </AdminSection>
+                    </>
+                  ) : (
+                    <Notice text={t('wide.pickQuestion')} />
+                  )
+                }
+              />
+              <HistoryTable {...history} />
+            </>
+          )}
+        </AdminWidePage>
+      </AdminFrame>
+    );
+  }
+
+  // ---------------------------------------------------------------------------------------------
+  // Phone
+
+  return (
+    <AdminFrame>
       <Screen
         title={title}
         contentStyle={adminContentStyle}
@@ -194,14 +413,7 @@ export default function AdminSurveyScreen() {
           </>
         ) : (
           <>
-            <LiveStatus
-              live={data?.live ?? null}
-              draft={data?.draft}
-              unsavedCount={ed.unsavedCount}
-              extra={t('survey.audience')}
-            />
-            {ed.unreadable ? <Notice tone="warning" text={t('survey.unreadable')} /> : null}
-            <Notice text={t('survey.lockedNote', { count: LOCKED_COUNT })} symbol="lock.fill" />
+            {status}
 
             <AdminSection
               title={t('survey.questions')}
@@ -219,7 +431,7 @@ export default function AdminSurveyScreen() {
                   const list = rows.filter((r) => r.section === s);
                   if (list.length === 0) return null;
                   return (
-                    <GroupedList key={s} header={pickText(SECTION_LABELS[s], language)}>
+                    <GroupedList key={s} header={sectionName(s)}>
                       {list.map((row) => {
                         const issue = issueByKey.get(row.key);
                         return (
@@ -251,13 +463,7 @@ export default function AdminSurveyScreen() {
             />
 
             <AdminSection title={t('survey.publishSection')} note={publisher ? undefined : t('survey.editorOnly')}>
-              {ed.issues.length > 0 ? (
-                <Notice
-                  tone="danger"
-                  title={t('survey.issuesTitle')}
-                  text={ed.issues.map((i) => `• ${issueText(t, i, titleOf(i.key))}`).join('\n')}
-                />
-              ) : null}
+              {issuesNotice}
               <View style={styles.row}>
                 <Button
                   title={t('survey.save')}
@@ -269,27 +475,11 @@ export default function AdminSurveyScreen() {
                   disabled={busy || ed.unsavedCount === 0}
                   onPress={saveDraft}
                 />
-                {hasDraft || ed.unsavedCount > 0 ? (
-                  <Button
-                    title={hasDraft ? t('survey.discard') : t('survey.discardLocal')}
-                    variant="gray"
-                    size="medium"
-                    destructive
-                    loading={discard.isPending}
-                    disabled={busy}
-                    onPress={() => void discardDraft()}
-                  />
-                ) : null}
+                {discardButton}
               </View>
               {publisher ? (
                 <>
-                  <TextField
-                    label={t('survey.note')}
-                    placeholder={t('survey.notePlaceholder')}
-                    value={note}
-                    onChangeText={setNote}
-                    maxLength={200}
-                  />
+                  {noteField}
                   <Button
                     title={publishLabel}
                     loading={publish.isPending}
@@ -300,16 +490,11 @@ export default function AdminSurveyScreen() {
               ) : null}
             </AdminSection>
 
-            <HistoryList
-              history={data?.history ?? []}
-              canRollback={publisher}
-              busyVersion={rollback.isPending ? (rollback.variables ?? null) : null}
-              onRollback={(entry) => void rollbackTo(entry)}
-            />
+            <HistoryList {...history} />
           </>
         )}
       </Screen>
-    </>
+    </AdminFrame>
   );
 }
 
@@ -317,4 +502,7 @@ const styles = StyleSheet.create({
   sections: { gap: spacing.xl },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   flex: { flex: 1 },
+  caption: { paddingHorizontal: spacing.lg },
+  editorTitle: { gap: 2 },
+  preview: { width: '100%', maxWidth: 380, alignSelf: 'center' },
 });

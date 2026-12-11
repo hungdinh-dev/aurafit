@@ -20,8 +20,10 @@ import {
   adminContentStyle,
   useAdminAccess,
 } from '@/features/admin/components/common';
+import { AdminFrame, useAdminWide } from '@/features/admin/components/frame';
 import { ReauthStep } from '@/features/admin/components/ReauthStep';
 import { ContrastRow, SwatchRow, TodayPreview } from '@/features/admin/components/theme';
+import { AdminWidePage, HistoryTable, WideColumns } from '@/features/admin/components/wide';
 import {
   choiceOf,
   configFromDraft,
@@ -42,7 +44,6 @@ import {
   defaultThemeConfig,
   type ThemeConfig,
 } from '@/features/appConfig/theme';
-import { BackHeader } from '@/features/coach/components/BackHeader';
 import { useLanguage } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { Button, GroupedList, ListRow, Screen, SkeletonRows, TextField, dialog, haptics, radii, spacing, useTheme } from '@/ui';
@@ -58,6 +59,7 @@ export default function AdminThemeScreen() {
   const [language] = useLanguage();
   const { colors } = useTheme();
   const { user } = useAuth();
+  const wide = useAdminWide();
   const access = useAdminAccess();
   const allowed = access.state === 'ok' && canEditConfig(access.role);
   const publisher = access.state === 'ok' && canPublishConfig(access.role);
@@ -76,17 +78,15 @@ export default function AdminThemeScreen() {
 
   if (access.state !== 'ok' || !allowed) {
     return (
-      <>
-        <BackHeader />
+      <AdminFrame>
         <AccessState access={access.state === 'ok' ? { state: 'none' } : access} title={title} />
-      </>
+      </AdminFrame>
     );
   }
 
   if (gate.pending) {
     return (
-      <>
-        <BackHeader />
+      <AdminFrame>
         <ReauthStep
           email={user?.email ?? null}
           purpose={gate.pending.purpose}
@@ -94,7 +94,7 @@ export default function AdminThemeScreen() {
           onCancel={gate.cancel}
           onVerified={gate.retry}
         />
-      </>
+      </AdminFrame>
     );
   }
 
@@ -192,115 +192,186 @@ export default function AdminThemeScreen() {
     );
   };
 
-  return (
+  const loading = query.isLoading ? (
+    <SkeletonRows rows={6} />
+  ) : query.isError ? (
     <>
-      <BackHeader />
+      <Notice tone="danger" title={t('loadError')} text={t(adminErrorKey(query.error))} />
+      <Button title={t('common:actions.retry')} variant="gray" block={!wide} onPress={() => void query.refetch()} />
+    </>
+  ) : null;
+
+  const status = (
+    <>
+      <LiveStatus live={data?.live ?? null} extra={t('theme.applyNote')} />
+      <Notice text={t('theme.live', { name: nameOf(liveChoice) })} symbol="checkmark.seal.fill" />
+      {data?.live && !data.live.body ? <Notice tone="warning" text={t('theme.unreadable')} /> : null}
+    </>
+  );
+
+  const presets = (
+    <AdminSection title={t('theme.presets')}>
+      <View accessibilityRole="radiogroup" style={[styles.group, { backgroundColor: colors.surface }]}>
+        {THEME_PRESETS.map((p, i) => (
+          <View key={p.key}>
+            {i > 0 ? <View style={[styles.separator, { backgroundColor: colors.separator }]} /> : null}
+            <SwatchRow
+              name={p.name[language]}
+              dark={p.dark}
+              light={p.light}
+              selected={current.choice === p.key}
+              live={liveChoice === p.key}
+              onPress={() => pickPreset(p.key)}
+            />
+          </View>
+        ))}
+        <View style={[styles.separator, { backgroundColor: colors.separator }]} />
+        <SwatchRow
+          name={t('theme.custom')}
+          dark={null}
+          light={null}
+          selected={current.choice === 'custom'}
+          live={liveChoice === 'custom'}
+          onPress={() => pickPreset('custom')}
+        />
+      </View>
+    </AdminSection>
+  );
+
+  const tints =
+    current.choice === 'custom' ? (
+      <AdminSection title={t('theme.colors')}>
+        {hexField('dark', t('theme.darkTint'))}
+        {hexField('light', t('theme.lightTint'))}
+      </AdminSection>
+    ) : (
+      <GroupedList header={t('theme.colors')}>
+        <ListRow title={t('theme.darkTint')} subtitle={t('theme.tintUse')} value={current.draft.dark} />
+        <ListRow title={t('theme.lightTint')} subtitle={t('theme.tintUse')} value={current.draft.light} />
+      </GroupedList>
+    );
+
+  const contrast = (
+    <>
+      {checks ? (
+        <AdminSection title={t('theme.contrast')} note={t('theme.contrastNote')}>
+          <View style={[styles.group, { backgroundColor: colors.surface }]}>
+            {checks.map((c, i) => (
+              <View key={c.id}>
+                {i > 0 ? <View style={[styles.separator, { backgroundColor: colors.separator }]} /> : null}
+                <ContrastRow check={c} name={t(`theme.checks.${c.id}`)} />
+              </View>
+            ))}
+          </View>
+        </AdminSection>
+      ) : null}
+      {checks && !passes ? <Notice tone="danger" text={t('theme.failAlert')} /> : null}
+      <Notice text={t('theme.fixedNote')} />
+    </>
+  );
+
+  const preview = candidate ? (
+    <AdminSection title={t('theme.preview')}>
+      <View style={styles.previews}>
+        <TodayPreview config={candidate} scheme="dark" />
+        <TodayPreview config={candidate} scheme="light" />
+      </View>
+    </AdminSection>
+  ) : null;
+
+  const resetButton =
+    edit && changed ? (
+      <Button title={t('theme.reset')} variant="gray" size="medium" block={!wide} disabled={busy} onPress={() => setEdit(null)} />
+    ) : null;
+
+  const publishButton = publisher ? (
+    <Button
+      title={publishLabel}
+      size={wide ? 'medium' : 'large'}
+      block={!wide}
+      loading={publish.isPending}
+      disabled={busy || !candidate || !changed || !passes}
+      onPress={() => void publishNow()}
+    />
+  ) : null;
+
+  const history = {
+    history: data?.history ?? [],
+    canRollback: publisher,
+    busyVersion: rollback.isPending ? (rollback.variables ?? null) : null,
+    onRollback: (entry: ConfigHistoryEntry) => void rollbackTo(entry),
+  };
+
+  // ---------------------------------------------------------------------------------------------
+  // Wide window: palettes and checks on the left, the two previews on the right (A24)
+
+  if (wide) {
+    return (
+      <AdminFrame>
+        <AdminWidePage
+          crumb={`${t('hub.content')} / ${title}`}
+          title={title}
+          actions={
+            loading ? null : (
+              <>
+                {resetButton}
+                {publishButton}
+              </>
+            )
+          }>
+          {loading ?? (
+            <>
+              {status}
+              <WideColumns
+                left={
+                  <>
+                    {presets}
+                    {tints}
+                    {contrast}
+                  </>
+                }
+                right={
+                  <>
+                    {preview}
+                    {publisher ? null : <Notice text={t('theme.editorOnly')} />}
+                  </>
+                }
+              />
+              <HistoryTable {...history} />
+            </>
+          )}
+        </AdminWidePage>
+      </AdminFrame>
+    );
+  }
+
+  // ---------------------------------------------------------------------------------------------
+  // Phone
+
+  return (
+    <AdminFrame>
       <Screen
         title={title}
         contentStyle={adminContentStyle}
         scrollProps={{
           refreshControl: <RefreshControl refreshing={query.isRefetching} onRefresh={() => void query.refetch()} />,
         }}>
-        {query.isLoading ? (
-          <SkeletonRows rows={6} />
-        ) : query.isError ? (
+        {loading ?? (
           <>
-            <Notice tone="danger" title={t('loadError')} text={t(adminErrorKey(query.error))} />
-            <Button title={t('common:actions.retry')} variant="gray" onPress={() => void query.refetch()} />
-          </>
-        ) : (
-          <>
-            <LiveStatus live={data?.live ?? null} extra={t('theme.applyNote')} />
-            <Notice text={t('theme.live', { name: nameOf(liveChoice) })} symbol="checkmark.seal.fill" />
-            {data?.live && !data.live.body ? <Notice tone="warning" text={t('theme.unreadable')} /> : null}
-
-            <AdminSection title={t('theme.presets')}>
-              <View accessibilityRole="radiogroup" style={[styles.group, { backgroundColor: colors.surface }]}>
-                {THEME_PRESETS.map((p, i) => (
-                  <View key={p.key}>
-                    {i > 0 ? <View style={[styles.separator, { backgroundColor: colors.separator }]} /> : null}
-                    <SwatchRow
-                      name={p.name[language]}
-                      dark={p.dark}
-                      light={p.light}
-                      selected={current.choice === p.key}
-                      live={liveChoice === p.key}
-                      onPress={() => pickPreset(p.key)}
-                    />
-                  </View>
-                ))}
-                <View style={[styles.separator, { backgroundColor: colors.separator }]} />
-                <SwatchRow
-                  name={t('theme.custom')}
-                  dark={null}
-                  light={null}
-                  selected={current.choice === 'custom'}
-                  live={liveChoice === 'custom'}
-                  onPress={() => pickPreset('custom')}
-                />
-              </View>
-            </AdminSection>
-
-            {current.choice === 'custom' ? (
-              <AdminSection title={t('theme.colors')}>
-                {hexField('dark', t('theme.darkTint'))}
-                {hexField('light', t('theme.lightTint'))}
-              </AdminSection>
-            ) : (
-              <GroupedList header={t('theme.colors')}>
-                <ListRow title={t('theme.darkTint')} subtitle={t('theme.tintUse')} value={current.draft.dark} />
-                <ListRow title={t('theme.lightTint')} subtitle={t('theme.tintUse')} value={current.draft.light} />
-              </GroupedList>
-            )}
-
-            {checks ? (
-              <AdminSection title={t('theme.contrast')} note={t('theme.contrastNote')}>
-                <View style={[styles.group, { backgroundColor: colors.surface }]}>
-                  {checks.map((c, i) => (
-                    <View key={c.id}>
-                      {i > 0 ? <View style={[styles.separator, { backgroundColor: colors.separator }]} /> : null}
-                      <ContrastRow check={c} name={t(`theme.checks.${c.id}`)} />
-                    </View>
-                  ))}
-                </View>
-              </AdminSection>
-            ) : null}
-            {checks && !passes ? <Notice tone="danger" text={t('theme.failAlert')} /> : null}
-            <Notice text={t('theme.fixedNote')} />
-
-            {candidate ? (
-              <AdminSection title={t('theme.preview')}>
-                <View style={styles.previews}>
-                  <TodayPreview config={candidate} scheme="dark" />
-                  <TodayPreview config={candidate} scheme="light" />
-                </View>
-              </AdminSection>
-            ) : null}
-
+            {status}
+            {presets}
+            {tints}
+            {contrast}
+            {preview}
             <AdminSection note={publisher ? undefined : t('theme.editorOnly')}>
-              {edit && changed ? (
-                <Button title={t('theme.reset')} variant="gray" size="medium" disabled={busy} onPress={() => setEdit(null)} />
-              ) : null}
-              {publisher ? (
-                <Button
-                  title={publishLabel}
-                  loading={publish.isPending}
-                  disabled={busy || !candidate || !changed || !passes}
-                  onPress={() => void publishNow()}
-                />
-              ) : null}
+              {resetButton}
+              {publishButton}
             </AdminSection>
-
-            <HistoryList
-              history={data?.history ?? []}
-              canRollback={publisher}
-              busyVersion={rollback.isPending ? (rollback.variables ?? null) : null}
-              onRollback={(entry) => void rollbackTo(entry)}
-            />
+            <HistoryList {...history} />
           </>
         )}
       </Screen>
-    </>
+    </AdminFrame>
   );
 }
 

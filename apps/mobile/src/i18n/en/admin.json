@@ -20,7 +20,11 @@
     "version": "v{{version}}",
     "builtIn": "Default",
     "draft": "Draft",
-    "noScreens": "The {{role}} role has no admin screens in the app yet."
+    "noScreens": "The {{role}} role has no admin screens in the app yet.",
+    "docs": "Documentation",
+    "sources": "Formulas & data sources",
+    "sourcesSubtitle": "TDEE, BMI, foods, plans: how they are computed, where they come from",
+    "sourcesFooter": "Every admin role can read it. The numbers come straight from the app code, so they match the version that is running."
   },
   "noAccess": {
     "title": "You don't have admin access",
@@ -57,6 +61,7 @@
     "lockedNote_other": "{{count}} questions are locked because the calorie formula needs them (goal, sex and birth year, height and weight, activity): only their wording can change; they can't be turned off, removed or get different options.",
     "questions": "Questions",
     "count": "{{on}} on · {{total}} in total. Tap a question to edit its wording and options.",
+    "countWide": "{{on}} on · {{total}} in total",
     "reorder": "Reorder",
     "reorderHint": "Reorder within a section. The app's progress bar recounts the questions that are on.",
     "moveUp": "Move up: {{title}}",
@@ -252,5 +257,46 @@
     "unavailable": "The server doesn't have the admin features yet.",
     "network": "No connection. Try again when you're online.",
     "failed": "That didn't work. Please try again."
+  },
+  "nav": {
+    "label": "Admin menu",
+    "brand": "AuraFit Admin",
+    "overviewGroup": "Overview",
+    "overview": "Admin home",
+    "backToApp": "Back to the app"
+  },
+  "wide": {
+    "on": "On",
+    "order": "Order",
+    "tableHint": "Select a question to edit it on the right. The progress bar in the app counts the questions that are on.",
+    "pickQuestion": "Select a question in the table to edit it.",
+    "version": "Version",
+    "date": "Date",
+    "by": "Edited by",
+    "change": "Change"
+  },
+  "sources": {
+    "title": "Formulas & data sources",
+    "intro": "How every number the app shows is computed, where the data comes from and which file implements it. Constants on this page are read from the app code itself, so they match the running version.",
+    "status": {
+      "sourced": "Sourced",
+      "rule": "AuraFit rule",
+      "missing": "No source yet"
+    },
+    "statusHelp": {
+      "sourced": "Formula or data from published research, a health organisation or a public database.",
+      "rule": "Threshold AuraFit sets for the product (e.g. coach strictness). Not medical advice.",
+      "missing": "No source recorded yet. Add one before relying on this number for advice."
+    },
+    "filter": {
+      "all": "All ({{count}})",
+      "sourced": "Sourced ({{count}})",
+      "rule": "AuraFit rules ({{count}})",
+      "missing": "No source yet ({{count}})"
+    },
+    "usedIn": "Users see it in",
+    "source": "Source",
+    "noSource": "No source recorded in the code.",
+    "code": "In the code"
   }
 }

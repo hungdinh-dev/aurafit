@@ -20,7 +20,11 @@
     "version": "v{{version}}",
     "builtIn": "Mặc định",
     "draft": "Nháp",
-    "noScreens": "Vai trò {{role}} chưa có màn hình quản trị trong app."
+    "noScreens": "Vai trò {{role}} chưa có màn hình quản trị trong app.",
+    "docs": "Tài liệu",
+    "sources": "Công thức & nguồn dữ liệu",
+    "sourcesSubtitle": "TDEE, BMI, món ăn, kế hoạch: tính thế nào, lấy từ đâu",
+    "sourcesFooter": "Mọi vai trò quản trị đều xem được. Con số lấy thẳng từ code của app nên luôn khớp với bản đang chạy."
   },
   "noAccess": {
     "title": "Bạn không có quyền quản trị",
@@ -55,6 +59,7 @@
     "lockedNote_other": "{{count}} câu có khoá vì công thức tính calo cần chúng (mục tiêu, giới tính và năm sinh, chiều cao và cân nặng, mức vận động): chỉ sửa được chữ hiển thị, không tắt, xoá hay đổi lựa chọn.",
     "questions": "Câu hỏi",
     "count": "{{on}} câu đang bật · {{total}} câu tất cả. Chạm vào một câu để sửa chữ và lựa chọn.",
+    "countWide": "{{on}} câu đang bật · {{total}} câu tất cả",
     "reorder": "Đổi thứ tự",
     "reorderHint": "Đổi thứ tự trong cùng một phần. Thanh tiến độ trong app tự đếm lại số câu đang bật.",
     "moveUp": "Đưa lên: {{title}}",
@@ -249,5 +254,46 @@
     "unavailable": "Máy chủ chưa có tính năng quản trị.",
     "network": "Không có kết nối. Thử lại khi có mạng.",
     "failed": "Không thực hiện được. Thử lại nhé."
+  },
+  "nav": {
+    "label": "Menu quản trị",
+    "brand": "AuraFit Admin",
+    "overviewGroup": "Tổng quan",
+    "overview": "Trang quản trị",
+    "backToApp": "Về ứng dụng"
+  },
+  "wide": {
+    "on": "Bật",
+    "order": "Thứ tự",
+    "tableHint": "Chọn một câu để sửa ở cột bên phải. Thanh tiến độ trong app tự đếm lại số câu đang bật.",
+    "pickQuestion": "Chọn một câu ở bảng bên trái để sửa.",
+    "version": "Bản",
+    "date": "Ngày",
+    "by": "Người sửa",
+    "change": "Thay đổi"
+  },
+  "sources": {
+    "title": "Công thức & nguồn dữ liệu",
+    "intro": "Mỗi con số app cho người dùng thấy được tính thế nào, dữ liệu lấy từ đâu và nằm ở file nào trong code. Hằng số trên trang này đọc từ chính code của app, nên luôn khớp với bản đang chạy.",
+    "status": {
+      "sourced": "Có nguồn",
+      "rule": "Quy tắc của AuraFit",
+      "missing": "Chưa có nguồn"
+    },
+    "statusHelp": {
+      "sourced": "Công thức hoặc dữ liệu theo một nghiên cứu, tổ chức y tế hay cơ sở dữ liệu công khai.",
+      "rule": "Ngưỡng do AuraFit tự đặt cho sản phẩm (ví dụ mức khắt khe). Không phải khuyến nghị y khoa.",
+      "missing": "Chưa ghi được nguồn. Cần bổ sung trước khi dùng con số này để tư vấn."
+    },
+    "filter": {
+      "all": "Tất cả ({{count}})",
+      "sourced": "Có nguồn ({{count}})",
+      "rule": "Quy tắc của AuraFit ({{count}})",
+      "missing": "Chưa có nguồn ({{count}})"
+    },
+    "usedIn": "Người dùng thấy ở",
+    "source": "Nguồn",
+    "noSource": "Chưa ghi nguồn trong code.",
+    "code": "Trong code"
   }
 }

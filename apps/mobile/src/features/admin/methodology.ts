@@ -1,0 +1,845 @@
+import { coach, health, nutrition, workout } from '@aurafit/core';
+
+import type { LocalText } from '@/features/appConfig/survey';
+import { GAIN_TARGET_MAX_SHARE, HEALTHY_BMI, HEIGHT_RANGE, WEIGHT_RANGE, AGE_RANGE } from '@/features/onboarding/draft';
+import { PLAN_WEEKS } from '@/features/onboarding/plan';
+
+/**
+ * Content of the admin page "Công thức & nguồn dữ liệu" (app/admin/sources.tsx): every number the
+ * app shows, how it is computed, where its data comes from, and the code that implements it.
+ * Constants are imported from the code that uses them, so this page cannot drift from the app.
+ *
+ * Statuses: `sourced` = published research / health body / public database named in the code;
+ * `rule` = a product threshold AuraFit chose; `missing` = no source recorded yet (a gap to fix).
+ * Only cite what the code or docs already cite – never add a reference here that the code does
+ * not use. Inventory: 11/12/2026.
+ */
+
+export type MethodStatus = 'sourced' | 'rule' | 'missing';
+
+export type MethodSource = { label: string; url?: string };
+
+export type MethodItem = {
+  id: string;
+  title: LocalText;
+  /** One or two sentences: what it is. */
+  summary: LocalText;
+  /** Formula lines, language-neutral (units in brackets). */
+  formula?: string[];
+  /** Inputs, constants, limits, rounding, known differences. */
+  details?: LocalText[];
+  /** Where users see the number. */
+  usedIn: LocalText;
+  sources: MethodSource[];
+  /** Files (repo-relative) that implement it. */
+  code: string[];
+  status: MethodStatus;
+};
+
+export type MethodGroup = { id: string; title: LocalText; note?: LocalText; items: MethodItem[] };
+
+const L = (vi: string, en: string): LocalText => ({ vi, en });
+const pct = (x: number) => `${Math.round(x * 1000) / 10}%`;
+
+const CORE = 'packages/core/src';
+const APP = 'apps/mobile';
+const SB = 'supabase';
+
+const AF = nutrition.ACTIVITY_FACTORS;
+const PACE = nutrition.PACE_KG_PER_WEEK;
+const KCAL_KG = nutrition.KCAL_PER_KG;
+const S = coach.STRICTNESS_RULES;
+const PILLARS = coach.PILLAR_MAX;
+const RW = workout.READINESS_WEIGHTS;
+const MUSCLES = Object.values(workout.MUSCLES);
+const hoursOf = (h: number) => MUSCLES.filter((m) => m.baseRecoveryHours === h).map((m) => m.code).join(', ');
+const RECOVERY_HOURS = [...new Set(MUSCLES.map((m) => m.baseRecoveryHours))].sort((a, b) => b - a);
+const FOOD_COUNT = nutrition.FOOD_DB.length;
+const EXERCISE_COUNT = workout.EXERCISES.length;
+const TEMPLATE_COUNT = workout.PROGRAM_TEMPLATES.length;
+
+export const METHOD_GROUPS: MethodGroup[] = [
+  // -------------------------------------------------------------------------------------------
+  {
+    id: 'energy',
+    title: L('Năng lượng: BMR, TDEE, calo mục tiêu', 'Energy: BMR, TDEE, calorie target'),
+    items: [
+      {
+        id: 'bmr',
+        title: L('BMR – năng lượng cơ thể đốt lúc nghỉ', 'BMR – energy burned at rest'),
+        summary: L(
+          'Tính bằng công thức Mifflin–St Jeor từ giới tính, tuổi, chiều cao và cân nặng trong khảo sát.',
+          'Mifflin–St Jeor equation from the sex, age, height and weight given in the survey.',
+        ),
+        formula: ['BMR = 10·weight[kg] + 6.25·height[cm] − 5·age[y] + s', 's = +5 (male) · −161 (female) · −78 (not given)'],
+        details: [
+          L(
+            'Khảo sát chỉ hỏi năm sinh, nên ngày sinh được lưu là 1/7 của năm đó.',
+            'The survey only asks the birth year, so the birth date is stored as 1 July of that year.',
+          ),
+          L(
+            `Giới hạn nhập: tuổi ${AGE_RANGE.min}–${AGE_RANGE.max}, cao ${HEIGHT_RANGE.min}–${HEIGHT_RANGE.max} cm, nặng ${WEIGHT_RANGE.min}–${WEIGHT_RANGE.max} kg (giới hạn của app, không theo nguồn ngoài).`,
+            `Input limits: age ${AGE_RANGE.min}–${AGE_RANGE.max}, height ${HEIGHT_RANGE.min}–${HEIGHT_RANGE.max} cm, weight ${WEIGHT_RANGE.min}–${WEIGHT_RANGE.max} kg (app limits, no external source).`,
+          ),
+          L(
+            'Hằng số −78 khi không rõ giới tính là trung điểm của +5 và −161, do AuraFit chọn.',
+            'The −78 constant for unknown sex is the midpoint of +5 and −161, chosen by AuraFit.',
+          ),
+        ],
+        usedIn: L('Trang kế hoạch sau khảo sát, công cụ TDEE, mức calo tối thiểu.', 'Plan page after the survey, TDEE tool, calorie floor.'),
+        sources: [
+          { label: 'Mifflin et al., Am J Clin Nutr 1990;51:241–7', url: 'https://pubmed.ncbi.nlm.nih.gov/2305711/' },
+        ],
+        code: [`${CORE}/nutrition/energy.ts`, `${APP}/src/features/onboarding/draft.ts`],
+        status: 'sourced',
+      },
+      {
+        id: 'bmr-katch',
+        title: L('BMR theo % mỡ (chỉ công cụ TDEE)', 'BMR from body fat (TDEE tool only)'),
+        summary: L(
+          'Khi người dùng nhập % mỡ trong công cụ TDEE, app dùng Katch–McArdle thay cho Mifflin.',
+          'When a body-fat % is entered in the TDEE tool, Katch–McArdle replaces Mifflin.',
+        ),
+        formula: ['LBM = weight[kg] · (1 − bodyFat% / 100)', 'BMR = 370 + 21.6 · LBM'],
+        details: [
+          L(
+            `Chỉ dùng khi % mỡ trong ${nutrition.BODY_FAT_PCT_RANGE.min}–${nutrition.BODY_FAT_PCT_RANGE.max}% và dưới ngưỡng béo phì (nam ${nutrition.OBESE_BODY_FAT_PCT.male}%, nữ ${nutrition.OBESE_BODY_FAT_PCT.female}%). Ngoài ra dùng Mifflin.`,
+            `Only when body fat is ${nutrition.BODY_FAT_PCT_RANGE.min}–${nutrition.BODY_FAT_PCT_RANGE.max}% and below the obese cut-off (men ${nutrition.OBESE_BODY_FAT_PCT.male}%, women ${nutrition.OBESE_BODY_FAT_PCT.female}%). Otherwise Mifflin.`,
+          ),
+          L(
+            `Kết quả hiện kèm khoảng ±${pct(nutrition.ESTIMATE_UNCERTAINTY)}.`,
+            `The result is shown with a ±${pct(nutrition.ESTIMATE_UNCERTAINTY)} band.`,
+          ),
+        ],
+        usedIn: L('Công cụ TDEE (Cài đặt → Công cụ).', 'TDEE tool (Settings → Tools).'),
+        sources: [
+          { label: 'McArdle, Katch & Katch, Exercise Physiology' },
+          { label: 'Frankenfield et al., J Am Diet Assoc 2005;105:775–89 (sai số ±10%)' },
+          { label: 'ACE body-fat classification' },
+        ],
+        code: [`${CORE}/nutrition/calculator.ts`],
+        status: 'sourced',
+      },
+      {
+        id: 'tdee',
+        title: L('TDEE – năng lượng cả ngày', 'TDEE – total daily energy'),
+        summary: L('BMR nhân hệ số vận động chọn trong khảo sát, làm tròn tới 1 kcal.', 'BMR times the activity factor chosen in the survey, rounded to 1 kcal.'),
+        formula: [
+          'TDEE = round(BMR × factor)',
+          `factor: sedentary ${AF.sedentary} · light ${AF.light} · moderate ${AF.moderate} · active ${AF.active} · very_active ${AF.very_active}`,
+        ],
+        details: [
+          L(
+            'Khảo sát có 4 mức: Ít, Nhẹ (1–2 buổi/tuần), Vừa (3–5), Nhiều (6–7 hoặc việc nặng). Mức very_active chỉ chọn được trong Cài đặt.',
+            'The survey offers 4 levels: little, light (1–2/week), moderate (3–5), active (6–7 or a physical job). very_active only exists in Settings.',
+          ),
+          L(
+            'Mỗi Chủ nhật, TDEE được chỉnh lại theo cân nặng và nhật ký ăn thật (xem mục TDEE thích ứng).',
+            'Every Sunday the TDEE is re-fitted from real weight and food logs (see adaptive TDEE).',
+          ),
+        ],
+        usedIn: L('Trang kế hoạch, công cụ TDEE, mục tiêu calo mỗi ngày.', 'Plan page, TDEE tool, daily calorie target.'),
+        sources: [{ label: 'McArdle, Katch & Katch, Exercise Physiology (hệ số như Harris–Benedict cổ điển)' }],
+        code: [`${CORE}/nutrition/energy.ts`, `${APP}/src/features/appConfig/survey.ts`],
+        status: 'sourced',
+      },
+      {
+        id: 'target-kcal',
+        title: L('Calo mục tiêu theo tốc độ', 'Calorie target from the pace'),
+        summary: L(
+          'TDEE cộng hoặc trừ phần chênh để đạt số kg mỗi tuần đã chọn, không thấp hơn mức an toàn.',
+          'TDEE plus or minus the gap needed for the chosen kg per week, never below the safety floor.',
+        ),
+        formula: [
+          `delta[kcal/day] = round(kgPerWeek × ${KCAL_KG} / 7)`,
+          'kcal = max(round10(TDEE + delta), floor)',
+          `lose: slow ${PACE.lose_fat.slow} · medium ${PACE.lose_fat.medium} · fast ${PACE.lose_fat.fast} kg/week`,
+          `gain: slow ${PACE.gain_muscle.slow} · medium ${PACE.gain_muscle.medium} · fast ${PACE.gain_muscle.fast} kg/week`,
+        ],
+        details: [
+          L(
+            `${KCAL_KG} kcal cho 1 kg mỡ là con số quy ước phổ biến; code chỉ dẫn tài liệu nội bộ (nutrition.md §1.3), chưa ghi nghiên cứu gốc.`,
+            `${KCAL_KG} kcal per kg of fat is a common convention; the code only cites the internal doc (nutrition.md §1.3), no original study.`,
+          ),
+          L(
+            'Bảng kg/tuần theo tốc độ là quyết định sản phẩm (D-013), không theo nguồn ngoài.',
+            'The kg/week table per pace is a product decision (D-013), not an external source.',
+          ),
+          L(
+            'Nếu mức an toàn chặn lại, app tính tốc độ thật: (kcal − TDEE) × 7 / 7700, và dùng tốc độ đó cho ngày đích.',
+            'If the floor kicks in, the real rate is (kcal − TDEE) × 7 / 7700, and the goal date uses it.',
+          ),
+        ],
+        usedIn: L('Trang kế hoạch, Nhật ký (calo hôm nay), Hôm nay.', 'Plan page, Diary (today’s calories), Today.'),
+        sources: [],
+        code: [`${CORE}/nutrition/targets.ts`, `${CORE}/nutrition/energy.ts`],
+        status: 'missing',
+      },
+      {
+        id: 'floor',
+        title: L('Mức calo tối thiểu an toàn', 'Safety calorie floor'),
+        summary: L(
+          'Mục tiêu không bao giờ thấp hơn BMR, và không dưới 1.200 kcal (nữ) hay 1.500 kcal (nam, hoặc không rõ giới tính).',
+          'The target never goes below BMR, nor below 1,200 kcal (women) or 1,500 kcal (men or sex not given).',
+        ),
+        formula: [
+          `floor = ceil10(max(BMR, ${nutrition.MIN_KCAL_BY_SEX.female} female | ${nutrition.MIN_KCAL_BY_SEX.male} male))`,
+        ],
+        details: [
+          L(
+            `Công cụ TDEE không cho chọn giảm cân khi dưới ${nutrition.MIN_AGE_FOR_LOSS} tuổi, BMI dưới ${nutrition.MIN_BMI_FOR_LOSS}, hoặc TDEE đã chạm mức tối thiểu.`,
+            `The TDEE tool does not offer weight loss under age ${nutrition.MIN_AGE_FOR_LOSS}, below BMI ${nutrition.MIN_BMI_FOR_LOSS}, or when TDEE is already at the floor.`,
+          ),
+          L(
+            `Cảnh báo "nhanh hơn khuyến nghị" khi giảm quá ${pct(nutrition.MAX_ADVISED_LOSS_SHARE_PER_WEEK)} hoặc tăng quá ${pct(nutrition.MAX_ADVISED_GAIN_SHARE_PER_WEEK)} cân nặng mỗi tuần (Helms 2014, Aragon).`,
+            `"Faster than advised" warning above ${pct(nutrition.MAX_ADVISED_LOSS_SHARE_PER_WEEK)} loss or ${pct(nutrition.MAX_ADVISED_GAIN_SHARE_PER_WEEK)} gain of body weight per week (Helms 2014, Aragon).`,
+          ),
+        ],
+        usedIn: L('Mọi mục tiêu calo (khảo sát, công cụ TDEE, chỉnh hằng tuần).', 'Every calorie target (survey, TDEE tool, weekly adjustment).'),
+        sources: [
+          { label: 'NHLBI – dẫn trong docs/01-discovery/research/01-dinh-duong-va-may-tinh.md [S23]' },
+          { label: 'Helms et al., IJSNEM 2014' },
+        ],
+        code: [`${CORE}/nutrition/energy.ts`, `${CORE}/nutrition/calculator.ts`],
+        status: 'sourced',
+      },
+      {
+        id: 'pace-auto',
+        title: L('Tốc độ "App quyết"', '"Let the app decide" pace'),
+        summary: L(
+          'Giảm mỡ: chọn nhanh/vừa/chậm theo % mỡ, hoặc theo BMI nếu không có % mỡ. Tăng cơ: người mới chọn vừa, người đã tập chọn chậm.',
+          'Fat loss: fast/medium/slow from body fat, or from BMI when there is none. Muscle gain: beginners medium, trained people slow.',
+        ),
+        formula: [
+          'bodyFat ≥ 25% (m) / 32% (f) → fast · < 15% / 23% → slow · else medium',
+          'no body fat: BMI ≥ 27.5 → fast · BMI < 23 → slow · else medium',
+          'adherence < 0.6 → one step slower',
+        ],
+        details: [
+          L(
+            'Khảo sát không hỏi % mỡ và trình độ, nên với người dùng mới tốc độ này luôn dựa trên BMI (giảm mỡ) hoặc là "vừa" (tăng cơ).',
+            'The survey does not ask body fat or experience, so for new users it is always BMI-based (fat loss) or "medium" (muscle gain).',
+          ),
+          L(
+            '⚠ Ngưỡng BMI 23 / 27,5 là thang châu Á, trong khi màn cân nặng mục tiêu hiện thang WHO quốc tế 18,5–24,9.',
+            '⚠ The BMI cut-offs 23 / 27.5 are the Asian scale, while the target-weight screen shows the WHO international 18.5–24.9.',
+          ),
+        ],
+        usedIn: L('Câu tốc độ trong khảo sát, trang kế hoạch.', 'Pace question in the survey, plan page.'),
+        sources: [
+          { label: 'WHO expert consultation, BMI for Asian populations, Lancet 2004' },
+          { label: 'ACE body-fat classification' },
+          { label: 'Helms et al., IJSNEM 2014' },
+          { label: 'Alan Aragon – hướng dẫn tốc độ tăng cơ' },
+        ],
+        code: [`${CORE}/nutrition/targets.ts`],
+        status: 'sourced',
+      },
+      {
+        id: 'adaptive',
+        title: L('TDEE thích ứng hằng tuần', 'Weekly adaptive TDEE'),
+        summary: L(
+          'Chủ nhật, máy chủ so lượng ăn ghi lại với xu hướng cân nặng 14 ngày để ước tính TDEE thật, rồi chỉnh mục tiêu dần dần.',
+          'On Sundays the server compares logged intake with the 14-day weight trend to estimate the real TDEE, then nudges the target.',
+        ),
+        formula: [
+          'observed = avgIntake − trendChange[kg] × 7700 / spanDays',
+          'step ≤ ±150 kcal · ignore < 50 kcal · result within 1.1–2.5 × BMR',
+          'new kcal = max(floor, old + delta) · only carbs change: carbs + round(delta / 4)',
+        ],
+        details: [
+          L(
+            'Chỉ chạy khi 14 ngày gần nhất có ≥ 4 lần cân, ≥ 10 ngày ghi ăn và xu hướng dài ≥ 7 ngày; chạy sau 20:00 Chủ nhật, áp dụng từ hôm sau.',
+            'Runs only with ≥ 4 weigh-ins, ≥ 10 logged days and a trend span ≥ 7 days in the last 14; after 20:00 on Sunday, effective the next day.',
+          ),
+          L(
+            'Bước ±150 kcal theo tài liệu nội bộ; ngưỡng bỏ qua 50 kcal do code tự chọn.',
+            'The ±150 kcal step is from the internal doc; the 50 kcal dead-band is the code’s own choice.',
+          ),
+        ],
+        usedIn: L('Nhận xét hằng tuần, mục tiêu calo từ tuần sau.', 'Weekly review, calorie target from the next week.'),
+        sources: [{ label: 'FAO/WHO/UNU, Human energy requirements, 2004 (giới hạn 1,1–2,5 × BMR)' }],
+        code: [`${CORE}/health/adaptiveTdee.ts`, `${SB}/functions/weekly-review/`],
+        status: 'rule',
+      },
+      {
+        id: 'budget',
+        title: L('Ngân sách tuần và ngày tự do', 'Weekly budget and free days'),
+        summary: L(
+          'Ăn vượt tạo "nợ" trả dần ở các ngày còn lại; ngày tự do được báo trước sẽ làm chậm ngày đích bao nhiêu.',
+          'Overeating creates a "debt" repaid over the remaining days; free days come with an estimate of how much they delay the goal.',
+        ),
+        formula: [
+          'weekly budget = 7 × daily target',
+          'repay ≤ 10% of target per day, never below the floor · under-eating earns no credit',
+          'free-day extra = mean of last 4 free-day excesses (none: 50% of target) · delay[days] = extra / |deficit|',
+        ],
+        details: [
+          L(
+            'Số ngày tự do mặc định theo mức khắt khe: 2 / 1 / 0 mỗi tuần (tối đa 3).',
+            'Default free days per strictness: 2 / 1 / 0 per week (max 3).',
+          ),
+        ],
+        usedIn: L('Nhật ký → Ngày tự do.', 'Diary → Free day.'),
+        sources: [],
+        code: [`${CORE}/nutrition/weeklyBudget.ts`, `${CORE}/nutrition/freeDay.ts`],
+        status: 'rule',
+      },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------------
+  {
+    id: 'body',
+    title: L('Cơ thể và cân nặng', 'Body and weight'),
+    items: [
+      {
+        id: 'bmi',
+        title: L('BMI', 'BMI'),
+        summary: L(
+          `Cân nặng chia bình phương chiều cao. Màn cân nặng mục tiêu tô vùng "khoẻ mạnh" ${HEALTHY_BMI.min}–${HEALTHY_BMI.max} theo thang WHO quốc tế.`,
+          `Weight over height squared. The target-weight screen shades the "healthy" band ${HEALTHY_BMI.min}–${HEALTHY_BMI.max} (WHO international scale).`,
+        ),
+        formula: ['BMI = weight[kg] / (height[m])²'],
+        details: [
+          L(
+            'App không gắn nhãn thiếu cân / thừa cân / béo phì, chỉ hiện vùng khoẻ mạnh.',
+            'The app does not label underweight / overweight / obese, it only shows the healthy band.',
+          ),
+          L(
+            '⚠ Tài liệu nghiên cứu đề xuất thang châu Á 18,5–22,9 và ghi rõ thang đang dùng trên giao diện; chưa làm.',
+            '⚠ The research doc recommends the Asian band 18.5–22.9 and naming the scale in the UI; not done yet.',
+          ),
+        ],
+        usedIn: L('Câu cân nặng mục tiêu trong khảo sát, công cụ TDEE.', 'Target-weight question in the survey, TDEE tool.'),
+        sources: [{ label: 'WHO – phân loại BMI quốc tế (18,5–24,9)' }],
+        code: [`${CORE}/nutrition/targets.ts`, `${APP}/src/features/onboarding/draft.ts`],
+        status: 'sourced',
+      },
+      {
+        id: 'target-weight',
+        title: L('Giới hạn cân nặng mục tiêu', 'Target-weight limits'),
+        summary: L(
+          `Giảm cân: mục tiêu không dưới mức BMI ${HEALTHY_BMI.min}. Tăng cân: tối đa +${Math.round((GAIN_TARGET_MAX_SHARE - 1) * 100)}% cân nặng hiện tại.`,
+          `Losing: the target cannot go below BMI ${HEALTHY_BMI.min}. Gaining: at most +${Math.round((GAIN_TARGET_MAX_SHARE - 1) * 100)}% of the current weight.`,
+        ),
+        formula: [
+          `minTarget = ceil0.5(${HEALTHY_BMI.min} × height[m]²)`,
+          `maxTarget (gain) = round0.5(weight × ${GAIN_TARGET_MAX_SHARE})`,
+          'default: −5 kg (lose, not below the minimum) · +3 kg (gain)',
+        ],
+        details: [
+          L(
+            'Mức +25%, gợi ý −5 kg và +3 kg là lựa chọn của AuraFit, chưa có nguồn.',
+            'The +25% cap and the −5 kg / +3 kg defaults are AuraFit’s choice, no source.',
+          ),
+        ],
+        usedIn: L('Câu cân nặng mục tiêu (câu 6), công cụ TDEE.', 'Target-weight question (6), TDEE tool.'),
+        sources: [{ label: 'WHO – ngưỡng thiếu cân BMI 18,5' }],
+        code: [`${APP}/src/features/onboarding/draft.ts`, `${APP}/src/features/tools/tdee.ts`],
+        status: 'rule',
+      },
+      {
+        id: 'goal-date',
+        title: L('Ngày đạt mục tiêu', 'Goal date'),
+        summary: L(
+          'Số kg còn lại chia tốc độ mỗi tuần. Dùng tốc độ thật từ xu hướng cân nặng khi đã có, nếu chưa thì dùng tốc độ kế hoạch.',
+          'Remaining kg over the weekly rate. Uses the real trend rate once available, otherwise the planned rate.',
+        ),
+        formula: ['days = ceil(remaining[kg] / rate[kg/week] × 7 + delayDays)'],
+        details: [
+          L(
+            'Coi là đã đạt khi còn ≤ 0,1 kg; coi là "chững" khi tốc độ < 0,05 kg/tuần hoặc ngày đích xa hơn 3 năm (lựa chọn của code).',
+            'Counts as reached within 0.1 kg; "stalled" when the rate is < 0.05 kg/week or the date is more than 3 years away (code’s choice).',
+          ),
+        ],
+        usedIn: L('Câu tốc độ, trang kế hoạch, Tiến độ.', 'Pace question, plan page, Progress.'),
+        sources: [],
+        code: [`${CORE}/nutrition/eta.ts`, `${APP}/app/survey/plan.tsx`],
+        status: 'rule',
+      },
+      {
+        id: 'trend',
+        title: L('Cân nặng xu hướng', 'Trend weight'),
+        summary: L(
+          'Trung bình trượt hàm mũ để cân nặng hằng ngày bớt nhiễu (nước, muối, giờ cân).',
+          'Exponential moving average that smooths daily noise (water, salt, time of weighing).',
+        ),
+        formula: ['trend = trend_prev + 0.1 × (today − trend_prev)', 'rate = least-squares slope over 28 days (≥ 4 weigh-ins over ≥ 14 days)'],
+        details: [
+          L(
+            'Trên máy: giá trị mỗi ngày là trung bình các lần cân trong ngày. ⚠ Máy chủ (close-day) lại lấy lần cân cuối ngày, nên hai nơi có thể lệch nhẹ.',
+            'On the device a day’s value is the mean of its weigh-ins. ⚠ The server (close-day) takes the last weigh-in, so the two can differ slightly.',
+          ),
+        ],
+        usedIn: L('Sức khoẻ → Cân nặng, TDEE thích ứng.', 'Health → Weight, adaptive TDEE.'),
+        sources: [{ label: 'John Walker, The Hacker’s Diet (trung bình trượt α = 0,1)' }],
+        code: [`${CORE}/health/weightTrend.ts`, `${SB}/functions/close-day/load.ts`],
+        status: 'sourced',
+      },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------------
+  {
+    id: 'nutrients',
+    title: L('Đạm, béo, tinh bột, nước', 'Protein, fat, carbs, water'),
+    items: [
+      {
+        id: 'protein',
+        title: L('Đạm', 'Protein'),
+        summary: L('Gam đạm theo kg cân nặng tham chiếu, cao nhất khi giảm mỡ.', 'Grams per kg of reference weight, highest when losing fat.'),
+        formula: [
+          `protein[g] = g/kg × refWeight · lose ${nutrition.PROTEIN_G_PER_KG.lose_fat} · maintain ${nutrition.PROTEIN_G_PER_KG.maintain} · gain ${nutrition.PROTEIN_G_PER_KG.gain_muscle}`,
+          'refWeight = min(weight, weight at BMI 25)',
+        ],
+        details: [
+          L(
+            `Khi calo quá thấp, đạm có thể giảm xuống ${nutrition.PROTEIN_MIN_G_PER_KG} g/kg sau khi béo đã về mức tối thiểu.`,
+            `When calories are too low, protein may drop to ${nutrition.PROTEIN_MIN_G_PER_KG} g/kg after fat is at its minimum.`,
+          ),
+          L('Điểm ngày tính "đủ đạm" khi đạt ≥ 90% mục tiêu.', 'The daily score counts protein as met at ≥ 90% of target.'),
+        ],
+        usedIn: L('Trang kế hoạch, Nhật ký, Hôm nay, điểm ngày.', 'Plan page, Diary, Today, daily score.'),
+        sources: [
+          { label: 'Morton et al., Br J Sports Med 2018' },
+          { label: 'Helms et al., IJSNEM 2014' },
+          { label: 'ISSN position stand, Jäger et al. 2017 (cân nặng tham chiếu)' },
+        ],
+        code: [`${CORE}/nutrition/targets.ts`],
+        status: 'sourced',
+      },
+      {
+        id: 'fat-carbs',
+        title: L('Chất béo và tinh bột', 'Fat and carbohydrate'),
+        summary: L('Béo lấy mức lớn hơn giữa 0,6 g/kg và 25% calo; tinh bột là phần calo còn lại.', 'Fat is the larger of 0.6 g/kg and 25% of calories; carbs fill the rest.'),
+        formula: [
+          `fat[g] = max(${nutrition.FAT_MIN_G_PER_KG} × refWeight, ${pct(nutrition.FAT_DEFAULT_SHARE)} × kcal / 9)`,
+          'carbs[g] = max(0, (kcal − 4·protein − 9·fat) / 4)',
+        ],
+        details: [L('0,6 g/kg béo tối thiểu theo tài liệu nội bộ.', 'The 0.6 g/kg fat minimum comes from the internal doc.')],
+        usedIn: L('Trang kế hoạch, Nhật ký.', 'Plan page, Diary.'),
+        sources: [{ label: 'IOM, Dietary Reference Intakes for Energy and Macronutrients, 2005 (AMDR béo 20–35%)' }],
+        code: [`${CORE}/nutrition/targets.ts`],
+        status: 'sourced',
+      },
+      {
+        id: 'limits',
+        title: L('Đường, chất xơ, natri', 'Sugar, fibre, sodium'),
+        summary: L('Giới hạn đường bổ sung và natri, mục tiêu chất xơ theo calo.', 'Limits for added sugar and sodium, fibre target per calories.'),
+        formula: [
+          `sugar[g] ≤ floor(${pct(nutrition.SUGAR_MAX_SHARE)} × kcal / 4)`,
+          `fibre[g] = round(kcal / 1000 × ${nutrition.FIBER_G_PER_1000_KCAL})`,
+          `sodium ≤ ${nutrition.SODIUM_MAX_MG} mg`,
+        ],
+        usedIn: L('Nhật ký (chi tiết dinh dưỡng), điểm ngày (đường).', 'Diary (nutrient details), daily score (sugar).'),
+        sources: [
+          { label: 'WHO Guideline: Sugars intake for adults and children, 2015' },
+          { label: 'IOM DRI 2005 / Dietary Guidelines for Americans (14 g/1.000 kcal)' },
+          { label: 'WHO Guideline: Sodium intake for adults and children, 2012' },
+        ],
+        code: [`${CORE}/nutrition/targets.ts`],
+        status: 'sourced',
+      },
+      {
+        id: 'water',
+        title: L('Nước', 'Water'),
+        summary: L(
+          `${health.WATER_ML_PER_KG} ml mỗi kg, thêm ${health.TRAINING_DAY_EXTRA_ML} ml ngày tập, giữ trong ${health.WATER_TARGET_MIN_ML}–${health.WATER_TARGET_MAX_ML} ml.`,
+          `${health.WATER_ML_PER_KG} ml per kg, plus ${health.TRAINING_DAY_EXTRA_ML} ml on training days, kept within ${health.WATER_TARGET_MIN_ML}–${health.WATER_TARGET_MAX_ML} ml.`,
+        ),
+        formula: [
+          `water[ml] = clamp(round50(${health.WATER_ML_PER_KG} × weight), ${health.WATER_TARGET_MIN_ML}, ${health.WATER_TARGET_MAX_ML}) + ${health.TRAINING_DAY_EXTRA_ML} (training day)`,
+        ],
+        details: [
+          L(
+            '35 ml/kg và +500 ml chỉ theo tài liệu nội bộ (lifestyle.md §4); khoảng 1,5–4 L dựa trên EFSA 2010.',
+            '35 ml/kg and +500 ml come only from the internal doc (lifestyle.md §4); the 1.5–4 L range rests on EFSA 2010.',
+          ),
+          L(
+            '⚠ Máy chủ (close-day) không giới hạn 1,5–4 L và mặc định 70 kg khi chưa có cân nặng. Trang kế hoạch không cộng phần ngày tập.',
+            '⚠ The server (close-day) has no 1.5–4 L clamp and assumes 70 kg without a weight. The plan page leaves out the training-day extra.',
+          ),
+        ],
+        usedIn: L('Hôm nay (nước), trang kế hoạch, điểm ngày.', 'Today (water), plan page, daily score.'),
+        sources: [{ label: 'EFSA, Scientific Opinion on Dietary Reference Values for water, 2010 (chỉ khoảng 1,5–4 L)' }],
+        code: [`${CORE}/health/water.ts`, `${SB}/functions/close-day/load.ts`],
+        status: 'missing',
+      },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------------
+  {
+    id: 'foods',
+    title: L('Món ăn và dữ liệu dinh dưỡng', 'Foods and nutrition data'),
+    note: L('Mọi số calo của món ăn đều là ước tính.', 'Every food calorie number is an estimate.'),
+    items: [
+      {
+        id: 'food-db',
+        title: L(`Danh sách món có sẵn (${FOOD_COUNT} món)`, `Built-in food list (${FOOD_COUNT} foods)`),
+        summary: L(
+          `${FOOD_COUNT} món Việt, đồ uống và đồ ăn tập gym, mỗi món một khẩu phần, nằm trong code (không phải bảng dữ liệu), dùng được khi không có mạng.`,
+          `${FOOD_COUNT} Vietnamese dishes, drinks and gym staples, one serving each, stored in the code (not a database table), usable offline.`,
+        ),
+        details: [
+          L(
+            'Nguồn chỉ ghi chung cho cả file: số liệu "khớp với" Bảng thành phần thực phẩm Việt Nam và USDA FoodData Central; món hỗn hợp theo khẩu phần thường gặp, sai số ±20–30%.',
+            'The source is stated once for the whole file: values are "consistent with" the Vietnamese food composition table and USDA FoodData Central; mixed dishes use typical portions, ±20–30%.',
+          ),
+          L(
+            '⚠ Không món nào ghi nguồn riêng (món nào lấy từ bảng nào, mã nào). Cần thêm cột nguồn cho từng món.',
+            '⚠ No food records its own source (which table, which entry). A per-food source field is needed.',
+          ),
+          L(
+            'Kiểm tra tự động: kcal mỗi món lệch không quá max(15%, 20 kcal) so với 4·P + 4·C + 9·F (+ 7·cồn).',
+            'Automatic check: each food’s kcal is within max(15%, 20 kcal) of 4·P + 4·C + 9·F (+ 7·alcohol).',
+          ),
+        ],
+        usedIn: L('Thêm món → Tìm món, Ăn gì bây giờ.', 'Add food → Search, What to eat now.'),
+        sources: [
+          { label: 'Viện Dinh dưỡng – Bảng thành phần thực phẩm Việt Nam (ghi chung, không theo từng món)' },
+          { label: 'USDA FoodData Central (ghi chung, không theo từng món)', url: 'https://fdc.nal.usda.gov/' },
+        ],
+        code: [`${CORE}/nutrition/foodDb.ts`],
+        status: 'missing',
+      },
+      {
+        id: 'ai-meal',
+        title: L('AI ước tính từ ảnh hoặc chữ', 'AI estimate from a photo or text'),
+        summary: L(
+          'Ảnh hoặc mô tả bữa ăn được gửi tới Google Gemini qua máy chủ; AI trả về từng món, khẩu phần, dinh dưỡng và độ tin cậy. Người dùng xem và sửa trước khi lưu.',
+          'The photo or meal description goes to Google Gemini through the server; the AI returns each item, portion, nutrients and confidence. Users review and edit before saving.',
+        ),
+        details: [
+          L(
+            'Mô hình mặc định gemini-flash-latest (biến AI_MODEL_FAST); "Phân tích lại" dùng AI_MODEL_STRONG nếu có. Nhiệt độ 0,2, trả JSON theo schema.',
+            'Default model gemini-flash-latest (AI_MODEL_FAST); "Re-analyse" uses AI_MODEL_STRONG when set. Temperature 0.2, JSON schema output.',
+          ),
+          L(
+            'Kết quả được kiểm tra: mỗi món 0–5.000 kcal, tối đa 15 món, tối đa 3 câu hỏi làm rõ. Độ tin cậy < 0,6 thì app báo "chưa chắc".',
+            'Results are validated: 0–5,000 kcal per item, at most 15 items, at most 3 clarifying questions. Confidence < 0.6 is shown as uncertain.',
+          ),
+          L(
+            '⚠ Prompt (meal-v1) có các khoảng tham chiếu như "phở bò tô vừa ≈ 450–550 kcal" nhưng chưa ghi nguồn.',
+            '⚠ The prompt (meal-v1) contains reference ranges such as "medium beef phở ≈ 450–550 kcal" with no source.',
+          ),
+          L(
+            'Giới hạn: 15 ảnh và 50 lần nhập chữ mỗi ngày. Mỗi lần gọi được ghi vào ai_requests (mô hình, token, chi phí).',
+            'Limits: 15 photos and 50 text analyses per day. Each call is logged in ai_requests (model, tokens, cost).',
+          ),
+        ],
+        usedIn: L('Chụp bữa ăn, Gõ món.', 'Snap a meal, Type a dish.'),
+        sources: [{ label: 'Google Gemini (ước tính của AI, không phải số đo)' }],
+        code: [`${SB}/functions/analyze-meal/`, `${SB}/functions/analyze-text/`, `${SB}/functions/_shared/prompts/meal-analysis.ts`],
+        status: 'rule',
+      },
+      {
+        id: 'barcode',
+        title: L('Mã vạch', 'Barcode'),
+        summary: L(
+          'App tra mã trong bảng barcode_products (giá trị trên 100 g). Bảng có cột nguồn (openfoodfacts / user) nhưng chưa có gì ghi vào.',
+          'The app looks the code up in barcode_products (values per 100 g). The table has a source column (openfoodfacts / user) but nothing writes to it yet.',
+        ),
+        details: [
+          L(
+            '⚠ Chưa có tra cứu Open Food Facts hay API nào khác, nên hiện quét mã hầu như không ra kết quả.',
+            '⚠ No Open Food Facts or other lookup exists yet, so scanning finds almost nothing today.',
+          ),
+        ],
+        usedIn: L('Thêm món → Mã vạch.', 'Add food → Barcode.'),
+        sources: [{ label: 'Open Food Facts (dự kiến, chưa làm)', url: 'https://world.openfoodfacts.org/' }],
+        code: [`${APP}/app/food/barcode.tsx`, `${SB}/migrations/20261113000300_nutrition_init.sql`],
+        status: 'missing',
+      },
+      {
+        id: 'user-foods',
+        title: L('Món người dùng tự thêm', 'Foods users add themselves'),
+        summary: L(
+          'Số liệu do chính người dùng nhập. Để trống calo thì app tính từ đạm, tinh bột, béo.',
+          'Numbers typed by the user. If calories are left blank the app computes them from protein, carbs and fat.',
+        ),
+        formula: ['kcal = 4·protein + 4·carbs + 9·fat', 'warn when typed kcal differs by > 25% and > 30 kcal'],
+        usedIn: L('Thêm nhanh, Món của tôi.', 'Quick add, My foods.'),
+        sources: [{ label: 'Người dùng nhập (hệ số 4-4-9 kcal/g)' }],
+        code: [`${CORE}/nutrition/manualFood.ts`],
+        status: 'rule',
+      },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------------
+  {
+    id: 'plans',
+    title: L('Kế hoạch và tập luyện', 'Plans and training'),
+    note: L(
+      'Phần lớn trích dẫn [1]–[20] trong code tập luyện chưa được đối chiếu DOI (docs/02-features/feature-backlog.md).',
+      'Most workout citations [1]–[20] have not been checked against their DOI yet (docs/02-features/feature-backlog.md).',
+    ),
+    items: [
+      {
+        id: 'survey-plan',
+        title: L(`Kế hoạch ${PLAN_WEEKS} tuần sau khảo sát`, `${PLAN_WEEKS}-week plan after the survey`),
+        summary: L(
+          'Mục tiêu mỗi ngày lấy từ các công thức ở trên. Việc tuần 1 chọn theo câu "hay vướng ở đâu"; các giai đoạn tuần 1–2, 3–6, 7–12 là chữ cố định.',
+          'Daily targets come from the formulas above. Week-1 tasks depend on the "what gets in your way" answer; the phases weeks 1–2, 3–6, 7–12 are fixed text.',
+        ),
+        details: [
+          L(
+            'Việc tuần 1 luôn có "chụp bữa tối"; thêm 2 việc theo trở ngại (không có thời gian → tập tại nhà + đi bộ; hăng hái rồi bỏ → buổi tập nhẹ + ghi ăn 5/7 ngày…).',
+            'Week 1 always includes "photo your dinner", plus 2 tasks from the obstacle (no time → home workouts + daily walk; quits after a few days → light workouts + log 5 of 7 days…).',
+          ),
+          L(
+            'Buổi tập lấy đúng các ngày chọn ở câu 8; chưa tập thì 2 buổi tại nhà.',
+            'Workouts use the days picked in question 8; people who do not train yet get 2 home sessions.',
+          ),
+          L(
+            'Đây là quy tắc sản phẩm của AuraFit, chưa có nguồn.',
+            'These are AuraFit product rules, no source.',
+          ),
+        ],
+        usedIn: L('Trang kế hoạch sau khảo sát.', 'Plan page after the survey.'),
+        sources: [],
+        code: [`${APP}/src/features/onboarding/plan.ts`, `${APP}/app/survey/plan.tsx`],
+        status: 'rule',
+      },
+      {
+        id: 'templates',
+        title: L(`Giáo án (${TEMPLATE_COUNT} mẫu)`, `Workout programs (${TEMPLATE_COUNT} templates)`),
+        summary: L(
+          'Do AuraFit viết (không chép từ nguồn khác). App chọn mẫu theo số ngày tập và dụng cụ, tuần giảm tải mỗi 5–6 tuần.',
+          'Written by AuraFit (not copied). The app picks one from training days and equipment, with a deload every 5–6 weeks.',
+        ),
+        formula: [
+          'bodyweight only → calisthenics · home → home dumbbell/band',
+          '≤ 3 days → full body · 4 days → upper/lower · ≥ 5 days → push/pull/legs',
+          'deload week: sets halved (rounded up), RIR + 2 (max 4)',
+        ],
+        details: [
+          L(
+            '⚠ Bản sao thứ hai nằm trong supabase/seed/data/program-templates.mjs, có thể lệch với code.',
+            '⚠ A second copy lives in supabase/seed/data/program-templates.mjs and can drift from the code.',
+          ),
+        ],
+        usedIn: L('Tập → Giáo án.', 'Train → Programs.'),
+        sources: [
+          { label: 'Bell et al. 2023 – giảm tải [10]' },
+          { label: 'Schoenfeld 2016 – tần suất [12]' },
+          { label: 'Danh sách [1]–[20]: docs/02-features/feature-backlog.md' },
+        ],
+        code: [`${CORE}/workout/templates.ts`, `${CORE}/workout/generator.ts`],
+        status: 'rule',
+      },
+      {
+        id: 'exercises',
+        title: L(`Thư viện bài tập (${EXERCISE_COUNT} bài)`, `Exercise library (${EXERCISE_COUNT} exercises)`),
+        summary: L(
+          `${EXERCISE_COUNT} bài, 10 bài mỗi nhóm cơ, do AuraFit soạn (tham khảo ý tưởng SmartWorkout và openGym, không chép dữ liệu).`,
+          `${EXERCISE_COUNT} exercises, 10 per muscle group, compiled by AuraFit (ideas from SmartWorkout and openGym, no data copied).`,
+        ),
+        details: [
+          L(
+            '⚠ Bài tập không ghi tác giả hay nguồn. Ảnh/video bài tập bắt buộc có cột nguồn và giấy phép nhưng chưa có mục nào.',
+            '⚠ Exercises record no author or source. Exercise media must carry source and licence columns, but none exist yet.',
+          ),
+        ],
+        usedIn: L('Tập → Bài tập.', 'Train → Exercises.'),
+        sources: [],
+        code: [`${CORE}/workout/catalog/exercises.ts`, 'docs/04-database/seed/exercises_v1.csv'],
+        status: 'missing',
+      },
+      {
+        id: 'strength',
+        title: L('1RM, mức tạ gợi ý, nghỉ giữa hiệp', '1RM, suggested load, rest'),
+        summary: L(
+          'Trong buổi tập: ước tính 1RM bằng Epley từ số lần + RIR, gợi ý mức tạ để đạt giữa khoảng lần, mục tiêu RIR 2 ± 1.',
+          'During a session: Epley 1RM from reps + RIR, suggested load for the middle of the rep range, target RIR 2 ± 1.',
+        ),
+        formula: [
+          '1RM = weight × (1 + reps / 30) (Epley, sets ≤ 10 reps)',
+          `rest: compound ${workout.DEFAULT_REST_SEC.compound} s · isolation ${workout.DEFAULT_REST_SEC.isolation} s · heavy (≤ 6 reps) 180 s`,
+          'push-up load = 0.64 × body weight',
+        ],
+        details: [
+          L(
+            'Luật tăng tạ giữa các buổi (double / linear progression) đã có trong code nhưng app chưa dùng.',
+            'Between-session progression (double / linear) exists in the code but the app does not use it yet.',
+          ),
+        ],
+        usedIn: L('Màn tập luyện, báo cáo sức mạnh.', 'Workout screen, strength report.'),
+        sources: [
+          { label: 'LeSuer et al. 1997 [18] (công thức 1RM)' },
+          { label: 'Helms et al. 2016 [5]; Zourdos et al. 2016 [4] (RIR)' },
+          { label: 'Schoenfeld et al. 2016; Grgic et al. 2018 [15][16] (nghỉ giữa hiệp)' },
+          { label: 'Ebben et al., J Strength Cond Res 2011 (chống đẩy)' },
+        ],
+        code: [`${CORE}/workout/oneRm.ts`, `${CORE}/workout/autoregulation.ts`, `${CORE}/workout/restDefaults.ts`],
+        status: 'sourced',
+      },
+      {
+        id: 'volume',
+        title: L('Khối lượng tập mỗi tuần', 'Weekly training volume'),
+        summary: L(
+          'Đếm số hiệp hiệu quả mỗi nhóm cơ (không tính khởi động, RIR ≤ 4). Mục tiêu 10–20 hiệp/tuần, quá 25 là quá tải.',
+          'Counts effective sets per muscle (no warm-ups, RIR ≤ 4). Target 10–20 sets/week, above 25 is overreaching.',
+        ),
+        usedIn: L('Tiến độ → Khối lượng, bản đồ cơ.', 'Progress → Volume, muscle map.'),
+        sources: [
+          { label: 'Schoenfeld 2017; Pelland 2026 [1][2] (liều – đáp ứng)' },
+          { label: 'Refalo 2023; Robinson 2024 [6][7] (hiệp hiệu quả)' },
+        ],
+        code: [`${CORE}/workout/volume.ts`],
+        status: 'sourced',
+      },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------------
+  {
+    id: 'coach',
+    title: L('Điểm ngày, huấn luyện viên, phục hồi', 'Daily score, coach, recovery'),
+    note: L(
+      'Các ngưỡng ở đây là giá trị khởi đầu, ghi trong code là "chỉnh lại sau 2 tuần beta".',
+      'Thresholds here are starting values, marked in the code as "tune after 2 weeks of beta".',
+    ),
+    items: [
+      {
+        id: 'score',
+        title: L('Điểm ngày (0–100)', 'Daily score (0–100)'),
+        summary: L(
+          'Cộng điểm 6 trụ. Máy chủ chốt điểm lúc 03:00 hôm sau; trong ngày app hiện điểm tạm.',
+          'Sum of 6 pillars. The server closes the day at 03:00 the next morning; during the day the app shows a provisional score.',
+        ),
+        formula: [
+          `nutrition ${PILLARS.nutrition} · sleep ${PILLARS.sleep} · training ${PILLARS.training} · water ${PILLARS.water} · tasks ${PILLARS.tasks} · weight ${PILLARS.weight}`,
+          `nutrition = logged ${coach.NUTRITION_PTS.logged} + kcal in range ${coach.NUTRITION_PTS.kcal} + protein ≥ 90% ${coach.NUTRITION_PTS.protein} + sugar ≤ limit ${coach.NUTRITION_PTS.sugar}`,
+          `sleep = ${coach.SLEEP_PTS.duration} × min(1, slept / target) + ${coach.SLEEP_PTS.wake} if wake within ±${coach.WAKE_TOLERANCE_MIN} min`,
+          'training = 15 × done / scheduled · water = 10 × min(1, ml / target) · tasks = 10 × done / scheduled',
+        ],
+        details: [
+          L(
+            '⚠ Mục tiêu ngủ: máy chủ dùng cố định 8 giờ, app (điểm tạm) dùng 7 giờ cho người lớn.',
+            '⚠ Sleep target: the server uses a fixed 8 h, the app’s provisional score uses 7 h for adults.',
+          ),
+        ],
+        usedIn: L('Hôm nay, Chi tiết điểm, chuỗi ngày.', 'Today, score breakdown, streak.'),
+        sources: [{ label: 'docs/02-features/gamification.md §3 (tài liệu nội bộ)' }],
+        code: [`${CORE}/coach/dailyScore.ts`, `${SB}/functions/close-day/`],
+        status: 'rule',
+      },
+      {
+        id: 'strictness',
+        title: L('Mức khắt khe của huấn luyện viên', 'Coach strictness'),
+        summary: L('Người dùng chọn trong khảo sát (câu 10). Quyết định calo được lệch bao nhiêu và giữ chuỗi từ bao nhiêu điểm.', 'Chosen in the survey (question 10). Sets the calorie tolerance and the score that keeps the streak.'),
+        formula: [
+          `kcal ±: gentle ${pct(S.gentle.kcalTolerance)} · standard ${pct(S.standard.kcalTolerance)} · hardcore ${pct(S.hardcore.kcalTolerance)}`,
+          `streak from: ${S.gentle.passThreshold} · ${S.standard.passThreshold} · ${S.hardcore.passThreshold} points · excellent day ${S.standard.excellentThreshold}`,
+          `free days/week: ${S.gentle.defaultFreeDaysPerWeek} · ${S.standard.defaultFreeDaysPerWeek} · ${S.hardcore.defaultFreeDaysPerWeek} · extra free day −${S.gentle.excessFreeDayPenalty} / −${S.standard.excessFreeDayPenalty} / −${S.hardcore.excessFreeDayPenalty}`,
+          `Aura half-life: ${S.gentle.auraHalfLifeDays} · ${S.standard.auraHalfLifeDays} · ${S.hardcore.auraHalfLifeDays} days`,
+        ],
+        details: [
+          L(
+            'Chuỗi, khiên, XP, cấp độ, trọng số Aura và các nhiệm vụ (8.000 bước, 30 g đạm bữa sáng, 500 ml trước 10:00, ngủ trước 23:30) đều là giả định ghi trong code.',
+            'Streaks, shields, XP, levels, Aura weights and quests (8,000 steps, 30 g protein at breakfast, 500 ml before 10:00, in bed by 23:30) are all assumptions in the code.',
+          ),
+        ],
+        usedIn: L('Câu huấn luyện viên, điểm ngày, Aura, nhiệm vụ.', 'Coach question, daily score, Aura, quests.'),
+        sources: [{ label: 'docs/02-features/gamification.md §1a (tài liệu nội bộ)' }],
+        code: [`${CORE}/coach/rules.ts`, `${CORE}/coach/stats.ts`, `${CORE}/coach/quests.ts`],
+        status: 'rule',
+      },
+      {
+        id: 'readiness',
+        title: L('Độ sẵn sàng tập', 'Training readiness'),
+        summary: L(
+          'Điểm 0–100 từ giấc ngủ, ăn uống hôm qua, khối lượng tập và mức phục hồi cơ. Dưới 50 gợi ý buổi nhẹ, từ 80 gợi ý thử kỷ lục.',
+          'A 0–100 score from sleep, yesterday’s eating, training load and muscle recovery. Below 50 suggests a lighter session, 80+ a PR attempt.',
+        ),
+        formula: [
+          `weights: sleep ${RW.sleep_duration} · sleep quality ${RW.sleep_quality} · kcal ${RW.kcal_yesterday} · protein ${RW.protein_yesterday} · load ${RW.training_load} · resting HR ${RW.resting_hr} · recovery ${RW.muscle_recovery}`,
+        ],
+        details: [
+          L(
+            '⚠ Nhịp tim lúc nghỉ chưa có mức nền nên yếu tố này hiện chưa được tính.',
+            '⚠ Resting heart rate has no baseline yet, so that factor is never counted today.',
+          ),
+        ],
+        usedIn: L('Tập → Độ sẵn sàng.', 'Train → Readiness.'),
+        sources: [],
+        code: [`${CORE}/workout/readiness.ts`, `${APP}/src/features/coach/useTodayReadiness.ts`],
+        status: 'rule',
+      },
+      {
+        id: 'recovery',
+        title: L('Bản đồ phục hồi cơ', 'Muscle recovery map'),
+        summary: L(
+          'Mỗi hiệp cộng độ mỏi cho cơ chính (×1) và cơ phụ (×0,5), giảm dần theo hàm mũ. Từ 80% coi là đã sẵn sàng.',
+          'Each set adds fatigue to the primary (×1) and secondary (×0.5) muscles, decaying exponentially. 80%+ counts as ready.',
+        ),
+        formula: [
+          `fatigue per set = ${workout.FATIGUE_PER_SET} × stimulus × intensity (max ${workout.MAX_FATIGUE})`,
+          'decay τ = H / ln 5',
+          ...RECOVERY_HOURS.map((h) => `H = ${h} h: ${hoursOf(h)}`),
+        ],
+        details: [
+          L(
+            'Tài liệu ghi rõ đây là "ước tính để định hướng, không phải đo sinh lý". Số giờ phục hồi chưa có nguồn.',
+            'The doc says it is "a rough guide, not a physiological measurement". The recovery hours have no source.',
+          ),
+        ],
+        usedIn: L('Phục hồi (bản đồ cơ), độ sẵn sàng.', 'Recovery (muscle map), readiness.'),
+        sources: [],
+        code: [`${CORE}/workout/recovery.ts`, `${CORE}/workout/catalog/muscles.ts`],
+        status: 'missing',
+      },
+      {
+        id: 'sleep',
+        title: L('Giấc ngủ', 'Sleep'),
+        summary: L('Số giờ ngủ khuyến nghị theo tuổi; giờ thức được tính đúng giờ nếu lệch không quá 30 phút.', 'Recommended hours by age; wake-up counts as on time within 30 minutes.'),
+        formula: ['6–13 y: 9–11 h · 14–17 y: 8–10 h · 18–64 y: 7–9 h · 65+ y: 7–8 h'],
+        usedIn: L('Sức khoẻ → Giấc ngủ, điểm ngày.', 'Health → Sleep, daily score.'),
+        sources: [{ label: 'National Sleep Foundation – Hirshkowitz et al., Sleep Health 2015' }],
+        code: [`${CORE}/health/sleep.ts`],
+        status: 'sourced',
+      },
+      {
+        id: 'cardio',
+        title: L('Nhịp tim, vùng tim, cardio', 'Heart rate, zones, cardio'),
+        summary: L(
+          'Nhịp tim tối đa theo tuổi, 5 vùng tim, calo cardio từ MET, mục tiêu 150 phút vận động vừa mỗi tuần.',
+          'Max heart rate from age, 5 heart-rate zones, cardio calories from METs, 150 moderate minutes a week.',
+        ),
+        formula: [
+          'HRmax = 208 − 0.7 × age (override 100–230 bpm)',
+          `zones (% HRmax): ${Object.values(health.HR_ZONE_FLOOR).map((z) => Math.round(z * 100)).join(' · ')}`,
+          'kcal = MET × weight[kg] × hours',
+          `weekly goal ${health.WHO_WEEKLY_TARGET_MIN} min moderate-equivalent (vigorous counts double)`,
+        ],
+        details: [
+          L(
+            'Bước chân: chưa có mục tiêu trong điểm ngày; nhiệm vụ mẫu 8.000 bước chưa có nguồn. Apple Health chưa làm nên bước chân hầu như chưa có dữ liệu.',
+            'Steps: no target in the daily score; the 8,000-step task has no source. Apple Health is not built, so step data is mostly empty.',
+          ),
+        ],
+        usedIn: L('Sức khoẻ → Cardio.', 'Health → Cardio.'),
+        sources: [
+          { label: 'Tanaka, Monahan & Seals 2001 (HRmax)' },
+          { label: 'Compendium of Physical Activities (Ainsworth 2011); ACSM metabolic equations (MET)' },
+          { label: 'WHO Guidelines on physical activity and sedentary behaviour, 2020' },
+        ],
+        code: [`${CORE}/health/cardio.ts`],
+        status: 'sourced',
+      },
+    ],
+  },
+];
+
+export function methodCounts(groups: MethodGroup[] = METHOD_GROUPS): Record<MethodStatus | 'total', number> {
+  const items = groups.flatMap((g) => g.items);
+  return {
+    total: items.length,
+    sourced: items.filter((i) => i.status === 'sourced').length,
+    rule: items.filter((i) => i.status === 'rule').length,
+    missing: items.filter((i) => i.status === 'missing').length,
+  };
+}

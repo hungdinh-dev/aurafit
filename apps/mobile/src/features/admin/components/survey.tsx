@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -8,6 +9,7 @@ import { MIN_TOUCH, ProgressBar, SymbolIcon, Text, haptics, radii, spacing, useT
 
 import type { SurveyIssue, SurveyRow } from '../surveyEditor';
 import { Pill } from './common';
+import { TableHead, cellSize, type Column } from './wide';
 
 type AdminT = TFunction<['admin', 'common']>;
 
@@ -164,6 +166,187 @@ export function QuestionRow({
     </View>
   );
 }
+
+/**
+ * Wide layout (A23 table): #, question (key · kind, pills), section, "show when", switch – or
+ * up/down in reorder mode. A click selects the question for the editor next to the table.
+ * `compact` (narrower columns) moves section and "show when" under the title.
+ */
+export function QuestionTable({
+  rows,
+  selectedKey,
+  reorder,
+  compact,
+  sectionOf,
+  issueOf,
+  onSelect,
+  onToggle,
+  onMove,
+}: {
+  rows: SurveyRow[];
+  selectedKey: string | null;
+  reorder: boolean;
+  compact: boolean;
+  sectionOf: (row: SurveyRow) => string;
+  issueOf: (row: SurveyRow) => string | null;
+  onSelect: (key: string) => void;
+  onToggle: (key: string, enabled: boolean) => void;
+  onMove: (key: string, dir: -1 | 1) => void;
+}) {
+  const { t } = useTranslation(['admin', 'common']);
+  const columns: Column[] = [
+    { label: '#', width: 44 },
+    { label: t('admin:survey.questions'), flex: 1 },
+    ...(compact
+      ? []
+      : [
+          { label: t('admin:question.section'), width: 104 },
+          { label: t('admin:question.showWhen'), width: 156 },
+        ]),
+    { label: reorder ? t('admin:wide.order') : t('admin:wide.on'), width: reorder ? 104 : 76 },
+  ];
+  return (
+    <View role="table">
+      <TableHead columns={columns} />
+      {rows.map((row) => (
+        <QuestionTableRow
+          key={row.key}
+          row={row}
+          columns={columns}
+          compact={compact}
+          reorder={reorder}
+          selected={row.key === selectedKey}
+          section={sectionOf(row)}
+          issue={issueOf(row)}
+          onSelect={() => onSelect(row.key)}
+          onToggle={(enabled) => onToggle(row.key, enabled)}
+          onMove={(dir) => onMove(row.key, dir)}
+        />
+      ))}
+    </View>
+  );
+}
+
+function QuestionTableRow({
+  row,
+  columns,
+  compact,
+  reorder,
+  selected,
+  section,
+  issue,
+  onSelect,
+  onToggle,
+  onMove,
+}: {
+  row: SurveyRow;
+  columns: Column[];
+  compact: boolean;
+  reorder: boolean;
+  selected: boolean;
+  section: string;
+  issue: string | null;
+  onSelect: () => void;
+  onToggle: (enabled: boolean) => void;
+  onMove: (dir: -1 | 1) => void;
+}) {
+  const { t } = useTranslation(['admin', 'common']);
+  const { colors } = useTheme();
+  const [hovered, setHovered] = useState(false);
+  const number = row.n != null ? String(row.n) : '–';
+  const title = row.title || t('admin:survey.untitled');
+  const meta = compact
+    ? [row.key, kindLabel(t, row), section, showWhenLabel(t, row)].join(' · ')
+    : [row.key, kindLabel(t, row)].join(' · ');
+  const last = columns[columns.length - 1]!;
+  const background = selected ? colors.tintSoft : hovered ? colors.fill : 'transparent';
+  return (
+    <View
+      role="row"
+      style={[tableStyles.row, { borderTopColor: colors.separator, backgroundColor: background }]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ selected }}
+        accessibilityLabel={t('admin:survey.editA11y', { n: number, title })}
+        accessibilityHint={meta}
+        onPress={onSelect}
+        onHoverIn={() => setHovered(true)}
+        onHoverOut={() => setHovered(false)}
+        style={[tableStyles.main, { opacity: row.n == null ? 0.6 : 1 }]}>
+        <View style={[tableStyles.cell, cellSize(columns[0]!)]}>
+          <Text variant="subheadline" weight="600" color={row.n != null ? 'secondary' : 'tertiary'}>
+            {number}
+          </Text>
+        </View>
+        <View style={[tableStyles.cell, tableStyles.titleCell, cellSize(columns[1]!)]}>
+          <View style={tableStyles.titleLine}>
+            <Text variant="subheadline" weight="600" numberOfLines={2} style={tableStyles.shrink}>
+              {title}
+            </Text>
+            {row.locked ? <SymbolIcon name="lock.fill" size={12} color="secondary" /> : null}
+          </View>
+          <Text variant="caption" color="secondary" numberOfLines={2}>
+            {meta}
+          </Text>
+          {!row.builtIn || issue || row.n == null ? (
+            <View style={styles.pills}>
+              {!row.builtIn ? <Pill tone="accent" label={t('admin:survey.custom')} /> : null}
+              {row.n == null ? <Pill label={t('admin:survey.off')} /> : null}
+              {issue ? <Pill tone="danger" symbol="exclamationmark.circle" label={issue} /> : null}
+            </View>
+          ) : null}
+        </View>
+        {compact ? null : (
+          <>
+            <View style={[tableStyles.cell, cellSize(columns[2]!)]}>
+              <Text variant="footnote">{section}</Text>
+            </View>
+            <View style={[tableStyles.cell, cellSize(columns[3]!)]}>
+              <Text variant="footnote" color="secondary">
+                {showWhenLabel(t, row)}
+              </Text>
+            </View>
+          </>
+        )}
+      </Pressable>
+      <View style={[tableStyles.cell, tableStyles.controls, cellSize(last)]}>
+        {reorder ? (
+          <>
+            <IconButton
+              symbol="chevron.up"
+              label={t('admin:survey.moveUp', { title })}
+              disabled={!row.canMoveUp}
+              onPress={() => onMove(-1)}
+            />
+            <IconButton
+              symbol="chevron.down"
+              label={t('admin:survey.moveDown', { title })}
+              disabled={!row.canMoveDown}
+              onPress={() => onMove(1)}
+            />
+          </>
+        ) : (
+          <ThemedSwitch
+            value={row.enabled}
+            disabled={row.locked}
+            accessibilityLabel={row.locked ? t('admin:survey.lockedToggle', { title }) : t('admin:survey.toggle', { title })}
+            onValueChange={onToggle}
+          />
+        )}
+      </View>
+    </View>
+  );
+}
+
+const tableStyles = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center', borderTopWidth: StyleSheet.hairlineWidth },
+  main: { flex: 1, flexDirection: 'row', alignItems: 'center', minWidth: 0 },
+  cell: { paddingHorizontal: spacing.md, paddingVertical: 10 },
+  titleCell: { gap: 3 },
+  titleLine: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  shrink: { flexShrink: 1 },
+  controls: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+});
 
 /**
  * The question as the user will see it in the survey (OnbMap board 88), drawn with the app's

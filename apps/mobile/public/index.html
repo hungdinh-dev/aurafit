@@ -123,6 +123,14 @@
           box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 16px 48px rgba(0, 0, 0, 0.6);
         }
       }
+      /* Admin screens on a wide window use the full width (menu + two columns). The attribute is
+         set while one is in front: ADMIN_WIDE_MIN in src/features/admin/components/frame.tsx. */
+      @media (min-width: 1024px) {
+        html[data-admin-wide] #root {
+          max-width: none;
+          box-shadow: none;
+        }
+      }
 
       /* Theme forced in Settings → Appearance: <html data-theme="light|dark"> (set by the inline
          script above and src/features/appearance/platform.web.ts) beats prefers-color-scheme.
