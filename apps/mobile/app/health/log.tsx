@@ -264,6 +264,27 @@ export default function HealthLogScreen() {
             subtitle={t('health:entry.cardioSubtitle')}
             onPress={() => router.push('/health/cardio' as Href)}
           />
+          <ListRow
+            icon="checkmark.seal.fill"
+            iconColor={colors.icon.green}
+            title={t('health:entry.supplements')}
+            subtitle={t('health:entry.supplementsSubtitle')}
+            onPress={() => router.push('/health/supplements' as Href)}
+          />
+          <ListRow
+            icon="heart.text.square.fill"
+            iconColor={colors.icon.red}
+            title={t('health:entry.measures')}
+            subtitle={t('health:entry.measuresSubtitle')}
+            onPress={() => router.push('/health/measures' as Href)}
+          />
+          <ListRow
+            icon="face.smiling"
+            iconColor={colors.icon.orange}
+            title={t('health:entry.mood')}
+            subtitle={t('health:entry.moodSubtitle')}
+            onPress={() => router.push('/health/mood' as Href)}
+          />
         </GroupedList>
 
         <Card style={{ gap: spacing.sm }}>

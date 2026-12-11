@@ -37,6 +37,7 @@ const ROUTES = {
   tasks: '/tasks' as Href,
   health: '/health/log' as Href,
   cardio: '/health/cardio' as Href,
+  supplements: '/health/supplements' as Href,
   quests: '/coach/quests' as Href,
   tools: '/tools' as Href,
   help: '/help' as Href,
@@ -92,6 +93,13 @@ export default function MeScreen() {
     { key: 'tasks', title: t('me.links.tasks'), icon: 'leaf.fill', color: colors.icon.green, href: ROUTES.tasks },
     { key: 'health', title: t('me.links.health'), icon: 'heart.text.square.fill', color: colors.icon.red, href: ROUTES.health },
     { key: 'cardio', title: t('health:entry.cardio'), icon: 'bolt.heart.fill', color: colors.icon.pink, href: ROUTES.cardio },
+    {
+      key: 'supplements',
+      title: t('health:entry.supplements'),
+      icon: 'checkmark.seal.fill',
+      color: colors.icon.green,
+      href: ROUTES.supplements,
+    },
     { key: 'tools', title: t('tools:entry.title'), icon: 'plus.forwardslash.minus', color: colors.icon.blue, href: ROUTES.tools },
   ];
 

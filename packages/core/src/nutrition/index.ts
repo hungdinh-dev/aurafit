@@ -18,3 +18,6 @@ export * from './foodDb';
 export * from './foodSearch';
 export * from './servings';
 export * from './manualFood';
+export * from './extras';
+export * from './foodExtras';
+export * from './builtinExtras';

@@ -247,6 +247,8 @@ async function insertMeal(input: {
 }
 
 const nutrientsOf = (n: nutrition.NutrientLike): nutrition.Nutrients => nutrition.roundNutrients(n);
+/** Extras as stored; unknown stays NULL (never 0). */
+const extrasOf = (e: nutrition.ExtraLike | undefined): nutrition.ExtraNutrients => nutrition.roundExtras(e ?? {});
 
 /**
  * Saves a confirmed draft (photo / text / barcode) or the manual add tray (`library`: built-in
@@ -280,6 +282,7 @@ export function useSaveMeal() {
           portion_text: i.portionText,
           quantity: i.quantity > 0 ? i.quantity : 1,
           ...nutrientsOf(i.final),
+          ...extrasOf(i.finalExtras),
           confidence: i.confidence,
           clarifications: i.clarifications.length > 0 ? toJson(i.clarifications) : null,
           barcode: i.barcode ?? null,
@@ -288,7 +291,10 @@ export function useSaveMeal() {
       });
       const name = input.saveAs?.trim();
       if (name) {
-        const totals = nutrition.sumNutrients(input.items.map((i) => i.final));
+        const totals = {
+          ...nutrition.sumNutrients(input.items.map((i) => i.final)),
+          ...extrasOf(nutrition.sumExtrasStrict(input.items.map((i) => i.finalExtras ?? nutrition.unknownExtras()))),
+        };
         const { data: food, error } = await supabase
           .from('saved_foods')
           .insert({
@@ -305,7 +311,13 @@ export function useSaveMeal() {
         if (error) throw error;
         if (input.items.length > 1) {
           const { error: e2 } = await supabase.from('saved_food_items').insert(
-            input.items.map((i) => ({ saved_food_id: food.id, name: i.name, quantity: 1, ...nutrientsOf(i.final) })),
+            input.items.map((i) => ({
+              saved_food_id: food.id,
+              name: i.name,
+              quantity: 1,
+              ...nutrientsOf(i.final),
+              ...extrasOf(i.finalExtras),
+            })),
           );
           if (e2) throw e2;
         }
@@ -360,13 +372,17 @@ export function useLogSavedFood() {
       if (!user) throw new Error('not_signed_in');
       const parts =
         food.kind === 'combo' && food.saved_food_items.length > 0
-          ? food.saved_food_items.map((p) => ({ name: p.name, n: nutrition.scaleNutrients(p, portion) }))
-          : [{ name: food.name, n: nutrition.scaleNutrients(food, portion) }];
+          ? food.saved_food_items.map((p) => ({
+              name: p.name,
+              n: nutrition.scaleNutrients(p, portion),
+              x: nutrition.scaleExtras(p, portion),
+            }))
+          : [{ name: food.name, n: nutrition.scaleNutrients(food, portion), x: nutrition.scaleExtras(food, portion) }];
       await insertMeal({
         userId: user.id,
         slot,
         source: 'library',
-        items: parts.map((p) => ({ name: p.name, quantity: portion, ...p.n, saved_food_id: food.id })),
+        items: parts.map((p) => ({ name: p.name, quantity: portion, ...p.n, ...extrasOf(p.x), saved_food_id: food.id })),
       });
       await supabase
         .from('saved_foods')
@@ -393,6 +409,7 @@ export function useRepeatMeal() {
           portion_text: i.portion_text,
           quantity: i.quantity,
           ...nutrientsOf(i),
+          ...extrasOf(i),
           saved_food_id: i.saved_food_id,
           barcode: i.barcode,
         })),
@@ -534,6 +551,10 @@ type ItemUpdate = Pick<
   | 'sugar_g'
   | 'fiber_g'
   | 'sodium_mg'
+  | 'sat_fat_g'
+  | 'cholesterol_mg'
+  | 'caffeine_mg'
+  | 'alcohol_g'
   | 'clarifications'
   | 'saved_food_id'
 >;

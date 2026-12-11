@@ -22,8 +22,16 @@ export type HealthMetric =
   /** Cardio workout: value = duration (min), metadata = activity, distance, HR, kcal… (cardio.ts). */
   | 'cardio_session'
   /** Spot heart-rate reading (bpm). */
-  | 'heart_rate';
-export type HealthUnit = 'kg' | 'ml' | 'min' | 'count' | 'kcal' | 'bpm';
+  | 'heart_rate'
+  /** value = systolic (mmHg), metadata = { diastolic, pulse?, arm?, note? } (measures.ts). */
+  | 'blood_pressure'
+  /** Waist circumference (cm). */
+  | 'waist'
+  /** Blood test result: metadata.test says which one, the unit depends on it (labs.ts). */
+  | 'lab_result'
+  /** Mood check-in 1–5, metadata = { stress 1–5, note? } (mood.ts). */
+  | 'mood';
+export type HealthUnit = 'kg' | 'ml' | 'min' | 'count' | 'kcal' | 'bpm' | 'mmHg' | 'cm' | 'mmol/L' | '%' | 'umol/L' | 'score';
 /** `health_samples.source` (garmin / google_fit reserved for later adapters). */
 export type HealthSource = 'manual' | 'apple_health' | 'garmin' | 'google_fit';
 
@@ -36,6 +44,11 @@ export const CANONICAL_UNIT: Readonly<Record<HealthMetric, HealthUnit>> = {
   resting_hr: 'bpm',
   cardio_session: 'min',
   heart_rate: 'bpm',
+  blood_pressure: 'mmHg',
+  waist: 'cm',
+  /** Lipids and glucose; HbA1c is stored in %, uric acid in µmol/L (`labs.LAB_TESTS`). */
+  lab_result: 'mmol/L',
+  mood: 'score',
 };
 
 /** Default order: devices before manual entry (docs: "thiết bị > nhập tay"). */

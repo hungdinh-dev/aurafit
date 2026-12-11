@@ -74,7 +74,9 @@
       "recent": "Foods you log will show up here.",
       "frequent": "Foods you log twice or more will show up here.",
       "mine": "No foods yet. Create one, or save a meal when confirming it to reuse it in one tap."
-    }
+    },
+    "categoryCount_one": "{{count}} dish",
+    "categoryCount_other": "{{count}} dishes"
   },
   "meals": {
     "breakfast": "Breakfast",
@@ -286,7 +288,11 @@
     "notFound": "This meal wasn't found. It may have been deleted.",
     "loadError": "Couldn't load the meal.",
     "saveError": "Couldn't save the change. Please try again.",
-    "signIn": "Sign in to view and edit meals."
+    "signIn": "Sign in to view and edit meals.",
+    "extrasLine": "Sat. fat {{sat}} · Cholesterol {{chol}} · Caffeine {{caf}} · Alcohol {{alc}}",
+    "extrasG": "{{v}} g",
+    "extrasMg": "{{v}} mg",
+    "unknown": "?"
   },
   "edit": {
     "title": "Edit item",
@@ -523,5 +529,57 @@
     "queued_one": "Offline: {{count}} food will be logged to {{meal}} when you’re back online.",
     "queued_other": "Offline: {{count}} foods will be logged to {{meal}} when you’re back online.",
     "offlineNote": "Offline: the meal will be saved when you’re back online."
+  },
+  "heart": {
+    "title": "Heart & fats",
+    "entry": "Saturated fat, cholesterol, caffeine, alcohol",
+    "satFat": "Saturated fat",
+    "cholesterol": "Cholesterol",
+    "caffeine": "Caffeine",
+    "alcohol": "Alcohol",
+    "satFatValue": "{{g}} / {{limit}} g",
+    "satFatNoLimit": "{{g}} g",
+    "cholValue": "{{mg}} mg",
+    "cholLimitValue": "{{mg}} / {{limit}} mg",
+    "caffeineValue": "{{mg}} / {{limit}} mg",
+    "alcoholValue": "{{drinks}} standard drinks ({{g}} g)",
+    "coverage": "{{known}}/{{count}} items have data",
+    "noData": "No data yet",
+    "oldNote": "Items logged before this update or with quick add have no numbers and are left out (not counted as 0).",
+    "today": "Today",
+    "top": "Biggest contributors",
+    "topEmpty": "Nothing contributed yet.",
+    "topItem": "{{name}}: {{value}}",
+    "week": "7 days",
+    "weekHint": "Caffeine in brackets was drunk after 2 pm; sleep is that night's.",
+    "col": {
+      "day": "Day",
+      "sat": "Sat. fat (g)",
+      "chol": "Chol. (mg)",
+      "caf": "Caffeine (mg)",
+      "alc": "Drinks",
+      "sleep": "Sleep"
+    },
+    "cafValue": "{{mg}} ({{late}})",
+    "sleepValue": "{{h}} h",
+    "dash": "—",
+    "limit": "Personal cholesterol limit (mg/day)",
+    "limitHint": "No default: the US Dietary Guidelines 2015–2020 dropped the 300 mg cap for everyone. Set one if your doctor advised it.",
+    "limitSave": "Save limit",
+    "limitClear": "Remove limit",
+    "limitInvalid": "Between 50 and 1000 mg",
+    "limitSaved": "Limit saved",
+    "learn": "Good to know",
+    "fact1": "Cholesterol is only in animal foods (eggs, organ meats, shrimp, squid, fatty meat). Rice, noodles, bread, vegetables and fruit contain none.",
+    "fact2": "For most people, saturated fat (animal fat, skin, butter, coconut milk, palm oil, cream) affects LDL more than dietary cholesterol. WHO advises keeping saturated fat below 10% of energy.",
+    "fact3": "Lots of sugar, refined starch and alcohol can raise triglycerides.",
+    "fact4": "Caffeine: up to 400 mg a day is considered safe for healthy adults by EFSA. Late caffeine can affect sleep.",
+    "sources": "Sources: WHO (2023), EFSA (2015), Dietary Guidelines for Americans 2015–2020, AHA (2011, triglycerides). Built-in food values are computed from USDA FoodData Central.",
+    "labsLink": "Log blood lipid results",
+    "level": {
+      "ok": "Within",
+      "near": "Close",
+      "over": "Over"
+    }
   }
 }

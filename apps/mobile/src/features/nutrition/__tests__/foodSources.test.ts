@@ -19,7 +19,19 @@ type SavedFood = Parameters<typeof mineFoods>[0][number];
 type Meal = Parameters<typeof recentFoods>[0][number];
 type Item = Meal['meal_items'][number];
 
-const NUT = { kcal: 300, protein_g: 20, carb_g: 30, fat_g: 10, fiber_g: 0, sugar_g: 0, sodium_mg: 0 };
+const NUT = {
+  kcal: 300,
+  protein_g: 20,
+  carb_g: 30,
+  fat_g: 10,
+  fiber_g: 0,
+  sugar_g: 0,
+  sodium_mg: 0,
+  sat_fat_g: null,
+  cholesterol_mg: null,
+  caffeine_mg: null,
+  alcohol_g: null,
+};
 
 const saved = (id: string, name: string, use_count = 0, usual_slot: string | null = null): SavedFood =>
   ({

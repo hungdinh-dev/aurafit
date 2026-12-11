@@ -45,11 +45,26 @@
     "body": "AuraFit only reads data to fill in logs and score your day. It never overwrites your health data.",
     "readTitle": "Allow reading",
     "types": {
-      "sleep": { "name": "Sleep", "use": "Fill in bedtime and wake time" },
-      "steps": { "name": "Steps", "use": "The 8,000-step task" },
-      "active_energy": { "name": "Active energy", "use": "Extra kcal on very active days" },
-      "weight": { "name": "Weight", "use": "From smart scales" },
-      "resting_hr": { "name": "Resting heart rate", "use": "Training readiness" }
+      "sleep": {
+        "name": "Sleep",
+        "use": "Fill in bedtime and wake time"
+      },
+      "steps": {
+        "name": "Steps",
+        "use": "The 8,000-step task"
+      },
+      "active_energy": {
+        "name": "Active energy",
+        "use": "Extra kcal on very active days"
+      },
+      "weight": {
+        "name": "Weight",
+        "use": "From smart scales"
+      },
+      "resting_hr": {
+        "name": "Resting heart rate",
+        "use": "Training readiness"
+      }
     },
     "priority": "When data overlaps, AuraFit prefers device numbers over manual entries.",
     "allow": "Allow access",
@@ -71,7 +86,13 @@
   },
   "entry": {
     "cardio": "Cardio & heart rate",
-    "cardioSubtitle": "Running, walking, cycling and resting heart rate"
+    "cardioSubtitle": "Running, walking, cycling and resting heart rate",
+    "supplements": "Supplements",
+    "supplementsSubtitle": "Schedule, tick doses, how many are left",
+    "measures": "Blood pressure, waist, lab tests",
+    "measuresSubtitle": "Lipids, glucose, HbA1c, uric acid",
+    "mood": "Mood & breathing",
+    "moodSubtitle": "Check-in 1–5, stress, 1-minute slow breathing"
   },
   "activity": {
     "run": "Running",
@@ -242,5 +263,249 @@
     "serverOutdated": "The AuraFit server hasn't been updated to store cardio yet, so this session was not saved. Please try again after the server update.",
     "saveError": "Couldn't save. Check your connection and try again.",
     "notSignedIn": "Sign in to save sessions."
+  },
+  "supp": {
+    "title": "Supplements",
+    "disclaimer": "AuraFit only records the schedule you chose; it does not suggest products or doses. Ask a doctor or pharmacist before you start, change or stop.",
+    "today": "Today",
+    "todayCount": "{{taken}}/{{total}} doses",
+    "noneToday": "No doses scheduled today.",
+    "emptyTitle": "No supplements yet",
+    "emptyBody": "Add what you take (e.g. omega-3, twice a day after meals) to tick it off every day.",
+    "add": "Add a supplement",
+    "take": "Taken",
+    "skip": "Skip",
+    "skipped": "Skipped",
+    "undo": "Undo",
+    "takeA11y": "Mark {{name}} as taken, {{anchor}}",
+    "skipA11y": "Skip {{name}}, {{anchor}}",
+    "undoA11y": "Undo {{name}}, {{anchor}}",
+    "doseLine": "{{dose}} · {{anchor}} · {{time}}",
+    "stats": "Consistency",
+    "rate7": "7 days",
+    "rate30": "30 days",
+    "streak": "Full-dose streak",
+    "streakValue_one": "{{count}} day",
+    "streakValue_other": "{{count}} days",
+    "rateValue": "{{pct}}%",
+    "rateNone": "—",
+    "rateHint": "Counted over scheduled doses since you added each one. Not part of the daily score.",
+    "list": "Taking",
+    "perDay_one": "{{count}} time a day",
+    "perDay_other": "{{count}} times a day",
+    "weekdaysOnly": "only {{days}}",
+    "ingredientsPerDay": "{{list}} a day",
+    "stockLeft": "{{left}} {{unit}} left · about {{days}} days",
+    "stockLow": "Running low: {{left}} {{unit}} left (~{{days}} days)",
+    "stockUnknown": "No stock count entered",
+    "remindNative": "Reminders at each dose time if you turn them on in edit.",
+    "remindWeb": "Web cannot remind yet; the iPhone app reminds at dose times. Web reminders come later.",
+    "loadError": "Could not load the list.",
+    "saveError": "Not saved, try again.",
+    "reminderTitle": "Time for {{name}}",
+    "reminderBody": "{{dose}} · {{anchor}}",
+    "kind": {
+      "supplement": "Supplement",
+      "medicine": "Medicine"
+    },
+    "doseValue": "{{amount}} {{unit}}",
+    "unit": {
+      "capsule_one": "capsule",
+      "capsule_other": "capsules",
+      "tablet_one": "tablet",
+      "tablet_other": "tablets",
+      "sachet_one": "sachet",
+      "sachet_other": "sachets",
+      "ml_one": "ml",
+      "ml_other": "ml",
+      "drop_one": "drop",
+      "drop_other": "drops",
+      "scoop_one": "scoop",
+      "scoop_other": "scoops",
+      "other_one": "dose",
+      "other_other": "doses"
+    },
+    "anchor": {
+      "wake_up": "On waking",
+      "before_breakfast": "Before breakfast",
+      "after_breakfast": "After breakfast",
+      "before_lunch": "Before lunch",
+      "after_lunch": "After lunch",
+      "afternoon": "Afternoon",
+      "before_dinner": "Before dinner",
+      "after_dinner": "After dinner",
+      "bedtime": "At bedtime"
+    },
+    "form": {
+      "newTitle": "Add a supplement",
+      "editTitle": "Edit",
+      "name": "Name",
+      "namePlaceholder": "e.g. Omega-3",
+      "kind": "Type",
+      "dose": "Each dose",
+      "when": "When",
+      "whenHint": "Pick 1–6 times a day. Times are used for reminders and ordering.",
+      "time": "Time – {{anchor}}",
+      "timeInvalid": "Use HH:MM, e.g. 07:30",
+      "days": "Days",
+      "everyDay": "Every day",
+      "ingredients": "Ingredients per dose (optional)",
+      "ingredientsHint": "As on the label, e.g. EPA 180 mg, DHA 120 mg.",
+      "ingredientName": "Ingredient",
+      "ingredientAmount": "Amount",
+      "addIngredient": "Add ingredient",
+      "removeIngredient": "Remove {{name}}",
+      "stock": "Amount left (optional)",
+      "stockHint": "Counts down with every dose taken, to warn when running low.",
+      "remind": "Reminders",
+      "remindWebOff": "Not on the web yet",
+      "note": "Note",
+      "save": "Save",
+      "stop": "Stop taking",
+      "stopTitle": "Stop {{name}}?",
+      "stopBody": "Your history is kept. From today it no longer shows in the list.",
+      "nameRequired": "Enter a name",
+      "doseRequired": "Pick at least one time",
+      "notFound": "This item was not found."
+    }
+  },
+  "measures": {
+    "title": "Health measures",
+    "tabs": {
+      "bp": "Blood pressure",
+      "waist": "Waist",
+      "labs": "Lab tests"
+    },
+    "disclaimer": "For tracking only, not a diagnosis. Abnormal results need a doctor.",
+    "save": "Save",
+    "saved": "Saved",
+    "saveError": "Not saved, try again.",
+    "history": "History",
+    "empty": "No readings yet.",
+    "deleteTitle": "Delete this reading?",
+    "deleteError": "Could not delete.",
+    "deleteA11y": "Delete reading {{value}} on {{date}}",
+    "date": "Date (YYYY-MM-DD)",
+    "dateInvalid": "Use YYYY-MM-DD, not in the future",
+    "bp": {
+      "systolic": "Systolic (top)",
+      "diastolic": "Diastolic (bottom)",
+      "pulse": "Pulse (optional)",
+      "invalid": "Check: systolic 50–300, diastolic 30–200, systolic above diastolic.",
+      "value": "{{sys}}/{{dia}} mmHg",
+      "pulseValue": "pulse {{pulse}}",
+      "avg7": "7-day average: {{sys}}/{{dia}} mmHg ({{count}} readings)",
+      "basis": "Categories from the 2018 ESC/ESH guidelines (office readings). At home, measure over several days and use the average.",
+      "cat": {
+        "optimal": "Optimal",
+        "normal": "Normal",
+        "high_normal": "High normal",
+        "grade1": "Grade 1 hypertension",
+        "grade2": "Grade 2 hypertension",
+        "grade3": "Grade 3 hypertension"
+      }
+    },
+    "waist": {
+      "input": "Waist (cm)",
+      "invalid": "Waist between 30 and 250 cm.",
+      "value": "{{cm}} cm",
+      "above": "At or above the {{cutoff}} cm cut-off",
+      "below": "Below the {{cutoff}} cm cut-off",
+      "noSex": "Add your sex in the profile to compare with the cut-off.",
+      "ratio": "Waist-to-height: {{ratio}}",
+      "basis": "IDF 2006 cut-offs for Asian adults: men 90 cm, women 80 cm. Measure at the navel, after breathing out."
+    },
+    "labs": {
+      "test": "Test",
+      "value": "Result",
+      "unit": "Unit",
+      "refLow": "Lower limit on the sheet",
+      "refHigh": "Upper limit on the sheet",
+      "refHint": "Optional, same unit as the result. The range printed on your sheet always wins.",
+      "lab": "Lab (optional)",
+      "invalid": "Result outside a plausible range for this test; check the unit.",
+      "latest": "Latest results",
+      "resultValue": "{{value}} {{unit}}",
+      "flag": {
+        "low": "Below the sheet range",
+        "in_range": "Within the sheet range",
+        "high": "Above the sheet range"
+      },
+      "basis": {
+        "atp3": "General category from NCEP ATP III (2002).",
+        "ada": "General category from the ADA Standards of Care (one test is not a diagnosis)."
+      },
+      "level": {
+        "desirable": "Desirable",
+        "optimal": "Optimal",
+        "near_optimal": "Near optimal",
+        "normal": "Normal",
+        "borderline": "Borderline high",
+        "high": "High",
+        "very_high": "Very high",
+        "low": "Low",
+        "protective": "High (good)",
+        "prediabetes": "Prediabetes range",
+        "diabetes_range": "Diabetes range, needs a doctor to confirm"
+      },
+      "nonHdl": "Non-HDL (total − HDL): {{value}} mmol/L",
+      "intake": "Diet in the 30 days before the test: saturated fat avg {{sat}} g/day, cholesterol avg {{chol}} mg/day ({{days}} logged days).",
+      "intakeNone": "No food log in the 30 days before the test to compare.",
+      "name": {
+        "total_cholesterol": "Total cholesterol",
+        "ldl": "LDL-C",
+        "hdl": "HDL-C",
+        "triglycerides": "Triglycerides",
+        "fasting_glucose": "Fasting glucose",
+        "hba1c": "HbA1c",
+        "uric_acid": "Uric acid"
+      }
+    }
+  },
+  "mood": {
+    "title": "Mood & breathing",
+    "checkIn": "How do you feel right now?",
+    "moodLabel": {
+      "1": "Awful",
+      "2": "Not great",
+      "3": "Okay",
+      "4": "Good",
+      "5": "Great"
+    },
+    "stress": "Stress",
+    "stressLabel": {
+      "1": "Calm",
+      "2": "Mild",
+      "3": "Moderate",
+      "4": "High",
+      "5": "Very high"
+    },
+    "note": "Note (optional)",
+    "save": "Save check-in",
+    "saved": "Check-in saved",
+    "saveError": "Not saved, try again.",
+    "week": "Last 7 days",
+    "avg": "Mood avg {{mood}}/5 · stress avg {{stress}}/5",
+    "avgNoStress": "Mood avg {{mood}}/5",
+    "empty": "No check-ins in the last 7 days.",
+    "dayValue": "{{mood}}/5",
+    "dayStress": "stress {{stress}}/5",
+    "breath": {
+      "title": "1-minute slow breathing",
+      "body": "Breathe in for 4 seconds, out for 6, six rounds. Stop if you feel dizzy.",
+      "start": "Start",
+      "stop": "Stop",
+      "inhale": "Breathe in",
+      "exhale": "Breathe out",
+      "done": "Done. You can check in again.",
+      "round": "Round {{round}}/{{rounds}}"
+    },
+    "help": "If you feel low or stressed for a long time, talk to someone close or see a doctor or therapist. AuraFit is not a substitute for professional help."
+  },
+  "today": {
+    "supplements": "Supplements",
+    "supplementsValue": "{{taken}}/{{total}}",
+    "supplementsNext": "Next: {{name}} · {{anchor}}",
+    "supplementsDone": "All doses taken today"
   }
 }

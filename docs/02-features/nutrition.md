@@ -42,6 +42,14 @@ Người dùng biết **mình đã ăn bao nhiêu** và **còn được ăn bao 
 - **Natri** gần như không thể đoán từ ảnh (nước mắm, nước dùng) ⇒ luôn gắn nhãn **"ước tính thô"**.
 - App luôn lưu đủ mọi chất; bật/tắt chỉ ảnh hưởng hiển thị, nên bật lên sau vẫn có dữ liệu cũ.
 
+### Tim mạch & chất béo (theo dõi sức khoẻ v2, 12/2026)
+- Mỗi món còn lưu thêm **mỡ bão hoà, cholesterol, caffeine, cồn** (cột cho phép trống trong `meal_items`, `saved_foods`, `saved_food_items`; `*_100g` trong `barcode_products`).
+- **Trống = chưa biết, không phải 0.** Bữa ghi trước bản này, ghi nhanh và món tự tạo để trống; tổng ngày ghi rõ "x/y món có số".
+- Nguồn số: món có sẵn = công thức ước tính × giá trị nguyên liệu USDA FoodData Central (`foodExtras.ts`); AI = Gemini ước tính (prompt `meal-v2`); mã vạch = Open Food Facts nếu có.
+- Mốc: mỡ bão hoà < 10% năng lượng (WHO 2023); caffeine ≤ 400 mg/ngày (EFSA 2015); 1 đơn vị cồn = 10 g (WHO AUDIT 2001). **Cholesterol không có giới hạn mặc định** (DGA 2015–2020 đã bỏ mức 300 mg); người dùng tự đặt nếu bác sĩ khuyên.
+- Màn `/food/heart` (Nhật ký → Tim mạch & chất béo): hôm nay, món góp nhiều nhất, bảng 7 ngày cạnh giấc ngủ (caffeine sau 14:00 tách riêng – quy ước AuraFit).
+- Món ăn có hình: emoji theo tên món trên ô màu theo nhóm; bữa có ảnh chụp thì dùng ảnh đó. Chưa dùng ảnh stock (cần nguồn có giấy phép).
+
 ## 3. Năm cách ghi món (D-016)
 
 Sắp theo thứ tự hiển thị trên màn **Thêm món** – cách rẻ và nhanh nhất đứng trước:

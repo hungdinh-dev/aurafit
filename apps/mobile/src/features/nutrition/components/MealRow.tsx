@@ -11,6 +11,8 @@ const DELETE_BUTTON = Platform.OS === 'web';
 
 export type MealRowProps = {
   title: string;
+  /** Leading picture (`FoodThumb`: the meal photo or the main dish). */
+  thumb?: React.ReactNode;
   subtitle: string;
   value: string;
   /** Opens the meal detail (screen 61). */
@@ -33,6 +35,7 @@ export type MealRowProps = {
  */
 export function MealRow({
   title,
+  thumb,
   subtitle,
   value,
   onPress,
@@ -48,6 +51,7 @@ export function MealRow({
   const spinner = <ActivityIndicator size="small" color={colors.secondaryLabel} />;
   const content = (
     <>
+      {thumb}
       <View style={styles.texts}>
         <Text variant="body" numberOfLines={2}>
           {title}

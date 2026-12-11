@@ -2,7 +2,7 @@ import { nutrition, time } from '@aurafit/core';
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AccessibilityInfo, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, Platform, Pressable, Text as RNText, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { localNowMin, localToday } from '@/features/coach/lib/clock';
@@ -18,6 +18,7 @@ import {
 } from '@/features/nutrition/api';
 import { AddFoodRow } from '@/features/nutrition/components/AddFoodRow';
 import { CreateFoodForm } from '@/features/nutrition/components/CreateFoodForm';
+import { FoodThumb } from '@/features/nutrition/components/FoodThumb';
 import { usePortionLabels } from '@/features/nutrition/components/itemLabels';
 import { PortionEditor } from '@/features/nutrition/components/PortionEditor';
 import { QuickAddForm } from '@/features/nutrition/components/QuickAddForm';
@@ -46,6 +47,7 @@ import {
   type TrayFood,
   type TrayItem,
 } from '@/features/nutrition/tray';
+import { CATEGORY_EMOJI } from '@/features/nutrition/foodVisual';
 import { useUndoToast } from '@/features/nutrition/undo';
 import { useDayNutrition } from '@/features/nutrition/useDayNutrition';
 import { useIsOnline } from '@/features/pwa/useIsOnline';
@@ -62,6 +64,7 @@ import {
   TextField,
   dialog,
   haptics,
+  radii,
   spacing,
   useTheme,
   MIN_TOUCH,
@@ -310,6 +313,7 @@ export default function AddFoodSheet() {
       <AddFoodRow
         key={food.key}
         title={food.name}
+        thumb={<FoodThumb name={food.name} builtinId={food.builtinId} />}
         meta={meta}
         count={count}
         countText={countText}
@@ -569,9 +573,15 @@ export default function AddFoodSheet() {
               <Text variant="footnote" color="secondary" accessibilityRole="header" style={styles.caption}>
                 {t('nutrition:add.browse')}
               </Text>
-              <View style={styles.chips}>
+              <View style={styles.grid}>
                 {nutrition.FOOD_CATEGORIES.map((c) => (
-                  <Chip key={c} label={t(`nutrition:categories.${c}`)} onPress={() => push({ kind: 'category', category: c })} style={styles.chip} />
+                  <CategoryTile
+                    key={c}
+                    emoji={CATEGORY_EMOJI[c]}
+                    label={t(`nutrition:categories.${c}`)}
+                    count={nutrition.foodsInCategory(c).length}
+                    onPress={() => push({ kind: 'category', category: c })}
+                  />
                 ))}
               </View>
             </View>
@@ -616,6 +626,39 @@ export default function AddFoodSheet() {
         </View>
       ) : null}
     </View>
+  );
+}
+
+/** A category of the built-in database as a picture tile (emoji, name, number of dishes). */
+function CategoryTile({ emoji, label, count, onPress }: { emoji: string; label: string; count: number; onPress: () => void }) {
+  const { t } = useTranslation('nutrition');
+  const { colors } = useTheme();
+  const [hovered, setHovered] = useState(false);
+  const countText = t('add.categoryCount', { count });
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${label}, ${countText}`}
+      onPress={() => {
+        haptics.selection();
+        onPress();
+      }}
+      onHoverIn={() => setHovered(true)}
+      onHoverOut={() => setHovered(false)}
+      style={({ pressed }) => [
+        styles.catTile,
+        { backgroundColor: pressed || (hovered && Platform.OS === 'web') ? colors.fill : colors.surfaceNested },
+      ]}>
+      <RNText style={styles.catEmoji} allowFontScaling={false} accessibilityElementsHidden importantForAccessibility="no">
+        {emoji}
+      </RNText>
+      <Text variant="footnote" weight="600" align="center" numberOfLines={2}>
+        {label}
+      </Text>
+      <Text variant="caption" color="secondary" align="center">
+        {countText}
+      </Text>
+    </Pressable>
   );
 }
 
@@ -666,6 +709,19 @@ const styles = StyleSheet.create({
   tile: { flex: 1, alignItems: 'center', gap: spacing.xs + 2, minHeight: MIN_TOUCH },
   tileIcon: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  catTile: {
+    flexGrow: 1,
+    flexBasis: '30%',
+    minWidth: 96,
+    minHeight: 104,
+    borderRadius: radii.inner + 4,
+    padding: spacing.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+  },
+  catEmoji: { fontSize: 32, lineHeight: 40 },
   chip: { minHeight: MIN_TOUCH },
   barLayer: { position: 'absolute', left: spacing.gutter, right: spacing.gutter },
 });

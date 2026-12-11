@@ -598,8 +598,8 @@ export const METHOD_GROUPS: MethodGroup[] = [
             'Results are validated: 0–5,000 kcal per item, at most 15 items, at most 3 clarifying questions. Confidence < 0.6 is shown as uncertain.',
           ),
           L(
-            '⚠ Prompt (meal-v1) có các khoảng tham chiếu như "phở bò tô vừa ≈ 450–550 kcal" nhưng chưa ghi nguồn.',
-            '⚠ The prompt (meal-v1) contains reference ranges such as "medium beef phở ≈ 450–550 kcal" with no source.',
+            '⚠ Prompt (meal-v2) có các khoảng tham chiếu như "phở bò tô vừa ≈ 450–550 kcal" nhưng chưa ghi nguồn.',
+            '⚠ The prompt (meal-v2) contains reference ranges such as "medium beef phở ≈ 450–550 kcal" with no source.',
           ),
           L(
             'Giới hạn: 15 ảnh và 50 lần nhập chữ mỗi ngày. Mỗi lần gọi được ghi vào ai_requests (mô hình, token, chi phí).',
@@ -932,6 +932,245 @@ export const METHOD_GROUPS: MethodGroup[] = [
         ],
         code: [`${CORE}/health/cardio.ts`],
         status: 'sourced',
+      },
+    ],
+  },
+  // -------------------------------------------------------------------------------------------
+  {
+    id: 'heart',
+    short: L('Tim mạch & theo dõi thêm', 'Heart & extra tracking'),
+    title: L(
+      'Tim mạch & theo dõi thêm: chất béo bão hoà, cholesterol, caffeine, rượu bia, xét nghiệm, huyết áp, vòng eo, thực phẩm chức năng, tâm trạng',
+      'Heart & extra tracking: saturated fat, cholesterol, caffeine, alcohol, labs, blood pressure, waist, supplements, mood',
+    ),
+    note: L(
+      'Giá trị không biết được để trống (null), không tính là 0: bữa ghi trước bản này và ghi nhanh không có số.',
+      'Unknown values stay empty (null), never 0: meals logged before this version and quick adds have no numbers.',
+    ),
+    items: [
+      {
+        id: 'sat-fat',
+        title: L('Chất béo bão hoà', 'Saturated fat'),
+        summary: L(
+          'Giới hạn trong ngày tính từ calo mục tiêu: dưới 10% năng lượng.',
+          'Daily limit from the calorie target: below 10% of energy.',
+        ),
+        formula: [`limit[g] = kcal_target × ${nutrition.SAT_FAT_ENERGY_SHARE} / ${nutrition.KCAL_PER_G_FAT}`],
+        details: [
+          L(
+            'Không có mục tiêu calo thì dùng tổng calo đã ăn trong ngày. Từ 80% giới hạn báo "Gần", trên giới hạn báo "Vượt".',
+            'Without a calorie target the calories eaten that day are used. From 80% of the limit it reads "Close", above it "Over".',
+          ),
+        ],
+        usedIn: L('Nhật ký → Tim mạch & chất béo, chi tiết bữa.', 'Diary → Heart & fats, meal detail.'),
+        sources: [
+          { label: 'WHO – Saturated fatty acid and trans-fatty acid intake for adults and children: WHO guideline, 2023' },
+        ],
+        code: [`${CORE}/nutrition/extras.ts`, `${APP}/app/food/heart.tsx`],
+        status: 'sourced',
+      },
+      {
+        id: 'cholesterol',
+        title: L('Cholesterol trong thức ăn', 'Dietary cholesterol'),
+        summary: L(
+          'Không có giới hạn mặc định; người dùng tự đặt giới hạn riêng (ví dụ theo bác sĩ).',
+          'No default limit; users can set their own (e.g. from their doctor).',
+        ),
+        formula: [
+          `personal limit ${nutrition.CHOLESTEROL_LIMIT_RANGE.min}–${nutrition.CHOLESTEROL_LIMIT_RANGE.max} mg/day (profiles.cholesterol_limit_mg)`,
+        ],
+        details: [
+          L(
+            'Hướng dẫn Dinh dưỡng Hoa Kỳ 2015–2020 đã bỏ mức trần 300 mg/ngày cho mọi người, nên app không tự đặt mức nào.',
+            'The Dietary Guidelines for Americans 2015–2020 dropped the 300 mg/day cap for everyone, so the app sets none.',
+          ),
+          L(
+            'Màn xét nghiệm hiện trung bình mỡ bão hoà và cholesterol của 30 ngày trước lần xét nghiệm mỡ máu gần nhất (chỉ để đối chiếu, không phải quan hệ nhân quả).',
+            'The lab screen shows the average saturated fat and cholesterol of the 30 days before the latest lipid test (for comparison, not cause and effect).',
+          ),
+        ],
+        usedIn: L('Nhật ký → Tim mạch & chất béo; Sức khoẻ → Xét nghiệm.', 'Diary → Heart & fats; Health → Lab tests.'),
+        sources: [{ label: 'U.S. HHS & USDA – Dietary Guidelines for Americans 2015–2020' }],
+        code: [`${CORE}/nutrition/extras.ts`, `${APP}/src/features/health/tracking.ts`],
+        status: 'sourced',
+      },
+      {
+        id: 'caffeine',
+        title: L('Caffeine', 'Caffeine'),
+        summary: L('Tối đa 400 mg/ngày cho người lớn khoẻ mạnh.', 'Up to 400 mg/day for healthy adults.'),
+        formula: [`limit ${nutrition.CAFFEINE_DAILY_LIMIT_MG} mg/day`],
+        details: [
+          L(
+            'Bảng 7 ngày tách phần caffeine uống sau 14:00 và đặt cạnh giấc ngủ đêm đó. Mốc 14:00 là quy ước của AuraFit, chưa có nguồn.',
+            "The 7-day table splits off caffeine drunk after 2 pm and shows it next to that night's sleep. The 2 pm cut-off is an AuraFit convention with no source.",
+          ),
+        ],
+        usedIn: L('Nhật ký → Tim mạch & chất béo.', 'Diary → Heart & fats.'),
+        sources: [{ label: 'EFSA – Scientific Opinion on the safety of caffeine, EFSA Journal 2015' }],
+        code: [`${CORE}/nutrition/extras.ts`, `${APP}/app/food/heart.tsx`],
+        status: 'sourced',
+      },
+      {
+        id: 'alcohol',
+        title: L('Rượu bia – đơn vị chuẩn', 'Alcohol – standard drinks'),
+        summary: L('Một đơn vị chuẩn = 10 g cồn nguyên chất.', 'One standard drink = 10 g of pure alcohol.'),
+        formula: [
+          `drinks = alcohol[g] / ${nutrition.STANDARD_DRINK_G}`,
+          'alcohol[g] = volume[ml] × ABV × 0.789 g/ml (ethanol density)',
+        ],
+        details: [
+          L(
+            'Chỉ hiển thị số đơn vị, không đặt giới hạn hay chấm điểm.',
+            'Only the number of drinks is shown; no limit or score.',
+          ),
+        ],
+        usedIn: L('Nhật ký → Tim mạch & chất béo.', 'Diary → Heart & fats.'),
+        sources: [{ label: 'WHO – AUDIT: The Alcohol Use Disorders Identification Test, 2nd ed., 2001' }],
+        code: [`${CORE}/nutrition/extras.ts`],
+        status: 'sourced',
+      },
+      {
+        id: 'food-extras',
+        title: L('Mỡ bão hoà, cholesterol, caffeine của món có sẵn', 'Saturated fat, cholesterol, caffeine of built-in foods'),
+        summary: L(
+          `Mỗi món trong ${FOOD_COUNT} món có sẵn được ước tính theo công thức điển hình: số gam từng nguyên liệu × giá trị/100 g của nguyên liệu đó.`,
+          `Each of the ${FOOD_COUNT} built-in foods is estimated from a typical recipe: grams of each ingredient × that ingredient's value per 100 g.`,
+        ),
+        formula: [`value = Σ grams_i × per100_i / 100 (${Object.keys(nutrition.INGREDIENT_REFS).length} ingredients)`],
+        details: [
+          L(
+            '⚠ Số gam nguyên liệu trong từng công thức là ước tính của AuraFit (±30%). Ít chắc nhất: cà phê phin (tính như espresso), matcha, trứng vịt lộn (tính như trứng vịt), cá basa (tính như cá rô phi), sườn/cơm tấm (tính như thịt heo xay), lượng bột kem trong trà sữa.',
+            '⚠ Ingredient grams per recipe are AuraFit estimates (±30%). Least certain: phin coffee (modelled as espresso), matcha, balut (as duck egg), basa (as tilapia), pork ribs / cơm tấm (as ground pork), creamer in milk tea.',
+          ),
+          L(
+            'Sầu riêng chưa có dữ liệu nên để trống. Món phân tích bằng AI: Gemini ước tính (prompt meal-v2). Mã vạch: số trên Open Food Facts nếu có. Món tự tạo: để trống.',
+            'Durian has no data and stays empty. AI-analysed meals: Gemini estimates (prompt meal-v2). Barcodes: Open Food Facts values when present. Custom foods: empty.',
+          ),
+        ],
+        usedIn: L(
+          'Mọi bữa ghi từ món có sẵn, gần đây, đã lưu, AI và mã vạch.',
+          'Every meal logged from built-in, recent, saved, AI and barcode foods.',
+        ),
+        sources: [
+          {
+            label: 'USDA FoodData Central – SR Legacy (giá trị từng nguyên liệu)',
+            url: 'https://fdc.nal.usda.gov/',
+          },
+          { label: 'Google Gemini (ước tính của AI, không phải số đo)' },
+        ],
+        code: [
+          `${CORE}/nutrition/foodExtras.ts`,
+          `${CORE}/nutrition/builtinExtras.ts`,
+          `${SB}/functions/_shared/prompts/meal-analysis.ts`,
+        ],
+        status: 'sourced',
+      },
+      {
+        id: 'labs',
+        title: L('Xét nghiệm máu: đơn vị và nhóm tham khảo', 'Blood tests: units and reference categories'),
+        summary: L(
+          'Lưu một đơn vị chuẩn cho mỗi chỉ số; khoảng tham chiếu in trên phiếu luôn được ưu tiên. Nhóm chung chỉ để định hướng, không phải chẩn đoán.',
+          'One canonical unit per test is stored; the range printed on the lab sheet always wins. The general categories are orientation, not a diagnosis.',
+        ),
+        formula: [
+          'cholesterol (total, LDL, HDL): mmol/L = mg/dL ÷ 38.67',
+          'triglycerides: mmol/L = mg/dL ÷ 88.57',
+          'glucose: mmol/L = mg/dL ÷ 18.016',
+          'uric acid: µmol/L = mg/dL × 59.48',
+          'non-HDL = total − HDL',
+        ],
+        details: [
+          L(
+            'Mỡ máu (mg/dL): Total <200 / 200–239 / ≥240; LDL <100 / 100–129 / 130–159 / 160–189 / ≥190; HDL <40 thấp, ≥60 tốt; Triglycerides <150 / 150–199 / 200–499 / ≥500.',
+            'Lipids (mg/dL): total <200 / 200–239 / ≥240; LDL <100 / 100–129 / 130–159 / 160–189 / ≥190; HDL <40 low, ≥60 protective; triglycerides <150 / 150–199 / 200–499 / ≥500.',
+          ),
+          L(
+            'Đường huyết đói 100–125 mg/dL và HbA1c 5,7–6,4% là vùng tiền đái tháo đường; từ 126 mg/dL hoặc 6,5% cần bác sĩ xác nhận. Acid uric chỉ so với khoảng trên phiếu.',
+            'Fasting glucose 100–125 mg/dL and HbA1c 5.7–6.4% are the prediabetes range; from 126 mg/dL or 6.5% a doctor must confirm. Uric acid is compared with the sheet range only.',
+          ),
+        ],
+        usedIn: L('Sức khoẻ → Chỉ số → Xét nghiệm.', 'Health → Measures → Lab tests.'),
+        sources: [
+          { label: 'NCEP ATP III – Third Report of the NCEP Expert Panel, NHLBI 2002 (Table II.1-2)' },
+          { label: 'American Diabetes Association – Standards of Care in Diabetes: 2. Diagnosis and Classification' },
+        ],
+        code: [`${CORE}/health/labs.ts`, `${APP}/app/health/measures.tsx`],
+        status: 'sourced',
+      },
+      {
+        id: 'blood-pressure',
+        title: L('Huyết áp', 'Blood pressure'),
+        summary: L(
+          'Phân độ theo ESC/ESH 2018 (đo tại phòng khám); lấy độ cao hơn giữa tâm thu và tâm trương.',
+          'Graded by ESC/ESH 2018 (office readings); the higher of the systolic and diastolic grades applies.',
+        ),
+        formula: [
+          'optimal <120/<80 · normal 120–129/80–84 · high normal 130–139/85–89',
+          'grade 1 140–159/90–99 · grade 2 160–179/100–109 · grade 3 ≥180/≥110 (mmHg)',
+          '7-day average = mean of readings in the last 7 days',
+        ],
+        usedIn: L('Sức khoẻ → Chỉ số → Huyết áp.', 'Health → Measures → Blood pressure.'),
+        sources: [{ label: '2018 ESC/ESH Guidelines for the management of arterial hypertension (Table 3)' }],
+        code: [`${CORE}/health/measures.ts`],
+        status: 'sourced',
+      },
+      {
+        id: 'waist',
+        title: L('Vòng eo', 'Waist'),
+        summary: L(
+          'So với ngưỡng cho người châu Á: nam 90 cm, nữ 80 cm.',
+          'Compared with the Asian cut-offs: men 90 cm, women 80 cm.',
+        ),
+        formula: [
+          `cut-off: male ${health.WAIST_CUTOFF_CM.male} cm · female ${health.WAIST_CUTOFF_CM.female} cm`,
+          'waist-to-height = waist[cm] / height[cm] (shown, no threshold)',
+        ],
+        usedIn: L('Sức khoẻ → Chỉ số → Vòng eo.', 'Health → Measures → Waist.'),
+        sources: [{ label: 'IDF – Worldwide Definition of the Metabolic Syndrome, 2006 (ethnic-specific cut-offs)' }],
+        code: [`${CORE}/health/measures.ts`],
+        status: 'sourced',
+      },
+      {
+        id: 'supplements',
+        title: L('Thực phẩm chức năng: lịch, mức đều đặn, số còn lại', 'Supplements: schedule, adherence, stock'),
+        summary: L(
+          'App chỉ ghi lịch người dùng tự chọn, không gợi ý sản phẩm hay liều. Không tính vào điểm ngày.',
+          'The app only records the schedule the user chose; it suggests no product or dose. Not part of the daily score.',
+        ),
+        formula: [
+          'adherence = taken / scheduled doses (only days the item existed)',
+          'stock left = count entered − doses taken since; days left = stock / doses per day',
+          `low stock: ≤ ${health.LOW_STOCK_DAYS} days`,
+        ],
+        details: [
+          L(
+            'Nhắc giờ uống: chỉ trên app iPhone/Android. Bản web chưa nhắc được (chờ Web Push).',
+            'Dose reminders: iPhone/Android app only. The web cannot remind yet (waiting for Web Push).',
+          ),
+        ],
+        usedIn: L('Sức khoẻ → Thực phẩm chức năng; Hôm nay.', 'Health → Supplements; Today.'),
+        sources: [],
+        code: [`${CORE}/health/supplements.ts`, `${APP}/app/health/supplements.tsx`, `${APP}/src/features/health/reminders.ts`],
+        status: 'rule',
+      },
+      {
+        id: 'mood',
+        title: L('Tâm trạng & bài thở', 'Mood & breathing'),
+        summary: L(
+          'Tự chấm tâm trạng 1–5 và căng thẳng 1–5; ngày có nhiều lần thì lấy trung bình. Bài thở chậm: hít 4 giây, thở ra 6 giây, 6 vòng.',
+          'Self-rated mood 1–5 and stress 1–5; several check-ins a day are averaged. Slow breathing: in 4 s, out 6 s, 6 rounds.',
+        ),
+        formula: [`breathing = ${health.BREATHING.rounds} × (${health.BREATHING.inhaleSec} s + ${health.BREATHING.exhaleSec} s)`],
+        details: [
+          L(
+            'Thang 1–5 và nhịp thở là lựa chọn của AuraFit, chưa ghi nguồn. Bài thở là hỗ trợ thư giãn, không phải điều trị.',
+            'The 1–5 scales and the breathing pace are AuraFit choices with no source recorded. The exercise is a relaxation aid, not a treatment.',
+          ),
+        ],
+        usedIn: L('Sức khoẻ → Tâm trạng & bài thở.', 'Health → Mood & breathing.'),
+        sources: [],
+        code: [`${CORE}/health/mood.ts`, `${APP}/app/health/mood.tsx`],
+        status: 'missing',
       },
     ],
   },

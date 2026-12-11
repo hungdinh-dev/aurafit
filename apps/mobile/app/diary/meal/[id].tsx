@@ -24,6 +24,7 @@ import { MealTotalsCard, MealTotalsCardSkeleton } from '@/features/nutrition/com
 import { UndoToast } from '@/features/nutrition/components/UndoToast';
 import { useItemLabels } from '@/features/nutrition/components/itemLabels';
 import { Reveal, SCREEN_GAP, useWasLoading } from '@/features/nutrition/components/loading';
+import { extrasLine } from '@/features/nutrition/extrasFormat';
 import { defaultFoodName, findSavedByName } from '@/features/nutrition/mealOps';
 import { useUndoToast } from '@/features/nutrition/undo';
 import { useDeleteMealWithUndo } from '@/features/nutrition/useMealActions';
@@ -275,11 +276,12 @@ function MealDetail({
           const badge = labels.badge(item);
           const portion = item.portion_text ?? '';
           const subtitle = [portion, badge].filter(Boolean).join(' · ');
+          const extras = extrasLine(t, f, item);
           return (
             <ListRow
               key={item.id}
               title={item.name}
-              subtitle={subtitle || undefined}
+              subtitle={[subtitle, extras].filter(Boolean).join('\n') || undefined}
               value={t('nutrition:kcalValue', { kcal: f.num(item.kcal) })}
               accessibilityLabel={t('nutrition:detail.itemA11y', {
                 name: item.name,

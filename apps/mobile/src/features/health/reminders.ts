@@ -1,4 +1,4 @@
-import { health } from '@aurafit/core';
+import { health, time } from '@aurafit/core';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
@@ -75,5 +75,75 @@ export async function scheduleWaterReminders(input: {
     ),
   );
   kv.setString(IDS_KEY, JSON.stringify(ids));
+  return ids.length;
+}
+
+const SUPP_IDS_KEY = 'aurafit.supplement-reminder-ids';
+
+/** expo-notifications weekday: 1 = Sunday … 7 = Saturday; ISO: 1 = Monday … 7 = Sunday. */
+export const expoWeekday = (iso: number) => (iso % 7) + 1;
+
+/** Repeating reminders for every dose of every supplement with `remind` on (native only). */
+export async function scheduleSupplementReminders(
+  rows: readonly {
+    name: string;
+    remind: boolean;
+    doses: unknown;
+    weekdays: number[] | null;
+    dose_amount: number;
+    dose_unit: string;
+    archived_at: string | null;
+  }[],
+  text: (
+    row: { name: string; dose_amount: number; dose_unit: string },
+    anchor: health.DoseAnchor,
+  ) => { title: string; body: string },
+): Promise<number> {
+  if (!remindersAvailable) return 0;
+  const raw = kv.getString(SUPP_IDS_KEY);
+  kv.remove(SUPP_IDS_KEY);
+  if (raw) {
+    try {
+      const old = JSON.parse(raw) as string[];
+      await Promise.all(old.map((id) => Notifications.cancelScheduledNotificationAsync(id).catch(() => {})));
+    } catch {
+      // ignore corrupt value
+    }
+  }
+  const active = rows.filter((r) => r.remind && !r.archived_at);
+  if (active.length === 0) return 0;
+  const perm = await Notifications.getPermissionsAsync();
+  if (!perm.granted) {
+    const asked = await Notifications.requestPermissionsAsync();
+    if (!asked.granted) return 0;
+  }
+  const ids: string[] = [];
+  for (const row of active) {
+    const days = health.normalizeWeekdays(row.weekdays);
+    for (const dose of health.parseDoses(row.doses)) {
+      const minutes = time.parseTimeOfDay(dose.time);
+      const hour = Math.floor(minutes / 60);
+      const minute = minutes % 60;
+      const content = { ...text(row, dose.anchor), sound: true };
+      if (!days) {
+        ids.push(
+          await Notifications.scheduleNotificationAsync({
+            content,
+            trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour, minute },
+          }),
+        );
+      } else {
+        for (const d of days) {
+          ids.push(
+            await Notifications.scheduleNotificationAsync({
+              content,
+              trigger: { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, weekday: expoWeekday(d), hour, minute },
+            }),
+          );
+        }
+      }
+    }
+  }
+  kv.setString(SUPP_IDS_KEY, JSON.stringify(ids));
   return ids.length;
 }

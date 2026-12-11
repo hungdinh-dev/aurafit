@@ -58,6 +58,17 @@ Mọi chỉ số sức khoẻ, dù từ nguồn nào, đều đi vào **một d�
 - Bước chân, năng lượng vận động từ Apple Health → hiển thị trên màn Hôm nay và dùng cho mục 7 trong `nutrition.md`.
 - Không nhập tay trong MVP.
 
+## 6. Theo dõi sức khoẻ v2 (12/2026)
+
+Chỉ để theo dõi và định hướng, **không chẩn đoán**. Công thức và nguồn: trang admin "Công thức & nguồn", nhóm *Tim mạch & theo dõi thêm*.
+
+- **Thực phẩm chức năng / thuốc** (`supplements`, `supplement_logs`): tên, liều, 1–6 lần/ngày gắn với mốc (sau ăn sáng…) và giờ nhắc, ngày trong tuần, thành phần, số còn lại. Tick "Đã uống / Bỏ qua"; mức đều đặn 7/30 ngày; báo sắp hết khi ≤ 7 ngày. **Không tính vào điểm ngày** – chỉ hiện danh sách trên Hôm nay. Nhắc giờ: chỉ app native; web chờ Web Push. App không gợi ý sản phẩm hay liều.
+- **Huyết áp** (`health_samples` type `blood_pressure`, value = tâm thu, `metadata.diastolic`): phân độ ESC/ESH 2018, trung bình 7 ngày.
+- **Vòng eo** (type `waist`): ngưỡng IDF 2006 cho người châu Á (nam 90, nữ 80 cm), tỉ lệ eo/chiều cao.
+- **Xét nghiệm** (type `lab_result`, `metadata.test`): cholesterol toàn phần, LDL, HDL, triglycerides, đường huyết đói, HbA1c, acid uric. Lưu một đơn vị chuẩn (mmol/L, %, µmol/L), nhập được mg/dL. Khoảng trên phiếu luôn ưu tiên; nhóm chung theo ATP III (mỡ máu) và ADA (đường huyết).
+- **Tâm trạng** (type `mood`, 1–5 + căng thẳng 1–5) và bài thở chậm 4–6 giây × 6 vòng (quy ước AuraFit, chưa có nguồn).
+- Xuất dữ liệu (`export_my_data`) và xoá tài khoản tự bao gồm hai bảng mới (có `user_id`).
+
 ## Câu hỏi mở
 
 Xem `01-discovery/open-questions.md`: **LS-5**, **LS-6** (sau MVP).

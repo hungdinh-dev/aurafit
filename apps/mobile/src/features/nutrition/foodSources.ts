@@ -29,6 +29,7 @@ export function builtinTrayFood(food: nutrition.BuiltinFood, lang: 'vi' | 'en'):
     source: 'builtin',
     name: lang === 'en' ? food.nameEn : food.name,
     per: nutrition.toNutrients(food),
+    perExtras: nutrition.builtinExtras(food),
     serving: food.serving,
     builtinId: food.id,
   };
@@ -47,8 +48,11 @@ export function savedTrayFood(food: SavedFood, labels: PortionLabels): TrayFood 
     source: 'mine',
     name: decoded.name,
     per: nutrition.toNutrients(food),
+    perExtras: nutrition.toExtras(food),
     serving: decoded.serving ?? defaultServing(labels),
-    parts: combo ? food.saved_food_items.map((p) => ({ name: p.name, per: nutrition.toNutrients(p) })) : null,
+    parts: combo
+      ? food.saved_food_items.map((p) => ({ name: p.name, per: nutrition.toNutrients(p), perExtras: nutrition.toExtras(p) }))
+      : null,
     savedFood: { id: food.id, use_count: food.use_count },
   };
 }
@@ -61,6 +65,7 @@ export function recentTrayFood(item: MealItemRow, saved: readonly SavedFood[] = 
     source: 'recent',
     name: item.name,
     per: nutrition.toNutrients(item),
+    perExtras: nutrition.toExtras(item),
     serving: null,
     logged: { portionText: item.portion_text, quantity: item.quantity > 0 ? item.quantity : 1 },
     savedFood: linked ? { id: linked.id, use_count: linked.use_count } : null,

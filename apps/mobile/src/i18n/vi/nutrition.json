@@ -73,7 +73,8 @@
       "recent": "Món bạn ghi gần đây sẽ hiện ở đây.",
       "frequent": "Món bạn ghi từ 2 lần trở lên sẽ hiện ở đây.",
       "mine": "Chưa có món nào. Tạo món mới hoặc lưu bữa khi xác nhận để dùng lại 1 chạm."
-    }
+    },
+    "categoryCount_other": "{{count}} món"
   },
   "meals": {
     "breakfast": "Bữa sáng",
@@ -272,7 +273,11 @@
     "notFound": "Không tìm thấy bữa này. Có thể bữa đã bị xoá.",
     "loadError": "Không tải được bữa ăn.",
     "saveError": "Không lưu được thay đổi. Thử lại nhé.",
-    "signIn": "Đăng nhập để xem và sửa bữa ăn."
+    "signIn": "Đăng nhập để xem và sửa bữa ăn.",
+    "extrasLine": "Mỡ BH {{sat}} · Cholesterol {{chol}} · Caffeine {{caf}} · Cồn {{alc}}",
+    "extrasG": "{{v}} g",
+    "extrasMg": "{{v}} mg",
+    "unknown": "?"
   },
   "edit": {
     "title": "Sửa món",
@@ -501,5 +506,57 @@
     "saved_other": "Đã ghi {{count}} món vào {{meal}} · {{kcal}} kcal",
     "queued_other": "Không có mạng: {{count}} món sẽ được ghi vào {{meal}} khi có mạng lại.",
     "offlineNote": "Không có mạng: bữa sẽ được lưu khi có mạng lại."
+  },
+  "heart": {
+    "title": "Tim mạch & chất béo",
+    "entry": "Mỡ bão hoà, cholesterol, caffeine, rượu bia",
+    "satFat": "Mỡ bão hoà",
+    "cholesterol": "Cholesterol",
+    "caffeine": "Caffeine",
+    "alcohol": "Rượu bia",
+    "satFatValue": "{{g}} / {{limit}} g",
+    "satFatNoLimit": "{{g}} g",
+    "cholValue": "{{mg}} mg",
+    "cholLimitValue": "{{mg}} / {{limit}} mg",
+    "caffeineValue": "{{mg}} / {{limit}} mg",
+    "alcoholValue": "{{drinks}} ly chuẩn ({{g}} g)",
+    "coverage": "{{known}}/{{count}} món có dữ liệu",
+    "noData": "Chưa có dữ liệu",
+    "oldNote": "Món ghi trước bản cập nhật này hoặc thêm nhanh chưa có số liệu, nên không tính (không phải là 0).",
+    "today": "Hôm nay",
+    "top": "Đóng góp nhiều nhất",
+    "topEmpty": "Chưa có món nào đóng góp.",
+    "topItem": "{{name}}: {{value}}",
+    "week": "7 ngày",
+    "weekHint": "Caffeine trong ngoặc là phần uống sau 14:00; giấc ngủ là đêm hôm đó.",
+    "col": {
+      "day": "Ngày",
+      "sat": "Mỡ BH (g)",
+      "chol": "Chol. (mg)",
+      "caf": "Caffeine (mg)",
+      "alc": "Ly chuẩn",
+      "sleep": "Ngủ"
+    },
+    "cafValue": "{{mg}} ({{late}})",
+    "sleepValue": "{{h}} giờ",
+    "dash": "—",
+    "limit": "Giới hạn cholesterol cá nhân (mg/ngày)",
+    "limitHint": "Không có mức mặc định: hướng dẫn dinh dưỡng Mỹ 2015–2020 đã bỏ mức 300 mg cho mọi người. Đặt nếu bác sĩ dặn.",
+    "limitSave": "Lưu giới hạn",
+    "limitClear": "Bỏ giới hạn",
+    "limitInvalid": "Từ 50 đến 1000 mg",
+    "limitSaved": "Đã lưu giới hạn",
+    "learn": "Nên biết",
+    "fact1": "Cholesterol chỉ có trong thực phẩm động vật (trứng, nội tạng, tôm, mực, thịt mỡ). Cơm, bún, bánh mì, rau, trái cây không chứa cholesterol.",
+    "fact2": "Với phần lớn người, mỡ bão hoà (mỡ động vật, da, bơ, nước cốt dừa, dầu cọ, kem béo) ảnh hưởng LDL nhiều hơn cholesterol trong thức ăn. WHO khuyên mỡ bão hoà dưới 10% năng lượng.",
+    "fact3": "Ăn nhiều đường, tinh bột tinh chế và uống rượu bia có thể làm tăng triglycerid.",
+    "fact4": "Caffeine: tới 400 mg/ngày được EFSA đánh giá là an toàn với người trưởng thành khoẻ mạnh. Uống muộn có thể ảnh hưởng giấc ngủ.",
+    "sources": "Nguồn: WHO (2023), EFSA (2015), Dietary Guidelines for Americans 2015–2020, AHA (2011, triglycerid). Số liệu món có sẵn tính từ USDA FoodData Central.",
+    "labsLink": "Ghi kết quả xét nghiệm mỡ máu",
+    "level": {
+      "ok": "Trong mức",
+      "near": "Gần mức",
+      "over": "Vượt mức"
+    }
   }
 }

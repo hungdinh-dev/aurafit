@@ -4,6 +4,7 @@ import { z } from '@/lib/zod';
 
 export type MealSlot = nutrition.MealSlot;
 export type Nutrients = nutrition.Nutrients;
+export type ExtraNutrients = nutrition.ExtraNutrients;
 
 export const MEAL_SLOTS: readonly MealSlot[] = ['breakfast', 'lunch', 'dinner', 'snack'];
 
@@ -25,9 +26,11 @@ export function slotForTime(minutes: number): MealSlot {
 // ---------------------------------------------------------------------------------------------
 // analyze-meal / analyze-text response (supabase/functions/_shared/ai/types.ts)
 
-const nonNeg = z.preprocess(
-  (v) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, v) : 0),
-  z.number(),
+const nonNeg = z.preprocess((v) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, v) : 0), z.number());
+/** Optional extra nutrient (v2): missing / invalid → null = unknown. */
+const optNonNeg = z.preprocess(
+  (v) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, v) : null),
+  z.number().nullable(),
 );
 const delta = z.number().refine(Number.isFinite);
 
@@ -60,6 +63,10 @@ const ItemSchema = z.object({
   sugar_g: nonNeg,
   fiber_g: nonNeg.optional(),
   sodium_mg: nonNeg.optional(),
+  sat_fat_g: optNonNeg.optional(),
+  cholesterol_mg: optNonNeg.optional(),
+  caffeine_mg: optNonNeg.optional(),
+  alcohol_g: optNonNeg.optional(),
   confidence: z.number().min(0).max(1).nullable().optional(),
 });
 
@@ -85,6 +92,8 @@ export interface DraftItem {
   portionText: string | null;
   /** Base nutrients (quantity 1), before clarifying answers. */
   nutrients: Nutrients;
+  /** Saturated fat, cholesterol, caffeine, alcohol of the same portion (null = unknown). */
+  extras?: ExtraNutrients;
   confidence: number | null;
   barcode?: string | null;
   savedFoodId?: string | null;
@@ -152,6 +161,7 @@ export function draftFromAnalysis(
       name: it.name.slice(0, 120),
       portionText: it.portion_text ?? null,
       nutrients: nutrition.roundNutrients(it),
+      extras: nutrition.toExtras(it),
       confidence: it.confidence ?? null,
       grams: it.grams ?? null,
     })),
@@ -175,6 +185,8 @@ export function defaultAnswers(questions: readonly DraftQuestion[]): Record<stri
 export interface ComputedItem extends DraftItem {
   /** Final nutrients after answers × portion (what is stored in meal_items). */
   final: Nutrients;
+  /** Final extras (null = unknown); see `finalExtrasOf`. */
+  finalExtras: ExtraNutrients;
   /** Applied answers + the item editor's records (`meal_items.clarifications`). */
   clarifications: nutrition.AppliedClarification[];
   /** `meal_items.quantity`. */
@@ -198,10 +210,25 @@ export function computeDraft(
   const items = draft.items.map((item, idx) => ({
     ...item,
     final: nutrition.scaleNutrients(applied.items[idx] ?? item.nutrients, portion),
+    finalExtras: finalExtrasOf(item, applied.items[idx], portion),
     clarifications: [...nutrition.clarificationsForItem(applied.applied, idx), ...(item.edits ?? [])],
     quantity: Math.round((item.quantity ?? 1) * portion * 100) / 100,
   }));
   return { items, totals: nutrition.sumNutrients(items.map((i) => i.final)) };
+}
+
+/**
+ * Extras follow the item: × portion, and × the kcal change of the clarifying answers ("ít dầu"
+ * lowers both) – an estimate, clamped to ¼–4×, since answers only carry kcal / macro deltas.
+ */
+export function finalExtrasOf(
+  item: Pick<DraftItem, 'nutrients' | 'extras'>,
+  answered: Nutrients | undefined,
+  portion: number,
+): ExtraNutrients {
+  const base = item.extras ?? nutrition.unknownExtras();
+  const ratio = answered && item.nutrients.kcal > 0 ? Math.min(4, Math.max(0.25, answered.kcal / item.nutrients.kcal)) : 1;
+  return nutrition.scaleExtras(base, ratio * portion);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -222,15 +249,16 @@ function pruneAnswers(
 }
 
 /** A draft item in `meal_items` shape (what the item editor reads). */
-export type DraftItemRow = Nutrients & {
-  name: string;
-  portion_text: string | null;
-  quantity: number;
-  clarifications: nutrition.AppliedClarification[];
-  confidence: number | null;
-  saved_food_id: string | null;
-  grams: number | null;
-};
+export type DraftItemRow = Nutrients &
+  ExtraNutrients & {
+    name: string;
+    portion_text: string | null;
+    quantity: number;
+    clarifications: nutrition.AppliedClarification[];
+    confidence: number | null;
+    saved_food_id: string | null;
+    grams: number | null;
+  };
 
 /** Item `index` as the item editor sees it: answers applied, records for `meal_items.clarifications`. */
 export function draftItemRow(
@@ -243,6 +271,7 @@ export function draftItemRow(
   const computed = computeDraft(draft, answers).items[index]!;
   return {
     ...computed.final,
+    ...computed.finalExtras,
     name: item.name,
     portion_text: item.portionText,
     quantity: item.quantity ?? 1,
@@ -291,6 +320,10 @@ export interface BarcodeRowLike {
   sugar_g_100g: number | null;
   fiber_g_100g: number | null;
   sodium_mg_100g: number | null;
+  sat_fat_g_100g?: number | null;
+  cholesterol_mg_100g?: number | null;
+  caffeine_mg_100g?: number | null;
+  alcohol_g_100g?: number | null;
 }
 
 /** Per-100 g barcode row → nutrients for `grams` grams. */
@@ -304,6 +337,19 @@ export function barcodeNutrients(p: BarcodeRowLike, grams: number): Nutrients {
       sugar_g: p.sugar_g_100g,
       fiber_g: p.fiber_g_100g,
       sodium_mg: p.sodium_mg_100g,
+    },
+    Math.max(0, grams) / 100,
+  );
+}
+
+/** Per-100 g barcode extras → extras for `grams` grams (unknown stays unknown). */
+export function barcodeExtras(p: BarcodeRowLike, grams: number): ExtraNutrients {
+  return nutrition.scaleExtras(
+    {
+      sat_fat_g: p.sat_fat_g_100g,
+      cholesterol_mg: p.cholesterol_mg_100g,
+      caffeine_mg: p.caffeine_mg_100g,
+      alcohol_g: p.alcohol_g_100g,
     },
     Math.max(0, grams) / 100,
   );

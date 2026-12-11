@@ -1,5 +1,5 @@
 import { nutrition, time } from '@aurafit/core';
-import { useRouter } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
@@ -16,7 +16,10 @@ import { localToday } from '@/features/coach/lib/clock';
 import { useFormat } from '@/features/coach/lib/format';
 import { asMealSlot } from '@/features/nutrition/analysis';
 import { useFreeDays, weekOf } from '@/features/nutrition/api';
+import { FoodThumb } from '@/features/nutrition/components/FoodThumb';
 import { MealRow } from '@/features/nutrition/components/MealRow';
+import { mainItemOf } from '@/features/nutrition/foodVisual';
+import { builtinFoodIdOf } from '@/features/nutrition/itemEdit';
 import { UndoToast } from '@/features/nutrition/components/UndoToast';
 import { useDayNutrition } from '@/features/nutrition/useDayNutrition';
 import { useDeleteMealWithUndo } from '@/features/nutrition/useMealActions';
@@ -159,10 +162,19 @@ export default function DiaryScreen() {
                   const kcal = meal.meal_items.reduce((s, i) => s + i.kcal, 0);
                   const names =
                     meal.meal_items.map((i) => i.name).join(', ') || t(`nutrition:meals.${asMealSlot(meal.meal_slot)}`);
+                  const main = mainItemOf(meal.meal_items);
                   return (
                     <MealRow
                       key={meal.id}
                       title={names}
+                      thumb={
+                        <FoodThumb
+                          name={main?.name ?? names}
+                          builtinId={main ? builtinFoodIdOf(main.clarifications) : null}
+                          photoPath={meal.photo_path}
+                          size={44}
+                        />
+                      }
                       subtitle={t('nutrition:diary.mealMeta', {
                         time: f.clock(meal.eaten_at),
                         source: t(`nutrition:sources.${sourceKey(meal.source)}`),
@@ -211,6 +223,14 @@ export default function DiaryScreen() {
             trailing={freeDayLoading ? <SkeletonText variant="subheadline" width={56} /> : undefined}
             chevron
             onPress={() => router.push('/diary/free-day')}
+          />
+          <ListRow
+            icon="heart.fill"
+            iconColor={colors.icon.red}
+            title={t('nutrition:heart.title')}
+            subtitle={t('nutrition:heart.entry')}
+            chevron
+            onPress={() => router.push('/food/heart' as Href)}
           />
         </GroupedList>
       </Screen>

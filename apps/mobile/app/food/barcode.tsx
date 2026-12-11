@@ -7,7 +7,7 @@ import { Platform, StyleSheet, View } from 'react-native';
 import { BackHeader } from '@/features/coach/components/BackHeader';
 import { localNowMin } from '@/features/coach/lib/clock';
 import { useFormat } from '@/features/coach/lib/format';
-import { asMealSlot, barcodeNutrients, slotForTime } from '@/features/nutrition/analysis';
+import { asMealSlot, barcodeExtras, barcodeNutrients, slotForTime } from '@/features/nutrition/analysis';
 import { useBarcodeProduct, useSaveMeal } from '@/features/nutrition/api';
 import { useBarcodeDecoderReady } from '@/features/nutrition/barcodeDecoder';
 import { normalizeBarcode } from '@/features/nutrition/barcodeInput';
@@ -123,6 +123,8 @@ export default function BarcodeScreen() {
             portionText: t('nutrition:grams', { g: f.num(grams) }),
             nutrients: n,
             final: n,
+            extras: barcodeExtras(p, grams),
+            finalExtras: barcodeExtras(p, grams),
             confidence: null,
             barcode: p.barcode,
             clarifications: [],

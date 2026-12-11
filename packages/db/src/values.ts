@@ -2,9 +2,21 @@
 
 /** Allowed values of `text` columns constrained by CHECK (col IN (...)) – the DB uses text + check instead of enums. */
 export const DbValues = {
+  account_deletions: {
+    status: ['scheduled', 'cancelled', 'completed'],
+  },
+  admin_users: {
+    role: ['owner', 'admin', 'content_editor', 'analyst', 'support'],
+  },
   ai_requests: {
     kind: ['meal_image', 'meal_text', 'reanalyze'],
     status: ['ok', 'error', 'quota_exceeded'],
+  },
+  app_config_drafts: {
+    key: ['survey', 'theme'],
+  },
+  app_config_versions: {
+    key: ['survey', 'theme'],
   },
   badges: {
     rarity: ['common', 'rare', 'epic', 'legendary'],
@@ -20,6 +32,10 @@ export const DbValues = {
   coach_state: {
     aura_tier: ['gray', 'green', 'blue', 'purple', 'gold', 'red'],
     mood: ['radiant', 'sleepy', 'thirsty', 'hungry', 'fired_up', 'sad', 'neutral'],
+  },
+  consent_records: {
+    purpose: ['health_data', 'ai_photo_analysis', 'ai_quality_research', 'analytics', 'story_sharing', 'marketing'],
+    source: ['onboarding', 'settings', 'prompt'],
   },
   daily_scores: {
     result: ['excellent', 'pass', 'fail'],
@@ -46,6 +62,11 @@ export const DbValues = {
     mechanic: ['compound', 'isolation'],
     movement_pattern: ['push_h', 'push_v', 'pull_h', 'pull_v', 'squat', 'hinge', 'lunge', 'core', 'carry'],
   },
+  feedback: {
+    kind: ['idea', 'bug', 'ai_wrong'],
+    locale: ['vi', 'en'],
+    platform: ['ios', 'android', 'web'],
+  },
   free_days: {
     kind: ['quota', 'shield'],
   },
@@ -58,8 +79,21 @@ export const DbValues = {
   },
   health_samples: {
     source: ['manual', 'apple_health', 'garmin', 'google_fit'],
-    type: ['weight', 'water', 'sleep_session', 'steps', 'active_energy', 'resting_hr'],
-    unit: ['kg', 'ml', 'min', 'count', 'kcal', 'bpm'],
+    type: [
+      'weight',
+      'water',
+      'sleep_session',
+      'steps',
+      'active_energy',
+      'resting_hr',
+      'cardio_session',
+      'heart_rate',
+      'blood_pressure',
+      'waist',
+      'lab_result',
+      'mood',
+    ],
+    unit: ['kg', 'ml', 'min', 'count', 'kcal', 'bpm', 'mmHg', 'cm', 'mmol/L', '%', 'umol/L', 'score'],
   },
   meal_entries: {
     meal_slot: ['breakfast', 'lunch', 'dinner', 'snack'],
@@ -114,6 +148,16 @@ export const DbValues = {
   },
   stat_snapshots: {
     stat: ['diet_discipline', 'protein', 'sleep', 'water', 'training', 'strength', 'body_progress', 'self_growth'],
+  },
+  supplement_logs: {
+    status: ['taken', 'skipped'],
+  },
+  supplements: {
+    dose_unit: ['capsule', 'tablet', 'sachet', 'ml', 'drop', 'scoop', 'other'],
+    kind: ['supplement', 'medicine'],
+  },
+  survey_responses: {
+    mode: ['onboarding', 'redo'],
   },
   task_definitions: {
     auto_source: ['steps', 'wake_before'],

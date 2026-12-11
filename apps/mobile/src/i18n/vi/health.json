@@ -44,11 +44,26 @@
     "body": "AuraFit chỉ đọc dữ liệu để tự điền và tính điểm. Không ghi đè dữ liệu sức khoẻ của bạn.",
     "readTitle": "Cho phép đọc",
     "types": {
-      "sleep": { "name": "Giấc ngủ", "use": "Tự điền giờ ngủ, giờ dậy" },
-      "steps": { "name": "Bước chân", "use": "Nhiệm vụ 8.000 bước" },
-      "active_energy": { "name": "Năng lượng vận động", "use": "Cộng kcal ngày vận động nhiều" },
-      "weight": { "name": "Cân nặng", "use": "Từ cân thông minh" },
-      "resting_hr": { "name": "Nhịp tim nghỉ", "use": "Điểm sẵn sàng tập" }
+      "sleep": {
+        "name": "Giấc ngủ",
+        "use": "Tự điền giờ ngủ, giờ dậy"
+      },
+      "steps": {
+        "name": "Bước chân",
+        "use": "Nhiệm vụ 8.000 bước"
+      },
+      "active_energy": {
+        "name": "Năng lượng vận động",
+        "use": "Cộng kcal ngày vận động nhiều"
+      },
+      "weight": {
+        "name": "Cân nặng",
+        "use": "Từ cân thông minh"
+      },
+      "resting_hr": {
+        "name": "Nhịp tim nghỉ",
+        "use": "Điểm sẵn sàng tập"
+      }
     },
     "priority": "Khi trùng dữ liệu, AuraFit ưu tiên số từ thiết bị hơn số nhập tay.",
     "allow": "Cho phép truy cập",
@@ -70,7 +85,13 @@
   },
   "entry": {
     "cardio": "Cardio & nhịp tim",
-    "cardioSubtitle": "Chạy, đi bộ, đạp xe và nhịp tim nghỉ"
+    "cardioSubtitle": "Chạy, đi bộ, đạp xe và nhịp tim nghỉ",
+    "supplements": "Thực phẩm chức năng",
+    "supplementsSubtitle": "Lịch uống, đánh dấu đã uống, còn bao nhiêu viên",
+    "measures": "Huyết áp, vòng eo, xét nghiệm",
+    "measuresSubtitle": "Mỡ máu, đường huyết, HbA1c, acid uric",
+    "mood": "Tâm trạng & bài thở",
+    "moodSubtitle": "Check-in 1–5, căng thẳng, thở chậm 1 phút"
   },
   "activity": {
     "run": "Chạy bộ",
@@ -241,5 +262,240 @@
     "serverOutdated": "Máy chủ AuraFit chưa được cập nhật để lưu cardio, nên buổi tập chưa được lưu. Hãy thử lại sau khi máy chủ được cập nhật.",
     "saveError": "Không lưu được. Kiểm tra kết nối rồi thử lại.",
     "notSignedIn": "Đăng nhập để lưu buổi tập."
+  },
+  "supp": {
+    "title": "Thực phẩm chức năng",
+    "disclaimer": "AuraFit chỉ ghi lại lịch bạn đã chọn, không gợi ý sản phẩm hay liều. Hỏi bác sĩ hoặc dược sĩ trước khi bắt đầu, đổi hoặc ngừng.",
+    "today": "Hôm nay",
+    "todayCount": "{{taken}}/{{total}} liều",
+    "noneToday": "Hôm nay không có liều nào theo lịch.",
+    "emptyTitle": "Chưa có thực phẩm chức năng nào",
+    "emptyBody": "Thêm thứ bạn đang uống (ví dụ omega-3, 2 lần/ngày sau bữa ăn) để đánh dấu mỗi ngày.",
+    "add": "Thêm thực phẩm chức năng",
+    "take": "Đã uống",
+    "skip": "Bỏ qua",
+    "skipped": "Đã bỏ qua",
+    "undo": "Hoàn tác",
+    "takeA11y": "Đánh dấu đã uống {{name}}, {{anchor}}",
+    "skipA11y": "Bỏ qua {{name}}, {{anchor}}",
+    "undoA11y": "Hoàn tác {{name}}, {{anchor}}",
+    "doseLine": "{{dose}} · {{anchor}} · {{time}}",
+    "stats": "Mức độ đều đặn",
+    "rate7": "7 ngày",
+    "rate30": "30 ngày",
+    "streak": "Chuỗi đủ liều",
+    "streakValue_other": "{{count}} ngày",
+    "rateValue": "{{pct}}%",
+    "rateNone": "—",
+    "rateHint": "Tính trên số liều theo lịch kể từ ngày thêm. Không tính vào điểm ngày.",
+    "list": "Đang uống",
+    "perDay_other": "{{count}} lần/ngày",
+    "weekdaysOnly": "chỉ {{days}}",
+    "ingredientsPerDay": "{{list}} mỗi ngày",
+    "stockLeft": "Còn {{left}} {{unit}} · khoảng {{days}} ngày",
+    "stockLow": "Sắp hết: còn {{left}} {{unit}} (~{{days}} ngày)",
+    "stockUnknown": "Chưa nhập số lượng còn lại",
+    "remindNative": "Nhắc theo giờ của từng liều nếu bạn bật nhắc trong mục sửa.",
+    "remindWeb": "Trên web chưa nhắc được; ứng dụng iPhone sẽ nhắc theo giờ. Nhắc trên web sẽ có sau.",
+    "loadError": "Không tải được danh sách.",
+    "saveError": "Chưa lưu được, thử lại.",
+    "reminderTitle": "Đến giờ uống {{name}}",
+    "reminderBody": "{{dose}} · {{anchor}}",
+    "kind": {
+      "supplement": "Thực phẩm chức năng",
+      "medicine": "Thuốc"
+    },
+    "doseValue": "{{amount}} {{unit}}",
+    "unit": {
+      "capsule_other": "viên nang",
+      "tablet_other": "viên nén",
+      "sachet_other": "gói",
+      "ml_other": "ml",
+      "drop_other": "giọt",
+      "scoop_other": "muỗng",
+      "other_other": "liều"
+    },
+    "anchor": {
+      "wake_up": "Khi thức dậy",
+      "before_breakfast": "Trước ăn sáng",
+      "after_breakfast": "Sau ăn sáng",
+      "before_lunch": "Trước ăn trưa",
+      "after_lunch": "Sau ăn trưa",
+      "afternoon": "Buổi chiều",
+      "before_dinner": "Trước ăn tối",
+      "after_dinner": "Sau ăn tối",
+      "bedtime": "Trước khi ngủ"
+    },
+    "form": {
+      "newTitle": "Thêm thực phẩm chức năng",
+      "editTitle": "Sửa",
+      "name": "Tên",
+      "namePlaceholder": "Ví dụ: Omega-3",
+      "kind": "Loại",
+      "dose": "Mỗi lần uống",
+      "when": "Uống khi nào",
+      "whenHint": "Chọn 1–6 lần trong ngày. Giờ dùng để nhắc và sắp thứ tự.",
+      "time": "Giờ – {{anchor}}",
+      "timeInvalid": "Giờ dạng HH:MM, ví dụ 07:30",
+      "days": "Ngày uống",
+      "everyDay": "Mỗi ngày",
+      "ingredients": "Thành phần mỗi liều (không bắt buộc)",
+      "ingredientsHint": "Ghi theo nhãn sản phẩm, ví dụ EPA 180 mg, DHA 120 mg.",
+      "ingredientName": "Thành phần",
+      "ingredientAmount": "Lượng",
+      "addIngredient": "Thêm thành phần",
+      "removeIngredient": "Xoá {{name}}",
+      "stock": "Số lượng còn lại (không bắt buộc)",
+      "stockHint": "Đếm lùi theo mỗi liều đã uống để báo khi sắp hết.",
+      "remind": "Nhắc uống",
+      "remindWebOff": "Chưa có trên web",
+      "note": "Ghi chú",
+      "save": "Lưu",
+      "stop": "Ngừng uống",
+      "stopTitle": "Ngừng {{name}}?",
+      "stopBody": "Lịch sử đã uống vẫn được giữ. Từ hôm nay không còn hiện trong danh sách.",
+      "nameRequired": "Nhập tên",
+      "doseRequired": "Chọn ít nhất một lần uống",
+      "notFound": "Không tìm thấy mục này."
+    }
+  },
+  "measures": {
+    "title": "Chỉ số sức khoẻ",
+    "tabs": {
+      "bp": "Huyết áp",
+      "waist": "Vòng eo",
+      "labs": "Xét nghiệm"
+    },
+    "disclaimer": "Chỉ để theo dõi, không phải chẩn đoán. Kết quả bất thường cần bác sĩ đọc.",
+    "save": "Lưu",
+    "saved": "Đã lưu",
+    "saveError": "Chưa lưu được, thử lại.",
+    "history": "Lịch sử",
+    "empty": "Chưa có lần đo nào.",
+    "deleteTitle": "Xoá lần đo này?",
+    "deleteError": "Không xoá được.",
+    "deleteA11y": "Xoá lần đo {{value}} ngày {{date}}",
+    "date": "Ngày đo (YYYY-MM-DD)",
+    "dateInvalid": "Ngày dạng YYYY-MM-DD, không ở tương lai",
+    "bp": {
+      "systolic": "Tâm thu (số trên)",
+      "diastolic": "Tâm trương (số dưới)",
+      "pulse": "Mạch (không bắt buộc)",
+      "invalid": "Kiểm tra lại: tâm thu 50–300, tâm trương 30–200, tâm thu lớn hơn tâm trương.",
+      "value": "{{sys}}/{{dia}} mmHg",
+      "pulseValue": "mạch {{pulse}}",
+      "avg7": "Trung bình 7 ngày: {{sys}}/{{dia}} mmHg ({{count}} lần)",
+      "basis": "Phân loại theo ESC/ESH 2018 (đo tại phòng khám). Đo tại nhà nên đo vài ngày rồi lấy trung bình.",
+      "cat": {
+        "optimal": "Tối ưu",
+        "normal": "Bình thường",
+        "high_normal": "Bình thường cao",
+        "grade1": "Tăng huyết áp độ 1",
+        "grade2": "Tăng huyết áp độ 2",
+        "grade3": "Tăng huyết áp độ 3"
+      }
+    },
+    "waist": {
+      "input": "Vòng eo (cm)",
+      "invalid": "Vòng eo từ 30 đến 250 cm.",
+      "value": "{{cm}} cm",
+      "above": "Từ ngưỡng {{cutoff}} cm trở lên",
+      "below": "Dưới ngưỡng {{cutoff}} cm",
+      "noSex": "Thêm giới tính trong hồ sơ để so với ngưỡng.",
+      "ratio": "Vòng eo / chiều cao: {{ratio}}",
+      "basis": "Ngưỡng IDF 2006 cho người châu Á: nam 90 cm, nữ 80 cm. Đo ngang rốn, cuối thì thở ra."
+    },
+    "labs": {
+      "test": "Xét nghiệm",
+      "value": "Kết quả",
+      "unit": "Đơn vị",
+      "refLow": "Ngưỡng dưới trên phiếu",
+      "refHigh": "Ngưỡng trên trên phiếu",
+      "refHint": "Không bắt buộc, cùng đơn vị với kết quả. Ngưỡng in trên phiếu luôn được ưu tiên.",
+      "lab": "Nơi xét nghiệm (không bắt buộc)",
+      "invalid": "Kết quả ngoài khoảng hợp lý cho xét nghiệm này, kiểm tra lại đơn vị.",
+      "latest": "Kết quả gần nhất",
+      "resultValue": "{{value}} {{unit}}",
+      "flag": {
+        "low": "Thấp hơn ngưỡng phiếu",
+        "in_range": "Trong ngưỡng phiếu",
+        "high": "Cao hơn ngưỡng phiếu"
+      },
+      "basis": {
+        "atp3": "Phân loại chung theo NCEP ATP III (2002).",
+        "ada": "Phân loại chung theo ADA, Standards of Care (một lần xét nghiệm chưa đủ để chẩn đoán)."
+      },
+      "level": {
+        "desirable": "Mức mong muốn",
+        "optimal": "Tối ưu",
+        "near_optimal": "Gần tối ưu",
+        "normal": "Bình thường",
+        "borderline": "Giới hạn cao",
+        "high": "Cao",
+        "very_high": "Rất cao",
+        "low": "Thấp",
+        "protective": "Cao (tốt)",
+        "prediabetes": "Ngưỡng tiền đái tháo đường",
+        "diabetes_range": "Ngưỡng đái tháo đường, cần bác sĩ xác nhận"
+      },
+      "nonHdl": "Non-HDL (toàn phần − HDL): {{value}} mmol/L",
+      "intake": "Ăn uống 30 ngày trước xét nghiệm: mỡ bão hoà TB {{sat}} g/ngày, cholesterol TB {{chol}} mg/ngày ({{days}} ngày có ghi).",
+      "intakeNone": "Chưa có nhật ký ăn 30 ngày trước xét nghiệm để so.",
+      "name": {
+        "total_cholesterol": "Cholesterol toàn phần",
+        "ldl": "LDL-C",
+        "hdl": "HDL-C",
+        "triglycerides": "Triglycerid",
+        "fasting_glucose": "Glucose lúc đói",
+        "hba1c": "HbA1c",
+        "uric_acid": "Acid uric"
+      }
+    }
+  },
+  "mood": {
+    "title": "Tâm trạng & bài thở",
+    "checkIn": "Bây giờ bạn thấy thế nào?",
+    "moodLabel": {
+      "1": "Rất tệ",
+      "2": "Không ổn",
+      "3": "Bình thường",
+      "4": "Ổn",
+      "5": "Rất tốt"
+    },
+    "stress": "Mức căng thẳng",
+    "stressLabel": {
+      "1": "Thư thái",
+      "2": "Nhẹ",
+      "3": "Vừa",
+      "4": "Nhiều",
+      "5": "Rất nhiều"
+    },
+    "note": "Ghi chú (không bắt buộc)",
+    "save": "Lưu check-in",
+    "saved": "Đã lưu check-in",
+    "saveError": "Chưa lưu được, thử lại.",
+    "week": "7 ngày qua",
+    "avg": "Tâm trạng TB {{mood}}/5 · căng thẳng TB {{stress}}/5",
+    "avgNoStress": "Tâm trạng TB {{mood}}/5",
+    "empty": "Chưa có check-in nào trong 7 ngày.",
+    "dayValue": "{{mood}}/5",
+    "dayStress": "căng thẳng {{stress}}/5",
+    "breath": {
+      "title": "Thở chậm 1 phút",
+      "body": "Hít vào 4 giây, thở ra 6 giây, 6 lượt. Dừng lại nếu thấy chóng mặt.",
+      "start": "Bắt đầu",
+      "stop": "Dừng",
+      "inhale": "Hít vào",
+      "exhale": "Thở ra",
+      "done": "Xong. Bạn có thể check-in lại.",
+      "round": "Lượt {{round}}/{{rounds}}"
+    },
+    "help": "Nếu bạn thấy buồn hoặc căng thẳng kéo dài, hãy nói với người thân hoặc gặp bác sĩ/chuyên gia tâm lý. AuraFit không thay thế hỗ trợ chuyên môn."
+  },
+  "today": {
+    "supplements": "Thực phẩm chức năng",
+    "supplementsValue": "{{taken}}/{{total}}",
+    "supplementsNext": "Tiếp theo: {{name}} · {{anchor}}",
+    "supplementsDone": "Đã uống đủ hôm nay"
   }
 }

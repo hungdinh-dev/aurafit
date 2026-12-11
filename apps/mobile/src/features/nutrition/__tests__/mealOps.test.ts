@@ -19,7 +19,19 @@ import { UNDO_MS, useUndoToast } from '../undo';
 type Meal = Tables<'meal_entries'> & { meal_items: Tables<'meal_items'>[] };
 type Saved = Tables<'saved_foods'> & { saved_food_items: Tables<'saved_food_items'>[] };
 
-const N = { kcal: 0, protein_g: 0, carb_g: 0, fat_g: 0, sugar_g: 0, fiber_g: 0, sodium_mg: 0 };
+const N = {
+  kcal: 0,
+  protein_g: 0,
+  carb_g: 0,
+  fat_g: 0,
+  sugar_g: 0,
+  fiber_g: 0,
+  sodium_mg: 0,
+  sat_fat_g: null,
+  cholesterol_mg: null,
+  caffeine_mg: null,
+  alcohol_g: null,
+};
 
 function item(id: string, name: string, kcal: number, extra: Partial<Tables<'meal_items'>> = {}): Tables<'meal_items'> {
   return {

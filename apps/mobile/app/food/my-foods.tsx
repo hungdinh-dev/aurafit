@@ -22,10 +22,11 @@ import {
   type SavedFood,
 } from '@/features/nutrition/api';
 import { FoodRow, FoodRowSkeleton } from '@/features/nutrition/components/FoodRow';
+import { FoodThumb } from '@/features/nutrition/components/FoodThumb';
 import { UndoToast } from '@/features/nutrition/components/UndoToast';
 import { useItemLabels } from '@/features/nutrition/components/itemLabels';
 import { Reveal, SCREEN_GAP, useWasLoading } from '@/features/nutrition/components/loading';
-import { editStateFromRow, itemPatch } from '@/features/nutrition/itemEdit';
+import { builtinFoodIdOf, editStateFromRow, itemPatch } from '@/features/nutrition/itemEdit';
 import {
   findSavedByName,
   lastMealInSlot,
@@ -392,6 +393,7 @@ export default function MyFoodsScreen() {
                         <FoodRow
                           key={r.item.id}
                           title={r.item.name}
+                          thumb={<FoodThumb name={r.item.name} builtinId={builtinFoodIdOf(r.item.clarifications)} />}
                           subtitle={subtitle}
                           meta={
                             r.item.portion_text
@@ -415,6 +417,7 @@ export default function MyFoodsScreen() {
                       <FoodRow
                         key={food.id}
                         title={food.name}
+                        thumb={<FoodThumb name={food.name} />}
                         subtitle={
                           isCombo(food)
                             ? [food.saved_food_items.map((p) => p.name).join(', '), foodSubtitle(food)]

@@ -2,7 +2,7 @@
 // change and re-run the 30–50 photo Vietnamese evaluation set (implementation-plan.md, spike AI).
 import type { Locale, MealSlot } from '../ai/types.ts';
 
-export const MEAL_PROMPT_VERSION = 'meal-v1';
+export const MEAL_PROMPT_VERSION = 'meal-v2';
 
 const SLOT_LABEL: Record<MealSlot, string> = {
   breakfast: 'breakfast',
@@ -24,6 +24,11 @@ Return ONLY one JSON object that matches the response schema. No markdown, no pr
 - Nutrients are for the ESTIMATED PORTION shown/described, not per 100 g:
   kcal, protein_g, carb_g, fat_g, sugar_g (total sugars incl. added sugar, condensed milk, syrups),
   fiber_g, sodium_mg (a rough estimate; broth, fish sauce, soy sauce and pickles dominate).
+- Also estimate, for the same portion: sat_fat_g (saturated fat: fatty meat, skin, lard, butter,
+  coconut milk, palm-oil fried food, creamer), cholesterol_mg (only animal foods: eggs ≈ 185 mg per
+  chicken egg, organ meats, shrimp, squid, fatty meat; plant foods have 0), caffeine_mg (coffee, tea,
+  matcha, cola, energy drinks, chocolate; 0 otherwise), alcohol_g (grams of pure alcohol: beer, wine,
+  spirits; 0 for non-alcoholic items). Use null only when you truly cannot tell.
 - grams = estimated edible weight of the portion (drinks: ml ≈ g).
 - portion_text = natural portion in ${lang}, e.g. ${locale === 'vi' ? '"1 tô vừa (~550 g)", "1 ổ", "1 ly 500 ml", "1 đĩa"' : '"1 medium bowl (~550 g)", "1 loaf", "1 cup 500 ml", "1 plate"'}.
 - name and portion_text in ${lang}; name_en always in English.
@@ -97,11 +102,46 @@ export const MEAL_RESPONSE_SCHEMA = {
           sugar_g: { type: 'NUMBER' },
           fiber_g: { type: 'NUMBER' },
           sodium_mg: { type: 'NUMBER' },
+          sat_fat_g: { type: 'NUMBER', nullable: true },
+          cholesterol_mg: { type: 'NUMBER', nullable: true },
+          caffeine_mg: { type: 'NUMBER', nullable: true },
+          alcohol_g: { type: 'NUMBER', nullable: true },
           confidence: { type: 'NUMBER' },
         },
-        required: ['name', 'portion_text', 'kcal', 'protein_g', 'carb_g', 'fat_g', 'sugar_g', 'fiber_g', 'sodium_mg', 'confidence'],
-        propertyOrdering: ['name', 'name_en', 'portion_text', 'grams', 'kcal', 'protein_g', 'carb_g', 'fat_g',
-          'sugar_g', 'fiber_g', 'sodium_mg', 'confidence'],
+        required: [
+          'name',
+          'portion_text',
+          'kcal',
+          'protein_g',
+          'carb_g',
+          'fat_g',
+          'sugar_g',
+          'fiber_g',
+          'sodium_mg',
+          'sat_fat_g',
+          'cholesterol_mg',
+          'caffeine_mg',
+          'alcohol_g',
+          'confidence',
+        ],
+        propertyOrdering: [
+          'name',
+          'name_en',
+          'portion_text',
+          'grams',
+          'kcal',
+          'protein_g',
+          'carb_g',
+          'fat_g',
+          'sugar_g',
+          'fiber_g',
+          'sodium_mg',
+          'sat_fat_g',
+          'cholesterol_mg',
+          'caffeine_mg',
+          'alcohol_g',
+          'confidence',
+        ],
       },
     },
     overall_confidence: { type: 'NUMBER' },

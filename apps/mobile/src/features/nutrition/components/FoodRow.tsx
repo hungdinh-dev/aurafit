@@ -8,6 +8,8 @@ import { useFocusRing } from './focusRing';
 
 export type FoodRowProps = {
   title: string;
+  /** Leading picture (`FoodThumb`). */
+  thumb?: React.ReactNode;
   /** e.g. "Dùng 12 lần · hay ăn bữa sáng". */
   subtitle?: string;
   /** e.g. "1 phần · 180 kcal". */
@@ -28,18 +30,7 @@ export type FoodRowProps = {
  * A My-foods / recent row (screen 63): the row adds one portion ("+" shows it), the separate "…"
  * button opens the other actions – visible on every platform, no swipe needed.
  */
-export function FoodRow({
-  title,
-  subtitle,
-  meta,
-  tag,
-  onAdd,
-  addLabel,
-  onMore,
-  moreLabel,
-  busy,
-  disabled,
-}: FoodRowProps) {
+export function FoodRow({ title, thumb, subtitle, meta, tag, onAdd, addLabel, onMore, moreLabel, busy, disabled }: FoodRowProps) {
   const { colors } = useTheme();
   const [hovered, setHovered] = useState(false);
   const ring = useFocusRing(colors.tint);
@@ -68,6 +59,7 @@ export function FoodRow({
           },
           ring.style,
         ]}>
+        {thumb}
         <View style={styles.texts}>
           <Text variant="body" numberOfLines={2}>
             {title}

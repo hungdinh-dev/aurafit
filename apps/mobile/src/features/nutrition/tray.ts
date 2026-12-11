@@ -21,12 +21,14 @@ export interface TrayFood {
   name: string;
   /** Nutrients of ONE serving (factor 1). Combos: the totals of `parts`. */
   per: nutrition.Nutrients;
+  /** Saturated fat / cholesterol / caffeine / alcohol of one serving (null = unknown; missing = all unknown). */
+  perExtras?: nutrition.ExtraNutrients;
   /** Serving of a database / custom / saved food; null for a recent item (see `logged`). */
   serving: nutrition.ServingSize | null;
   /** A recent item: one "serving" = the portion as it was logged (text + quantity). */
   logged?: { portionText: string | null; quantity: number } | null;
   /** Combo of My foods: saved as one meal item per part. */
-  parts?: readonly { name: string; per: nutrition.Nutrients }[] | null;
+  parts?: readonly { name: string; per: nutrition.Nutrients; perExtras?: nutrition.ExtraNutrients }[] | null;
   /** My foods row whose use is counted when the meal is saved. */
   savedFood?: { id: string; use_count: number } | null;
   barcode?: string | null;
@@ -124,6 +126,18 @@ export function itemNutrients(item: Pick<TrayItem, 'food' | 'mode' | 'amount'>):
   return nutrition.scaleNutrients(item.food.per, f);
 }
 
+/** Extras of a tray item (same factor as `itemNutrients`). */
+export function itemExtras(item: Pick<TrayItem, 'food' | 'mode' | 'amount'>): nutrition.ExtraNutrients {
+  const servings = servingsOf(item);
+  const f = Number.isFinite(servings) ? Math.max(0, servings) : 0;
+  if (isCombo(item.food)) {
+    return nutrition.sumExtrasStrict(
+      item.food.parts!.map((p) => nutrition.scaleExtras(p.perExtras ?? nutrition.unknownExtras(), f)),
+    );
+  }
+  return nutrition.scaleExtras(item.food.perExtras ?? nutrition.unknownExtras(), f);
+}
+
 export function trayTotals(items: readonly TrayItem[]): nutrition.Nutrients {
   return nutrition.sumNutrients(items.map(itemNutrients));
 }
@@ -203,10 +217,12 @@ export function trayToMealItems(items: readonly TrayItem[], labels: PortionLabel
       const f = servingsOf(item);
       return food.parts!.map((p) => {
         const n = nutrition.scaleNutrients(p.per, f);
-        return { ...base, name: p.name.slice(0, 120), portionText: null, nutrients: n, final: n };
+        const x = nutrition.scaleExtras(p.perExtras ?? nutrition.unknownExtras(), f);
+        return { ...base, name: p.name.slice(0, 120), portionText: null, nutrients: n, final: n, extras: x, finalExtras: x };
       });
     }
     const n = itemNutrients(item);
+    const x = itemExtras(item);
     const g = gramsPerServing(food);
     return [
       {
@@ -215,6 +231,8 @@ export function trayToMealItems(items: readonly TrayItem[], labels: PortionLabel
         portionText: portionTextOf(item, labels),
         nutrients: n,
         final: n,
+        extras: x,
+        finalExtras: x,
         grams: g != null ? Math.round(servingsOf(item) * g) : null,
       },
     ];

@@ -1,5 +1,5 @@
 import { coach, health, time } from '@aurafit/core';
-import { useRouter } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, RefreshControl, StyleSheet, View } from 'react-native';
@@ -13,6 +13,7 @@ import { useFormat } from '@/features/coach/lib/format';
 import { useTodayReadiness } from '@/features/coach/useTodayReadiness';
 import { useTodayScore } from '@/features/coach/useTodayScore';
 import { useAddWater } from '@/features/health/api';
+import { TodaySupplementsRow, useTodaySupplements } from '@/features/health/components/TodaySupplementsRow';
 import { slotForTime } from '@/features/nutrition/analysis';
 import { useSavedFoods } from '@/features/nutrition/api';
 import { NutritionCard } from '@/features/nutrition/components/NutritionCard';
@@ -79,6 +80,7 @@ export default function TodayScreen() {
   const taskLogs = useTaskLogs(today);
   const scoreRing = useFocusRing(colors.tint);
   const [pulling, setPulling] = useState(false);
+  const supplementsToday = useTodaySupplements(today, nowMin);
 
   const character = profile.data?.character === 'mira' ? 'mira' : 'kai';
   const charName = profile.data?.character_name ?? (character === 'mira' ? 'Mira' : 'Kai');
@@ -371,6 +373,14 @@ export default function TodayScreen() {
           chevron
           onPress={() => router.push('/tasks')}
         />
+        {supplementsToday ? (
+          <TodaySupplementsRow
+            today={today}
+            data={supplementsToday}
+            canWrite={canWrite}
+            onOpen={() => router.push('/health/supplements' as Href)}
+          />
+        ) : null}
       </GroupedList>
     </Screen>
   );

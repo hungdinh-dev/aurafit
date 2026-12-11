@@ -7,6 +7,9 @@
  *   quantity  = factor (portion relative to the reference portion of `portion_text`)
  *   clarifications = AI answers (kept as they are) + this editor's marks `edit.*`, each with the
  *   exact delta it added, so a later edit can take them out again and recover `base`.
+ *   extras (sat fat, cholesterol, caffeine, alcohol) follow the same formula; the cooking fat and the
+ *   hidden extras add the values of their sourced ingredients (`nutrition.INGREDIENT_REFS`). An
+ *   unknown (NULL) value stays unknown.
  */
 import { nutrition } from '@aurafit/core';
 
@@ -64,6 +67,51 @@ export function cookingDelta(method: CookingMethod, factor: number): Delta {
 
 export function extraDelta(id: ExtraId): Delta {
   return { ...(EXTRAS.find((e) => e.id === id)?.delta ?? {}) };
+}
+
+type ExtraNutrients = nutrition.ExtraNutrients;
+type ExtraDelta = Partial<Record<nutrition.ExtraKey, number>>;
+
+/** Sat fat / cholesterol of `grams` of a sourced ingredient (caffeine / alcohol: none). */
+function ingredientExtras(key: nutrition.IngredientKey, grams: number): ExtraDelta {
+  const p = nutrition.INGREDIENT_REFS[key].per100;
+  return {
+    sat_fat_g: (p.sat_fat_g * grams) / 100,
+    cholesterol_mg: (p.cholesterol_mg * grams) / 100,
+    caffeine_mg: 0,
+    alcohol_g: 0,
+  };
+}
+
+/** What each hidden extra adds to the extras: oils as soybean oil, a fried egg as 50 g of egg + 2.5 g oil. */
+export function extraExtrasDelta(id: ExtraId): ExtraDelta {
+  switch (id) {
+    case 'oil':
+      return ingredientExtras('oil_soybean', 5);
+    case 'scallionOil':
+      return ingredientExtras('oil_soybean', 4);
+    case 'friedEgg': {
+      const egg = ingredientExtras('egg_whole', 50);
+      const oil = ingredientExtras('oil_soybean', 2.5);
+      return { ...egg, sat_fat_g: (egg.sat_fat_g ?? 0) + (oil.sat_fat_g ?? 0) };
+    }
+    default:
+      return { sat_fat_g: 0, cholesterol_mg: 0, caffeine_mg: 0, alcohol_g: 0 };
+  }
+}
+
+export function cookingExtrasDelta(method: CookingMethod, factor: number): ExtraDelta {
+  const fat = COOKING_FAT_G[method] * factor;
+  return fat > 0 ? ingredientExtras('oil_soybean', fat) : {};
+}
+
+function addExtras(a: ExtraNutrients, d: ExtraDelta, sign = 1): ExtraNutrients {
+  const out = { ...a };
+  for (const k of nutrition.EXTRA_KEYS) {
+    const v = out[k];
+    if (v != null) out[k] = Math.max(0, v + sign * (d[k] ?? 0));
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -137,7 +185,7 @@ function clampZero(a: Nutrients): Nutrients {
 // Editor state
 
 /** Row-like input: a `meal_items` row or a draft item in the same shape. */
-export interface ItemRowLike extends nutrition.NutrientLike {
+export interface ItemRowLike extends nutrition.NutrientLike, nutrition.ExtraLike {
   name: string;
   portion_text: string | null;
   quantity: number | null;
@@ -150,6 +198,8 @@ export interface ItemEditState {
   name: string;
   /** Nutrients of the reference portion, before cooking / extras (unrounded). */
   base: Nutrients;
+  /** Sat fat / cholesterol / caffeine / alcohol of the reference portion (null = unknown). */
+  baseExtras: ExtraNutrients;
   ref: PortionRef;
   unit: PortionUnit;
   factor: number;
@@ -172,9 +222,13 @@ export function editStateFromRow(row: ItemRowLike, options: { aiGrams?: number |
     .map((m) => m.optionId)
     .filter(isExtraId);
   const ref = portionRef(row.portion_text, { quantity: q, aiGrams: options.aiGrams });
+  const cookingMethod = isCooking(cooking) ? cooking : 'asEstimated';
+  let restExtras = addExtras(nutrition.toExtras(row), cookingExtrasDelta(cookingMethod, q), -1);
+  for (const id of extras) restExtras = addExtras(restExtras, extraExtrasDelta(id), -1);
   return {
     name: row.name,
     base: times(clampZero(rest), 1 / q),
+    baseExtras: nutrition.scaleExtras(restExtras, 1 / q),
     ref,
     unit: ref.unit,
     factor: q,
@@ -191,6 +245,14 @@ export function computeEdited(state: Pick<ItemEditState, 'base' | 'factor' | 'co
   out = add(out, cookingDelta(state.cooking, state.factor));
   for (const id of state.extras) out = add(out, extraDelta(id));
   return nutrition.roundNutrients(clampZero(out));
+}
+
+/** Extras for the current editor state (rounded to storage precision; unknown stays null). */
+export function computeEditedExtras(state: Pick<ItemEditState, 'baseExtras' | 'factor' | 'cooking' | 'extras'>): ExtraNutrients {
+  let out = nutrition.scaleExtras(state.baseExtras, state.factor);
+  out = addExtras(out, cookingExtrasDelta(state.cooking, state.factor));
+  for (const id of state.extras) out = addExtras(out, extraExtrasDelta(id));
+  return nutrition.roundExtras(out);
 }
 
 /** The marks this editor writes (cooking, extras, "user edited"). */
@@ -212,7 +274,7 @@ export function ownMarks(state: Pick<ItemEditState, 'factor' | 'cooking' | 'extr
   return marks;
 }
 
-export interface ItemPatch extends Nutrients {
+export interface ItemPatch extends Nutrients, ExtraNutrients {
   name: string;
   portion_text: string | null;
   quantity: number;
@@ -244,6 +306,7 @@ export function itemPatch(
     portion_text: portionText,
     quantity: factor,
     ...computeEdited({ ...state, factor }),
+    ...computeEditedExtras({ ...state, factor }),
     clarifications: [...state.keptMarks, ...ownMarks({ ...state, factor })],
     saved_food_id: state.savedFoodId,
   };
@@ -290,6 +353,7 @@ export function pickCandidate(state: ItemEditState, candidate: FoodCandidate): I
     ...state,
     name: candidate.name,
     base: next.base,
+    baseExtras: next.baseExtras,
     ref: next.ref,
     unit: next.ref.unit,
     factor: 1,

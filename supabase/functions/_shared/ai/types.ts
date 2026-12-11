@@ -45,6 +45,11 @@ export const MealItemSchema = z.object({
   sugar_g: grams,
   fiber_g: grams,
   sodium_mg: z.number().finite().min(0).max(20000),
+  // meal-v2: optional extras; null = unknown (an invalid value becomes unknown, not an error).
+  sat_fat_g: z.number().finite().min(0).max(500).nullable().optional().catch(null),
+  cholesterol_mg: z.number().finite().min(0).max(5000).nullable().optional().catch(null),
+  caffeine_mg: z.number().finite().min(0).max(2000).nullable().optional().catch(null),
+  alcohol_g: z.number().finite().min(0).max(500).nullable().optional().catch(null),
   confidence: z.number().min(0).max(1),
 });
 
