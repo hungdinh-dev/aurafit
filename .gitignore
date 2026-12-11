@@ -30,3 +30,6 @@ coverage/
 *.tsbuildinfo
 .DS_Store
 npm-debug.log*
+
+# Design references (screenshots of other apps): local only, never commit
+apps/mobile/assets/ui-idea/
