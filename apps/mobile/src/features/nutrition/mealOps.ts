@@ -176,8 +176,8 @@ export interface AddResult {
 }
 
 /**
- * Adds parts to `mealId`, or creates a meal (slot, local date, now) when there is none yet, and
- * counts the use of `food` (`use_count + 1`, `last_used_at = now`).
+ * Adds parts to `mealId`, or creates a meal (slot, local date, `eatenAt` – default now) when there
+ * is none yet, and counts the use of `food` (`use_count + 1`, `last_used_at = now`).
  */
 export async function addPartsToMeal(
   client: Client,
@@ -190,6 +190,8 @@ export async function addPartsToMeal(
     parts: AddPart[];
     food?: Pick<SavedFoodRow, 'id' | 'use_count' | 'last_used_at'> | null;
     now?: Date;
+    /** `eaten_at` of a created meal (a past day: that day at the slot's usual time). Default `now`. */
+    eatenAt?: string;
   },
 ): Promise<AddResult> {
   const now = input.now ?? new Date();
@@ -203,7 +205,7 @@ export async function addPartsToMeal(
         meal_slot: input.slot,
         source: input.source,
         local_date: input.localDate,
-        eaten_at: now.toISOString(),
+        eaten_at: input.eatenAt ?? now.toISOString(),
       })
       .select('id')
       .single();

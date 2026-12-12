@@ -1,0 +1,32 @@
+# Bảng theo dõi chức năng
+
+Một dòng cho mỗi chức năng **đang được làm** (đã có hồ sơ). Sửa cột Giai đoạn mỗi khi chuyển giai đoạn ([WORKFLOW.md](WORKFLOW.md)). Danh mục đầy đủ mọi chức năng ở [../FEATURES.md](../FEATURES.md).
+
+Cập nhật lần cuối: 2026-12-12 (đã phát hành web các trang v2)
+
+## Đang làm
+
+| Mã | Chức năng | Giai đoạn | Trạng thái | Bước tiếp theo | Chờ ai | Hồ sơ |
+|---|---|---|---|---|---|---|
+| PRG-05 · PRG-06 | Hôm nay v2: xem ngày trước, bộ lọc ngày, thâm hụt calo, ghi bù đúng ngày | 8 Đã phát hành | 🔨 | PO thử trên máy, xác nhận hướng C, trả lời Q-3 | PO | [PRG-05-hom-nay-v2.md](features/PRG-05-hom-nay-v2.md) |
+| NUT-17 · NUT-18 · PRG-07 | Mục tiêu có thời hạn, Giảm mỡ + tăng cơ, Cấp tốc, trang Kế hoạch chi tiết | 8 Đã phát hành | 🔨 | PO thử trên máy, trả lời Q-1 → Q-3 | PO | [NUT-17-ke-hoach-muc-tieu.md](features/NUT-17-ke-hoach-muc-tieu.md) |
+| HLT-08 | Calo buổi tập (ròng) và phần ăn thêm ngày tập nhiều | 8 Đã phát hành | 🔨 | Thử với đồng hồ thật, PO chốt mục 8 nghiên cứu 06 | PO | [HLT-08-calo-van-dong.md](features/HLT-08-calo-van-dong.md) |
+| WRK-25 | Tập v2: mô hình phục hồi ở đầu trang, thẻ chỉ số 30 ngày mở bảng chi tiết | 8 Đã phát hành | 🔨 | PO thử, trả lời Q-2 (bài cho thẻ 1RM) | PO | [WRK-25-tap-v2.md](features/WRK-25-tap-v2.md) |
+| UI-01 | Icon sạch: bỏ ô nền | 8 Đã phát hành | 🔨 | PO duyệt đơn sắc + màu theo nghĩa; còn vài icon sót | PO | [UI-01-icon-sach.md](features/UI-01-icon-sach.md) |
+| UI-02 | Hiệu ứng chuyển động cho mọi trang | 8 Đã phát hành | 🔨 | Đo FPS trên máy thật, PO duyệt cảm giác | PO | [UI-02-hieu-ung.md](features/UI-02-hieu-ung.md) |
+
+## Chờ làm (đã có ý tưởng, chưa có hồ sơ)
+
+| Mã | Chức năng | Nguồn | Ghi chú |
+|---|---|---|---|
+| – | Đối chiếu cột Trạng thái trong `FEATURES.md` với code thật | Rà soát 12/2026 | Nhiều mã đã có màn trong app nhưng vẫn ghi 📝 |
+
+## Đã xong gần đây
+
+| Mã | Chức năng | Ngày | Ghi chú |
+|---|---|---|---|
+| – | Xem [CHANGELOG.md](CHANGELOG.md) | | |
+
+## Cách đọc
+- **Giai đoạn:** 0 Ý tưởng · 1 BRD · 2 Thiết kế · 3 Duyệt · 4 Kế hoạch kỹ thuật · 5 Đang code · 6 Review · 7 Kiểm thử · 8 Đã phát hành · 9 Theo dõi
+- **Trạng thái:** 💡 Đề xuất · 📝 Đã đặc tả · 🔨 Đang làm · ⏸️ Tạm dừng · ✅ Xong · ❌ Bỏ

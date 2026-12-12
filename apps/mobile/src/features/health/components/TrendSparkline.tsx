@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
-import Svg, { Circle, Polyline } from 'react-native-svg';
+import Svg, { Circle } from 'react-native-svg';
 
-import { useTheme } from '@/ui';
+import { DrawLine, useTheme } from '@/ui';
 
 /** Minimal line chart: trend line (tint) + raw weigh-ins (dots). */
 export function TrendSparkline({
@@ -34,14 +34,7 @@ export function TrendSparkline({
               <Circle key={i} cx={x(i)} cy={y(p.weightKg)} r={2.5} fill={colors.tertiaryLabel} />
             ) : null,
           )}
-          <Polyline
-            points={points.map((p, i) => `${x(i)},${y(p.trendKg)}`).join(' ')}
-            fill="none"
-            stroke={colors.tint}
-            strokeWidth={2.5}
-            strokeLinejoin="round"
-            strokeLinecap="round"
-          />
+          <DrawLine points={points.map((p, i) => ({ x: x(i), y: y(p.trendKg) }))} stroke={colors.tint} strokeWidth={2.5} />
         </Svg>
       ) : null}
     </View>

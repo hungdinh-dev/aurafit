@@ -6,7 +6,9 @@
  */
 export * from './types';
 export * from './energy';
+export * from './activityBonus';
 export * from './targets';
+export * from './plan';
 export * from './nutrients';
 export * from './clarifications';
 export * from './weeklyBudget';

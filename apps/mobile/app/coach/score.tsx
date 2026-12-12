@@ -158,7 +158,8 @@ export default function ScoreScreen() {
   const onAction = (row: ScoreRow) => {
     switch (row.action) {
       case 'log_food':
-        router.push('/food/add');
+        // A past day that is still open logs on that day (today is dropped by useLogDate).
+        router.push({ pathname: '/food/add', params: { date: day } });
         break;
       case 'add_water':
         addWater.mutate(WATER_GLASS_ML, { onError: () => haptics.error() });
@@ -283,7 +284,7 @@ export default function ScoreScreen() {
             {view.penaltyPts > 0 ? (
               <InfoRow
                 icon="exclamationmark.triangle.fill"
-                iconColor={colors.icon.orange}
+                iconTone="warning"
                 title={t('coach:scoreInfo.penalty')}
                 value={t('coach:scoreInfo.penaltyValue', { pts: view.penaltyPts })}
                 valueColor={colors.warning}
@@ -312,7 +313,7 @@ export default function ScoreScreen() {
             />
             <InfoRow
               icon="shield.fill"
-              iconColor={colors.icon.teal}
+              iconTone="shield"
               title={t('coach:scoreInfo.shields')}
               value={provisional ? String(live.shields) : undefined}
               body={shieldBody}

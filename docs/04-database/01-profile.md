@@ -39,9 +39,10 @@
 |---|---|---|---|
 | `id` | uuid | PK | |
 | `user_id` | uuid | FK | |
-| `goal_type` | text | `lose_fat` \| `maintain` \| `gain_muscle` | D-024 |
-| `pace` | text | `slow` \| `medium` \| `fast` \| `auto` | D-013 |
+| `goal_type` | text | `lose_fat` \| `recomp` \| `maintain` \| `gain_muscle` | D-024; `recomp` = giảm mỡ + tăng cơ (NUT-18, migration `20261214000000`) |
+| `pace` | text | `slow` \| `medium` \| `fast` \| `hard` \| `auto` | D-013. Từ NUT-17 là % cân nặng/tuần (giảm 0,25 / 0,5 / 0,75 / 1 %, tăng 0,1 / 0,25 / 0,5 %); `hard` (Cấp tốc) chỉ cho giảm mỡ, BMI ≥ 23, kiểm tra ở `@aurafit/core` |
 | `target_weight_kg` | numeric(5,1) | null được | Cho "Về đích ngày…" |
+| `target_date` | date | null được; chỉ khi có `target_weight_kg` và sau `effective_from` | Hạn chót "Muốn đạt trước khi nào?" (NUT-17). Null = không vội |
 | `effective_from` | date | | Mục tiêu hiện tại = dòng mới nhất ≤ hôm nay |
 | `created_at` | timestamptz | | |
 
@@ -58,6 +59,7 @@
 | `quiet_start`, `quiet_end` | time | | Mặc định theo giờ ngủ |
 | `work_start`, `work_end` | time | null được | Giờ làm việc không nhắc (D-034) |
 | `photo_quota_per_day` | smallint | mặc định 15 | Hạn mức AI |
+| `activity_bonus_enabled` | boolean | not null, mặc định `true` | "Cộng calo ngày vận động nhiều" (HLT-08 FR-7): ngày vận động hơn mức thường cộng 50 % phần vượt, 50–500 kcal. Có quyền UPDATE riêng cho `authenticated` (migration `20261214010000`) |
 | `updated_at` | timestamptz | | |
 
 ## RLS

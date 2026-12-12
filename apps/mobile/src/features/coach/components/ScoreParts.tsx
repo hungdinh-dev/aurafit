@@ -4,17 +4,30 @@
  */
 import { coach, workout } from '@aurafit/core';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { MIN_TOUCH, ProgressBar, SymbolIcon, Text, haptics, radii, spacing, useTheme, type SFSymbol } from '@/ui';
+import {
+  LIST_ICON_GAP,
+  LIST_ICON_SIZE,
+  LineIcon,
+  MIN_TOUCH,
+  ProgressBar,
+  SymbolIcon,
+  Text,
+  haptics,
+  listIconColor,
+  radii,
+  spacing,
+  useTheme,
+  type ListIconTone,
+  type SFSymbol,
+} from '@/ui';
 import { useFocusRing } from '@/ui/glass';
 
 import { FULL_DAY_MEALS } from '../insights';
 import { useFormat } from '../lib/format';
 import { READINESS_RAMPS, type ReadinessFactorRow } from '../readiness';
 import type { ScoreCheck, ScoreRow, ScoreView } from '../scoreBreakdown';
-
-const TILE = 30;
 
 export const PILLAR_ICONS: Readonly<Record<coach.Pillar, SFSymbol>> = {
   nutrition: 'fork.knife',
@@ -35,13 +48,23 @@ export const FACTOR_ICONS: Readonly<Record<workout.ReadinessFactorCode, SFSymbol
   muscle_recovery: 'bolt.heart.fill',
 };
 
-/** Colored icon tile (same look as `ListRow` icons). */
-export function IconTile({ icon, color }: { icon: SFSymbol; color: string }) {
-  return (
-    <View style={[styles.tile, { backgroundColor: color }]}>
-      <SymbolIcon name={icon} size={17} color="#FFFFFF" weight="semibold" />
-    </View>
-  );
+/**
+ * Row icon, same look as `ListRow` icons (UI-01 "Icon sạch"): a 24-pt line glyph in the label
+ * colour, no tile; `tone` only when the colour means something.
+ */
+export function IconTile({
+  icon,
+  tone,
+  style,
+}: {
+  icon: SFSymbol;
+  /** @deprecated Icons no longer sit on a coloured tile – ignored. Use `tone`. */
+  color?: string;
+  tone?: ListIconTone;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const { colors } = useTheme();
+  return <LineIcon name={icon} size={LIST_ICON_SIZE} color={listIconColor(colors, tone)} style={style} />;
 }
 
 export type PillTone = 'tint' | 'warning' | 'neutral';
@@ -101,12 +124,12 @@ export function RowAction({
 }
 
 /**
- * Explanation row: icon tile, title + value and a body text without line limit (a `ListRow`
+ * Explanation row: line icon, title + value and a body text without line limit (a `ListRow`
  * subtitle is cut at 2 lines). Pressable with a chevron when `onPress` is set.
  */
 export function InfoRow({
   icon,
-  iconColor,
+  iconTone,
   title,
   value,
   body,
@@ -114,7 +137,10 @@ export function InfoRow({
   valueColor,
 }: {
   icon: SFSymbol;
-  iconColor: string;
+  /** @deprecated UI-01: icons no longer sit on a coloured tile – ignored. Use `iconTone`. */
+  iconColor?: string;
+  /** Semantic icon colour (danger, warning, streak, shield, done); default = label colour. */
+  iconTone?: ListIconTone;
   title: string;
   value?: string;
   body?: string;
@@ -125,7 +151,7 @@ export function InfoRow({
   const ring = useFocusRing(colors.tint, -2);
   const content = (
     <View style={styles.infoRow}>
-      <IconTile icon={icon} color={iconColor} />
+      <IconTile icon={icon} tone={iconTone} />
       <View style={styles.pillarBody}>
         <View style={styles.titleLine}>
           <Text variant="body" style={styles.flex}>
@@ -250,14 +276,6 @@ export function PillarRow({
   const { colors } = useTheme();
   const { t, f, reason, tip, check } = useScoreText();
   const name = t(`coach:scoreInfo.pillars.${row.pillar}`);
-  const tileColor = {
-    nutrition: colors.icon.orange,
-    sleep: colors.icon.indigo,
-    training: colors.icon.green,
-    water: colors.icon.blue,
-    tasks: colors.icon.mint,
-    weight: colors.icon.teal,
-  }[row.pillar];
   const barColor = {
     nutrition: colors.data.fat,
     sleep: colors.data.sleep,
@@ -290,7 +308,7 @@ export function PillarRow({
   return (
     <View style={styles.pillar}>
       <View accessible accessibilityLabel={summary} style={styles.pillarHead}>
-        <IconTile icon={PILLAR_ICONS[row.pillar]} color={tileColor} />
+        <IconTile icon={PILLAR_ICONS[row.pillar]} style={styles.metricLineIcon} />
         <View style={styles.pillarBody}>
           <View style={styles.titleLine}>
             <Text variant="body" style={styles.flex} numberOfLines={1}>
@@ -404,7 +422,7 @@ export function FactorRow({ row }: { row: ReadinessFactorRow }) {
         scale: scaleText,
       })}
       style={styles.pillarHead}>
-      <IconTile icon={FACTOR_ICONS[row.code]} color={row.impact === 'negative' ? colors.icon.orange : colors.icon.indigo} />
+      <IconTile icon={FACTOR_ICONS[row.code]} style={styles.metricLineIcon} />
       <View style={styles.pillarBody}>
         <View style={styles.titleLine}>
           <Text variant="body" style={styles.flex} numberOfLines={2}>
@@ -428,13 +446,8 @@ export function FactorRow({ row }: { row: ReadinessFactorRow }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  tile: {
-    width: TILE,
-    height: TILE,
-    borderRadius: 7,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  // Centres the 24-pt icon on a title line that shares its baseline with a `metric` number (32 pt).
+  metricLineIcon: { marginTop: 4 },
   pill: {
     alignSelf: 'flex-start',
     minHeight: 28,
@@ -453,7 +466,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   pillar: { paddingVertical: spacing.md, paddingHorizontal: spacing.lg, gap: spacing.sm },
-  pillarHead: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+  pillarHead: { flexDirection: 'row', alignItems: 'flex-start', gap: LIST_ICON_GAP },
   pillarBody: { flex: 1, minWidth: 0, gap: spacing.xs },
   titleLine: { flexDirection: 'row', alignItems: 'baseline', gap: 2 },
   pts: { marginLeft: spacing.sm },
@@ -463,7 +476,7 @@ const styles = StyleSheet.create({
   infoRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: spacing.md,
+    gap: LIST_ICON_GAP,
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.lg,
     minHeight: MIN_TOUCH + 8,

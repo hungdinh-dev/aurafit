@@ -7,7 +7,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { BackHeader } from '@/features/coach/components/BackHeader';
 import { localNowMin, localToday } from '@/features/coach/lib/clock';
 import { useFormat } from '@/features/coach/lib/format';
-import { asMealSlot, slotForTime } from '@/features/nutrition/analysis';
+import { asMealSlot } from '@/features/nutrition/analysis';
 import {
   useAddToMeal,
   useDeleteMeal,
@@ -27,6 +27,7 @@ import { UndoToast } from '@/features/nutrition/components/UndoToast';
 import { useItemLabels } from '@/features/nutrition/components/itemLabels';
 import { Reveal, SCREEN_GAP, useWasLoading } from '@/features/nutrition/components/loading';
 import { builtinFoodIdOf, editStateFromRow, itemPatch } from '@/features/nutrition/itemEdit';
+import { defaultLogSlot } from '@/features/nutrition/logDate';
 import {
   findSavedByName,
   lastMealInSlot,
@@ -39,6 +40,7 @@ import {
 } from '@/features/nutrition/mealOps';
 import { foldText, formatAmount } from '@/features/nutrition/portion';
 import { useUndoToast } from '@/features/nutrition/undo';
+import { useLogDate, useLogDayLabel } from '@/features/nutrition/useLogDate';
 import { useAuth } from '@/lib/auth';
 import { deviceTimeZone } from '@/lib/locale';
 import {
@@ -76,10 +78,14 @@ export default function MyFoodsScreen() {
   const f = useFormat();
   const labels = useItemLabels();
   const { user } = useAuth();
-  const params = useLocalSearchParams<{ slot?: string; mealId?: string }>();
-  const slot = params.slot ? asMealSlot(params.slot) : slotForTime(localNowMin());
+  const params = useLocalSearchParams<{ slot?: string; mealId?: string; date?: string }>();
+  // Past day from "Ghi bù" (null = today): the meal the first add creates goes on that day.
+  const logDate = useLogDate(params.date);
+  const dayLabel = useLogDayLabel(logDate);
+  const slot = defaultLogSlot(params.slot, logDate, localNowMin());
   const mealName = t(`nutrition:mealsLower.${slot}`);
   const today = localToday();
+  const logDay = logDate ?? today;
   const tz = deviceTimeZone();
 
   const [tab, setTab] = useState<Tab>('mine');
@@ -105,14 +111,22 @@ export default function MyFoodsScreen() {
   const items = foods.filter((food) => !isCombo(food) && matches(food.name));
   const combos = foods.filter((food) => isCombo(food) && matches(food.name));
   const recents = useMemo(() => recentItems(recent.data ?? []), [recent.data]).filter((r) => matches(r.item.name));
-  const lastMeal = !params.mealId && !q ? lastMealInSlot(recent.data ?? [], slot, today) : null;
+  // A past day repeats a meal from before it, never a later one.
+  const lastMeal =
+    !params.mealId && !q
+      ? lastMealInSlot(
+          (recent.data ?? []).filter((m) => !logDate || m.local_date < logDate),
+          slot,
+          logDay,
+        )
+      : null;
   const busy = add.isPending || repeat.isPending;
 
   // --- actions ----------------------------------------------------------------------------------
   const addParts = (key: string, name: string, parts: AddPart[], source: 'library' | 'recent', food?: SavedFood) => {
     setPendingKey(key);
     add.mutate(
-      { mealId, slot, source, parts, food: food ?? null },
+      { mealId, slot, source, parts, food: food ?? null, date: logDate },
       {
         onSuccess: (res) => {
           setMealId(res.mealId);
@@ -239,7 +253,7 @@ export default function MyFoodsScreen() {
 
   const repeatLast = (meal: MealWithItems) =>
     repeat.mutate(
-      { meal, slot },
+      { meal, slot, date: logDate },
       {
         onSuccess: (newId) => {
           haptics.success();
@@ -299,6 +313,11 @@ export default function MyFoodsScreen() {
         }
         bottomInset={spacing.xxxl + spacing.xl}
         scrollProps={{ keyboardShouldPersistTaps: 'handled' }}>
+        {dayLabel && !params.mealId ? (
+          <Text variant="footnote" color="secondary">
+            {dayLabel}
+          </Text>
+        ) : null}
         {!user ? (
           <Text variant="body" color="secondary">
             {t('nutrition:myFoods.signIn')}

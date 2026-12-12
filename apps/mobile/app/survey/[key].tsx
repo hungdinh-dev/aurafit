@@ -1,4 +1,4 @@
-import { Redirect, useLocalSearchParams } from 'expo-router';
+import { Redirect, useLocalSearchParams, type Href } from 'expo-router';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -7,6 +7,7 @@ import { pickText } from '@/features/appConfig/survey';
 import {
   AboutBody,
   CoachBody,
+  GoalBody,
   MultiBody,
   PaceBody,
   SingleBody,
@@ -75,7 +76,9 @@ export default function SurveyQuestionScreen() {
   };
 
   const blockedLabel =
-    q.kind === 'about'
+    q.key === 'goal' && draft.choices.goal === 'recomp'
+      ? t('goal.pickExperience')
+      : q.kind === 'about'
       ? t('about.pickSex')
       : q.kind === 'size'
         ? t('size.fix')
@@ -110,8 +113,11 @@ export default function SurveyQuestionScreen() {
         ) : null}
       </View>
       {q.kind === 'multi' ? <MultiBody {...props} /> : null}
-      {q.kind === 'single' && q.key === 'pace' ? <PaceBody {...props} all={questions} /> : null}
-      {q.kind === 'single' && q.key !== 'pace' ? <SingleBody {...props} /> : null}
+      {q.kind === 'single' && q.key === 'goal' ? <GoalBody {...props} /> : null}
+      {q.kind === 'single' && q.key === 'pace' ? (
+        <PaceBody {...props} all={questions} onOpenPlan={() => nav.push('/plan?from=survey' as Href)} />
+      ) : null}
+      {q.kind === 'single' && q.key !== 'pace' && q.key !== 'goal' ? <SingleBody {...props} /> : null}
       {q.kind === 'about' ? <AboutBody {...props} /> : null}
       {q.kind === 'size' ? <SizeBody {...props} /> : null}
       {q.kind === 'number' ? <TargetBody {...props} onSkip={onSkipTarget} /> : null}

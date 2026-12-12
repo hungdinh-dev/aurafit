@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { Image } from 'expo-image';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
@@ -11,6 +11,7 @@ import { QuotaExceededError, uploadMealPhoto, useAnalyzePhoto, useSaveMeal } fro
 import { DraftEditor, DraftEditorSkeleton, useDraftEditing } from '@/features/nutrition/components/DraftEditor';
 import { Reveal, SCREEN_GAP, useWasLoading } from '@/features/nutrition/components/loading';
 import { compressMealPhoto, useMealDraft } from '@/features/nutrition/draft';
+import { useLogDate, useLogDayLabel } from '@/features/nutrition/useLogDate';
 import { useAuth } from '@/lib/auth';
 import { useUnsavedChangesGuard } from '@/lib/useUnsavedChangesGuard';
 import { Button, Card, Chip, Screen, SkeletonGroup, SkeletonText, Text, haptics, radii, spacing, useTheme } from '@/ui';
@@ -24,6 +25,10 @@ export default function ConfirmMealScreen() {
   const router = useRouter();
   const { colors } = useTheme();
   const { user } = useAuth();
+  // Past day from "Ghi bù" (null = today), passed on by the add sheet: saved with the meal.
+  const params = useLocalSearchParams<{ date?: string }>();
+  const logDate = useLogDate(params.date);
+  const dayLabel = useLogDayLabel(logDate);
   const pending = useMealDraft((s) => s.pendingPhoto);
   const draft = useMealDraft((s) => s.draft);
   const setDraft = useMealDraft((s) => s.setDraft);
@@ -79,6 +84,7 @@ export default function ConfirmMealScreen() {
       {
         slot: draft.slot,
         source: 'photo',
+        date: logDate,
         items: editing.computed.items,
         photoPath: draft.photoPath,
         aiRequestId: draft.aiRequestId,
@@ -101,6 +107,11 @@ export default function ConfirmMealScreen() {
     <>
       <BackHeader />
       <Screen title={t(`nutrition:meals.${slot}`)} eyebrow={t('nutrition:confirm.title')}>
+        {dayLabel ? (
+          <Text variant="footnote" color="secondary">
+            {dayLabel}
+          </Text>
+        ) : null}
         {pending ? (
           <View style={[styles.photo, { backgroundColor: colors.surfaceNested }]}>
             <Image source={{ uri: pending.uri }} style={StyleSheet.absoluteFill} contentFit="cover" accessible={false} />

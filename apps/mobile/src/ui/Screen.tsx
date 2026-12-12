@@ -1,6 +1,7 @@
-import { Platform, ScrollView, StyleSheet, View, type ScrollViewProps, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, StyleSheet, View, type ScrollViewProps, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { EnterScrollView, EnterView } from './ScreenEnter';
 import { Text } from './Text';
 import { spacing } from './theme';
 import { useTheme } from './useTheme';
@@ -22,6 +23,11 @@ export type ScreenProps = {
   contentStyle?: StyleProp<ViewStyle>;
   /** Forwarded to the ScrollView (refreshControl, keyboardShouldPersistTaps…). */
   scrollProps?: Omit<ScrollViewProps, 'children' | 'contentContainerStyle'>;
+  /**
+   * Entrance motion (default true): web staggers each top-level block in, native fades the content in
+   * once. Turn off for screens that must appear instantly (e.g. a camera).
+   */
+  animateIn?: boolean;
   testID?: string;
 };
 
@@ -40,6 +46,7 @@ export function Screen({
   children,
   contentStyle,
   scrollProps,
+  animateIn = true,
   testID,
 }: ScreenProps) {
   const { colors } = useTheme();
@@ -74,15 +81,19 @@ export function Screen({
 
   if (!scroll) {
     return (
-      <View testID={testID} style={[styles.fill, { backgroundColor: colors.background }, padding, contentStyle]}>
+      <EnterView
+        enter={animateIn}
+        testID={testID}
+        style={[styles.fill, { backgroundColor: colors.background }, padding, contentStyle]}>
         {header}
         {children}
-      </View>
+      </EnterView>
     );
   }
 
   return (
-    <ScrollView
+    <EnterScrollView
+      enter={animateIn}
       testID={testID}
       style={[styles.fill, { backgroundColor: colors.background }]}
       contentInsetAdjustmentBehavior="automatic"
@@ -92,7 +103,7 @@ export function Screen({
       contentContainerStyle={[padding, contentStyle]}>
       {header}
       {children}
-    </ScrollView>
+    </EnterScrollView>
   );
 }
 

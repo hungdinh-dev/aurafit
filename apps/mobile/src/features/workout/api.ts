@@ -375,6 +375,16 @@ export function useCreateProgram() {
 }
 
 /** Training preferences used by the generator (latest goal + experience level). */
+/**
+ * Training goal for program choice. "Giảm mỡ, tăng cơ" (recomp, NUT-17) trains like muscle gain –
+ * progressive resistance training is what keeps and builds muscle in a deficit – while its nutrition
+ * side stays a deficit.
+ */
+export function trainingGoal(goalType: unknown): workout.GoalType {
+  const goal = z.enum(['lose_fat', 'maintain', 'gain_muscle', 'recomp']).catch('maintain').parse(goalType);
+  return goal === 'recomp' ? 'gain_muscle' : goal;
+}
+
 export function useTrainingPrefs() {
   const { user } = useAuth();
   return useQuery({
@@ -389,7 +399,7 @@ export function useTrainingPrefs() {
       if (goal.error) throw goal.error;
       if (profile.error) throw profile.error;
       return {
-        goal: z.enum(['lose_fat', 'maintain', 'gain_muscle']).catch('maintain').parse(goal.data?.goal_type),
+        goal: trainingGoal(goal.data?.goal_type),
         level: z.enum(['beginner', 'intermediate', 'advanced']).nullable().catch(null).parse(profile.data?.experience_level ?? null),
       };
     },

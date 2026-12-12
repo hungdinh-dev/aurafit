@@ -55,8 +55,8 @@ exports.DbValues = {
         status: ['pending', 'accepted', 'blocked'],
     },
     goals: {
-        goal_type: ['lose_fat', 'maintain', 'gain_muscle'],
-        pace: ['slow', 'medium', 'fast', 'auto'],
+        goal_type: ['lose_fat', 'recomp', 'maintain', 'gain_muscle'],
+        pace: ['slow', 'medium', 'fast', 'hard', 'auto'],
     },
     health_samples: {
         source: ['manual', 'apple_health', 'garmin', 'google_fit'],
@@ -96,7 +96,7 @@ exports.DbValues = {
         split: ['full_body', 'upper_lower', 'ppl'],
     },
     programs: {
-        goal_type: ['lose_fat', 'maintain', 'gain_muscle'],
+        goal_type: ['lose_fat', 'recomp', 'maintain', 'gain_muscle'],
         schedule_mode: ['weekday', 'rotation'],
         split: ['full_body', 'upper_lower', 'ppl'],
         status: ['active', 'completed', 'archived'],

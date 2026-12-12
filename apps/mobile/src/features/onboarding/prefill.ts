@@ -1,6 +1,15 @@
 import { isRecord } from '@/features/coach/lib/json';
 
-import { isActivity, isGoal, isPace, isSex, isStrictness, type ChoiceValue, type SurveyDraft } from './draft';
+import {
+  isActivity,
+  isExperience,
+  isGoal,
+  isPace,
+  isSex,
+  isStrictness,
+  type ChoiceValue,
+  type SurveyDraft,
+} from './draft';
 
 /**
  * "Redo my plan" starts from what the account already has: profile (sex, birth year, height,
@@ -8,9 +17,15 @@ import { isActivity, isGoal, isPace, isSex, isStrictness, type ChoiceValue, type
  * questions that only live there (focus, obstacle, training, custom questions).
  */
 export type RedoSource = {
-  profile: { sex: string | null; birth_date: string | null; height_cm: number | null; activity_level: string | null } | null;
+  profile: {
+    sex: string | null;
+    birth_date: string | null;
+    height_cm: number | null;
+    activity_level: string | null;
+    experience_level?: string | null;
+  } | null;
   weightKg: number | null;
-  goal: { goal_type: string; pace: string; target_weight_kg: number | null } | null;
+  goal: { goal_type: string; pace: string; target_weight_kg: number | null; target_date?: string | null } | null;
   coach: { strictness: string; free_days_per_week: number } | null;
   /** `survey_responses.answers` of the last save. */
   lastAnswers: unknown;
@@ -43,12 +58,14 @@ export function redoPrefill(src: RedoSource): Partial<SurveyDraft> {
     if (p.height_cm != null && Number.isFinite(Number(p.height_cm))) out.heightCm = Number(p.height_cm);
     const activity = p.activity_level === 'very_active' ? 'active' : p.activity_level;
     if (isActivity(activity)) choices.activity = activity;
+    if (isExperience(p.experience_level)) out.experience = p.experience_level;
   }
   if (src.weightKg != null && Number.isFinite(src.weightKg)) out.weightKg = Math.round(src.weightKg * 10) / 10;
   if (src.goal && isGoal(src.goal.goal_type)) {
     choices.goal = src.goal.goal_type;
     if (src.goal.goal_type !== 'maintain' && isPace(src.goal.pace)) choices.pace = src.goal.pace;
     if (src.goal.target_weight_kg != null) out.targetWeightKg = Number(src.goal.target_weight_kg);
+    if (src.goal.target_date && /^\d{4}-\d{2}-\d{2}$/.test(src.goal.target_date)) out.targetDate = src.goal.target_date;
   }
   if (src.coach && isStrictness(src.coach.strictness)) {
     choices.coach = src.coach.strictness;

@@ -1,32 +1,40 @@
 import {
   CARDIO_ACTIVITIES,
   CARDIO_MET,
+  GYM_MET,
+  SESSION_ERROR_SHARE,
   aggregateCardio,
   cardioMetadata,
   cardioPeriod,
+  cardioSessionEnergy,
   cardioSessionFromSample,
   dailyHeartRate,
   elapsedDays,
   estimateCardioKcal,
   estimateMet,
+  hrReserveMet,
   hrZoneFor,
   hrZoneRanges,
   moderateEquivalentMinutes,
   paceMinPerKm,
   parseCardioMetadata,
   resolveHrMax,
+  restKcal,
   restingHrStats,
   restingHrTrend,
+  sessionEnergy,
   sessionIntensity,
   sessionKcal,
   sessionsInRange,
   shiftCardioPeriod,
   speedKmh,
+  speedMet,
   splitPace,
   summarizeCardio,
   tanakaHrMax,
   whoProgress,
   type CardioSession,
+  type SessionEnergyInput,
 } from './cardio';
 import { CANONICAL_UNIT } from './samples';
 
@@ -125,6 +133,182 @@ describe('MET and kcal estimate', () => {
   });
 });
 
+// PO persona (research 06 §5): male, 28 y, 172 cm, 74 kg, BMR 1,680 → resting burn 70 kcal/h;
+// resting HR 62, HRmax 188 (Tanaka 208 − 0.7 × 28 = 188.4).
+const ME = { weightKg: 74, bmrKcal: 1680, age: 28, restHr: 62, hrMax: 188 } as const;
+const energy = (input: Omit<SessionEnergyInput, 'weightKg' | 'bmrKcal'> & Partial<SessionEnergyInput>) =>
+  sessionEnergy({ ...ME, ...input });
+
+describe('session energy (HLT-08, research 06 §5 table)', () => {
+  it('weights: table only, light 3.5 / heavy 5.0 MET, net of resting burn (AC-3)', () => {
+    expect(energy({ activity: 'gym', durationMin: 60 })).toMatchObject({
+      method: 'table',
+      met: 3.5,
+      grossKcal: 259,
+      restKcal: 70,
+      netKcal: 189,
+      speedKmh: null,
+      errorShare: 0.25,
+    });
+    expect(energy({ activity: 'gym', durationMin: 60, gymLevel: 'heavy' })).toMatchObject({ met: 5, grossKcal: 370, netKcal: 300 });
+    // the heart rate never drives a weights estimate
+    expect(energy({ activity: 'gym', durationMin: 60, avgHr: 150 }).method).toBe('table');
+  });
+
+  it('run 10 km in 60 min: speed (ACSM) → 709 net, 640–780 (AC-1)', () => {
+    const run = energy({ activity: 'run', durationMin: 60, distanceM: 10_000 });
+    expect(run).toMatchObject({
+      method: 'speed',
+      met: 10.5,
+      speedKmh: 10,
+      grossKcal: 779,
+      restKcal: 70,
+      netKcal: 709,
+      lowKcal: 640,
+      highKcal: 780,
+      errorShare: 0.1,
+      vo2max: null,
+      hrMax: null,
+    });
+    // run / walk keep the speed even with a valid heart rate
+    expect(energy({ activity: 'run', durationMin: 60, distanceM: 10_000, avgHr: 160 }).method).toBe('speed');
+    // the old display rounded the MET first (10.5 × 74 = 777)
+    expect(estimateCardioKcal({ met: estimateMet('run', 10), weightKg: 74, durationMin: 60 })).toBe(777);
+  });
+
+  it('cycling by 2024 speed band: 20 km / 67 min → 484, 60 km / 3 h → 1,566 (AC-4)', () => {
+    expect(energy({ activity: 'cycle', durationMin: 67, distanceM: 20_000 })).toMatchObject({
+      method: 'speed',
+      met: 6.8,
+      grossKcal: 562,
+      restKcal: 78,
+      netKcal: 484,
+    });
+    expect(energy({ activity: 'cycle', durationMin: 180, distanceM: 60_000 })).toMatchObject({
+      method: 'speed',
+      met: 8,
+      grossKcal: 1776,
+      restKcal: 210,
+      netKcal: 1566,
+    });
+  });
+
+  it('cycling prefers the heart-rate reserve over speed: HR 135 → 591, VO₂max ≈ 46', () => {
+    const ride = energy({ activity: 'cycle', durationMin: 67, distanceM: 20_000, avgHr: 135 });
+    expect(ride).toMatchObject({ method: 'hr', met: 8.1, grossKcal: 669, restKcal: 78, netKcal: 591, hrMax: 188, errorShare: 0.2 });
+    expect(Math.round(ride.vo2max!)).toBe(46);
+    // HRmax from the age (Tanaka, rounded 188) gives the same result
+    expect(energy({ activity: 'cycle', durationMin: 67, distanceM: 20_000, avgHr: 135, hrMax: null }).netKcal).toBe(591);
+  });
+
+  it('walk 5 km / 60 min → 180, swim 45 min → 280', () => {
+    expect(energy({ activity: 'walk', durationMin: 60, distanceM: 5000 })).toMatchObject({
+      method: 'speed',
+      met: 3.4,
+      grossKcal: 250,
+      netKcal: 180,
+    });
+    expect(energy({ activity: 'swim', durationMin: 45 })).toMatchObject({
+      method: 'table',
+      met: 6,
+      grossKcal: 333,
+      restKcal: 53,
+      netKcal: 280,
+    });
+    expect(energy({ activity: 'swim', durationMin: 45, avgHr: 140 }).method).toBe('hr');
+  });
+
+  it('device kcal: "active" is already net, "total" has the resting part removed (BR-3)', () => {
+    expect(energy({ activity: 'run', durationMin: 60, deviceKcal: 650 })).toMatchObject({
+      method: 'device',
+      met: null,
+      grossKcal: 720,
+      restKcal: 70,
+      netKcal: 650,
+      lowKcal: 460,
+      highKcal: 850,
+      errorShare: 0.3,
+    });
+    expect(energy({ activity: 'run', durationMin: 60, deviceKcal: 800, deviceKind: 'total' })).toMatchObject({
+      grossKcal: 800,
+      netKcal: 730,
+    });
+    expect(energy({ activity: 'walk', durationMin: 60, deviceKcal: 50, deviceKind: 'total' }).netKcal).toBe(0);
+    // device first, even over speed and heart rate; it needs no weight
+    expect(energy({ activity: 'run', durationMin: 60, distanceM: 10_000, avgHr: 160, deviceKcal: 650 }).method).toBe('device');
+    expect(sessionEnergy({ activity: 'gym', durationMin: 60, deviceKcal: 300, weightKg: Number.NaN, bmrKcal: 1680 }).netKcal).toBe(300);
+  });
+
+  it('heart-rate reserve needs a resting HR and HRrest + 20 ≤ avg ≤ HRmax', () => {
+    const swim = (avgHr: number, restHr: number | null = 62) => energy({ activity: 'swim', durationMin: 45, avgHr, restHr }).method;
+    expect(swim(81)).toBe('table'); // 19 above resting
+    expect(swim(82)).toBe('hr');
+    expect(swim(188)).toBe('hr');
+    expect(swim(189)).toBe('table'); // above HRmax
+    expect(swim(140, null)).toBe('table');
+  });
+
+  it('maps every activity: no speed equation → heart rate → table', () => {
+    for (const activity of CARDIO_ACTIVITIES) {
+      const e = energy({ activity, durationMin: 30, distanceM: 5000 });
+      expect(e.netKcal).toBeGreaterThan(0);
+      expect(['speed', 'table']).toContain(e.method);
+    }
+    expect(energy({ activity: 'row', durationMin: 30, distanceM: 6000 })).toMatchObject({ method: 'table', met: CARDIO_MET.row });
+    expect(energy({ activity: 'row', durationMin: 30, distanceM: 6000, avgHr: 150 }).method).toBe('hr');
+    // run at 5 km/h is outside the running equation → table
+    expect(energy({ activity: 'run', durationMin: 60, distanceM: 5000 })).toMatchObject({ method: 'table', met: CARDIO_MET.run });
+    // cycling above 60 km/h is not plausible → table
+    expect(energy({ activity: 'cycle', durationMin: 60, distanceM: 70_000 })).toMatchObject({ method: 'table', met: CARDIO_MET.cycle });
+  });
+
+  it('zero duration gives zero; bad BMR / weight throw', () => {
+    expect(energy({ activity: 'run', durationMin: 0, distanceM: 5000 })).toMatchObject({ grossKcal: 0, restKcal: 0, netKcal: 0, speedKmh: null });
+    expect(() => energy({ activity: 'run', durationMin: 30, bmrKcal: 0 })).toThrow(RangeError);
+    expect(() => energy({ activity: 'run', durationMin: 30, weightKg: 0 })).toThrow(RangeError);
+  });
+
+  it('building blocks: resting burn, HR-reserve MET, unrounded speed MET', () => {
+    expect(restKcal(1680, 60)).toBe(70);
+    expect(restKcal(1680, 45)).toBe(53); // 52.5
+    expect(restKcal(1680, 0)).toBe(0);
+    const hr = hrReserveMet({ avgHr: 135, restHr: 62, hrMax: 188 })!;
+    expect(hr.vo2max).toBeCloseTo(46.39, 2); // 15.3 × 188 / 62
+    expect(hr.met).toBeCloseTo(8.1, 2);
+    expect(hrReserveMet({ avgHr: 135, restHr: null, hrMax: 188 })).toBeNull();
+    expect(speedMet('run', 10)).toBeCloseTo(10.524, 3);
+    expect(speedMet('walk', 12)).toBeNull();
+    expect(speedMet('swim', 3)).toBeNull();
+    expect(GYM_MET).toEqual({ light: 3.5, heavy: 5 });
+    expect(SESSION_ERROR_SHARE).toEqual({ device: 0.3, speed: 0.1, hr: 0.2, table: 0.25 });
+  });
+});
+
+describe('net kcal of stored sessions', () => {
+  const run = s({ localDate: '2026-12-07', durationMin: 60, activity: 'run', distanceM: 10_000 });
+  const ride = s({ localDate: '2026-12-08', durationMin: 67, activity: 'cycle', distanceM: 20_000, avgHr: 135 });
+
+  it('sessionKcal returns net when given a BMR (entered kcal by its kind)', () => {
+    expect(sessionKcal(run, 74, 1680)).toEqual({ kcal: 709, estimated: true });
+    expect(sessionKcal({ ...run, kcal: 650 }, 74, 1680)).toEqual({ kcal: 650, estimated: false });
+    expect(sessionKcal({ ...run, kcal: 800, kcalKind: 'total' }, null, 1680)).toEqual({ kcal: 730, estimated: false });
+    expect(sessionKcal(run, null, 1680)).toBeNull();
+    // without a BMR: unchanged legacy gross
+    expect(sessionKcal(run, 74)).toEqual({ kcal: 777, estimated: true });
+  });
+
+  it('cardioSessionEnergy applies the resting HR', () => {
+    expect(cardioSessionEnergy(ride, ME)).toMatchObject({ method: 'hr', netKcal: 591 });
+    expect(cardioSessionEnergy(ride, { weightKg: 74, bmrKcal: 1680 })).toMatchObject({ method: 'speed', netKcal: 484 });
+    expect(cardioSessionEnergy(ride, { weightKg: null, bmrKcal: 1680 })).toBeNull();
+  });
+
+  it('summarizeCardio totals are net when the context has a BMR', () => {
+    expect(summarizeCardio([run, ride], { hrMax: 188, weightKg: 74, bmrKcal: 1680, restHr: 62 }).kcal).toBe(709 + 591);
+    expect(summarizeCardio([run, ride], { hrMax: 188, weightKg: 74, bmrKcal: 1680 }).kcal).toBe(709 + 484);
+  });
+});
+
 describe('pace and speed', () => {
   it('computes min/km and km/h from distance', () => {
     expect(paceMinPerKm(30, 5000)).toBe(6);
@@ -185,6 +369,13 @@ describe('metadata', () => {
       note: 'easy',
     });
     expect(cardioMetadata({ activity: 'swim', note: '   ' })).toEqual({ activity: 'swim' });
+    // the kind is only stored next to a kcal value
+    expect(cardioMetadata({ activity: 'run', kcal: 512.4, kcalKind: 'total' })).toEqual({
+      activity: 'run',
+      kcal: 512,
+      kcal_kind: 'total',
+    });
+    expect(cardioMetadata({ activity: 'run', kcalKind: 'total' })).toEqual({ activity: 'run' });
   });
 
   it('parses stored metadata defensively', () => {
@@ -194,9 +385,12 @@ describe('metadata', () => {
       avg_hr: 150,
       max_hr: null,
       kcal: null,
+      kcal_kind: null,
       rpe: null,
       note: null,
     });
+    expect(parseCardioMetadata({ kcal: 300, kcal_kind: 'total' }).kcal_kind).toBe('total');
+    expect(parseCardioMetadata({ kcal: 300, kcal_kind: 'gross' }).kcal_kind).toBeNull();
     expect(parseCardioMetadata(null).activity).toBe('other');
     expect(parseCardioMetadata({ activity: 'skydiving' }).activity).toBe('other');
   });
@@ -211,7 +405,15 @@ describe('metadata', () => {
         metadata: { activity: 'cycle', distance_m: 12000 },
         source: 'manual',
       }),
-    ).toMatchObject({ id: 'x', localDate: '2026-12-08', durationMin: 32, activity: 'cycle', distanceM: 12000, avgHr: null });
+    ).toMatchObject({
+      id: 'x',
+      localDate: '2026-12-08',
+      durationMin: 32,
+      activity: 'cycle',
+      distanceM: 12000,
+      avgHr: null,
+      kcalKind: null,
+    });
   });
 
   it('canonical units for the new sample types', () => {

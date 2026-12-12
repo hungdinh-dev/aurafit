@@ -1,14 +1,16 @@
 import { nutrition, time } from '@aurafit/core';
 import { StorageBuckets, type Tables, type TablesInsert, type TablesUpdate } from '@aurafit/db';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 
 import { localToday } from '@/features/coach/lib/clock';
 import { isRecord, toJson } from '@/features/coach/lib/json';
 import { useAuth } from '@/lib/auth';
+import { deviceTimeZone } from '@/lib/locale';
 import { assertSupabase, isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { z } from '@/lib/zod';
 
 import { AnalyzeResponseSchema, type AnalyzeResponse, type ComputedItem, type MealSlot } from './analysis';
+import { mealTimeFields } from './logDate';
 import {
   addPartsToMeal,
   insertSavedFood,
@@ -211,6 +213,18 @@ export function useRecentMeals(limit = 12) {
 
 type ItemInsert = Omit<TablesInsert<'meal_items'>, 'meal_entry_id' | 'user_id'>;
 
+/**
+ * After a meal is added, removed or restored – on any day, not only today. The 'nutrition' prefix
+ * holds every day's meals, the intake ranges (weekly budget, energy rows), the energy target
+ * history and the food extras; Stats' macro split reads meals of a range too.
+ */
+function invalidateMealQueries(qc: QueryClient) {
+  return Promise.all([
+    qc.invalidateQueries({ queryKey: nutritionKeys.all }),
+    qc.invalidateQueries({ queryKey: ['progress', 'macros'] }),
+  ]);
+}
+
 async function insertMeal(input: {
   userId: string;
   slot: MealSlot;
@@ -218,6 +232,8 @@ async function insertMeal(input: {
   items: ItemInsert[];
   photoPath?: string | null;
   aiRequestId?: string | null;
+  /** Past day to log for ("Ghi bù", see logDate.ts); omitted / null = today, eaten now. */
+  date?: string | null;
 }): Promise<string> {
   assertSupabase();
   const { data: entry, error } = await supabase
@@ -226,8 +242,7 @@ async function insertMeal(input: {
       user_id: input.userId,
       meal_slot: input.slot,
       source: input.source,
-      local_date: localToday(),
-      eaten_at: new Date().toISOString(),
+      ...mealTimeFields(input.date, input.slot, new Date(), deviceTimeZone()),
       photo_path: input.photoPath ?? null,
       ai_request_id: input.aiRequestId ?? null,
     })
@@ -269,12 +284,15 @@ export function useSaveMeal() {
       aiRequestId?: string | null;
       saveAs?: string | null;
       countUse?: readonly { id: string; use_count: number }[];
+      /** Past day to log for ("Ghi bù"); omitted / null = today. */
+      date?: string | null;
     }): Promise<string> => {
       if (!user) throw new Error('not_signed_in');
       const mealId = await insertMeal({
         userId: user.id,
         slot: input.slot,
         source: input.source,
+        date: input.date,
         photoPath: input.photoPath,
         aiRequestId: input.aiRequestId,
         items: input.items.map((i) => ({
@@ -329,7 +347,7 @@ export function useSaveMeal() {
       }
       return mealId;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: nutritionKeys.all }),
+    onSuccess: () => invalidateMealQueries(qc),
   });
 }
 
@@ -363,12 +381,22 @@ export function useCreateSavedFood() {
   });
 }
 
-/** Logs a saved food (or combo) with a portion multiplier (NUT-05). */
+/** Logs a saved food (or combo) with a portion multiplier (NUT-05); `date` = past day, default today. */
 export function useLogSavedFood() {
   const qc = useQueryClient();
   const { user } = useAuth();
   return useMutation({
-    mutationFn: async ({ food, portion, slot }: { food: SavedFood; portion: number; slot: MealSlot }) => {
+    mutationFn: async ({
+      food,
+      portion,
+      slot,
+      date,
+    }: {
+      food: SavedFood;
+      portion: number;
+      slot: MealSlot;
+      date?: string | null;
+    }) => {
       if (!user) throw new Error('not_signed_in');
       const parts =
         food.kind === 'combo' && food.saved_food_items.length > 0
@@ -382,6 +410,7 @@ export function useLogSavedFood() {
         userId: user.id,
         slot,
         source: 'library',
+        date,
         items: parts.map((p) => ({ name: p.name, quantity: portion, ...p.n, ...extrasOf(p.x), saved_food_id: food.id })),
       });
       await supabase
@@ -389,21 +418,30 @@ export function useLogSavedFood() {
         .update({ use_count: food.use_count + 1, last_used_at: new Date().toISOString() })
         .eq('id', food.id);
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: nutritionKeys.all }),
+    onSuccess: () => invalidateMealQueries(qc),
   });
 }
 
-/** Copies an earlier meal into today (NUT-06 "Lặp lại bữa"). */
+/** Copies an earlier meal into today, or into the past day `date` (NUT-06 "Lặp lại bữa"). */
 export function useRepeatMeal() {
   const qc = useQueryClient();
   const { user } = useAuth();
   return useMutation({
-    mutationFn: async ({ meal, slot }: { meal: MealWithItems; slot: MealSlot }): Promise<string> => {
+    mutationFn: async ({
+      meal,
+      slot,
+      date,
+    }: {
+      meal: MealWithItems;
+      slot: MealSlot;
+      date?: string | null;
+    }): Promise<string> => {
       if (!user) throw new Error('not_signed_in');
       return insertMeal({
         userId: user.id,
         slot,
         source: 'recent',
+        date,
         items: meal.meal_items.map((i) => ({
           name: i.name,
           portion_text: i.portion_text,
@@ -415,11 +453,11 @@ export function useRepeatMeal() {
         })),
       });
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: nutritionKeys.all }),
+    onSuccess: () => invalidateMealQueries(qc),
   });
 }
 
-/** Logs a single ad-hoc suggestion part list (from "Ăn gì bây giờ?"). */
+/** Logs a single ad-hoc suggestion part list (from "Ăn gì bây giờ?"); `date` = past day, default today. */
 export function useLogSuggestion() {
   const qc = useQueryClient();
   const { user } = useAuth();
@@ -427,19 +465,22 @@ export function useLogSuggestion() {
     mutationFn: async ({
       parts,
       slot,
+      date,
     }: {
       parts: { food: SavedFood; portion: number; nutrients: nutrition.Nutrients }[];
       slot: MealSlot;
+      date?: string | null;
     }) => {
       if (!user) throw new Error('not_signed_in');
       await insertMeal({
         userId: user.id,
         slot,
         source: 'library',
+        date,
         items: parts.map((p) => ({ name: p.food.name, quantity: p.portion, ...p.nutrients, saved_food_id: p.food.id })),
       });
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: nutritionKeys.all }),
+    onSuccess: () => invalidateMealQueries(qc),
   });
 }
 
@@ -452,7 +493,7 @@ export function useDeleteMeal() {
       const { error } = await supabase.from('meal_entries').delete().eq('id', mealId);
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: nutritionKeys.all }),
+    onSuccess: () => invalidateMealQueries(qc),
   });
 }
 
@@ -464,7 +505,7 @@ export function useRestoreMeal() {
       assertSupabase();
       await restoreMeal(supabase, meal);
     },
-    onSettled: () => qc.invalidateQueries({ queryKey: nutritionKeys.all }),
+    onSettled: () => invalidateMealQueries(qc),
   });
 }
 
@@ -609,25 +650,39 @@ export function useSaveMealAsFood() {
 }
 
 /**
- * Adds a saved food / recent item to `mealId`, or to a new meal (today, `slot`) when there is none
- * yet; counts the saved food's use (NUT-05). Undo with `useUndoAdd`.
+ * Adds a saved food / recent item to `mealId`, or to a new meal (`slot`; today, or the past day
+ * `date` at the slot's usual time) when there is none yet; counts the saved food's use (NUT-05).
+ * Undo with `useUndoAdd`.
  */
 export function useAddToMeal() {
   const qc = useQueryClient();
   const { user } = useAuth();
   return useMutation({
-    mutationFn: async (input: {
+    mutationFn: async ({
+      date,
+      ...input
+    }: {
       mealId: string | null;
       slot: MealSlot;
       source: 'library' | 'recent';
       parts: AddPart[];
       food?: SavedFood | null;
+      /** Past day for a new meal ("Ghi bù"); omitted / null = today. */
+      date?: string | null;
     }): Promise<AddResult> => {
       assertSupabase();
       if (!user) throw new Error('not_signed_in');
-      return addPartsToMeal(supabase, { ...input, userId: user.id, localDate: localToday() });
+      const now = new Date();
+      const at = mealTimeFields(date, input.slot, now, deviceTimeZone());
+      return addPartsToMeal(supabase, {
+        ...input,
+        userId: user.id,
+        localDate: at.local_date,
+        now,
+        eatenAt: at.eaten_at,
+      });
     },
-    onSettled: () => qc.invalidateQueries({ queryKey: nutritionKeys.all }),
+    onSettled: () => invalidateMealQueries(qc),
   });
 }
 
@@ -638,7 +693,7 @@ export function useUndoAdd() {
       assertSupabase();
       await undoAdd(supabase, res);
     },
-    onSettled: () => qc.invalidateQueries({ queryKey: nutritionKeys.all }),
+    onSettled: () => invalidateMealQueries(qc),
   });
 }
 

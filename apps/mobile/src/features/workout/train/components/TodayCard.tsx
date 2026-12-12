@@ -1,0 +1,172 @@
+/**
+ * Today's session card of the Train tab (WRK-02 / WRK-06 / WRK-25 FR-1): session name, muscles,
+ * time / exercises / place, readiness advice, start button and the program line. Moved out of the
+ * route file unchanged in behaviour; the readiness score itself now sits in the recovery hero.
+ */
+import { workout } from '@aurafit/core';
+import { useTranslation } from 'react-i18next';
+import { StyleSheet, View } from 'react-native';
+
+import { useCatalogNames } from '@/features/workout/catalog';
+import { Button, Card, Chip, FadeIn, Skeleton, SkeletonCard, SkeletonText, SymbolIcon, Text, radii, spacing, useTheme, type SFSymbol } from '@/ui';
+
+/** Muscles named under the session title ("Ngực · Vai · Tay sau"). */
+const MAX_MUSCLES = 4;
+
+export interface TodayCardProps {
+  /** "Hôm nay · Thứ Bảy". */
+  dateLabel: string;
+  title: string;
+  kindLabel: string;
+  exercises: readonly workout.PlannedExercise[];
+  replacedCount: number;
+  isRestDay: boolean;
+  /** Hide the session block on a rest day without a next session. */
+  showSession: boolean;
+  recommendation: workout.ReadinessRecommendation | null;
+  lighter: boolean;
+  onToggleLighter: () => void;
+  startError: boolean;
+  starting: boolean;
+  startDisabled: boolean;
+  onStart: () => void;
+  /** "Lộ trình 8 tuần · …", null without a program (then the template picker shows). */
+  programMeta: string | null;
+  onPickTemplate: () => void;
+}
+
+export function TodayCard(p: TodayCardProps) {
+  const { t } = useTranslation('workout');
+  const { colors } = useTheme();
+  const names = useCatalogNames();
+  const muscles = [...new Set(p.exercises.flatMap((e) => workout.getExercise(e.exerciseSlug)?.primaryMuscle ?? []))]
+    .slice(0, MAX_MUSCLES)
+    .map((m) => names.muscle(m));
+  const meta: { key: string; symbol: SFSymbol; label: string }[] = [
+    { key: 'time', symbol: 'clock', label: t('train.today.minutes', { value: workout.estimateSessionMinutes(p.exercises) }) },
+    { key: 'count', symbol: 'checklist', label: t('train.today.exercises', { count: p.exercises.length }) },
+    { key: 'place', symbol: 'dumbbell', label: p.kindLabel },
+  ];
+
+  return (
+    <Card style={styles.card}>
+      <Text variant="footnote" color="secondary">
+        {p.dateLabel}
+      </Text>
+
+      {p.showSession ? (
+        <View style={styles.block}>
+          <Text variant="title">{p.title}</Text>
+          {muscles.length ? (
+            <Text variant="subheadline" color="secondary">
+              {muscles.join(' · ')}
+            </Text>
+          ) : null}
+          <View style={styles.meta}>
+            {meta.map((m) => (
+              <View key={m.key} style={[styles.pill, { backgroundColor: colors.fill }]}>
+                <SymbolIcon name={m.symbol} size={15} color="label" />
+                <Text variant="footnote">{m.label}</Text>
+              </View>
+            ))}
+          </View>
+          <Text variant="footnote" color="secondary" numberOfLines={3}>
+            {p.exercises.map((e) => names.exercise(e.exerciseSlug)).join(' · ')}
+          </Text>
+          {p.replacedCount > 0 ? (
+            <Text variant="footnote" color="secondary">
+              {t('plan.replaced', { count: p.replacedCount })}
+            </Text>
+          ) : null}
+        </View>
+      ) : null}
+
+      {p.isRestDay ? (
+        <View style={styles.block}>
+          <Text variant="headline">{t('plan.restDay')}</Text>
+          <Text variant="footnote" color="secondary">
+            {t('plan.restDayBody')}
+          </Text>
+        </View>
+      ) : null}
+
+      {p.recommendation ? (
+        <FadeIn style={styles.advice}>
+          <Text variant="footnote" color="secondary">
+            {t(`plan.advice.${p.recommendation}`)}
+          </Text>
+          {p.recommendation === 'lighter_session' ? (
+            <Chip
+              label={p.lighter ? t('plan.lighterOn') : t('plan.applyLighter')}
+              selected={p.lighter}
+              symbol="minus.circle"
+              onPress={p.onToggleLighter}
+            />
+          ) : null}
+        </FadeIn>
+      ) : null}
+
+      {p.startError ? (
+        <Text variant="footnote" color="destructive">
+          {t('plan.startError')}
+        </Text>
+      ) : null}
+
+      <Button
+        title={p.isRestDay ? t('plan.trainAnyway') : t('start')}
+        symbol="figure.strengthtraining.traditional"
+        variant={p.isRestDay ? 'tinted' : 'filled'}
+        loading={p.starting}
+        disabled={p.startDisabled}
+        onPress={p.onStart}
+      />
+
+      {p.programMeta ? (
+        <Text variant="footnote" color="secondary">
+          {p.programMeta}
+        </Text>
+      ) : (
+        <View style={styles.advice}>
+          <Text variant="footnote" color="secondary">
+            {t('plan.noProgramBody')}
+          </Text>
+          <Button title={t('plan.pickTemplate')} variant="gray" size="medium" onPress={p.onPickTemplate} />
+        </View>
+      )}
+    </Card>
+  );
+}
+
+/**
+ * First load of today's session card: the date label stays, the title, muscles, meta pills, start
+ * button and program line pulse in their places.
+ */
+export function TodayCardSkeleton({ dateLabel }: { dateLabel: string }) {
+  return (
+    <SkeletonCard style={styles.card}>
+      <Text variant="footnote" color="secondary">
+        {dateLabel}
+      </Text>
+      <View style={styles.block}>
+        <SkeletonText variant="title" width="55%" />
+        <SkeletonText variant="subheadline" width="45%" />
+        <View style={styles.meta}>
+          {[84, 64, 96].map((w) => (
+            <Skeleton key={w} width={w} height={30} radius={15} />
+          ))}
+        </View>
+      </View>
+      {/* Large Button: 56 pt pill. */}
+      <Skeleton height={56} radius={radii.pill} />
+      <SkeletonText variant="footnote" width="55%" />
+    </SkeletonCard>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { gap: spacing.md },
+  block: { gap: spacing.xs },
+  meta: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: spacing.xs },
+  pill: { height: 30, borderRadius: 15, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  advice: { gap: spacing.sm },
+});

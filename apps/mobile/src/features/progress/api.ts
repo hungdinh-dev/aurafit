@@ -182,3 +182,47 @@ export function useDisplayName() {
     },
   });
 }
+
+export interface MacroTotals {
+  kcal: number;
+  protein_g: number;
+  carb_g: number;
+  fat_g: number;
+  /** Local dates with at least one meal. */
+  days: number;
+}
+
+/**
+ * kcal and macros eaten in [from, to] (Stats macro split, PRG-05 FR-12): one query over the meals of
+ * the range, summed on the device. Live – unlike `daily_summaries`, today's meals are included.
+ */
+export function useMacroTotals(from: string, to: string) {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ['progress', 'macros', user?.id ?? 'anonymous', from, to],
+    enabled: !!user && isSupabaseConfigured,
+    queryFn: async (): Promise<MacroTotals> => {
+      assertSupabase();
+      const { data, error } = await supabase
+        .from('meal_entries')
+        .select('local_date, meal_items(kcal, protein_g, carb_g, fat_g)')
+        .eq('user_id', user!.id)
+        .gte('local_date', from)
+        .lte('local_date', to);
+      if (error) throw error;
+      const out: MacroTotals = { kcal: 0, protein_g: 0, carb_g: 0, fat_g: 0, days: 0 };
+      const dates = new Set<string>();
+      for (const row of data ?? []) {
+        dates.add(row.local_date);
+        for (const i of row.meal_items ?? []) {
+          out.kcal += Number(i.kcal ?? 0);
+          out.protein_g += Number(i.protein_g ?? 0);
+          out.carb_g += Number(i.carb_g ?? 0);
+          out.fat_g += Number(i.fat_g ?? 0);
+        }
+      }
+      out.days = dates.size;
+      return out;
+    },
+  });
+}

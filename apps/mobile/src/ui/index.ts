@@ -9,8 +9,11 @@ export { haptics } from './haptics';
 export { Text, type TextProps } from './Text';
 export { SymbolIcon, type SymbolProps, type SFSymbol } from './Symbol';
 export { Screen, type ScreenProps } from './Screen';
+export { EnterScrollView, EnterView, type EnterProps } from './ScreenEnter';
 export { Card, type CardProps } from './Card';
 export { GroupedList, ListRow, type GroupedListProps, type ListRowProps } from './GroupedList';
+export { LIST_ICON_GAP, LIST_ICON_INSET, LIST_ICON_SIZE, listIconColor, type ListIconTone } from './GroupedList';
+export { LineIcon, hasLineIcon, type LineIconProps, type LineIconVariant } from './icons/LineIcon';
 export { Button, type ButtonProps, type ButtonVariant, type ButtonSize } from './Button';
 export { GlassButton, GlassSurface, type GlassButtonProps, type GlassSurfaceProps } from './GlassButton';
 export { ProgressRing, type ProgressRingProps } from './ProgressRing';
@@ -28,6 +31,21 @@ export {
 } from './Skeleton';
 export { FadeIn, type FadeInProps } from './FadeIn';
 export { useReducedMotion } from './reducedMotion';
+export { RollingNumber, type RollingNumberProps } from './RollingNumber';
+export { GrowIn, type GrowInProps } from './GrowIn';
+export { DrawLine, type DrawLineProps } from './DrawLine';
+export { type DrawPoint, polylineLength, polylinePoints } from './drawPath';
+export { PressScale, type PressScaleProps } from './PressScale';
+export { BottomSheet, type BottomSheetProps } from './BottomSheet';
+export {
+  staggerDelay,
+  STAGGER_STEP_MS,
+  ROLL_DURATION_MS,
+  GROW_DURATION_MS,
+  DRAW_DURATION_MS,
+  SHEET_OPEN_MS,
+  SHEET_CLOSE_MS,
+} from './motionTokens';
 export { Stepper, type StepperProps } from './Stepper';
 export { SegmentedControl, type SegmentedControlProps, type SegmentOption } from './SegmentedControl';
 export { Chip, type ChipProps } from './Chip';

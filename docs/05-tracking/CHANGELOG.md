@@ -1,0 +1,44 @@
+# Lịch sử phát triển
+
+Mới nhất ở trên. Mỗi lần phát hành hoặc chuyển giai đoạn quan trọng thêm một dòng. Lịch sử schema database riêng ở [../04-database/CHANGELOG.md](../04-database/CHANGELOG.md).
+
+**Loại:** 🎨 Thiết kế · ✨ Chức năng mới · 🛠️ Sửa / cải tiến · 🐛 Sửa lỗi · 🗄️ Database · 📄 Tài liệu · 🚀 Phát hành
+
+## 2026-12
+
+| Ngày | Loại | Mã | Nội dung | Commit / link |
+|---|---|---|---|---|
+| 2026-12-12 | 🚀 | PRG-05 · PRG-06 · NUT-17 · NUT-18 · PRG-07 · HLT-08 · WRK-25 · UI-01 · UI-02 | Phát hành web các trang v2: Hôm nay v2 + Thống kê, ghi bù đúng ngày, khảo sát mục tiêu v2 + trang Kế hoạch chi tiết, calo vận động ròng + phần cộng ngày vận động nhiều, Tập v2 có mô hình phục hồi ở đầu trang, icon sạch, hiệu ứng cho mọi trang | `main`, `dev` |
+| 2026-12-12 | 🗄️ | NUT-17 · HLT-08 | 2 migration mới, **đã áp lên Supabase**: `20261214000000_goal_plan_v2.sql`, `20261214010000_activity_bonus_setting.sql` | [../04-database/CHANGELOG.md](../04-database/CHANGELOG.md) |
+| 2026-12-12 | 🐛 | UI-02 | Web: bảng chi tiết không trượt lên, cột không mọc (khung hình CSS rỗng vì `transform` dạng mảng); kéo nhanh để đóng bảng bị mất | `main` |
+| 2026-12-12 | 🎨 | WRK-25 | Tập v2: thêm hiệu ứng (số cuộn, bảng kính mờ trượt lên, kéo xuống để đóng, vuốt đổi trang, biểu đồ tự vẽ) | Canvas, trang "Tập v2" |
+| 2026-12-12 | 🎨 | WRK-25 | Tập v2 theo video mẫu: thẻ chỉ số 30 ngày, chạm mở bảng chi tiết, lịch 30 ngày, khối lượng, hiệp, cân | Canvas, trang "Tập v2" |
+| 2026-12-12 | 🎨 | HLT-08 · PRG-06 | Tính lại calo buổi tập (ròng, theo nguồn) và phần ăn thêm ngày tập nhiều; sửa thẻ thâm hụt ở Hôm nay v2, Thống kê | Canvas, trang "Calo vận động v2"; `01-discovery/research/06-calo-buoi-tap.md` |
+| 2026-12-12 | 🎨 | NUT-17 · NUT-18 · PRG-07 | Thiết kế khảo sát mục tiêu v2 (Giảm mỡ + tăng cơ, thời hạn, Cấp tốc) và trang Kế hoạch chi tiết có giải thích, nguồn | Canvas, trang "Mục tiêu & Kế hoạch chi tiết v2" |
+| 2026-12-12 | 📄 | PRG-06 · HLT-03 | Nghiên cứu TDEE, thâm hụt, calo vận động; sửa công thức thâm hụt (bỏ cộng trùng vận động) | `01-discovery/research/05-tdee-tham-hut-van-dong.md` |
+| 2026-12-12 | 📄 | – | Bộ tài liệu theo dõi chức năng `docs/05-tracking/` (quy trình, mẫu hồ sơ, bảng, lịch sử) | nhánh `claude/icon-ui-redesign-30d179` |
+| 2026-12-12 | 🎨 | PRG-05 · PRG-06 | Thiết kế Hôm nay v2: dải ngày, bảng chọn ngày, Thống kê có bộ lọc, thẻ và biểu đồ thâm hụt | Canvas, trang "Hôm nay v2" |
+| 2026-12-12 | 🎨 | UI-01 | Thiết kế icon sạch: bỏ ô nền, bộ icon nét 24 px | Canvas, trang "Icon sạch" |
+| 2026-12-11 | 🛠️ | PWA-04 | Web tự hồi phục khi script của bản deploy đến sau `index.html` | `3500c80` |
+| 2026-12-11 | 🛠️ | PWA-06 | Chỉ báo đang tải khi app khởi động | `5a02080` |
+| 2026-12-11 | ✨ | WRK-01 · WRK-09 | Thư viện bài tập v2, âm thanh, hỏi khi rời màn chưa lưu | `3c79c05` |
+| 2026-12-11 | ✨ | HLT | Sức khoẻ v2: thực phẩm chức năng, tim mạch & mỡ máu, xét nghiệm, huyết áp, vòng eo, tâm trạng; hình minh hoạ món | `191f9c0` |
+| 2026-12-11 | ✨ | ADM | Admin: trang nguồn có tab, ô trạng thái; bố cục rộng; trang công thức & nguồn | `ac1938b`, `b93aa60` |
+| 2026-12-11 | ✨ | ONB-03 | Khảo sát vào app v2 trước khi đăng ký, admin tối thiểu (khảo sát + màu) | `bf8fa29` |
+| 2026-12-11 | 🐛 | NUT | Thêm món: hết crash khi xoá lượng, bàn phím không tự đóng trên web | `478efcb` |
+| 2026-12-11 | 🛠️ | ONB-01 | Đăng nhập: luôn hiện chọn tài khoản Google, email chỉ gửi mã | `4281fc0` |
+| 2026-12-11 | 🐛 | ACC-06 | Sửa `export_my_data()` lỗi mọi lần gọi | `0648eab` |
+| 2026-12-11 | ✨ | WRK-10 · HLT | Bản đồ cơ 9c, báo cáo tập, báo cáo cardio, thêm món thủ công | `a3d3011` |
+| 2026-12-10 | 🛠️ | PWA-06 | Skeleton khi tải ở mọi màn, phản hồi khi đăng xuất | `7641321` |
+| 2026-12-10 | 🐛 | PWA-01 | Sửa lề trên khi mở từ màn hình chính iPhone; Welcome là màn đăng nhập | `4068e78` |
+| 2026-12-10 | 🚀 | – | Web app đợt 1–4: Expo web, theme, PWA, tài khoản, công cụ; kế hoạch deploy | `bcfce03`, `bf16f9b` |
+
+## 2026-11
+
+| Ngày | Loại | Mã | Nội dung | Commit / link |
+|---|---|---|---|---|
+| 2026-11-16 | 🚀 | – | Hoàn tất M0: deploy Edge Functions, lịch cron, type DB thật | `3dfb77c` |
+| 2026-11-13 | ✨ | – | Các màn chức năng, áp Supabase, sửa story bữa ăn bạn bè | `c296074` |
+| 2026-11-13 | 🗄️ | – | Backend: schema Supabase v1.3, seed, Edge Functions, `@aurafit/db` | `03066a6` |
+| 2026-11-13 | ✨ | – | Nền Expo (SDK 58, Expo Router, tab gốc); logic lõi dinh dưỡng, sức khoẻ, huấn luyện viên, tập có test | `bf2445b`, `b64353d`, `a0674ac` |
+| 2026-11-13 | 📄 | – | Viết lại tài liệu: tầm nhìn, discovery, chức năng, thiết kế, DB v1.3, mockup | `2b3d4f2` |

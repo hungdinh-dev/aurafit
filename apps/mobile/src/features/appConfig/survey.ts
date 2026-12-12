@@ -109,10 +109,21 @@ export const SURVEY_QUESTIONS: readonly SurveyQuestionDef[] = [
     showWhen: 'always',
     locked: true,
     offByDefault: false,
-    title: { vi: 'Mục tiêu về cân nặng?', en: 'Your weight goal?' },
-    subtitle: { vi: 'AuraFit đặt calo và đạm theo mục tiêu này.', en: 'Sets your calories and protein.' },
+    title: { vi: 'Bạn muốn thay đổi gì?', en: 'What do you want to change?' },
+    subtitle: {
+      vi: 'AuraFit đặt calo, đạm và kỳ vọng về cơ theo mục tiêu này.',
+      en: 'Sets your calories, protein and what to expect for muscle.',
+    },
+    // NUT-18: "recomp" asks for weight-training experience on the same screen (app copy, i18n).
     options: [
-      o('lose_fat', 'Giảm mỡ', 'Ăn thâm hụt vừa phải, đủ đạm để giữ cơ', 'Lose fat', 'A moderate deficit, enough protein to keep muscle'),
+      o('lose_fat', 'Giảm mỡ', 'Cân giảm đều, đủ đạm để giữ cơ', 'Lose fat', 'Steady weight loss, enough protein to keep muscle'),
+      o(
+        'recomp',
+        'Giảm mỡ, tăng cơ',
+        'Thâm hụt nhẹ, tập tạ đều. Cân giảm chậm, eo nhỏ đi',
+        'Lose fat, build muscle',
+        'A small deficit and regular lifting. Slower weight loss, a smaller waist',
+      ),
       o('maintain', 'Giữ cân', 'Ăn cân bằng, giữ vóc dáng hiện tại', 'Maintain', 'Balanced eating, keep your current shape'),
       o('gain_muscle', 'Tăng cơ', 'Dư calo nhẹ, đi cùng lịch tập tạ', 'Build muscle', 'A small surplus with strength training'),
     ],
@@ -172,8 +183,11 @@ export const SURVEY_QUESTIONS: readonly SurveyQuestionDef[] = [
     showWhen: 'notMaintain',
     locked: false,
     offByDefault: false,
-    title: { vi: 'Cân nặng mục tiêu?', en: 'Target weight?' },
-    subtitle: { vi: 'Dùng để tính ngày đích ở câu tốc độ.', en: 'Used for your goal date.' },
+    title: { vi: 'Cân mục tiêu và thời hạn', en: 'Target weight and deadline' },
+    subtitle: {
+      vi: 'Dùng để tính ngày về đích. Thời hạn không bắt buộc.',
+      en: 'Used for your goal date. The deadline is optional.',
+    },
     options: [],
   },
   {
@@ -214,15 +228,21 @@ export const SURVEY_QUESTIONS: readonly SurveyQuestionDef[] = [
     section: 'plan',
     kind: 'single',
     showWhen: 'notMaintain',
-    locked: false,
+    // NUT-17: the option keys are core paces (% of body weight per week), so they are fixed;
+    // the calories depend on this answer.
+    locked: true,
     offByDefault: false,
-    title: { vi: 'Muốn đạt mục tiêu nhanh cỡ nào?', en: 'How fast?' },
-    subtitle: { vi: 'Ngày đích là ước tính, cập nhật theo cân nặng thật.', en: 'The date is an estimate and follows your real weight.' },
-    // Hints with kg/week are computed by the app per goal; these are the fallbacks.
+    title: { vi: 'Chọn tốc độ', en: 'Pick a pace' },
+    subtitle: {
+      vi: 'Tính theo % cân nặng mỗi tuần. Ngày về đích là ước tính, cập nhật theo cân thật.',
+      en: 'A share of your weight per week. The goal date is an estimate that follows your real weight.',
+    },
+    // kg/week, kcal and dates are computed by the app per goal; these hints are the fallbacks.
     options: [
       o('slow', 'Nhẹ', 'Dễ giữ, ít đói', 'Gentle', 'Easy to keep, less hunger'),
       o('medium', 'Vừa', 'Đề xuất', 'Steady', 'Recommended'),
-      o('fast', 'Nhanh', 'Dễ mất cơ', 'Fast', 'Risk of losing muscle'),
+      o('fast', 'Nhanh', 'Cần đủ đạm và tập tạ để giữ cơ', 'Fast', 'Needs enough protein and lifting to keep muscle'),
+      o('hard', 'Cấp tốc', 'Tối đa 12 tuần, chỉ khi BMI từ 23', 'Express', 'At most 12 weeks, only from BMI 23'),
       o('auto', 'App quyết', 'Theo BMI, trình độ và mức bạn theo kịp', 'Let the app decide', 'Based on BMI, experience and how you keep up'),
     ],
   },

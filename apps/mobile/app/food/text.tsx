@@ -5,11 +5,13 @@ import { StyleSheet } from 'react-native';
 
 import { BackHeader } from '@/features/coach/components/BackHeader';
 import { localNowMin } from '@/features/coach/lib/clock';
-import { asMealSlot, draftFromAnalysis, slotForTime } from '@/features/nutrition/analysis';
+import { draftFromAnalysis } from '@/features/nutrition/analysis';
 import { QuotaExceededError, useAnalyzeText, useSaveMeal } from '@/features/nutrition/api';
 import { DraftEditor, DraftEditorSkeleton, useDraftEditing } from '@/features/nutrition/components/DraftEditor';
 import { Reveal, SCREEN_GAP, useWasLoading } from '@/features/nutrition/components/loading';
 import { useMealDraft } from '@/features/nutrition/draft';
+import { defaultLogSlot } from '@/features/nutrition/logDate';
+import { useLogDate, useLogDayLabel } from '@/features/nutrition/useLogDate';
 import { useIsOnline } from '@/features/pwa/useIsOnline';
 import { useAuth } from '@/lib/auth';
 import { useUnsavedChangesGuard } from '@/lib/useUnsavedChangesGuard';
@@ -21,9 +23,12 @@ export default function TextLogScreen() {
   const { t } = useTranslation(['nutrition', 'common', 'pwa']);
   const online = useIsOnline();
   const router = useRouter();
-  const params = useLocalSearchParams<{ slot?: string }>();
+  const params = useLocalSearchParams<{ slot?: string; date?: string }>();
   const { user } = useAuth();
-  const slot = params.slot ? asMealSlot(params.slot) : slotForTime(localNowMin());
+  // Past day from "Ghi bù" (null = today): saved with the meal, shown under the title.
+  const logDate = useLogDate(params.date);
+  const dayLabel = useLogDayLabel(logDate);
+  const slot = defaultLogSlot(params.slot, logDate, localNowMin());
   const [text, setText] = useState('');
   // The draft lives in the shared store so the item editor (screen 62) can change its items.
   const stored = useMealDraft((s) => s.draft);
@@ -63,6 +68,7 @@ export default function TextLogScreen() {
       {
         slot,
         source: 'text',
+        date: logDate,
         items: editing.computed.items,
         aiRequestId: draft.aiRequestId,
         saveAs: editing.saveToLibrary ? editing.saveName || draft.items[0]?.name : null,
@@ -84,6 +90,11 @@ export default function TextLogScreen() {
     <>
       <BackHeader />
       <Screen title={t('nutrition:text.title')}>
+        {dayLabel ? (
+          <Text variant="footnote" color="secondary">
+            {dayLabel}
+          </Text>
+        ) : null}
         <Text variant="subheadline" color="secondary">
           {t('nutrition:text.prompt')}
         </Text>

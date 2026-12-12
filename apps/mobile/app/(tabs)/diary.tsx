@@ -198,7 +198,7 @@ export default function DiaryScreen() {
                     icon="plus"
                     iconColor={colors.icon.mint}
                     title={t('nutrition:diary.addMeal')}
-                    onPress={() => router.push('/food/add')}
+                    onPress={() => router.push({ pathname: '/food/add', params: { date: selected } })}
                   />
                 ) : null}
               </GroupedList>

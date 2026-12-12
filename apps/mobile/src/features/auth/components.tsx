@@ -7,7 +7,6 @@ import { isSupabaseConfigured } from '@/lib/supabase';
 import {
   Button,
   Card,
-  GlassSurface,
   MIN_TOUCH,
   SegmentedControl,
   SymbolIcon,
@@ -103,7 +102,10 @@ export function BrandMark() {
   );
 }
 
-/** Header row of the sign-in screens: glass back button · brand · balancing spacer. */
+/**
+ * Header row of the sign-in screens: back button · brand · balancing spacer. The back button is a
+ * bare line icon with a 44-pt hit area (UI-01 FR-4: no glass on a plain background).
+ */
 export function AuthHeader({ onBack, backLabel }: { onBack: () => void; backLabel: string }) {
   const { colors } = useTheme();
   return (
@@ -115,16 +117,17 @@ export function AuthHeader({ onBack, backLabel }: { onBack: () => void; backLabe
           haptics.light();
           onBack();
         }}
-        style={({ pressed }) => ({ opacity: pressed ? 0.75 : 1 })}>
-        <GlassSurface interactive style={styles.round}>
-          <AuthIcon name="chevronLeft" color={colors.label} size={18} strokeWidth={2.2} />
-        </GlassSurface>
+        style={({ pressed }) => [styles.round, { opacity: pressed ? 0.5 : 1 }]}>
+        <AuthIcon name="chevronLeft" color={colors.label} size={24} strokeWidth={1.8} />
       </Pressable>
       <BrandMark />
       <View style={styles.round} />
     </View>
   );
 }
+
+/** Hero icon size (was a 28-pt glyph on a 56-pt tile). */
+const HERO_ICON = 44;
 
 const GOOGLE_LETTER = 'G';
 
@@ -206,12 +209,15 @@ export function AuthNotice({ tone, title, body }: { tone: 'danger' | 'warning'; 
   );
 }
 
-/** 56-pt rounded tile with a line icon (not-invited / install-first headers). */
+/**
+ * Large line icon heading a message (not-invited / install-first / callback error). No tile behind
+ * it (UI-01 "Icon sạch"); `tinted` draws it in the accent.
+ */
 export function IconTile({ name, tinted = false }: { name: AuthIconName; tinted?: boolean }) {
   const { colors } = useTheme();
   return (
-    <View aria-hidden style={[styles.tile, { backgroundColor: colors.fill }]}>
-      <AuthIcon name={name} color={tinted ? colors.tint : colors.label} size={28} strokeWidth={1.8} />
+    <View aria-hidden style={styles.heroIcon}>
+      <AuthIcon name={name} color={tinted ? colors.tintText : colors.label} size={HERO_ICON} strokeWidth={1.8} />
     </View>
   );
 }
@@ -282,7 +288,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.inner,
   },
   noticeText: { flex: 1, gap: 2 },
-  tile: { width: 56, height: 56, borderRadius: radii.inner, alignItems: 'center', justifyContent: 'center' },
+  heroIcon: { width: HERO_ICON, height: HERO_ICON },
   step: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   infoRow: {
     flexDirection: 'row',

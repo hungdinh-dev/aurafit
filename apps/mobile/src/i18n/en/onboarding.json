@@ -45,6 +45,19 @@
       "weight_out_of_range": "Weight must be between 25 and 350 kg."
     }
   },
+  "goal": {
+    "new": "New",
+    "expKicker": "Lifting experience",
+    "expTitle": "Have you lifted weights before?",
+    "exp": {
+      "beginner": "New to it",
+      "intermediate": "Coming back",
+      "advanced": "Over 1 year"
+    },
+    "expNoteTrained": "After years of training, muscle comes slowly in a deficit. The app focuses on keeping muscle and tracks your lifts and waist.",
+    "expNoteFresh": "Your edge: new or returning lifters can lose fat and build muscle together with a small deficit and 3 lifting sessions a week.",
+    "pickExperience": "Pick your lifting experience to continue"
+  },
   "target": {
     "context": "Now {{weight}} kg, {{height}} cm tall.",
     "label": "Target",
@@ -63,7 +76,78 @@
       "out_of_range": "Target weight must be between 25 and 350 kg."
     },
     "skip": "No number yet, skip",
-    "fix": "Adjust the target to continue"
+    "fix": "Adjust the target to continue",
+    "deadline": {
+      "title": "Reach it by when?",
+      "chips": {
+        "1": "1 month",
+        "2": "2 months",
+        "3": "3 months",
+        "6": "6 months",
+        "none": "No rush",
+        "custom": "Pick a date"
+      },
+      "weeks": "Weeks to go",
+      "weeksUnit": "weeks",
+      "date": "Deadline: {{date}}",
+      "need": "Needed per week",
+      "needKg": "{{kg}} kg",
+      "needPct": "{{pct}}%/week",
+      "needA11y": "Needs {{kg}} kg a week, {{pct}}% of your weight: {{zone}}",
+      "zones": {
+        "easy": "Comfortable",
+        "ok": "Fast",
+        "hard": "Express",
+        "over": "Over the limit"
+      },
+      "issues": {
+        "too_soon": "Set the deadline at least 2 weeks from today.",
+        "too_far": "The deadline can be at most 2 years away. Reach this milestone, then set the next."
+      },
+      "status": {
+        "none": {
+          "title": "No deadline",
+          "text": "The app picks a pace for your body. At Steady you reach it around {{date}}."
+        },
+        "easy": {
+          "title": "Comfortable",
+          "text": "Steady ({{pct}}%/week) gets you there, around {{date}}."
+        },
+        "ok": {
+          "title": "On time at Fast",
+          "text": "About {{pct}}%/week. You can keep muscle with enough protein and lifting."
+        },
+        "hard": {
+          "title": "Only Express makes it",
+          "text": "1%/week for at most 12 weeks, with 3 lifting sessions a week. At this pace the aim is keeping muscle, not gaining it."
+        },
+        "hardLocked": {
+          "title": "Needs more than Fast",
+          "text": "Express opens from BMI 23. At Fast you reach it around {{date}}: consider a later deadline."
+        },
+        "over": {
+          "title": "Faster than the safe limit of 1%/week",
+          "text_one": "{{pace}} reaches it around {{date}}, {{count}} day after the deadline. The app won’t go faster, to protect your muscle.",
+          "text_other": "{{pace}} reaches it around {{date}}, {{count}} days after the deadline. The app won’t go faster, to protect your muscle."
+        }
+      },
+      "recompFit": "A good fit for losing fat and building muscle.",
+      "gain": {
+        "easy": {
+          "title": "Comfortable",
+          "text": "Steady ({{pct}}%/week) gets you there, around {{date}}."
+        },
+        "ok": {
+          "title": "On time at Fast",
+          "text": "About {{pct}}%/week. Gaining faster tends to add fat."
+        },
+        "over": {
+          "title": "Faster than a sensible 0.5%/week",
+          "text_one": "At Fast you reach it around {{date}}, {{count}} day after the deadline. Faster gains are mostly fat.",
+          "text_other": "At Fast you reach it around {{date}}, {{count}} days after the deadline. Faster gains are mostly fat."
+        }
+      }
+    }
   },
   "training": {
     "kindsLabel": "What you train, pick several",
@@ -102,14 +186,13 @@
     "need": "Pick an activity and at least 1 day"
   },
   "pace": {
-    "context": "From {{from}} kg to {{to}} kg.",
-    "kgPerWeek": "{{value}} kg/week",
-    "byDate": "{{target}} kg around {{date}}",
     "autoNow": "Right now the app picks {{pace}}: {{reason}}.",
     "paces": {
       "slow": "Gentle",
       "medium": "Steady",
-      "fast": "Fast"
+      "fast": "Fast",
+      "hard": "Express",
+      "auto": "Let the app decide"
     },
     "reasons": {
       "body_fat_high": "higher body fat makes a faster pace safe",
@@ -124,14 +207,59 @@
       "experience_unknown": "the default for new lifters",
       "low_adherence": "one step slower after an uneven week",
       "user_choice": "your choice",
-      "maintain": "maintain"
+      "maintain": "maintain",
+      "hard_locked": "Express opens from BMI 23"
     },
-    "estimate": "Estimated per day",
-    "kcal": "{{kcal}} kcal",
-    "deficit": "About {{kcal}} kcal below your TDEE of {{tdee}}.",
-    "surplus": "About {{kcal}} kcal above your TDEE of {{tdee}}.",
-    "floor": "Raised to the safe minimum of {{kcal}} kcal.",
-    "pickToSee": "Pick a pace to see the estimate."
+    "pickToSee": "Pick a pace to see the estimate.",
+    "recompReasons": {
+      "experience_beginner": "new lifters can lose fat and build muscle with a small deficit",
+      "experience_intermediate": "you are coming back to lifting, so a small deficit to build muscle",
+      "experience_advanced": "years of lifting, so a small deficit to keep muscle and gain slowly",
+      "experience_unknown": "a small deficit to lose fat and build muscle"
+    },
+    "contextDeadline": "{{from}} → {{to}} kg · by {{date}} · {{goal}}",
+    "contextNoDeadline": "{{from}} → {{to}} kg · {{goal}}",
+    "rate": "{{kg}} kg/week · {{pct}}%",
+    "kcalDay": "{{kcal}} kcal/day",
+    "eta": "goal ~{{date}}",
+    "descMuscle": "{{muscle}} · {{eta}}",
+    "muscleShort": {
+      "slow": "Best for muscle",
+      "medium": "Lose fat + some muscle",
+      "fast": "Keep muscle",
+      "hard": "Keep muscle"
+    },
+    "badges": {
+      "onTime": "On time",
+      "late_one": "{{count}} day late",
+      "late_other": "{{count}} days late",
+      "max12": "Max 12 weeks"
+    },
+    "locked": "Locked: BMI under 23",
+    "banner": {
+      "over": "To make {{date}} you would need {{kg}} kg/week ({{pct}}%), over the safe limit of 1%. The closest is {{pace}}, reaching it around {{eta}}.",
+      "hard": "To make {{date}} you need {{pct}}%/week: only Express makes it.",
+      "hardLocked": "To make {{date}} you need {{pct}}%/week, more than Fast. Express opens from BMI 23.",
+      "fine": "{{date}} needs {{pct}}%/week. No need to go faster than what makes it on time.",
+      "overGain": "To make {{date}} you would need {{kg}} kg/week ({{pct}}%), more than a sensible 0.5%. At Fast you reach it around {{eta}}."
+    },
+    "kcalUnit": "kcal/day",
+    "deficitShare": "A {{kcal}} kcal deficit below your TDEE of {{tdee}} ({{pct}}%).",
+    "surplusShare": "{{kcal}} kcal above your TDEE of {{tdee}} ({{pct}}%).",
+    "floorSlower": "At the safe minimum of {{kcal}} kcal, so you get there more slowly than this pace.",
+    "caps": {
+      "tdee_share": "The deficit is capped at 25% of TDEE.",
+      "max_kcal": "The deficit is capped at 1,000 kcal/day.",
+      "surplus_share": "The surplus is capped at 20% of TDEE."
+    },
+    "hardTitle": "What Express needs",
+    "hardConds": {
+      "train": "Lift at least 3 times a week and keep your weights",
+      "protein": "Protein {{g}} g/day ({{gkg}} g/kg)",
+      "weigh": "Weigh in at least 4 mornings a week",
+      "break": "After 12 weeks the app switches to 2 weeks at maintenance"
+    },
+    "details": "See the detailed plan"
   },
   "coach": {
     "freeDays": "Free days per week",
@@ -334,7 +462,8 @@
       }
     },
     "footer": "Change your plan any time by redoing the survey. Your diary, weight and training history stay.",
-    "cta": "Save my plan"
+    "cta": "Save my plan",
+    "details": "See the detailed plan"
   },
   "save": {
     "summaryTitle": "Your plan",

@@ -140,7 +140,9 @@
       "whoLeftAvg": "On average {{value}} minutes per week short of the WHO goal of 150.",
       "whoHint": "The WHO recommends at least 150 minutes of moderate activity per week. Vigorous minutes (zones 4–5, RPE 7+ or hard activities like running and HIIT) count double.",
       "kcalHint": "≈ marks an estimate: the activity's MET × body weight × hours, for sessions logged without kcal.",
-      "kcalNoWeight": "Log your weight on the Health screen so AuraFit can estimate kcal for sessions without one."
+      "kcalNoWeight": "Log your weight on the Health screen so AuraFit can estimate kcal for sessions without one.",
+      "activeKcal": "Activity kcal",
+      "activeKcalHint": "Activity calories leave out what your body burns at rest (BMR ÷ 24 × hours trained). ≈ marks estimates for sessions without a watch number."
     },
     "chart": {
       "titleDay": "Cardio minutes per day",
@@ -507,5 +509,224 @@
     "supplementsValue": "{{taken}}/{{total}}",
     "supplementsNext": "Next: {{name}} · {{anchor}}",
     "supplementsDone": "All doses taken today"
+  },
+  "energy": {
+    "unit": "activity kcal",
+    "estimate": "Estimate",
+    "method": {
+      "device": "Watch number",
+      "speed": "By speed",
+      "hr": "By heart rate",
+      "table": "MET table 2024"
+    },
+    "methodLower": {
+      "device": "watch number",
+      "speed": "by speed",
+      "hr": "by heart rate",
+      "table": "MET table 2024"
+    },
+    "range": "Range {{low}}–{{high}} (±{{pct}}%)",
+    "how": {
+      "deviceActive": "Your watch logged active calories, resting burn already left out",
+      "deviceTotal": "Your watch logged total calories, the app takes out resting burn",
+      "speedRun": "ACSM running: VO₂ = 0.2 × speed (m/min) + 3.5",
+      "speedWalk": "ACSM walking: VO₂ = 0.1 × speed (m/min) + 3.5",
+      "speedCycle": "2024 table by speed, {{speed}} km/h",
+      "hr": "Heart rate {{hr}}, resting {{rest}}, max {{max}} → VO₂max ≈ {{vo2}}",
+      "table": "{{activity}} · {{met}} MET"
+    },
+    "rows": {
+      "deviceTotal": "Watch total",
+      "deviceTotalHint": "Includes what your body burns at rest",
+      "deviceActive": "Watch active calories",
+      "deviceActiveHint": "Resting burn already left out, used as is",
+      "gross": "Total burn",
+      "grossHint": "{{met}} MET × {{kg}} kg × {{hours}} h",
+      "rest": "Resting part",
+      "restHint": "BMR {{bmr}} ÷ 24 × {{hours}} h",
+      "net": "Activity calories",
+      "netHint": "The extra burn from the workout"
+    },
+    "estimateA11y": "Estimated {{value}} activity kcal, range {{low}} to {{high}}, {{method}}",
+    "needDuration": "Enter the duration to see the estimate.",
+    "needBody": "Log your weight and finish your profile (age, height) so AuraFit can estimate activity calories. If you have a watch number, turn on the switch above.",
+    "order": "Order the app uses: watch number → speed (running, walking) → heart rate (cycling, swimming) → MET table 2024. Activity calories always leave out resting burn.",
+    "howLink": "How it works",
+    "howTitle": "How activity calories are worked out",
+    "howSubtitle": "How much extra to eat on big training days",
+    "watch": {
+      "toggle": "I have a calorie number from my watch",
+      "toggleHint": "From your watch, a training app or the treadmill",
+      "kcal": "Calories (kcal)",
+      "kcalPlaceholder": "e.g. 650",
+      "kind": "Kind of number",
+      "active": "Active calories",
+      "total": "Total calories",
+      "activeHint": "“Active” calories leave out what your body burns at rest, so the app uses them as is.",
+      "totalHint": "“Total” calories include resting burn, so the app takes out BMR ÷ 24 × hours trained."
+    },
+    "hrHint": "Resting {{rest}} · max {{max}} (from your profile)",
+    "hrHintNoRest": "Max {{max}} (from your profile). Log your resting heart rate so the app can estimate from heart rate.",
+    "impact": {
+      "today": "Effect on today",
+      "day": "Effect on {{date}}",
+      "bonus": "+{{value}} kcal to eat",
+      "none": "Nothing added",
+      "whyBonus": "Your usual day is about {{usual}} kcal of activity ({{basis}}). This day is {{excess}} above it, so the app adds {{share}}%.",
+      "whyBonusCapped": "Your usual day is about {{usual}} kcal of activity ({{basis}}). This day is {{excess}} above it, so the app adds {{share}}%, capped at {{max}}.",
+      "whySmall": "This day is only {{excess}} kcal above your usual day, already covered by your {{target}} kcal target.",
+      "whySmallNoTarget": "This day is only {{excess}} kcal above your usual day, under the {{min}} kcal needed to add anything.",
+      "whyNone": "Not above your usual activity ({{usual}} kcal a day), so the target stays the same.",
+      "whyOff": "“Add calories on big activity days” is off in Settings, so the target stays the same every day.",
+      "basisFallback": "a first estimate, under 2 weeks of logs",
+      "basisHistory": "average of the last {{days}} days",
+      "basisNone": "no training plan yet",
+      "target": "Target",
+      "targetValue": "{{from}} → {{to}}",
+      "carbs": "Carbs",
+      "carbsValue": "+{{value}} g"
+    },
+    "session": {
+      "kcal": "{{value}} activity kcal",
+      "range": "{{low}}–{{high}}"
+    },
+    "gym": {
+      "level": "Weights, many exercises, 8–15 reps · {{met}} MET",
+      "a11y": "Activity calories of this workout about {{value}} kcal, from {{low}} to {{high}}",
+      "needBody": "Log your weight and finish your profile so AuraFit can estimate this workout’s activity calories.",
+      "name": "Weights, many exercises, 8–15 reps"
+    },
+    "setting": {
+      "title": "Add calories on big activity days",
+      "on": "On · {{share}}%, up to {{max}} kcal",
+      "off": "Off · same target every day",
+      "saveError": "Couldn’t save the setting. Check your connection and try again."
+    },
+    "page": {
+      "title": "Activity calories",
+      "heading": "How much extra on a big training day?",
+      "intro": "Your {{target}} kcal target already covers your everyday activity. The app only adds food on days with more activity than usual, and only half of the extra.",
+      "introNoTarget": "Your calorie target already covers your everyday activity. The app only adds food on days with more activity than usual, and only half of the extra.",
+      "needBody": "Finish your profile (age, height) and log your weight to see the examples with your own numbers.",
+      "sourceA11y": "Open source {{n}}: {{title}}",
+      "sourceManual": "No watch",
+      "sourceWatch": "With a watch",
+      "scenesA11y": "Pick an example day",
+      "scene": {
+        "rest": "Rest",
+        "gym": "Weights 60 min",
+        "run10": "Run 10 km",
+        "cycle20": "Ride 20 km",
+        "cycle60": "Ride 60 km"
+      },
+      "sceneTitle": {
+        "rest": "Rest day",
+        "gym": "Weights, 60 minutes",
+        "run10": "10 km run in 60 minutes",
+        "cycle20": "20 km ride in 67 minutes",
+        "cycle60": "60 km ride in 3 hours"
+      },
+      "eyebrowManual": "No watch · example with your numbers",
+      "eyebrowWatch": "With a watch · example with your numbers",
+      "step": {
+        "burn": "Burned training",
+        "burnWhy": "{{method}}: {{met}} MET × {{kg}} kg × {{hours}} h = {{gross}}, minus {{rest}} resting burn.",
+        "burnNone": "No workout.",
+        "watch": "Watch, whole day",
+        "watchWhy": "Active calories for the whole day (steps + workouts), resting burn left out. Example number.",
+        "usual": "Your usual day",
+        "usualPlan": "Training plan of {{count}} sessions a week ≈ {{week}} kcal ÷ 7 days. After 2 weeks of logs the app uses your real average.",
+        "usualNone": "No training plan yet, so 0 for now. After 2 weeks of logs the app uses your real average.",
+        "usualDevice": "(Activity factor {{factor}} − {{base}}) × BMR {{bmr}}. After 2 weeks the app uses your watch’s {{window}}-day average.",
+        "excess": "Above usual",
+        "excessWhy": "The activity on top of your everyday level.",
+        "excessNone": "Not above it: already covered by your target.",
+        "half": "Add {{share}}%",
+        "halfWhy": "Watches and formulas tend to overestimate, and the body makes up about 28% on its own.",
+        "bonus": "Extra food today",
+        "bonusOff": "Turned off in Settings.",
+        "bonusCapped": "Capped at {{max}} kcal a day.",
+        "bonusSmall": "Under {{min}} kcal, so it is dropped to keep ordinary days steady.",
+        "bonusRounded": "Rounded to 10 kcal, up to {{max}}.",
+        "bonusNone": "Nothing added."
+      },
+      "result": "Today’s target",
+      "resultNoteBonus": "Carbs +{{carbs}} g. Protein and fat stay the same.",
+      "resultNoteNone": "Nothing added. This workout is already covered by your target.",
+      "resultNoTarget": "No calorie target yet. Take the survey to get a plan.",
+      "deficitTitle": "Your deficit stays on plan",
+      "deficitBody": "Eat exactly {{eat}} kcal: {{eat}} in − {{burn}} out (TDEE {{tdee}}{{plus}}) = {{deficit}}, the planned deficit.",
+      "deficitNote": "The extra only gives back the energy of the workout; it does not eat into your deficit.",
+      "compareTitle": "Compared with other ways ({{scene}})",
+      "compare": {
+        "fixed": "Add nothing",
+        "fixedWhy": "Same target every day, big training days included.",
+        "all": "Add it all",
+        "allWhy": "Like many calorie counters: add the whole workout ({{gross}} kcal, resting burn included). Everyday activity is counted twice.",
+        "allWhyNone": "Like many calorie counters: add the whole workout. There is no workout on this day.",
+        "ours": "AuraFit’s way",
+        "oursWhy": "Add {{share}}% of what is above your usual day, up to {{max}}.",
+        "deficit": "deficit {{value}}",
+        "surplus": "surplus +{{value}}"
+      },
+      "tableTitle": "All 5 example days",
+      "col": {
+        "day": "Day",
+        "burn": "Burned",
+        "watch": "Watch",
+        "bonus": "Extra",
+        "target": "Target"
+      },
+      "tableA11y": "{{day}}: {{burn}} activity kcal, extra {{bonus}}, target {{target}}",
+      "methodsTitle": "How each workout is estimated",
+      "methodsIntro": "The app uses the first source with enough data:",
+      "methods": {
+        "device": "A number from your watch or app",
+        "deviceWhy": "Uses “active calories” (resting burn left out). If there is only a total, such as a gym treadmill, the app takes out resting burn.",
+        "speed": "Running or walking with a distance",
+        "speedWhy": "ACSM equations by speed. Cycling uses the 2024 speed table: 16–19 km/h {{band2}} MET, 19–22 km/h {{band3}} MET.",
+        "hr": "An average heart rate",
+        "hrWhy": "% heart-rate reserve ≈ % VO₂ reserve. VO₂max ≈ {{uth}} × max HR ÷ resting HR; max HR = 208 − 0.7 × age. Cycling and swimming prefer this; never used for weights.",
+        "table": "MET table 2024",
+        "tableWhy": "Weights {{light}} MET (many exercises, 8–15 reps) or {{heavy}} MET (heavy squats, deadlifts). Easy swimming {{swim}}. Weights are the hardest to measure, so the app marks them as estimates."
+      },
+      "restNote": "Always takes out what your body would burn sitting still: BMR ÷ 24 × hours trained ({{perHour}} kcal an hour for you). Not 1 kcal/kg/h, which is about 20% higher than real resting burn.",
+      "restNoteNoBody": "Always takes out what your body would burn sitting still: BMR ÷ 24 × hours trained. Not 1 kcal/kg/h, which is about 20% higher than real resting burn.",
+      "whyTitle": "Why only {{share}}%, up to {{max}}",
+      "why": {
+        "device": "Wrist watches get calories wrong by 27–93%, mostly too high.",
+        "compensate": "When you move more, the body burns less elsewhere: about 28% on average.",
+        "deficit": "Eating it all back easily wipes out the deficit. Half keeps energy for training while you still lose fat.",
+        "cap": "{{max}} kcal cap: a 60 km ride still does not turn into a free day."
+      },
+      "usualTitle": "Where “your usual day” comes from",
+      "usual": {
+        "firstWhen": "First 2 weeks",
+        "firstManual": "From your training plan: {{count}} sessions a week ≈ {{usual}} kcal a day.",
+        "firstManualNone": "From your training plan. You have no plan yet, so 0 for now.",
+        "firstWatch": "From the activity level in your survey: ({{factor}} − {{base}}) × BMR = {{usual}} kcal a day.",
+        "afterWhen": "After that",
+        "after": "Your own average of the last {{window}} days, same source (watch with watch, logs with logs).",
+        "bothWhen": "Both",
+        "both": "The watch number wins. A logged session only adds when the watch has no workout at that time, so nothing counts twice.",
+        "now": "Today the app uses {{usual}} kcal a day ({{basis}})."
+      },
+      "settingTitle": "Setting",
+      "sourcesTitle": "Sources",
+      "sourceNote": {
+        "n1": "MET table",
+        "n2": "walking and running equations",
+        "n3": "1 MET is higher than real resting burn",
+        "n4": "heart-rate reserve ≈ VO₂ reserve",
+        "n5": "VO₂max from max ÷ resting heart rate",
+        "n6": "max heart rate by age",
+        "n7": "active energy excludes resting burn",
+        "n8": "calorie error of watches",
+        "n9": "the body makes up about 28%",
+        "n10": "measuring calories of weight training"
+      },
+      "resultSum": "{{plan}} + {{bonus}} = {{target}}",
+      "sourceSwitchA11y": "Data source"
+    }
   }
 }

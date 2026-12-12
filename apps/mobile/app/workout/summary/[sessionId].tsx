@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { GymEnergyLine } from '@/features/energy/components/GymEnergyLine';
 import { Legend } from '@/features/recovery/components/Legend';
 import { MuscleMap, type MuscleMapValue } from '@/features/recovery/components/MuscleMap';
 import { BODY_ORDER, useRecoveryColors } from '@/features/recovery/useRecovery';
@@ -356,6 +357,7 @@ function SummaryBody({
           ) : comparing ? (
             <SkeletonText variant="footnote" width="80%" style={styles.caption} />
           ) : null}
+          <GymEnergyLine durationMin={durationMin} />
         </View>
 
         {data.score ? (

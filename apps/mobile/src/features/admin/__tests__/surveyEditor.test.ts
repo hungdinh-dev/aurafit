@@ -108,7 +108,8 @@ describe('cleanSurveyConfig / countSurveyChanges', () => {
   });
 
   it('stores only changed option texts of locked questions', () => {
-    const c = apply(base(), { type: 'setOptionText', key: 'goal', index: 2, field: 'hint', lang: 'en', value: 'Lean bulk' });
+    // Goal options: lose_fat, recomp, maintain, gain_muscle (NUT-17 added recomp).
+    const c = apply(base(), { type: 'setOptionText', key: 'goal', index: 3, field: 'hint', lang: 'en', value: 'Lean bulk' });
     expect(q(cleanSurveyConfig(c), 'goal').options).toEqual([{ key: 'gain_muscle', label: {}, hint: { en: 'Lean bulk' } }]);
   });
 });

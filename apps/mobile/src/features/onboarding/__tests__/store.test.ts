@@ -41,6 +41,15 @@ describe('survey draft store', () => {
     expect(draftOf(reloaded.getState())).toEqual({ ...emptyDraft(), sex: 'female', heightCm: 160, pendingSave: true });
   });
 
+  it('keeps a draft saved before the deadline / experience fields existed', () => {
+    const old = { ...emptyDraft(), sex: 'male', choices: { goal: 'lose_fat' } } as Record<string, unknown>;
+    delete old.experience;
+    delete old.targetDate;
+    const mem = memory({ [SURVEY_DRAFT_KEY]: JSON.stringify({ state: old, version: SURVEY_DRAFT_VERSION }) });
+    expect(draftOf(createSurveyStore(mem.storage).getState())).toEqual({ ...emptyDraft(), sex: 'male', choices: { goal: 'lose_fat' } });
+    expect(sanitizeDraft({ ...old, targetDate: 'soon' })).toEqual(emptyDraft());
+  });
+
   it('starts a fresh draft from broken saved data', () => {
     const mem = memory({ [SURVEY_DRAFT_KEY]: JSON.stringify({ state: { mode: 'weird', choices: 3 }, version: SURVEY_DRAFT_VERSION }) });
     expect(draftOf(createSurveyStore(mem.storage).getState())).toEqual(emptyDraft());

@@ -7,6 +7,7 @@ AuraFit được xây lại từ đầu. Thư mục này là **nguồn sự th�
 | Muốn xem | Mở file |
 |---|---|
 | ⭐ **Tổng hợp toàn bộ dự án trong một file** (chức năng chi tiết, giao diện, công nghệ, DB, lộ trình) | [TONG_HOP.md](TONG_HOP.md) |
+| ⭐ **Theo dõi phát triển**: chức năng đang làm, giai đoạn, BRD, as-is / to-be, to-do, lịch sử | [05-tracking/README.md](05-tracking/README.md) |
 | **Toàn bộ chức năng** dạng bảng (mã, ưu tiên, mốc, bảng DB) | [FEATURES.md](FEATURES.md) |
 | **Tính năng mở rộng có nguồn khoa học** (rút từ SmartWorkout & openGym) | [02-features/feature-backlog.md](02-features/feature-backlog.md) |
 | **Màn hình ↔ mã chức năng** (màn nào có, chức năng nào chưa có màn) | [03-design/screen-map.md](03-design/screen-map.md) |
@@ -79,6 +80,13 @@ docs/
 │   ├── 01-profile.md … 07-friends.md
 │   ├── seed/exercises_v1.csv     # 90 bài tập khởi tạo
 │   └── CHANGELOG.md              # Lịch sử mọi phiên bản schema
+├── 05-tracking/                  # ⭐ Theo dõi phát triển từng chức năng
+│   ├── README.md                 # Cách dùng
+│   ├── BOARD.md                  # Đang làm gì, giai đoạn nào, chờ ai
+│   ├── WORKFLOW.md               # 10 giai đoạn, cổng duyệt, Ready / Done
+│   ├── CHANGELOG.md              # Lịch sử phát triển theo ngày
+│   ├── templates/FEATURE.md      # Mẫu hồ sơ: BRD, as-is, to-be, luồng, AC, to-do, lịch sử
+│   └── features/                 # Một hồ sơ cho mỗi chức năng
 └── legacy/                       # Tài liệu bản cũ – chỉ tham khảo
 ```
 

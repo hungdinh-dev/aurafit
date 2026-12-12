@@ -2,9 +2,10 @@ import { Children, Fragment, isValidElement } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { haptics } from './haptics';
+import { LineIcon } from './icons/LineIcon';
 import { SymbolIcon, type SFSymbol } from './Symbol';
 import { Text } from './Text';
-import { MIN_TOUCH, radii, spacing } from './theme';
+import { MIN_TOUCH, radii, spacing, type ThemeColors } from './theme';
 import { useTheme } from './useTheme';
 
 export type GroupedListProps = {
@@ -16,9 +17,12 @@ export type GroupedListProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-const ICON_TILE = 30;
-/** Separator inset when a row has an icon tile: 16 + 30 + 12. */
-const ICON_INSET = spacing.lg + ICON_TILE + spacing.md;
+/** Row icon (UI-01 "Icon sạch"): a 24-pt line glyph, no tile behind it. */
+export const LIST_ICON_SIZE = 24;
+/** Space between the row icon and the title. */
+export const LIST_ICON_GAP = 14;
+/** Separator inset of rows with an icon, so the hairline starts under the title: 16 + 24 + 14 = 54. */
+export const LIST_ICON_INSET = spacing.lg + LIST_ICON_SIZE + LIST_ICON_GAP;
 
 /** iOS inset-grouped list section. Children are usually `<ListRow>`; hairline separators are inserted. */
 export function GroupedList({ header, footer, children, style }: GroupedListProps) {
@@ -41,7 +45,7 @@ export function GroupedList({ header, footer, children, style }: GroupedListProp
                   style={{
                     height: StyleSheet.hairlineWidth,
                     backgroundColor: colors.separator,
-                    marginLeft: hasIcon ? ICON_INSET : spacing.lg,
+                    marginLeft: hasIcon ? LIST_ICON_INSET : spacing.lg,
                   }}
                 />
               ) : null}
@@ -59,15 +63,56 @@ export function GroupedList({ header, footer, children, style }: GroupedListProp
   );
 }
 
+/**
+ * Meaningful icon colours (UI-01 FR-5) – everything else uses the label colour.
+ * `danger` destructive actions · `warning` needs attention · `streak` streak (orange) ·
+ * `shield` streak shields (blue) · `tint` done / the user's own progress (mint).
+ */
+export type ListIconTone = 'danger' | 'warning' | 'streak' | 'shield' | 'tint';
+
+/**
+ * Colour of a row icon: label by default, a semantic colour for a tone. Every result is a text
+ * token (≥ 4.5:1 on `surface`, light and dark, Increase Contrast too), so icons clear 3:1.
+ */
+export function listIconColor(colors: ThemeColors, tone?: ListIconTone): string {
+  switch (tone) {
+    case 'danger':
+      return colors.destructive;
+    case 'warning':
+      return colors.warning;
+    case 'streak':
+      return colors.streak;
+    case 'shield':
+      return colors.shield;
+    case 'tint':
+      return colors.tintText;
+    default:
+      return colors.label;
+  }
+}
+
 export type ListRowProps = {
   title: string;
   subtitle?: string;
   /** Right-aligned secondary value, e.g. "1,2 / 2,6 L". */
   value?: string;
-  /** SF Symbol shown in a colored rounded tile (Settings style). */
+  /**
+   * Leading icon: SF Symbol name, drawn as a 24-pt line glyph in the label colour (no tile).
+   * `.fill` names are fine – the line set draws their outline.
+   */
   icon?: SFSymbol;
-  /** Tile color – use `colors.icon.*` from `useTheme()`. */
+  /**
+   * @deprecated UI-01 "Icon sạch": icons no longer sit on a coloured tile, so this is ignored.
+   * Use `iconTone` when the colour carries meaning (danger, warning, streak, shield, done).
+   */
   iconColor?: string;
+  /** Semantic icon colour; default = label colour. `destructive` rows use `danger` automatically. */
+  iconTone?: ListIconTone;
+  /**
+   * A data colour that must match a chart or legend (e.g. recovery band dots next to the muscle map).
+   * Wins over `iconTone`. Not for decoration.
+   */
+  iconDataColor?: string;
   /** Custom right element (Switch, Button, Stepper…). */
   trailing?: React.ReactNode;
   /** Show a chevron (defaults to true when `onPress` is set and there is no `trailing`). */
@@ -86,7 +131,8 @@ export function ListRow({
   subtitle,
   value,
   icon,
-  iconColor,
+  iconTone,
+  iconDataColor,
   trailing,
   chevron,
   onPress,
@@ -102,9 +148,12 @@ export function ListRow({
   const content = (
     <View style={[styles.row, { minHeight: subtitle ? 60 : MIN_TOUCH + 8 }]}>
       {icon ? (
-        <View style={[styles.tile, { backgroundColor: iconColor ?? colors.icon.gray }]}>
-          <SymbolIcon name={icon} size={17} color="#FFFFFF" weight="semibold" />
-        </View>
+        <LineIcon
+          name={icon}
+          size={LIST_ICON_SIZE}
+          color={iconDataColor ?? listIconColor(colors, destructive ? 'danger' : iconTone)}
+          style={styles.icon}
+        />
       ) : null}
       <View style={styles.texts}>
         <Text variant="body" color={destructive ? 'destructive' : 'label'} numberOfLines={2}>
@@ -165,12 +214,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
   },
-  tile: {
-    width: ICON_TILE,
-    height: ICON_TILE,
-    borderRadius: radii.tile,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  // The row gap is 12; the icon adds 2 so the title starts 14 pt after it.
+  icon: { marginRight: LIST_ICON_GAP - spacing.md },
   texts: { flex: 1, gap: 2 },
 });

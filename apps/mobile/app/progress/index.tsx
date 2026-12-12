@@ -1,5 +1,5 @@
 import { time } from '@aurafit/core';
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -16,6 +16,8 @@ import {
   Card,
   Chip,
   FadeIn,
+  GroupedList,
+  ListRow,
   Screen,
   SegmentedControl,
   Skeleton,
@@ -81,6 +83,15 @@ export default function ProgressScreen() {
     <Screen title={t('screenTitle')}>
       <PushedHeader />
       {!canSync ? <PreviewNote text={t('signInNeeded')} /> : null}
+      {/* Calorie & deficit statistics (PRG-06). */}
+      <GroupedList>
+        <ListRow
+          icon="chart.xyaxis.line"
+          title={t('stats.open')}
+          subtitle={t('stats.openHint')}
+          onPress={() => router.push('/progress/stats' as Href)}
+        />
+      </GroupedList>
       <SegmentedControl
         accessibilityLabel={t('rangeA11y')}
         options={RANGES.map((r) => ({ value: r, label: t(`range.${r}`) }))}

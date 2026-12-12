@@ -137,7 +137,7 @@ export default function QuestsScreen() {
                 />
                 <ListRow
                   icon="shield.lefthalf.filled"
-                  iconColor={colors.icon.teal}
+                  iconTone="shield"
                   title={t('coach:boss.rewardFragment', { count: fragments })}
                 />
                 <ListRow icon="tshirt.fill" iconColor={colors.icon.indigo} title={t('coach:boss.rewardAccessory', { name: charName })} />

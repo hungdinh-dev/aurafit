@@ -10,11 +10,17 @@ export type Sex = 'male' | 'female';
 /** `profiles.activity_level`. */
 export type ActivityLevel = 'sedentary' | 'light' | 'moderate' | 'active' | 'very_active';
 
-/** `goals.goal_type` (D-024). */
-export type GoalType = 'lose_fat' | 'maintain' | 'gain_muscle';
+/**
+ * `goals.goal_type` (D-024). `recomp` = "Giảm mỡ, tăng cơ" (NUT-18): a fat-loss deficit with the
+ * recomposition protein and muscle expectation.
+ */
+export type GoalType = 'lose_fat' | 'recomp' | 'maintain' | 'gain_muscle';
 
-/** `goals.pace` (D-013). `auto` = "Để app quyết định". */
-export type Pace = 'slow' | 'medium' | 'fast' | 'auto';
+/**
+ * `goals.pace` (D-013, NUT-17: a share of body weight per week). `hard` = "Cấp tốc" (1 %/week,
+ * fat loss only, BMI ≥ 23). `auto` = "Để app quyết định".
+ */
+export type Pace = 'slow' | 'medium' | 'fast' | 'hard' | 'auto';
 /** Alias kept for readability in UI code ("speed" in the onboarding copy). */
 export type Speed = Pace;
 /** A pace after `auto` has been resolved. */

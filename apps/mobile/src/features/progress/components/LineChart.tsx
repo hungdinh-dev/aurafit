@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Circle, G, Line, Polyline } from 'react-native-svg';
 
-import { Text, spacing, useTheme } from '@/ui';
+import { DrawLine, Text, spacing, useTheme } from '@/ui';
 
 export interface LinePoint {
   key: string;
@@ -70,19 +70,16 @@ export function LineChart({
                 />
               ))}
               {series.map((s, si) => {
-                const pts = s.points.flatMap((p, i) => (p.value === null ? [] : [`${x(i)},${y(p.value)}`]));
+                const pts = s.points.flatMap((p, i) => (p.value === null ? [] : [{ x: x(i), y: y(p.value) }]));
                 const lastIndex = s.points.reduce((acc, p, i) => (p.value === null ? acc : i), -1);
                 return (
                   <G key={si}>
                     {pts.length > 1 ? (
-                      <Polyline
-                        points={pts.join(' ')}
-                        fill="none"
+                      <DrawLine
+                        points={pts}
                         stroke={s.color}
                         strokeWidth={s.dashed ? 2 : 2.5}
                         strokeDasharray={s.dashed ? '5 4' : undefined}
-                        strokeLinejoin="round"
-                        strokeLinecap="round"
                       />
                     ) : null}
                     {s.points.map((p, i) =>

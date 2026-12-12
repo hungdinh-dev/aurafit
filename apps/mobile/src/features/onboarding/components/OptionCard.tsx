@@ -1,6 +1,17 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { MIN_TOUCH, SymbolIcon, Text, haptics, radii, spacing, useTheme, type SFSymbol } from '@/ui';
+import {
+  LIST_ICON_SIZE,
+  LineIcon,
+  MIN_TOUCH,
+  SymbolIcon,
+  Text,
+  haptics,
+  radii,
+  spacing,
+  useTheme,
+  type SFSymbol,
+} from '@/ui';
 
 /**
  * One answer of a choice question (OnbFocus/OnbGoal/OnbObstacle…): label, the "what the app does
@@ -40,18 +51,19 @@ export function OptionCard({
   accessibilityLabel?: string;
 }) {
   const { colors } = useTheme();
-  const leadingColor = selected ? colors.onTint : colors.label;
+  // UI-01 "Icon sạch": no tile – the line icon / bars in the label colour; the card's mint border,
+  // tint and the check mark already show the selection.
   const leading = bars ? (
     <View style={styles.bars}>
       {[1, 2, 3, 4].map((i) => (
         <View
           key={i}
-          style={[styles.bar, { height: 6 + i * 4, backgroundColor: leadingColor, opacity: i <= bars ? 1 : 0.28 }]}
+          style={[styles.bar, { height: 6 + i * 4, backgroundColor: colors.label, opacity: i <= bars ? 1 : 0.28 }]}
         />
       ))}
     </View>
   ) : symbol ? (
-    <SymbolIcon name={symbol} size={20} color={leadingColor} />
+    <LineIcon name={symbol} size={LIST_ICON_SIZE} color="label" />
   ) : null;
 
   return (
@@ -72,9 +84,7 @@ export function OptionCard({
           opacity: disabled ? 0.45 : pressed ? 0.75 : 1,
         },
       ]}>
-      {leading ? (
-        <View style={[styles.tile, { backgroundColor: selected ? colors.tint : colors.fill }]}>{leading}</View>
-      ) : null}
+      {leading ? <View style={styles.leading}>{leading}</View> : null}
       <View style={styles.text}>
         <View style={styles.titleRow}>
           <Text variant="headline" style={styles.label}>
@@ -140,7 +150,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     minHeight: MIN_TOUCH + 12,
   },
-  tile: { width: 40, height: 40, borderRadius: radii.field - 2, alignItems: 'center', justifyContent: 'center' },
+  // Fixed width so labels line up whether a card shows an icon (24) or the activity bars (25).
+  leading: { width: 26, alignItems: 'center', justifyContent: 'center' },
   bars: { flexDirection: 'row', alignItems: 'flex-end', gap: 3, height: 22 },
   bar: { width: 4, borderRadius: 2 },
   text: { flex: 1, gap: 2 },

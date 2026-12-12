@@ -45,6 +45,19 @@
       "weight_out_of_range": "Cân nặng cần từ 25 đến 350 kg."
     }
   },
+  "goal": {
+    "new": "Mới",
+    "expKicker": "Kinh nghiệm tập tạ",
+    "expTitle": "Bạn đã tập tạ chưa?",
+    "exp": {
+      "beginner": "Mới tập",
+      "intermediate": "Tập lại",
+      "advanced": "Trên 1 năm"
+    },
+    "expNoteTrained": "Tập lâu năm thì tăng cơ chậm khi thâm hụt. App ưu tiên giữ cơ, theo dõi mức tạ và vòng eo.",
+    "expNoteFresh": "Lợi thế: người mới hoặc tập lại dễ vừa giảm mỡ vừa tăng cơ nếu thâm hụt nhẹ, tập tạ 3 buổi/tuần.",
+    "pickExperience": "Chọn kinh nghiệm tập tạ để tiếp tục"
+  },
   "target": {
     "context": "Đang {{weight}} kg, cao {{height}} cm.",
     "label": "Mục tiêu",
@@ -63,7 +76,76 @@
       "out_of_range": "Cân nặng mục tiêu cần từ 25 đến 350 kg."
     },
     "skip": "Chưa có con số, bỏ qua",
-    "fix": "Chỉnh mục tiêu để tiếp tục"
+    "fix": "Chỉnh mục tiêu để tiếp tục",
+    "deadline": {
+      "title": "Muốn đạt trước khi nào?",
+      "chips": {
+        "1": "1 tháng",
+        "2": "2 tháng",
+        "3": "3 tháng",
+        "6": "6 tháng",
+        "none": "Không vội",
+        "custom": "Chọn ngày"
+      },
+      "weeks": "Còn bao nhiêu tuần",
+      "weeksUnit": "tuần",
+      "date": "Hạn: {{date}}",
+      "need": "Cần mỗi tuần",
+      "needKg": "{{kg}} kg",
+      "needPct": "{{pct}} %/tuần",
+      "needA11y": "Cần {{kg}} kg mỗi tuần, tức {{pct}} % cân nặng: {{zone}}",
+      "zones": {
+        "easy": "Thoải mái",
+        "ok": "Nhanh",
+        "hard": "Cấp tốc",
+        "over": "Quá giới hạn"
+      },
+      "issues": {
+        "too_soon": "Hạn cần cách hôm nay ít nhất 2 tuần.",
+        "too_far": "Hạn xa nhất là 2 năm. Chạm mốc này rồi đặt tiếp."
+      },
+      "status": {
+        "none": {
+          "title": "Không đặt hạn",
+          "text": "App chọn tốc độ theo cơ thể bạn. Mức Vừa về đích khoảng {{date}}."
+        },
+        "easy": {
+          "title": "Thoải mái",
+          "text": "Mức Vừa ({{pct}} %/tuần) là kịp, về đích khoảng {{date}}."
+        },
+        "ok": {
+          "title": "Kịp với mức Nhanh",
+          "text": "Khoảng {{pct}} %/tuần. Vẫn giữ được cơ nếu đủ đạm và tập tạ."
+        },
+        "hard": {
+          "title": "Chỉ kịp với Cấp tốc",
+          "text": "1 %/tuần, tối đa 12 tuần, cần tập tạ 3 buổi/tuần. Ở tốc độ này mục tiêu là giữ cơ, khó tăng cơ."
+        },
+        "hardLocked": {
+          "title": "Cần nhanh hơn mức Nhanh",
+          "text": "Cấp tốc chỉ mở khi BMI từ 23. Mức Nhanh về đích khoảng {{date}}, nên lùi hạn một chút."
+        },
+        "over": {
+          "title": "Nhanh hơn giới hạn an toàn 1 %/tuần",
+          "text_other": "{{pace}} về đích khoảng {{date}}, trễ {{count}} ngày so với hạn. App không đặt nhanh hơn để tránh mất cơ."
+        }
+      },
+      "recompFit": "Hợp với giảm mỡ, tăng cơ.",
+      "gain": {
+        "easy": {
+          "title": "Thoải mái",
+          "text": "Mức Vừa ({{pct}} %/tuần) là kịp, về đích khoảng {{date}}."
+        },
+        "ok": {
+          "title": "Kịp với mức Nhanh",
+          "text": "Khoảng {{pct}} %/tuần. Tăng nhanh hơn thì phần tăng thêm dễ là mỡ."
+        },
+        "over": {
+          "title": "Nhanh hơn mức tăng cơ hợp lý 0,5 %/tuần",
+          "text_other": "Mức Nhanh về đích khoảng {{date}}, trễ {{count}} ngày so với hạn. Tăng nhanh hơn chủ yếu là mỡ."
+        }
+      }
+    }
   },
   "training": {
     "kindsLabel": "Môn tập, chọn nhiều được",
@@ -99,14 +181,13 @@
     "need": "Chọn môn và ít nhất 1 ngày"
   },
   "pace": {
-    "context": "Từ {{from}} kg về {{to}} kg.",
-    "kgPerWeek": "{{value}} kg/tuần",
-    "byDate": "tới {{target}} kg khoảng {{date}}",
     "autoNow": "Hiện app chọn {{pace}}: {{reason}}.",
     "paces": {
       "slow": "Nhẹ",
       "medium": "Vừa",
-      "fast": "Nhanh"
+      "fast": "Nhanh",
+      "hard": "Cấp tốc",
+      "auto": "App quyết"
     },
     "reasons": {
       "body_fat_high": "% mỡ cao nên giảm nhanh vẫn an toàn",
@@ -121,14 +202,58 @@
       "experience_unknown": "mặc định cho người mới tập",
       "low_adherence": "giảm một bậc vì tuần qua chưa đều",
       "user_choice": "theo lựa chọn của bạn",
-      "maintain": "giữ cân"
+      "maintain": "giữ cân",
+      "hard_locked": "BMI dưới 23 nên chưa mở Cấp tốc"
     },
-    "estimate": "Ước tính mỗi ngày",
-    "kcal": "{{kcal}} kcal",
-    "deficit": "Thâm hụt khoảng {{kcal}} kcal so với TDEE {{tdee}}.",
-    "surplus": "Dư khoảng {{kcal}} kcal so với TDEE {{tdee}}.",
-    "floor": "Đã nâng lên mức tối thiểu an toàn {{kcal}} kcal.",
-    "pickToSee": "Chọn một tốc độ để xem ước tính."
+    "pickToSee": "Chọn một tốc độ để xem ước tính.",
+    "recompReasons": {
+      "experience_beginner": "người mới tập dễ vừa giảm mỡ vừa tăng cơ khi thâm hụt nhẹ",
+      "experience_intermediate": "bạn tập lại sau nghỉ nên thâm hụt nhẹ để tăng cơ",
+      "experience_advanced": "tập lâu năm nên thâm hụt nhẹ để giữ cơ, tăng chậm",
+      "experience_unknown": "thâm hụt nhẹ để vừa giảm mỡ vừa tăng cơ"
+    },
+    "contextDeadline": "{{from}} → {{to}} kg · hạn {{date}} · {{goal}}",
+    "contextNoDeadline": "{{from}} → {{to}} kg · {{goal}}",
+    "rate": "{{kg}} kg/tuần · {{pct}} %",
+    "kcalDay": "{{kcal}} kcal/ngày",
+    "eta": "về đích ~{{date}}",
+    "descMuscle": "{{muscle}} · {{eta}}",
+    "muscleShort": {
+      "slow": "Tăng cơ tốt nhất",
+      "medium": "Giảm mỡ + tăng cơ nhẹ",
+      "fast": "Giữ cơ",
+      "hard": "Giữ cơ"
+    },
+    "badges": {
+      "onTime": "Kịp hạn",
+      "late_other": "Trễ {{count}} ngày",
+      "max12": "Tối đa 12 tuần"
+    },
+    "locked": "Chưa mở: BMI dưới 23",
+    "banner": {
+      "over": "Để kịp hạn {{date}} cần {{kg}} kg/tuần ({{pct}} %), quá giới hạn an toàn 1 %. Gần nhất là {{pace}}, về đích ~{{eta}}.",
+      "hard": "Để kịp hạn {{date}} cần {{pct}} %/tuần: chỉ Cấp tốc kịp.",
+      "hardLocked": "Để kịp hạn {{date}} cần {{pct}} %/tuần, nhanh hơn mức Nhanh. Cấp tốc chỉ mở khi BMI từ 23.",
+      "fine": "Hạn {{date}} cần {{pct}} %/tuần. Không cần đi nhanh hơn mức kịp hạn.",
+      "overGain": "Để kịp hạn {{date}} cần {{kg}} kg/tuần ({{pct}} %), nhanh hơn mức tăng cơ hợp lý 0,5 %. Mức Nhanh về đích ~{{eta}}."
+    },
+    "kcalUnit": "kcal/ngày",
+    "deficitShare": "Thâm hụt {{kcal}} kcal so với TDEE {{tdee}} ({{pct}} %).",
+    "surplusShare": "Dư {{kcal}} kcal so với TDEE {{tdee}} ({{pct}} %).",
+    "floorSlower": "Đã chạm sàn an toàn {{kcal}} kcal nên về đích chậm hơn tốc độ chọn.",
+    "caps": {
+      "tdee_share": "Thâm hụt đã giới hạn ở 25 % TDEE.",
+      "max_kcal": "Thâm hụt đã giới hạn ở 1.000 kcal/ngày.",
+      "surplus_share": "Phần dư đã giới hạn ở 20 % TDEE."
+    },
+    "hardTitle": "Điều kiện của Cấp tốc",
+    "hardConds": {
+      "train": "Tập tạ ít nhất 3 buổi/tuần, giữ mức tạ",
+      "protein": "Đạm {{g}} g/ngày ({{gkg}} g/kg)",
+      "weigh": "Cân ít nhất 4 buổi sáng mỗi tuần",
+      "break": "Sau 12 tuần app chuyển 2 tuần ăn mức giữ cân"
+    },
+    "details": "Xem kế hoạch chi tiết"
   },
   "coach": {
     "freeDays": "Ngày tự do mỗi tuần",
@@ -323,7 +448,8 @@
       }
     },
     "footer": "Đổi kế hoạch lúc nào cũng được bằng cách làm lại khảo sát. Nhật ký, cân nặng và lịch sử tập giữ nguyên.",
-    "cta": "Lưu kế hoạch"
+    "cta": "Lưu kế hoạch",
+    "details": "Xem kế hoạch chi tiết"
   },
   "save": {
     "summaryTitle": "Kế hoạch của bạn",

@@ -1,13 +1,19 @@
 import { health } from '@aurafit/core';
+import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet } from 'react-native';
 
 import { useFormat } from '@/features/coach/lib/format';
+import { ACTIVITY_KCAL_ROUTE, useEnergyText } from '@/features/energy/useEnergyText';
 import { GroupedList, ListRow, MIN_TOUCH, SymbolIcon, useTheme } from '@/ui';
 
 import { km, paceParts, sessionDate } from '../cardioFormat';
 
-/** Sessions of the period, newest first, each with a delete button (manual rows only). */
+/**
+ * Sessions of the period, newest first, each with a delete button (manual rows only). With a BMR in
+ * `ctx` each row shows net activity kcal, its range and source (HLT-08 FR-1); without one the
+ * legacy gross kcal.
+ */
 export function CardioSessionList({
   sessions,
   ctx,
@@ -22,6 +28,9 @@ export function CardioSessionList({
   const { t } = useTranslation('health');
   const { colors } = useTheme();
   const f = useFormat();
+  const router = useRouter();
+  const energyText = useEnergyText();
+  const bmrKcal = ctx.bmrKcal != null && ctx.bmrKcal > 0 ? ctx.bmrKcal : null;
 
   return (
     <GroupedList header={t('cardio.sessions.title')}>
@@ -41,8 +50,20 @@ export function CardioSessionList({
           }
         }
         if (s.avgHr) parts.push(t('cardio.sessions.avgHr', { value: f.num(s.avgHr) }));
-        const k = health.sessionKcal(s, ctx.weightKg);
-        if (k) parts.push(t(k.estimated ? 'cardio.sessions.kcalEstimated' : 'cardio.sessions.kcal', { value: f.num(k.kcal) }));
+        const e =
+          bmrKcal !== null
+            ? health.cardioSessionEnergy(s, { weightKg: ctx.weightKg, bmrKcal, restHr: ctx.restHr, hrMax: ctx.hrMax })
+            : null;
+        if (e) {
+          parts.push(
+            t('energy.session.kcal', { value: f.num(e.netKcal) }),
+            t('energy.session.range', { low: f.num(e.lowKcal), high: f.num(e.highKcal) }),
+            energyText.methodLabel(e.method),
+          );
+        } else if (bmrKcal === null) {
+          const k = health.sessionKcal(s, ctx.weightKg);
+          if (k) parts.push(t(k.estimated ? 'cardio.sessions.kcalEstimated' : 'cardio.sessions.kcal', { value: f.num(k.kcal) }));
+        }
         if (s.rpe) parts.push(t('cardio.sessions.rpe', { value: s.rpe }));
         const subtitle = [parts.join(' · '), s.note].filter(Boolean).join('\n');
         const duration = t('cardio.sessions.duration', { value: f.num(s.durationMin) });
@@ -72,6 +93,12 @@ export function CardioSessionList({
           />
         );
       })}
+      <ListRow
+        icon="info.circle"
+        title={t('energy.howTitle')}
+        subtitle={t('energy.howSubtitle')}
+        onPress={() => router.push(ACTIVITY_KCAL_ROUTE)}
+      />
     </GroupedList>
   );
 }

@@ -50,6 +50,15 @@ describe('validateCardioForm', () => {
     expect(r.entry.endAt.toISOString()).toBe('2026-12-10T11:30:00.000Z');
   });
 
+  it('keeps the kind of an entered kcal (HLT-08 BR-3), default active, none without kcal', () => {
+    const total = validateCardioForm({ ...base, kcal: '779', kcalKind: 'total' }, ctx);
+    expect(total.ok && total.entry).toMatchObject({ kcal: 779, kcalKind: 'total' });
+    const active = validateCardioForm({ ...base, kcal: '650' }, ctx);
+    expect(active.ok && active.entry).toMatchObject({ kcal: 650, kcalKind: 'active' });
+    const none = validateCardioForm({ ...base, kcalKind: 'total' }, ctx);
+    expect(none.ok && none.entry).toMatchObject({ kcal: null, kcalKind: null });
+  });
+
   it('requires a duration', () => {
     const r = validateCardioForm({ ...base, duration: '' }, ctx);
     expect(r).toEqual({ ok: false, errors: { duration: 'durationRequired' } });

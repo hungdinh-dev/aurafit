@@ -4,12 +4,15 @@ import { Platform, Pressable, StyleSheet, View, type StyleProp, type ViewStyle }
 
 import { hasLiquidGlass as HAS_LIQUID_GLASS, useFocusRing, useGlassMode, webGlassStyle } from './glass';
 import { haptics } from './haptics';
+import { LineIcon } from './icons/LineIcon';
 import { SymbolIcon, type SFSymbol } from './Symbol';
 import { Text } from './Text';
 import { MIN_TOUCH, radii, spacing } from './theme';
 import { useTheme } from './useTheme';
 
 const IS_WEB = Platform.OS === 'web';
+/** Bare icon ÷ button size: 24-pt icon in the 44-pt button (20 in a 36-pt sheet header). */
+const BARE_ICON_RATIO = 24 / 44;
 
 export type GlassSurfaceProps = {
   /** Tint the glass (e.g. brand mint for the capture button). */
@@ -82,12 +85,22 @@ export type GlassButtonProps = {
   size?: number;
   /** Symbol/text color override. */
   color?: string;
+  /**
+   * Icon-only buttons are bare (UI-01 FR-4: just the line icon, no glass). Set this when the button
+   * sits on a photo or another non-uniform background: it keeps the glass so the icon stays
+   * ≥ 3:1 (BR-1). Buttons with a `label` and `prominent` ones always keep their surface.
+   */
+  overMedia?: boolean;
   accessibilityHint?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 };
 
-/** Round (or pill) floating glass button – header actions (streak, settings) and the capture FAB. */
+/**
+ * Round (or pill) floating button – header actions (streak, settings), back / close and the
+ * capture FAB. Icon-only and not `prominent`: a bare 24-pt line icon with a 44-pt hit area
+ * (`overMedia` brings the glass back). With a `label` or `prominent`: the glass pill / circle.
+ */
 export function GlassButton({
   accessibilityLabel,
   onPress,
@@ -96,12 +109,14 @@ export function GlassButton({
   prominent = false,
   size = MIN_TOUCH,
   color,
+  overMedia = false,
   accessibilityHint,
   style,
   testID,
 }: GlassButtonProps) {
   const { colors } = useTheme();
   const glass = useGlassMode() === 'glass';
+  const bare = !label && !prominent && !overMedia;
   // Interactive Liquid Glass gives its own press feedback; every other surface dims instead.
   const liquid = HAS_LIQUID_GLASS && glass;
   const ring = useFocusRing(colors.tint);
@@ -110,6 +125,31 @@ export function GlassButton({
   const shape: ViewStyle = label
     ? { height: size, borderRadius: radius, paddingHorizontal: spacing.md }
     : { width: size, height: size, borderRadius: radius };
+
+  if (bare) {
+    return (
+      <Pressable
+        testID={testID}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
+        accessibilityHint={accessibilityHint}
+        onPress={() => {
+          haptics.light();
+          onPress?.();
+        }}
+        onFocus={ring.onFocus}
+        onBlur={ring.onBlur}
+        style={({ pressed }) => [
+          shape,
+          styles.center,
+          { opacity: pressed ? 0.5 : 1 },
+          ring.style ? [ring.style, { borderRadius: radius }] : null,
+          style,
+        ]}>
+        {symbol ? <LineIcon name={symbol} size={Math.round(size * BARE_ICON_RATIO)} color={fg} /> : null}
+      </Pressable>
+    );
+  }
 
   return (
     <Pressable

@@ -1,7 +1,6 @@
 import {
   ACTIVITY_FACTORS,
   KCAL_PER_KG,
-  activityBonusKcal,
   bmr,
   safetyFloorKcal,
   tdee,
@@ -76,25 +75,5 @@ describe('validateBodyProfile', () => {
       'weight_out_of_range',
     ]);
     expect(validateBodyProfile({ sex: 'female', ageYears: Number.NaN, heightCm: 99, weightKg: 24 })).toHaveLength(3);
-  });
-});
-
-describe('activityBonusKcal (training-day extra, §1.7)', () => {
-  // BMR 1600, moderate: baseline = (1.55 − 1.1) × 1600 = 720 kcal
-  it('credits 50 % of active energy above the factor baseline', () => {
-    expect(activityBonusKcal({ bmrKcal: 1600, activityLevel: 'moderate', measuredActiveKcal: 1000 })).toBe(140);
-  });
-
-  it('returns 0 at or below the baseline and for missing data', () => {
-    expect(activityBonusKcal({ bmrKcal: 1600, activityLevel: 'moderate', measuredActiveKcal: 700 })).toBe(0);
-    expect(activityBonusKcal({ bmrKcal: 1600, activityLevel: 'moderate', measuredActiveKcal: 0 })).toBe(0);
-    expect(activityBonusKcal({ bmrKcal: 1600, activityLevel: 'moderate', measuredActiveKcal: Number.NaN })).toBe(0);
-  });
-
-  it('respects the cap and custom share', () => {
-    expect(activityBonusKcal({ bmrKcal: 1600, activityLevel: 'sedentary', measuredActiveKcal: 3000 })).toBe(500);
-    expect(
-      activityBonusKcal({ bmrKcal: 1600, activityLevel: 'sedentary', measuredActiveKcal: 660, share: 1, maxBonusKcal: 1000 }),
-    ).toBe(500); // baseline 0.1 × 1600 = 160
   });
 });

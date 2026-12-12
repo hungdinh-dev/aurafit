@@ -4,10 +4,18 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 
+import { ThemedSwitch } from '@/features/appearance/components';
 import { BackHeader } from '@/features/coach/components/BackHeader';
 import { localNowMin, localToday } from '@/features/coach/lib/clock';
 import { useFormat } from '@/features/coach/lib/format';
-import { useHrMax, useLatestWeightKg, useLogCardio } from '@/features/health/cardio';
+import { EnergyEstimateCard } from '@/features/energy/components/EnergyEstimateCard';
+import { EnergyFootnote } from '@/features/energy/components/EnergyFootnote';
+import { SessionImpactCard } from '@/features/energy/components/SessionImpactCard';
+import { sessionImpact } from '@/features/energy/impact';
+import { useActivityBonusSetting } from '@/features/energy/useActivityBonusSetting';
+import { useDayEnergy } from '@/features/energy/useDayEnergy';
+import { useEnergyBody } from '@/features/energy/useEnergyBody';
+import { useHrMax, useLogCardio } from '@/features/health/cardio';
 import { cardioErrorKind, type CardioErrorKind } from '@/features/health/cardioErrors';
 import {
   CARDIO_LIMITS,
@@ -20,14 +28,31 @@ import {
 import { paceParts, sessionDate } from '@/features/health/cardioFormat';
 import { useAuth } from '@/lib/auth';
 import { deviceTimeZone } from '@/lib/locale';
-import { Button, Card, Chip, GroupedList, ListRow, Screen, Stepper, Text, TextField, haptics, spacing, useTheme } from '@/ui';
+import {
+  Button,
+  Card,
+  Chip,
+  GroupedList,
+  ListRow,
+  Screen,
+  SegmentedControl,
+  Stepper,
+  Text,
+  TextField,
+  haptics,
+  spacing,
+  useTheme,
+} from '@/ui';
 
 const QUICK_DURATIONS = [15, 20, 30, 45, 60] as const;
 const RPE_VALUES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 const START_STEP = 15;
 const REPORT_ROUTE = '/health/cardio' as Href;
 
-/** Ghi buổi cardio: activity, date + start, duration (required) and optional details. */
+/**
+ * Ghi buổi cardio: activity, date + start, duration (required) and optional details. Live net kcal
+ * with range and source (HLT-08 FR-1) and what the session adds to its day (FR-4).
+ */
 export default function CardioLogScreen() {
   const { t } = useTranslation(['health', 'common']);
   const router = useRouter();
@@ -35,8 +60,9 @@ export default function CardioLogScreen() {
   const f = useFormat();
   const { user } = useAuth();
   const today = localToday();
-  const weight = useLatestWeightKg();
   const { hrMax } = useHrMax();
+  const { body } = useEnergyBody();
+  const bonusSetting = useActivityBonusSetting();
   const logCardio = useLogCardio();
 
   const [activity, setActivity] = useState<health.CardioActivity>('run');
@@ -46,7 +72,9 @@ export default function CardioLogScreen() {
   const [distance, setDistance] = useState('');
   const [avgHr, setAvgHr] = useState('');
   const [maxHr, setMaxHr] = useState('');
+  const [watchOn, setWatchOn] = useState(false);
   const [kcal, setKcal] = useState('');
+  const [kcalKind, setKcalKind] = useState<health.DeviceKcalKind>('active');
   const [rpe, setRpe] = useState<number | null>(null);
   const [note, setNote] = useState('');
   const [errors, setErrors] = useState<Partial<Record<CardioField, CardioFormError>>>({});
@@ -62,14 +90,35 @@ export default function CardioLogScreen() {
   const distanceM = distanceKm != null && distanceKm > 0 && Number.isFinite(distanceKm) ? distanceKm * 1000 : null;
   const speed = validDuration ? health.speedKmh(validDuration, distanceM) : null;
   const pace = validDuration ? health.paceMinPerKm(validDuration, distanceM) : null;
-  const met = health.estimateMet(activity, speed);
-  const kcalEstimate = validDuration
-    ? health.estimateCardioKcal({ met, weightKg: weight.data ?? null, durationMin: validDuration })
-    : null;
   const avgHrNum = parseNumberInput(avgHr);
-  const zone =
-    avgHrNum != null && avgHrNum >= CARDIO_LIMITS.hr.min && avgHrNum <= CARDIO_LIMITS.hr.max
-      ? health.hrZoneFor(avgHrNum, hrMax.bpm)
+  const validAvgHr = avgHrNum != null && avgHrNum >= CARDIO_LIMITS.hr.min && avgHrNum <= CARDIO_LIMITS.hr.max ? avgHrNum : null;
+  const zone = validAvgHr != null ? health.hrZoneFor(validAvgHr, hrMax.bpm) : null;
+
+  // Net kcal (HLT-08 BR-1 → BR-3): device number → speed → heart rate → MET table, minus resting burn.
+  const kcalNum = watchOn ? parseNumberInput(kcal) : null;
+  const deviceKcal =
+    kcalNum != null && kcalNum >= CARDIO_LIMITS.kcal.min && kcalNum <= CARDIO_LIMITS.kcal.max ? kcalNum : null;
+  const estimateDuration = validDuration != null && validDuration <= CARDIO_LIMITS.durationMin.max ? validDuration : null;
+  const bmrKcal = body.bmrKcal != null && body.bmrKcal > 0 ? body.bmrKcal : null;
+  const energy =
+    estimateDuration != null && bmrKcal != null
+      ? health.cardioSessionEnergy(
+          { activity, durationMin: estimateDuration, distanceM, avgHr: validAvgHr, kcal: deviceKcal, kcalKind },
+          { weightKg: body.weightKg, bmrKcal, age: body.age, restHr: body.restHr, hrMax: hrMax.bpm },
+        )
+      : null;
+  const missing = energy ? null : estimateDuration == null ? 'duration' : 'body';
+
+  // What the session adds to its day (FR-4).
+  const dayEnergy = useDayEnergy(date);
+  const impact =
+    energy && estimateDuration != null && dayEnergy.row
+      ? sessionImpact({
+          row: dayEnergy.row,
+          daySessions: dayEnergy.sessions,
+          session: { startMin: start, endMin: Math.min(1440, start + estimateDuration), netKcal: energy.netKcal },
+          enabled: bonusSetting.enabled,
+        })
       : null;
 
   const clearError = (field: CardioField) => {
@@ -106,7 +155,7 @@ export default function CardioLogScreen() {
 
   const save = () => {
     const result = validateCardioForm(
-      { activity, date, startMin: start, duration, distance, avgHr, maxHr, kcal, rpe, note },
+      { activity, date, startMin: start, duration, distance, avgHr, maxHr, kcal: watchOn ? kcal : '', kcalKind, rpe, note },
       { now: new Date(), today, timeZone: deviceTimeZone() },
     );
     if (!result.ok) {
@@ -293,32 +342,59 @@ export default function CardioLogScreen() {
               })}
             </Text>
           ) : null}
-          <TextField
-            label={t('health:cardioLog.kcal')}
-            placeholder={kcalEstimate != null ? `≈ ${f.num(kcalEstimate)}` : undefined}
-            value={kcal}
-            onChangeText={(v) => {
-              setKcal(v);
-              clearError('kcal');
-            }}
-            keyboardType="number-pad"
-            inputMode="numeric"
-            maxLength={4}
-            error={!!errors.kcal}
-            message={
-              errorText('kcal') ??
-              (kcalEstimate != null && weight.data != null
-                ? t('health:cardioLog.kcalEstimate', {
-                    value: f.num(kcalEstimate),
-                    met: f.num(met, 1),
-                    kg: f.num(weight.data, 1),
-                  })
-                : weight.data == null
-                  ? t('health:cardioLog.kcalNoWeight')
-                  : undefined)
-            }
-            style={{ backgroundColor: colors.surfaceNested }}
-          />
+          <Text variant="caption" color="secondary">
+            {body.restHr != null
+              ? t('health:energy.hrHint', { rest: f.num(body.restHr), max: f.num(hrMax.bpm) })
+              : t('health:energy.hrHintNoRest', { max: f.num(hrMax.bpm) })}
+          </Text>
+          <View style={styles.switchRow}>
+            <View style={styles.switchText}>
+              <Text variant="body">{t('health:energy.watch.toggle')}</Text>
+              <Text variant="caption" color="secondary">
+                {t('health:energy.watch.toggleHint')}
+              </Text>
+            </View>
+            <ThemedSwitch
+              value={watchOn}
+              onValueChange={(v) => {
+                setWatchOn(v);
+                clearError('kcal');
+              }}
+              accessibilityLabel={t('health:energy.watch.toggle')}
+            />
+          </View>
+          {watchOn ? (
+            <>
+              <TextField
+                label={t('health:energy.watch.kcal')}
+                placeholder={t('health:energy.watch.kcalPlaceholder')}
+                value={kcal}
+                onChangeText={(v) => {
+                  setKcal(v);
+                  clearError('kcal');
+                }}
+                keyboardType="number-pad"
+                inputMode="numeric"
+                maxLength={4}
+                numeric
+                error={!!errors.kcal}
+                message={errorText('kcal')}
+                style={{ backgroundColor: colors.surfaceNested }}
+              />
+              <SegmentedControl
+                options={[
+                  { value: 'active', label: t('health:energy.watch.active') },
+                  { value: 'total', label: t('health:energy.watch.total') },
+                ]}
+                value={kcalKind}
+                onChange={setKcalKind}
+                accessibilityLabel={t('health:energy.watch.kind')}
+              />
+              <Text variant="caption" color="secondary">
+                {kcalKind === 'total' ? t('health:energy.watch.totalHint') : t('health:energy.watch.activeHint')}
+              </Text>
+            </>
+          ) : null}
           <View style={{ gap: spacing.sm }}>
             <Text variant="footnote" color="secondary" accessibilityRole="header">
               {t('health:cardioLog.rpe')}
@@ -354,6 +430,22 @@ export default function CardioLogScreen() {
           />
         </Card>
 
+        <EnergyEstimateCard
+          energy={energy}
+          missing={missing}
+          activity={activity}
+          kcalKind={kcalKind}
+          avgHr={validAvgHr}
+          restHr={body.restHr}
+          durationMin={estimateDuration}
+          weightKg={body.weightKg}
+          bmrKcal={bmrKcal}
+        />
+        {impact ? (
+          <SessionImpactCard impact={impact} enabled={bonusSetting.enabled} dayLabel={dayOffset === 0 ? null : f.dayMonth(date)} />
+        ) : null}
+        <EnergyFootnote showLink={!impact} />
+
         {submitMessage ? (
           <Text variant="footnote" color="destructive" accessibilityLiveRegion="assertive" accessibilityRole="alert">
             {submitMessage}
@@ -372,5 +464,7 @@ const styles = StyleSheet.create({
   pair: { flexDirection: 'row', gap: spacing.md },
   half: { flex: 1 },
   rpeChip: { minWidth: 44, justifyContent: 'center' },
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 44 },
+  switchText: { flex: 1, gap: spacing.xxs },
   note: { minHeight: 88, textAlignVertical: 'top' },
 });

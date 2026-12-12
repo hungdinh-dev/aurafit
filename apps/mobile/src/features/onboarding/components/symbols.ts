@@ -12,6 +12,7 @@ export const OPTION_SYMBOLS: Readonly<Record<string, Readonly<Record<string, SFS
   },
   goal: {
     lose_fat: 'flame.fill',
+    recomp: 'arrow.triangle.2.circlepath',
     maintain: 'scalemass.fill',
     gain_muscle: 'figure.strengthtraining.traditional',
   },

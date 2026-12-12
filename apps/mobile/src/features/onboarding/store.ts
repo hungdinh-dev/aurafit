@@ -33,7 +33,12 @@ export type SurveyStore = SurveyDraft & Actions;
 const choiceValue = z.union([z.string().max(60), z.array(z.string().max(60)).max(12)]);
 const num = z.number().nullable();
 
-/** Persisted shape; anything else (old / corrupt data) starts a fresh draft. */
+const localDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+
+/**
+ * Persisted shape; anything else (old / corrupt data) starts a fresh draft. Fields added later
+ * default to their empty value, so drafts saved by an older build keep their answers.
+ */
 const persistedSchema = z.object({
   mode: z.enum(['onboarding', 'redo']),
   userId: z.string().max(80).nullable(),
@@ -44,6 +49,8 @@ const persistedSchema = z.object({
   weightKg: num,
   targetWeightKg: num,
   targetSkipped: z.boolean(),
+  experience: z.enum(['beginner', 'intermediate', 'advanced']).nullable().default(null),
+  targetDate: localDate.nullable().default(null),
   trainingDays: z.array(z.number().int().min(1).max(7)).max(7),
   freeDaysPerWeek: num,
   done: z.array(z.string().max(60)).max(40),
@@ -67,6 +74,8 @@ export function draftOf(s: SurveyDraft): SurveyDraft {
     weightKg: s.weightKg,
     targetWeightKg: s.targetWeightKg,
     targetSkipped: s.targetSkipped,
+    experience: s.experience,
+    targetDate: s.targetDate,
     trainingDays: s.trainingDays,
     freeDaysPerWeek: s.freeDaysPerWeek,
     done: s.done,

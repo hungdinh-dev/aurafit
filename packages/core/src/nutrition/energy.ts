@@ -88,27 +88,5 @@ export function safetyFloorKcal(bmrKcal: number, sex: Sex | null): number {
   return Math.ceil(Math.max(bmrKcal, minimum) / 10) * 10;
 }
 
-/**
- * Extra kcal for a training / very active day (nutrition.md §1.7: "cộng thêm một phần năng
- * lượng vận động"). Only active energy *above* what the activity factor already assumes is
- * credited, and only a share of it:
- * - baseline active energy implied by the factor = (factor − 1.1) × BMR, because the factor
- *   also covers the ~10 % thermic effect of food (Westerterp, Nutr Metab 2004);
- * - default share 50 %, because wrist wearables overestimate energy expenditure
- *   substantially (Shcherbina et al., J Pers Med 2017).
- * Result is rounded to 10 kcal and capped (default 500 kcal).
- */
-export function activityBonusKcal(input: {
-  bmrKcal: number;
-  activityLevel: ActivityLevel;
-  measuredActiveKcal: number;
-  share?: number;
-  maxBonusKcal?: number;
-}): number {
-  const share = input.share ?? 0.5;
-  const cap = input.maxBonusKcal ?? 500;
-  if (!Number.isFinite(input.measuredActiveKcal) || input.measuredActiveKcal <= 0) return 0;
-  const baseline = (ACTIVITY_FACTORS[input.activityLevel] - 1.1) * input.bmrKcal;
-  const extra = Math.max(0, input.measuredActiveKcal - baseline) * share;
-  return Math.min(cap, Math.round(extra / 10) * 10);
-}
+// The big-activity-day bonus (nutrition.md §1.7) lives in `activityBonus.ts` (HLT-08): it compares
+// the day with the user's own usual day instead of the activity factor's baseline.

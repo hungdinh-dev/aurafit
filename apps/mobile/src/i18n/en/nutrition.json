@@ -33,6 +33,7 @@
   },
   "add": {
     "title": "Add food",
+    "forDay": "Logging for {{weekday}}, {{date}}",
     "photo": "Take photo",
     "library": "Choose photo",
     "describe": "Describe it",

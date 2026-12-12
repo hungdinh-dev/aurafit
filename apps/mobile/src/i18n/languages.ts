@@ -15,6 +15,7 @@ import viFriends from "./vi/friends.json";
 import viHealth from "./vi/health.json";
 import viNutrition from "./vi/nutrition.json";
 import viOnboarding from "./vi/onboarding.json";
+import viPlan from "./vi/plan.json";
 import viProgress from "./vi/progress.json";
 import viSettings from "./vi/settings.json";
 import viTasks from "./vi/tasks.json";
@@ -43,6 +44,7 @@ export const vi = {
   tools: viTools,
   pwa: viPwa,
   admin: viAdmin,
+  plan: viPlan,
 } as const;
 
 export type Namespace = keyof typeof vi;

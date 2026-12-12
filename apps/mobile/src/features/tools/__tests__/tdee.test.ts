@@ -148,11 +148,13 @@ describe('computeTdeeResult', () => {
     expect(r.energy.tdeeKcal).toBe(2633);
     expect(r.energy.band).toEqual({ low: 2370, high: 2900 });
     expect(r.options.map((o) => o.pace)).toEqual(['slow', 'medium', 'fast']);
-    expect(r.options.map((o) => o.result.targets.kcal)).toEqual([2360, 2080, 1810]);
+    // Pace = % of body weight per week (NUT-17): 0.25 / 0.5 / 0.75 % of 75 kg ⇒ −206 / −413 / −619 kcal a day.
+    expect(r.options.map((o) => o.result.targets.kcal)).toEqual([2430, 2220, 2010]);
     expect(r.pace).toBe('medium');
-    expect(r.selected.targets.kcal).toBe(2080);
-    expect(r.options[1]!.reachWeek).toBe(10);
-    expect(r.path.reachWeek).toBe(10);
+    expect(r.selected.targets.kcal).toBe(2220);
+    // 5 kg at 0.375 kg a week.
+    expect(r.options[1]!.reachWeek).toBe(14);
+    expect(r.path.reachWeek).toBe(14);
     expect(r.targetKg).toBe(70);
     // Same numbers as onboarding's computeTargets for the same body and plan.
     const onboarding = nutrition.computeTargets({
@@ -170,7 +172,7 @@ describe('computeTdeeResult', () => {
   it('uses Katch-McArdle with body fat', () => {
     const r = computeTdeeResult({ ...base, knowsBodyFat: true, bodyFatPct: 15 });
     expect(r.energy.bmr.formula).toBe('katch_mcardle');
-    expect(r.selected.targets.kcal).toBe(2160);
+    expect(r.selected.targets.kcal).toBe(2300);
   });
 
   it('falls back to maintain when weight loss is blocked', () => {

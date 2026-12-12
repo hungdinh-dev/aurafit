@@ -53,7 +53,7 @@ const APP = 'apps/mobile';
 const SB = 'supabase';
 
 const AF = nutrition.ACTIVITY_FACTORS;
-const PACE = nutrition.PACE_KG_PER_WEEK;
+const PACE = nutrition.PACE_PCT_PER_WEEK;
 const KCAL_KG = nutrition.KCAL_PER_KG;
 const S = coach.STRICTNESS_RULES;
 const PILLARS = coach.PILLAR_MAX;
@@ -67,6 +67,36 @@ const RECOVERY_HOURS = [...new Set(MUSCLES.map((m) => m.baseRecoveryHours))].sor
 const FOOD_COUNT = nutrition.FOOD_DB.length;
 const EXERCISE_COUNT = workout.EXERCISES.length;
 const TEMPLATE_COUNT = workout.PROGRAM_TEMPLATES.length;
+
+// Session energy and big-activity-day bonus (HLT-08). The worked example (research 06 §5: 74 kg,
+// BMR 1,680, weights 4 × 60 min a week, TDEE 2,604, plan 1,790) is computed by the core functions.
+const ERR = health.SESSION_ERROR_SHARE;
+const GYM = health.GYM_MET;
+const CM = health.CARDIO_MET;
+const fmtKcal = (n: number, sep: string) =>
+  `${n < 0 ? '−' : ''}${String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, sep)}`;
+const kcalVi = (n: number) => fmtKcal(n, '.');
+const kcalEn = (n: number) => fmtKcal(n, ',');
+const EX_BODY = { weightKg: 74, bmrKcal: 1680 };
+const EX_RUN = health.sessionEnergy({ ...EX_BODY, activity: 'run', durationMin: 60, distanceM: 10_000 });
+const EX_USUAL = nutrition.plannedUsualKcal(
+  [1, 2, 3, 4].map(() => ({ ...EX_BODY, activity: 'gym' as const, durationMin: 60 })),
+);
+const EX_BONUS = nutrition.activityBonus({ activeKcal: EX_RUN.netKcal, usualKcal: EX_USUAL });
+const EX_TDEE = 2604;
+const EX_PLAN = 1790;
+const EX_DAY = nutrition.dayEnergy({
+  tdeeKcal: EX_TDEE,
+  planTargetKcal: EX_PLAN,
+  bonusKcal: EX_BONUS.bonusKcal,
+  intakeKcal: 1950,
+  logged: true,
+});
+const CYCLE_BANDS = health.CYCLING_SPEED_MET.map(([max, met], i, all) => {
+  if (i === 0) return `< ${max} → ${met}`;
+  const min = all[i - 1]![0];
+  return max === Infinity ? `≥ ${min} → ${met}` : `${min}–${max} → ${met}`;
+}).join(' · ');
 
 export const METHOD_GROUPS: MethodGroup[] = [
   // -------------------------------------------------------------------------------------------
@@ -173,14 +203,15 @@ export const METHOD_GROUPS: MethodGroup[] = [
         id: 'target-kcal',
         title: L('Calo mục tiêu theo tốc độ', 'Calorie target from the pace'),
         summary: L(
-          'TDEE cộng hoặc trừ phần chênh để đạt số kg mỗi tuần đã chọn, không thấp hơn mức an toàn.',
-          'TDEE plus or minus the gap needed for the chosen kg per week, never below the safety floor.',
+          'Tốc độ là % cân nặng mỗi tuần. TDEE trừ (hoặc cộng) phần chênh tương ứng, có giới hạn trần, không thấp hơn mức an toàn.',
+          'The pace is a % of body weight per week. TDEE minus (or plus) the matching gap, capped, never below the safety floor.',
         ),
         formula: [
-          `delta[kcal/day] = round(kgPerWeek × ${KCAL_KG} / 7)`,
-          'kcal = max(round10(TDEE + delta), floor)',
-          `lose: slow ${PACE.lose_fat.slow} · medium ${PACE.lose_fat.medium} · fast ${PACE.lose_fat.fast} kg/week`,
-          `gain: slow ${PACE.gain_muscle.slow} · medium ${PACE.gain_muscle.medium} · fast ${PACE.gain_muscle.fast} kg/week`,
+          `kgPerWeek = pct% × weight · delta[kcal/day] = round(kgPerWeek × ${KCAL_KG} / 7)`,
+          `loss (lose_fat, recomp): slow ${PACE.lose_fat.slow} · medium ${PACE.lose_fat.medium} · fast ${PACE.lose_fat.fast} · hard ${PACE.lose_fat.hard} %/week`,
+          `gain: slow ${PACE.gain_muscle.slow} · medium ${PACE.gain_muscle.medium} · fast ${PACE.gain_muscle.fast} %/week`,
+          `deficit ≤ ${pct(nutrition.MAX_DEFICIT_TDEE_SHARE)} TDEE (not for hard) and ≤ ${nutrition.MAX_DEFICIT_KCAL} kcal · surplus ≤ ${pct(nutrition.MAX_SURPLUS_TDEE_SHARE)} TDEE`,
+          'kcal = max(round10(TDEE − capped delta), floor)',
         ],
         details: [
           L(
@@ -188,18 +219,29 @@ export const METHOD_GROUPS: MethodGroup[] = [
             `${KCAL_KG} kcal per kg of fat is a common convention; the code only cites the internal doc (nutrition.md §1.3), no original study.`,
           ),
           L(
-            'Bảng kg/tuần theo tốc độ là quyết định sản phẩm (D-013), không theo nguồn ngoài.',
-            'The kg/week table per pace is a product decision (D-013), not an external source.',
+            `Bảng %/tuần theo hồ sơ NUT-17 (thay bảng kg/tuần D-013): 0,5–1 %/tuần khi giảm (Helms 2014), giảm 0,7 %/tuần giữ cơ tốt hơn 1,4 % (Garthe 2011). "Cấp tốc" chỉ mở khi BMI ≥ ${nutrition.HARD_PACE_MIN_BMI}, tối đa 12 tuần liền rồi 2 tuần ăn mức giữ cân.`,
+            `%/week table from the NUT-17 dossier (replaces the D-013 kg/week table): 0.5–1 %/week when losing (Helms 2014); losing 0.7 %/week kept more muscle than 1.4 % (Garthe 2011). "Express" opens only from BMI ${nutrition.HARD_PACE_MIN_BMI}, at most 12 weeks in a row, then 2 weeks at maintenance.`,
+          ),
+          L(
+            'Người dùng cũ giữ mục tiêu đã lưu cho đến khi làm lại khảo sát hoặc bấm "Áp dụng kế hoạch này" ở trang kế hoạch chi tiết.',
+            'Existing users keep their saved target until they redo the survey or tap "Use this plan" on the detailed plan page.',
           ),
           L(
             'Nếu mức an toàn chặn lại, app tính tốc độ thật: (kcal − TDEE) × 7 / 7700, và dùng tốc độ đó cho ngày đích.',
             'If the floor kicks in, the real rate is (kcal − TDEE) × 7 / 7700, and the goal date uses it.',
           ),
         ],
-        usedIn: L('Trang kế hoạch, Nhật ký (calo hôm nay), Hôm nay.', 'Plan page, Diary (today’s calories), Today.'),
-        sources: [],
-        code: [`${CORE}/nutrition/targets.ts`, `${CORE}/nutrition/energy.ts`],
-        status: 'missing',
+        usedIn: L(
+          'Câu tốc độ, trang kế hoạch, kế hoạch chi tiết, Nhật ký (calo hôm nay), Hôm nay.',
+          'Pace question, plan page, detailed plan, Diary (today’s calories), Today.',
+        ),
+        sources: [
+          { label: 'Hall et al., Lancet 2011 (7.700 kcal/kg, thích nghi)', url: 'https://pubmed.ncbi.nlm.nih.gov/21872751/' },
+          { label: 'Helms et al., JISSN 2014', url: 'https://pubmed.ncbi.nlm.nih.gov/24864135' },
+          { label: 'Garthe et al., IJSNEM 2011', url: 'https://www.pubmed.gov/21896944/' },
+        ],
+        code: [`${CORE}/nutrition/targets.ts`, `${CORE}/nutrition/plan.ts`, `${CORE}/nutrition/energy.ts`],
+        status: 'sourced',
       },
       {
         id: 'floor',
@@ -242,14 +284,16 @@ export const METHOD_GROUPS: MethodGroup[] = [
           'Fat loss: fast/medium/slow from body fat, or from BMI when there is none. Muscle gain: beginners medium, trained people slow.',
         ),
         formula: [
+          'recomp: advanced → slow · beginner / returning → medium',
+          `hard: only for lose_fat / recomp with BMI ≥ ${nutrition.HARD_PACE_MIN_BMI}, else → fast (reason hard_locked)`,
           'bodyFat ≥ 25% (m) / 32% (f) → fast · < 15% / 23% → slow · else medium',
           'no body fat: BMI ≥ 27.5 → fast · BMI < 23 → slow · else medium',
           'adherence < 0.6 → one step slower',
         ],
         details: [
           L(
-            'Khảo sát không hỏi % mỡ và trình độ, nên với người dùng mới tốc độ này luôn dựa trên BMI (giảm mỡ) hoặc là "vừa" (tăng cơ).',
-            'The survey does not ask body fat or experience, so for new users it is always BMI-based (fat loss) or "medium" (muscle gain).',
+            'Khảo sát không hỏi % mỡ; chỉ hỏi kinh nghiệm tập tạ khi chọn "Giảm mỡ, tăng cơ". Với người dùng mới tốc độ này dựa trên BMI (giảm mỡ), kinh nghiệm (giảm mỡ, tăng cơ) hoặc là "vừa" (tăng cơ).',
+            'The survey does not ask body fat; it asks lifting experience only for "Lose fat, build muscle". For new users it is BMI-based (fat loss), experience-based (recomp) or "medium" (muscle gain).',
           ),
           L(
             '⚠ Ngưỡng BMI 23 / 27,5 là thang châu Á, trong khi màn cân nặng mục tiêu hiện thang WHO quốc tế 18,5–24,9.',
@@ -297,6 +341,167 @@ export const METHOD_GROUPS: MethodGroup[] = [
           },
         ],
         code: [`${CORE}/health/adaptiveTdee.ts`, `${SB}/functions/weekly-review/`],
+        status: 'rule',
+      },
+      {
+        id: 'session-kcal',
+        title: L('Calo buổi tập (ròng)', 'Workout calories (net)'),
+        summary: L(
+          'Mỗi buổi tập hiện "calo vận động": phần đốt thêm so với ngồi yên, kèm khoảng sai số và nguồn. Phần nghỉ (BMR ÷ 24 × giờ) đã nằm trong TDEE nên được trừ ra.',
+          'Each workout shows its "activity calories": the burn on top of sitting still, with an error band and its source. The resting part (BMR ÷ 24 × hours) is already inside TDEE, so it is taken out.',
+        ),
+        formula: [
+          'gross = MET × weight[kg] × hours (or the device kcal)',
+          'rest = BMR / 24 × hours · net = max(0, gross − rest)',
+          `band = round10(net × (1 ± e)) · e: device ${pct(ERR.device)} · speed ${pct(ERR.speed)} · HR ${pct(ERR.hr)} · table ${pct(ERR.table)}`,
+          'source: device → speed → heart rate → MET table · run, walk: speed before HR · cycle, swim, others: HR before speed · weights: table only',
+          `run ${health.ACSM_RUN_KMH.min}–${health.ACSM_RUN_KMH.max} km/h: VO₂ = 0.2·v + 3.5 · walk ${health.ACSM_WALK_KMH.min}–${health.ACSM_WALK_KMH.max} km/h: VO₂ = 0.1·v + 3.5 (v in m/min) · MET = VO₂ / ${health.VO2_PER_MET}`,
+          `cycling, km/h → MET (≤ ${health.CYCLING_MAX_KMH} km/h): ${CYCLE_BANDS}`,
+          `HR: VO₂max = ${health.UTH_VO2MAX_FACTOR} × HRmax / HRrest · VO₂ = 3.5 + (HR − HRrest) / (HRmax − HRrest) × (VO₂max − 3.5) · needs HRrest + ${health.HR_RESERVE_MIN_DELTA_BPM} ≤ HR ≤ HRmax`,
+          `table MET: weights light ${GYM.light} (02054) · heavy ${GYM.heavy} (02052) · run ${CM.run} · walk ${CM.walk} · cycle ${CM.cycle} · swim ${CM.swim}`,
+        ],
+        details: [
+          L(
+            `Ví dụ: 74 kg, BMR 1.680, chạy 10 km trong 60 phút ⇒ ${String(EX_RUN.met).replace('.', ',')} MET, tổng ${kcalVi(EX_RUN.grossKcal)} − nghỉ ${EX_RUN.restKcal} = ${kcalVi(EX_RUN.netKcal)} kcal (khoảng ${kcalVi(EX_RUN.lowKcal)}–${kcalVi(EX_RUN.highKcal)}).`,
+            `Example: 74 kg, BMR 1,680, 10 km run in 60 min ⇒ ${EX_RUN.met} MET, gross ${kcalEn(EX_RUN.grossKcal)} − rest ${EX_RUN.restKcal} = ${kcalEn(EX_RUN.netKcal)} kcal (range ${kcalEn(EX_RUN.lowKcal)}–${kcalEn(EX_RUN.highKcal)}).`,
+          ),
+          L(
+            'Số từ thiết bị: "calo vận động" (Apple Health activeEnergyBurned) không gồm phần nghỉ nên dùng nguyên; "tổng calo" (máy chạy, một số app) thì trừ phần nghỉ. Số nhập tay chưa ghi loại được coi là calo vận động.',
+            'Device numbers: "active energy" (Apple Health activeEnergyBurned) excludes resting burn and is used as is; "total" (treadmills, some apps) has the resting part removed. An entered number without a kind counts as active energy.',
+          ),
+          L(
+            'Phần nghỉ theo BMR của chính người dùng, không theo 1 kcal/kg/giờ (1 MET), vì mức đó cao hơn mức nghỉ thật 10–30 %.',
+            'Resting burn uses the user’s own BMR, not 1 kcal/kg/h (1 MET), which overstates real rest by 10–30%.',
+          ),
+          L(
+            `MET bảng theo Compendium 2024 cho chạy, đi bộ, đạp xe, bơi, tạ. Chèo, máy elip, nhảy dây, HIIT, leo cầu thang vẫn dùng số Compendium 2011, chưa đối chiếu lại; "khác" ${CM.other} MET do AuraFit chọn.`,
+            `Table METs follow the 2024 Compendium for run, walk, cycle, swim and weights. Rowing, elliptical, jump rope, HIIT and stairs still use the 2011 Compendium values, not yet re-checked; "other" ${CM.other} MET is AuraFit’s choice.`,
+          ),
+          L(
+            'Nhịp tối đa: số người dùng nhập, nếu không thì 208 − 0,7 × tuổi. Tập tạ không dùng nhịp tim vì nhịp tăng không tương ứng với lượng oxy dùng.',
+            'HRmax: the user’s override, else 208 − 0.7 × age. Weights never use the heart rate: it rises without a matching oxygen cost.',
+          ),
+          L(
+            'Sai số theo từng nguồn là ước lượng của AuraFit (nghiên cứu 06); calo của đồng hồ đeo tay sai 27–93 % (Shcherbina 2017).',
+            'The error per source is AuraFit’s estimate (research 06); wrist-worn devices’ calories err 27–93% (Shcherbina 2017).',
+          ),
+        ],
+        usedIn: L(
+          'Ghi buổi cardio và buổi tạ, danh sách buổi tập, calo vận động của ngày (phần ăn thêm).',
+          'Cardio and weights logging, session list, the day’s activity calories (extra food).',
+        ),
+        sources: [
+          {
+            label: 'Herrmann SD, et al. 2024 Adult Compendium of Physical Activities. J Sport Health Sci 2024;13(1):6–12',
+            url: 'https://pubmed.ncbi.nlm.nih.gov/38242596/',
+          },
+          { label: 'Compendium of Physical Activities (Ainsworth 2011) – chèo, elip, nhảy dây, HIIT, cầu thang' },
+          {
+            label: 'ACSM’s Guidelines for Exercise Testing and Prescription – phương trình đi bộ, chạy',
+            url: 'https://www.acsm.org/education-resources/books/guidelines-exercise-testing-prescription',
+          },
+          {
+            label: 'Byrne NM, et al. J Appl Physiol 2005;99(3):1112–9 – 1 MET cao hơn mức nghỉ thật',
+            url: 'https://pubmed.ncbi.nlm.nih.gov/15831804/',
+          },
+          {
+            label: 'Swain DP, Leutholtz BC. Med Sci Sports Exerc 1997;29(3):410–4 – %HRR ≈ %VO₂R',
+            url: 'https://doi.org/10.1097/00005768-199703000-00018',
+          },
+          {
+            label: 'Uth N, et al. Eur J Appl Physiol 2004;91:111–5 – VO₂max từ HRmax ÷ HRrest',
+            url: 'https://doi.org/10.1007/s00421-003-0988-y',
+          },
+          {
+            label: 'Tanaka H, Monahan KD, Seals DR. J Am Coll Cardiol 2001;37(1):153–6 – nhịp tối đa theo tuổi',
+            url: 'https://pubmed.ncbi.nlm.nih.gov/11153730/',
+          },
+          {
+            label: 'Apple Developer – HKQuantityTypeIdentifier.activeEnergyBurned',
+            url: 'https://developer.apple.com/documentation/healthkit/hkquantitytypeidentifier/activeenergyburned',
+          },
+          {
+            label: 'Shcherbina A, et al. J Pers Med 2017;7(2):3 – sai số calo của đồng hồ',
+            url: 'https://pubmed.ncbi.nlm.nih.gov/28538708/',
+          },
+          {
+            label: 'Methods to assess energy expenditure of resistance exercise: a systematic scoping review. Sports Med 2024',
+            url: 'https://link.springer.com/article/10.1007/s40279-024-02047-8',
+          },
+        ],
+        code: [`${CORE}/health/cardio.ts`],
+        status: 'sourced',
+      },
+      {
+        id: 'activity-bonus',
+        title: L('Phần ăn thêm ngày tập nhiều', 'Extra food on big activity days'),
+        summary: L(
+          'Ngày thường giữ nguyên mục tiêu. Ngày vận động nhiều hơn "ngày bình thường" của chính người dùng, mục tiêu được cộng một nửa phần vượt, 50–500 kcal, dồn hết vào carb.',
+          'Ordinary days keep the plan target. On a day with more activity than the user’s own usual day, the target gains half of the extra, 50–500 kcal, all as carbs.',
+        ),
+        formula: [
+          'A(d) = device all-day active kcal + manual sessions not overlapping a device workout · no device: Σ net of the day’s sessions',
+          `usual = mean A over the ${nutrition.USUAL_ACTIVITY_WINDOW_DAYS} days before today (≥ ${nutrition.USUAL_ACTIVITY_MIN_DAYS} days with data, same source)`,
+          `before that: device (factor − ${nutrition.ACTIVITY_FACTOR_BASE}) × BMR · manual round10(Σ net of the planned week / 7)`,
+          `bonus = round10(${pct(nutrition.ACTIVITY_BONUS_SHARE)} × max(0, A − usual)) · < ${nutrition.ACTIVITY_BONUS_MIN_KCAL} → 0 · max ${nutrition.ACTIVITY_BONUS_MAX_KCAL} · off → 0`,
+          'target(d) = plan target + bonus · carbs(d) = carbs + round(bonus / 4) · protein, fat unchanged',
+        ],
+        details: [
+          L(
+            `Ví dụ: lịch tạ 4 × 60 phút ⇒ bình thường ${EX_USUAL} kcal/ngày; ngày chạy 10 km (${EX_RUN.netKcal} kcal) ⇒ +${EX_BONUS.bonusKcal} kcal, carb +${EX_BONUS.carbsG} g.`,
+            `Example: weights 4 × 60 min a week ⇒ usual ${EX_USUAL} kcal/day; a 10 km run day (${EX_RUN.netKcal} kcal) ⇒ +${EX_BONUS.bonusKcal} kcal, carbs +${EX_BONUS.carbsG} g.`,
+          ),
+          L(
+            'Vì sao chỉ 50 %: đồng hồ ước cao (sai 27–93 %, Shcherbina 2017) và cơ thể bù lại khoảng 28 % phần vận động thêm (Careau 2021).',
+            'Why only 50%: devices overestimate (27–93% error, Shcherbina 2017) and the body offsets about 28% of extra activity (Careau 2021).',
+          ),
+          L(
+            'Mức tối thiểu 50 kcal và trần 500 kcal là quy tắc của AuraFit (nghiên cứu 06 mục 4). Trừ 1,1 vì hệ số vận động còn gồm khoảng 10 % năng lượng tiêu hoá thức ăn.',
+            'The 50 kcal minimum and the 500 kcal cap are AuraFit rules (research 06 §4). 1.1 is taken off because the activity factor also covers about 10% for digesting food.',
+          ),
+          L(
+            'Chỉ so cùng nguồn: đồng hồ với đồng hồ, ghi tay với ghi tay. Khi người dùng tắt tính năng, phần cộng là 0.',
+            'Same source only: device with device, manual with manual. When the user turns the feature off, the bonus is 0.',
+          ),
+        ],
+        usedIn: L(
+          'Hôm nay (mục tiêu, carb, dòng "Ngày tập nhiều"), thẻ thâm hụt, màn ghi buổi tập.',
+          'Today (target, carbs, "Big activity day" line), deficit card, workout log.',
+        ),
+        sources: [
+          {
+            label: 'Shcherbina A, et al. J Pers Med 2017;7(2):3 – sai số calo của đồng hồ',
+            url: 'https://pubmed.ncbi.nlm.nih.gov/28538708/',
+          },
+          {
+            label: 'Careau V, et al. Curr Biol 2021;31(20):4659–66 – cơ thể bù khoảng 28 %',
+            url: 'https://doi.org/10.1016/j.cub.2021.08.016',
+          },
+        ],
+        code: [`${CORE}/nutrition/activityBonus.ts`, `${CORE}/health/cardio.ts`],
+        status: 'rule',
+      },
+      {
+        id: 'day-deficit',
+        title: L('Thâm hụt calo của một ngày', 'Daily calorie deficit'),
+        summary: L(
+          'Thâm hụt = calo nạp − (TDEE của ngày + phần ăn thêm). Vận động thường ngày đã nằm trong TDEE nên không cộng lần nữa; ăn đúng mục tiêu của ngày thì thâm hụt đúng kế hoạch.',
+          'Deficit = intake − (that day’s TDEE + extra food). Everyday activity is already inside TDEE and is not added again; eating the day’s target keeps the planned deficit.',
+        ),
+        formula: [
+          'E = TDEE(d) + bonus',
+          'deficit = intake − E (negative = deficit) · nothing logged → none',
+          'plan deficit = plan target − TDEE · vs plan = deficit − plan deficit',
+        ],
+        details: [
+          L(
+            `Ví dụ: TDEE ${kcalVi(EX_TDEE)}, kế hoạch ${kcalVi(EX_PLAN)}, ngày chạy +${EX_BONUS.bonusKcal}, nạp 1.950 ⇒ tiêu hao ${kcalVi(EX_DAY.expenditureKcal)}, thâm hụt ${kcalVi(EX_DAY.deficitKcal ?? 0)}, kế hoạch ${kcalVi(EX_DAY.planDeficitKcal)}, chênh ${kcalVi(EX_DAY.vsPlanKcal ?? 0)}.`,
+            `Example: TDEE ${kcalEn(EX_TDEE)}, plan ${kcalEn(EX_PLAN)}, run day +${EX_BONUS.bonusKcal}, ate 1,950 ⇒ expenditure ${kcalEn(EX_DAY.expenditureKcal)}, deficit ${kcalEn(EX_DAY.deficitKcal ?? 0)}, plan ${kcalEn(EX_DAY.planDeficitKcal)}, difference ${kcalEn(EX_DAY.vsPlanKcal ?? 0)}.`,
+          ),
+        ],
+        usedIn: L('Thẻ thâm hụt ở Hôm nay, Thống kê.', 'Deficit card on Today, Stats.'),
+        sources: [],
+        code: [`${CORE}/nutrition/activityBonus.ts`],
         status: 'rule',
       },
       {
@@ -384,16 +589,27 @@ export const METHOD_GROUPS: MethodGroup[] = [
           'Số kg còn lại chia tốc độ mỗi tuần. Dùng tốc độ thật từ xu hướng cân nặng khi đã có, nếu chưa thì dùng tốc độ kế hoạch.',
           'Remaining kg over the weekly rate. Uses the real trend rate once available, otherwise the planned rate.',
         ),
-        formula: ['days = ceil(remaining[kg] / rate[kg/week] × 7 + delayDays)'],
+        formula: [
+          'days = ceil(remaining[kg] / rate[kg/week] × 7 + delayDays)',
+          `plan ETA = start + remaining / effective rate · range ×${nutrition.ETA_RANGE.early} … ×${nutrition.ETA_RANGE.late}`,
+          `deadline (optional): need %/week · loss ≤ ${nutrition.DEADLINE_ZONES_PCT.loss.easy} easy · ≤ ${nutrition.DEADLINE_ZONES_PCT.loss.ok} ok · ≤ ${nutrition.DEADLINE_ZONES_PCT.loss.hard} hard · above = over`,
+        ],
         details: [
           L(
             'Coi là đã đạt khi còn ≤ 0,1 kg; coi là "chững" khi tốc độ < 0,05 kg/tuần hoặc ngày đích xa hơn 3 năm (lựa chọn của code).',
             'Counts as reached within 0.1 kg; "stalled" when the rate is < 0.05 kg/week or the date is more than 3 years away (code’s choice).',
           ),
+          L(
+            'Khoảng ×0,9 … ×1,25 quanh ngày đích và các ngưỡng thời hạn là lựa chọn của hồ sơ NUT-17. "Cấp tốc" dài hơn 12 tuần: 12 tuần cấp tốc, 2 tuần nghỉ ăn kiêng, rồi tiếp tục ở mức Vừa.',
+            'The ×0.9 … ×1.25 range and the deadline zones are NUT-17 dossier choices. "Express" longer than 12 weeks: 12 weeks express, a 2-week diet break, then Steady.',
+          ),
         ],
-        usedIn: L('Câu tốc độ, trang kế hoạch, Tiến độ.', 'Pace question, plan page, Progress.'),
+        usedIn: L(
+          'Câu cân mục tiêu và thời hạn, câu tốc độ, trang kế hoạch, kế hoạch chi tiết, Tiến độ.',
+          'Target and deadline question, pace question, plan page, detailed plan, Progress.',
+        ),
         sources: [],
-        code: [`${CORE}/nutrition/eta.ts`, `${APP}/app/survey/plan.tsx`],
+        code: [`${CORE}/nutrition/eta.ts`, `${CORE}/nutrition/plan.ts`, `${APP}/app/survey/plan.tsx`, `${APP}/app/plan/index.tsx`],
         status: 'rule',
       },
       {
@@ -439,7 +655,7 @@ export const METHOD_GROUPS: MethodGroup[] = [
           'Grams per kg of reference weight, highest when losing fat.',
         ),
         formula: [
-          `protein[g] = g/kg × refWeight · lose ${nutrition.PROTEIN_G_PER_KG.lose_fat} · maintain ${nutrition.PROTEIN_G_PER_KG.maintain} · gain ${nutrition.PROTEIN_G_PER_KG.gain_muscle}`,
+          `protein[g] = g/kg × refWeight · lose ${nutrition.PROTEIN_G_PER_KG.lose_fat} · recomp ${nutrition.PROTEIN_G_PER_KG.recomp} · maintain ${nutrition.PROTEIN_G_PER_KG.maintain} · gain ${nutrition.PROTEIN_G_PER_KG.gain_muscle}`,
           'refWeight = min(weight, weight at BMI 25)',
         ],
         details: [
@@ -903,15 +1119,15 @@ export const METHOD_GROUPS: MethodGroup[] = [
         id: 'cardio',
         title: L('Nhịp tim, vùng tim, cardio', 'Heart rate, zones, cardio'),
         summary: L(
-          'Nhịp tim tối đa theo tuổi, 5 vùng tim, calo cardio từ MET, mục tiêu 150 phút vận động vừa mỗi tuần.',
-          'Max heart rate from age, 5 heart-rate zones, cardio calories from METs, 150 moderate minutes a week.',
+          'Nhịp tim tối đa theo tuổi, 5 vùng tim, cường độ theo MET, mục tiêu 150 phút vận động vừa mỗi tuần. Calo buổi tập: xem "Calo buổi tập (ròng)" ở tab Năng lượng.',
+          'Max heart rate from age, 5 heart-rate zones, intensity from METs, 150 moderate minutes a week. Workout calories: see "Workout calories (net)" in the Energy tab.',
         ),
         formula: [
           'HRmax = 208 − 0.7 × age (override 100–230 bpm)',
           `zones (% HRmax): ${Object.values(health.HR_ZONE_FLOOR)
             .map((z) => Math.round(z * 100))
             .join(' · ')}`,
-          'kcal = MET × weight[kg] × hours',
+          `vigorous: ≥ ${health.VIGOROUS_MET} MET, zone ≥ 4 or RPE ≥ ${health.VIGOROUS_RPE} · MET from speed (ACSM, cycling bands) or the table`,
           `weekly goal ${health.WHO_WEEKLY_TARGET_MIN} min moderate-equivalent (vigorous counts double)`,
         ],
         details: [
@@ -924,7 +1140,7 @@ export const METHOD_GROUPS: MethodGroup[] = [
         sources: [
           { label: 'Tanaka, Monahan & Seals 2001 (HRmax)' },
           {
-            label: 'Compendium of Physical Activities (Ainsworth 2011); ACSM metabolic equations (MET)',
+            label: 'Compendium of Physical Activities (Herrmann 2024; Ainsworth 2011); ACSM metabolic equations (MET)',
           },
           {
             label: 'WHO Guidelines on physical activity and sedentary behaviour, 2020',

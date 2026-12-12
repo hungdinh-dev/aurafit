@@ -2,6 +2,7 @@
 // Synthesises the app's short sound effects into assets/sounds/*.wav (mono, 16-bit, 22.05 kHz).
 // The sounds are generated here from sine/triangle tones, so there is no third-party audio and no
 // licence to track. Re-run after changing a recipe:   node scripts/build-sounds.mjs
+import { Buffer } from 'node:buffer';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';

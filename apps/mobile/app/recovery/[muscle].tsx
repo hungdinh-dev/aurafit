@@ -129,7 +129,7 @@ export default function RecoveryDetailScreen() {
                   subtitle={r.hoursUntilReady > 0 ? t('recovery.remaining', { hours: fmt.num(r.hoursUntilReady, 0) }) : t('recovery.readyNow')}
                   value={t('recovery.pct', { value: Math.round(r.recoveryPct) })}
                   icon={h === selected ? 'largecircle.fill.circle' : 'circle.fill'}
-                  iconColor={rc[r.band]}
+                  iconDataColor={rc[r.band]}
                   onPress={() => setSelected(h)}
                 />
               );

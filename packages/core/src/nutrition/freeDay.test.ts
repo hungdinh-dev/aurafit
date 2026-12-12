@@ -37,6 +37,8 @@ describe('goalShiftDays', () => {
     expect(goalShiftDays(1100, 0, 'maintain')).toBeNull();
     expect(goalShiftDays(1100, 275, 'gain_muscle')).toBeNull();
     expect(goalShiftDays(1100, 0, 'lose_fat')).toBeNull(); // floor ate the whole deficit
+    // Recomp runs a deficit as well (NUT-17).
+    expect(goalShiftDays(1100, -550, 'recomp')).toBe(2);
   });
 });
 

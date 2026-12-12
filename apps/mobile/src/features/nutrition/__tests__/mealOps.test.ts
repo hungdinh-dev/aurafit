@@ -246,6 +246,33 @@ describe('add to meal + undo', () => {
     expect(calls.at(-1)).toMatchObject({ op: 'delete', table: 'meal_items', filter: { id: res.itemIds } });
   });
 
+  it('creates a backfilled meal on the past day at its eaten_at; the use is counted now', async () => {
+    const { client, calls } = fakeClient();
+    const food = saved('f1', 'Cơm tấm', 2, 'lunch', { last_used_at: null });
+    const res = await addPartsToMeal(client, {
+      userId: 'u1',
+      mealId: null,
+      slot: 'lunch',
+      localDate: '2026-12-10',
+      source: 'library',
+      parts: partsFromSavedFood(food, 1),
+      food,
+      now: new Date('2026-12-12T13:15:00Z'),
+      eatenAt: '2026-12-10T05:00:00.000Z',
+    });
+    expect(calls.find((c) => c.table === 'meal_entries' && c.op === 'insert')?.payload).toMatchObject({
+      local_date: '2026-12-10',
+      eaten_at: '2026-12-10T05:00:00.000Z',
+      meal_slot: 'lunch',
+    });
+    expect(calls.find((c) => c.table === 'saved_foods' && c.op === 'update')?.payload).toEqual({
+      use_count: 3,
+      last_used_at: '2026-12-12T13:15:00.000Z',
+    });
+    await undoAdd(client, res);
+    expect(calls.at(-2)).toMatchObject({ op: 'delete', table: 'meal_entries', filter: { id: res.mealId } });
+  });
+
   it('expands a combo at a portion', () => {
     const combo = saved('c1', 'Bữa sáng quen thuộc', 2, 'breakfast', {
       kind: 'combo',

@@ -93,8 +93,10 @@ const dark = {
     body: '#4A4855',
   },
   /**
-   * Tile colors behind ListRow icons (iOS Settings style). The glyph on them is white, so every
-   * tile keeps white ≥ 3:1 (design-system `--tile-*`).
+   * Former tile colors behind ListRow icons (iOS Settings style; white glyph ≥ 3:1 on each). Since
+   * UI-01 "Icon sạch" no icon sits on a tile: list icons use `label`, and colour only means
+   * something – `destructive`, `warning`, `streak`, `shield`, `tintText` (`ListRow iconTone`). Kept
+   * for the call sites that still pass `iconColor` (ignored); don't use for new icons.
    */
   icon: {
     blue: '#0A84FF',

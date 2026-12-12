@@ -16,6 +16,7 @@ import enFriends from "./en/friends.json";
 import enHealth from "./en/health.json";
 import enNutrition from "./en/nutrition.json";
 import enOnboarding from "./en/onboarding.json";
+import enPlan from "./en/plan.json";
 import enProgress from "./en/progress.json";
 import enSettings from "./en/settings.json";
 import enTasks from "./en/tasks.json";
@@ -52,6 +53,7 @@ export const en = {
   tools: enTools,
   pwa: enPwa,
   admin: enAdmin,
+  plan: enPlan,
 } satisfies Record<keyof typeof vi, object>;
 
 export const resources = { vi, en } as const;

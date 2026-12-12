@@ -33,6 +33,7 @@
   },
   "add": {
     "title": "Thêm món",
+    "forDay": "Ghi cho {{weekday}}, {{date}}",
     "photo": "Chụp ảnh",
     "library": "Chọn ảnh",
     "describe": "Mô tả bằng lời",

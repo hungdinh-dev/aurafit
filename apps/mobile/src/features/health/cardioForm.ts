@@ -24,6 +24,8 @@ export interface CardioFormInput {
   avgHr: string;
   maxHr: string;
   kcal: string;
+  /** What the watch / app number measures (HLT-08 BR-3); default 'active'. */
+  kcalKind?: health.DeviceKcalKind;
   rpe: number | null;
   note: string;
 }
@@ -38,6 +40,8 @@ export interface CardioEntry {
   avgHr: number | null;
   maxHr: number | null;
   kcal: number | null;
+  /** Kind of `kcal` (stored as metadata.kcal_kind); null without a kcal. */
+  kcalKind: health.DeviceKcalKind | null;
   rpe: number | null;
   note: string | null;
   startAt: Date;
@@ -159,6 +163,7 @@ export function validateCardioForm(
       avgHr: v.avgHr,
       maxHr: v.maxHr,
       kcal: v.kcal,
+      kcalKind: v.kcal != null ? (input.kcalKind ?? 'active') : null,
       rpe: v.rpe,
       note: v.note === '' ? null : v.note,
       startAt,

@@ -21,8 +21,9 @@ export function FadeIn({ delay = 0, style, children, ...rest }: FadeInProps) {
 
 const styles = StyleSheet.create({
   fade: {
+    // Keyframe transforms must be strings: react-native-web drops the array form inside keyframes.
     animationKeyframes: [
-      { '0%': { opacity: 0, transform: [{ translateY: 8 }] }, '100%': { opacity: 1, transform: [{ translateY: 0 }] } },
+      { '0%': { opacity: 0, transform: 'translateY(8px)' }, '100%': { opacity: 1, transform: 'translateY(0)' } },
     ],
     animationDuration: `${motion.duration}ms`,
     animationTimingFunction: 'cubic-bezier(0.215, 0.61, 0.355, 1)',

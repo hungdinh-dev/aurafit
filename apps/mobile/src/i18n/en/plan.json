@@ -1,0 +1,289 @@
+{
+  "title": "Detailed plan",
+  "eyebrow": "From your answers",
+  "edit": "Edit",
+  "loading": "Working out your plan…",
+  "entry": "Detailed plan",
+  "empty": {
+    "title": "Not enough data for a plan yet",
+    "text": "Take the short survey so the app knows your body and your goal.",
+    "cta": "Take the survey"
+  },
+  "goals": {
+    "lose_fat": "Lose fat",
+    "recomp": "Lose fat, build muscle",
+    "maintain": "Maintain",
+    "gain_muscle": "Build muscle"
+  },
+  "paces": {
+    "slow": "Gentle",
+    "medium": "Steady",
+    "fast": "Fast",
+    "hard": "Express"
+  },
+  "inputs": {
+    "a11y": "Inputs: {{list}}",
+    "sexAge": {
+      "male": "Male · {{age}} y",
+      "female": "Female · {{age}} y"
+    },
+    "size": "{{height}} cm · {{weight}} kg",
+    "activity": {
+      "sedentary": "Low activity",
+      "light": "Light activity",
+      "moderate": "Moderate activity",
+      "active": "High activity",
+      "very_active": "Very high activity"
+    },
+    "experience": {
+      "beginner": "New to lifting",
+      "intermediate": "Back to lifting",
+      "advanced": "Lifting over 1 year"
+    },
+    "target": "Target {{kg}} kg",
+    "keep": "Keep {{kg}} kg",
+    "noTarget": "No target weight",
+    "deadline": "By {{date}}",
+    "noDeadline": "No deadline"
+  },
+  "summary": {
+    "mode": "{{pace}} · {{pct}}%/week",
+    "modeAuto": "App's pick: {{pace}} · {{pct}}%/week",
+    "noDeficit": "No deficit",
+    "fromTo": "{{from}} → {{to}} kg",
+    "keep": "Keep {{kg}} kg",
+    "now": "{{kg}} kg",
+    "eta_one": "Goal around {{date}} · {{count}} week",
+    "eta_other": "Goal around {{date}} · {{count}} weeks",
+    "noEta": "Set a target weight to get a goal date.",
+    "maintainLine": "Eat around {{kcal}} kcal a day.",
+    "deadlineMet_one": "On time for {{date}}, {{count}} day to spare.",
+    "deadlineMet_other": "On time for {{date}}, {{count}} days to spare.",
+    "deadlineLate_one": "{{count}} day after the {{date}} deadline.",
+    "deadlineLate_other": "{{count}} days after the {{date}} deadline.",
+    "deadlineOver": "Making it needs {{pct}}%/week, over the safe limit of 1%.",
+    "deadlineFloor": "Making it needs {{pct}}%/week, but intake is already at the safe minimum of {{kcal}} kcal, so it can't go faster.",
+    "deadlineFaster": "Making it needs {{pct}}%/week: pick a faster pace.",
+    "stats": {
+      "kcal": "kcal a day",
+      "kg": "kg a week",
+      "protein": "protein a day"
+    },
+    "grams": "{{g}} g"
+  },
+  "compare": {
+    "title": "Compare paces",
+    "a11y": "Plan pace",
+    "line": "{{kcal}} kcal · {{rate}} kg/week",
+    "eta": "~{{date}}",
+    "onTime": "On time",
+    "late_one": "{{count}} day late",
+    "late_other": "{{count}} days late",
+    "hardLocked": "Express is locked: it opens from BMI 23."
+  },
+  "chart": {
+    "title": "Expected weight",
+    "range": "You may reach it between {{early}} and {{late}}, depending on how you keep up.",
+    "keep": "Stay around {{kg}} kg.",
+    "noTarget": "Weight at the current pace. Set a target weight to see a goal date.",
+    "a11y": "Estimate from {{from}} kg today to {{to}} kg around {{date}}",
+    "a11yDeadline": "Estimate from {{from}} kg today to {{to}} kg around {{date}}, deadline {{deadline}}",
+    "today": "Today",
+    "deadline": "By {{date}}",
+    "eta": "{{kg}} kg · ~{{date}}",
+    "kg": "{{kg}}",
+    "week": "W{{n}}",
+    "note": "The first week usually drops faster from water and glycogen. Every week the app redraws this from your real trend weight, not a fixed 7,700 kcal/kg rule."
+  },
+  "eat": {
+    "title": "What you eat each day",
+    "bmr": "BMR – burned at rest",
+    "bmrWhyMale": "Mifflin-St Jeor: 10 × {{w}} + 6.25 × {{h}} − 5 × {{age}} + 5.",
+    "bmrWhyFemale": "Mifflin-St Jeor: 10 × {{w}} + 6.25 × {{h}} − 5 × {{age}} − 161.",
+    "tdee": "Activity × {{factor}} → TDEE",
+    "tdeeWhy": "What keeps your weight steady. After 2–3 weeks the app replaces it with a TDEE measured from your trend weight and food log, changing it by at most ±150 kcal a week.",
+    "tdeeProvided": "Current TDEE",
+    "tdeeProvidedWhy": "Adjusted from your trend weight and food log, by at most ±150 kcal a week.",
+    "deficit": "Deficit for the pace",
+    "surplus": "Surplus for the pace",
+    "deltaWhy": "{{pct}}% × {{w}} kg = {{kg}} kg/week × 7,700 kcal ÷ 7 days ≈ {{kcal}} kcal.",
+    "caps": {
+      "tdee_share": "Capped at 25% of TDEE.",
+      "max_kcal": "Capped at 1,000 kcal.",
+      "surplus_share": "Capped at 20% of TDEE."
+    },
+    "floorReal": "At the minimum, so really only {{kcal}} kcal.",
+    "rounded": "The daily target is rounded to 10 kcal, so {{kcal}} kcal.",
+    "none": "No deficit",
+    "noneWhy": "Maintaining: eat around your TDEE.",
+    "target": "Daily target",
+    "targetWhyLoss": "Never below the minimum of {{floor}} kcal: the larger of your BMR and {{min}} kcal.",
+    "atFloor": "At the minimum now.",
+    "targetWhyOther": "Rounded to 10 kcal.",
+    "ops": {
+      "minus": "−",
+      "plus": "+",
+      "equals": "=",
+      "same": "±"
+    }
+  },
+  "macros": {
+    "title": "Protein, fat, carbs",
+    "protein": "Protein",
+    "carb": "Carbs",
+    "fat": "Fat",
+    "amount": "{{g}} g · {{kcal}} kcal",
+    "proteinWhy": "{{gkg}} g/kg × {{ref}} kg. Over 4 meals, about {{meal}} g each.",
+    "proteinWhyRef": "{{gkg}} g/kg × {{ref}} kg (reference weight at BMI 25). Over 4 meals, about {{meal}} g each.",
+    "carbWhy": "The calories left over. Eat more of them around your workouts.",
+    "fatWhy": "At least 0.6 g/kg, about 25% of calories.",
+    "fiber": "Fiber ≥ {{g}} g",
+    "sugar": "Added sugar ≤ {{g}} g"
+  },
+  "muscle": {
+    "title": "What to expect for muscle",
+    "labels": {
+      "keep": "Keep muscle",
+      "keep_hard": "Keep muscle (hard to gain)",
+      "recomp": "Lose fat, build muscle",
+      "recomp_slow": "Lose fat, build muscle slowly",
+      "gain": "Build muscle",
+      "maintain": "Keep your shape"
+    },
+    "notes": {
+      "keep": "Enough protein and regular lifting keep the loss mostly fat.",
+      "keep_hard": "Above 0.5%/week the realistic aim is keeping muscle and strength. To build muscle, pick Steady or Gentle.",
+      "recomp": "New or returning lifters have an edge: a small deficit still builds muscle with regular lifting and enough protein.",
+      "recomp_slow": "Experienced lifters build muscle more slowly in a deficit; track your waist and lifts, not just the scale.",
+      "gain": "A small surplus with steadily heavier lifting.",
+      "maintain": "Eat around your TDEE; muscle can grow slowly with regular lifting."
+    },
+    "study": "In lifters, losing 0.7%/week grew muscle by about 2%, losing 1.4%/week kept it about the same. After 12 months both groups were alike."
+  },
+  "musts": {
+    "titleLoss": "So the loss is fat, not muscle",
+    "titleGain": "So the gain is mostly muscle",
+    "titleMaintain": "To keep your muscle and shape",
+    "train_one": "Lift at least {{count}} time a week",
+    "train_other": "Lift at least {{count}} times a week",
+    "trainWhy": "Keep or raise the weights on your main lifts. Falling weights are a sign of losing muscle.",
+    "protein": "Get {{g}} g of protein a day",
+    "proteinWhy": "20–40 g per meal, 3–4 hours apart.",
+    "sleep": "Sleep 7–9 hours",
+    "sleepWhyLoss": "Short sleep makes you hungrier and slows recovery in a deficit.",
+    "sleepWhyOther": "Enough sleep helps recovery and muscle growth.",
+    "move": "Keep moving as much as before",
+    "moveWhyLoss": "A big deficit can make you sit more without noticing.",
+    "moveWhyOther": "Steady daily movement keeps your weight and appetite stable."
+  },
+  "active": {
+    "title": "Very active days",
+    "badge": "Proposed",
+    "introGym_one": "{{kcal}} kcal already includes your usual activity (lifting {{count}} time a week ≈ {{usual}} kcal/day). On bigger days the app adds 50% of the extra, at most 500 kcal, as carbs.",
+    "introGym_other": "{{kcal}} kcal already includes your usual activity (lifting {{count}} times a week ≈ {{usual}} kcal/day). On bigger days the app adds 50% of the extra, at most 500 kcal, as carbs.",
+    "introOther_one": "{{kcal}} kcal already includes your usual activity (training {{count}} time a week ≈ {{usual}} kcal/day). On bigger days the app adds 50% of the extra, at most 500 kcal, as carbs.",
+    "introOther_other": "{{kcal}} kcal already includes your usual activity (training {{count}} times a week ≈ {{usual}} kcal/day). On bigger days the app adds 50% of the extra, at most 500 kcal, as carbs.",
+    "introNone": "You have no planned training yet, so {{kcal}} kcal counts no workouts. On days you train the app adds 50% of the workout, at most 500 kcal, as carbs. After 2 weeks of logs it uses your real usual day.",
+    "days": {
+      "gym": "Weights 60 min",
+      "run10": "Run 10 km",
+      "cycle20": "Cycle 20 km",
+      "cycle60": "Cycle 60 km"
+    },
+    "burn": "{{kcal}} kcal active",
+    "bonus": "+{{kcal}} kcal",
+    "noBonus": "No extra",
+    "note": "Workout calories always leave out what your body burns at rest anyway. Not all of it is added: watches are off by 27–93% and the body makes up about 28%."
+  },
+  "track": {
+    "title": "Tracking and adjusting",
+    "morning": "Every morning",
+    "morningWhat": "Weigh in after waking, at least 4 times a week. The app uses your trend weight, not a single weigh-in.",
+    "daily": "Every day",
+    "dailyWhat": "Log your meals. A day without logs is not counted as 0 kcal.",
+    "weekly": "Sunday",
+    "weeklyWhat": "Check-in: your TDEE follows the real data, the target changes with it and the app explains why.",
+    "biweekly": "Every 2 weeks",
+    "biweeklyWhat": "Measure your waist.",
+    "biweeklyWhatRecomp": "Measure your waist and take a photo. While you lose fat and build muscle, the scale can stand still.",
+    "triggersTitle": "The app changes the plan when",
+    "fastLoss": "You lose more than 1%/week 2 weeks in a row → eat more.",
+    "strength": "Your weights drop 2 weeks in a row → it suggests one pace slower.",
+    "logging": "You log fewer than 60% of days → a slower pace and meal reminders.",
+    "hardBreak": "Express reaches 12 weeks → 2 weeks at maintenance."
+  },
+  "phases": {
+    "title": "Roadmap",
+    "weeks": "Weeks {{from}}–{{to}}",
+    "week": "Week {{from}}",
+    "fromWeek": "From week {{from}}",
+    "weekly": "Every week",
+    "deficitTitle": "{{pace}} · {{kcal}} kcal deficit",
+    "surplusTitle": "{{pace}} · {{kcal}} kcal surplus",
+    "paceDesc": "{{kcal}} kcal/day, {{rate}} kg/week ({{pct}}%).",
+    "openDesc": "{{kcal}} kcal/day, {{rate}} kg/week ({{pct}}%). Set a target weight to know when it ends.",
+    "hardTitle": "Express",
+    "hardDesc": "{{kcal}} kcal/day, {{rate}} kg/week.",
+    "breakTitle": "Diet break",
+    "breakDesc": "Eat at maintenance (~{{kcal}} kcal) to recover.",
+    "continueTitle": "Continue at Steady",
+    "continueDesc": "{{kcal}} kcal/day until you reach the goal.",
+    "reverseTitle": "Back to maintenance",
+    "reverseDesc": "Raise intake to ~{{kcal}} kcal over 2 weeks to keep the result.",
+    "maintainTitle": "Maintain",
+    "maintainDesc": "Eat around {{kcal}} kcal while the app watches your trend weight."
+  },
+  "safety": {
+    "title": "Safety limits",
+    "rate": "Pace ≤ 1% of body weight/week",
+    "deficit_kcal": "Deficit ≤ 1,000 kcal/day",
+    "deficit_share": "Deficit ≤ 25% of TDEE",
+    "deficit_shareNote": "Only Express may go past it",
+    "floor": "Not below the minimum of {{kcal}} kcal",
+    "floorNote": "At the minimum, so slower than the chosen pace",
+    "target_bmi": "BMI at the target ≥ 18.5",
+    "hard_weeks": "Express ≤ 12 weeks in a row",
+    "hard_weeksNote": "Includes a 2-week diet break midway",
+    "surplus_share": "Surplus ≤ 20% of TDEE",
+    "gain_rate": "Gain ≤ 0.5% of body weight/week",
+    "maintain": "Eat around your TDEE",
+    "pct": "{{v}}%",
+    "plain": "{{v}}",
+    "weeks_one": "{{count}} week",
+    "weeks_other": "{{count}} weeks",
+    "ok": "Within limit",
+    "warn": "Needs attention"
+  },
+  "sources": {
+    "title": "Sources",
+    "ref": "[{{n}}]",
+    "open": "Open source {{n}}: {{title}}",
+    "uses": {
+      "mifflin": "BMR equation",
+      "frankenfield": "accuracy of BMR equations",
+      "fao": "activity factors",
+      "hall": "7,700 kcal/kg and how the body adapts",
+      "helms": "0.5–1%/week, protein in a deficit",
+      "garthe": "0.7 vs 1.4%/week",
+      "morton": "protein and muscle gain",
+      "jager": "protein and meal timing",
+      "iom": "fat 20–35%, fiber",
+      "who": "added sugar ≤ 10%",
+      "nhlbi": "1,200 / 1,500 kcal minimum",
+      "byrne": "diet breaks",
+      "devices": "watch calories, energy compensation",
+      "hacker": "trend weight"
+    }
+  },
+  "disclaimer": "This plan is an estimate from formulas, not advice from a doctor or dietitian. If you are pregnant, have a chronic illness or have had an eating disorder, ask a doctor before eating in a deficit.",
+  "cta": {
+    "start": "Start the plan",
+    "backToSurvey": "Back to the survey",
+    "editAnswers": "Edit answers",
+    "apply": "Use this plan",
+    "applied": "Done. The new targets start today.",
+    "applyError": "Couldn't save the plan. Try again later.",
+    "redo": "Redo the survey",
+    "current": "Your current target: {{kcal}} kcal/day. This plan sets the pace as a share of body weight, so it differs a little. Tap Use this plan to switch."
+  }
+}

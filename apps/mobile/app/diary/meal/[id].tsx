@@ -172,7 +172,7 @@ function MealDetail({
     timer.current = setTimeout(save, SAVE_DELAY_MS);
   };
 
-  const openMyFoods = () => router.push({ pathname: '/food/my-foods', params: { slot } });
+  const openMyFoods = () => router.push({ pathname: '/food/my-foods', params: { slot, date: meal.local_date } });
 
   const saveMine = () => {
     const name = defaultFoodName(meal);

@@ -19,8 +19,15 @@ export type SurveyMode = 'onboarding' | 'redo';
 /** Activity levels offered in the survey (very_active stays reachable from settings). */
 export const ONBOARDING_ACTIVITIES = ['sedentary', 'light', 'moderate', 'active'] as const;
 export type OnboardingActivity = (typeof ONBOARDING_ACTIVITIES)[number];
-export const GOALS: readonly nutrition.GoalType[] = ['lose_fat', 'maintain', 'gain_muscle'];
-export const PACES: readonly nutrition.Pace[] = ['slow', 'medium', 'fast', 'auto'];
+export const GOALS: readonly nutrition.GoalType[] = ['lose_fat', 'recomp', 'maintain', 'gain_muscle'];
+export const PACES: readonly nutrition.Pace[] = ['slow', 'medium', 'fast', 'hard', 'auto'];
+/** Weight-training experience asked with "Giảm mỡ, tăng cơ" (NUT-18): Mới tập · Tập lại · Trên 1 năm. */
+export const EXPERIENCES: readonly nutrition.ExperienceLevel[] = ['beginner', 'intermediate', 'advanced'];
+/** Deadline chips of the target question (NUT-17 FR-3): none, 1/2/3/6 months, own date. */
+export const DEADLINE_CHOICES = ['none', '1', '2', '3', '6', 'custom'] as const;
+export type DeadlineChoice = (typeof DEADLINE_CHOICES)[number];
+/** "Chọn ngày": weeks from today the stepper allows, and where it starts (about 3.5 months). */
+export const DEADLINE_WEEKS = { min: 2, max: 104, initial: 15 } as const;
 export const STRICTNESS_LEVELS: readonly coach.Strictness[] = ['gentle', 'standard', 'hardcore'];
 /** Training option that excludes the others ("Chưa tập"). */
 export const NO_TRAINING = 'none';
@@ -49,6 +56,10 @@ export type SurveyDraft = {
   targetWeightKg: number | null;
   /** "Chưa có con số, bỏ qua" on the target question. */
   targetSkipped: boolean;
+  /** Weight-training experience (goal "recomp" only), `profiles.experience_level`. */
+  experience: nutrition.ExperienceLevel | null;
+  /** Deadline for the target weight (`goals.target_date`), null = "Không vội". */
+  targetDate: string | null;
   /** ISO weekdays 1 (Mon) … 7 (Sun). */
   trainingDays: number[];
   freeDaysPerWeek: number | null;
@@ -72,6 +83,8 @@ export function emptyDraft(mode: SurveyMode = 'onboarding', userId: string | nul
     weightKg: null,
     targetWeightKg: null,
     targetSkipped: false,
+    experience: null,
+    targetDate: null,
     trainingDays: [],
     freeDaysPerWeek: null,
     done: [],
@@ -88,6 +101,8 @@ export const isStrictness = (v: unknown): v is coach.Strictness => STRICTNESS_LE
 export const isActivity = (v: unknown): v is OnboardingActivity =>
   (ONBOARDING_ACTIVITIES as readonly string[]).includes(v as string);
 export const isSex = (v: unknown): v is nutrition.Sex => v === 'male' || v === 'female';
+export const isExperience = (v: unknown): v is nutrition.ExperienceLevel =>
+  EXPERIENCES.includes(v as nutrition.ExperienceLevel);
 
 /** Single-choice answer (or null). */
 export function choiceOf(d: Pick<SurveyDraft, 'choices'>, key: string): string | null {
@@ -222,7 +237,7 @@ export function checkTargetWeight(input: {
 }): TargetCheck {
   const { goal, weightKg, heightCm, targetKg } = input;
   const minHealthyKg = minHealthyWeightKg(heightCm);
-  const lose = goal !== 'gain_muscle';
+  const lose = nutrition.isLossGoal(goal);
   const minKg = lose ? Math.max(WEIGHT_RANGE.min, minHealthyKg) : roundHalf(weightKg + 0.5);
   const maxKg = lose
     ? Math.max(minKg, roundHalf(weightKg - 0.5))
@@ -245,6 +260,34 @@ export function checkTargetWeight(input: {
     diffKg,
     diffPct: weightKg > 0 ? round1((Math.abs(diffKg) / weightKg) * 100) : 0,
   };
+}
+
+/**
+ * Deadline chip shown for the draft's `targetDate`: a preset when it is exactly 1/2/3/6 months
+ * from today, otherwise "Chọn ngày".
+ */
+export function deadlineChoiceOf(d: Pick<SurveyDraft, 'targetDate'>, today: string): DeadlineChoice {
+  if (!d.targetDate) return 'none';
+  for (const m of nutrition.DEADLINE_PRESET_MONTHS) {
+    if (nutrition.deadlineFromMonths(today, m) === d.targetDate) return String(m) as DeadlineChoice;
+  }
+  return 'custom';
+}
+
+/** `targetDate` for a chip ("custom" starts at {@link DEADLINE_WEEKS}.initial weeks). */
+export function deadlineForChoice(choice: DeadlineChoice, today: string): string | null {
+  if (choice === 'none') return null;
+  if (choice === 'custom') return time.addDays(today, DEADLINE_WEEKS.initial * 7);
+  return nutrition.deadlineFromMonths(today, Number(choice));
+}
+
+/** A deadline must be at least 2 weeks and at most 2 years away. */
+export function deadlineIssue(targetDate: string | null, today: string): 'too_soon' | 'too_far' | null {
+  if (!targetDate) return null;
+  const days = time.diffDays(today, targetDate);
+  if (!(days >= DEADLINE_WEEKS.min * 7)) return 'too_soon';
+  if (days > DEADLINE_WEEKS.max * 7) return 'too_far';
+  return null;
 }
 
 /** Suggested target: −5 kg when losing (not under BMI 18.5), +3 kg when gaining. */
@@ -280,8 +323,13 @@ export function bodyIssues(d: SurveyDraft, today: string): nutrition.BodyProfile
 /** The value part of a question is valid (ignores whether "Continue" was pressed). */
 export function isValueValid(q: ResolvedQuestion, d: SurveyDraft, today: string): boolean {
   switch (q.kind) {
-    case 'single':
-      return validOption(q, choiceOf(d, q.key));
+    case 'single': {
+      const value = choiceOf(d, q.key);
+      if (!validOption(q, value)) return false;
+      if (q.key === 'goal' && value === 'recomp') return isExperience(d.experience);
+      if (q.key === 'pace' && value === 'hard') return hardAvailable(d);
+      return true;
+    }
     case 'multi': {
       const picks = choicesOf(d, q.key);
       return picks.length > 0 && picks.length <= (q.maxPick ?? picks.length) && picks.every((k) => validOption(q, k));
@@ -296,7 +344,10 @@ export function isValueValid(q: ResolvedQuestion, d: SurveyDraft, today: string)
       if (d.targetSkipped) return true;
       const goal = goalOf(d);
       if (!goal || goal === 'maintain' || d.targetWeightKg == null || d.weightKg == null || d.heightCm == null) return false;
-      return checkTargetWeight({ goal, weightKg: d.weightKg, heightCm: d.heightCm, targetKg: d.targetWeightKg }).ok;
+      return (
+        checkTargetWeight({ goal, weightKg: d.weightKg, heightCm: d.heightCm, targetKg: d.targetWeightKg }).ok &&
+        deadlineIssue(d.targetDate, today) === null
+      );
     }
     case 'training':
       return trainingValid(q, choicesOf(d, q.key), d.trainingDays);
@@ -372,7 +423,20 @@ const isVisible = (visible: readonly ResolvedQuestion[], key: string) => visible
 export function effectivePace(visible: readonly ResolvedQuestion[], d: SurveyDraft): nutrition.Pace {
   if (goalOf(d) === 'maintain' || !isVisible(visible, 'pace')) return 'medium';
   const p = choiceOf(d, 'pace');
+  if (p === 'hard' && !hardAvailable(d)) return 'fast';
   return isPace(p) ? p : 'medium';
+}
+
+/** "Cấp tốc" is open for this goal and body (NUT-17 BR-5: fat loss, BMI ≥ 23). */
+export function hardAvailable(d: Pick<SurveyDraft, 'choices' | 'weightKg' | 'heightCm'>): boolean {
+  const goal = goalOf(d);
+  if (!goal || d.weightKg == null || d.heightCm == null) return false;
+  return nutrition.hardPaceAllowed({ goal, weightKg: d.weightKg, heightCm: d.heightCm });
+}
+
+/** `profiles.experience_level` from the survey: only asked (and kept) with "Giảm mỡ, tăng cơ". */
+export function effectiveExperience(d: SurveyDraft): nutrition.ExperienceLevel | null {
+  return goalOf(d) === 'recomp' && isExperience(d.experience) ? d.experience : null;
 }
 
 export function effectiveStrictness(visible: readonly ResolvedQuestion[], d: SurveyDraft): coach.Strictness {
@@ -392,6 +456,12 @@ export function effectiveTargetKg(visible: readonly ResolvedQuestion[], d: Surve
   const q = visible.find((x) => x.key === 'target');
   if (!q || d.targetSkipped || d.targetWeightKg == null || !isValueValid(q, d, today)) return null;
   return round1(d.targetWeightKg);
+}
+
+/** `goals.target_date`: only with a saved target and a valid deadline. */
+export function effectiveTargetDate(visible: readonly ResolvedQuestion[], d: SurveyDraft, today: string): string | null {
+  if (effectiveTargetKg(visible, d, today) == null || !d.targetDate) return null;
+  return deadlineIssue(d.targetDate, today) === null ? d.targetDate : null;
 }
 
 /** Calorie/macro targets from the answers (null + issues when the body data is missing or invalid). */
@@ -416,53 +486,69 @@ export function surveyTargets(
     activityLevel: activity,
     goal,
     pace: paceOverride ?? effectivePace(visible, d),
+    experience: effectiveExperience(d),
   });
   return { issues, result };
 }
 
-// ---------------------------------------------------------------------------------------------
-// Pace hints (Q9)
-
-export type PaceInfo = {
-  pace: nutrition.Pace;
-  /** The pace that applies (`auto` resolved by core). */
-  resolved: nutrition.ResolvedPace | null;
-  /** Signed kg/week, 0 when maintaining. */
-  kgPerWeek: number;
-  /** Estimated goal date when a target is set and reachable. */
-  date: string | null;
-  autoReason: nutrition.AutoPaceReason | null;
-};
-
-/** kg/week and estimated goal date for one pace option, from core rules (never re-implemented). */
-export function paceInfo(input: {
-  goal: nutrition.GoalType;
-  pace: nutrition.Pace;
-  sex: nutrition.Sex | null;
-  weightKg: number;
-  heightCm: number;
-  targetKg: number | null;
-  today: string;
-}): PaceInfo {
-  const resolution = nutrition.resolvePace({
-    goal: input.goal,
-    pace: input.pace,
-    sex: input.sex,
-    weightKg: input.weightKg,
-    heightCm: input.heightCm,
-  });
-  const kgPerWeek = nutrition.plannedKgPerWeek(input.goal, resolution.pace);
-  const eta = nutrition.projectGoalDate({
-    fromDate: input.today,
-    currentWeightKg: input.weightKg,
-    targetWeightKg: input.targetKg,
-    plannedKgPerWeek: kgPerWeek,
-  });
+/**
+ * Plan inputs from the answers (NUT-17: targets + target weight + deadline), null while the body
+ * data is missing or invalid. `paceOverride` compares paces on the pace question.
+ */
+export function surveyPlanInput(
+  all: readonly ResolvedQuestion[],
+  d: SurveyDraft,
+  today: string,
+  paceOverride?: nutrition.Pace
+): nutrition.PlanInput | null {
+  const goal = goalOf(d);
+  const activity = choiceOf(d, 'activity');
+  if (bodyIssues(d, today).length > 0 || !goal || !isActivity(activity) || !isSex(d.sex) || d.birthYear == null) return null;
+  const visible = visibleFor(all, d);
   return {
-    pace: input.pace,
-    resolved: resolution.pace,
-    kgPerWeek,
-    date: eta.status === 'on_track' ? eta.date : null,
-    autoReason: input.pace === 'auto' ? (resolution.reasons[0] ?? null) : null,
+    sex: d.sex,
+    ageYears: ageFromYear(d.birthYear, today),
+    heightCm: d.heightCm!,
+    weightKg: d.weightKg!,
+    activityLevel: activity,
+    goal,
+    pace: paceOverride ?? effectivePace(visible, d),
+    experience: effectiveExperience(d),
+    startDate: today,
+    targetWeightKg: goal === 'maintain' ? null : effectiveTargetKg(visible, d, today),
+    targetDate: effectiveTargetDate(visible, d, today),
   };
+}
+
+/** The detailed plan from the answers (pace question, plan page), null like {@link surveyPlanInput}. */
+export function surveyPlan(
+  all: readonly ResolvedQuestion[],
+  d: SurveyDraft,
+  today: string,
+  paceOverride?: nutrition.Pace
+): nutrition.PlanSummary | null {
+  const input = surveyPlanInput(all, d, today, paceOverride);
+  return input ? nutrition.planSummary(input) : null;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Deadline (Q6, NUT-17 FR-3)
+
+/** Zone bar scale of the target question: 0 … 1.5 %/week (0.5 · 0.75 · 1 are the zone edges). */
+export const DEADLINE_BAR_MAX_PCT = 1.5;
+
+/**
+ * Rate the deadline needs (kg and % per week, BR-7 zone) for the target on screen, null without a
+ * deadline, a valid target or the body data.
+ */
+export function deadlineNeed(d: SurveyDraft, today: string): nutrition.RequiredRate | null {
+  const goal = goalOf(d);
+  if (!goal || goal === 'maintain' || !d.targetDate || d.weightKg == null || d.targetWeightKg == null) return null;
+  if (deadlineIssue(d.targetDate, today)) return null;
+  return nutrition.requiredRate({
+    goal,
+    weightKg: d.weightKg,
+    targetWeightKg: d.targetWeightKg,
+    days: time.diffDays(today, d.targetDate),
+  });
 }

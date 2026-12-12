@@ -12,14 +12,13 @@ import { ingredientsText, scheduleText, unitLabel } from '@/features/health/supp
 import { supplementDateOf, useLogDose, useSupplementLogs, useSupplements } from '@/features/health/tracking';
 import { useSupplementReminders } from '@/features/health/useSupplementReminders';
 import { useAuth } from '@/lib/auth';
-import { Button, Card, GroupedList, ListRow, Screen, SkeletonRows, Text, haptics, spacing, useTheme } from '@/ui';
+import { Button, Card, GroupedList, ListRow, Screen, SkeletonRows, Text, haptics, spacing } from '@/ui';
 import { sfx } from '@/lib/sfx';
 
 /** Thực phẩm chức năng: today's doses to tick, consistency, the list (GĐ1 of health tracking v2). */
 export default function SupplementsScreen() {
   const { t } = useTranslation(['health', 'common']);
   const router = useRouter();
-  const { colors } = useTheme();
   const f = useFormat();
   const { user } = useAuth();
   const today = localToday();
@@ -120,7 +119,7 @@ export default function SupplementsScreen() {
                   <ListRow
                     key={row.id}
                     icon={row.kind === 'medicine' ? 'heart.text.square.fill' : 'leaf.fill'}
-                    iconColor={stock.low ? colors.icon.orange : colors.icon.green}
+                    iconTone={stock.low ? 'warning' : undefined}
                     title={row.name}
                     subtitle={subtitle}
                     onPress={() =>

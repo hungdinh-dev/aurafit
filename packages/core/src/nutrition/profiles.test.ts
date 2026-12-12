@@ -4,7 +4,8 @@
  * Hand-calculation recipe (see targets.ts):
  *   BMR   = 10·kg + 6.25·cm − 5·age + s   (s: male +5, female −161, unknown −78)
  *   TDEE  = round(BMR × factor)            (1.2 / 1.375 / 1.55 / 1.725 / 1.9)
- *   delta = round(kg/week × 7700 / 7)      (lose −275/−550/−825, gain +110/+275/+440)
+ *   delta = pct% × kg × 7700 / 7           (NUT-17: lose 0.25/0.5/0.75 %, gain 0.1/0.25/0.5 %)
+ *           deficit ≤ 25 % TDEE and ≤ 1000 kcal · surplus ≤ 20 % TDEE (not rounded before kcal)
  *   kcal  = max(round10(TDEE + delta), ceil10(max(BMR, 1200 F | 1500 M/unknown)))
  *   refW  = min(kg, 25 × m²)
  *   P     = round(refW × 2.2 lose | 1.6 maintain | 1.8 gain)
@@ -25,12 +26,12 @@ interface Case {
 const cases: Case[] = [
   {
     // BMR = 800 + 1093.75 − 150 + 5 = 1748.75; TDEE = 1748.75×1.55 = 2710.56 → 2711
-    // kcal = round10(2711 − 550 = 2161) = 2160 (floor 1750); refW = min(80, 76.5625)
-    // P = round(168.44) = 168; F = max(46, 60) = 60; C = (2160 − 672 − 540)/4 = 237
-    // sugar 54; fiber round(30.24) = 30
+    // 0.5 % × 80 = 0.4 kg → 440 kcal; kcal = round10(2711 − 440 = 2271) = 2270 (floor 1750); refW = min(80, 76.5625)
+    // P = round(168.44) = 168; F = max(46, round(63.06) = 63) = 63; C = (2270 − 672 − 567)/4 = 257.75 → 258
+    // sugar floor(56.75) = 56; fiber round(31.78) = 32
     name: '1 · male 30y 175cm 80kg moderate, lose medium',
     input: { sex: 'male', ageYears: 30, heightCm: 175, weightKg: 80, activityLevel: 'moderate', goal: 'lose_fat', pace: 'medium' },
-    expected: { tdee_kcal: 2711, kcal: 2160, protein_g: 168, carb_g: 237, fat_g: 60, sugar_g: 54, fiber_g: 30, sodium_mg: 2000 },
+    expected: { tdee_kcal: 2711, kcal: 2270, protein_g: 168, carb_g: 258, fat_g: 63, sugar_g: 56, fiber_g: 32, sodium_mg: 2000 },
     floorApplied: false,
   },
   {
@@ -44,16 +45,16 @@ const cases: Case[] = [
   },
   {
     // BMR = 600 + 1062.5 − 110 + 5 = 1557.5; TDEE = ×1.725 = 2686.69 → 2687
-    // kcal = round10(2687 + 275 = 2962) = 2960; refW 60; P = 108; F = max(36, 82.2→82) = 82
-    // C = (2960 − 432 − 738)/4 = 447.5 → 448; sugar 74; fiber round(41.44) = 41
+    // 0.25 % × 60 = 0.15 kg → +165 kcal; kcal = round10(2852) = 2850; refW 60; P = 108; F = max(36, 79.2→79) = 79
+    // C = (2850 − 432 − 711)/4 = 426.75 → 427; sugar floor(71.25) = 71; fiber round(39.9) = 40
     name: '3 · male 22y 170cm 60kg active, gain medium',
     input: { sex: 'male', ageYears: 22, heightCm: 170, weightKg: 60, activityLevel: 'active', goal: 'gain_muscle', pace: 'medium' },
-    expected: { tdee_kcal: 2687, kcal: 2960, protein_g: 108, carb_g: 448, fat_g: 82, sugar_g: 74, fiber_g: 41, sodium_mg: 2000 },
+    expected: { tdee_kcal: 2687, kcal: 2850, protein_g: 108, carb_g: 427, fat_g: 79, sugar_g: 71, fiber_g: 40, sodium_mg: 2000 },
     floorApplied: false,
   },
   {
     // BMR = 500 + 968.75 − 225 − 161 = 1082.75; TDEE = ×1.2 = 1299.3 → 1299
-    // raw = 1299 − 825 = 474 → 470 < floor ceil10(max(1082.75, 1200)) = 1200 → kcal 1200
+    // 0.75 % × 50 = 0.375 kg → 412.5, capped at 25 % TDEE = 324.75 → 974 → 970 < floor 1200 → kcal 1200
     // refW 50; P = 110; F = max(30, 33.3→33) = 33; C = (1200 − 440 − 297)/4 = 115.75 → 116
     // sugar 30; fiber round(16.8) = 17
     name: '4 · female 45y 155cm 50kg sedentary, lose fast → 1,200 floor',
@@ -63,7 +64,7 @@ const cases: Case[] = [
   },
   {
     // BMR = 1200 + 1125 − 175 + 5 = 2155; TDEE = ×1.2 = 2586
-    // raw = 2586 − 825 = 1761 → 1760 < floor ceil10(max(2155, 1500)) = 2160 (BMR floor)
+    // 0.75 % × 120 = 0.9 kg → 990, capped at 25 % TDEE = 646.5 → 1939.5 → 1940 < floor ceil10(max(2155, 1500)) = 2160 (BMR floor)
     // refW = min(120, 25×3.24 = 81) = 81; P = round(178.2) = 178; F = max(round(48.6)=49, 60) = 60
     // C = (2160 − 712 − 540)/4 = 227; sugar 54; fiber 30
     name: '5 · male 35y 180cm 120kg sedentary, lose fast → BMR floor + BMI-25 protein reference',
@@ -82,47 +83,47 @@ const cases: Case[] = [
     floorApplied: false,
   },
   {
-    // auto pace: female body fat 34 % ≥ 32 → fast (−825)
+    // auto pace: female body fat 34 % ≥ 32 → fast (0.75 % × 68 = 0.51 kg → 561, capped at 25 % TDEE = 546.5)
     // BMR = 680 + 1031.25 − 140 − 161 = 1410.25; TDEE = ×1.55 = 2185.89 → 2186
-    // raw = 1361 → 1360 < floor ceil10(1410.25) = 1420 → kcal 1420
-    // refW = min(68, 68.06) = 68; P = round(149.6) = 150; F = max(round(40.8)=41, 39.4→39) = 41
-    // C = (1420 − 600 − 369)/4 = 112.75 → 113; sugar floor(35.5) = 35; fiber round(19.88) = 20
-    name: '7 · female 28y 165cm 68kg moderate, lose auto (34 % fat → fast) → BMR floor',
+    // raw = 1639.5 → 1640 > floor ceil10(1410.25) = 1420 (no longer floored: the 25 % cap keeps it above)
+    // refW = min(68, 68.06) = 68; P = round(149.6) = 150; F = max(round(40.8)=41, 45.6→46) = 46
+    // C = (1640 − 600 − 414)/4 = 156.5 → 157; sugar floor(41) = 41; fiber round(22.96) = 23
+    name: '7 · female 28y 165cm 68kg moderate, lose auto (34 % fat → fast) → 25 % TDEE cap',
     input: {
       sex: 'female', ageYears: 28, heightCm: 165, weightKg: 68, activityLevel: 'moderate', goal: 'lose_fat', pace: 'auto', bodyFatPct: 34,
     },
-    expected: { tdee_kcal: 2186, kcal: 1420, protein_g: 150, carb_g: 113, fat_g: 41, sugar_g: 35, fiber_g: 20, sodium_mg: 2000 },
-    floorApplied: true,
+    expected: { tdee_kcal: 2186, kcal: 1640, protein_g: 150, carb_g: 157, fat_g: 46, sugar_g: 41, fiber_g: 23, sodium_mg: 2000 },
+    floorApplied: false,
   },
   {
-    // auto pace: beginner gain → medium (+275)
+    // auto pace: beginner gain → medium (0.25 % × 65 = 0.1625 kg → +178.75)
     // BMR = 650 + 1156.25 − 95 + 5 = 1716.25; TDEE = ×1.9 = 3260.88 → 3261
-    // kcal = round10(3536) = 3540; refW 65; P = 117; F = max(39, 98.3→98) = 98
-    // C = (3540 − 468 − 882)/4 = 547.5 → 548; sugar floor(88.5) = 88; fiber round(49.56) = 50
+    // kcal = round10(3439.75) = 3440; refW 65; P = 117; F = max(39, 95.6→96) = 96
+    // C = (3440 − 468 − 864)/4 = 527; sugar floor(86) = 86; fiber round(48.16) = 48
     name: '8 · male 19y 185cm 65kg very active, gain auto (beginner → medium)',
     input: {
       sex: 'male', ageYears: 19, heightCm: 185, weightKg: 65, activityLevel: 'very_active', goal: 'gain_muscle', pace: 'auto', experience: 'beginner',
     },
-    expected: { tdee_kcal: 3261, kcal: 3540, protein_g: 117, carb_g: 548, fat_g: 98, sugar_g: 88, fiber_g: 50, sodium_mg: 2000 },
+    expected: { tdee_kcal: 3261, kcal: 3440, protein_g: 117, carb_g: 527, fat_g: 96, sugar_g: 86, fiber_g: 48, sodium_mg: 2000 },
     floorApplied: false,
   },
   {
     // BMR = 720 + 1050 − 300 + 5 = 1475; TDEE = ×1.375 = 2028.13 → 2028
-    // kcal = round10(2028 − 275 = 1753) = 1750 (floor 1500); refW = min(72, 70.56) = 70.56
-    // P = round(155.23) = 155; F = max(round(42.34)=42, 48.6→49) = 49; C = (1750 − 620 − 441)/4 = 172.25 → 172
-    // sugar floor(43.75) = 43; fiber 24.5 → 25
+    // 0.25 % × 72 = 0.18 kg → 198; kcal = round10(1830) = 1830 (floor 1500); refW = min(72, 70.56) = 70.56
+    // P = round(155.23) = 155; F = max(round(42.34)=42, 50.8→51) = 51; C = (1830 − 620 − 459)/4 = 187.75 → 188
+    // sugar floor(45.75) = 45; fiber round(25.62) = 26
     name: '9 · male 60y 168cm 72kg light, lose slow',
     input: { sex: 'male', ageYears: 60, heightCm: 168, weightKg: 72, activityLevel: 'light', goal: 'lose_fat', pace: 'slow' },
-    expected: { tdee_kcal: 2028, kcal: 1750, protein_g: 155, carb_g: 172, fat_g: 49, sugar_g: 43, fiber_g: 25, sodium_mg: 2000 },
+    expected: { tdee_kcal: 2028, kcal: 1830, protein_g: 155, carb_g: 188, fat_g: 51, sugar_g: 45, fiber_g: 26, sodium_mg: 2000 },
     floorApplied: false,
   },
   {
     // BMR = 520 + 987.5 − 165 − 161 = 1181.5; TDEE = ×1.725 = 2038.09 → 2038
-    // kcal = round10(2038 + 440 = 2478) = 2480; refW 52; P = round(93.6) = 94; F = max(31, 68.9→69) = 69
-    // C = (2480 − 376 − 621)/4 = 370.75 → 371; sugar 62; fiber round(34.72) = 35
+    // 0.5 % × 52 = 0.26 kg → +286 (cap 20 % = 407.6); kcal = round10(2324) = 2320; refW 52; P = round(93.6) = 94
+    // F = max(31, 64.4→64) = 64; C = (2320 − 376 − 576)/4 = 342; sugar 58; fiber round(32.48) = 32
     name: '10 · female 33y 158cm 52kg active, gain fast',
     input: { sex: 'female', ageYears: 33, heightCm: 158, weightKg: 52, activityLevel: 'active', goal: 'gain_muscle', pace: 'fast' },
-    expected: { tdee_kcal: 2038, kcal: 2480, protein_g: 94, carb_g: 371, fat_g: 69, sugar_g: 62, fiber_g: 35, sodium_mg: 2000 },
+    expected: { tdee_kcal: 2038, kcal: 2320, protein_g: 94, carb_g: 342, fat_g: 64, sugar_g: 58, fiber_g: 32, sodium_mg: 2000 },
     floorApplied: false,
   },
 ];
@@ -143,12 +144,13 @@ describe('M1: 10 sample profiles produce the hand-calculated targets', () => {
     expect(computeTargets(cases[6]!.input).explanation).toMatchObject({
       resolvedPace: 'fast',
       paceReasons: ['body_fat_high'],
-      effectiveDailyDeltaKcal: 1420 - 2186,
+      effectiveDailyDeltaKcal: 1640 - 2186,
+      deltaCap: 'tdee_share',
     });
     expect(computeTargets(cases[7]!.input).explanation).toMatchObject({
       resolvedPace: 'medium',
       paceReasons: ['experience_beginner'],
-      plannedDailyDeltaKcal: 275,
+      plannedDailyDeltaKcal: 179,
     });
     expect(computeTargets(cases[4]!.input).explanation).toMatchObject({ floorKcal: 2160, referenceWeightKg: 81 });
   });

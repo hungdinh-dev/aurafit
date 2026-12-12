@@ -132,7 +132,7 @@ PK (`exercise_id`, `equipment_code`). Một bài có thể có nhiều dụng c�
 
 ### `programs`
 
-`id`, `user_id`, `goal_type`, `split` (`full_body` \| `upper_lower` \| `ppl`), `days_per_week`, `session_minutes`, `total_weeks`, `started_on`, `status` (`active` \| `completed` \| `archived`), `generator_version`, `created_at`.
+`id`, `user_id`, `goal_type` (`lose_fat` \| `recomp` \| `maintain` \| `gain_muscle`; giáo án cho `recomp` tạo như `gain_muscle`), `split` (`full_body` \| `upper_lower` \| `ppl`), `days_per_week`, `session_minutes`, `total_weeks`, `started_on`, `status` (`active` \| `completed` \| `archived`), `generator_version`, `created_at`.
 
 ### `planned_sessions`
 

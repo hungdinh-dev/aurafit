@@ -6,9 +6,11 @@ import {
   birthDateFromYear,
   choiceOf,
   choicesOf,
+  effectiveExperience,
   effectiveFreeDays,
   effectivePace,
   effectiveStrictness,
+  effectiveTargetDate,
   effectiveTargetKg,
   firstUnanswered,
   goalOf,
@@ -49,8 +51,17 @@ export type FinishPayload = {
     timezone: string;
     character?: string;
     character_name?: string;
+    /** Only when asked ("Giảm mỡ, tăng cơ"). */
+    experience_level?: nutrition.ExperienceLevel;
   };
-  goal: { goal_type: nutrition.GoalType; pace: nutrition.Pace; target_weight_kg: number | null; effective_from: string };
+  goal: {
+    goal_type: nutrition.GoalType;
+    pace: nutrition.Pace;
+    target_weight_kg: number | null;
+    effective_from: string;
+    /** Only with a deadline, so saving without one never depends on the column (NUT-17 migration). */
+    target_date?: string;
+  };
   weight: { value: number; local_date: string; start_at: string };
   targets: nutrition.NutritionTargets & { explanation: Record<string, unknown> };
   coach: { strictness: coach.Strictness; free_days_per_week: number; voice?: string };
@@ -70,6 +81,8 @@ export function surveyAnswers(questions: readonly ResolvedQuestion[], d: SurveyD
       case 'single': {
         const v = choiceOf(d, q.key);
         if (v) out[q.key] = v;
+        const experience = q.key === 'goal' ? effectiveExperience(d) : null;
+        if (experience) out.experience = experience;
         break;
       }
       case 'multi': {
@@ -84,7 +97,9 @@ export function surveyAnswers(questions: readonly ResolvedQuestion[], d: SurveyD
         out[q.key] = { height_cm: d.heightCm, weight_kg: d.weightKg };
         break;
       case 'number':
-        out[q.key] = d.targetSkipped ? { skipped: true } : { target_weight_kg: d.targetWeightKg };
+        out[q.key] = d.targetSkipped
+          ? { skipped: true }
+          : { target_weight_kg: d.targetWeightKg, ...(d.targetDate ? { target_date: d.targetDate } : null) };
         break;
       case 'training':
         out[q.key] = { kinds: choicesOf(d, q.key), days: [...d.trainingDays].sort((a, b) => a - b) };
@@ -112,6 +127,8 @@ export function buildFinishPayload(input: FinishInput): FinishBuild {
   const visible = visibleFor(questions, d);
   const first = input.mode === 'onboarding';
   const strictness = effectiveStrictness(visible, d);
+  const experience = effectiveExperience(d);
+  const targetDate = goal === 'maintain' ? null : effectiveTargetDate(visible, d, today);
   return {
     ok: true,
     payload: {
@@ -123,12 +140,14 @@ export function buildFinishPayload(input: FinishInput): FinishBuild {
         locale: input.language,
         timezone: input.timeZone,
         ...(first ? { character: DEFAULT_CHARACTER.code, character_name: DEFAULT_CHARACTER.name } : null),
+        ...(experience ? { experience_level: experience } : null),
       },
       goal: {
         goal_type: goal,
         pace: effectivePace(visible, d),
         target_weight_kg: goal === 'maintain' ? null : effectiveTargetKg(visible, d, today),
         effective_from: today,
+        ...(targetDate ? { target_date: targetDate } : null),
       },
       weight: { value: Math.round(d.weightKg * 10) / 10, local_date: today, start_at: input.nowIso },
       targets: { ...result.targets, explanation: { ...result.explanation, origin: 'survey', mode: input.mode } },

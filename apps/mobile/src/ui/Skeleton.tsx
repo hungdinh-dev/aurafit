@@ -8,6 +8,7 @@
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View, type DimensionValue, type StyleProp, type ViewStyle } from 'react-native';
 
+import { LIST_ICON_GAP, LIST_ICON_INSET, LIST_ICON_SIZE } from './GroupedList';
 import { Pulse } from './Pulse';
 import { MIN_TOUCH, radii, spacing, type TextVariant } from './theme';
 import { useTheme } from './useTheme';
@@ -104,12 +105,12 @@ export function SkeletonRows({ rows = 3, icon = false, subtitle = false, value =
                 style={{
                   height: StyleSheet.hairlineWidth,
                   backgroundColor: colors.separator,
-                  marginLeft: icon ? spacing.lg + 30 + spacing.md : spacing.lg,
+                  marginLeft: icon ? LIST_ICON_INSET : spacing.lg,
                 }}
               />
             ) : null}
             <View style={[styles.row, { minHeight: subtitle ? 60 : MIN_TOUCH + 8 }]}>
-              {icon ? <Skeleton width={30} height={30} radius={radii.tile} /> : null}
+              {icon ? <Skeleton width={LIST_ICON_SIZE} height={LIST_ICON_SIZE} radius={LIST_ICON_SIZE / 2} style={styles.icon} /> : null}
               <View style={styles.texts}>
                 <SkeletonText width={ROW_WIDTHS[i % ROW_WIDTHS.length]} />
                 {subtitle ? <SkeletonText variant="footnote" width="38%" /> : null}
@@ -169,5 +170,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
   },
   texts: { flex: 1, gap: 2 },
+  /** Same spacing as ListRow: 14 pt from the icon to the title. */
+  icon: { marginRight: LIST_ICON_GAP - spacing.md },
   card: { padding: spacing.lg, gap: spacing.sm, overflow: 'hidden' },
 });

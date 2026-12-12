@@ -7,11 +7,13 @@ import { Platform, StyleSheet, View } from 'react-native';
 import { BackHeader } from '@/features/coach/components/BackHeader';
 import { localNowMin } from '@/features/coach/lib/clock';
 import { useFormat } from '@/features/coach/lib/format';
-import { asMealSlot, barcodeExtras, barcodeNutrients, slotForTime } from '@/features/nutrition/analysis';
+import { barcodeExtras, barcodeNutrients } from '@/features/nutrition/analysis';
 import { useBarcodeProduct, useSaveMeal } from '@/features/nutrition/api';
 import { useBarcodeDecoderReady } from '@/features/nutrition/barcodeDecoder';
 import { normalizeBarcode } from '@/features/nutrition/barcodeInput';
 import { Reveal, SCREEN_GAP, useWasLoading } from '@/features/nutrition/components/loading';
+import { defaultLogSlot, withLogDate } from '@/features/nutrition/logDate';
+import { useLogDate, useLogDayLabel } from '@/features/nutrition/useLogDate';
 import { useAuth } from '@/lib/auth';
 import {
   Button,
@@ -87,8 +89,11 @@ export default function BarcodeScreen() {
   const { colors } = useTheme();
   const f = useFormat();
   const { user } = useAuth();
-  const params = useLocalSearchParams<{ slot?: string }>();
-  const slot = params.slot ? asMealSlot(params.slot) : slotForTime(localNowMin());
+  const params = useLocalSearchParams<{ slot?: string; date?: string }>();
+  // Past day from "Ghi bù" (null = today): saved with the meal, shown under the title.
+  const logDate = useLogDate(params.date);
+  const dayLabel = useLogDayLabel(logDate);
+  const slot = defaultLogSlot(params.slot, logDate, localNowMin());
   const [permission, requestPermission] = useCameraPermissions();
   const decoderReady = useBarcodeDecoderReady();
   const [code, setCode] = useState<string | null>(null);
@@ -117,6 +122,7 @@ export default function BarcodeScreen() {
       {
         slot,
         source: 'barcode',
+        date: logDate,
         items: [
           {
             name: [p.brand, p.name].filter(Boolean).join(' ').slice(0, 120) || p.name,
@@ -156,6 +162,11 @@ export default function BarcodeScreen() {
     <>
       <BackHeader />
       <Screen title={t('nutrition:barcode.title')}>
+        {dayLabel ? (
+          <Text variant="footnote" color="secondary">
+            {dayLabel}
+          </Text>
+        ) : null}
         {cameraFailed ? null : !permission ? (
           // Web: the permission read can fail for good (no navigator.permissions), so no endless pulse there.
           code || Platform.OS === 'web' ? null : <CameraSkeleton />
@@ -195,7 +206,7 @@ export default function BarcodeScreen() {
                 title={t('nutrition:barcode.describe')}
                 variant="tinted"
                 size="medium"
-                onPress={() => router.replace({ pathname: '/food/text', params: { slot } })}
+                onPress={() => router.replace({ pathname: '/food/text', params: withLogDate({ slot }, logDate) })}
               />
             </View>
           </Card>

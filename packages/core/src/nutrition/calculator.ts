@@ -14,7 +14,6 @@
  */
 import {
   ACTIVITY_FACTORS,
-  KCAL_PER_KG,
   bmr as mifflinBmr,
   safetyFloorKcal,
   tdee as tdeeFromBmr,
@@ -24,9 +23,8 @@ import {
   PROTEIN_G_PER_KG,
   SODIUM_MAX_MG,
   bmiOf,
-  dailyDeltaKcal,
   fiberTargetG,
-  plannedKgPerWeek,
+  paceEnergy,
   referenceWeightKg,
   splitMacros,
   sugarLimitG,
@@ -231,20 +229,22 @@ export interface CalculatorTargets extends TargetsResult {
 }
 
 /**
- * Targets for one goal / pace, assembled like `computeTargets` (same pace table, kcal rounding,
- * floor, macro split, sugar / fiber / sodium) but with the calculator's BMR. The `explanation`
+ * Targets for one goal / pace, assembled like `computeTargets` (same `paceEnergy` step: % pace,
+ * deficit caps, kcal rounding, floor; same macro split, sugar / fiber / sodium) but with the
+ * calculator's BMR. The `explanation`
  * has the same shape as `computeTargets`'s, so it can be stored in `nutrition_targets.explanation`.
  */
 export function calculatorTargets(input: CalculatorTargetsInput): CalculatorTargets {
   const energy = calculateEnergy(input);
   const pace = input.goal === 'maintain' ? null : input.pace;
-  const kgPerWeek = plannedKgPerWeek(input.goal, pace);
-  const delta = dailyDeltaKcal(kgPerWeek);
-  const rawKcal = energy.tdeeKcal + delta;
-  const rounded = round10(rawKcal);
-  const kcal = Math.max(rounded, energy.floorKcal);
-  const effectiveDelta = kcal - energy.tdeeKcal;
-  const effectiveKgPerWeek = Math.round(((effectiveDelta * 7) / KCAL_PER_KG) * 1000) / 1000;
+  const step = paceEnergy({
+    goal: input.goal,
+    pace,
+    weightKg: input.weightKg,
+    tdeeKcal: energy.tdeeKcal,
+    floorKcal: energy.floorKcal,
+  });
+  const { kcal, effectiveKgPerWeek } = step;
 
   const refW = referenceWeightKg(input.weightKg, input.heightCm);
   const proteinGPerKg = PROTEIN_G_PER_KG[input.goal];
@@ -270,12 +270,14 @@ export function calculatorTargets(input: CalculatorTargetsInput): CalculatorTarg
       requestedPace: pace ?? 'auto',
       resolvedPace: pace,
       paceReasons: pace === null ? ['maintain'] : ['user_choice'],
-      plannedKgPerWeek: kgPerWeek,
-      plannedDailyDeltaKcal: delta,
-      rawKcal,
+      pctPerWeek: step.pctPerWeek,
+      plannedKgPerWeek: step.plannedKgPerWeek,
+      plannedDailyDeltaKcal: step.plannedDailyDeltaKcal,
+      deltaCap: step.cap,
+      rawKcal: step.rawKcal,
       floorKcal: energy.floorKcal,
-      floorApplied: rounded < energy.floorKcal,
-      effectiveDailyDeltaKcal: effectiveDelta,
+      floorApplied: step.floorApplied,
+      effectiveDailyDeltaKcal: step.effectiveDailyDeltaKcal,
       effectiveKgPerWeek,
       referenceWeightKg: round1(refW),
       proteinGPerKg,

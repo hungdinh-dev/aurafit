@@ -139,7 +139,9 @@
       "whoLeftAvg": "Trung bình còn thiếu {{value}} phút mỗi tuần so với mục tiêu WHO 150 phút.",
       "whoHint": "WHO khuyên vận động vừa sức ít nhất 150 phút mỗi tuần. Phút gắng sức (vùng 4–5, RPE từ 7 hoặc môn nặng như chạy, HIIT) được tính gấp đôi.",
       "kcalHint": "≈ là số ước tính: MET của môn × cân nặng × số giờ, cho các buổi không nhập kcal.",
-      "kcalNoWeight": "Ghi cân nặng trong màn Sức khoẻ để AuraFit ước tính kcal cho các buổi không nhập kcal."
+      "kcalNoWeight": "Ghi cân nặng trong màn Sức khoẻ để AuraFit ước tính kcal cho các buổi không nhập kcal.",
+      "activeKcal": "Calo vận động",
+      "activeKcalHint": "Calo vận động đã trừ phần cơ thể vẫn đốt khi nghỉ (BMR ÷ 24 × giờ tập). ≈ là ước tính cho các buổi không có số từ đồng hồ."
     },
     "chart": {
       "titleDay": "Phút cardio mỗi ngày",
@@ -497,5 +499,224 @@
     "supplementsValue": "{{taken}}/{{total}}",
     "supplementsNext": "Tiếp theo: {{name}} · {{anchor}}",
     "supplementsDone": "Đã uống đủ hôm nay"
+  },
+  "energy": {
+    "unit": "kcal vận động",
+    "estimate": "Ước tính",
+    "method": {
+      "device": "Số từ đồng hồ",
+      "speed": "Theo tốc độ",
+      "hr": "Theo nhịp tim",
+      "table": "Bảng MET 2024"
+    },
+    "methodLower": {
+      "device": "số từ đồng hồ",
+      "speed": "theo tốc độ",
+      "hr": "theo nhịp tim",
+      "table": "bảng MET 2024"
+    },
+    "range": "Khoảng {{low}}–{{high}} (±{{pct}} %)",
+    "how": {
+      "deviceActive": "Đồng hồ ghi calo vận động, đã không gồm phần nghỉ",
+      "deviceTotal": "Đồng hồ ghi tổng calo, app trừ phần nghỉ",
+      "speedRun": "ACSM chạy: VO₂ = 0,2 × tốc độ (m/phút) + 3,5",
+      "speedWalk": "ACSM đi bộ: VO₂ = 0,1 × tốc độ (m/phút) + 3,5",
+      "speedCycle": "Bảng 2024 theo tốc độ {{speed}} km/h",
+      "hr": "Nhịp tim {{hr}}, nghỉ {{rest}}, tối đa {{max}} → VO₂max ≈ {{vo2}}",
+      "table": "{{activity}} · {{met}} MET"
+    },
+    "rows": {
+      "deviceTotal": "Đồng hồ ghi tổng",
+      "deviceTotalHint": "Gồm cả phần cơ thể đốt khi nghỉ",
+      "deviceActive": "Đồng hồ ghi calo vận động",
+      "deviceActiveHint": "Đã không gồm phần nghỉ, dùng nguyên",
+      "gross": "Tổng đốt",
+      "grossHint": "{{met}} MET × {{kg}} kg × {{hours}} giờ",
+      "rest": "Phần nghỉ",
+      "restHint": "BMR {{bmr}} ÷ 24 × {{hours}} giờ",
+      "net": "Calo vận động",
+      "netHint": "Phần đốt thêm nhờ buổi tập"
+    },
+    "estimateA11y": "Ước tính {{value}} kcal vận động, khoảng {{low}} đến {{high}}, {{method}}",
+    "needDuration": "Nhập thời lượng để xem ước tính.",
+    "needBody": "Ghi cân nặng và hoàn tất hồ sơ (tuổi, chiều cao) để AuraFit ước tính calo vận động. Nếu có số từ đồng hồ, bật ô bên trên.",
+    "order": "Thứ tự app chọn: số từ đồng hồ → tốc độ (chạy, đi bộ) → nhịp tim (đạp xe, bơi) → bảng MET 2024. Calo vận động luôn đã trừ phần nghỉ.",
+    "howLink": "Cách tính",
+    "howTitle": "Calo vận động được tính thế nào",
+    "howSubtitle": "Ngày tập nhiều được ăn thêm bao nhiêu",
+    "watch": {
+      "toggle": "Có số calo từ đồng hồ",
+      "toggleHint": "Số trên đồng hồ, app tập hoặc máy chạy",
+      "kcal": "Số calo (kcal)",
+      "kcalPlaceholder": "VD: 650",
+      "kind": "Loại số calo",
+      "active": "Calo vận động",
+      "total": "Tổng calo",
+      "activeHint": "“Calo vận động” (Active) không gồm phần cơ thể đốt khi nghỉ nên app dùng nguyên.",
+      "totalHint": "“Tổng calo” (Total) gồm cả phần nghỉ nên app trừ BMR ÷ 24 × số giờ tập."
+    },
+    "hrHint": "Nhịp nghỉ {{rest}} · tối đa {{max}} (từ hồ sơ)",
+    "hrHintNoRest": "Tối đa {{max}} (từ hồ sơ). Ghi nhịp tim lúc nghỉ để app ước tính theo nhịp tim.",
+    "impact": {
+      "today": "Ảnh hưởng tới hôm nay",
+      "day": "Ảnh hưởng tới ngày {{date}}",
+      "bonus": "+{{value}} kcal ăn thêm",
+      "none": "Không cộng thêm",
+      "whyBonus": "Bình thường bạn vận động khoảng {{usual}} kcal/ngày ({{basis}}). Ngày này vượt {{excess}}, app cộng {{share}} %.",
+      "whyBonusCapped": "Bình thường bạn vận động khoảng {{usual}} kcal/ngày ({{basis}}). Ngày này vượt {{excess}}, app cộng {{share}} %, chạm trần {{max}}.",
+      "whySmall": "Ngày này chỉ vượt mức thường {{excess}} kcal, đã nằm trong mục tiêu {{target}} kcal.",
+      "whySmallNoTarget": "Ngày này chỉ vượt mức thường {{excess}} kcal, chưa đủ {{min}} kcal để cộng thêm.",
+      "whyNone": "Chưa vượt mức vận động thường ngày của bạn ({{usual}} kcal/ngày), mục tiêu giữ nguyên.",
+      "whyOff": "Đang tắt “Cộng calo ngày vận động nhiều” trong Cài đặt, mục tiêu giữ nguyên mọi ngày.",
+      "basisFallback": "ước tính ban đầu, chưa đủ 2 tuần ghi chép",
+      "basisHistory": "trung bình {{days}} ngày gần nhất",
+      "basisNone": "chưa có lịch tập",
+      "target": "Mục tiêu",
+      "targetValue": "{{from}} → {{to}}",
+      "carbs": "Carb",
+      "carbsValue": "+{{value}} g"
+    },
+    "session": {
+      "kcal": "{{value}} kcal vận động",
+      "range": "{{low}}–{{high}}"
+    },
+    "gym": {
+      "level": "Tạ nhiều bài, 8–15 lần · {{met}} MET",
+      "a11y": "Calo vận động của buổi tập khoảng {{value}} kcal, từ {{low}} đến {{high}}",
+      "needBody": "Ghi cân nặng và hoàn tất hồ sơ để AuraFit ước tính calo vận động của buổi tập.",
+      "name": "Tạ nhiều bài, 8–15 lần"
+    },
+    "setting": {
+      "title": "Cộng calo ngày vận động nhiều",
+      "on": "Bật · {{share}} %, tối đa {{max}} kcal",
+      "off": "Tắt · mục tiêu cố định mọi ngày",
+      "saveError": "Không lưu được cài đặt. Kiểm tra kết nối rồi thử lại."
+    },
+    "page": {
+      "title": "Calo vận động",
+      "heading": "Ngày tập nhiều, ăn thêm bao nhiêu?",
+      "intro": "Mục tiêu {{target}} kcal đã gồm vận động thường ngày của bạn. App chỉ cộng thêm vào ngày vận động nhiều hơn bình thường, và chỉ cộng một nửa phần vượt.",
+      "introNoTarget": "Mục tiêu calo đã gồm vận động thường ngày của bạn. App chỉ cộng thêm vào ngày vận động nhiều hơn bình thường, và chỉ cộng một nửa phần vượt.",
+      "needBody": "Hoàn tất hồ sơ (tuổi, chiều cao) và ghi cân nặng để xem ví dụ bằng số của chính bạn.",
+      "sourceA11y": "Mở nguồn {{n}}: {{title}}",
+      "sourceManual": "Không đồng hồ",
+      "sourceWatch": "Có đồng hồ",
+      "scenesA11y": "Chọn ngày ví dụ",
+      "scene": {
+        "rest": "Nghỉ",
+        "gym": "Tạ 60 phút",
+        "run10": "Chạy 10 km",
+        "cycle20": "Đạp 20 km",
+        "cycle60": "Đạp 60 km"
+      },
+      "sceneTitle": {
+        "rest": "Ngày nghỉ",
+        "gym": "Tập tạ 60 phút",
+        "run10": "Chạy 10 km trong 60 phút",
+        "cycle20": "Đạp xe 20 km trong 67 phút",
+        "cycle60": "Đạp xe 60 km trong 3 giờ"
+      },
+      "eyebrowManual": "Không đồng hồ · ví dụ với số của bạn",
+      "eyebrowWatch": "Có đồng hồ · ví dụ với số của bạn",
+      "step": {
+        "burn": "Đốt khi tập",
+        "burnWhy": "{{method}}: {{met}} MET × {{kg}} kg × {{hours}} giờ = {{gross}}, trừ {{rest}} phần nghỉ.",
+        "burnNone": "Không có buổi tập.",
+        "watch": "Đồng hồ ghi cả ngày",
+        "watchWhy": "Calo vận động cả ngày (bước chân + buổi tập), đã không gồm phần nghỉ. Số ví dụ.",
+        "usual": "Ngày bình thường của bạn",
+        "usualPlan": "Lịch tập {{count}} buổi mỗi tuần ≈ {{week}} kcal ÷ 7 ngày. Sau 2 tuần ghi chép, app dùng trung bình thật.",
+        "usualNone": "Chưa có lịch tập nên tạm tính 0. Sau 2 tuần ghi chép, app dùng trung bình thật.",
+        "usualDevice": "(Hệ số vận động {{factor}} − {{base}}) × BMR {{bmr}}. Sau 2 tuần, app dùng trung bình {{window}} ngày đồng hồ ghi.",
+        "excess": "Vượt mức thường",
+        "excessWhy": "Phần vận động nhiều hơn hằng ngày.",
+        "excessNone": "Không vượt: đã nằm trong mục tiêu.",
+        "half": "Cộng {{share}} %",
+        "halfWhy": "Đồng hồ và công thức thường ước cao, cơ thể cũng tự bù khoảng 28 %.",
+        "bonus": "Ăn thêm hôm nay",
+        "bonusOff": "Đang tắt trong Cài đặt.",
+        "bonusCapped": "Chạm trần {{max}} kcal/ngày.",
+        "bonusSmall": "Dưới {{min}} kcal nên bỏ qua, tránh làm nhiễu ngày thường.",
+        "bonusRounded": "Làm tròn 10 kcal, tối đa {{max}}.",
+        "bonusNone": "Không cộng."
+      },
+      "result": "Mục tiêu hôm nay",
+      "resultNoteBonus": "Carb +{{carbs}} g. Đạm, béo giữ nguyên.",
+      "resultNoteNone": "Không cộng thêm. Buổi tập này đã nằm trong mục tiêu.",
+      "resultNoTarget": "Chưa có mục tiêu calo. Làm khảo sát để có kế hoạch.",
+      "deficitTitle": "Thâm hụt vẫn đúng kế hoạch",
+      "deficitBody": "Ăn đúng {{eat}} kcal: nạp {{eat}} − tiêu hao {{burn}} (TDEE {{tdee}}{{plus}}) = {{deficit}}, bằng thâm hụt kế hoạch.",
+      "deficitNote": "Phần thêm chỉ trả lại năng lượng của buổi tập, không ăn vào thâm hụt.",
+      "compareTitle": "So với cách khác ({{scene}})",
+      "compare": {
+        "fixed": "Không cộng",
+        "fixedWhy": "Mục tiêu giữ nguyên mọi ngày, kể cả ngày tập nhiều.",
+        "all": "Cộng hết",
+        "allWhy": "Kiểu nhiều app đếm calo: cộng toàn bộ số buổi tập ({{gross}} kcal, chưa trừ phần nghỉ). Vận động thường ngày bị tính hai lần.",
+        "allWhyNone": "Kiểu nhiều app đếm calo: cộng toàn bộ số buổi tập. Ngày này không có buổi nào.",
+        "ours": "Cách của AuraFit",
+        "oursWhy": "Cộng {{share}} % phần vượt ngày thường, tối đa {{max}}.",
+        "deficit": "thâm hụt {{value}}",
+        "surplus": "thặng dư +{{value}}"
+      },
+      "tableTitle": "Cả 5 ngày ví dụ",
+      "col": {
+        "day": "Ngày",
+        "burn": "Đốt",
+        "watch": "Đồng hồ",
+        "bonus": "Ăn thêm",
+        "target": "Mục tiêu"
+      },
+      "tableA11y": "{{day}}: {{burn}} kcal vận động, ăn thêm {{bonus}}, mục tiêu {{target}}",
+      "methodsTitle": "Mỗi buổi tập được ước tính thế nào",
+      "methodsIntro": "App dùng nguồn đầu tiên có đủ dữ liệu:",
+      "methods": {
+        "device": "Số từ đồng hồ hoặc app",
+        "deviceWhy": "Dùng “calo vận động” (không gồm phần nghỉ). Chỉ có tổng calo, ví dụ máy chạy ở phòng tập, thì app trừ phần nghỉ.",
+        "speed": "Chạy, đi bộ có quãng đường",
+        "speedWhy": "Phương trình ACSM theo tốc độ. Đạp xe theo bảng tốc độ 2024: 16–19 km/h {{band2}} MET, 19–22 km/h {{band3}} MET.",
+        "hr": "Có nhịp tim trung bình",
+        "hrWhy": "% nhịp tim dự trữ ≈ % VO₂ dự trữ. VO₂max ≈ {{uth}} × nhịp tối đa ÷ nhịp nghỉ; nhịp tối đa = 208 − 0,7 × tuổi. Đạp xe, bơi ưu tiên cách này; không dùng cho tập tạ.",
+        "table": "Bảng MET 2024",
+        "tableWhy": "Tập tạ {{light}} MET (nhiều bài, 8–15 lần) hoặc {{heavy}} MET (squat, deadlift nặng). Bơi thong thả {{swim}}. Tạ khó đo nhất nên app ghi rõ là ước tính."
+      },
+      "restNote": "Luôn trừ phần cơ thể vẫn đốt nếu bạn ngồi yên: BMR ÷ 24 × số giờ tập ({{perHour}} kcal/giờ với bạn). Không dùng mức 1 kcal/kg/giờ vì mức này cao hơn thực tế khoảng 20 %.",
+      "restNoteNoBody": "Luôn trừ phần cơ thể vẫn đốt nếu bạn ngồi yên: BMR ÷ 24 × số giờ tập. Không dùng mức 1 kcal/kg/giờ vì mức này cao hơn thực tế khoảng 20 %.",
+      "whyTitle": "Vì sao chỉ cộng {{share}} %, tối đa {{max}}",
+      "why": {
+        "device": "Đồng hồ đeo tay đo calo sai 27–93 %, phần lớn là ước cao.",
+        "compensate": "Vận động nhiều hơn, cơ thể tự đốt ít đi ở chỗ khác: trung bình bù khoảng 28 %.",
+        "deficit": "Ăn bù hết dễ xoá sạch thâm hụt. Cộng một nửa giữ năng lượng cho buổi tập mà vẫn giảm mỡ.",
+        "cap": "Trần {{max}} kcal: ngày đạp 60 km vẫn không biến thành ngày ăn tự do."
+      },
+      "usualTitle": "“Bình thường của bạn” lấy từ đâu",
+      "usual": {
+        "firstWhen": "2 tuần đầu",
+        "firstManual": "Ước theo lịch tập: {{count}} buổi mỗi tuần ≈ {{usual}} kcal/ngày.",
+        "firstManualNone": "Ước theo lịch tập. Bạn chưa có lịch tập nên tạm tính 0.",
+        "firstWatch": "Ước theo mức vận động trong khảo sát: ({{factor}} − {{base}}) × BMR = {{usual}} kcal/ngày.",
+        "afterWhen": "Sau đó",
+        "after": "Trung bình {{window}} ngày gần nhất của chính bạn, cùng nguồn (đồng hồ với đồng hồ, ghi tay với ghi tay).",
+        "bothWhen": "Có cả hai",
+        "both": "Ưu tiên số đồng hồ. Buổi ghi tay chỉ cộng khi đồng hồ không ghi buổi tập trong giờ đó, tránh tính hai lần.",
+        "now": "Hôm nay app dùng {{usual}} kcal/ngày ({{basis}})."
+      },
+      "settingTitle": "Cài đặt",
+      "sourcesTitle": "Nguồn",
+      "sourceNote": {
+        "n1": "bảng MET",
+        "n2": "phương trình đi bộ, chạy",
+        "n3": "1 MET cao hơn mức nghỉ thật",
+        "n4": "nhịp tim dự trữ ≈ VO₂ dự trữ",
+        "n5": "VO₂max từ nhịp tối đa ÷ nhịp nghỉ",
+        "n6": "nhịp tối đa theo tuổi",
+        "n7": "calo vận động không gồm phần nghỉ",
+        "n8": "sai số calo của đồng hồ",
+        "n9": "cơ thể bù khoảng 28 %",
+        "n10": "đo calo tập tạ"
+      },
+      "resultSum": "{{plan}} + {{bonus}} = {{target}}",
+      "sourceSwitchA11y": "Nguồn số liệu"
+    }
   }
 }

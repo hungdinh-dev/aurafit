@@ -1,5 +1,5 @@
 import { coach, health, nutrition } from '@aurafit/core';
-import { Redirect } from 'expo-router';
+import { Redirect, type Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
@@ -27,6 +27,7 @@ import {
   effectiveTargetKg,
   goalOf,
   isSurveyComplete,
+  surveyPlan,
   surveyTargets,
 } from '@/features/onboarding/store';
 import { Button, Card, Text, spacing, useTheme, type SFSymbol } from '@/ui';
@@ -68,13 +69,10 @@ export default function SurveyPlanScreen() {
   const strictness = effectiveStrictness(visible, s);
   const freeDays = effectiveFreeDays(visible, s);
   const rules = coach.rulesFor(strictness);
-  // Same rate as the pace question (Q9) unless the calorie floor really slows it down: kcal rounding
-  // alone would move the goal date by a day between the two screens.
-  const rate = Math.abs(e.effectiveKgPerWeek - e.plannedKgPerWeek) < 0.05 ? e.plannedKgPerWeek : e.effectiveKgPerWeek;
-  const eta =
-    target != null
-      ? nutrition.projectGoalDate({ fromDate: today, currentWeightKg: s.weightKg, targetWeightKg: target, plannedKgPerWeek: rate })
-      : null;
+  // Same plan as the pace question (Q9) and the detailed plan page: rate from the final kcal.
+  const plan = surveyPlan(questions, s, today);
+  const rate = plan ? (goal === 'gain_muscle' ? 1 : -1) * plan.effectiveKgPerWeek : e.effectiveKgPerWeek;
+  const etaDate = plan?.eta ?? null;
   const dayShort = (d: number) => t(`training.dayShort.${d as Day}`);
   const dayLabels = WEEK.map((d) => dayShort(d));
 
@@ -101,7 +99,7 @@ export default function SurveyPlanScreen() {
     effect:
       goal === 'maintain'
         ? t('plan.built.effects.maintain', { tdee: f.num(e.tdeeKcal), gkg: f.num(e.proteinGPerKg, 1) })
-        : t(goal === 'lose_fat' ? 'plan.built.effects.lose' : 'plan.built.effects.gain', {
+        : t(nutrition.isLossGoal(goal) ? 'plan.built.effects.lose' : 'plan.built.effects.gain', {
             kcal: f.num(Math.abs(e.effectiveDailyDeltaKcal)),
             gkg: f.num(e.proteinGPerKg, 1),
           }),
@@ -131,11 +129,11 @@ export default function SurveyPlanScreen() {
       ? t('plan.weight.maintain', { weight: f.num(s.weightKg, 1) })
       : target == null
         ? t('plan.weight.noTarget', { rate: signedKg(rate, f, 2) })
-        : eta?.status === 'on_track' && eta.date
+        : etaDate
           ? t('plan.weight.toTarget', {
               from: f.num(s.weightKg, 1),
               to: f.num(target, 1),
-              date: formatLocalDate(eta.date, f.locale),
+              date: formatLocalDate(etaDate, f.locale),
               rate: signedKg(rate, f, 2),
             })
           : t('plan.weight.noDate', { from: f.num(s.weightKg, 1), to: f.num(target, 1), rate: signedKg(rate, f, 2) });
@@ -287,6 +285,7 @@ export default function SurveyPlanScreen() {
             {t('plan.weight.note')}
           </Text>
         ) : null}
+        <Button title={t('plan.details')} variant="tinted" onPress={() => nav.push('/plan?from=survey' as Href)} />
       </Card>
 
       <View style={styles.section}>

@@ -16,6 +16,8 @@ import {
 import { BackHeader } from '@/features/coach/components/BackHeader';
 import { STRICTNESS_LEVELS, VOICES, asStrictness, asVoice } from '@/features/coach/insights';
 import { localNowMin, localToday, timeToMin } from '@/features/coach/lib/clock';
+import { ActivityBonusSettingRow } from '@/features/energy/components/ActivityBonusSettingRow';
+import { ACTIVITY_KCAL_ROUTE } from '@/features/energy/useEnergyText';
 import { useWaterToday, useWeighIns } from '@/features/health/api';
 import { cancelWaterReminders, remindersAvailable, scheduleWaterReminders } from '@/features/health/reminders';
 import { appleHealthSource } from '@/features/health/sources';
@@ -369,6 +371,13 @@ export default function SettingsScreen() {
         <GroupedList header={t('settings:groups.nutrition')}>
           {switchRow('showFiber', t('settings:showFiber'))}
           {switchRow('showSodium', t('settings:showSodium'))}
+          <ActivityBonusSettingRow />
+          <ListRow
+            icon="info.circle"
+            title={t('health:energy.howTitle')}
+            subtitle={t('health:energy.howSubtitle')}
+            onPress={() => router.push(ACTIVITY_KCAL_ROUTE)}
+          />
           <ListRow
             title={t('settings:photoQuota')}
             value={coachLoading ? undefined : s ? String(s.photo_quota_per_day) : '—'}

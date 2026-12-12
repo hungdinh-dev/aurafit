@@ -7,6 +7,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { BackHeader } from '@/features/coach/components/BackHeader';
 import { localToday } from '@/features/coach/lib/clock';
 import { useFormat } from '@/features/coach/lib/format';
+import { useEnergyBody } from '@/features/energy/useEnergyBody';
 import { useCardioSessions, useDeleteCardio, useHrMax, useLatestWeightKg, useRestingHr } from '@/features/health/cardio';
 import { bucketLabel, km, periodLabel, sessionDate } from '@/features/health/cardioFormat';
 import { CardioSessionList } from '@/features/health/components/CardioSessionList';
@@ -53,9 +54,17 @@ export default function CardioReportScreen() {
   const restingQuery = useRestingHr(previous.start, period.end);
   const weight = useLatestWeightKg();
   const { hrMax, setOverride } = useHrMax();
+  const { body } = useEnergyBody();
   const remove = useDeleteCardio();
 
-  const ctx: health.CardioContext = { hrMax: hrMax.bpm, weightKg: weight.data ?? null };
+  // With a BMR the kcal are net activity kcal (HLT-08 BR-1), heart rate included when a resting HR is known.
+  const net = body.bmrKcal != null && body.bmrKcal > 0;
+  const ctx: health.CardioContext = {
+    hrMax: hrMax.bpm,
+    weightKg: weight.data ?? null,
+    bmrKcal: net ? body.bmrKcal : null,
+    restHr: body.restHr,
+  };
   const sessions = health.sessionsInRange(sessionsQuery.data ?? [], period);
   const totals = health.summarizeCardio(sessions, ctx);
   const who = health.whoProgress(period, totals.moderateEqMin, today);
@@ -198,7 +207,7 @@ export default function CardioReportScreen() {
               {stat(t('health:cardio.summary.sessions'), f.num(totals.sessions))}
               {stat(t('health:cardio.summary.distance'), t('health:cardio.summary.distanceValue', { value: km(f, totals.distanceM) }))}
               {stat(
-                t('health:cardio.summary.kcal'),
+                net ? t('health:cardio.summary.activeKcal') : t('health:cardio.summary.kcal'),
                 totals.kcalEstimated
                   ? t('health:cardio.summary.kcalEstimatedValue', { value: f.num(totals.kcal) })
                   : t('health:cardio.summary.kcalValue', { value: f.num(totals.kcal) }),
@@ -211,7 +220,11 @@ export default function CardioReportScreen() {
           <Text variant="caption" color="secondary">
             {t('health:cardio.summary.whoHint')}
           </Text>
-          {totals.kcalEstimated ? (
+          {net && totals.kcal > 0 ? (
+            <Text variant="caption" color="secondary">
+              {t('health:cardio.summary.activeKcalHint')}
+            </Text>
+          ) : totals.kcalEstimated ? (
             <Text variant="caption" color="secondary">
               {t('health:cardio.summary.kcalHint')}
             </Text>

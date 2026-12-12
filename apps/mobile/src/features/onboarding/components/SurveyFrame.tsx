@@ -1,16 +1,17 @@
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SECTION_LABELS, pickText } from '@/features/appConfig/survey';
 import { useLanguage } from '@/i18n';
-import { GlassButton, Text, spacing, useTheme } from '@/ui';
+import { EnterScrollView, GlassButton, Text, spacing, useTheme } from '@/ui';
 
 import type { SectionProgress } from '../draft';
 
 /**
  * Layout of every survey screen (OnbFocus … OnbSave): header row (glass back button, progress),
- * scrolling content, and a footer pinned above the home indicator / keyboard for the main action.
+ * scrolling content (with the shared screen entrance, like `Screen`), and a footer pinned above the
+ * home indicator / keyboard for the main action.
  */
 export function SurveyFrame({
   onBack,
@@ -37,7 +38,7 @@ export function SurveyFrame({
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={[styles.fill, { backgroundColor: colors.background }]}>
-      <ScrollView
+      <EnterScrollView
         style={styles.fill}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.sm, gap }]}>
@@ -51,7 +52,7 @@ export function SurveyFrame({
           {headerRight}
         </View>
         {children}
-      </ScrollView>
+      </EnterScrollView>
       {footer ? (
         <View
           style={[

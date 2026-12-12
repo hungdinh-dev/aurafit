@@ -7,9 +7,12 @@
  * Formulas:
  * - HRmax: Tanaka, Monahan & Seals 2001 – 208 − 0.7 × age (user override wins).
  * - Zones by %HRmax: Z1 50–60 · Z2 60–70 · Z3 70–80 · Z4 80–90 · Z5 90–100 %.
- * - Energy when the user enters no kcal: MET × kg × hours. MET values from the Compendium of
- *   Physical Activities (Ainsworth 2011); walking / running use the ACSM metabolic equations
- *   when a distance gives the speed, cycling the Compendium speed bands.
+ * - Energy of a session (HLT-08, research 06): gross = MET × kg × hours (or the device's kcal),
+ *   net = gross − BMR ÷ 24 × hours. Source priority device → speed → heart-rate reserve → MET
+ *   table. Speed: ACSM walking / running equations, 2024 Compendium cycling bands. Heart rate:
+ *   %HRR ≈ %VO₂R (Swain 1997), VO₂max = 15.3 × HRmax ÷ HRrest (Uth 2004). Table: 2024 Adult
+ *   Compendium (Herrmann 2024) for run / walk / cycle / swim / weights; the other activities keep
+ *   their 2011 Compendium (Ainsworth 2011) value until re-checked.
  * - WHO 2020 guideline: ≥ 150 min/week moderate activity, vigorous minutes count double
  *   ("moderate-equivalent"). A session is vigorous at zone ≥ 4, RPE ≥ 7 or ≥ 6 MET.
  * Pure functions, no I/O.
@@ -50,46 +53,83 @@ export function isCardioActivity(value: unknown): value is CardioActivity {
   return typeof value === 'string' && (CARDIO_ACTIVITIES as readonly string[]).includes(value);
 }
 
-/** Typical MET per activity (Compendium 2011 codes in comments) – used when the speed is unknown. */
+/**
+ * Typical MET per activity – used when neither the speed nor the heart rate gives a better
+ * estimate. run / walk / cycle / swim: 2024 Adult Compendium (Herrmann 2024, research 06 §2.1
+ * [B1]); the other activities: 2011 Compendium (Ainsworth 2011), not yet re-checked. Codes in
+ * comments.
+ */
 export const CARDIO_MET: Readonly<Record<CardioActivity, number>> = {
-  run: 9.8, // 12050 running 6 mph (9.7 km/h)
-  walk: 3.5, // 17190 walking 2.8–3.2 mph, level, moderate pace
-  cycle: 7.5, // 01015 bicycling, general
-  swim: 6.0, // 18310 swimming, leisurely, general
-  row: 7.0, // 02071 rowing, stationary, moderate effort
-  elliptical: 5.0, // 02048 elliptical trainer, moderate effort
-  jump_rope: 11.8, // 15552 rope jumping, moderate pace, 100–120 skips/min
-  hiit: 8.0, // 02040 circuit training, vigorous, minimal rest
-  stairs: 8.8, // 17133 stair climbing, fast pace
-  other: 5.0,
+  run: 9.8, // 2024 · 12050 running 6 mph (9.7 km/h)
+  walk: 3.5, // 2024 · 17190 walking 2.8–3.2 mph, level, moderate pace
+  cycle: 7.5, // 2024 · 01015 bicycling, general
+  swim: 6.0, // 2024 · 18310 swimming, leisurely, general
+  row: 7.0, // 2011 · 02071 rowing, stationary, moderate effort
+  elliptical: 5.0, // 2011 · 02048 elliptical trainer, moderate effort
+  jump_rope: 11.8, // 2011 · 15552 rope jumping, moderate pace, 100–120 skips/min
+  hiit: 8.0, // 2011 · 02040 circuit training, vigorous, minimal rest
+  stairs: 8.8, // 2011 · 17133 stair climbing, fast pace
+  other: 5.0, // AuraFit default (moderate effort)
 };
 
-/** Cycling MET by speed (Compendium 01010–01060), upper bound in km/h → MET. */
-const CYCLING_SPEED_MET: readonly (readonly [number, number])[] = [
-  [16, 4.0],
-  [19.3, 6.8],
-  [22.5, 8.0],
-  [25.7, 10.0],
-  [30.6, 12.0],
-  [Infinity, 15.8],
+/**
+ * Cycling MET by speed (2024 Compendium 01010–01060, research 06 §2.1 [B1]):
+ * `[upper bound km/h (exclusive), MET]`.
+ */
+export const CYCLING_SPEED_MET: readonly (readonly [number, number])[] = [
+  [16, 4.0], // 01010
+  [19.3, 6.8], // 01020
+  [22.5, 8.0], // 01030
+  [25.7, 10.0], // 01040
+  [30.6, 12.0], // 01050
+  [Infinity, 15.8], // 01060
 ];
 
+/** Speed ranges (km/h) where the ACSM metabolic equations hold (research 06 §2.1 [B2]). */
+export const ACSM_WALK_KMH = { min: 3, max: 7.5 } as const;
+export const ACSM_RUN_KMH = { min: 6.5, max: 25 } as const;
+/** Above this the cycling bands are not plausible (car, e-bike, GPS glitch). */
+export const CYCLING_MAX_KMH = 60;
+/** 1 MET = 3.5 ml O₂ · kg⁻¹ · min⁻¹ (resting VO₂). */
+export const VO2_PER_MET = 3.5;
+/** ACSM horizontal VO₂ cost (ml/kg per metre): walking 0.1, running 0.2. */
+const ACSM_WALK_COST = 0.1;
+const ACSM_RUN_COST = 0.2;
+
 const round1 = (x: number): number => Math.round(x * 10) / 10;
+const isPositive = (x: number | null | undefined): x is number => x != null && Number.isFinite(x) && x > 0;
 
 /**
- * MET of a session. With a speed (km/h): ACSM walking (3–7.5 km/h, VO₂ = 0.1·v + 3.5) and
- * running (6.5–25 km/h, VO₂ = 0.2·v + 3.5) equations, v in m/min, 1 MET = 3.5 ml/kg/min;
- * cycling by Compendium speed band. Otherwise the activity's table value.
+ * Unrounded MET from the speed, `null` when no speed equation applies: ACSM walking
+ * (3–7.5 km/h, VO₂ = 0.1·v + 3.5) and running (6.5–25 km/h, VO₂ = 0.2·v + 3.5), v in m/min,
+ * MET = VO₂ ÷ 3.5 (research 06 [B2]); cycling ≤ 60 km/h by 2024 Compendium band ([B1]).
+ * Other activities have no speed equation.
+ */
+export function speedMet(activity: CardioActivity | 'gym', speedKmh: number | null | undefined): number | null {
+  if (!isPositive(speedKmh)) return null;
+  const v = speedKmh;
+  const mPerMin = (v * 1000) / 60;
+  if (activity === 'walk' && v >= ACSM_WALK_KMH.min && v <= ACSM_WALK_KMH.max) {
+    return (ACSM_WALK_COST * mPerMin + VO2_PER_MET) / VO2_PER_MET;
+  }
+  if (activity === 'run' && v >= ACSM_RUN_KMH.min && v <= ACSM_RUN_KMH.max) {
+    return (ACSM_RUN_COST * mPerMin + VO2_PER_MET) / VO2_PER_MET;
+  }
+  if (activity === 'cycle' && v <= CYCLING_MAX_KMH) {
+    const band = CYCLING_SPEED_MET.find(([max]) => v < max);
+    return band ? band[1] : null;
+  }
+  return null;
+}
+
+/**
+ * MET of a session, rounded to 0.1: the speed equation when one applies ({@link speedMet}),
+ * otherwise the activity's table value. Kept for the gross-kcal display; new code should use
+ * {@link sessionEnergy}, which also applies the heart rate and returns net kcal.
  */
 export function estimateMet(activity: CardioActivity, speedKmh?: number | null): number {
-  const v = speedKmh != null && Number.isFinite(speedKmh) && speedKmh > 0 ? speedKmh : null;
-  if (v !== null) {
-    const mPerMin = (v * 1000) / 60;
-    if (activity === 'walk' && v >= 3 && v <= 7.5) return round1((0.1 * mPerMin + 3.5) / 3.5);
-    if (activity === 'run' && v >= 6.5 && v <= 25) return round1((0.2 * mPerMin + 3.5) / 3.5);
-    if (activity === 'cycle' && v <= 60) return CYCLING_SPEED_MET.find(([max]) => v < max)![1];
-  }
-  return CARDIO_MET[activity];
+  const bySpeed = speedMet(activity, speedKmh);
+  return bySpeed === null ? CARDIO_MET[activity] : round1(bySpeed);
 }
 
 /** kcal = MET × body weight (kg) × hours, rounded. `null` without a usable weight. */
@@ -206,6 +246,8 @@ export interface CardioSession {
   maxHr?: number | null;
   /** kcal entered by the user (or a device); `null` → estimated from MET. */
   kcal?: number | null;
+  /** What `kcal` measures (HLT-08 BR-3); missing → 'active' (watch "active energy"). */
+  kcalKind?: DeviceKcalKind | null;
   /** 1–10 (WHO / Borg CR10 style). */
   rpe?: number | null;
   note?: string | null;
@@ -219,9 +261,13 @@ export interface CardioMetadata {
   avg_hr: number | null;
   max_hr: number | null;
   kcal: number | null;
+  /** 'active' | 'total' (HLT-08 §6), null when not stored. */
+  kcal_kind: DeviceKcalKind | null;
   rpe: number | null;
   note: string | null;
 }
+
+const isKcalKind = (v: unknown): v is DeviceKcalKind => v === 'active' || v === 'total';
 
 const numOrNull = (v: unknown, min: number, max: number): number | null => {
   const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : Number.NaN;
@@ -238,18 +284,20 @@ export function parseCardioMetadata(metadata: unknown): CardioMetadata {
     avg_hr: numOrNull(m['avg_hr'], 20, 260),
     max_hr: numOrNull(m['max_hr'], 20, 260),
     kcal: numOrNull(m['kcal'], 0, 20_000),
+    kcal_kind: isKcalKind(m['kcal_kind']) ? m['kcal_kind'] : null,
     rpe: numOrNull(m['rpe'], 1, 10),
     note,
   };
 }
 
-/** Metadata object to store (null / empty fields left out). */
+/** Metadata object to store (null / empty fields left out; `kcalKind` only next to a kcal). */
 export function cardioMetadata(input: {
   activity: CardioActivity;
   distanceM?: number | null;
   avgHr?: number | null;
   maxHr?: number | null;
   kcal?: number | null;
+  kcalKind?: DeviceKcalKind | null;
   rpe?: number | null;
   note?: string | null;
 }): Record<string, string | number> {
@@ -257,7 +305,10 @@ export function cardioMetadata(input: {
   if (input.distanceM != null) out['distance_m'] = Math.round(input.distanceM);
   if (input.avgHr != null) out['avg_hr'] = Math.round(input.avgHr);
   if (input.maxHr != null) out['max_hr'] = Math.round(input.maxHr);
-  if (input.kcal != null) out['kcal'] = Math.round(input.kcal);
+  if (input.kcal != null) {
+    out['kcal'] = Math.round(input.kcal);
+    if (input.kcalKind != null) out['kcal_kind'] = input.kcalKind;
+  }
   if (input.rpe != null) out['rpe'] = Math.round(input.rpe);
   const note = input.note?.trim();
   if (note) out['note'] = note;
@@ -285,6 +336,7 @@ export function cardioSessionFromSample(row: {
     avgHr: m.avg_hr,
     maxHr: m.max_hr,
     kcal: m.kcal,
+    kcalKind: m.kcal_kind,
     rpe: m.rpe,
     note: m.note,
     source: row.source,
@@ -305,6 +357,10 @@ export interface CardioContext {
   hrMax: number;
   /** Latest body weight for the kcal estimate. */
   weightKg?: number | null;
+  /** BMR (kcal/day). When given, session kcal are net of resting burn (HLT-08 BR-1). */
+  bmrKcal?: number | null;
+  /** Resting HR (bpm). With `bmrKcal`, enables the heart-rate-reserve estimate. */
+  restHr?: number | null;
 }
 
 /** MET of a session (speed from distance when known). */
@@ -343,14 +399,254 @@ export function moderateEquivalentMinutes(
   return i === 'vigorous' ? d * 2 : i === 'moderate' ? d : 0;
 }
 
-/** kcal of a session: the entered value, else the MET estimate (`null` without weight). */
+/**
+ * kcal of a session (`null` without entered kcal and without weight).
+ * - Without `bmrKcal` (legacy, gross): the entered value as-is, else MET × kg × hours.
+ * - With `bmrKcal` (HLT-08, net): {@link cardioSessionEnergy} without heart rate – entered kcal by
+ *   its `kcalKind`, else speed → table, minus BMR ÷ 24 × hours. Use `cardioSessionEnergy` with a
+ *   resting HR to also apply the heart-rate estimate.
+ */
 export function sessionKcal(
-  s: Pick<CardioSession, 'activity' | 'durationMin' | 'distanceM' | 'kcal'>,
+  s: Pick<CardioSession, 'activity' | 'durationMin' | 'distanceM' | 'kcal' | 'kcalKind'>,
   weightKg: number | null | undefined,
+  bmrKcal?: number | null,
 ): { kcal: number; estimated: boolean } | null {
+  if (isPositive(bmrKcal)) return netKcalOf(cardioSessionEnergy(s, { weightKg, bmrKcal }));
   if (s.kcal != null && Number.isFinite(s.kcal)) return { kcal: Math.round(s.kcal), estimated: false };
   const est = estimateCardioKcal({ met: sessionMet(s), weightKg, durationMin: s.durationMin });
   return est === null ? null : { kcal: est, estimated: true };
+}
+
+const netKcalOf = (e: SessionEnergy | null): { kcal: number; estimated: boolean } | null =>
+  e === null ? null : { kcal: e.netKcal, estimated: e.method !== 'device' };
+
+/** Session kcal for the totals: net (with heart rate) when the context has a BMR, else legacy gross. */
+function contextKcal(s: CardioSession, ctx: CardioContext): { kcal: number; estimated: boolean } | null {
+  if (!isPositive(ctx.bmrKcal)) return sessionKcal(s, ctx.weightKg);
+  return netKcalOf(
+    cardioSessionEnergy(s, { weightKg: ctx.weightKg, bmrKcal: ctx.bmrKcal, restHr: ctx.restHr, hrMax: ctx.hrMax }),
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
+// Session energy – net kcal, source priority, error band (HLT-08, research 06 §2)
+
+/** Any logged training session: a cardio activity or a weights session. */
+export type SessionActivity = CardioActivity | 'gym';
+/** Weights: many exercises, 8–15 reps (light) · big lifts, heavy (heavy). */
+export type GymLevel = 'light' | 'heavy';
+/** What a device / entered kcal measures: 'active' excludes resting burn, 'total' includes it. */
+export type DeviceKcalKind = 'active' | 'total';
+export type SessionEnergyMethod = 'device' | 'speed' | 'hr' | 'table';
+
+/**
+ * Weights MET (2024 Compendium, research 06 §2.1 [B1]): light 3.5 = 02054 (several exercises,
+ * 8–15 reps), heavy 5.0 = 02052 (squat / deadlift, heavy). Weights only use this table: lifting
+ * raises the heart rate without a matching oxygen cost and is the hardest to measure ([B10]).
+ */
+export const GYM_MET: Readonly<Record<GymLevel, number>> = { light: 3.5, heavy: 5.0 };
+
+/**
+ * Estimated error per method, as a share of net kcal (research 06 §2.1): device ±30 % (wrist
+ * devices err 27–93 %, [B8]), speed ±10 % (ACSM on level ground), heart rate ±20 %, table ±25 %.
+ */
+export const SESSION_ERROR_SHARE: Readonly<Record<SessionEnergyMethod, number>> = {
+  device: 0.3,
+  speed: 0.1,
+  hr: 0.2,
+  table: 0.25,
+};
+
+/** Heart rate must be at least this far above resting HR for the HR-reserve method (BR-2). */
+export const HR_RESERVE_MIN_DELTA_BPM = 20;
+/** Uth 2004 heart-rate-ratio constant: VO₂max ≈ 15.3 × HRmax ÷ HRrest ([B5]). */
+export const UTH_VO2MAX_FACTOR = 15.3;
+
+/** Activities whose speed equation is trusted over the heart rate (BR-2: run, walk). */
+const SPEED_BEFORE_HR: ReadonlySet<SessionActivity> = new Set<SessionActivity>(['run', 'walk']);
+const HOURS_PER_DAY = 24;
+const MIN_PER_HOUR = 60;
+const round10 = (x: number): number => Math.round(x / 10) * 10;
+
+export interface SessionEnergyInput {
+  activity: SessionActivity;
+  durationMin: number;
+  distanceM?: number | null;
+  /** Average heart rate of the session (bpm). */
+  avgHr?: number | null;
+  /** Resting heart rate (bpm); the HR method needs it. */
+  restHr?: number | null;
+  /** HRmax override (bpm, 100–230); else Tanaka from `age` (see {@link resolveHrMax}). */
+  hrMax?: number | null;
+  /** Weights only; default 'light'. */
+  gymLevel?: GymLevel;
+  /** kcal from a device / entered by the user; > 0 makes it the source. */
+  deviceKcal?: number | null;
+  /** Default 'active'. */
+  deviceKind?: DeviceKcalKind;
+  weightKg: number;
+  age?: number | null;
+  /** The user's BMR (Mifflin, kcal/day): resting burn = BMR ÷ 24 per hour. */
+  bmrKcal: number;
+}
+
+export interface SessionEnergy {
+  method: SessionEnergyMethod;
+  /** MET used, rounded to 0.1 (the kcal use the unrounded value); `null` for a device. */
+  met: number | null;
+  /** km/h from the distance, `null` without one (or for weights). */
+  speedKmh: number | null;
+  /** MET × kg × hours, or the device's total. */
+  grossKcal: number;
+  /** BMR ÷ 24 × hours – burned anyway, already inside TDEE. */
+  restKcal: number;
+  /** max(0, gross − rest): the "activity kcal" shown to the user. */
+  netKcal: number;
+  /** net × (1 − error), rounded to 10. */
+  lowKcal: number;
+  /** net × (1 + error), rounded to 10. */
+  highKcal: number;
+  /** {@link SESSION_ERROR_SHARE} of the method. */
+  errorShare: number;
+  /** HR method only: VO₂max estimate (ml/kg/min, 0.1), else `null`. */
+  vo2max: number | null;
+  /** HR method only: the HRmax used (bpm), else `null`. */
+  hrMax: number | null;
+}
+
+/** Resting burn during a session: BMR ÷ 24 × hours, rounded (HLT-08 BR-1, research 06 [B3]). */
+export function restKcal(bmrKcal: number, durationMin: number): number {
+  if (!isPositive(bmrKcal) || !isPositive(durationMin)) return 0;
+  return Math.round((bmrKcal / HOURS_PER_DAY) * (durationMin / MIN_PER_HOUR));
+}
+
+/**
+ * MET from the heart-rate reserve, `null` when not applicable. %HRR ≈ %VO₂R (Swain & Leutholtz
+ * 1997, [B4]); VO₂max ≈ 15.3 × HRmax ÷ HRrest (Uth 2004, [B5]); VO₂ = 3.5 + %HRR × (VO₂max − 3.5);
+ * MET = VO₂ ÷ 3.5. Valid only with a resting HR and HRrest + 20 ≤ avg HR ≤ HRmax (BR-2).
+ */
+export function hrReserveMet(input: {
+  avgHr: number | null | undefined;
+  restHr: number | null | undefined;
+  hrMax: number | null | undefined;
+}): { met: number; vo2max: number } | null {
+  const { avgHr, restHr, hrMax } = input;
+  if (!isPositive(avgHr) || !isPositive(restHr) || !isPositive(hrMax)) return null;
+  if (avgHr < restHr + HR_RESERVE_MIN_DELTA_BPM || avgHr > hrMax) return null;
+  const vo2max = (UTH_VO2MAX_FACTOR * hrMax) / restHr;
+  const vo2 = VO2_PER_MET + ((avgHr - restHr) / (hrMax - restHr)) * (vo2max - VO2_PER_MET);
+  return { met: vo2 / VO2_PER_MET, vo2max };
+}
+
+/**
+ * Energy of one training session (HLT-08 BR-1 → BR-3, research 06 §2).
+ * Source priority: device kcal first, MET table last; in between run / walk use speed, then heart
+ * rate, while cycle, swim and the others use heart rate, then speed (activities without a speed
+ * equation go heart rate → table); weights only use the table ({@link GYM_MET}). Device 'active'
+ * kcal (e.g. HealthKit activeEnergyBurned, research 06 [B7]) is already net; 'total' has the
+ * resting part removed.
+ * net = max(0, gross − BMR ÷ 24 × hours); band = net × (1 ± {@link SESSION_ERROR_SHARE}).
+ * HRmax: `hrMax` override, else Tanaka 208 − 0.7 × age ({@link resolveHrMax}).
+ * @throws RangeError `bmr_must_be_positive`, or `weight_must_be_positive` when a MET method is
+ * needed (a device kcal needs no weight).
+ */
+export function sessionEnergy(input: SessionEnergyInput): SessionEnergy {
+  if (!isPositive(input.bmrKcal)) throw new RangeError('bmr_must_be_positive');
+  const durationMin = isPositive(input.durationMin) ? input.durationMin : 0;
+  const hours = durationMin / MIN_PER_HOUR;
+  const rest = restKcal(input.bmrKcal, durationMin);
+  const speed = input.activity === 'gym' ? null : speedKmh(durationMin, input.distanceM);
+
+  const build = (
+    method: SessionEnergyMethod,
+    met: number | null,
+    gross: number,
+    net: number,
+    hr: { vo2max: number; hrMax: number } | null = null,
+  ): SessionEnergy => {
+    const errorShare = SESSION_ERROR_SHARE[method];
+    // Whole percent keeps e.g. 650 × 70 % = 455 exact, so it rounds to 460 (not 450).
+    const pct = Math.round(errorShare * 100);
+    return {
+      method,
+      met: met === null ? null : round1(met),
+      speedKmh: speed,
+      grossKcal: gross,
+      restKcal: rest,
+      netKcal: net,
+      lowKcal: round10((net * (100 - pct)) / 100),
+      highKcal: round10((net * (100 + pct)) / 100),
+      errorShare,
+      vo2max: hr ? round1(hr.vo2max) : null,
+      hrMax: hr ? hr.hrMax : null,
+    };
+  };
+
+  if (isPositive(input.deviceKcal)) {
+    const device = Math.round(input.deviceKcal);
+    if (input.deviceKind === 'total') return build('device', null, device, Math.max(0, device - rest));
+    return build('device', null, device + rest, device);
+  }
+
+  if (!isPositive(input.weightKg)) throw new RangeError('weight_must_be_positive');
+  const kcalAt = (met: number) => Math.round(met * input.weightKg * hours);
+
+  if (input.activity === 'gym') {
+    const met = GYM_MET[input.gymLevel ?? 'light'] ?? GYM_MET.light;
+    const gross = kcalAt(met);
+    return build('table', met, gross, Math.max(0, gross - rest));
+  }
+
+  const bySpeed = speedMet(input.activity, speed);
+  const hrMax = resolveHrMax({ age: input.age, overrideBpm: input.hrMax }).bpm;
+  const byHr = hrReserveMet({ avgHr: input.avgHr, restHr: input.restHr, hrMax });
+  if (bySpeed !== null && (byHr === null || SPEED_BEFORE_HR.has(input.activity))) {
+    const gross = kcalAt(bySpeed);
+    return build('speed', bySpeed, gross, Math.max(0, gross - rest));
+  }
+  if (byHr !== null) {
+    const gross = kcalAt(byHr.met);
+    return build('hr', byHr.met, gross, Math.max(0, gross - rest), { vo2max: byHr.vo2max, hrMax });
+  }
+  const met = CARDIO_MET[input.activity] ?? CARDIO_MET.other;
+  const gross = kcalAt(met);
+  return build('table', met, gross, Math.max(0, gross - rest));
+}
+
+/** Body data for {@link cardioSessionEnergy}. */
+export interface SessionBody {
+  weightKg: number | null | undefined;
+  bmrKcal: number;
+  age?: number | null;
+  restHr?: number | null;
+  hrMax?: number | null;
+}
+
+/**
+ * {@link sessionEnergy} of a stored cardio session: an entered kcal (> 0) is the device source,
+ * of its `kcalKind` (missing → 'active'). `null` when there is no entered kcal and no usable
+ * weight. @throws RangeError when `bmrKcal` is not positive.
+ */
+export function cardioSessionEnergy(
+  s: Pick<CardioSession, 'activity' | 'durationMin' | 'distanceM' | 'avgHr' | 'kcal' | 'kcalKind'>,
+  body: SessionBody,
+): SessionEnergy | null {
+  const device = isPositive(s.kcal) ? s.kcal : null;
+  if (device === null && !isPositive(body.weightKg)) return null;
+  return sessionEnergy({
+    activity: s.activity,
+    durationMin: s.durationMin,
+    distanceM: s.distanceM,
+    avgHr: s.avgHr,
+    restHr: body.restHr,
+    hrMax: body.hrMax,
+    age: body.age,
+    deviceKcal: device,
+    deviceKind: s.kcalKind ?? 'active',
+    // Not read on the device path.
+    weightKg: body.weightKg ?? Number.NaN,
+    bmrKcal: body.bmrKcal,
+  });
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -360,7 +656,7 @@ export interface CardioTotals {
   sessions: number;
   minutes: number;
   distanceM: number;
-  /** Entered + estimated kcal. */
+  /** Entered + estimated kcal (net of resting burn when the context has a BMR). */
   kcal: number;
   /** True when at least one session's kcal is an estimate. */
   kcalEstimated: boolean;
@@ -401,7 +697,7 @@ export function summarizeCardio(sessions: readonly CardioSession[], ctx: CardioC
     t.sessions += 1;
     t.minutes += d;
     t.distanceM += s.distanceM != null && s.distanceM > 0 ? s.distanceM : 0;
-    const k = sessionKcal(s, ctx.weightKg);
+    const k = contextKcal(s, ctx);
     if (k === null) t.kcalMissing += 1;
     else {
       t.kcal += k.kcal;

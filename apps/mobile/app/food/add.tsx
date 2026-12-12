@@ -1,5 +1,5 @@
 import { nutrition, time } from '@aurafit/core';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AccessibilityInfo, Platform, Pressable, Text as RNText, ScrollView, StyleSheet, View } from 'react-native';
@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { localNowMin, localToday } from '@/features/coach/lib/clock';
 import { useFormat } from '@/features/coach/lib/format';
-import { MEAL_SLOTS, asMealSlot, slotForTime, type MealSlot } from '@/features/nutrition/analysis';
+import { MEAL_SLOTS, asMealSlot } from '@/features/nutrition/analysis';
 import {
   useDeleteMeal,
   useRecentMealsSince,
@@ -34,6 +34,7 @@ import {
   savedTrayFood,
   searchAllFoods,
 } from '@/features/nutrition/foodSources';
+import { defaultLogSlot, withLogDate } from '@/features/nutrition/logDate';
 import { lastMealInSlot, recentItems } from '@/features/nutrition/mealOps';
 import {
   countInTray,
@@ -50,6 +51,7 @@ import {
 import { CATEGORY_EMOJI } from '@/features/nutrition/foodVisual';
 import { useUndoToast } from '@/features/nutrition/undo';
 import { useDayNutrition } from '@/features/nutrition/useDayNutrition';
+import { useLogDate, useLogDayLabel } from '@/features/nutrition/useLogDate';
 import { useIsOnline } from '@/features/pwa/useIsOnline';
 import { useAuth } from '@/lib/auth';
 import {
@@ -101,9 +103,17 @@ export default function AddFoodSheet() {
   // Photos, AI and My foods writes need a connection (web); the database, tray and barcode do not.
   const online = useIsOnline();
   const today = localToday();
+  // "Ghi bù bữa ăn" (Today, PRG-05 FR-6) opens the sheet for a past day: `logDate` (null = today) is
+  // saved with every meal and carried to the other add screens; `logDay` is the day the sheet is for.
+  const params = useLocalSearchParams<{ date?: string }>();
+  const logDate = useLogDate(params.date);
+  const logDay = logDate ?? today;
+  const dayLabel = useLogDayLabel(logDate);
 
   const tray = useFoodTray();
-  const [fallbackSlot] = useState<MealSlot>(() => slotForTime(localNowMin()));
+  // Today: the slot of the clock when the sheet opened; a past day: the first slot.
+  const [nowMin] = useState(localNowMin);
+  const fallbackSlot = defaultLogSlot(null, logDate, nowMin);
   const slot = tray.slot ?? fallbackSlot;
   const [stack, setStack] = useState<SheetView[]>([]);
   // The review closes by itself once its last food is removed.
@@ -117,7 +127,7 @@ export default function AddFoodSheet() {
 
   const saved = useSavedFoods();
   const recent = useRecentMealsSince();
-  const day = useDayNutrition(today);
+  const day = useDayNutrition(logDay);
   const save = useSaveMeal();
   const deleteMeal = useDeleteMeal();
   const repeat = useRepeatMeal();
@@ -130,11 +140,11 @@ export default function AddFoodSheet() {
   const savedList = useMemo(() => foods ?? [], [foods]);
   const mealList = useMemo(() => meals ?? [], [meals]);
 
-  // A tray left over from another day is dropped; an empty one does not outlive the sheet.
+  // A tray filled for another day is dropped; an empty one does not outlive the sheet.
   useEffect(() => {
     const state = useFoodTray.getState();
-    if (state.day && state.day !== today) state.clear();
-  }, [today]);
+    if (state.day && state.day !== logDay) state.clear();
+  }, [logDay]);
   useEffect(
     () => () => {
       const state = useFoodTray.getState();
@@ -154,7 +164,11 @@ export default function AddFoodSheet() {
     }),
     [mealList, savedList, slot, labels],
   );
-  const lastSameSlot = useMemo(() => lastMealInSlot(mealList, slot, today), [mealList, slot, today]);
+  // A past day repeats a meal from before it ("như bữa tối hôm trước"), never a later one.
+  const lastSameSlot = useMemo(
+    () => lastMealInSlot(logDate ? mealList.filter((m) => m.local_date < logDate) : mealList, slot, logDay),
+    [mealList, slot, logDate, logDay],
+  );
 
   const totals = trayTotals(tray.items);
   const meal = t(`nutrition:mealsLower.${slot}`);
@@ -177,7 +191,7 @@ export default function AddFoodSheet() {
   // ---------------------------------------------------------------- tray actions
 
   const addOne = (food: TrayFood) => {
-    tray.addServing(food, today);
+    tray.addServing(food, logDay);
     announce(t('nutrition:tray.added', { name: food.name }));
   };
   const openPortion = (food: TrayFood) => {
@@ -185,7 +199,7 @@ export default function AddFoodSheet() {
     push({ kind: 'portion', item: existing ?? defaultItem(food), editing: !!existing });
   };
   const putItem = (item: TrayItem) => {
-    tray.put(item, today);
+    tray.put(item, logDay);
     announce(t('nutrition:tray.added', { name: item.food.name }));
     pop();
   };
@@ -220,6 +234,7 @@ export default function AddFoodSheet() {
       items: trayToMealItems(tray.items, labels),
       saveAs: saveCombo && count > 1 ? comboName.trim() || comboDefault : null,
       countUse: usedSavedFoods(tray.items),
+      date: logDate,
     };
     const finish = () => {
       tray.clear();
@@ -257,7 +272,7 @@ export default function AddFoodSheet() {
 
   const repeatMeal = (m: MealWithItems) =>
     repeat.mutate(
-      { meal: m, slot },
+      { meal: m, slot, date: logDate },
       {
         onSuccess: (mealId) => {
           haptics.success();
@@ -281,7 +296,7 @@ export default function AddFoodSheet() {
     if (!best) return;
     for (const part of best.parts) {
       const food = savedList.find((x) => x.id === part.foodId);
-      if (food) tray.put(itemWithServings(savedTrayFood(food, labels), part.portion), today);
+      if (food) tray.put(itemWithServings(savedTrayFood(food, labels), part.portion), logDay);
     }
     haptics.light();
     announce(t('nutrition:tray.added', { name: suggestionName(best, savedList, (p) => `×${f.num(p, 1)}`) }));
@@ -295,7 +310,7 @@ export default function AddFoodSheet() {
       return;
     }
     setPendingPhoto({ uri: res.uri, slot });
-    router.replace('/food/confirm');
+    router.replace({ pathname: '/food/confirm', params: withLogDate({}, logDate) });
   };
 
   // ---------------------------------------------------------------- rows
@@ -363,6 +378,11 @@ export default function AddFoodSheet() {
           </Text>
           <GlassButton symbol="xmark" size={36} accessibilityLabel={t('common:actions.close')} onPress={() => router.back()} />
         </View>
+        {dayLabel ? (
+          <Text variant="footnote" color="secondary" style={styles.dayLabel}>
+            {dayLabel}
+          </Text>
+        ) : null}
         {showSlot ? (
           <SegmentedControl
             accessibilityLabel={t('nutrition:add.slot')}
@@ -424,7 +444,7 @@ export default function AddFoodSheet() {
             canSave={!!user && online}
             saveBlockedReason={!user ? t('nutrition:manual.signInToSave') : !online ? t('nutrition:manual.offlineSave') : null}
             onDone={(food, res) => {
-              if (res.addToTray) tray.put(defaultItem(food), today);
+              if (res.addToTray) tray.put(defaultItem(food), logDay);
               pop();
               setMessage(
                 res.saved
@@ -494,7 +514,7 @@ export default function AddFoodSheet() {
               <ActionTile
                 symbol="barcode.viewfinder"
                 label={t('nutrition:add.barcode')}
-                onPress={() => router.replace({ pathname: '/food/barcode', params: { slot } })}
+                onPress={() => router.replace({ pathname: '/food/barcode', params: withLogDate({ slot }, logDate) })}
               />
             </View>
 
@@ -561,7 +581,7 @@ export default function AddFoodSheet() {
                       <ListRow
                         title={t('nutrition:add.seeAll')}
                         accessibilityLabel={t('nutrition:add.seeAllA11y')}
-                        onPress={() => router.replace({ pathname: '/food/my-foods', params: { slot } })}
+                        onPress={() => router.replace({ pathname: '/food/my-foods', params: withLogDate({ slot }, logDate) })}
                       />
                     ) : null}
                   </GroupedList>
@@ -601,7 +621,7 @@ export default function AddFoodSheet() {
                   symbol="text.bubble.fill"
                   label={t('nutrition:add.describe')}
                   disabled={!online}
-                  onPress={() => router.replace({ pathname: '/food/text', params: { slot } })}
+                  onPress={() => router.replace({ pathname: '/food/text', params: withLogDate({ slot }, logDate) })}
                   style={styles.chip}
                 />
               </View>
@@ -706,6 +726,7 @@ const styles = StyleSheet.create({
   header: { paddingHorizontal: spacing.gutter, paddingTop: spacing.xl, paddingBottom: spacing.sm, gap: spacing.md },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   title: { flex: 1 },
+  dayLabel: { marginTop: -spacing.sm },
   body: { paddingHorizontal: spacing.gutter, paddingTop: spacing.sm, gap: spacing.lg },
   section: { gap: spacing.sm },
   caption: { paddingHorizontal: spacing.lg },

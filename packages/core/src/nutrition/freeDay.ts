@@ -7,6 +7,7 @@
  * floor) so the goal date holds; whatever does not fit still delays the goal.
  */
 import { compareDates, datesBetween, maxDate, weekRange, type LocalDate } from '../time';
+import { isLossGoal } from './targets';
 import type { GoalType, Strictness } from './types';
 import { MAX_DAILY_REDUCTION_SHARE, perDayReductionCap, spreadReduction } from './weeklyBudget';
 
@@ -52,12 +53,13 @@ export function estimateFreeDayExtraKcal(input: { dailyTargetKcal: number; pastE
 
 /**
  * Days the goal moves for `extraKcal` eaten on top of the target, given the target's daily
- * deficit (negative `dailyDeltaKcal`). Only meaningful for fat loss: returns `null` for
+ * deficit (negative `dailyDeltaKcal`). Only meaningful for fat loss (also "giảm mỡ, tăng cơ", which
+ * runs a deficit too – NUT-17): returns `null` for
  * maintain / muscle gain (no deficit to divide by; we never present a surplus as "arriving
  * earlier"). One decimal.
  */
 export function goalShiftDays(extraKcal: number, dailyDeltaKcal: number, goal: GoalType): number | null {
-  if (goal !== 'lose_fat' || !(dailyDeltaKcal < 0)) return null;
+  if (!isLossGoal(goal) || !(dailyDeltaKcal < 0)) return null;
   return Math.round((Math.max(0, extraKcal) / -dailyDeltaKcal) * 10) / 10;
 }
 

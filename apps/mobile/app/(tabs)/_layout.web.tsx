@@ -9,10 +9,10 @@ import {
   WEB_TAB_BAR,
   webTabBarBottom,
 } from '@/features/capture/CaptureButton';
-import { MIN_TOUCH, SymbolIcon, Text, spacing, useTheme, type SFSymbol } from '@/ui';
+import { LineIcon, MIN_TOUCH, Text, spacing, useTheme, type SFSymbol } from '@/ui';
 import { useFocusRing, useWebGlassMode, webGlassStyle } from '@/ui/glass';
 
-/** Same icons as the native tabs in _layout.tsx: outline, filled when selected. */
+/** Same icons as the native tabs in _layout.tsx: outline, solid when selected (UI-01 line set). */
 const TAB_ICONS: Record<string, { icon: SFSymbol; selected: SFSymbol }> = {
   today: { icon: 'house', selected: 'house.fill' },
   diary: { icon: 'book', selected: 'book.fill' },
@@ -21,7 +21,8 @@ const TAB_ICONS: Record<string, { icon: SFSymbol; selected: SFSymbol }> = {
 };
 
 const BAR_PADDING = 4;
-const ICON_SIZE = 18;
+/** Tab icons are 26 pt in the line set (lists 24, chips 16). */
+const ICON_SIZE = 26;
 
 /**
  * Web tabs (Metro picks this file for web; iOS keeps NativeTabs in _layout.tsx).
@@ -128,9 +129,10 @@ type TabItemProps = {
 function TabItem({ ref, label, icon, focused, onPress, onLongPress, onKeyDown }: TabItemProps) {
   const { colors } = useTheme();
   const ring = useFocusRing(colors.tint, 0);
-  // Selected: accent text on `--fill` laid over the opaque glass color, so it keeps ≥ 4.5:1
-  // (dark 6.5:1, light 5.7:1) whatever scrolls under the bar. Others: label color (≥ 6.7:1).
-  const fg = focused ? colors.tintText : colors.label;
+  // UI-01 FR-3: no pill behind the selected tab – a solid mint icon and a bold label instead.
+  // Labels stay `label` (≥ 6.7:1 on the glass even over a white / black photo); the mint icon keeps
+  // ≥ 3:1 there (dark 4.1:1, light 3.2:1 worst case) and far more over the page itself.
+  const iconColor = focused ? colors.tintText : colors.label;
   return (
     <Pressable
       ref={ref}
@@ -143,15 +145,11 @@ function TabItem({ ref, label, icon, focused, onPress, onLongPress, onKeyDown }:
       onFocus={ring.onFocus}
       onBlur={ring.onBlur}
       onKeyDown={onKeyDown}
-      style={({ pressed }) => [
-        styles.item,
-        focused ? { backgroundColor: colors.glassSolid } : null,
-        pressed && !focused ? styles.pressed : null,
-        ring.style,
-      ]}>
-      {focused ? <View style={[styles.selectedFill, { backgroundColor: colors.fill }]} /> : null}
-      {icon ? <SymbolIcon name={icon} size={ICON_SIZE} color={fg} /> : null}
-      <Text variant="caption" weight={focused ? '600' : '500'} color={fg} numberOfLines={1} style={styles.label}>
+      style={({ pressed }) => [styles.item, pressed && !focused ? styles.pressed : null, ring.style]}>
+      {icon ? (
+        <LineIcon name={icon} size={ICON_SIZE} color={iconColor} variant={focused ? 'filled' : 'outline'} />
+      ) : null}
+      <Text variant="caption" weight={focused ? '700' : '500'} color="label" numberOfLines={1} style={styles.label}>
         {label}
       </Text>
     </Pressable>
@@ -176,15 +174,7 @@ const styles = StyleSheet.create({
     borderRadius: WEB_TAB_BAR.height / 2 - BAR_PADDING,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 2,
-  },
-  selectedFill: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    borderRadius: WEB_TAB_BAR.height / 2 - BAR_PADDING,
+    gap: 3,
   },
   pressed: { opacity: 0.6 },
   label: { fontSize: 10, lineHeight: 12 },

@@ -38,6 +38,15 @@ describe('redoPrefill', () => {
     });
   });
 
+  it('recomp: experience from the profile, the saved deadline and "Cấp tốc"', () => {
+    const out = redoPrefill({
+      ...source,
+      profile: { ...source.profile!, experience_level: 'advanced' },
+      goal: { goal_type: 'recomp', pace: 'hard', target_weight_kg: 66, target_date: '2027-03-01' },
+    });
+    expect(out).toMatchObject({ experience: 'advanced', targetDate: '2027-03-01', choices: { goal: 'recomp', pace: 'hard' } });
+  });
+
   it('maintaining has no pace answer', () => {
     const out = redoPrefill({ ...source, goal: { goal_type: 'maintain', pace: 'fast', target_weight_kg: null } });
     expect(out.choices).not.toHaveProperty('pace');

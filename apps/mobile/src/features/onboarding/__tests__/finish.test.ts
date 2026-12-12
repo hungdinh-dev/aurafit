@@ -84,6 +84,26 @@ describe('buildFinishPayload', () => {
     expect(payload({ draft: completeDraft({ choices: { ...base.choices, pace: 'fast' } }) }).goal.pace).toBe('fast');
   });
 
+  it('recomp saves the experience and a deadline (NUT-17/18)', () => {
+    const base = completeDraft();
+    const p = payload({
+      draft: completeDraft({ choices: { ...base.choices, goal: 'recomp', pace: 'hard' }, experience: 'intermediate', targetDate: '2027-04-11' }),
+    });
+    expect(p.profile.experience_level).toBe('intermediate');
+    expect(p.goal).toEqual({ goal_type: 'recomp', pace: 'hard', target_weight_kg: 56, effective_from: TODAY, target_date: '2027-04-11' });
+    expect(p.targets.explanation).toMatchObject({ goal: 'recomp', proteinGPerKg: 2.2, resolvedPace: 'hard' });
+    expect(p.response.answers).toMatchObject({
+      goal: 'recomp',
+      experience: 'intermediate',
+      target: { target_weight_kg: 56, target_date: '2027-04-11' },
+    });
+  });
+
+  it('no deadline, no target_date key (saving never depends on the new column)', () => {
+    expect(payload().goal).not.toHaveProperty('target_date');
+    expect(payload().profile).not.toHaveProperty('experience_level');
+  });
+
   it('refuses an unfinished survey', () => {
     expect(buildFinishPayload(input({ draft: emptyDraft() }))).toEqual({ ok: false, error: 'incomplete' });
     expect(buildFinishPayload(input({ draft: completeDraft({ done: ['focus'] }) }))).toEqual({ ok: false, error: 'incomplete' });

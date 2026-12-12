@@ -1,21 +1,29 @@
 import {
   checkTargetWeight,
+  deadlineChoiceOf,
+  deadlineForChoice,
+  deadlineIssue,
+  deadlineNeed,
   defaultTargetKg,
   defaultsFor,
+  effectiveExperience,
   effectiveFreeDays,
   effectivePace,
   effectiveStrictness,
+  effectiveTargetDate,
   effectiveTargetKg,
   emptyDraft,
+  hardAvailable,
   firstUnanswered,
   isAnswered,
   isSurveyComplete,
   isValueValid,
   minHealthyWeightKg,
   neighbours,
-  paceInfo,
   resumeHref,
   sectionProgress,
+  surveyPlan,
+  surveyPlanInput,
   surveyTargets,
   trainingValid,
   visibleFor,
@@ -175,19 +183,87 @@ describe('effective values', () => {
   });
 });
 
-describe('pace hints (Q9)', () => {
-  it('gives kg/week and a goal date from core', () => {
-    const info = paceInfo({ goal: 'lose_fat', pace: 'medium', sex: 'female', weightKg: 62, heightCm: 160, targetKg: 56, today: TODAY });
-    expect(Math.abs(info.kgPerWeek)).toBeCloseTo(0.5);
-    expect(info.date).not.toBeNull();
-    expect(info.date! > TODAY).toBe(true);
-    expect(info.autoReason).toBeNull();
+describe('recomp + experience (NUT-18)', () => {
+  const recomp = (patch = {}) => completeDraft({ choices: { ...completeDraft().choices, goal: 'recomp' }, ...patch });
+
+  it('the goal answer needs the weight-training experience', () => {
+    expect(isValueValid(question('goal'), recomp(), TODAY)).toBe(false);
+    expect(isValueValid(question('goal'), recomp({ experience: 'intermediate' }), TODAY)).toBe(true);
+    expect(isValueValid(question('goal'), completeDraft({ experience: null }), TODAY)).toBe(true);
   });
 
-  it('auto explains its choice; no target → no date', () => {
-    const info = paceInfo({ goal: 'lose_fat', pace: 'auto', sex: 'female', weightKg: 62, heightCm: 160, targetKg: null, today: TODAY });
-    expect(info.resolved).not.toBeNull();
-    expect(info.autoReason).not.toBeNull();
-    expect(info.date).toBeNull();
+  it('experience only counts with recomp; recomp targets a lower weight like fat loss', () => {
+    expect(effectiveExperience(recomp({ experience: 'advanced' }))).toBe('advanced');
+    expect(effectiveExperience(completeDraft({ experience: 'advanced' }))).toBeNull();
+    expect(checkTargetWeight({ goal: 'recomp', weightKg: 62, heightCm: 160, targetKg: 63 }).issue).toBe('not_lower');
+  });
+
+  it('"App quyết" follows the experience (BR-6) and protein is 2.2 g/kg', () => {
+    const auto = (experience: 'beginner' | 'advanced') =>
+      surveyTargets(ALL, recomp({ experience, choices: { ...recomp().choices, pace: 'auto' } }), TODAY).result!.explanation;
+    expect(auto('beginner').resolvedPace).toBe('medium');
+    expect(auto('advanced').resolvedPace).toBe('slow');
+    expect(auto('advanced').proteinGPerKg).toBe(2.2);
+  });
+});
+
+describe('deadline (NUT-17 FR-3)', () => {
+  it('chips map to dates and back', () => {
+    expect(deadlineForChoice('none', TODAY)).toBeNull();
+    expect(deadlineForChoice('2', TODAY)).toBe('2027-02-11');
+    expect(deadlineChoiceOf({ targetDate: '2027-02-11' }, TODAY)).toBe('2');
+    expect(deadlineChoiceOf({ targetDate: null }, TODAY)).toBe('none');
+    const custom = deadlineForChoice('custom', TODAY)!;
+    expect(custom).toBe('2027-03-26'); // 15 weeks
+    expect(deadlineChoiceOf({ targetDate: custom }, TODAY)).toBe('custom');
+  });
+
+  it('a deadline is 2 weeks to 2 years away, otherwise the target answer is invalid', () => {
+    expect(deadlineIssue('2026-12-20', TODAY)).toBe('too_soon');
+    expect(deadlineIssue('2029-01-01', TODAY)).toBe('too_far');
+    expect(deadlineIssue('2027-02-11', TODAY)).toBeNull();
+    expect(isValueValid(question('target'), completeDraft({ targetDate: '2026-12-01' }), TODAY)).toBe(false);
+    expect(isValueValid(question('target'), completeDraft({ targetDate: '2027-02-11' }), TODAY)).toBe(true);
+  });
+
+  it('shows the rate it needs and is saved only with a valid target', () => {
+    // 62 → 56 kg in 62 days: 0.68 kg/week = 1.09 %/week, faster than the 1 % limit
+    const need = deadlineNeed(completeDraft({ targetDate: '2027-02-11' }), TODAY)!;
+    expect(need.kgPerWeek).toBeCloseTo(0.677, 3);
+    expect(need.status).toBe('over');
+    expect(deadlineNeed(completeDraft({ targetDate: '2027-06-11' }), TODAY)!.status).toBe('easy');
+    const d = completeDraft({ targetDate: '2027-06-11' });
+    expect(effectiveTargetDate(visibleFor(ALL, d), d, TODAY)).toBe('2027-06-11');
+    const skipped = completeDraft({ targetDate: '2027-06-11', targetSkipped: true });
+    expect(effectiveTargetDate(visibleFor(ALL, skipped), skipped, TODAY)).toBeNull();
+  });
+});
+
+describe('pace (Q9, NUT-17)', () => {
+  it('"Cấp tốc" needs fat loss and BMI ≥ 23; otherwise the answer is invalid and saves as fast', () => {
+    const hard = completeDraft({ choices: { ...completeDraft().choices, pace: 'hard' } }); // BMI 24.2
+    expect(hardAvailable(hard)).toBe(true);
+    expect(isValueValid(question('pace'), hard, TODAY)).toBe(true);
+    const lean = { ...hard, weightKg: 56, targetWeightKg: 52 }; // BMI 21.9
+    expect(hardAvailable(lean)).toBe(false);
+    expect(isValueValid(question('pace'), lean, TODAY)).toBe(false);
+    expect(effectivePace(visibleFor(ALL, lean), lean)).toBe('fast');
+    const gain = { ...hard, choices: { ...hard.choices, goal: 'gain_muscle' }, targetWeightKg: 65 };
+    expect(hardAvailable(gain)).toBe(false);
+  });
+
+  it('the plan uses the target, the deadline and the chosen pace', () => {
+    const d = completeDraft({ targetDate: '2027-02-11' });
+    const input = surveyPlanInput(ALL, d, TODAY)!;
+    expect(input).toMatchObject({ goal: 'lose_fat', pace: 'medium', startDate: TODAY, targetWeightKg: 56, targetDate: '2027-02-11' });
+    const plan = surveyPlan(ALL, d, TODAY)!;
+    expect(plan.kcal).toBe(surveyTargets(ALL, d, TODAY).result!.targets.kcal);
+    expect(plan.eta! > TODAY).toBe(true);
+    expect(plan.deadline).toMatchObject({ status: 'over', meets: false });
+    // 0.5 % of 62 kg = 0.31 kg/week planned (was a flat 0.5 kg before NUT-17)
+    expect(plan.result.explanation.plannedKgPerWeek).toBeCloseTo(-0.31, 3);
+    const hard = surveyPlan(ALL, d, TODAY, 'hard')!;
+    expect(hard.kcal).toBeLessThan(plan.kcal);
+    expect(surveyPlan(ALL, { ...d, heightCm: null }, TODAY)).toBeNull();
   });
 });

@@ -1,0 +1,281 @@
+{
+  "title": "Kế hoạch chi tiết",
+  "eyebrow": "Từ câu trả lời của bạn",
+  "edit": "Sửa",
+  "loading": "Đang tính kế hoạch…",
+  "entry": "Kế hoạch chi tiết",
+  "empty": {
+    "title": "Chưa đủ dữ liệu để lập kế hoạch",
+    "text": "Làm khảo sát ngắn để app biết cơ thể và mục tiêu của bạn.",
+    "cta": "Làm khảo sát"
+  },
+  "goals": {
+    "lose_fat": "Giảm mỡ",
+    "recomp": "Giảm mỡ, tăng cơ",
+    "maintain": "Giữ cân",
+    "gain_muscle": "Tăng cơ"
+  },
+  "paces": {
+    "slow": "Nhẹ",
+    "medium": "Vừa",
+    "fast": "Nhanh",
+    "hard": "Cấp tốc"
+  },
+  "inputs": {
+    "a11y": "Dữ liệu đầu vào: {{list}}",
+    "sexAge": {
+      "male": "Nam · {{age}} tuổi",
+      "female": "Nữ · {{age}} tuổi"
+    },
+    "size": "{{height}} cm · {{weight}} kg",
+    "activity": {
+      "sedentary": "Ít vận động",
+      "light": "Vận động nhẹ",
+      "moderate": "Vận động vừa",
+      "active": "Vận động nhiều",
+      "very_active": "Vận động rất nhiều"
+    },
+    "experience": {
+      "beginner": "Mới tập tạ",
+      "intermediate": "Tập tạ lại",
+      "advanced": "Tập tạ trên 1 năm"
+    },
+    "target": "Đích {{kg}} kg",
+    "keep": "Giữ {{kg}} kg",
+    "noTarget": "Chưa đặt cân đích",
+    "deadline": "Hạn {{date}}",
+    "noDeadline": "Không đặt hạn"
+  },
+  "summary": {
+    "mode": "{{pace}} · {{pct}} %/tuần",
+    "modeAuto": "App quyết: {{pace}} · {{pct}} %/tuần",
+    "noDeficit": "Không thâm hụt",
+    "fromTo": "{{from}} → {{to}} kg",
+    "keep": "Giữ {{kg}} kg",
+    "now": "{{kg}} kg",
+    "eta_other": "Về đích khoảng {{date}} · {{count}} tuần",
+    "noEta": "Đặt cân đích để app tính ngày về đích.",
+    "maintainLine": "Ăn quanh {{kcal}} kcal mỗi ngày.",
+    "deadlineMet_other": "Kịp hạn {{date}}, còn dư {{count}} ngày.",
+    "deadlineLate_other": "Trễ {{count}} ngày so với hạn {{date}}.",
+    "deadlineOver": "Kịp hạn cần {{pct}} %/tuần, vượt giới hạn an toàn 1 %.",
+    "deadlineFloor": "Kịp hạn cần {{pct}} %/tuần, nhưng mức ăn đã chạm sàn an toàn {{kcal}} kcal nên không nhanh hơn được.",
+    "deadlineFaster": "Kịp hạn cần {{pct}} %/tuần: chọn tốc độ nhanh hơn.",
+    "stats": {
+      "kcal": "kcal mỗi ngày",
+      "kg": "kg mỗi tuần",
+      "protein": "đạm mỗi ngày"
+    },
+    "grams": "{{g}} g"
+  },
+  "compare": {
+    "title": "So sánh tốc độ",
+    "a11y": "Tốc độ của kế hoạch",
+    "line": "{{kcal}} kcal · {{rate}} kg/tuần",
+    "eta": "~{{date}}",
+    "onTime": "Kịp hạn",
+    "late_other": "Trễ {{count}} ngày",
+    "hardLocked": "Cấp tốc chưa mở: cần BMI từ 23."
+  },
+  "chart": {
+    "title": "Cân nặng dự kiến",
+    "range": "Có thể về đích trong khoảng {{early}} – {{late}}, tuỳ mức bạn theo kịp.",
+    "keep": "Giữ quanh {{kg}} kg.",
+    "noTarget": "Đường cân theo tốc độ hiện tại. Đặt cân đích để thấy ngày về đích.",
+    "a11y": "Ước tính từ {{from}} kg hôm nay về {{to}} kg khoảng {{date}}",
+    "a11yDeadline": "Ước tính từ {{from}} kg hôm nay về {{to}} kg khoảng {{date}}, hạn {{deadline}}",
+    "today": "Hôm nay",
+    "deadline": "Hạn {{date}}",
+    "eta": "{{kg}} kg · ~{{date}}",
+    "kg": "{{kg}}",
+    "week": "T{{n}}",
+    "note": "Tuần đầu thường giảm nhanh hơn do mất nước và glycogen. Mỗi tuần app vẽ lại theo cân xu hướng thật, không theo quy tắc 7.700 kcal/kg cố định."
+  },
+  "eat": {
+    "title": "Mỗi ngày ăn",
+    "bmr": "BMR – đốt khi nghỉ",
+    "bmrWhyMale": "Mifflin-St Jeor: 10 × {{w}} + 6,25 × {{h}} − 5 × {{age}} + 5.",
+    "bmrWhyFemale": "Mifflin-St Jeor: 10 × {{w}} + 6,25 × {{h}} − 5 × {{age}} − 161.",
+    "tdee": "Vận động × {{factor}} → TDEE",
+    "tdeeWhy": "Mức ăn để giữ cân. Sau 2–3 tuần app thay bằng TDEE đo từ cân xu hướng và nhật ký ăn, mỗi tuần chỉnh tối đa ±150 kcal.",
+    "tdeeProvided": "TDEE hiện tại",
+    "tdeeProvidedWhy": "Đã chỉnh theo cân xu hướng và nhật ký ăn của bạn, mỗi tuần tối đa ±150 kcal.",
+    "deficit": "Thâm hụt theo tốc độ",
+    "surplus": "Dư calo theo tốc độ",
+    "deltaWhy": "{{pct}} % × {{w}} kg = {{kg}} kg/tuần × 7.700 kcal ÷ 7 ngày ≈ {{kcal}} kcal.",
+    "caps": {
+      "tdee_share": "Đã giới hạn ở 25 % TDEE.",
+      "max_kcal": "Đã giới hạn ở 1.000 kcal.",
+      "surplus_share": "Đã giới hạn ở 20 % TDEE."
+    },
+    "floorReal": "Chạm sàn nên thực tế chỉ {{kcal}} kcal.",
+    "rounded": "Mục tiêu ngày làm tròn đến 10 kcal nên còn {{kcal}} kcal.",
+    "none": "Không thâm hụt",
+    "noneWhy": "Giữ cân: ăn quanh mức TDEE.",
+    "target": "Mục tiêu mỗi ngày",
+    "targetWhyLoss": "Không thấp hơn sàn {{floor}} kcal: lấy số lớn hơn giữa BMR và {{min}} kcal.",
+    "atFloor": "Đang chạm sàn.",
+    "targetWhyOther": "Làm tròn đến 10 kcal.",
+    "ops": {
+      "minus": "−",
+      "plus": "+",
+      "equals": "=",
+      "same": "±"
+    }
+  },
+  "macros": {
+    "title": "Đạm, béo, carb",
+    "protein": "Đạm",
+    "carb": "Carb",
+    "fat": "Béo",
+    "amount": "{{g}} g · {{kcal}} kcal",
+    "proteinWhy": "{{gkg}} g/kg × {{ref}} kg. Chia 4 bữa, mỗi bữa ~{{meal}} g.",
+    "proteinWhyRef": "{{gkg}} g/kg × {{ref}} kg (cân tham chiếu BMI 25). Chia 4 bữa, mỗi bữa ~{{meal}} g.",
+    "carbWhy": "Phần calo còn lại. Ăn nhiều hơn vào bữa quanh buổi tập.",
+    "fatWhy": "Ít nhất 0,6 g/kg, khoảng 25 % calo.",
+    "fiber": "Chất xơ ≥ {{g}} g",
+    "sugar": "Đường thêm ≤ {{g}} g"
+  },
+  "muscle": {
+    "title": "Kỳ vọng về cơ",
+    "labels": {
+      "keep": "Giữ cơ",
+      "keep_hard": "Giữ cơ (khó tăng cơ)",
+      "recomp": "Giảm mỡ, tăng cơ",
+      "recomp_slow": "Giảm mỡ, tăng cơ chậm",
+      "gain": "Tăng cơ",
+      "maintain": "Giữ vóc dáng"
+    },
+    "notes": {
+      "keep": "Đủ đạm và tập tạ đều để phần giảm chủ yếu là mỡ.",
+      "keep_hard": "Ở tốc độ trên 0,5 %/tuần, mục tiêu thực tế là giữ cơ và sức mạnh. Muốn tăng cơ, chọn Vừa hoặc Nhẹ.",
+      "recomp": "Người mới hoặc tập lại có lợi thế: thâm hụt nhẹ vẫn tăng được cơ nếu tập tạ đều và đủ đạm.",
+      "recomp_slow": "Người tập lâu năm tăng cơ chậm hơn khi thâm hụt; đo vòng eo và mức tạ thay vì chỉ nhìn cân.",
+      "gain": "Dư calo nhẹ cùng tập tạ tăng dần mức tạ.",
+      "maintain": "Ăn quanh mức TDEE, có thể tăng cơ chậm nếu tập tạ đều."
+    },
+    "study": "Ở người tập tạ: giảm 0,7 %/tuần thì cơ tăng khoảng 2 %, giảm 1,4 %/tuần thì cơ gần như không đổi. Sau 12 tháng hai nhóm như nhau."
+  },
+  "musts": {
+    "titleLoss": "Để phần giảm là mỡ, không phải cơ",
+    "titleGain": "Để phần tăng chủ yếu là cơ",
+    "titleMaintain": "Để giữ cơ và vóc dáng",
+    "train_other": "Tập tạ ít nhất {{count}} buổi/tuần",
+    "trainWhy": "Giữ hoặc tăng mức tạ ở các bài chính. Tạ tụt là dấu hiệu đang mất cơ.",
+    "protein": "Đủ {{g}} g đạm mỗi ngày",
+    "proteinWhy": "Mỗi bữa 20–40 g, cách nhau 3–4 giờ.",
+    "sleep": "Ngủ 7–9 giờ",
+    "sleepWhyLoss": "Ngủ ít làm đói hơn và hồi phục kém khi đang thâm hụt.",
+    "sleepWhyOther": "Ngủ đủ giúp hồi phục và tăng cơ tốt hơn.",
+    "move": "Giữ đi lại hằng ngày như cũ",
+    "moveWhyLoss": "Thâm hụt lớn dễ khiến người ta ngồi nhiều hơn mà không nhận ra.",
+    "moveWhyOther": "Đi lại đều giúp cân và mức ăn ổn định."
+  },
+  "active": {
+    "title": "Ngày vận động nhiều",
+    "badge": "Đề xuất",
+    "introGym_other": "{{kcal}} kcal đã gồm vận động thường ngày (tạ {{count}} buổi/tuần ≈ {{usual}} kcal/ngày). Ngày tập nhiều hơn, app cộng 50 % phần vượt, tối đa 500 kcal, dồn vào carb.",
+    "introOther_other": "{{kcal}} kcal đã gồm vận động thường ngày (tập {{count}} buổi/tuần ≈ {{usual}} kcal/ngày). Ngày tập nhiều hơn, app cộng 50 % phần vượt, tối đa 500 kcal, dồn vào carb.",
+    "introNone": "Bạn chưa có lịch tập nên {{kcal}} kcal chưa tính buổi tập nào. Ngày có tập, app cộng 50 % calo buổi tập, tối đa 500 kcal, dồn vào carb. Sau 2 tuần ghi chép, app dùng mức vận động thật của bạn.",
+    "days": {
+      "gym": "Tạ 60 phút",
+      "run10": "Chạy 10 km",
+      "cycle20": "Đạp 20 km",
+      "cycle60": "Đạp 60 km"
+    },
+    "burn": "{{kcal}} kcal vận động",
+    "bonus": "+{{kcal}} kcal",
+    "noBonus": "Không cộng",
+    "note": "Calo buổi tập luôn trừ phần cơ thể vẫn đốt khi nghỉ. Không cộng hết vì đồng hồ đo sai 27–93 % và cơ thể tự bù khoảng 28 %."
+  },
+  "track": {
+    "title": "Theo dõi và điều chỉnh",
+    "morning": "Mỗi sáng",
+    "morningWhat": "Cân sau khi thức dậy, ít nhất 4 lần/tuần. App dùng cân xu hướng, không dùng một lần cân.",
+    "daily": "Mỗi ngày",
+    "dailyWhat": "Ghi bữa ăn. Ngày không ghi không bị tính là 0 kcal.",
+    "weekly": "Chủ nhật",
+    "weeklyWhat": "Check-in: TDEE chỉnh theo dữ liệu thật, mục tiêu đổi theo và có giải thích vì sao.",
+    "biweekly": "2 tuần/lần",
+    "biweeklyWhat": "Đo vòng eo.",
+    "biweeklyWhatRecomp": "Đo vòng eo và chụp ảnh. Khi vừa giảm mỡ vừa tăng cơ, cân có thể đứng yên.",
+    "triggersTitle": "App tự đổi kế hoạch khi",
+    "fastLoss": "Giảm nhanh hơn 1 %/tuần 2 tuần liền → ăn thêm.",
+    "strength": "Mức tạ tụt 2 tuần liền → đề nghị chậm lại một mức.",
+    "logging": "Ghi đủ dưới 60 % số ngày → hạ tốc độ, nhắc ghi bữa.",
+    "hardBreak": "Cấp tốc đủ 12 tuần → 2 tuần ăn mức giữ cân."
+  },
+  "phases": {
+    "title": "Lộ trình",
+    "weeks": "Tuần {{from}}–{{to}}",
+    "week": "Tuần {{from}}",
+    "fromWeek": "Từ tuần {{from}}",
+    "weekly": "Hằng tuần",
+    "deficitTitle": "{{pace}} · thâm hụt {{kcal}} kcal",
+    "surplusTitle": "{{pace}} · dư {{kcal}} kcal",
+    "paceDesc": "{{kcal}} kcal/ngày, {{rate}} kg/tuần ({{pct}} %).",
+    "openDesc": "{{kcal}} kcal/ngày, {{rate}} kg/tuần ({{pct}} %). Đặt cân đích để app tính lúc dừng.",
+    "hardTitle": "Cấp tốc",
+    "hardDesc": "{{kcal}} kcal/ngày, {{rate}} kg/tuần.",
+    "breakTitle": "Nghỉ ăn kiêng",
+    "breakDesc": "Ăn ở mức giữ cân (~{{kcal}} kcal) để hồi sức.",
+    "continueTitle": "Tiếp tục ở mức Vừa",
+    "continueDesc": "{{kcal}} kcal/ngày đến khi về đích.",
+    "reverseTitle": "Về mức giữ cân",
+    "reverseDesc": "Tăng dần ăn lên ~{{kcal}} kcal trong 2 tuần để giữ kết quả.",
+    "maintainTitle": "Giữ cân",
+    "maintainDesc": "Ăn quanh {{kcal}} kcal, app theo dõi cân xu hướng."
+  },
+  "safety": {
+    "title": "Giới hạn an toàn",
+    "rate": "Tốc độ ≤ 1 % cân nặng/tuần",
+    "deficit_kcal": "Thâm hụt ≤ 1.000 kcal/ngày",
+    "deficit_share": "Thâm hụt ≤ 25 % TDEE",
+    "deficit_shareNote": "Chỉ Cấp tốc được phép vượt",
+    "floor": "Không dưới sàn {{kcal}} kcal",
+    "floorNote": "Đang chạm sàn, về đích chậm hơn tốc độ chọn",
+    "target_bmi": "BMI ở cân đích ≥ 18,5",
+    "hard_weeks": "Cấp tốc ≤ 12 tuần liền",
+    "hard_weeksNote": "Có 2 tuần nghỉ ăn kiêng giữa chừng",
+    "surplus_share": "Dư calo ≤ 20 % TDEE",
+    "gain_rate": "Tăng ≤ 0,5 % cân nặng/tuần",
+    "maintain": "Ăn quanh mức TDEE",
+    "pct": "{{v}} %",
+    "plain": "{{v}}",
+    "weeks_other": "{{count}} tuần",
+    "ok": "Đạt",
+    "warn": "Cần chú ý"
+  },
+  "sources": {
+    "title": "Nguồn",
+    "ref": "[{{n}}]",
+    "open": "Mở nguồn {{n}}: {{title}}",
+    "uses": {
+      "mifflin": "công thức BMR",
+      "frankenfield": "độ chính xác công thức BMR",
+      "fao": "hệ số vận động",
+      "hall": "7.700 kcal/kg và thích nghi của cơ thể",
+      "helms": "tốc độ 0,5–1 %/tuần, đạm khi thâm hụt",
+      "garthe": "0,7 so với 1,4 %/tuần",
+      "morton": "đạm và tăng cơ",
+      "jager": "đạm và chia bữa",
+      "iom": "chất béo 20–35 %, chất xơ",
+      "who": "đường thêm ≤ 10 %",
+      "nhlbi": "sàn 1.200 / 1.500 kcal",
+      "byrne": "nghỉ ăn kiêng",
+      "devices": "calo vận động từ đồng hồ, bù năng lượng",
+      "hacker": "cân nặng xu hướng"
+    }
+  },
+  "disclaimer": "Kế hoạch là ước tính từ công thức, không thay lời khuyên của bác sĩ hay chuyên gia dinh dưỡng. Đang mang thai, có bệnh mạn tính hoặc từng rối loạn ăn uống: hỏi bác sĩ trước khi ăn thâm hụt.",
+  "cta": {
+    "start": "Bắt đầu kế hoạch",
+    "backToSurvey": "Quay lại khảo sát",
+    "editAnswers": "Sửa câu trả lời",
+    "apply": "Áp dụng kế hoạch này",
+    "applied": "Đã áp dụng. Mục tiêu mới tính từ hôm nay.",
+    "applyError": "Chưa lưu được kế hoạch. Thử lại sau.",
+    "redo": "Làm lại khảo sát",
+    "current": "Mục tiêu đang dùng: {{kcal}} kcal/ngày. Kế hoạch này tính tốc độ theo % cân nặng nên khác một chút. Bấm Áp dụng để dùng số mới."
+  }
+}

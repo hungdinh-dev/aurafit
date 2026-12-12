@@ -14,10 +14,17 @@ export type TdeeInputs = {
   /** "Tôi biết % mỡ cơ thể" switch. */
   knowsBodyFat: boolean;
   bodyFatPct: number;
-  goal: nutrition.GoalType;
-  pace: nutrition.ResolvedPace;
+  goal: ToolGoal;
+  pace: ToolPace;
   targetWeightKg: number;
 };
+
+/**
+ * The calculator offers the three classic goals and paces only: "Giảm mỡ, tăng cơ" (recomp) and
+ * "Cấp tốc" (hard) need the full survey (experience, deadline, safety checks – NUT-17).
+ */
+export type ToolGoal = Exclude<nutrition.GoalType, 'recomp'>;
+export type ToolPace = Exclude<nutrition.ResolvedPace, 'hard'>;
 
 export const ACTIVITY_LEVELS: readonly nutrition.ActivityLevel[] = [
   'sedentary',
@@ -32,8 +39,8 @@ export function needsActivityConfirmation(level: nutrition.ActivityLevel): boole
   return nutrition.ACTIVITY_FACTORS[level] >= 1.725;
 }
 
-export const GOALS: readonly nutrition.GoalType[] = ['lose_fat', 'maintain', 'gain_muscle'];
-export const PACES: readonly nutrition.ResolvedPace[] = ['slow', 'medium', 'fast'];
+export const GOALS: readonly ToolGoal[] = ['lose_fat', 'maintain', 'gain_muscle'];
+export const PACES: readonly ToolPace[] = ['slow', 'medium', 'fast'];
 
 /** Stepper / input limits: body ranges of `nutrition.validateBodyProfile`, body fat of the calculator. */
 export const LIMITS = {
@@ -89,8 +96,8 @@ export type TdeePrefill = {
 const isSex = (v: unknown): v is nutrition.Sex => v === 'male' || v === 'female';
 const isActivity = (v: unknown): v is nutrition.ActivityLevel =>
   typeof v === 'string' && (ACTIVITY_LEVELS as readonly string[]).includes(v);
-const isGoal = (v: unknown): v is nutrition.GoalType => typeof v === 'string' && (GOALS as readonly string[]).includes(v);
-const isPace = (v: unknown): v is nutrition.ResolvedPace =>
+const isGoal = (v: unknown): v is ToolGoal => typeof v === 'string' && (GOALS as readonly string[]).includes(v);
+const isPace = (v: unknown): v is ToolPace =>
   typeof v === 'string' && (PACES as readonly string[]).includes(v);
 
 /** Parses "74,5" or "74.5"; `null` when not a number. */
@@ -152,7 +159,7 @@ export function prefillFromProfile(input: {
             ? profile.experience_level
             : null,
       });
-      if (resolved.pace) values.pace = resolved.pace;
+      if (isPace(resolved.pace)) values.pace = resolved.pace;
     }
     const target = goal.target_weight_kg == null ? NaN : Number(goal.target_weight_kg);
     if (Number.isFinite(target)) values.targetWeightKg = clamp(roundTo(target, 0.5), LIMITS.target.min, LIMITS.target.max);
@@ -174,7 +181,7 @@ export function prefillFromProfile(input: {
  * 5 kg below (never below the BMI 18.5 weight) for fat loss, 3 kg above for muscle gain.
  */
 export function targetWeightFor(
-  goal: nutrition.GoalType,
+  goal: ToolGoal,
   weightKg: number,
   heightCm: number,
   candidate?: number | null,
@@ -207,7 +214,7 @@ export function resolveInputs(edits: Partial<TdeeInputs>, prefill: Partial<TdeeI
 }
 
 /** Target-weight stepper range for a goal (always on the goal's side of the current weight). */
-export function targetLimits(goal: nutrition.GoalType, weightKg: number): { min: number; max: number } {
+export function targetLimits(goal: ToolGoal, weightKg: number): { min: number; max: number } {
   const below = Math.floor((weightKg - 0.5) * 2) / 2;
   const above = Math.ceil((weightKg + 0.5) * 2) / 2;
   if (goal === 'lose_fat') return { min: LIMITS.target.min, max: Math.max(LIMITS.target.min, below) };
@@ -251,7 +258,7 @@ export function birthDateForAge(age: number, today: string): string {
 }
 
 export type PaceOption = {
-  pace: nutrition.ResolvedPace;
+  pace: ToolPace;
   result: nutrition.CalculatorTargets;
   /** Weeks to the target weight at this pace's effective rate (`null` = not reached). */
   reachWeek: number | null;
@@ -262,9 +269,9 @@ export type TdeeResult = {
   /** Why weight loss is not offered (only for the `lose_fat` goal). */
   blockers: nutrition.LossBlocker[];
   /** Goal the numbers are for: a blocked `lose_fat` falls back to `maintain`. */
-  goal: nutrition.GoalType;
+  goal: ToolGoal;
   /** Pace the numbers are for (`null` for maintain). */
-  pace: nutrition.ResolvedPace | null;
+  pace: ToolPace | null;
   /** One option per pace (slow / medium / fast); empty for maintain. */
   options: PaceOption[];
   selected: nutrition.CalculatorTargets;
@@ -287,7 +294,7 @@ export function computeTdeeResult(inputs: TdeeInputs): TdeeResult {
           energy,
         })
       : [];
-  const goal: nutrition.GoalType = blockers.length > 0 ? 'maintain' : inputs.goal;
+  const goal: ToolGoal = blockers.length > 0 ? 'maintain' : inputs.goal;
   const targetKg = goal === 'maintain' ? null : inputs.targetWeightKg;
 
   const options: PaceOption[] =

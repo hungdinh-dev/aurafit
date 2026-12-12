@@ -1,6 +1,7 @@
-import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { haptics } from './haptics';
+import { PressScale } from './PressScale';
 import { SymbolIcon, type SFSymbol } from './Symbol';
 import { Text } from './Text';
 import { MIN_TOUCH, radii, readableTextOn, spacing } from './theme';
@@ -71,7 +72,7 @@ export function Button({
   const inactive = disabled || loading;
 
   return (
-    <Pressable
+    <PressScale
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? title}
@@ -83,18 +84,19 @@ export function Button({
         haptics.light();
         onPress?.();
       }}
-      style={({ pressed }) => [
+      style={[
         styles.base,
         {
           minHeight: HEIGHT[size],
           paddingHorizontal: size === 'small' ? spacing.md : spacing.xl,
           backgroundColor: bg,
           alignSelf: isBlock ? 'stretch' : 'flex-start',
-          opacity: inactive ? 0.4 : pressed ? 0.7 : 1,
+          opacity: inactive ? 0.4 : 1,
         },
         border ? { borderWidth: StyleSheet.hairlineWidth, borderColor: border } : null,
         style,
-      ]}>
+      ]}
+      pressedStyle={styles.pressed}>
       {loading ? (
         <ActivityIndicator color={fg} />
       ) : (
@@ -112,7 +114,7 @@ export function Button({
           </Text>
         </View>
       )}
-    </Pressable>
+    </PressScale>
   );
 }
 
@@ -122,6 +124,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  pressed: { opacity: 0.7 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

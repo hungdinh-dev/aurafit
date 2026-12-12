@@ -1,9 +1,13 @@
 /**
- * Daily kcal / macro targets (nutrition.md §1, D-013, D-015, NUT-01).
+ * Daily kcal / macro targets (nutrition.md §1, D-013 → NUT-17, D-015, NUT-01).
  *
- *   kcal   = TDEE + pace delta (7,700 kcal/kg ⇒ −0.5 kg/week ≈ −550 kcal/day),
- *            rounded to 10 kcal, never below the safety floor max(BMR, 1,200 F / 1,500 M)
- *   protein 1.6–2.2 g/kg (fat loss takes the high end) · fat ≥ 0.6 g/kg · carb = remainder
+ *   rate   = pace as % of body weight per week (NUT-17 FR-4): lose / recomp 0.25 · 0.5 · 0.75 ·
+ *            1 (`hard`, BMI ≥ 23 only) · gain 0.1 · 0.25 · 0.5
+ *   delta  = rate × weight × 7,700 kcal/kg ÷ 7 (BR-2), capped (BR-3): a deficit ≤ 25 % of TDEE
+ *            (except `hard`) and ≤ 1,000 kcal; a surplus ≤ 20 % of TDEE
+ *   kcal   = TDEE ∓ delta rounded to 10 kcal, never below the safety floor
+ *            max(BMR, 1,200 F / 1,500 M) (BR-4)
+ *   protein 1.6–2.2 g/kg (fat loss and recomp take the high end) · fat ≥ 0.6 g/kg · carb = remainder
  *   added sugar ≤ 10 % kcal · fiber / sodium optional (NUT-12)
  */
 import {
@@ -24,22 +28,62 @@ import type {
   Sex,
 } from './types';
 
-/** Weekly weight change per pace (nutrition.md §1 table), kg/week, unsigned. */
-export const PACE_KG_PER_WEEK: Readonly<
-  Record<Exclude<GoalType, 'maintain'>, Readonly<Record<ResolvedPace, number>>>
-> = {
-  lose_fat: { slow: 0.25, medium: 0.5, fast: 0.75 },
-  gain_muscle: { slow: 0.1, medium: 0.25, fast: 0.4 },
+/**
+ * Weight loss per pace, % of body weight per week (NUT-17 FR-4, replaces D-013's fixed kg).
+ * Helms et al. (JISSN 2014) advise 0.5–1 %/week; Garthe et al. (IJSNEM 2011): 0.7 %/week kept
+ * muscle and strength better than 1.4 %/week. `hard` ("Cấp tốc") is the 1 % ceiling.
+ */
+export const LOSS_PACE_PCT_PER_WEEK: Readonly<Record<ResolvedPace, number>> = {
+  slow: 0.25,
+  medium: 0.5,
+  fast: 0.75,
+  hard: 1,
 };
+
+/**
+ * Weight gain per pace, % of body weight per week (no `hard`: it falls back to `fast`). Aragon's
+ * guideline: ~1–1.5 % BW/month for beginners, 0.5–1 % intermediates, 0.25–0.5 % advanced.
+ */
+export const GAIN_PACE_PCT_PER_WEEK: Readonly<Record<Exclude<ResolvedPace, 'hard'>, number>> = {
+  slow: 0.1,
+  medium: 0.25,
+  fast: 0.5,
+};
+
+/** Both tables by goal (`maintain` has no pace). */
+export const PACE_PCT_PER_WEEK: Readonly<
+  Record<Exclude<GoalType, 'maintain'>, Readonly<Partial<Record<ResolvedPace, number>>>>
+> = {
+  lose_fat: LOSS_PACE_PCT_PER_WEEK,
+  recomp: LOSS_PACE_PCT_PER_WEEK,
+  gain_muscle: GAIN_PACE_PCT_PER_WEEK,
+};
+
+/** BR-3: a planned deficit never exceeds 25 % of TDEE (except `hard`) nor 1,000 kcal/day. */
+export const MAX_DEFICIT_TDEE_SHARE = 0.25;
+export const MAX_DEFICIT_KCAL = 1000;
+/** A planned surplus never exceeds 20 % of TDEE (engine v2; more is mostly fat). */
+export const MAX_SURPLUS_TDEE_SHARE = 0.2;
+/**
+ * BR-5: "Cấp tốc" only opens at BMI ≥ 23 – the WHO "increased risk" cut-off for Asian
+ * populations (Lancet 2004), the same value the auto pace uses.
+ */
+export const HARD_PACE_MIN_BMI = 23;
+
+/** Goals that eat in a deficit (`lose_fat`, `recomp`). */
+export function isLossGoal(goal: GoalType): goal is 'lose_fat' | 'recomp' {
+  return goal === 'lose_fat' || goal === 'recomp';
+}
 
 /**
  * Protein g/kg per goal. Docs: 1.6–2.2 g/kg, fat loss takes the high end. Maintain uses
  * the low end and muscle gain 1.8 – protein needs are lower in a surplus than in a
  * deficit (Morton et al., Br J Sports Med 2018: benefit plateaus ≈1.6 g/kg; Helms et al.,
- * IJSNEM 2014: 2.3–3.1 g/kg FFM in a deficit).
+ * IJSNEM 2014: 2.3–3.1 g/kg FFM in a deficit). Recomp (NUT-18 BR-6) is a deficit: 2.2.
  */
 export const PROTEIN_G_PER_KG: Readonly<Record<GoalType, number>> = {
   lose_fat: 2.2,
+  recomp: 2.2,
   maintain: 1.6,
   gain_muscle: 1.8,
 };
@@ -90,6 +134,8 @@ export type AutoPaceReason =
   | 'experience_unknown'
   | 'low_adherence'
   | 'user_choice'
+  /** `hard` was asked but is not open (BMI < 23 or not a fat-loss goal): `fast` instead. */
+  | 'hard_locked'
   | 'maintain';
 
 export interface PaceInput {
@@ -110,7 +156,7 @@ export interface PaceResolution {
   reasons: AutoPaceReason[];
 }
 
-const SLOWER: Readonly<Record<ResolvedPace, ResolvedPace>> = { fast: 'medium', medium: 'slow', slow: 'slow' };
+const SLOWER: Readonly<Record<ResolvedPace, ResolvedPace>> = { hard: 'fast', fast: 'medium', medium: 'slow', slow: 'slow' };
 
 /** Body-fat cut-offs (ACE classification: "obese" ≥ 25 % men / ≥ 32 % women; "fitness" upper bound ~17 % / ~24 %). */
 const BF_HIGH: Readonly<Record<Sex | 'unknown', number>> = { male: 25, female: 32, unknown: 28.5 };
@@ -120,19 +166,40 @@ const BMI_HIGH = 27.5;
 const BMI_LOW = 23;
 const LOW_ADHERENCE = 0.6;
 
+/** BR-5: "Cấp tốc" is open for fat-loss goals (lose / recomp) at BMI ≥ 23. */
+export function hardPaceAllowed(input: { goal: GoalType; weightKg: number; heightCm: number }): boolean {
+  return isLossGoal(input.goal) && bmiOf(input.weightKg, input.heightCm) >= HARD_PACE_MIN_BMI;
+}
+
 /**
  * Resolves `auto` pace ("Để app quyết định", nutrition.md §1):
  * - fat loss: by body-fat % (falls back to Asian BMI cut-offs when unknown) → faster when
  *   there is more fat to lose (Helms et al. 2014 recommend 0.5–1 % BW/week, slower when
  *   lean); one step slower when recent adherence < 60 %.
+ * - recomp (NUT-18 BR-6): new or returning lifters `medium`, trained > 1 year (`advanced`) `slow`.
  * - muscle gain: by training experience – beginner `medium`, intermediate / advanced `slow`
  *   (Aragon's guideline: ~1–1.5 % BW/month for beginners, 0.5–1 % intermediates,
  *   0.25–0.5 % advanced); unknown experience treated as beginner (onboarding asks it later).
- * Explicit user choices are returned unchanged.
+ * Explicit user choices are returned unchanged, except `hard` where it is not open
+ * ({@link hardPaceAllowed}): `fast` with reason `hard_locked`.
  */
 export function resolvePace(input: PaceInput): PaceResolution {
   if (input.goal === 'maintain') return { pace: null, reasons: ['maintain'] };
+  if (input.pace === 'hard' && !hardPaceAllowed(input)) return { pace: 'fast', reasons: ['hard_locked'] };
   if (input.pace !== 'auto') return { pace: input.pace, reasons: ['user_choice'] };
+
+  if (input.goal === 'recomp') {
+    switch (input.experience) {
+      case 'advanced':
+        return { pace: 'slow', reasons: ['experience_advanced'] };
+      case 'intermediate':
+        return { pace: 'medium', reasons: ['experience_intermediate'] };
+      case 'beginner':
+        return { pace: 'medium', reasons: ['experience_beginner'] };
+      default:
+        return { pace: 'medium', reasons: ['experience_unknown'] };
+    }
+  }
 
   if (input.goal === 'gain_muscle') {
     switch (input.experience) {
@@ -182,16 +249,99 @@ export function resolvePace(input: PaceInput): PaceResolution {
   return { pace, reasons };
 }
 
-/** Signed planned weight change (kg/week): negative for fat loss, 0 for maintain. */
-export function plannedKgPerWeek(goal: GoalType, pace: ResolvedPace | null): number {
+/** Planned % of body weight per week (unsigned, 0 for maintain); `hard` when gaining = `fast`. */
+export function pacePctPerWeek(goal: GoalType, pace: ResolvedPace | null): number {
   if (goal === 'maintain' || pace === null) return 0;
-  const kg = PACE_KG_PER_WEEK[goal][pace];
-  return goal === 'lose_fat' ? -kg : kg;
+  if (goal === 'gain_muscle') return GAIN_PACE_PCT_PER_WEEK[pace === 'hard' ? 'fast' : pace];
+  return LOSS_PACE_PCT_PER_WEEK[pace];
+}
+
+/** Signed planned weight change (kg/week) = % × body weight: negative for fat loss / recomp, 0 for maintain. */
+export function plannedKgPerWeek(goal: GoalType, pace: ResolvedPace | null, weightKg: number): number {
+  const kg = (pacePctPerWeek(goal, pace) / 100) * weightKg;
+  if (kg === 0) return 0;
+  return isLossGoal(goal) ? -kg : kg;
 }
 
 /** kcal/day for a signed kg/week change: `kg × 7,700 / 7` (−0.5 → −550). */
 export function dailyDeltaKcal(kgPerWeek: number): number {
   return Math.round((kgPerWeek * KCAL_PER_KG) / 7);
+}
+
+/** Which limit trimmed the planned delta (BR-3). */
+export type DeltaCap = 'tdee_share' | 'max_kcal' | 'surplus_share';
+
+export interface PaceEnergy {
+  /** Planned % of body weight per week (unsigned). */
+  pctPerWeek: number;
+  /** Signed kg/week before caps and the floor. */
+  plannedKgPerWeek: number;
+  /** Signed kcal/day before caps, rounded. */
+  plannedDailyDeltaKcal: number;
+  /** Signed kcal/day after the caps, rounded. */
+  cappedDailyDeltaKcal: number;
+  cap: DeltaCap | null;
+  /** TDEE + capped delta, rounded to 1 kcal (before 10-kcal rounding and the floor). */
+  rawKcal: number;
+  kcal: number;
+  floorApplied: boolean;
+  /** kcal − TDEE. */
+  effectiveDailyDeltaKcal: number;
+  /** (kcal − TDEE) × 7 ÷ 7,700, 3 decimals. */
+  effectiveKgPerWeek: number;
+}
+
+/**
+ * The pace → kcal step shared by `computeTargets` and the TDEE calculator (BR-2 → BR-4):
+ * delta = % × weight × 7,700 ÷ 7 (unrounded); a deficit is capped at 25 % of TDEE (not for `hard`)
+ * and at 1,000 kcal, a surplus at 20 % of TDEE; kcal = max(round10(TDEE + delta), floor).
+ */
+export function paceEnergy(input: {
+  goal: GoalType;
+  pace: ResolvedPace | null;
+  weightKg: number;
+  tdeeKcal: number;
+  floorKcal: number;
+}): PaceEnergy {
+  const { goal, pace, tdeeKcal, floorKcal } = input;
+  const pctPerWeek = pacePctPerWeek(goal, pace);
+  const kgPerWeek = plannedKgPerWeek(goal, pace, input.weightKg);
+  const planned = (kgPerWeek * KCAL_PER_KG) / 7;
+  let size = Math.abs(planned);
+  let cap: DeltaCap | null = null;
+  if (isLossGoal(goal)) {
+    const shareCap = MAX_DEFICIT_TDEE_SHARE * tdeeKcal;
+    if (pace !== 'hard' && size > shareCap) {
+      size = shareCap;
+      cap = 'tdee_share';
+    }
+    if (size > MAX_DEFICIT_KCAL) {
+      size = MAX_DEFICIT_KCAL;
+      cap = 'max_kcal';
+    }
+  } else if (goal === 'gain_muscle') {
+    const surplusCap = MAX_SURPLUS_TDEE_SHARE * tdeeKcal;
+    if (size > surplusCap) {
+      size = surplusCap;
+      cap = 'surplus_share';
+    }
+  }
+  const delta = planned < 0 ? -size : size;
+  const rounded = round10(tdeeKcal + delta);
+  const kcal = Math.max(rounded, floorKcal);
+  const effective = kcal - tdeeKcal;
+  return {
+    pctPerWeek,
+    plannedKgPerWeek: Math.round(kgPerWeek * 1000) / 1000,
+    plannedDailyDeltaKcal: Math.round(planned),
+    cappedDailyDeltaKcal: Math.round(delta),
+    cap,
+    rawKcal: Math.round(tdeeKcal + delta),
+    kcal,
+    floorApplied: rounded < floorKcal,
+    effectiveDailyDeltaKcal: effective,
+    effectiveKgPerWeek: Math.round(((effective * 7) / KCAL_PER_KG) * 1000) / 1000,
+  };
 }
 
 export interface TargetsInput extends BodyProfile {
@@ -218,8 +368,13 @@ export interface TargetsExplanation {
   requestedPace: Pace;
   resolvedPace: ResolvedPace | null;
   paceReasons: AutoPaceReason[];
+  /** Planned % of body weight per week (NUT-17), 0 for maintain. */
+  pctPerWeek: number;
+  /** Signed kg/week from the pace (% × weight), 3 decimals, before caps and the floor. */
   plannedKgPerWeek: number;
   plannedDailyDeltaKcal: number;
+  /** Limit that trimmed the delta (BR-3), null when none did. */
+  deltaCap: DeltaCap | null;
   rawKcal: number;
   floorKcal: number;
   floorApplied: boolean;
@@ -292,13 +447,9 @@ export function computeTargets(input: TargetsInput): TargetsResult {
   if (!Number.isFinite(tdeeKcal) || tdeeKcal <= 0) throw new RangeError('tdee_must_be_positive');
 
   const resolution = resolvePace(input);
-  const kgPerWeek = plannedKgPerWeek(input.goal, resolution.pace);
-  const delta = dailyDeltaKcal(kgPerWeek);
-  const rawKcal = tdeeKcal + delta;
   const floorKcal = safetyFloorKcal(bmrKcal, input.sex);
-  const rounded = round10(rawKcal);
-  const kcal = Math.max(rounded, floorKcal);
-  const effectiveDelta = kcal - tdeeKcal;
+  const energy = paceEnergy({ goal: input.goal, pace: resolution.pace, weightKg: input.weightKg, tdeeKcal, floorKcal });
+  const { kcal } = energy;
 
   const refW = referenceWeightKg(input.weightKg, input.heightCm);
   const proteinGPerKg = PROTEIN_G_PER_KG[input.goal];
@@ -324,13 +475,15 @@ export function computeTargets(input: TargetsInput): TargetsResult {
       requestedPace: input.pace,
       resolvedPace: resolution.pace,
       paceReasons: resolution.reasons,
-      plannedKgPerWeek: kgPerWeek,
-      plannedDailyDeltaKcal: delta,
-      rawKcal,
+      pctPerWeek: energy.pctPerWeek,
+      plannedKgPerWeek: energy.plannedKgPerWeek,
+      plannedDailyDeltaKcal: energy.plannedDailyDeltaKcal,
+      deltaCap: energy.cap,
+      rawKcal: energy.rawKcal,
       floorKcal,
-      floorApplied: rounded < floorKcal,
-      effectiveDailyDeltaKcal: effectiveDelta,
-      effectiveKgPerWeek: Math.round(((effectiveDelta * 7) / KCAL_PER_KG) * 1000) / 1000,
+      floorApplied: energy.floorApplied,
+      effectiveDailyDeltaKcal: energy.effectiveDailyDeltaKcal,
+      effectiveKgPerWeek: energy.effectiveKgPerWeek,
       referenceWeightKg: round1(refW),
       proteinGPerKg,
       fatMinG: macros.fatMinG,

@@ -53,8 +53,8 @@ describe('resolveSurvey', () => {
     };
     const all = resolveSurvey(config);
     const goal = all.find((q) => q.key === 'goal')!;
-    expect(keys(goal.options)).toEqual(['lose_fat', 'maintain', 'gain_muscle']);
-    expect(goal.options[1]!.label.vi).toBe('Giữ dáng');
+    expect(keys(goal.options)).toEqual(['lose_fat', 'recomp', 'maintain', 'gain_muscle']);
+    expect(goal.options[2]!.label.vi).toBe('Giữ dáng');
     const obstacle = all.find((q) => q.key === 'obstacle')!;
     expect(keys(obstacle.options)).toEqual(['time', 'kids']);
     expect(obstacle.options[0]!.label.vi).toBe('Không có thời gian');

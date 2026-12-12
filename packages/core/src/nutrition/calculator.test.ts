@@ -101,7 +101,7 @@ describe('calculatorTargets', () => {
     expect(r.energy.bmr.formula).toBe('katch_mcardle');
     expect(r.explanation.bmrKcal).toBe(1747);
     expect(r.targets.tdee_kcal).toBe(Math.round(1747 * 1.55)); // 2,708
-    expect(r.targets.kcal).toBe(2160); // 2,708 − 550 = 2,158 → 2,160
+    expect(r.targets.kcal).toBe(2300); // 0.5 % × 75 kg ≈ 412.5 kcal: 2,708 − 412.5 = 2,295.5 → 2,300 (NUT-17)
     expect(r.explanation.floorKcal).toBe(1750);
   });
 
@@ -115,11 +115,15 @@ describe('calculatorTargets', () => {
     expect(r.fasterThanAdvised).toBe(false);
   });
 
-  it('flags paces that are fast for a light body', () => {
+  it('paces are a share of body weight (NUT-17), so a light body is never pushed past the advised rate', () => {
     const light = { sex: 'female' as const, ageYears: 30, heightCm: 160, weightKg: 60, activityLevel: 'active' as const };
-    expect(calculatorTargets({ ...light, goal: 'lose_fat', pace: 'fast' }).fasterThanAdvised).toBe(true); // 0.75 > 0.6
-    expect(calculatorTargets({ ...light, goal: 'lose_fat', pace: 'medium' }).fasterThanAdvised).toBe(false); // 0.5 < 0.6
-    expect(calculatorTargets({ ...light, goal: 'gain_muscle', pace: 'fast' }).fasterThanAdvised).toBe(true); // 0.4 > 0.3
+    const fast = calculatorTargets({ ...light, goal: 'lose_fat', pace: 'fast' });
+    expect(fast.explanation.plannedKgPerWeek).toBeCloseTo(-0.45, 3); // 0.75 % × 60 kg (was a fixed 0.75 kg)
+    expect(fast.fasterThanAdvised).toBe(false); // 0.45 < 1 % (0.6 kg)
+    expect(calculatorTargets({ ...light, goal: 'lose_fat', pace: 'medium' }).fasterThanAdvised).toBe(false);
+    const gain = calculatorTargets({ ...light, goal: 'gain_muscle', pace: 'fast' });
+    expect(gain.explanation.plannedKgPerWeek).toBeCloseTo(0.3, 3); // 0.5 % × 60 kg (was 0.4 kg)
+    expect(gain.fasterThanAdvised).toBe(false); // exactly 0.5 % is fine
     expect(calculatorTargets({ ...light, goal: 'maintain', pace: null }).fasterThanAdvised).toBe(false);
   });
 
