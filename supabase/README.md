@@ -125,8 +125,11 @@ Check runs: `select * from cron.job_run_details order by start_time desc limit 2
 Manual dry run (SQL editor): `select private.invoke_edge_function('close-day', '{"dry_run":true}'::jsonb);`
 then `select status_code, content from net._http_response order by id desc limit 1;`.
 
-**State of project `aurafit` (16/11/2026):** both Vault secrets exist, jobs `close-day-hourly` and
-`weekly-review-hourly-sunday` are scheduled, and a dry run of both functions through this path returned 200.
+**State of project `aurafit` (13/12/2026):** the project was rebuilt on 10/12 and this section was
+not re-run, so close-day never ran and Progress showed no data until 13/12. On 13/12 `cron_secret` was
+created, both jobs were scheduled, a close-day dry run returned 200, and a manual run with
+`max_backfill_days: 5` closed 10–12/12 for every user (8 days applied, 0 failed).
+**After any rebuild or new environment, re-run this section** and check `select count(*) from cron.job;` is 2.
 
 ### Coach logic (`@aurafit/core`)
 
