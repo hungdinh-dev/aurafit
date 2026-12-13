@@ -1,7 +1,7 @@
 import { Stack } from 'expo-router';
-import { Platform } from 'react-native';
 
 import { useTheme } from '@/ui';
+import { useWebHeaderOptions } from '@/ui/webHeader';
 
 /**
  * Shows the native (Liquid Glass on iOS 26) navigation bar with a back chevron for a pushed
@@ -9,6 +9,7 @@ import { useTheme } from '@/ui';
  */
 export function BackHeader({ title = '' }: { title?: string }) {
   const { colors, isDark } = useTheme();
+  const web = useWebHeaderOptions();
   return (
     <Stack.Screen
       options={{
@@ -19,8 +20,8 @@ export function BackHeader({ title = '' }: { title?: string }) {
         headerTintColor: colors.label,
         headerShadowVisible: false,
         headerBlurEffect: isDark ? 'systemChromeMaterialDark' : 'systemChromeMaterialLight',
-        // Web has no blurred native bar and a transparent header would sit on top of the content.
-        ...(Platform.OS === 'web' ? { headerTransparent: false, headerStyle: { backgroundColor: colors.background } } : null),
+        // Web: opaque 44-pt bar, the content starts below it (ui/webHeader).
+        ...web,
       }}
     />
   );

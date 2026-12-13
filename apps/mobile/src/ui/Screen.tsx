@@ -1,3 +1,5 @@
+import { HeaderShownContext } from 'expo-router/react-navigation';
+import { useContext } from 'react';
 import { Platform, StyleSheet, View, type ScrollViewProps, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -11,7 +13,7 @@ export type ScreenProps = {
   title?: string;
   /** Small line above the title (e.g. the date: "Thứ Sáu, 13 tháng 11"). */
   eyebrow?: string;
-  /** Glass buttons on the right of the header row (streak, shields, settings…). */
+  /** Buttons on the right of the title row, bottom-aligned with the title (stats, calendar, settings…). */
   headerRight?: React.ReactNode;
   /** Wrap content in a ScrollView (default true). */
   scroll?: boolean;
@@ -32,9 +34,11 @@ export type ScreenProps = {
 };
 
 /**
- * Screen container: grouped background, safe area, 16-pt gutters and an HIG large-title header.
- * On iOS the ScrollView uses automatic content insets, so it clears the status bar and the
- * native (Liquid Glass) tab bar by itself.
+ * Screen container: grouped background, safe area, 16-pt gutters and a large-title header with its
+ * buttons on the same row (Today v2 design). On iOS the ScrollView uses automatic content insets,
+ * so it clears the status bar and the native (Liquid Glass) tab bar by itself. On the web a pushed
+ * screen's back-button bar already covers the status bar (ui/webHeader), so the content does not
+ * add the top inset a second time – that doubled gap sat above every pushed screen's title.
  */
 export function Screen({
   title,
@@ -52,11 +56,13 @@ export function Screen({
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const autoInsets = scroll && Platform.OS === 'ios';
+  // True when this screen's stack shows its bar (PushedHeader / BackHeader).
+  const underWebBar = useContext(HeaderShownContext) && Platform.OS === 'web';
+  const topInset = autoInsets || underWebBar ? 0 : insets.top;
 
   const header =
     title || headerRight ? (
       <View style={styles.header}>
-        {headerRight ? <View style={styles.headerRight}>{headerRight}</View> : null}
         {title ? (
           <View style={styles.titleBlock}>
             {eyebrow ? (
@@ -69,12 +75,13 @@ export function Screen({
             </Text>
           </View>
         ) : null}
+        {headerRight ? <View style={[styles.headerRight, title ? null : styles.headerRightAlone]}>{headerRight}</View> : null}
       </View>
     ) : null;
 
   const padding: ViewStyle = {
     paddingHorizontal: spacing.gutter,
-    paddingTop: autoInsets ? spacing.md : insets.top + spacing.md,
+    paddingTop: topInset + spacing.md,
     paddingBottom: (autoInsets ? spacing.xl : insets.bottom + spacing.xl) + bottomInset,
     gap,
   };
@@ -109,7 +116,9 @@ export function Screen({
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  header: { gap: spacing.xs },
-  headerRight: { flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.sm },
-  titleBlock: { gap: 2 },
+  // Buttons bottom-aligned with the large title, like the design's header row.
+  header: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm },
+  headerRight: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  headerRightAlone: { flex: 1, justifyContent: 'flex-end' },
+  titleBlock: { flex: 1, gap: 2 },
 });

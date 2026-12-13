@@ -81,13 +81,13 @@ export function CharacterAvatar({
       style={[{ width: size, height }, styles.center, style]}>
       <Svg width={size} height={height} style={StyleSheet.absoluteFill}>
         <Defs>
-          <RadialGradient id={gradientId} cx="50%" cy="55%" r="50%">
+          <RadialGradient id={gradientId} cx="50%" cy="50%" r="50%">
             <Stop offset="0%" stopColor={color} stopOpacity={0.7} />
             <Stop offset="65%" stopColor={color} stopOpacity={0.16} />
             <Stop offset="100%" stopColor={color} stopOpacity={0} />
           </RadialGradient>
         </Defs>
-        <Ellipse cx={size / 2} cy={height * 0.56} rx={size / 2} ry={height / 2} fill={`url(#${gradientId})`} />
+        <Ellipse cx={size / 2} cy={height / 2} rx={size / 2} ry={height / 2} fill={`url(#${gradientId})`} />
       </Svg>
       <View
         style={[

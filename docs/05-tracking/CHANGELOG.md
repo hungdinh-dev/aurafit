@@ -8,6 +8,8 @@ Mới nhất ở trên. Mỗi lần phát hành hoặc chuyển giai đoạn qua
 
 | Ngày | Loại | Mã | Nội dung | Commit / link |
 |---|---|---|---|---|
+| 2026-12-13 | ✨ | NUT | Thêm món v2: lưới thẻ món 2 cột, tab Khám phá (cả cơ sở dữ liệu), chip Giàu đạm / Ít calo / Nhiều xơ / Nhóm món, bảng "Lọc theo dinh dưỡng" (calo, đạm, carb, chất béo, chất béo bão hoà, chất xơ; thanh kéo hai đầu + công tắc từng dòng) | `main`, `dev` |
+| 2026-12-13 | 🐛 | UI-01 · PRG-05 · NUT | Hôm nay: icon cùng hàng với tiêu đề, vầng sáng nhân vật không bị cắt đáy. Web: hết khoảng trống thừa trên các trang mở từ trang khác (thanh tiêu đề 44 pt, không cộng tai thỏ hai lần); tiêu đề Thêm món không còn nằm dưới thanh trạng thái | `main`, `dev` |
 | 2026-12-12 | 🚀 | PRG-05 · PRG-06 · NUT-17 · NUT-18 · PRG-07 · HLT-08 · WRK-25 · UI-01 · UI-02 | Phát hành web các trang v2: Hôm nay v2 + Thống kê, ghi bù đúng ngày, khảo sát mục tiêu v2 + trang Kế hoạch chi tiết, calo vận động ròng + phần cộng ngày vận động nhiều, Tập v2 có mô hình phục hồi ở đầu trang, icon sạch, hiệu ứng cho mọi trang | `main`, `dev` |
 | 2026-12-12 | 🗄️ | NUT-17 · HLT-08 | 2 migration mới, **đã áp lên Supabase**: `20261214000000_goal_plan_v2.sql`, `20261214010000_activity_bonus_setting.sql` | [../04-database/CHANGELOG.md](../04-database/CHANGELOG.md) |
 | 2026-12-12 | 🐛 | UI-02 | Web: bảng chi tiết không trượt lên, cột không mọc (khung hình CSS rỗng vì `transform` dạng mảng); kéo nhanh để đóng bảng bị mất | `main` |

@@ -2,8 +2,6 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { GlassButton, LineIcon, MIN_TOUCH, Text, haptics, radii, spacing, useTheme } from '@/ui';
-import { useFocusRing } from '@/ui/glass';
-
 
 /**
  * Header icons of Today v2 (PRG-05 §5, FR-9, FR-14): Thống kê · Lịch · Thông báo, bare 24-pt line
@@ -19,24 +17,10 @@ export function TodayHeaderActions({
   onNotifications: () => void;
 }) {
   const { t } = useTranslation('today');
-  const { colors } = useTheme();
-  const ring = useFocusRing(colors.tint);
   return (
     <>
       <GlassButton symbol="chart.xyaxis.line" accessibilityLabel={t('header.stats')} onPress={onStats} />
-      {/* No `calendar` glyph in the UI kit's line set yet: same 24-pt line icon, drawn locally. */}
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('header.calendar')}
-        onPress={() => {
-          haptics.light();
-          onCalendar();
-        }}
-        onFocus={ring.onFocus}
-        onBlur={ring.onBlur}
-        style={({ pressed }) => [styles.icon, { opacity: pressed ? 0.5 : 1 }, ring.style ? [ring.style, styles.round] : null]}>
-        <LineIcon name="calendar" />
-      </Pressable>
+      <GlassButton symbol="calendar" accessibilityLabel={t('header.calendar')} onPress={onCalendar} />
       <GlassButton symbol="bell.fill" accessibilityLabel={t('header.notifications')} onPress={onNotifications} />
     </>
   );
@@ -68,8 +52,6 @@ export function ViewingBar({ dayLabel, onToday }: { dayLabel: string; onToday: (
 }
 
 const styles = StyleSheet.create({
-  icon: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
-  round: { borderRadius: MIN_TOUCH / 2 },
   bar: {
     flexDirection: 'row',
     alignItems: 'center',

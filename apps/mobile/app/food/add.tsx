@@ -2,7 +2,7 @@ import { nutrition, time } from '@aurafit/core';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AccessibilityInfo, Platform, Pressable, Text as RNText, ScrollView, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { localNowMin, localToday } from '@/features/coach/lib/clock';
@@ -16,24 +16,35 @@ import {
   useSavedFoods,
   type MealWithItems,
 } from '@/features/nutrition/api';
-import { AddFoodRow } from '@/features/nutrition/components/AddFoodRow';
+import { CategoryPickerSheet } from '@/features/nutrition/components/CategoryPickerSheet';
 import { CreateFoodForm } from '@/features/nutrition/components/CreateFoodForm';
-import { FoodThumb } from '@/features/nutrition/components/FoodThumb';
+import { FilterChip } from '@/features/nutrition/components/FilterChip';
+import { FoodCard } from '@/features/nutrition/components/FoodCard';
+import { FoodGrid, FoodGridSkeleton } from '@/features/nutrition/components/FoodGrid';
+import { FoodSearchBar } from '@/features/nutrition/components/FoodSearchBar';
 import { usePortionLabels } from '@/features/nutrition/components/itemLabels';
+import { NutrientFilterSheet } from '@/features/nutrition/components/NutrientFilterSheet';
 import { PortionEditor } from '@/features/nutrition/components/PortionEditor';
 import { QuickAddForm } from '@/features/nutrition/components/QuickAddForm';
 import { TrayBar } from '@/features/nutrition/components/TrayBar';
 import { TrayReview } from '@/features/nutrition/components/TrayReview';
+import { UnderlineTabs } from '@/features/nutrition/components/UnderlineTabs';
 import { suggestionName, useSuggestion } from '@/features/nutrition/components/WhatToEat';
 import { pickMealPhoto, useMealDraft } from '@/features/nutrition/draft';
 import {
-  categoryFoods,
-  frequentFoods,
-  mineFoods,
-  recentFoods,
-  savedTrayFood,
-  searchAllFoods,
-} from '@/features/nutrition/foodSources';
+  FOOD_TAGS,
+  activeFilterCount,
+  defaultFilters,
+  exploreFoods,
+  foodTags,
+  matchesFilters,
+  nutrientFilterCount,
+  withCategory,
+  withTagToggled,
+  type FoodFilters,
+} from '@/features/nutrition/foodFilters';
+import { frequentFoods, mineFoods, recentFoods, savedTrayFood, searchAllFoods } from '@/features/nutrition/foodSources';
+import { CATEGORY_EMOJI } from '@/features/nutrition/foodVisual';
 import { defaultLogSlot, withLogDate } from '@/features/nutrition/logDate';
 import { lastMealInSlot, recentItems } from '@/features/nutrition/mealOps';
 import {
@@ -48,49 +59,50 @@ import {
   type TrayFood,
   type TrayItem,
 } from '@/features/nutrition/tray';
-import { CATEGORY_EMOJI } from '@/features/nutrition/foodVisual';
 import { useUndoToast } from '@/features/nutrition/undo';
 import { useDayNutrition } from '@/features/nutrition/useDayNutrition';
 import { useLogDate, useLogDayLabel } from '@/features/nutrition/useLogDate';
 import { useIsOnline } from '@/features/pwa/useIsOnline';
 import { useAuth } from '@/lib/auth';
+import { sfx } from '@/lib/sfx';
 import {
+  Button,
   Chip,
   GlassButton,
   GroupedList,
   ListRow,
   SegmentedControl,
-  SkeletonRows,
   SymbolIcon,
   Text,
-  TextField,
   dialog,
   haptics,
-  radii,
   spacing,
   useTheme,
   MIN_TOUCH,
   type SFSymbol,
 } from '@/ui';
-import { sfx } from '@/lib/sfx';
 
 /** What the sheet shows; `browse` is the root, the others are pushed on top of it. */
 type SheetView =
-  | { kind: 'category'; category: nutrition.FoodCategory }
   | { kind: 'portion'; item: TrayItem; editing: boolean }
   | { kind: 'quick'; name: string }
   | { kind: 'create'; name: string }
   | { kind: 'tray' };
 
-type HistoryTab = 'recent' | 'frequent' | 'mine';
+/** Lists under the underline tabs: the history lists (signed in) and the built-in database. */
+type FoodTab = 'recent' | 'frequent' | 'mine' | 'explore';
 
 const LIST_LIMIT = 12;
+/** "Khám phá" shows the database in pages, so 246 cards are not built at once. */
+const EXPLORE_PAGE = 30;
 
 /**
  * Thêm món (sheet – NUT-02/04/05/06/07/10). Manual logging without AI, like MyFitnessPal /
- * MacroFactor / Lose It!: one search over recent foods, My foods and the built-in database; "+"
- * adds a serving to the tray at once, a row tap opens the portion editor; quick add (kcal / macros),
- * create a food, barcode; the tray is saved as ONE meal. AI capture stays available, secondary.
+ * MacroFactor / Lose It!: one search over recent foods, My foods and the built-in database; foods
+ * as a 2-column card grid where "+" adds a serving to the tray at once and a card tap opens the
+ * portion editor; nutrient filters per serving, quick tags and food groups narrow every list;
+ * quick add (kcal / macros), create a food, barcode; the tray is saved as ONE meal. AI capture
+ * stays available, secondary.
  */
 export default function AddFoodSheet() {
   const { t } = useTranslation(['nutrition', 'common', 'today', 'pwa']);
@@ -120,10 +132,17 @@ export default function AddFoodSheet() {
   const liveStack = tray.items.length > 0 ? stack : stack.filter((v) => v.kind !== 'tray');
   const view = liveStack[liveStack.length - 1] ?? null;
   const [query, setQuery] = useState('');
-  const [tab, setTab] = useState<HistoryTab>('recent');
+  // Signed out there are no history lists: the database ("Khám phá") is the only tab.
+  const [tab, setTab] = useState<FoodTab>(() => (user ? 'recent' : 'explore'));
+  const activeTab: FoodTab = user ? tab : 'explore';
   const [message, setMessage] = useState<string | null>(null);
   const [saveCombo, setSaveCombo] = useState(false);
   const [comboName, setComboName] = useState('');
+  // Filters live as long as the sheet (not persisted).
+  const [filters, setFilters] = useState<FoodFilters>(defaultFilters);
+  const [exploreLimit, setExploreLimit] = useState(EXPLORE_PAGE);
+  const [filterSheet, setFilterSheet] = useState(false);
+  const [categorySheet, setCategorySheet] = useState(false);
 
   const saved = useSavedFoods();
   const recent = useRecentMealsSince();
@@ -164,11 +183,37 @@ export default function AddFoodSheet() {
     }),
     [mealList, savedList, slot, labels],
   );
+  const explore = useMemo(() => exploreFoods(labels.lang), [labels.lang]);
   // A past day repeats a meal from before it ("như bữa tối hôm trước"), never a later one.
   const lastSameSlot = useMemo(
     () => lastMealInSlot(logDate ? mealList.filter((m) => m.local_date < logDate) : mealList, slot, logDay),
     [mealList, slot, logDate, logDay],
   );
+
+  // ---------------------------------------------------------------- filters
+
+  const activeCount = activeFilterCount(filters);
+  const nutrientCount = nutrientFilterCount(filters);
+  const filteredResults = useMemo(() => {
+    if (!results) return null;
+    const keep = (list: readonly TrayFood[]) => list.filter((food) => matchesFilters(food, filters));
+    return { recent: keep(results.recent), mine: keep(results.mine), builtin: keep(results.builtin) };
+  }, [results, filters]);
+  const tabSource = activeTab === 'explore' ? explore : history[activeTab];
+  const tabFoods = useMemo(() => tabSource.filter((food) => matchesFilters(food, filters)), [tabSource, filters]);
+  const shownTabFoods = activeTab === 'explore' ? tabFoods.slice(0, exploreLimit) : tabFoods;
+  const resultCount = filteredResults
+    ? filteredResults.recent.length + filteredResults.mine.length + filteredResults.builtin.length
+    : tabFoods.length;
+
+  const updateFilters = (next: FoodFilters) => {
+    setFilters(next);
+    setExploreLimit(EXPLORE_PAGE);
+  };
+  const clearFilters = () => {
+    haptics.light();
+    updateFilters(defaultFilters());
+  };
 
   const totals = trayTotals(tray.items);
   const meal = t(`nutrition:mealsLower.${slot}`);
@@ -313,8 +358,9 @@ export default function AddFoodSheet() {
     router.replace({ pathname: '/food/confirm', params: withLogDate({}, logDate) });
   };
 
-  // ---------------------------------------------------------------- rows
+  // ---------------------------------------------------------------- cards
 
+  /** Full description (screen readers): "1 tô (≈ 550 g) · 450 kcal · P 28 g". */
   const metaOf = (food: TrayFood) =>
     [
       food.parts?.length ? t('nutrition:add.comboParts', { count: food.parts.length }) : servingRefText(food, labels),
@@ -324,20 +370,34 @@ export default function AddFoodSheet() {
       .filter(Boolean)
       .join(' · ');
 
-  const foodRow = (food: TrayFood) => {
+  /** On the card: "450 kcal · P 28 g"; a combo: "511 kcal · 4 thành phần". Wraps only at the dot. */
+  const cardMetaOf = (food: TrayFood) =>
+    [
+      t('nutrition:kcalValue', { kcal: f.num(food.per.kcal) }),
+      food.parts?.length
+        ? t('nutrition:add.cardParts', { count: food.parts.length })
+        : t('nutrition:macroShort.protein', { g: f.num(food.per.protein_g) }),
+    ]
+      .map((part) => part.replace(/ /g, ' '))
+      .join(' · ');
+
+  const foodCard = (food: TrayFood) => {
     const count = countInTray(tray.items, food.key);
     const countText = nutrition.formatQty(count, labels.decimal);
+    const tag = foodTags(food)[0] ?? null;
+    const tagLabel = tag ? t(`nutrition:filter.tags.${tag}`) : undefined;
     const meta = metaOf(food);
     return (
-      <AddFoodRow
-        key={food.key}
+      <FoodCard
         title={food.name}
-        thumb={<FoodThumb name={food.name} builtinId={food.builtinId} />}
-        meta={meta}
+        builtinId={food.builtinId}
+        meta={cardMetaOf(food)}
+        tag={tag}
+        tagLabel={tagLabel}
         count={count}
         countText={countText}
         onOpen={() => openPortion(food)}
-        openLabel={t('nutrition:add.openA11y', { name: food.name, meta })}
+        openLabel={t('nutrition:add.openA11y', { name: food.name, meta: tagLabel ? `${tagLabel} · ${meta}` : meta })}
         onAdd={() => addOne(food)}
         addLabel={
           count > 0
@@ -347,28 +407,76 @@ export default function AddFoodSheet() {
       />
     );
   };
+  const grid = (list: readonly TrayFood[]) => <FoodGrid items={list} keyOf={(food) => food.key} renderItem={foodCard} />;
+
+  // ---------------------------------------------------------------- filter row
+
+  const categoryName = filters.category ? t(`nutrition:categories.${filters.category}`) : null;
+  const filterChips = (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      accessibilityLabel={t('nutrition:filter.chipsA11y')}
+      style={styles.chipScroll}
+      contentContainerStyle={styles.chipRow}>
+      <FilterChip
+        label={nutrientCount > 0 ? `${t('nutrition:filter.nutrition')} · ${f.num(nutrientCount)}` : t('nutrition:filter.nutrition')}
+        menu
+        selected={nutrientCount > 0}
+        onPress={() => setFilterSheet(true)}
+      />
+      <FilterChip
+        label={categoryName ?? t('nutrition:filter.category')}
+        accessibilityLabel={categoryName ? `${t('nutrition:filter.category')}: ${categoryName}` : undefined}
+        emoji={filters.category ? CATEGORY_EMOJI[filters.category] : undefined}
+        menu
+        selected={!!filters.category}
+        onPress={() => setCategorySheet(true)}
+      />
+      {FOOD_TAGS.map((tag) => (
+        <FilterChip
+          key={tag}
+          label={t(`nutrition:filter.tags.${tag}`)}
+          selected={filters.tags.includes(tag)}
+          onPress={() => updateFilters(withTagToggled(filters, tag))}
+        />
+      ))}
+    </ScrollView>
+  );
+
+  /** Filters hid every food of the list. */
+  const filteredEmpty = (
+    <View style={styles.filteredEmpty}>
+      <Text variant="subheadline" color="secondary" align="center" accessibilityLiveRegion="polite">
+        {t('nutrition:add.filteredEmpty', { count: activeCount })}
+      </Text>
+      <Button title={t('nutrition:add.clearFilters')} variant="tinted" size="medium" onPress={clearFilters} style={styles.centered} />
+    </View>
+  );
 
   // ---------------------------------------------------------------- header
 
   const title = !view
     ? t('nutrition:add.title')
-    : view.kind === 'category'
-      ? t(`nutrition:categories.${view.category}`)
-      : view.kind === 'portion'
-        ? t('nutrition:portion.title')
-        : view.kind === 'quick'
-          ? t('nutrition:manual.quickTitle')
-          : view.kind === 'create'
-            ? t('nutrition:manual.createTitle')
-            : t('nutrition:tray.title', { meal });
+    : view.kind === 'portion'
+      ? t('nutrition:portion.title')
+      : view.kind === 'quick'
+        ? t('nutrition:manual.quickTitle')
+        : view.kind === 'create'
+          ? t('nutrition:manual.createTitle')
+          : t('nutrition:tray.title', { meal });
 
   const showSlot = !view || view.kind === 'tray';
-  const showBar = tray.items.length > 0 && (!view || view.kind === 'category');
+  const showBar = tray.items.length > 0 && !view;
   const summary = t('nutrition:tray.summary', { count: tray.items.length, kcal: f.num(totals.kcal) });
+  const historyLoading = activeTab !== 'explore' && (saved.isLoading || recent.isLoading);
+  const exploreMore = activeTab === 'explore' ? tabFoods.length - shownTabFoods.length : 0;
 
   return (
     <View style={styles.fill}>
-      <View style={styles.header}>
+      {/* Web: the form sheet is the whole page (no grabber), so the header clears the status bar
+          itself, with the same 12-pt gap as the other pages. */}
+      <View style={[styles.header, Platform.OS === 'web' ? { paddingTop: insets.top + spacing.md } : null]}>
         <View style={styles.titleRow}>
           {view ? (
             <GlassButton symbol="chevron.left" size={36} accessibilityLabel={t('common:actions.back')} onPress={pop} />
@@ -396,15 +504,16 @@ export default function AddFoodSheet() {
           />
         ) : null}
         {!view ? (
-          <TextField
+          <FoodSearchBar
             value={query}
             onChangeText={setQuery}
             placeholder={t('nutrition:add.searchPlaceholder')}
             accessibilityLabel={t('nutrition:add.search')}
-            returnKeyType="search"
-            clearButtonMode="while-editing"
-            autoCorrect={false}
-            autoCapitalize="none"
+            clearLabel={t('nutrition:add.searchClear')}
+            filterCount={activeCount}
+            filterCountText={f.num(activeCount)}
+            onOpenFilters={() => setFilterSheet(true)}
+            filterLabel={activeCount > 0 ? t('nutrition:filter.buttonActive', { count: activeCount }) : t('nutrition:filter.button')}
           />
         ) : null}
       </View>
@@ -473,23 +582,28 @@ export default function AddFoodSheet() {
             saveDisabled={!user || tray.items.length === 0}
             message={saveBlocked ?? (!online ? t('nutrition:tray.offlineNote') : null)}
           />
-        ) : view?.kind === 'category' ? (
+        ) : results && filteredResults ? (
           <>
-            <GroupedList footer={t('nutrition:add.estimateNote')}>{categoryFoods(view.category, labels.lang).map(foodRow)}</GroupedList>
-          </>
-        ) : results ? (
-          <>
-            {results.recent.length > 0 ? <GroupedList header={t('nutrition:add.recent')}>{results.recent.map(foodRow)}</GroupedList> : null}
-            {results.mine.length > 0 ? <GroupedList header={t('nutrition:add.myFoods')}>{results.mine.map(foodRow)}</GroupedList> : null}
-            {results.builtin.length > 0 ? (
-              <GroupedList header={t('nutrition:add.builtin')} footer={t('nutrition:add.estimateNote')}>
-                {results.builtin.map(foodRow)}
-              </GroupedList>
+            {filterChips}
+            {filteredResults.recent.length > 0 ? (
+              <GridSection header={t('nutrition:add.recent')}>{grid(filteredResults.recent)}</GridSection>
             ) : null}
-            {results.recent.length + results.mine.length + results.builtin.length === 0 ? (
-              <Text variant="subheadline" color="secondary" accessibilityLiveRegion="polite">
-                {t('nutrition:add.noResultsFor', { query: query.trim() })}
-              </Text>
+            {filteredResults.mine.length > 0 ? (
+              <GridSection header={t('nutrition:add.myFoods')}>{grid(filteredResults.mine)}</GridSection>
+            ) : null}
+            {filteredResults.builtin.length > 0 ? (
+              <GridSection header={t('nutrition:add.builtin')} footer={t('nutrition:add.estimateNote')}>
+                {grid(filteredResults.builtin)}
+              </GridSection>
+            ) : null}
+            {resultCount === 0 ? (
+              results.recent.length + results.mine.length + results.builtin.length > 0 && activeCount > 0 ? (
+                filteredEmpty
+              ) : (
+                <Text variant="subheadline" color="secondary" accessibilityLiveRegion="polite">
+                  {t('nutrition:add.noResultsFor', { query: query.trim() })}
+                </Text>
+              )
             ) : null}
             <GroupedList header={t('nutrition:add.notFound')}>
               <ListRow
@@ -559,55 +673,58 @@ export default function AddFoodSheet() {
               </GroupedList>
             ) : null}
 
-            {user ? (
-              <View style={styles.section}>
-                <SegmentedControl
-                  accessibilityLabel={t('nutrition:add.historyA11y')}
-                  value={tab}
-                  onChange={setTab}
-                  options={[
-                    { value: 'recent', label: t('nutrition:add.recent') },
-                    { value: 'frequent', label: t('nutrition:add.frequent') },
-                    { value: 'mine', label: t('nutrition:add.myFoods') },
-                  ]}
-                />
-                {saved.isLoading || recent.isLoading ? (
-                  // First load: placeholder rows instead of a flash of the "nothing yet" text.
-                  <SkeletonRows rows={4} subtitle />
-                ) : history[tab].length > 0 ? (
-                  <GroupedList>
-                    {history[tab].map(foodRow)}
-                    {tab === 'mine' ? (
-                      <ListRow
-                        title={t('nutrition:add.seeAll')}
-                        accessibilityLabel={t('nutrition:add.seeAllA11y')}
-                        onPress={() => router.replace({ pathname: '/food/my-foods', params: withLogDate({ slot }, logDate) })}
-                      />
-                    ) : null}
-                  </GroupedList>
-                ) : (
-                  <Text variant="footnote" color="secondary" style={styles.caption}>
-                    {t(`nutrition:add.empty.${tab}`)}
-                  </Text>
-                )}
-              </View>
-            ) : null}
-
             <View style={styles.section}>
-              <Text variant="footnote" color="secondary" accessibilityRole="header" style={styles.caption}>
-                {t('nutrition:add.browse')}
-              </Text>
-              <View style={styles.grid}>
-                {nutrition.FOOD_CATEGORIES.map((c) => (
-                  <CategoryTile
-                    key={c}
-                    emoji={CATEGORY_EMOJI[c]}
-                    label={t(`nutrition:categories.${c}`)}
-                    count={nutrition.foodsInCategory(c).length}
-                    onPress={() => push({ kind: 'category', category: c })}
+              <UnderlineTabs
+                accessibilityLabel={t('nutrition:add.historyA11y')}
+                value={activeTab}
+                onChange={setTab}
+                tabs={[
+                  ...(user
+                    ? ([
+                        { value: 'recent', label: t('nutrition:add.recent') },
+                        { value: 'frequent', label: t('nutrition:add.frequent') },
+                        { value: 'mine', label: t('nutrition:add.myFoods') },
+                      ] as const)
+                    : []),
+                  { value: 'explore', label: t('nutrition:add.explore') },
+                ]}
+              />
+              {filterChips}
+              {historyLoading ? (
+                // First load: placeholder cards instead of a flash of the "nothing yet" text.
+                <FoodGridSkeleton />
+              ) : tabSource.length === 0 && activeTab !== 'explore' ? (
+                <Text variant="footnote" color="secondary" style={styles.caption}>
+                  {t(`nutrition:add.empty.${activeTab}`)}
+                </Text>
+              ) : tabFoods.length === 0 ? (
+                filteredEmpty
+              ) : (
+                grid(shownTabFoods)
+              )}
+              {exploreMore > 0 ? (
+                <Button
+                  title={t('nutrition:add.showMore', { count: Math.min(EXPLORE_PAGE, exploreMore) })}
+                  variant="gray"
+                  size="medium"
+                  block
+                  onPress={() => setExploreLimit(exploreLimit + EXPLORE_PAGE)}
+                />
+              ) : null}
+              {activeTab === 'mine' && !historyLoading && tabSource.length > 0 ? (
+                <GroupedList>
+                  <ListRow
+                    title={t('nutrition:add.seeAll')}
+                    accessibilityLabel={t('nutrition:add.seeAllA11y')}
+                    onPress={() => router.replace({ pathname: '/food/my-foods', params: withLogDate({ slot }, logDate) })}
                   />
-                ))}
-              </View>
+                </GroupedList>
+              ) : null}
+              {activeTab === 'explore' && tabFoods.length > 0 ? (
+                <Text variant="footnote" color="secondary" style={styles.caption}>
+                  {t('nutrition:add.estimateNote')}
+                </Text>
+              ) : null}
             </View>
 
             <View style={styles.section}>
@@ -649,40 +766,42 @@ export default function AddFoodSheet() {
           />
         </View>
       ) : null}
+
+      <NutrientFilterSheet
+        visible={filterSheet}
+        onClose={() => setFilterSheet(false)}
+        filters={filters}
+        onChange={updateFilters}
+        onClear={clearFilters}
+        resultCount={resultCount}
+      />
+      <CategoryPickerSheet
+        visible={categorySheet}
+        onClose={() => setCategorySheet(false)}
+        value={filters.category}
+        onChange={(category) => {
+          updateFilters(withCategory(filters, category));
+          setCategorySheet(false);
+        }}
+      />
     </View>
   );
 }
 
-/** A category of the built-in database as a picture tile (emoji, name, number of dishes). */
-function CategoryTile({ emoji, label, count, onPress }: { emoji: string; label: string; count: number; onPress: () => void }) {
-  const { t } = useTranslation('nutrition');
-  const { colors } = useTheme();
-  const [hovered, setHovered] = useState(false);
-  const countText = t('add.categoryCount', { count });
+/** A titled block of food cards (search results by source). */
+function GridSection({ header, footer, children }: { header: string; footer?: string; children: React.ReactNode }) {
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${label}, ${countText}`}
-      onPress={() => {
-        haptics.selection();
-        onPress();
-      }}
-      onHoverIn={() => setHovered(true)}
-      onHoverOut={() => setHovered(false)}
-      style={({ pressed }) => [
-        styles.catTile,
-        { backgroundColor: pressed || (hovered && Platform.OS === 'web') ? colors.fill : colors.surfaceNested },
-      ]}>
-      <RNText style={styles.catEmoji} allowFontScaling={false} accessibilityElementsHidden importantForAccessibility="no">
-        {emoji}
-      </RNText>
-      <Text variant="footnote" weight="600" align="center" numberOfLines={2}>
-        {label}
+    <View style={styles.section}>
+      <Text variant="footnote" color="secondary" accessibilityRole="header" style={styles.caption}>
+        {header}
       </Text>
-      <Text variant="caption" color="secondary" align="center">
-        {countText}
-      </Text>
-    </Pressable>
+      {children}
+      {footer ? (
+        <Text variant="footnote" color="secondary" style={styles.caption}>
+          {footer}
+        </Text>
+      ) : null}
+    </View>
   );
 }
 
@@ -728,25 +847,17 @@ const styles = StyleSheet.create({
   title: { flex: 1 },
   dayLabel: { marginTop: -spacing.sm },
   body: { paddingHorizontal: spacing.gutter, paddingTop: spacing.sm, gap: spacing.lg },
-  section: { gap: spacing.sm },
+  section: { gap: spacing.md },
   caption: { paddingHorizontal: spacing.lg },
   actions: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm },
   tile: { flex: 1, alignItems: 'center', gap: spacing.xs + 2, minHeight: MIN_TOUCH },
   tileIcon: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
+  // The chip row scrolls edge to edge under the gutters.
+  chipScroll: { marginHorizontal: -spacing.gutter, flexGrow: 0 },
+  chipRow: { paddingHorizontal: spacing.gutter, paddingVertical: spacing.xs + 2, gap: spacing.sm },
+  filteredEmpty: { alignItems: 'center', gap: spacing.md, paddingVertical: spacing.xl, paddingHorizontal: spacing.lg },
+  centered: { alignSelf: 'center' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  catTile: {
-    flexGrow: 1,
-    flexBasis: '30%',
-    minWidth: 96,
-    minHeight: 104,
-    borderRadius: radii.inner + 4,
-    padding: spacing.sm,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 2,
-  },
-  catEmoji: { fontSize: 32, lineHeight: 40 },
   chip: { minHeight: MIN_TOUCH },
   barLayer: { position: 'absolute', left: spacing.gutter, right: spacing.gutter },
 });

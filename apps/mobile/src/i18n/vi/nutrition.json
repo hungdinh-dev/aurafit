@@ -58,7 +58,6 @@
     "builtin": "Món phổ biến",
     "frequent": "Thường ăn",
     "historyA11y": "Danh sách món",
-    "browse": "Duyệt theo nhóm",
     "aiHeader": "Nhờ AI ước tính",
     "aiNote": "Phân tích AI có thể chưa sẵn sàng. Tìm món hoặc thêm nhanh luôn dùng được.",
     "estimateNote": "Số liệu món phổ biến là ước tính trung bình cho 1 phần. Nhãn sản phẩm hoặc món bạn tự tạo sẽ sát hơn.",
@@ -75,7 +74,49 @@
       "frequent": "Món bạn ghi từ 2 lần trở lên sẽ hiện ở đây.",
       "mine": "Chưa có món nào. Tạo món mới hoặc lưu bữa khi xác nhận để dùng lại 1 chạm."
     },
-    "categoryCount_other": "{{count}} món"
+    "categoryCount_other": "{{count}} món",
+    "explore": "Khám phá",
+    "searchClear": "Xoá tìm kiếm",
+    "cardParts_other": "{{count}} thành phần",
+    "showMore_other": "Xem thêm {{count}} món",
+    "filteredEmpty_other": "Không có món nào khớp {{count}} bộ lọc đang bật.",
+    "clearFilters": "Xoá lọc"
+  },
+  "filter": {
+    "title": "Lọc theo dinh dưỡng",
+    "subtitle": "Theo một phần ăn",
+    "button": "Lọc theo dinh dưỡng",
+    "buttonActive_other": "Lọc theo dinh dưỡng, {{count}} bộ lọc đang bật",
+    "chipsA11y": "Bộ lọc",
+    "nutrition": "Dinh dưỡng",
+    "category": "Nhóm món",
+    "allCategories": "Tất cả",
+    "nutrients": {
+      "kcal": "Calo",
+      "protein_g": "Đạm",
+      "carb_g": "Carb",
+      "fat_g": "Chất béo",
+      "sat_fat_g": "Chất béo bão hoà",
+      "fiber_g": "Chất xơ"
+    },
+    "units": {
+      "kcal": "kcal",
+      "g": "g"
+    },
+    "rowLabel": "{{name}} ({{unit}})",
+    "range": "{{low}}–{{high}} {{unit}}",
+    "rangeOpen": "{{low}}–{{high}}+ {{unit}}",
+    "value": "{{value}} {{unit}}",
+    "minA11y": "{{name}} tối thiểu",
+    "maxA11y": "{{name}} tối đa",
+    "toggleA11y": "Lọc theo {{name}}",
+    "satFatNote": "Món chưa có số liệu chất béo bão hoà sẽ bị ẩn khi bật lọc này.",
+    "show_other": "Xem {{count}} món",
+    "tags": {
+      "highProtein": "Giàu đạm",
+      "lowCalorie": "Ít calo",
+      "highFiber": "Nhiều xơ"
+    }
   },
   "meals": {
     "breakfast": "Bữa sáng",

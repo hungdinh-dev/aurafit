@@ -44,6 +44,8 @@ const G = {
   check: { d: 'M5 12.5l4.5 4.5L19 7.5' },
   chevronRight: { d: 'M9 6l6 6-6 6' },
   chevronLeft: { d: 'M15 6l-6 6 6 6' },
+  chevronDown: { d: 'M6 9l6 6 6-6' },
+  search: { d: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.3 15.3 20 20' },
   drop: { d: 'M12 3.5s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z' },
   moon: { d: MOON },
   moonZzz: { d: MOON + 'M15.5 4.5h3l-3 3.5h3' },
@@ -211,6 +213,9 @@ export const LINE_GLYPHS = {
 
   // Tools, documents, actions
   'gearshape.fill': G.sliders,
+  // Filter button of Thêm món (nutrient filter sheet).
+  'slider.horizontal.3': G.sliders,
+  magnifyingglass: G.search,
   'plus.forwardslash.minus': G.calc,
   'doc.text.fill': G.doc,
   'books.vertical.fill': G.books,
@@ -221,6 +226,7 @@ export const LINE_GLYPHS = {
   xmark: G.xmark,
   'chevron.left': G.chevronLeft,
   'chevron.right': G.chevronRight,
+  'chevron.down': G.chevronDown,
   'arrow.clockwise': G.refresh,
   'arrow.triangle.2.circlepath': G.refresh,
   trash: G.trash,

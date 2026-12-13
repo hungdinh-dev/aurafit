@@ -1,15 +1,16 @@
 import { Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Platform, View } from 'react-native';
+import { View } from 'react-native';
 
-import { Button, Card, SkeletonCard, SkeletonRows, SymbolIcon, Text, spacing, useTheme, type SFSymbol } from '@/ui';
+import { Button, Card, SkeletonCard, SkeletonRows, SymbolIcon, Text, spacing, type SFSymbol } from '@/ui';
+import { useWebHeaderOptions } from '@/ui/webHeader';
 
 /**
  * Native header for pushed screens (transparent bar with the iOS back button). The large title
  * stays in `<Screen title>`; pass `headerRight` for glass actions.
  */
 export function PushedHeader({ headerRight }: { headerRight?: () => React.ReactNode }) {
-  const { colors } = useTheme();
+  const web = useWebHeaderOptions();
   return (
     <Stack.Screen
       options={{
@@ -19,8 +20,8 @@ export function PushedHeader({ headerRight }: { headerRight?: () => React.ReactN
         headerShadowVisible: false,
         headerBackButtonDisplayMode: 'minimal',
         headerRight,
-        // Web has no blurred native bar and a transparent header would sit on top of the content.
-        ...(Platform.OS === 'web' ? { headerTransparent: false, headerStyle: { backgroundColor: colors.background } } : null),
+        // Web: opaque 44-pt bar, the content starts below it (ui/webHeader).
+        ...web,
       }}
     />
   );

@@ -58,7 +58,6 @@
     "builtin": "Common foods",
     "frequent": "Frequent",
     "historyA11y": "Food lists",
-    "browse": "Browse by group",
     "aiHeader": "Estimate with AI",
     "aiNote": "AI analysis may not be available yet. Search and quick add always work.",
     "estimateNote": "Common foods show average estimates for one serving. A product label or your own food is more precise.",
@@ -77,7 +76,54 @@
       "mine": "No foods yet. Create one, or save a meal when confirming it to reuse it in one tap."
     },
     "categoryCount_one": "{{count}} dish",
-    "categoryCount_other": "{{count}} dishes"
+    "categoryCount_other": "{{count}} dishes",
+    "explore": "Explore",
+    "searchClear": "Clear search",
+    "cardParts_one": "{{count}} item",
+    "cardParts_other": "{{count}} items",
+    "showMore_one": "Show {{count}} more",
+    "showMore_other": "Show {{count}} more",
+    "filteredEmpty_one": "No foods match the active filter.",
+    "filteredEmpty_other": "No foods match the {{count}} active filters.",
+    "clearFilters": "Clear filters"
+  },
+  "filter": {
+    "title": "Filter by nutrition",
+    "subtitle": "Per serving",
+    "button": "Filter by nutrition",
+    "buttonActive_one": "Filter by nutrition, {{count}} filter on",
+    "buttonActive_other": "Filter by nutrition, {{count}} filters on",
+    "chipsA11y": "Filters",
+    "nutrition": "Nutrition",
+    "category": "Food group",
+    "allCategories": "All",
+    "nutrients": {
+      "kcal": "Calories",
+      "protein_g": "Protein",
+      "carb_g": "Carbs",
+      "fat_g": "Fat",
+      "sat_fat_g": "Saturated fat",
+      "fiber_g": "Fiber"
+    },
+    "units": {
+      "kcal": "kcal",
+      "g": "g"
+    },
+    "rowLabel": "{{name}} ({{unit}})",
+    "range": "{{low}}–{{high}} {{unit}}",
+    "rangeOpen": "{{low}}–{{high}}+ {{unit}}",
+    "value": "{{value}} {{unit}}",
+    "minA11y": "Minimum {{name}}",
+    "maxA11y": "Maximum {{name}}",
+    "toggleA11y": "Filter by {{name}}",
+    "satFatNote": "Foods without saturated fat data are hidden while this filter is on.",
+    "show_one": "Show {{count}} food",
+    "show_other": "Show {{count}} foods",
+    "tags": {
+      "highProtein": "High protein",
+      "lowCalorie": "Low calorie",
+      "highFiber": "High fiber"
+    }
   },
   "meals": {
     "breakfast": "Breakfast",

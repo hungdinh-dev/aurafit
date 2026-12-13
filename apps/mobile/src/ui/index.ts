@@ -47,6 +47,7 @@ export {
   SHEET_CLOSE_MS,
 } from './motionTokens';
 export { Stepper, type StepperProps } from './Stepper';
+export { RangeSlider, type RangeSliderProps } from './RangeSlider';
 export { SegmentedControl, type SegmentedControlProps, type SegmentOption } from './SegmentedControl';
 export { Chip, type ChipProps } from './Chip';
 export { TextField, type TextFieldProps } from './TextField';

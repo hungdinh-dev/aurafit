@@ -38,21 +38,30 @@ export type FoodThumbProps = {
   category?: FoodCategory | null;
   /** Storage path of the user's own meal photo (wins over the emoji). */
   photoPath?: string | null;
+  /** Side of the square tile; the height of a `cover`. */
   size?: number;
+  /**
+   * `tile` (default): a rounded square for list rows. `cover`: fills its parent's width at `size`
+   * pt tall with square corners and a larger emoji – the picture of a food card (the card clips it).
+   */
+  variant?: 'tile' | 'cover';
 };
 
 /**
  * Leading picture of a food / meal row: the user's meal photo when there is one, otherwise the
  * dish emoji on a soft category-colored tile. Decorative – rows already say the dish name.
  */
-export function FoodThumb({ name, builtinId, category, photoPath, size = 40 }: FoodThumbProps) {
+export function FoodThumb({ name, builtinId, category, photoPath, size = 40, variant = 'tile' }: FoodThumbProps) {
   const { colors } = useTheme();
   const reduced = useReducedMotion();
   const url = useMealPhotoUrl(photoPath ?? null);
   const [failed, setFailed] = useState(false);
   const visual = foodVisual({ name, builtinId, category });
-  const radius = Math.round(size * 0.28);
-  const box = { width: size, height: size, borderRadius: radius };
+  const cover = variant === 'cover';
+  const radius = cover ? 0 : Math.round(size * 0.28);
+  const box = cover ? { alignSelf: 'stretch' as const, height: size } : { width: size, height: size, borderRadius: radius };
+  const emoji = Math.round(size * (cover ? 0.46 : 0.55));
+  const emojiLine = Math.round(cover ? emoji * 1.27 : size * 0.7);
 
   if (photoPath && !failed) {
     return (
@@ -60,7 +69,7 @@ export function FoodThumb({ name, builtinId, category, photoPath, size = 40 }: F
         style={[styles.box, box, { backgroundColor: colors.surfaceNested }]}
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants">
-        {url.isLoading ? <Skeleton width={size} height={size} radius={radius} /> : null}
+        {url.isLoading ? <Skeleton width={cover ? '100%' : size} height={size} radius={radius} /> : null}
         {url.data ? (
           <Image
             source={{ uri: url.data }}
@@ -81,7 +90,7 @@ export function FoodThumb({ name, builtinId, category, photoPath, size = 40 }: F
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants">
       {/* Plain RN Text: emoji must not take the app's text color or font weight. */}
-      <RNText style={{ fontSize: Math.round(size * 0.55), lineHeight: Math.round(size * 0.7) }} allowFontScaling={false}>
+      <RNText style={{ fontSize: emoji, lineHeight: emojiLine }} allowFontScaling={false}>
         {visual.emoji}
       </RNText>
     </View>

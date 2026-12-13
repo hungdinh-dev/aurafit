@@ -147,6 +147,7 @@ export const WEB_SYMBOLS = {
   'scalemass.fill': filled('weight', 0xe13d, 1.33),
   'shield.fill': filled('shield', 0xe9e0),
   'shield.lefthalf.filled': outline('security', 0xe32a),
+  'slider.horizontal.3': outline('tune', 0xe429, 1.33),
   sparkles: filled('auto_awesome', 0xe65f, 1.09),
   'square.and.arrow.down': outline('download', 0xf090, 1.5),
   'square.and.arrow.up': outline('ios_share', 0xe6b8, 1.14),
