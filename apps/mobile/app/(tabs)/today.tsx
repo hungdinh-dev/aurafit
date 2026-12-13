@@ -29,6 +29,7 @@ import { dayTitleKind, shiftWeek } from '@/features/today/dates';
 import { DateRangeSheet } from '@/features/today/components/DateRangeSheet';
 import { DayStrip } from '@/features/today/components/DayStrip';
 import { DeficitCard } from '@/features/today/components/DeficitCard';
+import { MealsCard } from '@/features/today/components/MealsCard';
 import { TodayHeaderActions, ViewingBar } from '@/features/today/components/TodayHeader';
 import { rangeLabel } from '@/features/today/format';
 import { figuresOf, targetsOn, weekBudgetView } from '@/features/today/summary';
@@ -420,6 +421,15 @@ export default function TodayScreen() {
               />
             ) : null
           }
+        />
+
+        <MealsCard
+          meals={day.meals}
+          loading={day.isLoading}
+          isToday={isToday}
+          canWrite={canWrite}
+          onOpenMeal={(id) => router.push({ pathname: '/diary/meal/[id]', params: { id } })}
+          onAdd={() => router.push({ pathname: '/food/add', params: { date: selected } })}
         />
 
         <DeficitCard

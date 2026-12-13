@@ -171,5 +171,26 @@
     "ctaToday": "View today",
     "ctaDay": "View {{date}}",
     "ctaRange": "View stats {{from}} – {{to}}"
+  },
+  "meals": {
+    "title": "Meals",
+    "summary": "{{logged}}/4 meals · {{kcal}} kcal",
+    "details": "Details",
+    "collapse": "Collapse",
+    "detailsA11y": "Show each meal in detail",
+    "collapseA11y": "Collapse the meal list",
+    "notYet": "Not yet",
+    "notLogged": "Not logged",
+    "barA11y": "Calories by meal: {{parts}}",
+    "barEmptyA11y": "No calories logged this day",
+    "tileA11y": "{{slot}}: {{value}}. Open details",
+    "slotMeta_one": "{{time}} · {{count}} item · Protein {{protein}} g",
+    "slotMeta_other": "{{time}} · {{count}} items · Protein {{protein}} g",
+    "itemMeta": "{{portion}} · Protein {{protein}} g",
+    "itemProtein": "Protein {{protein}} g",
+    "itemA11y": "{{name}}, {{kcal}} kcal, protein {{protein}} g. Open meal",
+    "addA11y": "Add food to {{slot}}",
+    "addSlot": "Add {{slot}}",
+    "backfillSlot": "Log {{slot}} later"
   }
 }

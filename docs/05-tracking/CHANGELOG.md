@@ -8,6 +8,7 @@ Mới nhất ở trên. Mỗi lần phát hành hoặc chuyển giai đoạn qua
 
 | Ngày | Loại | Mã | Nội dung | Commit / link |
 |---|---|---|---|---|
+| 2026-12-14 | ✨ | PRG-05 | Hôm nay: thẻ "Bữa ăn" dưới thẻ calo – thanh tỉ lệ calo theo bữa, 4 ô Sáng / Trưa / Tối / Phụ (kcal + món); nút "Chi tiết" mở từng bữa (giờ, món, đạm, kcal; chạm món để mở, "+" thêm món đúng ngày đang xem), "Thu gọn" để đóng | `main`, `dev` |
 | 2026-12-13 | ✨ | WRK-26 | Ghi buổi đã tập: chọn ngày (tới 30 ngày trước), giờ bắt đầu, thời lượng; chép set từ buổi trước, xác nhận từng set; Ghi nhanh (thời lượng, RPE, nhóm cơ); nhãn "Ghi bù". Sửa thời gian buổi đã lưu (chuyển sang hôm trước một chạm, cảnh báo trùng giờ). Bấm bắt đầu lúc 00:00–02:59 thì hỏi "Ghi lại buổi hôm qua?". Kết thúc / huỷ buổi bị bỏ dở. Migration `20261215000000_workout_session_logged_later` | `main`, `dev` |
 | 2026-12-13 | ✨ | WRK-27 · HLT-09 | Tập: thẻ 30 ngày có Lịch \| Khối lượng (Set, Bài tập, Phút, kcal ước tính; cột theo ngày, so với 30 ngày trước, set mỗi tuần theo nhóm cơ 10–20). Nút "Ghi cardio" ở trang Tập; màn ghi cardio hiện nguồn ước tính, công thức và phần được ăn thêm cho đúng ngày | `main`, `dev` |
 | 2026-12-13 | ✨ | PRG-08 | Trang Xu hướng cân nặng: cân xu hướng, tăng/giảm, tốc độ kg và %/tuần, ngày chạm mục tiêu, biểu đồ 7 ngày–1 năm có đường kế hoạch, theo tuần, bảng ghi cân (hôm nay / hôm qua). Vào từ Hôm nay, Tiến độ, thẻ cân ở Tập, Nhật ký sức khoẻ | `main`, `dev` |

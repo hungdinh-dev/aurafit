@@ -170,5 +170,25 @@
     "ctaToday": "Xem hôm nay",
     "ctaDay": "Xem ngày {{date}}",
     "ctaRange": "Xem thống kê {{from}} – {{to}}"
+  },
+  "meals": {
+    "title": "Bữa ăn",
+    "summary": "{{logged}}/4 bữa · {{kcal}} kcal",
+    "details": "Chi tiết",
+    "collapse": "Thu gọn",
+    "detailsA11y": "Xem chi tiết từng bữa",
+    "collapseA11y": "Thu gọn danh sách bữa",
+    "notYet": "Chưa ăn",
+    "notLogged": "Không ghi",
+    "barA11y": "Tỉ lệ calo theo bữa: {{parts}}",
+    "barEmptyA11y": "Chưa có calo nào trong ngày",
+    "tileA11y": "{{slot}}: {{value}}. Mở chi tiết",
+    "slotMeta_other": "{{time}} · {{count}} món · Đạm {{protein}} g",
+    "itemMeta": "{{portion}} · Đạm {{protein}} g",
+    "itemProtein": "Đạm {{protein}} g",
+    "itemA11y": "{{name}}, {{kcal}} kcal, đạm {{protein}} g. Mở bữa ăn",
+    "addA11y": "Thêm món vào {{slot}}",
+    "addSlot": "Thêm {{slot}}",
+    "backfillSlot": "Ghi bù {{slot}}"
   }
 }
