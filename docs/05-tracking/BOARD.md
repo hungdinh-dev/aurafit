@@ -2,7 +2,7 @@
 
 Một dòng cho mỗi chức năng **đang được làm** (đã có hồ sơ). Sửa cột Giai đoạn mỗi khi chuyển giai đoạn ([WORKFLOW.md](WORKFLOW.md)). Danh mục đầy đủ mọi chức năng ở [../FEATURES.md](../FEATURES.md).
 
-Cập nhật lần cuối: 2026-12-12 (đã phát hành web các trang v2)
+Cập nhật lần cuối: 2026-12-13 (WRK-26, WRK-27, HLT-09, PRG-08 lên web; OPS-01 đã sửa)
 
 ## Đang làm
 
@@ -14,10 +14,10 @@ Cập nhật lần cuối: 2026-12-12 (đã phát hành web các trang v2)
 | WRK-25 | Tập v2: mô hình phục hồi ở đầu trang, thẻ chỉ số 30 ngày mở bảng chi tiết | 8 Đã phát hành | 🔨 | PO thử, trả lời Q-2 (bài cho thẻ 1RM) | PO | [WRK-25-tap-v2.md](features/WRK-25-tap-v2.md) |
 | UI-01 | Icon sạch: bỏ ô nền | 8 Đã phát hành | 🔨 | PO duyệt đơn sắc + màu theo nghĩa; còn vài icon sót | PO | [UI-01-icon-sach.md](features/UI-01-icon-sach.md) |
 | OPS-01 | Trang Tiến độ trống: tác vụ chốt ngày chưa bật lại sau khi dựng lại Supabase | 9 Theo dõi | ✅ | Xem 14/12 các lần chạy tự động lúc :05 (`cron.job_run_details`); cân nhắc lấp ngày chưa chốt bằng số tạm tính | PO | [plans/2026-12-13-can-nang-tap-cardio.md](plans/2026-12-13-can-nang-tap-cardio.md) |
-| WRK-26 | Ghi bù buổi tập đã qua, sửa ngày giờ, hỏi khi bắt đầu sau 0 giờ | 2 Thiết kế | 💡 | PO duyệt bản vẽ B1–B5, chốt mốc 03:00 hay 04:00 | PO | [plans/2026-12-13-can-nang-tap-cardio.md](plans/2026-12-13-can-nang-tap-cardio.md) |
-| HLT-09 | Cardio: lối vào ở trang Tập, ước tính kcal rõ nguồn | 2 Thiết kế | 💡 | PO duyệt T3–T4 | PO | [plans/2026-12-13-can-nang-tap-cardio.md](plans/2026-12-13-can-nang-tap-cardio.md) |
-| WRK-27 | Tập: 30 ngày xem theo khối lượng (set, bài, phút, kcal) | 2 Thiết kế | 💡 | PO duyệt T1–T2 | PO | [plans/2026-12-13-can-nang-tap-cardio.md](plans/2026-12-13-can-nang-tap-cardio.md) |
-| PRG-08 | Trang Xu hướng cân nặng | 2 Thiết kế | 💡 | PO duyệt W1–W3 | PO | [plans/2026-12-13-can-nang-tap-cardio.md](plans/2026-12-13-can-nang-tap-cardio.md) |
+| WRK-26 | Ghi bù buổi tập đã qua, sửa ngày giờ, hỏi khi bắt đầu sau 0 giờ | 8 Đã phát hành | 🔨 | Phát hành 13/12. Còn: chạm ngày trống trên lịch để ghi, bổ sung set cho buổi ghi nhanh, kiểu "Kết hợp" | PO | [plans/2026-12-13-can-nang-tap-cardio.md](plans/2026-12-13-can-nang-tap-cardio.md) |
+| HLT-09 | Cardio: lối vào ở trang Tập, ước tính kcal rõ nguồn | 8 Đã phát hành | 🔨 | Phát hành 13/12. Còn: bố cục form mới (lưới môn, bước nhảy), biểu tượng xe đạp, quy đổi "≈ 1 bát cơm" | PO | [plans/2026-12-13-can-nang-tap-cardio.md](plans/2026-12-13-can-nang-tap-cardio.md) |
+| WRK-27 | Tập: 30 ngày xem theo khối lượng (set, bài, phút, kcal) | 8 Đã phát hành | 🔨 | Phát hành 13/12. Kcal tạ vẫn chỉ ước tính theo thời lượng | PO | [plans/2026-12-13-can-nang-tap-cardio.md](plans/2026-12-13-can-nang-tap-cardio.md) |
+| PRG-08 | Trang Xu hướng cân nặng | 8 Đã phát hành | 🔨 | Phát hành 13/12. Còn: sửa/xoá số cân đã ghi, chọn ngày xa hơn hôm qua | PO | [plans/2026-12-13-can-nang-tap-cardio.md](plans/2026-12-13-can-nang-tap-cardio.md) |
 | UI-02 | Hiệu ứng chuyển động cho mọi trang | 8 Đã phát hành | 🔨 | Đo FPS trên máy thật, PO duyệt cảm giác | PO | [UI-02-hieu-ung.md](features/UI-02-hieu-ung.md) |
 
 ## Chờ làm (đã có ý tưởng, chưa có hồ sơ)

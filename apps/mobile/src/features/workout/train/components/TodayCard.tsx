@@ -2,6 +2,7 @@
  * Today's session card of the Train tab (WRK-02 / WRK-06 / WRK-25 FR-1): session name, muscles,
  * time / exercises / place, readiness advice, start button and the program line. Moved out of the
  * route file unchanged in behaviour; the readiness score itself now sits in the recovery hero.
+ * Under the start button: "Ghi buổi đã tập" (WRK-26) and "Ghi cardio" (HLT-09).
  */
 import { workout } from '@aurafit/core';
 import { useTranslation } from 'react-i18next';
@@ -33,6 +34,10 @@ export interface TodayCardProps {
   /** "Lộ trình 8 tuần · …", null without a program (then the template picker shows). */
   programMeta: string | null;
   onPickTemplate: () => void;
+  /** WRK-26: "Ghi buổi đã tập" (past-workout form). Hidden when absent. */
+  onLogPast?: () => void;
+  /** HLT-09: "Ghi cardio" (cardio log screen). Hidden when absent. */
+  onLogCardio?: () => void;
 }
 
 export function TodayCard(p: TodayCardProps) {
@@ -121,6 +126,31 @@ export function TodayCard(p: TodayCardProps) {
         onPress={p.onStart}
       />
 
+      {p.onLogPast || p.onLogCardio ? (
+        <View style={styles.secondary}>
+          {p.onLogPast ? (
+            <Button
+              title={t('pastLog.entry.logPast')}
+              variant="gray"
+              size="medium"
+              block
+              style={styles.flex}
+              onPress={p.onLogPast}
+            />
+          ) : null}
+          {p.onLogCardio ? (
+            <Button
+              title={t('pastLog.entry.logCardio')}
+              variant="gray"
+              size="medium"
+              block
+              style={styles.flex}
+              onPress={p.onLogCardio}
+            />
+          ) : null}
+        </View>
+      ) : null}
+
       {p.programMeta ? (
         <Text variant="footnote" color="secondary">
           {p.programMeta}
@@ -158,6 +188,8 @@ export function TodayCardSkeleton({ dateLabel }: { dateLabel: string }) {
       </View>
       {/* Large Button: 56 pt pill. */}
       <Skeleton height={56} radius={radii.pill} />
+      {/* "Ghi buổi đã tập" / "Ghi cardio": medium 44-pt buttons. */}
+      <Skeleton height={44} radius={radii.pill} />
       <SkeletonText variant="footnote" width="55%" />
     </SkeletonCard>
   );
@@ -169,4 +201,7 @@ const styles = StyleSheet.create({
   meta: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: spacing.xs },
   pill: { height: 30, borderRadius: 15, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 6 },
   advice: { gap: spacing.sm },
+  secondary: { flexDirection: 'row', gap: spacing.sm },
+  /** Two buttons share the row: tighter padding than a lone medium button, no icon, so the labels fit. */
+  flex: { flex: 1, minWidth: 0, paddingHorizontal: spacing.sm },
 });

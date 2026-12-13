@@ -66,13 +66,28 @@ async function insertManualSample(input: {
   if (error) throw error;
 }
 
+/**
+ * Saves a weigh-in now, or for an earlier day (`{ weightKg, localDate }`, PRG-08 sheet: "Hôm qua"):
+ * a past day is stamped at the same clock time that day so it sorts before today's readings.
+ */
 export function useLogWeight() {
   const qc = useQueryClient();
   const { user } = useAuth();
   return useMutation({
-    mutationFn: async (weightKg: number) => {
+    mutationFn: async (input: number | { weightKg: number; localDate?: string }) => {
       if (!user) throw new Error('not_signed_in');
-      await insertManualSample({ userId: user.id, type: 'weight', unit: 'kg', value: Math.round(weightKg * 10) / 10, startAt: new Date() });
+      const { weightKg, localDate } = typeof input === 'number' ? { weightKg: input, localDate: undefined } : input;
+      const today = localToday();
+      const back = localDate && localDate < today ? time.diffDays(localDate, today) : 0;
+      const startAt = new Date(Date.now() - back * 86_400_000);
+      await insertManualSample({
+        userId: user.id,
+        type: 'weight',
+        unit: 'kg',
+        value: Math.round(weightKg * 10) / 10,
+        startAt,
+        localDate: back > 0 ? localDate : undefined,
+      });
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: healthKeys.all }),
   });

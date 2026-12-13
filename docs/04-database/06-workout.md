@@ -144,7 +144,7 @@ PK (`exercise_id`, `equipment_code`). Một bài có thể có nhiều dụng c�
 
 ### `workout_sessions`
 
-`id`, `user_id`, `planned_session_id` FK null, `equipment_profile_id` FK null, `local_date`, `started_at`, `ended_at`, `readiness`, `readiness_applied`, `status` (`in_progress` \| `completed` \| `cancelled`), `feeling`.
+`id`, `user_id`, `planned_session_id` FK null, `equipment_profile_id` FK null, `local_date`, `started_at`, `ended_at`, `readiness`, `readiness_applied`, `status` (`in_progress` \| `completed` \| `cancelled`), `feeling`, `logged_later` (bool, mặc định false – v1.4, WRK-26: buổi ghi bù hoặc đã sửa giờ hơn 15 phút; vẫn tính như buổi thường, chỉ thống kê thời gian thực bỏ qua).
 
 ### `set_logs`
 

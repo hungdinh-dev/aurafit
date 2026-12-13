@@ -25,6 +25,7 @@ import {
   type CardioField,
   type CardioFormError,
 } from '@/features/health/cardioForm';
+import { approxKcal } from '@/features/health/cardioEstimate';
 import { paceParts, sessionDate } from '@/features/health/cardioFormat';
 import { useAuth } from '@/lib/auth';
 import { deviceTimeZone } from '@/lib/locale';
@@ -168,6 +169,14 @@ export default function CardioLogScreen() {
     logCardio.mutate(result.entry, {
       onSuccess: () => {
         haptics.success();
+        AccessibilityInfo.announceForAccessibility(
+          energy
+            ? t('health:cardioEstimate.saved', {
+                activity: t(`health:activity.${activity}`).toLocaleLowerCase(f.locale),
+                kcal: f.num(approxKcal(energy.netKcal)),
+              })
+            : t('health:cardioLog.saved'),
+        );
         if (router.canGoBack()) router.back();
         else router.replace(REPORT_ROUTE);
       },
@@ -183,6 +192,9 @@ export default function CardioLogScreen() {
       <Screen
         title={t('health:cardioLog.title')}
         scrollProps={{ keyboardShouldPersistTaps: 'handled', automaticallyAdjustKeyboardInsets: true, keyboardDismissMode: 'interactive' }}>
+        <Text variant="subheadline" color="secondary" style={styles.subtitle}>
+          {t('health:cardioEstimate.subtitle')}
+        </Text>
         {!user ? (
           <Text variant="footnote" color="secondary">
             {t('health:cardioLog.notSignedIn')}
@@ -435,6 +447,7 @@ export default function CardioLogScreen() {
           missing={missing}
           activity={activity}
           kcalKind={kcalKind}
+          distanceM={distanceM}
           avgHr={validAvgHr}
           restHr={body.restHr}
           durationMin={estimateDuration}
@@ -442,7 +455,7 @@ export default function CardioLogScreen() {
           bmrKcal={bmrKcal}
         />
         {impact ? (
-          <SessionImpactCard impact={impact} enabled={bonusSetting.enabled} dayLabel={dayOffset === 0 ? null : f.dayMonth(date)} />
+          <SessionImpactCard impact={impact} enabled={bonusSetting.enabled} dayLabel={sessionDate(date, f)} />
         ) : null}
         <EnergyFootnote showLink={!impact} />
 
@@ -459,6 +472,8 @@ export default function CardioLogScreen() {
 
 const styles = StyleSheet.create({
   section: { gap: spacing.sm },
+  // Sits right under the large title (Screen's 20-pt gap would detach it).
+  subtitle: { marginTop: -spacing.md },
   caption: { paddingHorizontal: spacing.lg },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   pair: { flexDirection: 'row', gap: spacing.md },

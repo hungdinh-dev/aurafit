@@ -130,13 +130,23 @@ export default function HealthLogScreen() {
               <SkeletonText variant="footnote" width="70%" />
             </SkeletonGroup>
           ) : lastTrend != null ? (
-            <FadeIn style={{ gap: spacing.md }}>
-              <TrendSparkline points={last30} accessibilityLabel={t('health:log.trendChartA11y')} />
-              <Text variant="footnote" color="secondary">
-                {rate != null
-                  ? t('health:log.trend', { trend: f.num(lastTrend, 1), rate: (rate > 0 ? '+' : rate < 0 ? '−' : '') + f.num(Math.abs(rate), 2) })
-                  : t('health:log.trendNoRate', { trend: f.num(lastTrend, 1) })}
-              </Text>
+            <FadeIn>
+              {/* Sparkline + rate open the full weight trend page (PRG-08). */}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('health:weightTrend.entry.open')}
+                onPress={() => router.push('/progress/weight' as Href)}
+                style={({ pressed }) => [{ gap: spacing.md }, pressed ? { opacity: 0.6 } : null]}>
+                <TrendSparkline points={last30} accessibilityLabel={t('health:log.trendChartA11y')} />
+                <View style={styles.trendRow}>
+                  <Text variant="footnote" color="secondary" style={{ flex: 1 }}>
+                    {rate != null
+                      ? t('health:log.trend', { trend: f.num(lastTrend, 1), rate: (rate > 0 ? '+' : rate < 0 ? '−' : '') + f.num(Math.abs(rate), 2) })
+                      : t('health:log.trendNoRate', { trend: f.num(lastTrend, 1) })}
+                  </Text>
+                  <SymbolIcon name="chevron.right" size={14} color="tertiary" />
+                </View>
+              </Pressable>
             </FadeIn>
           ) : (
             <Text variant="footnote" color="secondary">
@@ -348,6 +358,7 @@ export default function HealthLogScreen() {
 const styles = StyleSheet.create({
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: spacing.sm, flexWrap: 'wrap' },
   center: { alignItems: 'center' },
+  trendRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   caption: { paddingHorizontal: spacing.lg },
   stars: { flexDirection: 'row', gap: 2 },
   star: { minWidth: 30, minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },

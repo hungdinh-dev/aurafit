@@ -12,6 +12,14 @@ import { deviceTimeZone } from '@/lib/locale';
 import { assertSupabase, isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { z } from '@/lib/zod';
 
+import {
+  PAST_LOG_MAX_DAYS,
+  remapSetTime,
+  spreadSetTimes,
+  staleEndTime,
+  type OtherSession,
+  type SessionWindow,
+} from './pastLog';
 import { useWorkoutStore } from './store';
 import {
   bestsFromHistory,
@@ -640,6 +648,263 @@ export function useFinishWorkoutSession() {
           .update({ next_rotation_index: next })
           .eq('id', input.programId);
         if (pErr) throw pErr;
+      }
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: workoutKeys.all }),
+  });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Past sessions & time edits (WRK-26): "Ghi buổi đã tập", "Sửa thời gian", forgotten sessions.
+// Date maths lives in ./pastLog (tested); these hooks only read / write Supabase.
+
+export interface SessionMeta {
+  id: string;
+  localDate: string;
+  startedAt: string;
+  endedAt: string | null;
+  status: string;
+  loggedLater: boolean;
+}
+
+/** Date, times, status and the "Ghi bù" flag of one server session. */
+export function useSessionMeta(sessionId: string | undefined) {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ['workout', 'sessionMeta', user?.id ?? 'anonymous', sessionId ?? ''] as const,
+    enabled: !!user && isSupabaseConfigured && isServerSessionId(sessionId),
+    queryFn: async (): Promise<SessionMeta | null> => {
+      assertSupabase();
+      const { data, error } = await supabase
+        .from('workout_sessions')
+        .select('id, local_date, started_at, ended_at, status, logged_later')
+        .eq('id', sessionId!)
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) return null;
+      return {
+        id: data.id,
+        localDate: data.local_date,
+        startedAt: data.started_at,
+        endedAt: data.ended_at,
+        status: data.status,
+        loggedLater: data.logged_later,
+      };
+    },
+  });
+}
+
+export interface DaySession extends OtherSession {
+  status: string;
+  plannedName: string | null;
+}
+
+/** Sessions (not cancelled) dated the day before → the day after `localDate`: overlap checks. */
+export function useSessionsAround(localDate: string | undefined) {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ['workout', 'sessionsAround', user?.id ?? 'anonymous', localDate ?? ''] as const,
+    enabled: !!user && isSupabaseConfigured && !!localDate,
+    queryFn: async (): Promise<DaySession[]> => {
+      assertSupabase();
+      const { data, error } = await supabase
+        .from('workout_sessions')
+        .select('id, started_at, ended_at, status, planned_sessions(name)')
+        .gte('local_date', time.addDays(localDate!, -1))
+        .lte('local_date', time.addDays(localDate!, 1))
+        .neq('status', 'cancelled');
+      if (error) throw error;
+      return data.map((r) => ({
+        id: r.id,
+        startedAt: r.started_at,
+        endedAt: r.ended_at ?? r.started_at,
+        status: r.status,
+        plannedName: r.planned_sessions?.name ?? null,
+      }));
+    },
+  });
+}
+
+export interface PastSetInput {
+  slug: string;
+  loadKg: number | null;
+  reps: number;
+}
+
+export interface LogPastWorkoutInput {
+  localDate: string;
+  window: SessionWindow;
+  plannedSessionId: string | null;
+  equipmentProfileId: string | null;
+  sessionRpe: number | null;
+  note: string | null;
+  /** In session order; may be empty ("Ghi nhanh": sets added later). */
+  sets: readonly PastSetInput[];
+}
+
+/**
+ * Saves a finished session logged after the fact: chosen date and window, `logged_later`, then its
+ * sets with completion times spread inside the window (so stats and recovery keep them in the
+ * session). Removes the session again when the sets cannot be written. Resolves the session id.
+ */
+export function useLogPastWorkout() {
+  const qc = useQueryClient();
+  const { user } = useAuth();
+  return useMutation({
+    mutationFn: async (input: LogPastWorkoutInput): Promise<string> => {
+      if (!user) throw new Error('not_signed_in');
+      assertSupabase();
+      const ids = await exerciseIds(qc);
+      const { data: session, error } = await supabase
+        .from('workout_sessions')
+        .insert({
+          user_id: user.id,
+          local_date: input.localDate,
+          started_at: input.window.startedAt,
+          ended_at: input.window.endedAt,
+          planned_session_id: input.plannedSessionId,
+          equipment_profile_id: input.equipmentProfileId,
+          status: 'completed',
+          logged_later: true,
+          session_rpe: input.sessionRpe,
+          note: input.note,
+        })
+        .select('id')
+        .single();
+      if (error) throw error;
+      if (input.sets.length === 0) return session.id;
+      const times = spreadSetTimes(input.window, input.sets.length);
+      const setNo = new Map<string, number>();
+      const rows: TablesInsert<'set_logs'>[] = input.sets.map((s, i) => {
+        const n = (setNo.get(s.slug) ?? 0) + 1;
+        setNo.set(s.slug, n);
+        return {
+          session_id: session.id,
+          user_id: user.id,
+          exercise_id: requireId(ids, s.slug),
+          set_no: n,
+          load_kg: s.loadKg,
+          reps: s.reps,
+          completed_at: times[i]!,
+        };
+      });
+      const { error: sErr } = await supabase.from('set_logs').insert(rows);
+      if (sErr) {
+        await supabase.from('workout_sessions').delete().eq('id', session.id);
+        throw sErr;
+      }
+      return session.id;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: workoutKeys.all }),
+  });
+}
+
+export interface UpdateSessionTimeInput {
+  sessionId: string;
+  localDate: string;
+  /** Window saved now (sets are moved from it). */
+  from: SessionWindow;
+  to: SessionWindow;
+  /** Keep / turn on the "Ghi bù" label. */
+  loggedLater: boolean;
+}
+
+/**
+ * "Sửa thời gian" of a finished session: new date, start and end, and every set moved with it
+ * (`remapSetTime`) so stats keep the sets inside the session. Rejects (`invalid_time`) a day older
+ * than 30 days or a session ending in the future. A copy of the session kept on this device for
+ * its summary is moved too.
+ */
+export function useUpdateSessionTime() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: UpdateSessionTimeInput): Promise<void> => {
+      assertSupabase();
+      const now = Date.now();
+      const today = todayLocal(new Date(now));
+      if (
+        time.compareDates(input.localDate, time.addDays(today, -PAST_LOG_MAX_DAYS)) < 0 ||
+        Date.parse(input.to.endedAt) > now + 60_000 ||
+        Date.parse(input.to.endedAt) < Date.parse(input.to.startedAt)
+      ) {
+        throw new Error('invalid_time');
+      }
+      const { data: sets, error: rErr } = await supabase
+        .from('set_logs')
+        .select('id, completed_at')
+        .eq('session_id', input.sessionId);
+      if (rErr) throw rErr;
+      const { error } = await supabase
+        .from('workout_sessions')
+        .update({
+          local_date: input.localDate,
+          started_at: input.to.startedAt,
+          ended_at: input.to.endedAt,
+          logged_later: input.loggedLater,
+        })
+        .eq('id', input.sessionId);
+      if (error) throw error;
+      const results = await Promise.all(
+        sets.map((s) =>
+          supabase
+            .from('set_logs')
+            .update({ completed_at: remapSetTime(s.completed_at, input.from, input.to) })
+            .eq('id', s.id)
+        )
+      );
+      const failed = results.find((r) => r.error);
+      if (failed?.error) throw failed.error;
+    },
+    onSuccess: (_void, input) => {
+      // The summary prefers the device copy of a finished session: move it as well.
+      useWorkoutStore.setState((s) => ({
+        finished: s.finished.map((f) =>
+          f.id !== input.sessionId
+            ? f
+            : {
+                ...f,
+                startedAt: input.to.startedAt,
+                endedAt: input.to.endedAt,
+                exercises: f.exercises.map((e) => ({
+                  ...e,
+                  sets: e.sets.map((set) => ({ ...set, completedAt: remapSetTime(set.completedAt, input.from, input.to) })),
+                })),
+              }
+        ),
+      }));
+      return qc.invalidateQueries({ queryKey: workoutKeys.all });
+    },
+  });
+}
+
+/**
+ * Closes a session left "in progress" on an earlier day: `completed` ends it at its last set
+ * (`cancelled` too, at the same time), so it does not count days of "duration". Clears it from
+ * this device when it is the running session.
+ */
+export function useCloseStaleSession() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { sessionId: string; status: 'completed' | 'cancelled' }): Promise<void> => {
+      if (isServerSessionId(input.sessionId)) {
+        assertSupabase();
+        const { data: row, error: rErr } = await supabase
+          .from('workout_sessions')
+          .select('started_at, set_logs(completed_at)')
+          .eq('id', input.sessionId)
+          .single();
+        if (rErr) throw rErr;
+        const endedAt = staleEndTime(row.started_at, row.set_logs.map((s) => s.completed_at));
+        const { error } = await supabase
+          .from('workout_sessions')
+          .update({ status: input.status, ended_at: endedAt })
+          .eq('id', input.sessionId);
+        if (error) throw error;
+      }
+      const state = useWorkoutStore.getState();
+      if (state.active?.id === input.sessionId) {
+        state.setRest(null);
+        state.end();
       }
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: workoutKeys.all }),

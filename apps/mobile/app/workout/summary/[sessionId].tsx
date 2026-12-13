@@ -1,5 +1,5 @@
 import { time, workout } from '@aurafit/core';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
@@ -8,8 +8,10 @@ import { GymEnergyLine } from '@/features/energy/components/GymEnergyLine';
 import { Legend } from '@/features/recovery/components/Legend';
 import { MuscleMap, type MuscleMapValue } from '@/features/recovery/components/MuscleMap';
 import { BODY_ORDER, useRecoveryColors } from '@/features/recovery/useRecovery';
+import { useSessionMeta } from '@/features/workout/api';
 import { useCatalogNames } from '@/features/workout/catalog';
 import { EmptyCard, ErrorCard, PreviewNote, PushedHeader } from '@/features/workout/components/common';
+import { LoggedLaterPill } from '@/features/workout/components/PastLogParts';
 import { formatLongDate, formatShortDate, formatTime } from '@/features/workout/format';
 import { NOTE_MAX_LENGTH, useWorkoutStore, type SessionReflection } from '@/features/workout/store';
 import { cleanNote, type ExerciseSummary } from '@/features/workout/summary';
@@ -166,6 +168,9 @@ function SummaryBody({
 
   const { session, summary, previous } = data;
   const review = session.mode === 'review';
+  // WRK-26: "Ghi bù" label and "Sửa thời gian" for a saved server session (read from Supabase).
+  const meta = useSessionMeta(!review && !session.local ? session.id : undefined);
+  const canEditTime = meta.data?.status === 'completed';
   const lang = fmt.language;
   const quickTitles = [
     t('workout:session.quickTitle'),
@@ -288,6 +293,7 @@ function SummaryBody({
       <PushedHeader />
       <Reveal fade={fadeIn} style={styles.body}>
         {session.local ? <PreviewNote /> : null}
+        {meta.data?.loggedLater ? <LoggedLaterPill /> : null}
 
         {banner ? (
           <View style={[styles.notice, { backgroundColor: colors.surface }]}>
@@ -542,6 +548,19 @@ function SummaryBody({
               style={styles.note}
             />
           </>
+        ) : null}
+
+        {canEditTime ? (
+          <GroupedList>
+            <ListRow
+              icon="clock"
+              title={t('workout:pastLog.edit.row')}
+              subtitle={when}
+              accessibilityLabel={t('workout:pastLog.edit.rowA11y')}
+              chevron
+              onPress={() => router.push(`/workout/edit-time?sessionId=${encodeURIComponent(session.id)}` as Href)}
+            />
+          </GroupedList>
         ) : null}
 
         <View style={styles.block}>

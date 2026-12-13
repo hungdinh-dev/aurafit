@@ -27,6 +27,7 @@ import {
   weightStats,
   type EnergyBody,
 } from './stats';
+import { buildVolume30 } from './volume';
 
 /** Both windows (this 30 days + the 30 before, BR-4). */
 const LOAD_DAYS = 2 * WINDOW_DAYS;
@@ -83,8 +84,11 @@ export function useTrainStats(program: ActiveProgram | null | undefined) {
   const sets = training.sets;
   const rows = gymRows.data;
   const cardioRows = cardio.data;
+  const gymSessions = useMemo(
+    () => (canSync ? gymSessionsFromRows(rows ?? [], sets, tz) : gymSessionsFromSets(sets, tz)),
+    [canSync, rows, sets, tz]
+  );
   const stats = useMemo(() => {
-    const gymSessions = canSync ? gymSessionsFromRows(rows ?? [], sets, tz) : gymSessionsFromSets(sets, tz);
     return buildTrainStats({
       today,
       timeZone: tz,
@@ -96,7 +100,22 @@ export function useTrainStats(program: ActiveProgram | null | undefined) {
       usualFallbackKcal,
       bonusByDate,
     });
-  }, [canSync, rows, sets, tz, today, cardioRows, body, schedule.dates, usualFallbackKcal, bonusByDate]);
+  }, [canSync, gymSessions, sets, tz, today, cardioRows, body, schedule.dates, usualFallbackKcal, bonusByDate]);
+
+  // Khối lượng view of the 30-day card (WRK-27): same sets, sessions, cardio and body.
+  const volume = useMemo(
+    () =>
+      buildVolume30({
+        today,
+        timeZone: tz,
+        sets,
+        gymSessions,
+        cardio: canSync ? (cardioRows ?? []) : [],
+        body,
+        scheduled: schedule.dates,
+      }),
+    [canSync, gymSessions, sets, tz, today, cardioRows, body, schedule.dates]
+  );
 
   const targetKg = goal.data?.target_weight_kg == null ? null : Number(goal.data.target_weight_kg);
   const weighInData = weighIns.data;
@@ -105,6 +124,7 @@ export function useTrainStats(program: ActiveProgram | null | undefined) {
   const isLoading = training.isLoading || gymRows.isLoading || cardio.isLoading;
   return {
     stats,
+    volume,
     weight,
     schedule,
     today,

@@ -18,10 +18,13 @@ import {
 } from '@/features/workout/api';
 import { useCatalogNames } from '@/features/workout/catalog';
 import { ErrorCard, PreviewNote } from '@/features/workout/components/common';
+import { MidnightPrompt, shouldAskAtMidnight } from '@/features/workout/components/MidnightPrompt';
+import { StaleSessionCard } from '@/features/workout/components/StaleSessionCard';
+import { isStaleInProgress } from '@/features/workout/pastLog';
 import { formatWeekday } from '@/features/workout/format';
 import { adaptSession, pickTodaySession, sampleSession, weekStrip } from '@/features/workout/plan';
 import { useWorkoutStore } from '@/features/workout/store';
-import { HeatCalendar } from '@/features/workout/train/components/HeatCalendar';
+import { Train30Card } from '@/features/workout/train/components/Train30Card';
 import { MetricTiles, type SheetKind, type TileData } from '@/features/workout/train/components/MetricTiles';
 import { SetsWeekMini, VolumeMini, WeightCard } from '@/features/workout/train/components/MiniCards';
 import { TodayCard, TodayCardSkeleton } from '@/features/workout/train/components/TodayCard';
@@ -123,7 +126,7 @@ export default function TrainScreen() {
       }`
     : null;
 
-  const startNow = () =>
+  const startSession = () =>
     void starter.start({
       title: target ? target.name : t('session.quickTitle'),
       exercises: exercises.exercises,
@@ -135,6 +138,22 @@ export default function TrainScreen() {
       readiness: readiness.score,
       lastLoadBySlug: lastLoadBySlug(training.sets),
     });
+
+  // WRK-26: a start tapped 00:00–02:59 asks first (log yesterday's session or start a new one).
+  const [midnightAt, setMidnightAt] = useState<Date | null>(null);
+  const startNow = () => {
+    if (shouldAskAtMidnight()) setMidnightAt(new Date());
+    else startSession();
+  };
+  // A session left "in progress" on an earlier day: offer to finish or cancel it.
+  const activeDate = active ? todayLocal(new Date(active.startedAt)) : null;
+  const staleServer = sessions.data?.find((x) => x.id !== active?.id && isStaleInProgress(x, today));
+  const stale =
+    active && activeDate && activeDate < today
+      ? { id: active.id, localDate: activeDate, title: active.title, canResume: true }
+      : staleServer
+        ? { id: staleServer.id, localDate: staleServer.localDate, title: null, canResume: false }
+        : null;
 
   // 30-day tiles (WRK-25 FR-2): value, change vs the 30 days before (BR-4), detail sheet.
   const { stats, weight } = train;
@@ -220,7 +239,11 @@ export default function TrainScreen() {
         }>
         {!canSync ? <PreviewNote /> : null}
 
-        {active ? (
+        {stale ? (
+          <StaleSessionCard sessionId={stale.id} localDate={stale.localDate} title={stale.title} canResume={stale.canResume} />
+        ) : null}
+
+        {active && stale?.id !== active.id ? (
           <Card style={{ gap: spacing.md }}>
             <Text variant="headline">{t('plan.inProgress')}</Text>
             <Text variant="subheadline" color="secondary">
@@ -280,6 +303,8 @@ export default function TrainScreen() {
               onStart={startNow}
               programMeta={programMeta}
               onPickTemplate={() => router.push('/workout/templates')}
+              onLogPast={() => router.push('/workout/log-past' as Href)}
+              onLogCardio={() => router.push('/health/cardio-log')}
             />
           </FadeIn>
         )}
@@ -298,12 +323,16 @@ export default function TrainScreen() {
           ) : null}
         </View>
 
-        <HeatCalendar
+        <Train30Card
+          volume={train.volume}
           cells={cells}
           loading={train.isLoading}
+          kcalLoading={train.kcalLoading}
           summary={`${t('train.calendar.days', { days: fmt.int(cur.trainingDays) })}${scheduleText}`}
-          accessibilityLabel={t('train.calendar.a11y', { days: cur.trainingDays, missed: stats.missed.count })}
-          onPress={() => setSheet('workouts')}
+          calendarA11y={t('train.calendar.a11y', { days: cur.trainingDays, missed: stats.missed.count })}
+          onOpenCalendar={() => setSheet('workouts')}
+          onLogCardio={() => router.push('/health/cardio-log')}
+          fmt={fmt}
         />
 
         <View style={{ flexDirection: 'row', gap: spacing.sm }}>
@@ -321,7 +350,7 @@ export default function TrainScreen() {
           weight={weight}
           loading={train.weightLoading}
           fmt={fmt}
-          onPress={() => setSheet('weight')}
+          onPress={() => router.push('/progress/weight' as Href)}
           onLog={() => router.push('/health/log')}
         />
 
@@ -377,6 +406,21 @@ export default function TrainScreen() {
           onNavigate={navigateFromSheet}
         />
       </BottomSheet>
+
+      <MidnightPrompt
+        visible={midnightAt !== null}
+        now={midnightAt ?? new Date()}
+        onClose={() => setMidnightAt(null)}
+        onLogYesterday={() => {
+          const at = midnightAt ?? new Date();
+          setMidnightAt(null);
+          router.push(`/workout/log-past?date=${time.addDays(todayLocal(at), -1)}` as Href);
+        }}
+        onStartNew={() => {
+          setMidnightAt(null);
+          startSession();
+        }}
+      />
     </>
   );
 }

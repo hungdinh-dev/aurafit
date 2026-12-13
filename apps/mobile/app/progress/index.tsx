@@ -40,7 +40,7 @@ const CHART_HEIGHT = 120;
 
 /** Tiến độ – Progress mockup: day/week/month/year bars, daily score heatmap, weekly review (PRG-02/03/04). */
 export default function ProgressScreen() {
-  const { t } = useTranslation('progress');
+  const { t } = useTranslation(['progress', 'health']);
   const { colors } = useTheme();
   const [language] = useLanguage();
   const canSync = useCanSync();
@@ -90,6 +90,13 @@ export default function ProgressScreen() {
           title={t('stats.open')}
           subtitle={t('stats.openHint')}
           onPress={() => router.push('/progress/stats' as Href)}
+        />
+        {/* Weight trend (PRG-08): reads weigh-ins directly, unlike the "Cân nặng" chip (closed days only). */}
+        <ListRow
+          icon="scalemass"
+          title={t('health:weightTrend.entry.row')}
+          subtitle={t('health:weightTrend.entry.rowHint')}
+          onPress={() => router.push('/progress/weight' as Href)}
         />
       </GroupedList>
       <SegmentedControl

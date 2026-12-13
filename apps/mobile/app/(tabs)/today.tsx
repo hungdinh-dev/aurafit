@@ -15,7 +15,7 @@ import { useTodayReadiness } from '@/features/coach/useTodayReadiness';
 import { useTodayScore } from '@/features/coach/useTodayScore';
 import { useActivityBonusSetting } from '@/features/energy/useActivityBonusSetting';
 import { useEnergyRange } from '@/features/energy/useDayEnergy';
-import { useAddWater } from '@/features/health/api';
+import { useAddWater, useWeighIns } from '@/features/health/api';
 import { TodaySupplementsRow, useTodaySupplements } from '@/features/health/components/TodaySupplementsRow';
 import { slotForTime } from '@/features/nutrition/analysis';
 import { useCurrentTargets, useFreeDays, useSavedFoods } from '@/features/nutrition/api';
@@ -96,6 +96,9 @@ export default function TodayScreen() {
   const water = live.water;
   const sleep = live.sleep;
   const addWater = useAddWater(selected);
+  // Trend weight on the selected day (PRG-08 row; same 90-day window as the health log, shared cache).
+  const weighIns = useWeighIns(90);
+  const weightKg = health.trendOn(health.weightTrend(weighIns.data ?? [], { until: today }), selected);
   const quests = useQuests(selected);
   const saved = useSavedFoods();
   const yesterdayScore = useDailyScore(yesterday);
@@ -473,6 +476,14 @@ export default function TodayScreen() {
             trailing={sleep.isLoading ? <SkeletonText variant="subheadline" width={64} /> : undefined}
             chevron
             onPress={() => router.push('/health/log')}
+          />
+          <ListRow
+            icon="scalemass"
+            title={t('health:weight')}
+            value={weighIns.isLoading ? undefined : weightKg != null ? t('health:weightTrend.kg', { value: f.num(weightKg, 1) }) : t('today:noData')}
+            trailing={weighIns.isLoading ? <SkeletonText variant="subheadline" width={64} /> : undefined}
+            chevron
+            onPress={() => router.push('/progress/weight' as Href)}
           />
           <ListRow
             icon="figure.strengthtraining.traditional"

@@ -1,6 +1,254 @@
 {
+  "train30": {
+    "logCardio": "Log cardio",
+    "logCardioA11y": "Log a cardio session",
+    "viewsA11y": "View",
+    "view": {
+      "calendar": "Calendar",
+      "volume": "Volume"
+    },
+    "metricsA11y": "Measure by",
+    "metric": {
+      "sets": "Sets",
+      "exercises": "Exercises",
+      "minutes": "Minutes",
+      "kcal": "kcal"
+    },
+    "unit": {
+      "sets": "sets",
+      "exercises": "exercises",
+      "minutes": "min",
+      "kcal": "kcal (estimate)"
+    },
+    "unitPlain": {
+      "sets": "sets",
+      "exercises": "exercises",
+      "minutes": "min",
+      "kcal": "kcal"
+    },
+    "caption": {
+      "sets": "Completed sets of weights exercises, warm-ups not counted. Cardio has no sets, so it shows as a green dot.",
+      "exercises": "Different exercises in each weights session, added up over 30 days. Cardio not counted.",
+      "minutes": "From the start to the end of each session, rests included. Weights {{gym}} min, cardio {{cardio}} min.",
+      "kcal": "An estimate, with what your body burns at rest taken out. Weights use 3.5 MET × session time; cardio uses speed, heart rate or the MET table. A watch number wins when there is one."
+    },
+    "kcalUnknown": "Log your weight and finish your profile so AuraFit can estimate kcal.",
+    "prevLine": "vs {{value}} {{unit}} in the 30 days before ({{from}} – {{to}})",
+    "prevNone": "Nothing to compare in the 30 days before ({{from}} – {{to}})",
+    "sessions": "Sessions",
+    "sessionsSub": "{{gym}} weights · {{cardio}} cardio",
+    "sessionsMissed": "{{count}} missed",
+    "avgGym": "Average per weights session",
+    "avgAll": "Average per session",
+    "value": {
+      "sets": "{{value}} sets",
+      "exercises": "{{value}} exercises",
+      "minutes": "{{value}} min",
+      "kcal": "~{{value}} kcal"
+    },
+    "spread": "most {{max}} · least {{min}}",
+    "split": "weights {{gym}} · cardio {{cardio}}",
+    "avgLine": "Avg {{value}}",
+    "legend": {
+      "gym": "Weights",
+      "cardio": "Cardio",
+      "cardioNoSets": "Cardio (no sets)",
+      "cardioNotCounted": "Cardio (not counted)",
+      "rest": "Rest",
+      "avg": "Average per session"
+    },
+    "prev": "Previous session",
+    "next": "Next session",
+    "readout": {
+      "title": "{{date}} · {{label}}",
+      "gym": "Weights",
+      "rest": "Rest",
+      "restLine": "No session",
+      "today": "Today",
+      "todayLine": "Not trained yet",
+      "missed": "Missed weights session",
+      "missedLine": "Planned weights day",
+      "noSets": "no sets",
+      "km": "{{value}} km"
+    },
+    "barA11y": "{{date}}: {{what}}",
+    "chartA11y": "Chart of {{unit}} per day, {{from}} to {{to}}. Total {{total}}, average per session {{avg}}.",
+    "todayAxis": "Today",
+    "empty": "No sessions in the last 30 days. Weights and cardio will show here.",
+    "groups": {
+      "title": "By muscle group",
+      "sub": "Sets per week ({{sets}} sets ÷ {{weeks}} weeks) · green zone: suggested {{min}}–{{max}} sets/week",
+      "rowA11y": "{{name}}: {{value}} sets per week, {{zone}}",
+      "zone": {
+        "below": "below the suggested range",
+        "in": "in the suggested range",
+        "above": "above the suggested range"
+      },
+      "noteIn": "{{list}}: in the suggested range.",
+      "noteBelow": "{{list}}: under {{min}} sets/week – adding 1–2 sets per session is enough.",
+      "noteAbove": "{{list}}: over {{max}} sets/week – watch your recovery.",
+      "none": "No weights sets in the last 30 days."
+    },
+    "group": {
+      "chest": "Chest",
+      "back": "Back",
+      "shoulders": "Shoulders",
+      "arms": "Arms",
+      "legs": "Legs",
+      "core": "Core"
+    }
+  },
   "title": "Train",
   "start": "Start workout",
+  "pastLog": {
+    "entry": {
+      "logPast": "Log a past workout",
+      "logCardio": "Log cardio"
+    },
+    "title": "Log a past workout",
+    "quickTitle": "Quick log",
+    "quickIntro": "Four details are enough. Sets can be added later.",
+    "preview": "Sign in to log past workouts and edit their time.",
+    "badge": {
+      "label": "Logged later",
+      "title": "Logged later – not real-time",
+      "body": "Sets, volume, activity calories and your streak still count. Rest-between-sets stats skip it."
+    },
+    "closedDay": "Day scores already closed won't be recalculated",
+    "date": {
+      "label": "Workout day",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "pick": "Pick a day",
+      "pickSub": "last 30 days",
+      "pickerTitle": "Pick the workout day",
+      "hintNight": "Opened at {{time}}, before {{cutoff}}, so Yesterday is selected.",
+      "hint": "Pick the day you actually trained."
+    },
+    "start": "Start time",
+    "earlier": "15 minutes earlier",
+    "later": "15 minutes later",
+    "duration": "Duration (min)",
+    "durationLess": "5 minutes less",
+    "durationMore": "5 minutes more",
+    "durationPresets": "Quick durations",
+    "minutes": "{{value}} min",
+    "end": "Ends",
+    "endNextDay": "{{time}} · next day {{day}}",
+    "type": {
+      "label": "Session type",
+      "gym": "Weights",
+      "cardio": "Cardio",
+      "cardioBody": "Cardio is logged on the Log cardio screen: activity, day, time and distance, with a kcal estimate.",
+      "cardioOpen": "Open Log cardio"
+    },
+    "fill": {
+      "label": "Fill from",
+      "recentSub": "{{date}} · {{exercises}} exercises · {{sets}} sets",
+      "plan": "Plan {{name}}",
+      "planSub": "{{exercises}} exercises, names only",
+      "empty": "Start empty",
+      "emptySub": "Add exercises one by one",
+      "noteCopied": "Copied {{exercises}} exercises · {{sets}} sets. Change any numbers that differ, then tick the sets you did: {{done}}/{{total}} confirmed.",
+      "notePlan": "Added {{exercises}} exercises from the plan. Enter kg and reps for each set you did.",
+      "noteEmpty": "No exercises yet. Add some, or save with just the duration."
+    },
+    "exercise": {
+      "confirmAll": "Confirm all",
+      "confirmed": "Confirmed",
+      "confirmAllA11y": "Confirm every set of {{name}}",
+      "unconfirmA11y": "Unconfirm every set of {{name}}",
+      "set": "Set",
+      "kg": "kg",
+      "reps": "Reps",
+      "done": "Done",
+      "kgA11y": "{{name}}, set {{n}}, kg",
+      "repsA11y": "{{name}}, set {{n}}, reps",
+      "doneA11y": "Did set {{n}} of {{name}}",
+      "removeSet": "Remove set {{n}} of {{name}}",
+      "addSet": "Add set",
+      "addExercise": "Add exercise",
+      "removeExercise": "Remove {{name}}",
+      "previous": "Last time: {{sets}}"
+    },
+    "picker": {
+      "title": "Add exercise",
+      "search": "Search exercises",
+      "empty": "No matching exercises."
+    },
+    "note": {
+      "label": "Note",
+      "placeholder": "E.g. phone died, logging it in the evening."
+    },
+    "totals": "{{sets}} sets confirmed · {{volume}}",
+    "quick": {
+      "rpe": "Effort · RPE 1–10",
+      "rpeNone": "Not set, optional",
+      "muscles": "Muscle groups trained",
+      "musclesCount_one": "{{count}} group",
+      "musclesCount_other": "{{count}} groups",
+      "musclesNote": "Muscle groups: {{list}}",
+      "later": "Add sets later",
+      "laterBody": "The session is saved with duration, RPE and muscle groups. Without sets, volume and muscle recovery don't include it yet.",
+      "full": "Fill in exercises and sets now"
+    },
+    "save": "Save workout",
+    "saveQuick": "Quick save",
+    "saveError": "Couldn't save the workout. Try again later.",
+    "errors": {
+      "duration": "Duration must be 1 to 300 minutes.",
+      "too_old": "Workouts can only be logged or moved within the last 30 days.",
+      "future": "A workout can't end after now."
+    },
+    "overlap": {
+      "title": "Overlaps another session by {{minutes}} min",
+      "body": "{{name}} · {{from}}–{{to}}",
+      "fix": "Start at {{time}}",
+      "none": "No overlap with other sessions"
+    },
+    "edit": {
+      "row": "Edit time",
+      "rowA11y": "Edit the day, start time and duration of this workout",
+      "title": "Edit time",
+      "header": "{{name}} · {{exercises}} exercises · {{sets}} sets",
+      "saved": "Saved: {{date}} · {{from}}–{{to}} · {{minutes}} min",
+      "nightTitle": "This may be yesterday's workout",
+      "nightBody": "It started at {{time}}. Moving it sets the start to {{start}}; change it if that's wrong.",
+      "moveTo": "Move to {{day}}",
+      "moved": "Moved to {{day}} · Undo",
+      "date": "Day",
+      "prevDay": "Previous day",
+      "nextDay": "Next day",
+      "durationNote": "Changing the duration moves the end time. Sets move with the session.",
+      "loggedLaterOn": "The time moved more than 15 minutes, so the session gets the Logged later label.",
+      "twoDays": "The session moves to another day: activity calories of both days are recalculated.",
+      "save": "Save changes",
+      "cancel": "Cancel",
+      "error": "Couldn't save the changes. Try again later.",
+      "notEditable": "Only a saved, finished workout can have its time edited."
+    },
+    "midnight": {
+      "title": "It's {{time}} {{date}}",
+      "body": "Are you starting a new workout or logging yesterday's?",
+      "logYesterday": "Log yesterday's workout ({{date}})",
+      "logYesterdaySub": "Pick time and duration, copy sets from a past workout",
+      "startNew": "Start a new workout",
+      "startNewSub": "Timer starts now · counts for {{date}}",
+      "info": "Before {{cutoff}} the day still belongs to yesterday for scoring: the day score of {{date}} is still open, so logging now still counts for yesterday.",
+      "dontAsk": "I often train after midnight, don't ask again",
+      "cancel": "Cancel"
+    },
+    "stale": {
+      "title": "Workout from {{date}} was never finished",
+      "body": "Finish it at the last logged set, or cancel it if you didn't train.",
+      "finish": "Finish",
+      "cancel": "Cancel workout",
+      "cancelTitle": "Cancel this workout?",
+      "cancelBody": "It won't count in your history. Logged sets are kept.",
+      "keep": "Keep",
+      "error": "Couldn't close the workout. Try again later."
+    }
+  },
   "library": {
     "title": "Exercises",
     "search": "Search exercises",

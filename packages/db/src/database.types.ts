@@ -2623,6 +2623,7 @@ export type Database = {
           feeling: number | null
           id: string
           local_date: string
+          logged_later: boolean
           note: string | null
           planned_session_id: string | null
           readiness: number | null
@@ -2639,6 +2640,7 @@ export type Database = {
           feeling?: number | null
           id?: string
           local_date: string
+          logged_later?: boolean
           note?: string | null
           planned_session_id?: string | null
           readiness?: number | null
@@ -2654,6 +2656,7 @@ export type Database = {
           feeling?: number | null
           id?: string
           local_date?: string
+          logged_later?: boolean
           note?: string | null
           planned_session_id?: string | null
           readiness?: number | null

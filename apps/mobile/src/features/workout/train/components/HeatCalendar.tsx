@@ -31,6 +31,33 @@ export function HeatCalendar({
 }) {
   const { t } = useTranslation('workout');
   const { colors } = useTheme();
+  return (
+    <PressScale
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityHint={t('train.tile.hint')}
+      onPress={onPress}
+      style={[styles.card, { backgroundColor: colors.surface }]}>
+      <View style={styles.head}>
+        <Text variant="headline">{t('train.calendar.title')}</Text>
+        {loading ? <Skeleton width={110} height={14} /> : (
+          <Text variant="footnote" color="secondary" numberOfLines={1} style={styles.summary}>
+            {summary}
+          </Text>
+        )}
+      </View>
+      <HeatCalendarBody cells={cells} loading={loading} />
+    </PressScale>
+  );
+}
+
+/**
+ * The calendar grid and its legend without the card, for the "30 ngày qua" card's Lịch view
+ * (WRK-27). Hidden from screen readers: the caller's button carries one summary label.
+ */
+export function HeatCalendarBody({ cells, loading }: { cells: readonly CalendarCell[]; loading: boolean }) {
+  const { t } = useTranslation('workout');
+  const { colors } = useTheme();
   const rows: CalendarCell[][] = [];
   for (let i = 0; i < cells.length; i += 7) rows.push(cells.slice(i, i + 7));
 
@@ -53,20 +80,7 @@ export function HeatCalendar({
   ];
 
   return (
-    <PressScale
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
-      accessibilityHint={t('train.tile.hint')}
-      onPress={onPress}
-      style={[styles.card, { backgroundColor: colors.surface }]}>
-      <View style={styles.head}>
-        <Text variant="headline">{t('train.calendar.title')}</Text>
-        {loading ? <Skeleton width={110} height={14} /> : (
-          <Text variant="footnote" color="secondary" numberOfLines={1} style={styles.summary}>
-            {summary}
-          </Text>
-        )}
-      </View>
+    <View style={styles.body}>
       <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={styles.grid}>
         <View style={styles.row}>
           {WEEKDAYS.map((d) => (
@@ -111,7 +125,7 @@ export function HeatCalendar({
           </View>
         ))}
       </View>
-    </PressScale>
+    </View>
   );
 }
 
@@ -119,6 +133,7 @@ const styles = StyleSheet.create({
   card: { borderRadius: radii.group, padding: spacing.lg, gap: spacing.md },
   head: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: spacing.sm },
   summary: { flexShrink: 1 },
+  body: { gap: spacing.md },
   grid: { gap: 6 },
   row: { flexDirection: 'row', gap: 6 },
   weekday: { flex: 1, fontSize: 11 },

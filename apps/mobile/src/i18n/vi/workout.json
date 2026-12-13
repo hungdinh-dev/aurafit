@@ -1,6 +1,253 @@
 {
+  "train30": {
+    "logCardio": "Ghi cardio",
+    "logCardioA11y": "Ghi buổi cardio",
+    "viewsA11y": "Cách xem",
+    "view": {
+      "calendar": "Lịch",
+      "volume": "Khối lượng"
+    },
+    "metricsA11y": "Đo theo",
+    "metric": {
+      "sets": "Set",
+      "exercises": "Bài tập",
+      "minutes": "Phút",
+      "kcal": "kcal"
+    },
+    "unit": {
+      "sets": "set",
+      "exercises": "bài",
+      "minutes": "phút",
+      "kcal": "kcal ước tính"
+    },
+    "unitPlain": {
+      "sets": "set",
+      "exercises": "bài",
+      "minutes": "phút",
+      "kcal": "kcal"
+    },
+    "caption": {
+      "sets": "Set đã hoàn thành của bài tạ, không tính set khởi động. Cardio không có set nên chỉ hiện chấm xanh.",
+      "exercises": "Số bài khác nhau trong mỗi buổi tạ, cộng dồn 30 ngày. Cardio không tính.",
+      "minutes": "Từ lúc bắt đầu tới lúc kết thúc buổi, gồm cả nghỉ giữa set. Tạ {{gym}} phút, cardio {{cardio}} phút.",
+      "kcal": "Ước tính, đã trừ phần cơ thể vẫn đốt khi nghỉ. Tạ tính theo 3,5 MET × thời gian buổi; cardio theo tốc độ, nhịp tim hoặc bảng MET. Có đồng hồ thì dùng số của đồng hồ."
+    },
+    "kcalUnknown": "Ghi cân nặng và hoàn tất hồ sơ để AuraFit ước tính kcal.",
+    "prevLine": "so với {{value}} {{unit}} ở 30 ngày trước ({{from}} – {{to}})",
+    "prevNone": "30 ngày trước ({{from}} – {{to}}) chưa có dữ liệu để so",
+    "sessions": "Buổi tập",
+    "sessionsSub": "{{gym}} tạ · {{cardio}} cardio",
+    "sessionsMissed": "bỏ lỡ {{count}}",
+    "avgGym": "Trung bình mỗi buổi tạ",
+    "avgAll": "Trung bình mỗi buổi",
+    "value": {
+      "sets": "{{value}} set",
+      "exercises": "{{value}} bài",
+      "minutes": "{{value}} phút",
+      "kcal": "~{{value}} kcal"
+    },
+    "spread": "nhiều nhất {{max}} · ít nhất {{min}}",
+    "split": "tạ {{gym}} · cardio {{cardio}}",
+    "avgLine": "TB {{value}}",
+    "legend": {
+      "gym": "Tạ",
+      "cardio": "Cardio",
+      "cardioNoSets": "Cardio (không có set)",
+      "cardioNotCounted": "Cardio (không tính)",
+      "rest": "Nghỉ",
+      "avg": "Trung bình mỗi buổi"
+    },
+    "prev": "Buổi trước",
+    "next": "Buổi sau",
+    "readout": {
+      "title": "{{date}} · {{label}}",
+      "gym": "Tạ",
+      "rest": "Nghỉ",
+      "restLine": "Không có buổi tập",
+      "today": "Hôm nay",
+      "todayLine": "Chưa tập",
+      "missed": "Bỏ lỡ buổi tạ",
+      "missedLine": "Ngày tạ theo lịch",
+      "noSets": "không có set",
+      "km": "{{value}} km"
+    },
+    "barA11y": "{{date}}: {{what}}",
+    "chartA11y": "Biểu đồ {{unit}} từng ngày, {{from}} tới {{to}}. Tổng {{total}}, trung bình mỗi buổi {{avg}}.",
+    "todayAxis": "Hôm nay",
+    "empty": "Chưa có buổi tập nào trong 30 ngày qua. Buổi tạ và cardio sẽ hiện ở đây.",
+    "groups": {
+      "title": "Theo nhóm cơ",
+      "sub": "Set mỗi tuần ({{sets}} set ÷ {{weeks}} tuần) · vùng xanh: gợi ý {{min}}–{{max}} set/tuần",
+      "rowA11y": "{{name}}: {{value}} set mỗi tuần, {{zone}}",
+      "zone": {
+        "below": "dưới mức gợi ý",
+        "in": "trong mức gợi ý",
+        "above": "trên mức gợi ý"
+      },
+      "noteIn": "{{list}} đã ở mức gợi ý.",
+      "noteBelow": "{{list}} đang dưới {{min}} set/tuần: thêm 1–2 set mỗi buổi là đủ.",
+      "noteAbove": "{{list}} trên {{max}} set/tuần: để ý hồi phục.",
+      "none": "Chưa có set tạ nào trong 30 ngày qua."
+    },
+    "group": {
+      "chest": "Ngực",
+      "back": "Lưng",
+      "shoulders": "Vai",
+      "arms": "Tay",
+      "legs": "Chân",
+      "core": "Bụng"
+    }
+  },
   "title": "Tập",
   "start": "Bắt đầu buổi tập",
+  "pastLog": {
+    "entry": {
+      "logPast": "Ghi buổi đã tập",
+      "logCardio": "Ghi cardio"
+    },
+    "title": "Ghi buổi đã tập",
+    "quickTitle": "Ghi nhanh",
+    "quickIntro": "Bốn thông tin là đủ. Set có thể bổ sung sau.",
+    "preview": "Cần đăng nhập để ghi bù và sửa thời gian buổi tập.",
+    "badge": {
+      "label": "Ghi bù",
+      "title": "Ghi bù – không tính thời gian thực",
+      "body": "Vẫn tính set, khối lượng, calo vận động và chuỗi tập. Không dùng cho thống kê thời gian nghỉ giữa set."
+    },
+    "closedDay": "Điểm ngày đã chốt sẽ không tính lại",
+    "date": {
+      "label": "Ngày tập",
+      "today": "Hôm nay",
+      "yesterday": "Hôm qua",
+      "pick": "Chọn ngày",
+      "pickSub": "trong 30 ngày",
+      "pickerTitle": "Chọn ngày tập",
+      "hintNight": "Mở lúc {{time}}, trước {{cutoff}} nên chọn sẵn Hôm qua.",
+      "hint": "Chọn đúng ngày đã tập."
+    },
+    "start": "Giờ bắt đầu",
+    "earlier": "Sớm hơn 15 phút",
+    "later": "Muộn hơn 15 phút",
+    "duration": "Thời lượng (phút)",
+    "durationLess": "Bớt 5 phút",
+    "durationMore": "Thêm 5 phút",
+    "durationPresets": "Chọn nhanh thời lượng",
+    "minutes": "{{value}} phút",
+    "end": "Kết thúc",
+    "endNextDay": "{{time}} · sang {{day}}",
+    "type": {
+      "label": "Loại buổi",
+      "gym": "Tạ",
+      "cardio": "Cardio",
+      "cardioBody": "Buổi cardio ghi ở màn Ghi cardio: chọn môn, ngày, giờ, quãng đường, có ước tính kcal.",
+      "cardioOpen": "Mở Ghi cardio"
+    },
+    "fill": {
+      "label": "Điền nhanh từ",
+      "recentSub": "{{date}} · {{exercises}} bài · {{sets}} set",
+      "plan": "Giáo án {{name}}",
+      "planSub": "{{exercises}} bài, chỉ điền tên bài",
+      "empty": "Bắt đầu trống",
+      "emptySub": "Tự thêm từng bài",
+      "noteCopied": "Đã chép {{exercises}} bài · {{sets}} set. Sửa số nào khác, rồi đánh dấu set đã làm: {{done}}/{{total}} set đã xác nhận.",
+      "notePlan": "Đã thêm {{exercises}} bài theo giáo án. Điền kg và số lần cho từng set đã làm.",
+      "noteEmpty": "Chưa có bài nào. Thêm bài, hoặc lưu luôn chỉ với thời lượng."
+    },
+    "exercise": {
+      "confirmAll": "Xác nhận cả bài",
+      "confirmed": "Đã xác nhận",
+      "confirmAllA11y": "Xác nhận tất cả set của {{name}}",
+      "unconfirmA11y": "Bỏ xác nhận cả bài {{name}}",
+      "set": "Set",
+      "kg": "kg",
+      "reps": "Lần",
+      "done": "Xong",
+      "kgA11y": "{{name}}, set {{n}}, kg",
+      "repsA11y": "{{name}}, set {{n}}, số lần",
+      "doneA11y": "Đã làm set {{n}} {{name}}",
+      "removeSet": "Xoá set {{n}} {{name}}",
+      "addSet": "Thêm set",
+      "addExercise": "Thêm bài tập",
+      "removeExercise": "Bỏ bài {{name}}",
+      "previous": "Lần trước: {{sets}}"
+    },
+    "picker": {
+      "title": "Thêm bài tập",
+      "search": "Tìm bài tập",
+      "empty": "Không có bài nào khớp."
+    },
+    "note": {
+      "label": "Ghi chú",
+      "placeholder": "Ví dụ: điện thoại hết pin, ghi lại cuối ngày."
+    },
+    "totals": "{{sets}} set đã xác nhận · {{volume}}",
+    "quick": {
+      "rpe": "Cảm nhận · RPE 1–10",
+      "rpeNone": "Chưa chọn, không bắt buộc",
+      "muscles": "Nhóm cơ đã tập",
+      "musclesCount_other": "{{count}} nhóm",
+      "musclesNote": "Nhóm cơ: {{list}}",
+      "later": "Bổ sung set sau",
+      "laterBody": "Buổi được lưu với thời lượng, RPE và nhóm cơ. Chưa có set thì khối lượng và hồi phục cơ chưa tính buổi này.",
+      "full": "Điền đủ bài và set ngay"
+    },
+    "save": "Lưu buổi tập",
+    "saveQuick": "Lưu nhanh",
+    "saveError": "Chưa lưu được buổi tập. Thử lại sau.",
+    "errors": {
+      "duration": "Thời lượng từ 1 đến 300 phút.",
+      "too_old": "Chỉ ghi bù hoặc chuyển buổi trong 30 ngày gần đây.",
+      "future": "Buổi tập không thể kết thúc sau thời điểm hiện tại."
+    },
+    "overlap": {
+      "title": "Trùng {{minutes}} phút với buổi khác",
+      "body": "{{name}} · {{from}}–{{to}}",
+      "fix": "Bắt đầu lúc {{time}}",
+      "none": "Không trùng buổi nào"
+    },
+    "edit": {
+      "row": "Sửa thời gian",
+      "rowA11y": "Sửa ngày, giờ bắt đầu và thời lượng của buổi tập",
+      "title": "Sửa thời gian",
+      "header": "{{name}} · {{exercises}} bài · {{sets}} set",
+      "saved": "Đã lưu: {{date}} · {{from}}–{{to}} · {{minutes}} phút",
+      "nightTitle": "Có thể là buổi của hôm qua",
+      "nightBody": "Buổi bắt đầu lúc {{time}}. Chuyển ngày sẽ đặt giờ bắt đầu lúc {{start}}, sửa lại nếu khác.",
+      "moveTo": "Chuyển sang ngày {{day}}",
+      "moved": "Đã chuyển sang {{day}} · Hoàn tác",
+      "date": "Ngày",
+      "prevDay": "Ngày trước",
+      "nextDay": "Ngày sau",
+      "durationNote": "Đổi thời lượng thì giờ kết thúc đổi theo. Các set được dời cùng buổi tập.",
+      "loggedLaterOn": "Giờ đã sửa hơn 15 phút nên buổi sẽ có nhãn Ghi bù.",
+      "twoDays": "Buổi chuyển sang ngày khác: calo vận động của cả 2 ngày được tính lại.",
+      "save": "Lưu thay đổi",
+      "cancel": "Huỷ",
+      "error": "Chưa lưu được thay đổi. Thử lại sau.",
+      "notEditable": "Chỉ sửa được thời gian của buổi đã lưu và đã kết thúc."
+    },
+    "midnight": {
+      "title": "Bây giờ là {{time}} {{date}}",
+      "body": "Bạn đang bắt đầu buổi mới hay ghi lại buổi của hôm qua?",
+      "logYesterday": "Ghi lại buổi hôm qua ({{date}})",
+      "logYesterdaySub": "Chọn giờ, thời lượng, chép set từ buổi trước",
+      "startNew": "Bắt đầu buổi mới",
+      "startNewSub": "Bấm giờ từ bây giờ · tính cho {{date}}",
+      "info": "Trước {{cutoff}}, ngày vẫn thuộc về hôm qua khi tính điểm: điểm ngày {{date}} còn mở, ghi bù bây giờ vẫn được cộng cho hôm qua.",
+      "dontAsk": "Tôi hay tập sau nửa đêm, đừng hỏi lại",
+      "cancel": "Huỷ"
+    },
+    "stale": {
+      "title": "Buổi từ {{date}} chưa kết thúc",
+      "body": "Kết thúc tại set cuối cùng đã ghi, hoặc huỷ nếu không tập.",
+      "finish": "Kết thúc",
+      "cancel": "Huỷ buổi",
+      "cancelTitle": "Huỷ buổi tập này?",
+      "cancelBody": "Buổi sẽ không tính vào lịch sử tập. Các set đã ghi vẫn được giữ lại.",
+      "keep": "Giữ lại",
+      "error": "Chưa đóng được buổi tập. Thử lại sau."
+    }
+  },
   "library": {
     "title": "Bài tập",
     "search": "Tìm bài tập",
