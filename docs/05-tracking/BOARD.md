@@ -2,7 +2,7 @@
 
 Một dòng cho mỗi chức năng **đang được làm** (đã có hồ sơ). Sửa cột Giai đoạn mỗi khi chuyển giai đoạn ([WORKFLOW.md](WORKFLOW.md)). Danh mục đầy đủ mọi chức năng ở [../FEATURES.md](../FEATURES.md).
 
-Cập nhật lần cuối: 2026-12-13 (WRK-26, WRK-27, HLT-09, PRG-08 lên web; OPS-01 đã sửa)
+Cập nhật lần cuối: 2026-12-14 (FEATURES.md đã đối chiếu với code; canvas chia theo mã chức năng)
 
 ## Đang làm
 
@@ -24,7 +24,8 @@ Cập nhật lần cuối: 2026-12-13 (WRK-26, WRK-27, HLT-09, PRG-08 lên web; 
 
 | Mã | Chức năng | Nguồn | Ghi chú |
 |---|---|---|---|
-| – | Đối chiếu cột Trạng thái trong `FEATURES.md` với code thật | Rà soát 12/2026 | Nhiều mã đã có màn trong app nhưng vẫn ghi 📝 |
+| HLT-10…14 · WRK-28 · ADM-19…21 · UI-03 | PM chốt các mã đề xuất cho phần đã có trong app nhưng chưa có mã | Đối chiếu 14/12 | Xem `FEATURES.md`, chữ "(đề xuất)"; cần vẽ màn cho các phần ghi "chưa có màn vẽ" |
+| – | Cập nhật `03-design/screen-map.md` (dừng ở 37 màn beta) | Đối chiếu 14/12 | Tạm thời dùng bảng "0 · Theo dõi" trên canvas |
 
 ## Đã xong gần đây
 

@@ -2,18 +2,21 @@
 
 File tổng hợp **mọi chức năng** của AuraFit. Mỗi chức năng có mã, độ ưu tiên, mốc triển khai, file đặc tả và các bảng database liên quan. Đặc tả chi tiết nằm ở `02-features/`, thiết kế database ở `04-database/`.
 
-**Trạng thái:** 📝 Đã đặc tả (nháp) · 🔨 Đang làm · ✅ Xong · ⏸️ Sau MVP · 💡 Đề xuất, chưa chốt (mục 10)
+**Trạng thái:** ✅ Đã chạy trên web (có thể còn chờ PO thử, xem [BOARD.md](05-tracking/BOARD.md)) · 🟡 Mới một phần · 🔨 Đang làm · 📝 Đã đặc tả, chưa code · 💡 Đề xuất, chưa code · ⏸️ Sau MVP
+
+**Đối chiếu với code:** 14/12/2026, nhánh `main` commit `7ddd6f5` (đang chạy ở aurafit-cxp.pages.dev). Màn tương ứng với từng mã: bảng "0 · Theo dõi" trên canvas [AuraFit UI Preview](https://claude.ai/artifact/HAnTsEbBdyLQEkmMmydz6v). Mã ghi **(đề xuất)** là phần đã có trong app nhưng chưa có mã trước đó; PM chốt thì bỏ chữ "đề xuất".
+
 **Ưu tiên:** Must = có trong beta · Should = beta nếu kịp · Later = sau beta
 
 ## 1. Onboarding & Hồ sơ – [đặc tả](02-features/onboarding-profile.md) · [DB](04-database/01-profile.md)
 
 | Mã | Chức năng | Ưu tiên | Mốc | Bảng DB | Trạng thái |
 |---|---|---|---|---|---|
-| ONB-01 | Đăng nhập Google + email OTP, giữ phiên | Must | M0 | `profiles` | 📝 |
-| ONB-02 | Ngôn ngữ Việt / Anh, đổi trong Cài đặt | Must | M0 | `profiles.locale` | 📝 |
-| ONB-03 | Onboarding ngắn: thông số cơ thể, mức vận động, mục tiêu + tốc độ (hoặc "để app quyết") | Must | M1 | `profiles`, `goals` | 📝 |
-| ONB-04 | Chọn huấn luyện viên: mức khắt khe + giọng văn | Must | M1 | `coach_settings` | 📝 |
-| ONB-05 | Chọn nhân vật Kai / Mira, đặt tên | Must | M1 | `profiles` | 📝 |
+| ONB-01 | Đăng nhập Google + email OTP, giữ phiên | Must | M0 | `profiles` | ✅ |
+| ONB-02 | Ngôn ngữ Việt / Anh, đổi trong Cài đặt | Must | M0 | `profiles.locale` | ✅ |
+| ONB-03 | Onboarding ngắn: thông số cơ thể, mức vận động, mục tiêu + tốc độ (hoặc "để app quyết") | Must | M1 | `profiles`, `goals` | ✅ |
+| ONB-04 | Chọn huấn luyện viên: mức khắt khe + giọng văn | Must | M1 | `coach_settings` | ✅ |
+| ONB-05 | Chọn nhân vật Kai / Mira, đặt tên | Must | M1 | `profiles` | 🟡 chọn trong Cài đặt, không còn là bước vào app |
 | ONB-06 | Hỏi dần trong tuần đầu (hồ sơ dụng cụ, % mỡ, Apple Health, ngày tự do) | Should | M1–M5 | nhiều bảng | 📝 |
 | ONB-07 | Sign in with Apple | Later (bắt buộc trước khi lên App Store) | – | `auth` | ⏸️ |
 
@@ -21,92 +24,111 @@ File tổng hợp **mọi chức năng** của AuraFit. Mỗi chức năng có m
 
 | Mã | Chức năng | Ưu tiên | Mốc | Bảng DB | Trạng thái |
 |---|---|---|---|---|---|
-| NUT-01 | Mục tiêu kcal/macro từ TDEE, sàn an toàn, lưu lịch sử mục tiêu | Must | M1 | `nutrition_targets` | 📝 |
-| NUT-02 | Ghi món bằng **ảnh + AI** (Gemini rẻ, có hạn mức) | Must | M2 | `meal_entries`, `meal_items`, `ai_requests` | 📝 |
-| NUT-03 | Câu hỏi làm rõ ≤ 3, trả lời tính trên máy (không gọi AI lần 2) | Must | M2 | `meal_items` | 📝 |
-| NUT-04 | Ghi món bằng **mô tả chữ / giọng nói** | Must | M2 | `meal_entries`, `ai_requests` | 📝 |
-| NUT-05 | **Món của tôi**: lưu món / combo, chọn lại 1 chạm | Must | M2 | `saved_foods`, `saved_food_items` | 📝 |
-| NUT-06 | Gần đây / Lặp lại bữa hôm qua | Must | M2 | `meal_entries` | 📝 |
-| NUT-07 | Quét **mã vạch** | Must | M2 | `barcode_products` | 📝 |
-| NUT-08 | Nhật ký ngày: dòng thời gian ảnh, sửa / xoá | Must | M2 | `meal_entries`, `meal_items` | 📝 |
-| NUT-09 | **Ngày tự do** 0–3/tuần + báo giá + bù trong tuần | Must | M2 | `free_days`, `coach_settings` | 📝 |
-| NUT-10 | **Ăn gì bây giờ?** – gợi ý từ món của bạn, 0 AI | Must | M2 | `saved_foods` | 📝 |
-| NUT-11 | **Ngân sách tuần** | Must | M2 | `nutrition_targets`, `daily_summaries` | 📝 |
-| NUT-12 | Chất xơ, natri (tuỳ chọn hiển thị) | Should | M2 | `meal_items` | 📝 |
+| NUT-01 | Mục tiêu kcal/macro từ TDEE, sàn an toàn, lưu lịch sử mục tiêu | Must | M1 | `nutrition_targets` | ✅ |
+| NUT-02 | Ghi món bằng **ảnh + AI** (Gemini rẻ, có hạn mức) | Must | M2 | `meal_entries`, `meal_items`, `ai_requests` | ✅ |
+| NUT-03 | Câu hỏi làm rõ ≤ 3, trả lời tính trên máy (không gọi AI lần 2) | Must | M2 | `meal_items` | ✅ |
+| NUT-04 | Ghi món bằng **mô tả chữ / giọng nói** | Must | M2 | `meal_entries`, `ai_requests` | ✅ |
+| NUT-05 | **Món của tôi**: lưu món / combo, chọn lại 1 chạm | Must | M2 | `saved_foods`, `saved_food_items` | ✅ |
+| NUT-06 | Gần đây / Lặp lại bữa hôm qua | Must | M2 | `meal_entries` | ✅ |
+| NUT-07 | Quét **mã vạch** | Must | M2 | `barcode_products` | ✅ |
+| NUT-08 | Nhật ký ngày: dòng thời gian ảnh, sửa / xoá | Must | M2 | `meal_entries`, `meal_items` | ✅ |
+| NUT-09 | **Ngày tự do** 0–3/tuần + báo giá + bù trong tuần | Must | M2 | `free_days`, `coach_settings` | ✅ |
+| NUT-10 | **Ăn gì bây giờ?** – gợi ý từ món của bạn, 0 AI | Must | M2 | `saved_foods` | ✅ |
+| NUT-11 | **Ngân sách tuần** | Must | M2 | `nutrition_targets`, `daily_summaries` | ✅ |
+| NUT-12 | Chất xơ, natri (tuỳ chọn hiển thị) | Should | M2 | `meal_items` | ✅ |
+| NUT-17 | **Mục tiêu có thời hạn**: cân đích + ngày, tốc độ theo % cân nặng/tuần, mức Cấp tốc có cảnh báo – [hồ sơ](05-tracking/features/NUT-17-ke-hoach-muc-tieu.md) | Must | 12/2026 | `goals.target_date`, `goals` | ✅ |
+| NUT-18 | Mục tiêu **Giảm mỡ + tăng cơ** (recomp) + kinh nghiệm tập tạ | Must | 12/2026 | `goals`, `programs` | ✅ |
 
 ## 3. Sức khoẻ – [đặc tả](02-features/lifestyle.md) · [DB](04-database/03-health.md)
 
 | Mã | Chức năng | Ưu tiên | Mốc | Bảng DB | Trạng thái |
 |---|---|---|---|---|---|
-| HLT-01 | Nước: ghi 1 chạm + nhắc thông minh | Must | M3 | `health_samples` | 📝 |
-| HLT-02 | Cân nặng: ghi, cân nặng xu hướng, nhắc cân | Must | M3 | `health_samples`, `daily_summaries` | 📝 |
-| HLT-03 | Chỉnh TDEE hằng tuần theo xu hướng cân nặng | Must | M3 | `nutrition_targets` | 📝 |
-| HLT-04 | Giấc ngủ: nhập tay (giờ ngủ, giờ dậy, chất lượng) | Must | M3 | `health_samples` | 📝 |
-| HLT-05 | Kết nối **Apple Health** (Apple Watch, Garmin qua Apple Health) | Must | M3 | `health_samples` | 📝 |
-| HLT-06 | Tổng hợp theo ngày cho biểu đồ | Must | M3 | `daily_summaries` | 📝 |
+| HLT-01 | Nước: ghi 1 chạm + nhắc thông minh | Must | M3 | `health_samples` | ✅ |
+| HLT-02 | Cân nặng: ghi, cân nặng xu hướng, nhắc cân | Must | M3 | `health_samples`, `daily_summaries` | ✅ |
+| HLT-03 | Chỉnh TDEE hằng tuần theo xu hướng cân nặng | Must | M3 | `nutrition_targets` | ✅ |
+| HLT-04 | Giấc ngủ: nhập tay (giờ ngủ, giờ dậy, chất lượng) | Must | M3 | `health_samples` | ✅ |
+| HLT-05 | Kết nối **Apple Health** (Apple Watch, Garmin qua Apple Health) | Must | M3 | `health_samples` | 🟡 mới là màn chờ, chưa nhập dữ liệu (web không đọc được Apple Health) |
+| HLT-06 | Tổng hợp theo ngày cho biểu đồ | Must | M3 | `daily_summaries` | ✅ |
+| HLT-08 | **Calo vận động ròng** + phần ăn thêm ngày tập nhiều; thẻ **Mục tiêu vận động** ở Hôm nay và Tập (14/12) – [hồ sơ](05-tracking/features/HLT-08-calo-van-dong.md) | Must | 12/2026 | `coach_settings.activity_bonus_enabled`, `health_samples` | ✅ |
+| HLT-09 | **Ghi cardio** từ trang Tập, ước tính kcal rõ nguồn, độ dốc máy chạy | Must | 12/2026 | `health_samples` (`cardio_session`) | ✅ |
+| HLT-10 | (đề xuất) **Thực phẩm chức năng / thuốc**: lịch uống, nhắc, tỉ lệ tuân thủ | Should | 12/2026 | `supplements`, `supplement_logs` | ✅ chưa có màn vẽ |
+| HLT-11 | (đề xuất) **Tim mạch & chất béo**: chất béo bão hoà, cholesterol, caffeine, rượu theo ngày (`/food/heart`) | Should | 12/2026 | `meal_items`, `saved_foods` | ✅ chưa có màn vẽ |
+| HLT-12 | (đề xuất) **Đo cơ thể & xét nghiệm**: huyết áp, vòng eo, mỡ máu, đường huyết (`/health/measures`) | Should | 12/2026 | `health_samples` | ✅ chưa có màn vẽ |
+| HLT-13 | (đề xuất) **Tâm trạng + bài thở** (`/health/mood`) | Should | 12/2026 | `health_samples` (`mood`) | ✅ chưa có màn vẽ |
+| HLT-14 | (đề xuất) **Báo cáo cardio**: vùng nhịp tim, so với 150 phút/tuần của WHO (`/health/cardio`) | Should | 12/2026 | `health_samples` | ✅ chưa có màn vẽ |
 
 ## 4. Daily Tasks – [đặc tả](02-features/daily-tasks.md) · [DB](04-database/04-tasks.md)
 
 | Mã | Chức năng | Ưu tiên | Mốc | Bảng DB | Trạng thái |
 |---|---|---|---|---|---|
-| TSK-01 | Nhiệm vụ 4 loại: đánh dấu, đếm, hẹn giờ, tự động | Must | M3 | `task_definitions`, `task_logs` | 📝 |
-| TSK-02 | Hẹn giờ làm việc tập trung + giờ làm việc không làm phiền | Must | M3 | `focus_sessions`, `coach_settings` | 📝 |
-| TSK-03 | Thư viện mẫu: đọc sách, thiền, giới hạn MXH… | Must | M3 | `task_definitions` | 📝 |
+| TSK-01 | Nhiệm vụ 4 loại: đánh dấu, đếm, hẹn giờ, tự động | Must | M3 | `task_definitions`, `task_logs` | ✅ |
+| TSK-02 | Hẹn giờ làm việc tập trung + giờ làm việc không làm phiền | Must | M3 | `focus_sessions`, `coach_settings` | ✅ |
+| TSK-03 | Thư viện mẫu: đọc sách, thiền, giới hạn MXH… | Must | M3 | `task_definitions` | ✅ |
 
 ## 5. Huấn luyện viên (game hoá) – [đặc tả](02-features/gamification.md) · [DB](04-database/05-coach.md)
 
 | Mã | Chức năng | Ưu tiên | Mốc | Bảng DB | Trạng thái |
 |---|---|---|---|---|---|
-| COA-01 | Điểm ngày 0–100, chốt 03:00 ở server | Must | M4 | `daily_scores` | 📝 |
-| COA-02 | Streak, mảnh khiên, khiên | Must | M4 | `coach_state`, `shield_ledger` | 📝 |
-| COA-03 | Level/XP (không mất) + Aura 30 ngày (có thể tụt) + chỉ số cứng | Must | M4 | `coach_state`, `stat_snapshots` | 📝 |
-| COA-04 | Nhiệm vụ huấn luyện viên hằng ngày | Must | M4 | `quests` | 📝 |
-| COA-05 | Boss tuần | Must | M4 | `boss_battles` | 📝 |
-| COA-06 | Nhân vật Kai/Mira: hào quang theo Aura, nét mặt theo dữ liệu | Must | M4 | `coach_state` | 📝 |
-| COA-07 | 3 giọng văn vi/en + nhắc theo ngữ cảnh, giờ yên lặng | Must | M4 | `coach_settings` | 📝 |
-| COA-08 | Màn tuyên dương + huy hiệu | Must | M4 | `badges`, `user_badges` | 📝 |
+| COA-01 | Điểm ngày 0–100, chốt 03:00 ở server | Must | M4 | `daily_scores` | ✅ |
+| COA-02 | Streak, mảnh khiên, khiên | Must | M4 | `coach_state`, `shield_ledger` | ✅ |
+| COA-03 | Level/XP (không mất) + Aura 30 ngày (có thể tụt) + chỉ số cứng | Must | M4 | `coach_state`, `stat_snapshots` | ✅ |
+| COA-04 | Nhiệm vụ huấn luyện viên hằng ngày | Must | M4 | `quests` | ✅ |
+| COA-05 | Boss tuần | Must | M4 | `boss_battles` | ✅ |
+| COA-06 | Nhân vật Kai/Mira: hào quang theo Aura, nét mặt theo dữ liệu | Must | M4 | `coach_state` | 🟡 có nhân vật, chưa có bộ nét mặt theo dữ liệu |
+| COA-07 | 3 giọng văn vi/en + nhắc theo ngữ cảnh, giờ yên lặng | Must | M4 | `coach_settings` | ✅ |
+| COA-08 | Màn tuyên dương + huy hiệu | Must | M4 | `badges`, `user_badges` | ✅ |
 
 ## 6. Tập luyện – [đặc tả](02-features/workout.md) · [DB](04-database/06-workout.md)
 
 | Mã | Chức năng | Ưu tiên | Mốc | Bảng DB | Trạng thái |
 |---|---|---|---|---|---|
-| WRK-01 | Thư viện bài tập gym / nhà / calisthenics | Must | M5 | `exercises` | 📝 |
-| WRK-02 | Hồ sơ dụng cụ | Must | M5 | `equipment_profiles` | 📝 |
-| WRK-03 | Sinh giáo án dài + ngắn hạn | Must | M5 | `programs`, `planned_sessions`, `planned_exercises` | 📝 |
-| WRK-04 | Buổi tập: ghi set, đồng hồ nghỉ có thông báo, đổi bài, thêm/bớt set | Must | M5 | `workout_sessions`, `set_logs` | 📝 |
-| WRK-05 | Autoregulation theo khoảng rep + tăng tải | Must | M5 | `planned_exercises`, `set_logs` | 📝 |
-| WRK-06 | Readiness – buổi tập tự điều chỉnh | Must | M5 | `workout_sessions` | 📝 |
-| WRK-07 | PR, 1RM ước tính (chỉ tính khi set ≤ 10 rep – EXT-09), bậc calisthenics | Must | M5 | `personal_records` | 📝 |
+| WRK-01 | Thư viện bài tập gym / nhà / calisthenics | Must | M5 | `exercises` | ✅ |
+| WRK-02 | Hồ sơ dụng cụ | Must | M5 | `equipment_profiles` | ✅ |
+| WRK-03 | Sinh giáo án dài + ngắn hạn | Must | M5 | `programs`, `planned_sessions`, `planned_exercises` | ✅ |
+| WRK-04 | Buổi tập: ghi set, đồng hồ nghỉ có thông báo, đổi bài, thêm/bớt set | Must | M5 | `workout_sessions`, `set_logs` | ✅ |
+| WRK-05 | Autoregulation theo khoảng rep + tăng tải | Must | M5 | `planned_exercises`, `set_logs` | ✅ |
+| WRK-06 | Readiness – buổi tập tự điều chỉnh | Must | M5 | `workout_sessions` | ✅ |
+| WRK-07 | PR, 1RM ước tính (chỉ tính khi set ≤ 10 rep – EXT-09), bậc calisthenics | Must | M5 | `personal_records` | ✅ |
 | WRK-08 | Cây kỹ năng calisthenics đầy đủ | Later | v1.1 | `exercises` | ⏸️ |
-| WRK-09 | **Thư viện bài tập** theo 9 nhóm cơ và 9 loại dụng cụ; GIF hướng dẫn có giấy phép; 90 bài đầu tiên (10/nhóm) | Must | M5 | `muscle_groups`, `equipment`, `exercises`, `exercise_muscles`, `exercise_equipment`, `exercise_media` | 📝 |
-| WRK-10 | **Bản đồ hồi phục cơ 2D** (trước / sau, màu theo % hồi phục, thời gian còn lại) – [đặc tả](02-features/muscle-recovery.md) | Must | M5 | `muscles`, `muscle_recovery` | 📝 |
-| WRK-11 | **Chi tiết phần cơ + "Vì sao?"**: chạm một vùng → hình phóng to chia phần (ví dụ ngực trên / giữa / dưới), mỗi phần một màu; lịch sử bài tập gây mỏi 7 ngày gần nhất | Must | M5 | `muscle_heads`, `exercise_muscle_heads`, `set_logs` | 📝 |
-| WRK-12 | **Bản đồ cơ chi tiết** theo ảnh mẫu: trước + sau cạnh nhau, thân đen viền mảnh, ~40 khối cơ màu đặc; chế độ **Khối lượng tuần** (set/tuần từng phần) và **Phục hồi**; chạm để xem số liệu | Must | M5 | `muscle_heads`, `exercise_muscle_heads`, `set_logs` | 📝 |
-| WRK-13 | **Ngưỡng khối lượng** theo nhóm cơ trên bản đồ Khối lượng tuần: dưới mức kích thích / hiệu quả / nguy cơ quá tải, khởi điểm ~10–20 set/tuần (EXT-01) | Must | M5 | `muscles`, `muscle_volume_targets` | 📝 |
-| WRK-14 | **Ghi RIR / RPE** cho từng set, tuỳ chọn 1 chạm; dùng cho tự chỉnh tạ (EXT-02) | Must | M5 | `set_logs.rpe`, `set_logs.rir` | 📝 |
-| WRK-15 | **Lịch xoay vòng A/B/C** không phụ thuộc thứ trong tuần; lỡ buổi thì buổi sau lùi (EXT-05) | Must | M5 | `programs.schedule_mode`, `planned_sessions.rotation_index` | 📝 |
-| WRK-16 | **Thời gian nghỉ mặc định theo loại bài**: đa khớp ≥ 2 phút, đơn khớp 60–90 giây (EXT-07) | Must | M5 | `exercises.default_rest_sec` | 📝 |
-| WRK-17 | **Bài dự phòng 1 chạm** khi máy bận, giữ nguyên set/rep (EXT-12) | Must | M5 | `planned_exercises.backup_exercise_id` | 📝 |
-| WRK-18 | **Hồ sơ phòng gym chi tiết** (bước tạ thật từng máy, bánh tạ có sẵn) + **máy tính lắp bánh tạ** (EXT-13) | Must | M5 | `equipment_profiles.inventory` | 📝 |
-| WRK-19 | **Tạ đeo thêm, rep từng bên, dây kháng lực nhiều sợi** (EXT-14) | Must | M5 | `set_logs.added_load_kg`, `set_logs.side`, `set_logs.bands` | 📝 |
-| WRK-20 | **7 giáo án mẫu** soạn theo nguyên tắc khoa học: toàn thân A/B, trên/dưới, đẩy/kéo/chân, 5×5, tại nhà, calisthenics, nữ ưu tiên thân dưới (EXT-26) | Must | M5 | `program_templates`, `program_template_sessions`, `program_template_exercises` | 📝 |
+| WRK-09 | **Thư viện bài tập** theo 9 nhóm cơ và 9 loại dụng cụ; GIF hướng dẫn có giấy phép; 90 bài đầu tiên (10/nhóm) | Must | M5 | `muscle_groups`, `equipment`, `exercises`, `exercise_muscles`, `exercise_equipment`, `exercise_media` | ✅ |
+| WRK-10 | **Bản đồ hồi phục cơ 2D** (trước / sau, màu theo % hồi phục, thời gian còn lại) – [đặc tả](02-features/muscle-recovery.md) | Must | M5 | `muscles`, `muscle_recovery` | ✅ |
+| WRK-11 | **Chi tiết phần cơ + "Vì sao?"**: chạm một vùng → hình phóng to chia phần (ví dụ ngực trên / giữa / dưới), mỗi phần một màu; lịch sử bài tập gây mỏi 7 ngày gần nhất | Must | M5 | `muscle_heads`, `exercise_muscle_heads`, `set_logs` | ✅ |
+| WRK-12 | **Bản đồ cơ chi tiết** theo ảnh mẫu: trước + sau cạnh nhau, thân đen viền mảnh, ~40 khối cơ màu đặc; chế độ **Khối lượng tuần** (set/tuần từng phần) và **Phục hồi**; chạm để xem số liệu | Must | M5 | `muscle_heads`, `exercise_muscle_heads`, `set_logs` | ✅ |
+| WRK-13 | **Ngưỡng khối lượng** theo nhóm cơ trên bản đồ Khối lượng tuần: dưới mức kích thích / hiệu quả / nguy cơ quá tải, khởi điểm ~10–20 set/tuần (EXT-01) | Must | M5 | `muscles`, `muscle_volume_targets` | ✅ |
+| WRK-14 | **Ghi RIR / RPE** cho từng set, tuỳ chọn 1 chạm; dùng cho tự chỉnh tạ (EXT-02) | Must | M5 | `set_logs.rpe`, `set_logs.rir` | ✅ |
+| WRK-15 | **Lịch xoay vòng A/B/C** không phụ thuộc thứ trong tuần; lỡ buổi thì buổi sau lùi (EXT-05) | Must | M5 | `programs.schedule_mode`, `planned_sessions.rotation_index` | ✅ |
+| WRK-16 | **Thời gian nghỉ mặc định theo loại bài**: đa khớp ≥ 2 phút, đơn khớp 60–90 giây (EXT-07) | Must | M5 | `exercises.default_rest_sec` | ✅ |
+| WRK-17 | **Bài dự phòng 1 chạm** khi máy bận, giữ nguyên set/rep (EXT-12) | Must | M5 | `planned_exercises.backup_exercise_id` | ✅ |
+| WRK-18 | **Hồ sơ phòng gym chi tiết** (bước tạ thật từng máy, bánh tạ có sẵn) + **máy tính lắp bánh tạ** (EXT-13) | Must | M5 | `equipment_profiles.inventory` | ✅ |
+| WRK-19 | **Tạ đeo thêm, rep từng bên, dây kháng lực nhiều sợi** (EXT-14) | Must | M5 | `set_logs.added_load_kg`, `set_logs.side`, `set_logs.bands` | ✅ |
+| WRK-20 | **7 giáo án mẫu** soạn theo nguyên tắc khoa học: toàn thân A/B, trên/dưới, đẩy/kéo/chân, 5×5, tại nhà, calisthenics, nữ ưu tiên thân dưới (EXT-26) | Must | M5 | `program_templates`, `program_template_sessions`, `program_template_exercises` | ✅ |
+| WRK-23 | **Lịch tập tuần / tháng** chạm được (màn 68, 71) | Should | – | `planned_sessions` | 💡 mới có màn vẽ |
+| WRK-24 | **Đổi lịch ngày**: lý do, môn thể thao cố định, cách xử lý buổi tập (màn 69, 70) | Should | – | `planned_sessions` | 💡 mới có màn vẽ |
+| WRK-25 | **Tập v2**: phục hồi ở đầu trang, thẻ chỉ số 30 ngày mở bảng chi tiết – [hồ sơ](05-tracking/features/WRK-25-tap-v2.md) | Must | 12/2026 | đọc `set_logs`, `muscle_recovery` | ✅ |
+| WRK-26 | **Ghi bù buổi đã tập**, sửa ngày giờ, hỏi khi bắt đầu sau 0 giờ | Must | 12/2026 | `workout_sessions.logged_later` | ✅ còn: chạm ngày trống trên lịch, kiểu "Kết hợp" |
+| WRK-27 | **30 ngày theo khối lượng** (set, bài, phút, kcal ước tính) | Must | 12/2026 | đọc `set_logs` | ✅ |
+| WRK-28 | (đề xuất) **Báo cáo sức mạnh**, tiến bộ từng bài (`/progress/strength`, `/progress/exercise/[slug]`) | Should | 12/2026 | `personal_records`, `set_logs` | ✅ chưa có màn vẽ |
 
 ## 7. Hôm nay & Tiến độ – [đặc tả](02-features/progress-insights.md)
 
 | Mã | Chức năng | Ưu tiên | Mốc | Bảng DB | Trạng thái |
 |---|---|---|---|---|---|
-| PRG-01 | Màn **Hôm nay** | Must | M2→M4 | đọc nhiều bảng | 📝 |
-| PRG-02 | Biểu đồ ngày / tuần / tháng / năm | Must | M6 | `daily_summaries` | 📝 |
-| PRG-03 | Heatmap theo điểm ngày | Must | M6 | `daily_scores` | 📝 |
-| PRG-04 | Tổng kết tuần + "Về đích ngày…" | Must | M6 | `daily_summaries`, `goals` | 📝 |
+| PRG-01 | Màn **Hôm nay** | Must | M2→M4 | đọc nhiều bảng | ✅ |
+| PRG-02 | Biểu đồ ngày / tuần / tháng / năm | Must | M6 | `daily_summaries` | ✅ |
+| PRG-03 | Heatmap theo điểm ngày | Must | M6 | `daily_scores` | ✅ |
+| PRG-04 | Tổng kết tuần + "Về đích ngày…" | Must | M6 | `daily_summaries`, `goals` | ✅ |
+| PRG-05 | **Hôm nay v2**: xem ngày trước, Ngày / Tuần, thâm hụt calo, thẻ Bữa ăn – [hồ sơ](05-tracking/features/PRG-05-hom-nay-v2.md) | Must | 12/2026 | đọc nhiều bảng | ✅ |
+| PRG-06 | **Thống kê** có bộ lọc kỳ Ngày / Tuần / Tháng / Năm | Must | 12/2026 | `daily_summaries` | ✅ |
+| PRG-07 | **Kế hoạch chi tiết** (`/plan`) | Must | 12/2026 | `goals`, `nutrition_targets` | ✅ |
+| PRG-08 | **Xu hướng cân nặng** (`/progress/weight`) | Must | 12/2026 | `health_samples` | ✅ còn: sửa / xoá số cân đã ghi |
 
 ## 8. Bạn bè – [đặc tả](02-features/social.md) · [DB](04-database/07-friends.md)
 
 | Mã | Chức năng | Ưu tiên | Mốc | Bảng DB | Trạng thái |
 |---|---|---|---|---|---|
-| FRD-01 | Kết bạn bằng username / link mời / QR | Must | M6 | `friendships`, `invites` | 📝 |
-| FRD-02 | Story bữa ăn hôm nay + thả cảm xúc | Must | M6 | `meal_entries.shared`, `meal_reactions` | 📝 |
-| FRD-03 | Streak đôi | Must | M6 | `duo_streaks` | 📝 |
+| FRD-01 | Kết bạn bằng username / link mời / QR | Must | M6 | `friendships`, `invites` | 🟡 có màn, chưa thử với nhiều người |
+| FRD-02 | Story bữa ăn hôm nay + thả cảm xúc | Must | M6 | `meal_entries.shared`, `meal_reactions` | 🟡 như FRD-01 |
+| FRD-03 | Streak đôi | Must | M6 | `duo_streaks` | 🟡 như FRD-01 |
 
 ## 9. Sau beta
 
@@ -125,7 +147,7 @@ Danh sách ứng viên mở rộng có nguồn khoa học (mã `EXT-xx`, chưa c
 
 **Tổng beta:** 61 chức năng Must/Should, chia vào 8 mốc M0 → M7 (xem `03-design/mvp-roadmap.md`).
 
-## 10. Mở rộng 12/2026 – đề xuất, chưa chốt 💡
+## 10. Mở rộng 12/2026 (đề xuất 12/2026; nhiều mã đã code, xem cột Trạng thái)
 
 Nguồn và lý do: [03-design/expansion-2026-12.md](03-design/expansion-2026-12.md). Cột **Giai đoạn** theo `launch-plan.md`: Beta kín · Beta mở rộng · v1.0 · v1.x. Màn tương ứng: [03-design/screen-map.md](03-design/screen-map.md), mục "Màn mới 12/2026".
 
@@ -133,34 +155,34 @@ Nguồn và lý do: [03-design/expansion-2026-12.md](03-design/expansion-2026-12
 
 | Mã | Chức năng | Ưu tiên | Giai đoạn | Bảng DB | Trạng thái |
 |---|---|---|---|---|---|
-| NUT-13 | **Khẩu phần kiểu Việt** (tô, chén, đĩa, miếng, ly) quy đổi gam + chip nhanh ½ · 1 · 1½ · 2 | Must | Beta mở rộng | `food_portions` (mới) | 💡 |
+| NUT-13 | **Khẩu phần kiểu Việt** (tô, chén, đĩa, miếng, ly) quy đổi gam + chip nhanh ½ · 1 · 1½ · 2 | Must | Beta mở rộng | `food_portions` (mới) | ✅ |
 | NUT-14 | **Đĩa chung / mâm chung**: thêm nhiều món một lượt, phần của mình trong mâm gia đình | Should | Beta mở rộng | `meal_items` | 💡 |
-| NUT-15 | **Thư viện món Việt chuẩn** có biến thể; tìm không dấu, đồng nghĩa vùng miền | Must | Beta mở rộng | `foods`, `food_aliases` (mới) | 💡 |
-| NUT-16 | **Hỏi cách chế biến / dầu mỡ ẩn** trong câu hỏi làm rõ (AI hay ước thiếu chất béo) | Must | Beta mở rộng | `meal_items` | 💡 |
+| NUT-15 | **Thư viện món Việt chuẩn** có biến thể; tìm không dấu, đồng nghĩa vùng miền | Must | Beta mở rộng | `foods`, `food_aliases` (mới) | 🟡 239 món Việt, tìm không dấu; chưa có biến thể, đồng nghĩa vùng miền |
+| NUT-16 | **Hỏi cách chế biến / dầu mỡ ẩn** trong câu hỏi làm rõ (AI hay ước thiếu chất béo) | Must | Beta mở rộng | `meal_items` | ✅ |
 | HLT-07 | **Check-in tuần có giải thích** vì sao TDEE và mục tiêu đổi | Must | Beta mở rộng | `nutrition_targets` | 💡 |
 | COA-09 | **Chế độ nghỉ** (ốm, đi xa, bận): giữ streak, tắt nhắc, mục tiêu tạm "giữ"; tuỳ chọn **streak theo tuần** (4/7 ngày) | Should | Beta mở rộng | `coach_state`, `rest_periods` (mới) | 💡 |
 | COA-10 | **Ẩn số**: ẩn kcal, cân nặng; ẩn streak / điểm / Aura | Should | Beta mở rộng | `profiles.preferences` | 💡 |
 | COA-11 | Kỷ lục streak + tổng ngày đạt, mốc streak sớm, "khởi đầu mới" thứ Hai | Should | v1.0 | `coach_state` | 💡 |
-| WRK-21 | Cột **"Lần trước"** + điền sẵn khi ghi set | Must | M5 | `set_logs` | 💡 |
-| WRK-22 | **Đồng hồ nghỉ theo mốc thời gian** (`endsAt`) + Wake Lock trên web; báo khi khoá máy bằng push từ server | Must | M5 | `workout_sessions` | 💡 |
+| WRK-21 | Cột **"Lần trước"** + điền sẵn khi ghi set | Must | M5 | `set_logs` | ✅ |
+| WRK-22 | **Đồng hồ nghỉ theo mốc thời gian** (`endsAt`) + Wake Lock trên web; báo khi khoá máy bằng push từ server | Must | M5 | `workout_sessions` | 🟡 đồng hồ theo mốc thời gian đã có; chưa có push khi khoá máy |
 
 ### 10.2 Nền tảng web cài được – PWA
 
 | Mã | Chức năng | Ưu tiên | Giai đoạn | Bảng DB | Trạng thái |
 |---|---|---|---|---|---|
-| PWA-01 | **Cài app vào màn hình chính**: hướng dẫn iOS / Android, banner, gợi ý cài trước khi đăng nhập, phát hiện trình duyệt nhúng (Zalo, Messenger) | Must | Beta kín | – | 💡 |
-| PWA-02 | **Offline & đồng bộ**: hàng chờ ghi bữa, ảnh lưu tạm chờ AI, xử lý xung đột | Should | Beta mở rộng | – | 💡 |
+| PWA-01 | **Cài app vào màn hình chính**: hướng dẫn iOS / Android, banner, gợi ý cài trước khi đăng nhập, phát hiện trình duyệt nhúng (Zalo, Messenger) | Must | Beta kín | – | ✅ |
+| PWA-02 | **Offline & đồng bộ**: hàng chờ ghi bữa, ảnh lưu tạm chờ AI, xử lý xung đột | Should | Beta mở rộng | – | 🟡 hàng chờ ghi bữa, banner mất mạng; chưa kiểm tra xung đột trên máy |
 | PWA-03 | **Xin quyền đúng lúc** (thông báo, camera) + đường thay thế khi bị từ chối | Must | Beta mở rộng | – | 💡 |
-| PWA-04 | **Có bản cập nhật**: toast tải lại, không tự tải lại giữa buổi tập | Must | Beta kín | – | 💡 |
-| PWA-05 | **Giao diện**: hệ thống / sáng / tối, cỡ chữ, giảm trong suốt, tăng tương phản, giảm chuyển động, đơn vị | Must | Beta kín | `profiles.preferences` | 💡 |
-| PWA-06 | **Trạng thái dùng chung**: rỗng, skeleton, AI đang phân tích, lỗi, hết hạn mức | Must | Beta mở rộng | – | 💡 |
+| PWA-04 | **Có bản cập nhật**: toast tải lại, không tự tải lại giữa buổi tập | Must | Beta kín | – | ✅ |
+| PWA-05 | **Giao diện**: hệ thống / sáng / tối, cỡ chữ, giảm trong suốt, tăng tương phản, giảm chuyển động, đơn vị | Must | Beta kín | `profiles.preferences` | ✅ |
+| PWA-06 | **Trạng thái dùng chung**: rỗng, skeleton, AI đang phân tích, lỗi, hết hạn mức | Must | Beta mở rộng | – | ✅ |
 
 ### 10.3 Công cụ tính
 
 | Mã | Chức năng | Ưu tiên | Giai đoạn | Bảng DB | Trạng thái |
 |---|---|---|---|---|---|
-| CAL-01 | Trang **Công cụ** | Should | v1.0 | – | 💡 |
-| CAL-02 | **TDEE / BMR**: tự chọn công thức (Mifflin-St Jeor, Katch-McArdle khi có % mỡ), dải ±, "Vì sao?", lộ trình, sàn an toàn. Dùng chung lõi tính với NUT-01 | Must | Beta kín | `nutrition_targets` | 💡 |
+| CAL-01 | Trang **Công cụ** | Should | v1.0 | – | 🟡 mới có TDEE và máy tính bánh tạ |
+| CAL-02 | **TDEE / BMR**: tự chọn công thức (Mifflin-St Jeor, Katch-McArdle khi có % mỡ), dải ±, "Vì sao?", lộ trình, sàn an toàn. Dùng chung lõi tính với NUT-01 | Must | Beta kín | `nutrition_targets` | ✅ |
 | CAL-03 | **Macro**: preset, protein theo g/kg, chất béo tối thiểu, chia theo bữa | Should | v1.0 | `nutrition_targets` | 💡 |
 | CAL-04 | **Chỉ số cơ thể**: BMI thang châu Á, % mỡ (US Navy), dải cân khoẻ mạnh, tỉ lệ eo / chiều cao | Should | v1.0 | `health_samples` | 💡 |
 | CAL-05 | **Nước, protein, chất xơ** mỗi ngày | Should | v1.0 | – | 💡 |
@@ -188,16 +210,16 @@ Nguồn và lý do: [03-design/expansion-2026-12.md](03-design/expansion-2026-12
 
 | Mã | Chức năng | Ưu tiên | Giai đoạn | Bảng DB | Trạng thái |
 |---|---|---|---|---|---|
-| ACC-01 | **Tài khoản & bảo mật**: cách đăng nhập, mức an toàn tài khoản | Must | Beta kín | `profiles` | 💡 |
-| ACC-02 | **Phiên & thiết bị**, đăng xuất từ xa | Must | Beta kín | `auth.sessions` | 💡 |
-| ACC-03 | **Lịch sử đăng nhập của tôi**, "Không phải tôi" | Should | v1.0 | `auth_events` | 💡 |
+| ACC-01 | **Tài khoản & bảo mật**: cách đăng nhập, mức an toàn tài khoản | Must | Beta kín | `profiles` | ✅ |
+| ACC-02 | **Phiên & thiết bị**, đăng xuất từ xa | Must | Beta kín | `auth.sessions` | ✅ |
+| ACC-03 | **Lịch sử đăng nhập của tôi**, "Không phải tôi" | Should | v1.0 | `auth_events` | ✅ |
 | ACC-04 | **Passkey + xác minh 2 bước** (TOTP, mã dự phòng) | Later | v1.x | `auth.mfa_factors` | 💡 |
-| ACC-05 | **Tải dữ liệu của tôi** (JSON, CSV, ảnh; link 7 ngày) | Must | v1.0 | `privacy_requests` | 💡 |
-| ACC-06 | **Xoá tài khoản** với ân hạn 30 ngày | Must | Beta kín | `account_status` | 💡 |
-| ACC-07 | **Đồng ý xử lý dữ liệu** (dữ liệu sức khoẻ là dữ liệu nhạy cảm) + nhật ký đồng ý + quyền chia sẻ | Must | Beta kín | `consent_records` | 💡 |
+| ACC-05 | **Tải dữ liệu của tôi** (JSON, CSV, ảnh; link 7 ngày) | Must | v1.0 | `privacy_requests` | ✅ |
+| ACC-06 | **Xoá tài khoản** với ân hạn 30 ngày | Must | Beta kín | `account_status` | ✅ |
+| ACC-07 | **Đồng ý xử lý dữ liệu** (dữ liệu sức khoẻ là dữ liệu nhạy cảm) + nhật ký đồng ý + quyền chia sẻ | Must | Beta kín | `consent_records` | ✅ |
 | PRM-01 | **Paywall minh bạch** + dùng thử 7 ngày có nhắc trước | Later | v1.x | `subscriptions` | 💡 |
 | PRM-02 | **Quản lý gói**: gia hạn, đổi, huỷ, lịch sử thanh toán | Later | v1.x | `subscriptions`, `billing_events` | 💡 |
-| HLP-01 | **Trợ giúp & phản hồi**: câu hỏi thường gặp, báo lỗi, báo món sai, pháp lý, miễn trừ y tế | Must | Beta kín | `feedback`, `support_tickets` | 💡 |
+| HLP-01 | **Trợ giúp & phản hồi**: câu hỏi thường gặp, báo lỗi, báo món sai, pháp lý, miễn trừ y tế | Must | Beta kín | `feedback`, `support_tickets` | ✅ |
 
 ### 10.7 Web công khai và desktop
 
@@ -216,10 +238,10 @@ Nguyên tắc: admin không đọc trực tiếp bảng sức khoẻ; mọi thao
 | ADM-01 | Đăng nhập quản trị, bắt buộc MFA / passkey, phiên tối đa 8 giờ | Must | Beta mở rộng | `admin_users`, `admin_sessions` | 💡 |
 | ADM-02 | Tổng quan: DAU/WAU/MAU, giữ chân, bữa ghi, chi phí AI, việc cần xử lý | Must | Beta mở rộng | `user_activity_days` | 💡 |
 | ADM-03 | Người dùng + chi tiết (đã che); mở xem dữ liệu sức khoẻ có lý do, có hạn; "Xem như" cần mã đồng ý | Must | Beta mở rộng | `account_status`, `support_notes`, `admin_access_grants`, `support_codes` | 💡 |
-| ADM-04 | Vai trò & phân quyền (10 vai trò, ma trận quyền, quyền có thời hạn, người thứ hai duyệt) | Should | v1.0 | `admin_roles`, `admin_permissions`, `admin_role_permissions`, `admin_user_roles`, `admin_approvals` | 💡 |
+| ADM-04 | Vai trò & phân quyền (10 vai trò, ma trận quyền, quyền có thời hạn, người thứ hai duyệt) | Should | v1.0 | `admin_roles`, `admin_permissions`, `admin_role_permissions`, `admin_user_roles`, `admin_approvals` | 🟡 có bảng `admin_users` và kiểm vai trò trong RPC; chưa có màn quản lý vai trò |
 | ADM-05 | Cài đặt xác thực: nhà cung cấp, OTP, phiên, chống tấn công | Should | v1.0 | `app_settings` | 💡 |
 | ADM-06 | Lịch sử đăng nhập toàn hệ thống + cảnh báo bất thường | Must | Beta mở rộng | `auth_events`, `security_alerts` | 💡 |
-| ADM-07 | Nhật ký hoạt động (audit log chỉ ghi thêm, diff trước/sau) | Must | Beta mở rộng (bảng có từ beta kín) | `audit_logs` | 💡 |
+| ADM-07 | Nhật ký hoạt động (audit log chỉ ghi thêm, diff trước/sau) | Must | Beta mở rộng (bảng có từ beta kín) | `audit_logs` | 🟡 có bảng `admin_audit_log`, ghi khi sửa khảo sát và giao diện; chưa có màn xem |
 | ADM-08 | Thông báo & chiến dịch: mẫu, phân khúc, lịch, A/B, thống kê | Should | v1.0 | `notification_templates`, `segments`, `notification_campaigns` | 💡 |
 | ADM-09 | Món ăn & mã vạch người dùng gửi, món Việt chuẩn | Should | v1.0 | `food_submissions`, `barcode_products` | 💡 |
 | ADM-10 | Bài tập, media (có giấy phép), giáo án mẫu, nhiệm vụ, huy hiệu, lời thoại coach | Should | v1.0 | `exercises`, `exercise_media`, `coach_lines` | 💡 |
@@ -231,5 +253,19 @@ Nguyên tắc: admin không đọc trực tiếp bảng sức khoẻ; mọi thao
 | ADM-16 | Hỗ trợ & phản hồi (ticket) | Should | v1.0 | `support_tickets`, `support_messages`, `feedback` | 💡 |
 | ADM-17 | Sức khoẻ hệ thống: dịch vụ, cron, Edge Functions, hàng đợi push | Must | Beta mở rộng | `function_errors` | 💡 |
 | ADM-18 | Cài đặt chung: múi giờ chốt ngày, thời hạn lưu giữ, văn bản pháp lý, bảo trì | Should | v1.0 | `app_settings` | 💡 |
+| ADM-19 | (đề xuất) **Khảo sát vào app**: sửa, xếp câu hỏi, xuất bản theo phiên bản, quay lại bản cũ (màn A23) | Must | 12/2026 | `app_config_drafts`, `app_config_versions`, `admin_audit_log` | ✅ |
+| ADM-20 | (đề xuất) **Màu & giao diện**, kiểm tra tương phản (màn A24) | Should | 12/2026 | `app_config_versions` | ✅ |
+| ADM-21 | (đề xuất) **Công thức & nguồn dữ liệu** khoa học (`/admin/sources`) | Should | 12/2026 | – | ✅ chưa có màn vẽ |
+
+Admin hiện có trong app dùng RPC `admin_*` kiểm vai trò trong database (chưa có Edge Function `admin-api`), vào từ Cài đặt → Quản trị.
+
+### 10.9 Giao diện chung & vận hành
+
+| Mã | Chức năng | Ưu tiên | Giai đoạn | Bảng DB | Trạng thái |
+|---|---|---|---|---|---|
+| UI-01 | **Icon sạch**: bỏ ô nền, icon nét 24 px – [hồ sơ](05-tracking/features/UI-01-icon-sach.md) | Must | 12/2026 | – | ✅ còn vài icon sót |
+| UI-02 | **Hiệu ứng chuyển động** cho mọi trang – [hồ sơ](05-tracking/features/UI-02-hieu-ung.md) | Should | 12/2026 | – | ✅ chưa đo FPS máy thật |
+| UI-03 | (đề xuất) **Âm thanh hiệu ứng** (xong set, hết giờ nghỉ, xong buổi), bật / tắt ở Giao diện | Should | 12/2026 | – | ✅ |
+| OPS-01 | **Tác vụ chốt ngày** chạy mỗi giờ (pg_cron → `close-day`) | Must | 12/2026 | `daily_summaries`, `daily_scores` | ✅ bật lại 13/12 |
 
 **Tổng đề xuất:** 61 mã mới (10 bổ sung nhóm cũ + 51 nhóm mới). Bảng DB ghi "(mới)" chưa có trong `04-database/`; cần thiết kế khi mã được chốt.
