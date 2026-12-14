@@ -2,17 +2,20 @@
 
 AuraFit được xây lại từ đầu. Thư mục này là **nguồn sự thật duy nhất** về chức năng, database, thiết kế và quyết định.
 
+> **Mới vào dự án hoặc là PM?** Đọc [DOC-PM.md](DOC-PM.md) trước: đọc gì, theo thứ tự nào, file nào bỏ qua.
+
 ## Bắt đầu từ đây
 
 | Muốn xem | Mở file |
 |---|---|
-| ⭐ **Tổng hợp toàn bộ dự án trong một file** (chức năng chi tiết, giao diện, công nghệ, DB, lộ trình) | [TONG_HOP.md](TONG_HOP.md) |
+| ⭐ **Đọc tài liệu theo thứ tự nào** (lộ trình cho PM) | [DOC-PM.md](DOC-PM.md) |
+| ⭐ **Tổng hợp toàn bộ dự án trong một file** (mục 0: hiện trạng; còn lại: kế hoạch gốc) | [TONG_HOP.md](TONG_HOP.md) |
 | ⭐ **Theo dõi phát triển**: chức năng đang làm, giai đoạn, BRD, as-is / to-be, to-do, lịch sử | [05-tracking/README.md](05-tracking/README.md) |
 | **Toàn bộ chức năng** dạng bảng (mã, ưu tiên, mốc, bảng DB) | [FEATURES.md](FEATURES.md) |
 | **Tính năng mở rộng có nguồn khoa học** (rút từ SmartWorkout & openGym) | [02-features/feature-backlog.md](02-features/feature-backlog.md) |
-| **Màn hình ↔ mã chức năng** (màn nào có, chức năng nào chưa có màn) | [03-design/screen-map.md](03-design/screen-map.md) |
-| **Mã nguồn mockup** (37 màn beta + màn mới 12/2026: app, web, admin) | [03-design/ui-preview/](03-design/ui-preview/) |
-| ⭐ **Mở rộng 12/2026** (rà soát, khảo sát, 61 mã đề xuất, PWA, admin, sáng/tối) – chờ duyệt | [03-design/expansion-2026-12.md](03-design/expansion-2026-12.md) |
+| **Màn hình ↔ mã chức năng** (màn nào có, mã nào, route nào, đã chạy chưa) | Canvas [AuraFit UI Preview](https://claude.ai/artifact/HAnTsEbBdyLQEkmMmydz6v), trang "0 · Theo dõi" ([03-design/screen-map.md](03-design/screen-map.md) dừng ở 10/12/2026) |
+| Mã nguồn mockup (bản sao trong repo, dừng ở 11/12/2026) | [03-design/ui-preview/](03-design/ui-preview/) |
+| Mở rộng 12/2026 (rà soát, khảo sát, mã đề xuất; đã đưa vào `FEATURES.md` mục 10) | [03-design/expansion-2026-12.md](03-design/expansion-2026-12.md) |
 | Khảo sát app & web cùng loại (dinh dưỡng, tập luyện, admin, PWA) | [01-discovery/research/](01-discovery/research/) |
 | **Thiết kế database** theo từng chức năng, có phiên bản | [04-database/README.md](04-database/README.md) |
 | ⭐ **Web app trước** (Expo web + Cloudflare Pages, lộ trình W1–W4, các đợt giao diện) | [03-design/web-first-plan.md](03-design/web-first-plan.md) |
@@ -23,24 +26,29 @@ AuraFit được xây lại từ đầu. Thư mục này là **nguồn sự th�
 | **Kế hoạch ra mắt công khai**, gói Premium, chi phí AI / MCP | [03-design/launch-plan.md](03-design/launch-plan.md) |
 | Ngôn ngữ thiết kế (HIG + Liquid Glass) | [03-design/design-language.md](03-design/design-language.md) |
 | Mọi quyết định đã chốt | [01-discovery/decisions.md](01-discovery/decisions.md) |
-| Xem trước giao diện | Artifact **AuraFit UI Preview** |
+| Xem trước giao diện | Canvas [AuraFit UI Preview](https://claude.ai/artifact/HAnTsEbBdyLQEkmMmydz6v), chia trang theo nhóm mã chức năng |
 
 ## Giai đoạn hiện tại
+
+Cập nhật 14/12/2026. App đang chạy trên web: https://aurafit-cxp.pages.dev.
 
 | Giai đoạn | Trạng thái |
 |---|---|
 | 0. Vision | 🟩 Xong – trọng tâm dinh dưỡng & sức khoẻ hằng ngày |
 | 1. Discovery | 🟩 Xong 4 vòng hỏi đáp (D-001 → D-048) |
-| 2. Features | 🟩 Đặc tả nháp cho mọi module MVP + danh mục `FEATURES.md` |
-| 3. Design | 🟩 Tech stack, kế hoạch, ngôn ngữ thiết kế, bản xem trước giao diện |
-| 4. Database | 🟩 Thiết kế v1 cho 7 module, chưa migrate |
-| 5. Build | ⬜ Chưa bắt đầu – M0 tiếp theo |
+| 2. Features | 🟩 Đặc tả cho mọi module MVP + danh mục `FEATURES.md` |
+| 3. Design | 🟩 Canvas AuraFit UI Preview; màn mới vẽ thêm theo từng chức năng |
+| 4. Database | 🟩 Đã migrate lên Supabase (26 migration), lịch sử ở `04-database/CHANGELOG.md` |
+| 5. Build | 🟨 Đang làm, web trước: 93 mã đã chạy, 12 mã một phần, 42 mã đề xuất chưa code. Việc đang làm: `05-tracking/BOARD.md` |
+| 6. Beta iOS | ⬜ Chưa bắt đầu (cần Apple Developer, TestFlight) |
 
 ## Cấu trúc
 
 ```text
 docs/
 ├── README.md                     # File này – mục lục
+├── DOC-PM.md                     # ⭐ Đọc theo thứ tự nào (cho PM)
+├── TONG_HOP.md                   # Tổng hợp: hiện trạng + kế hoạch gốc
 ├── FEATURES.md                   # ⭐ Danh mục TOÀN BỘ chức năng
 ├── 00-vision/
 │   ├── product-vision.md         # Tầm nhìn, người dùng, vòng lặp cốt lõi
@@ -67,9 +75,9 @@ docs/
 │   ├── design-language.md        # HIG + Liquid Glass
 │   ├── mvp-roadmap.md
 │   ├── implementation-plan.md
-│   ├── screen-map.md             # màn ↔ mã chức năng (37 màn beta + màn mới 12/2026)
-│   ├── ui-preview/               # mã nguồn mockup (*.dc.html + canvas.json)
-│   ├── expansion-2026-12.md      # Mở rộng 12/2026 – đề xuất, chờ duyệt
+│   ├── screen-map.md             # màn ↔ mã chức năng (dừng ở 10/12; xem canvas "0 · Theo dõi")
+│   ├── ui-preview/               # bản sao mã nguồn mockup (dừng ở 11/12; canvas là bản chính)
+│   ├── expansion-2026-12.md      # Mở rộng 12/2026 – đã đưa vào FEATURES.md mục 10
 │   ├── web-first-plan.md         # Web trước: Expo web + Cloudflare Pages, W1–W4
 │   ├── backend-config-plan.md    # Cấu hình Supabase cho web
 │   ├── web-deploy-cloudflare.md  # Deploy lên Cloudflare Pages
@@ -86,7 +94,9 @@ docs/
 │   ├── WORKFLOW.md               # 10 giai đoạn, cổng duyệt, Ready / Done
 │   ├── CHANGELOG.md              # Lịch sử phát triển theo ngày
 │   ├── templates/FEATURE.md      # Mẫu hồ sơ: BRD, as-is, to-be, luồng, AC, to-do, lịch sử
-│   └── features/                 # Một hồ sơ cho mỗi chức năng
+│   ├── features/                 # Một hồ sơ cho mỗi chức năng
+│   ├── plans/                    # Kế hoạch cho một đợt nhiều chức năng
+│   └── reports/                  # Báo cáo theo ngày, rà soát hiện trạng
 └── legacy/                       # Tài liệu bản cũ – chỉ tham khảo
 ```
 

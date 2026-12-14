@@ -1,7 +1,21 @@
 # AuraFit – Tài liệu tổng hợp
 
 > Một file duy nhất tóm toàn bộ dự án: là gì, làm những chức năng nào (chi tiết), giao diện, công nghệ, database, lộ trình. Chi tiết sâu hơn nằm trong các file được link ở cuối.
-> Cập nhật: 13/11/2026 · Trạng thái: **đã xong thiết kế, chưa viết code** (bước tiếp theo: M0).
+> Viết 13/11/2026, mục 0 cập nhật 14/12/2026. **Mục 0 là hiện trạng thật.** Mục 1–11 là kế hoạch gốc lúc chưa viết code (iOS trước, M0 → M7), giữ lại để hiểu ý định ban đầu. Đọc theo thứ tự nào: [DOC-PM.md](DOC-PM.md).
+
+---
+
+## 0. Hiện trạng (14/12/2026)
+
+| | |
+|---|---|
+| **Đang chạy ở đâu** | Web/PWA trên Cloudflare Pages: https://aurafit-cxp.pages.dev (nhánh `main`), https://dev.aurafit-cxp.pages.dev (nhánh `dev`). Cài ra màn hình chính được như app |
+| **Khác kế hoạch gốc** | Từ 10/12/2026 làm **web trước** bằng Expo web trên cùng code ([03-design/web-first-plan.md](03-design/web-first-plan.md)). Bản iOS chưa phát hành, chưa có TestFlight, chưa có Apple Health thật |
+| **Chức năng** | [FEATURES.md](FEATURES.md): 93 mã đã chạy, 12 mã mới một phần, 42 mã đề xuất chưa code, 1 mã đã đặc tả chưa code; còn lại là mã sau beta |
+| **Màn hình** | Canvas [AuraFit UI Preview](https://claude.ai/artifact/HAnTsEbBdyLQEkmMmydz6v), trang "0 · Theo dõi": màn nào, mã nào, route nào, đã chạy chưa |
+| **Backend** | Supabase project `benfpcvucjkcfsjvuflv` (Singapore, gói Free): 26 migration, 6 Edge Function (phân tích ảnh / chữ món ăn, chốt ngày, tổng kết tuần, xuất dữ liệu, xoá tài khoản), pg_cron |
+| **Đang làm, chờ PO** | [05-tracking/BOARD.md](05-tracking/BOARD.md) |
+| **Đã thay đổi gì** | [05-tracking/CHANGELOG.md](05-tracking/CHANGELOG.md); theo ngày từ đầu dự án: [05-tracking/reports/BAO-CAO-THEO-NGAY.md](05-tracking/reports/BAO-CAO-THEO-NGAY.md) |
 
 ---
 
@@ -348,10 +362,7 @@ Ký hiệu: **Mốc** = mốc triển khai · **DB** = bảng dữ liệu chính
 - **Điều hướng**: tab bar kính 4 tab **Hôm nay · Nhật ký · Tập · Tôi** + **nút chụp món** tròn nổi bên cạnh.
 - **Chữ**: SF Pro, số liệu SF Pro Rounded; hỗ trợ phóng to chữ.
 - **Màu**: một màu nhấn bạc hà; các màu khác chỉ cho số liệu; hỗ trợ sáng / tối.
-- **Bản xem trước** (artifact *AuraFit UI Preview*), 11 màn:
-  - Hôm nay, Nhật ký, Thêm món, Xác nhận món;
-  - Chọn nhân vật, Buổi tập, Tôi, Tuyên dương;
-  - Phục hồi cơ, Thư viện bài tập, Chi tiết bài tập.
+- **Bản xem trước**: canvas *AuraFit UI Preview*, chia trang theo nhóm mã chức năng; danh sách màn và trạng thái ở trang "0 · Theo dõi" (lúc viết file này mới có 11 màn).
 
 ---
 
@@ -405,6 +416,8 @@ docs/
 
 ## 9. Lộ trình
 
+> Lộ trình gốc. M0 đã xong; từ 10/12/2026 đi theo lộ trình web W1–W4 trong [03-design/web-first-plan.md](03-design/web-first-plan.md). Phần đã chạy: [FEATURES.md](FEATURES.md).
+
 | Mốc | Nội dung | Xong khi |
 |---|---|---|
 | **M0** Nền móng | Repo mới, Expo + Router + i18n + UI theo HIG, Supabase, đăng nhập Google + email, CI | Đăng nhập Google trên iPhone, đổi được Việt / Anh |
@@ -454,5 +467,6 @@ Trễ tiến độ thì cắt theo thứ tự: Boss tuần → streak đôi → 
 | Thiết kế database từng module | `docs/04-database/*.md`, 90 bài tập: `docs/04-database/seed/exercises_v1.csv` |
 | Kế hoạch triển khai | `docs/03-design/implementation-plan.md` |
 | Ngôn ngữ thiết kế | `docs/03-design/design-language.md` |
-| 43 quyết định đã chốt | `docs/01-discovery/decisions.md` |
+| Quyết định đã chốt (D-001 → D-048) | `docs/01-discovery/decisions.md` |
+| Đọc tài liệu theo thứ tự nào | `docs/DOC-PM.md` |
 | Câu hỏi & câu trả lời 4 vòng | `docs/01-discovery/open-questions.md` |

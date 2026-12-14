@@ -25,7 +25,7 @@ Cập nhật lần cuối: 2026-12-14 (FEATURES.md đã đối chiếu với cod
 | Mã | Chức năng | Nguồn | Ghi chú |
 |---|---|---|---|
 | HLT-10…14 · WRK-28 · ADM-19…21 · UI-03 | PM chốt các mã đề xuất cho phần đã có trong app nhưng chưa có mã | Đối chiếu 14/12 | Xem `FEATURES.md`, chữ "(đề xuất)"; cần vẽ màn cho các phần ghi "chưa có màn vẽ" |
-| – | Cập nhật `03-design/screen-map.md` (dừng ở 37 màn beta) | Đối chiếu 14/12 | Tạm thời dùng bảng "0 · Theo dõi" trên canvas |
+| – | Đồng bộ bản sao `03-design/ui-preview/` với canvas (hoặc bỏ bản sao) | Đối chiếu 14/12 | `screen-map.md` đã ghi là cũ; bảng chính là "0 · Theo dõi" trên canvas |
 
 ## Đã xong gần đây
 

@@ -1,5 +1,7 @@
 # Bản xem trước giao diện (mockup)
 
+> **Bản sao trong repo, dừng ở 11/12/2026.** Canvas đã sắp lại ngày 14/12/2026: chia trang theo nhóm mã chức năng (ONB, PRG, NUT, HLT, WRK, COA, cài đặt, admin, chưa triển khai), thêm bảng "0 · Theo dõi" và màn mới, bỏ các bản sao sáng (`*Light`), `AdminDashboardDark`, các bản `Clean*`, `MuscleMapOld`, `RecoveryFull` và `Index`. Mô tả bên dưới là của bản sao này; bản chính là canvas. Quy tắc vẽ: [`../../../CLAUDE.md`](../../../CLAUDE.md).
+
 Mã nguồn 110 artboard của artifact **AuraFit UI Preview** (https://claude.ai/artifact/HAnTsEbBdyLQEkmMmydz6v): 37 màn beta, 56 màn mới đề xuất 12/2026, 17 bản sao sáng / tối và trang Mục lục (xem [`../expansion-2026-12.md`](../expansion-2026-12.md)).
 
 - Màn app rộng 390 (iPhone), cao 844 hoặc hơn nếu màn dài. Trang web công khai, Design system và admin rộng 1440. Số thứ tự và mã chức năng của từng màn nằm trong `canvas.json` (trường `title`).

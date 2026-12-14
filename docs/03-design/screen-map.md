@@ -1,5 +1,7 @@
 # Bản đồ màn hình ↔ chức năng
 
+> **Đã cũ (dừng ở 10/12/2026).** Từ 14/12/2026, bảng màn ↔ mã chức năng ↔ route ↔ trạng thái nằm ở trang **"0 · Theo dõi"** trên canvas [AuraFit UI Preview](https://claude.ai/artifact/HAnTsEbBdyLQEkmMmydz6v); trạng thái từng mã nằm trong [`../FEATURES.md`](../FEATURES.md). File này giữ lại làm lịch sử: trạng thái ❌/🟡 bên dưới là trạng thái **mockup** lúc đó, không phải app.
+
 Đối chiếu bản xem trước **AuraFit UI Preview** với danh mục chức năng `docs/FEATURES.md`. Mục 1–3: 37 màn beta (cập nhật 13/11/2026). Mục 4: màn mới đề xuất 12/2026 – xem `expansion-2026-12.md`.
 
 - **Mã chức năng** (ví dụ `NUT-02`) lấy từ `FEATURES.md`. Mỗi màn trong bản xem trước có số thứ tự và mã ngay trên tên màn.
