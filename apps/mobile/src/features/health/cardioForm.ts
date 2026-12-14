@@ -6,6 +6,8 @@ import { z } from '@/lib/zod';
 export const CARDIO_LIMITS = {
   durationMin: { min: 1, max: 1440 },
   distanceKm: { min: 0.01, max: 300 },
+  /** Treadmill incline (%), walk / run only. */
+  inclinePct: { min: 0, max: 25 },
   hr: { min: 30, max: 240 },
   kcal: { min: 1, max: 5000 },
   noteMax: 500,
@@ -21,6 +23,8 @@ export interface CardioFormInput {
   startMin: number;
   duration: string;
   distance: string;
+  /** Treadmill incline (%), walk / run only; empty or missing = level. */
+  incline?: string;
   avgHr: string;
   maxHr: string;
   kcal: string;
@@ -37,6 +41,8 @@ export interface CardioEntry {
   startMin: number;
   durationMin: number;
   distanceM: number | null;
+  /** Treadmill incline (%); null when level or not a walk / run. */
+  inclinePct: number | null;
   avgHr: number | null;
   maxHr: number | null;
   kcal: number | null;
@@ -48,13 +54,14 @@ export interface CardioEntry {
   endAt: Date;
 }
 
-export type CardioField = 'date' | 'startMin' | 'duration' | 'distance' | 'avgHr' | 'maxHr' | 'kcal' | 'rpe' | 'note';
+export type CardioField = 'date' | 'startMin' | 'duration' | 'distance' | 'incline' | 'avgHr' | 'maxHr' | 'kcal' | 'rpe' | 'note';
 
 /** Error codes = keys of `health:cardioLog.errors`. */
 export const CARDIO_FORM_ERRORS = [
   'durationRequired',
   'durationRange',
   'distanceRange',
+  'inclineRange',
   'hrRange',
   'maxBelowAvg',
   'kcalRange',
@@ -100,6 +107,7 @@ export function cardioEntrySchema(ctx: { now: Date; today: string; timeZone: str
         .min(L.durationMin.min, { error: 'durationRange' })
         .max(L.durationMin.max, { error: 'durationRange' }),
       distance: optionalNumber(L.distanceKm.min, L.distanceKm.max, 'distanceRange'),
+      incline: optionalNumber(L.inclinePct.min, L.inclinePct.max, 'inclineRange'),
       avgHr: optionalNumber(L.hr.min, L.hr.max, 'hrRange', true),
       maxHr: optionalNumber(L.hr.min, L.hr.max, 'hrRange', true),
       kcal: optionalNumber(L.kcal.min, L.kcal.max, 'kcalRange', true),
@@ -135,6 +143,8 @@ export function validateCardioForm(
     startMin: input.startMin,
     duration: parseNumberInput(input.duration),
     distance: parseNumberInput(input.distance),
+    // Incline only counts on foot; another activity ignores whatever the field held.
+    incline: input.activity === 'walk' || input.activity === 'run' ? parseNumberInput(input.incline ?? '') : null,
     avgHr: parseNumberInput(input.avgHr),
     maxHr: parseNumberInput(input.maxHr),
     kcal: parseNumberInput(input.kcal),
@@ -160,6 +170,7 @@ export function validateCardioForm(
       startMin: v.startMin,
       durationMin: Math.round(v.duration),
       distanceM: v.distance != null ? Math.round(v.distance * 1000) : null,
+      inclinePct: v.incline != null && v.incline > 0 ? Math.round(v.incline * 2) / 2 : null,
       avgHr: v.avgHr,
       maxHr: v.maxHr,
       kcal: v.kcal,

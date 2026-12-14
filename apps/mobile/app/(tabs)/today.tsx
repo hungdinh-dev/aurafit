@@ -13,8 +13,10 @@ import { localNowMin } from '@/features/coach/lib/clock';
 import { dateFromLocal, useFormat } from '@/features/coach/lib/format';
 import { useTodayReadiness } from '@/features/coach/useTodayReadiness';
 import { useTodayScore } from '@/features/coach/useTodayScore';
+import { MoveTargetCard } from '@/features/energy/components/MoveTargetCard';
 import { useActivityBonusSetting } from '@/features/energy/useActivityBonusSetting';
 import { useEnergyRange } from '@/features/energy/useDayEnergy';
+import { useMoveTarget } from '@/features/energy/useMoveTarget';
 import { useAddWater, useWeighIns } from '@/features/health/api';
 import { TodaySupplementsRow, useTodaySupplements } from '@/features/health/components/TodaySupplementsRow';
 import { slotForTime } from '@/features/nutrition/analysis';
@@ -117,6 +119,7 @@ export default function TodayScreen() {
   const week = time.weekRange(selected);
   const energy = useEnergyRange({ from: week.start, to: week.end });
   const bonusSetting = useActivityBonusSetting();
+  const move = useMoveTarget(selected);
   const freeDays = useFreeDays(week.start, week.end);
   const targetHistory = useCurrentTargets();
   const row = energy.days.find((r) => r.day === selected) ?? null;
@@ -441,6 +444,19 @@ export default function TodayScreen() {
           onSelect={nav.select}
           onDetails={() => openStats(periodFor('week', selected))}
         />
+
+        {time.compareDates(selected, today) <= 0 ? (
+          <MoveTargetCard
+            target={move.target}
+            trainingDay={move.trainingDay}
+            steps={move.steps}
+            walk={move.walk}
+            onWalkChange={move.setWalk}
+            isToday={isToday}
+            loading={move.isLoading}
+            onLogCardio={canWrite ? () => router.push('/health/cardio-log' as Href) : undefined}
+          />
+        ) : null}
 
         {/* Values still on first load get a pulsing bar (in `trailing`, so `chevron` is set explicitly). */}
         <GroupedList>

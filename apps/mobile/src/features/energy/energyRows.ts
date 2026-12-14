@@ -33,6 +33,8 @@ export type DayEnergyRow = {
   planTargetKcal: number | null;
   /** A(d), BR-4: device all-day + non-overlapping manual sessions, else Σ net of the sessions. */
   activeKcal: number;
+  /** A device all-day active-energy number is in `activeKcal` (it then holds the day's steps). */
+  device: boolean;
   /** BR-5. */
   usual: nutrition.UsualActivity;
   /** BR-6 (bonusKcal 0 when the setting is off). */
@@ -421,6 +423,7 @@ export function buildEnergyRows(input: EnergyRowsInput): DayEnergyRow[] {
       tdeeKcal,
       planTargetKcal,
       activeKcal: a.activeKcal,
+      device: a.device,
       usual,
       bonus,
       intakeKcal,

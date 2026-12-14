@@ -5,6 +5,7 @@ import { parseExplanation } from '@/features/nutrition/api';
 import { useAuth } from '@/lib/auth';
 import { assertSupabase, isSupabaseConfigured, supabase } from '@/lib/supabase';
 
+import { stepsOfDay } from './move';
 import { parseSurveyTraining, type GymSessionRow, type PlannedProgram, type SurveyTraining, type TargetRowLite } from './energyRows';
 
 /**
@@ -18,6 +19,7 @@ export const energyKeys = {
   gymSessions: (uid: string, from: string, to: string) => ['workout', 'energy-sessions', uid, from, to] as const,
   plannedWeek: (uid: string) => ['workout', 'energy-plan', uid] as const,
   activeRaw: (uid: string, from: string, to: string) => ['health', 'energy-active', uid, from, to] as const,
+  steps: (uid: string, day: string) => ['health', 'energy-steps', uid, day] as const,
 };
 
 const TARGET_COLUMNS = 'effective_from, created_at, kcal, tdee_kcal, explanation' as const;
@@ -118,6 +120,44 @@ export function useRecentActiveEnergy(from: string, to: string) {
         source: r.source as health.HealthSource,
         source_id: r.source_id,
       }));
+    },
+  });
+}
+
+/**
+ * Steps of one day (movement target): the closed day's `daily_summaries.steps` and the raw step
+ * samples of that day (today is only in the samples). See `stepsOfDay`.
+ */
+export function useDaySteps(day: string) {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: energyKeys.steps(user?.id ?? 'anonymous', day),
+    enabled: !!user && isSupabaseConfigured,
+    queryFn: async (): Promise<number | null> => {
+      assertSupabase();
+      const [summary, samples] = await Promise.all([
+        supabase.from('daily_summaries').select('steps').eq('user_id', user!.id).eq('local_date', day).maybeSingle(),
+        supabase
+          .from('health_samples')
+          .select('type, value, unit, start_at, local_date, source, source_id')
+          .eq('user_id', user!.id)
+          .eq('type', 'steps')
+          .eq('local_date', day),
+      ]);
+      if (summary.error) throw summary.error;
+      if (samples.error) throw samples.error;
+      return stepsOfDay(
+        summary.data?.steps ?? null,
+        (samples.data ?? []).map((r) => ({
+          type: 'steps',
+          value: Number(r.value),
+          unit: 'count',
+          start_at: r.start_at,
+          local_date: r.local_date,
+          source: r.source as health.HealthSource,
+          source_id: r.source_id,
+        })),
+      );
     },
   });
 }

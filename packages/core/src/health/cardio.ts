@@ -95,25 +95,42 @@ export const VO2_PER_MET = 3.5;
 /** ACSM horizontal VO₂ cost (ml/kg per metre): walking 0.1, running 0.2. */
 const ACSM_WALK_COST = 0.1;
 const ACSM_RUN_COST = 0.2;
+/** ACSM vertical VO₂ cost (ml/kg per metre × grade): walking 1.8, running 0.9. */
+const ACSM_WALK_GRADE_COST = 1.8;
+const ACSM_RUN_GRADE_COST = 0.9;
+/** Treadmill incline the app accepts (%); downhill counts as level. */
+export const INCLINE_MAX_PCT = 25;
 
 const round1 = (x: number): number => Math.round(x * 10) / 10;
 const isPositive = (x: number | null | undefined): x is number => x != null && Number.isFinite(x) && x > 0;
 
+/** Incline as a fraction (0–0.25): missing, negative or invalid → 0 (level). */
+export function inclineFraction(inclinePct: number | null | undefined): number {
+  if (inclinePct == null || !Number.isFinite(inclinePct) || inclinePct <= 0) return 0;
+  return Math.min(inclinePct, INCLINE_MAX_PCT) / 100;
+}
+
 /**
  * Unrounded MET from the speed, `null` when no speed equation applies: ACSM walking
- * (3–7.5 km/h, VO₂ = 0.1·v + 3.5) and running (6.5–25 km/h, VO₂ = 0.2·v + 3.5), v in m/min,
+ * (3–7.5 km/h, VO₂ = 0.1·v + 1.8·v·grade + 3.5) and running (6.5–25 km/h,
+ * VO₂ = 0.2·v + 0.9·v·grade + 3.5), v in m/min, grade = treadmill incline ÷ 100 (0–25 %),
  * MET = VO₂ ÷ 3.5 (research 06 [B2]); cycling ≤ 60 km/h by 2024 Compendium band ([B1]).
  * Other activities have no speed equation.
  */
-export function speedMet(activity: CardioActivity | 'gym', speedKmh: number | null | undefined): number | null {
+export function speedMet(
+  activity: CardioActivity | 'gym',
+  speedKmh: number | null | undefined,
+  inclinePct?: number | null,
+): number | null {
   if (!isPositive(speedKmh)) return null;
   const v = speedKmh;
   const mPerMin = (v * 1000) / 60;
+  const grade = inclineFraction(inclinePct);
   if (activity === 'walk' && v >= ACSM_WALK_KMH.min && v <= ACSM_WALK_KMH.max) {
-    return (ACSM_WALK_COST * mPerMin + VO2_PER_MET) / VO2_PER_MET;
+    return (ACSM_WALK_COST * mPerMin + ACSM_WALK_GRADE_COST * mPerMin * grade + VO2_PER_MET) / VO2_PER_MET;
   }
   if (activity === 'run' && v >= ACSM_RUN_KMH.min && v <= ACSM_RUN_KMH.max) {
-    return (ACSM_RUN_COST * mPerMin + VO2_PER_MET) / VO2_PER_MET;
+    return (ACSM_RUN_COST * mPerMin + ACSM_RUN_GRADE_COST * mPerMin * grade + VO2_PER_MET) / VO2_PER_MET;
   }
   if (activity === 'cycle' && v <= CYCLING_MAX_KMH) {
     const band = CYCLING_SPEED_MET.find(([max]) => v < max);
@@ -127,8 +144,8 @@ export function speedMet(activity: CardioActivity | 'gym', speedKmh: number | nu
  * otherwise the activity's table value. Kept for the gross-kcal display; new code should use
  * {@link sessionEnergy}, which also applies the heart rate and returns net kcal.
  */
-export function estimateMet(activity: CardioActivity, speedKmh?: number | null): number {
-  const bySpeed = speedMet(activity, speedKmh);
+export function estimateMet(activity: CardioActivity, speedKmh?: number | null, inclinePct?: number | null): number {
+  const bySpeed = speedMet(activity, speedKmh, inclinePct);
   return bySpeed === null ? CARDIO_MET[activity] : round1(bySpeed);
 }
 
@@ -242,6 +259,8 @@ export interface CardioSession {
   durationMin: number;
   activity: CardioActivity;
   distanceM?: number | null;
+  /** Treadmill incline (%), walk / run only; `null` → level. */
+  inclinePct?: number | null;
   avgHr?: number | null;
   maxHr?: number | null;
   /** kcal entered by the user (or a device); `null` → estimated from MET. */
@@ -258,6 +277,8 @@ export interface CardioSession {
 export interface CardioMetadata {
   activity: CardioActivity;
   distance_m: number | null;
+  /** Treadmill incline (%), 0.5–25; null when level or not stored. */
+  incline_pct: number | null;
   avg_hr: number | null;
   max_hr: number | null;
   kcal: number | null;
@@ -281,6 +302,7 @@ export function parseCardioMetadata(metadata: unknown): CardioMetadata {
   return {
     activity: isCardioActivity(m['activity']) ? m['activity'] : 'other',
     distance_m: numOrNull(m['distance_m'], 0.01, 1_000_000),
+    incline_pct: numOrNull(m['incline_pct'], 0.5, INCLINE_MAX_PCT),
     avg_hr: numOrNull(m['avg_hr'], 20, 260),
     max_hr: numOrNull(m['max_hr'], 20, 260),
     kcal: numOrNull(m['kcal'], 0, 20_000),
@@ -294,6 +316,7 @@ export function parseCardioMetadata(metadata: unknown): CardioMetadata {
 export function cardioMetadata(input: {
   activity: CardioActivity;
   distanceM?: number | null;
+  inclinePct?: number | null;
   avgHr?: number | null;
   maxHr?: number | null;
   kcal?: number | null;
@@ -303,6 +326,10 @@ export function cardioMetadata(input: {
 }): Record<string, string | number> {
   const out: Record<string, string | number> = { activity: input.activity };
   if (input.distanceM != null) out['distance_m'] = Math.round(input.distanceM);
+  // Incline only applies on foot; kept to 0.5 % steps like a treadmill display.
+  if ((input.activity === 'walk' || input.activity === 'run') && input.inclinePct != null && input.inclinePct > 0) {
+    out['incline_pct'] = Math.min(INCLINE_MAX_PCT, Math.max(0.5, Math.round(input.inclinePct * 2) / 2));
+  }
   if (input.avgHr != null) out['avg_hr'] = Math.round(input.avgHr);
   if (input.maxHr != null) out['max_hr'] = Math.round(input.maxHr);
   if (input.kcal != null) {
@@ -333,6 +360,7 @@ export function cardioSessionFromSample(row: {
     durationMin: Number.isFinite(duration) && duration > 0 ? duration : 0,
     activity: m.activity,
     distanceM: m.distance_m,
+    inclinePct: m.incline_pct,
     avgHr: m.avg_hr,
     maxHr: m.max_hr,
     kcal: m.kcal,
@@ -364,8 +392,8 @@ export interface CardioContext {
 }
 
 /** MET of a session (speed from distance when known). */
-export function sessionMet(s: Pick<CardioSession, 'activity' | 'durationMin' | 'distanceM'>): number {
-  return estimateMet(s.activity, speedKmh(s.durationMin, s.distanceM));
+export function sessionMet(s: Pick<CardioSession, 'activity' | 'durationMin' | 'distanceM' | 'inclinePct'>): number {
+  return estimateMet(s.activity, speedKmh(s.durationMin, s.distanceM), s.inclinePct);
 }
 
 /** Zone of the session's average heart rate, `null` without one. */
@@ -472,6 +500,8 @@ export interface SessionEnergyInput {
   activity: SessionActivity;
   durationMin: number;
   distanceM?: number | null;
+  /** Treadmill incline (%), used by the walk / run speed equations. */
+  inclinePct?: number | null;
   /** Average heart rate of the session (bpm). */
   avgHr?: number | null;
   /** Resting heart rate (bpm); the HR method needs it. */
@@ -597,7 +627,7 @@ export function sessionEnergy(input: SessionEnergyInput): SessionEnergy {
     return build('table', met, gross, Math.max(0, gross - rest));
   }
 
-  const bySpeed = speedMet(input.activity, speed);
+  const bySpeed = speedMet(input.activity, speed, input.inclinePct);
   const hrMax = resolveHrMax({ age: input.age, overrideBpm: input.hrMax }).bpm;
   const byHr = hrReserveMet({ avgHr: input.avgHr, restHr: input.restHr, hrMax });
   if (bySpeed !== null && (byHr === null || SPEED_BEFORE_HR.has(input.activity))) {
@@ -628,7 +658,7 @@ export interface SessionBody {
  * weight. @throws RangeError when `bmrKcal` is not positive.
  */
 export function cardioSessionEnergy(
-  s: Pick<CardioSession, 'activity' | 'durationMin' | 'distanceM' | 'avgHr' | 'kcal' | 'kcalKind'>,
+  s: Pick<CardioSession, 'activity' | 'durationMin' | 'distanceM' | 'avgHr' | 'kcal' | 'kcalKind' | 'inclinePct'>,
   body: SessionBody,
 ): SessionEnergy | null {
   const device = isPositive(s.kcal) ? s.kcal : null;
@@ -637,6 +667,7 @@ export function cardioSessionEnergy(
     activity: s.activity,
     durationMin: s.durationMin,
     distanceM: s.distanceM,
+    inclinePct: s.inclinePct,
     avgHr: s.avgHr,
     restHr: body.restHr,
     hrMax: body.hrMax,

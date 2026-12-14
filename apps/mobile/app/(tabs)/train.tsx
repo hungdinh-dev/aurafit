@@ -6,6 +6,8 @@ import { Pressable, View } from 'react-native';
 
 import { CAPTURE_BUTTON_CLEARANCE } from '@/features/capture/CaptureButton';
 import { useTodayReadiness } from '@/features/coach/useTodayReadiness';
+import { MoveTargetCard } from '@/features/energy/components/MoveTargetCard';
+import { useMoveTarget } from '@/features/energy/useMoveTarget';
 import { RecoveryHero } from '@/features/recovery/components/RecoveryHero';
 import {
   lastLoadBySlug,
@@ -100,6 +102,8 @@ export default function TrainScreen() {
   const sample = useMemo(() => sampleSession(profile.equipment), [profile.equipment]);
   const planned = plan.pick?.session ?? null;
   const isRestDay = !!program.data && !planned;
+  // With a program, today's planned session decides; without one the survey's training days do.
+  const move = useMoveTarget(today, { trainingDay: program.data ? !!planned : null });
   const target = planned ?? plan.pick?.next ?? null;
   const exercises = useMemo(
     () => (target ? adaptSession(target.exercises, profile.equipment) : { exercises: sample.exercises, replaced: sample.replaced }),
@@ -308,6 +312,17 @@ export default function TrainScreen() {
             />
           </FadeIn>
         )}
+
+        <MoveTargetCard
+          target={move.target}
+          trainingDay={move.trainingDay}
+          steps={move.steps}
+          walk={move.walk}
+          onWalkChange={move.setWalk}
+          isToday
+          loading={move.isLoading}
+          onLogCardio={() => router.push('/health/cardio-log')}
+        />
 
         {train.isError ? <ErrorCard onRetry={train.refetch} /> : null}
 

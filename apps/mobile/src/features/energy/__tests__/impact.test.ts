@@ -11,6 +11,7 @@ const row = (over: Partial<DayEnergyRow> = {}): DayEnergyRow => ({
   tdeeKcal: 2604,
   planTargetKcal: 1790,
   activeKcal: 0,
+  device: false,
   usual: { usualKcal: 110, source: 'fallback', daysWithData: 0 },
   bonus: { excessKcal: 0, rawKcal: 0, bonusKcal: 0, belowMin: false, capped: false, carbsG: 0 },
   intakeKcal: 0,

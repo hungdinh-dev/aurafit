@@ -378,10 +378,36 @@ describe('metadata', () => {
     expect(cardioMetadata({ activity: 'run', kcalKind: 'total' })).toEqual({ activity: 'run' });
   });
 
+  it('stores the treadmill incline for walks and runs only, in 0.5 % steps', () => {
+    expect(cardioMetadata({ activity: 'walk', distanceM: 2500, inclinePct: 10.2 })).toEqual({
+      activity: 'walk',
+      distance_m: 2500,
+      incline_pct: 10,
+    });
+    expect(cardioMetadata({ activity: 'walk', inclinePct: 40 })).toEqual({ activity: 'walk', incline_pct: 25 });
+    expect(cardioMetadata({ activity: 'walk', inclinePct: 0 })).toEqual({ activity: 'walk' });
+    expect(cardioMetadata({ activity: 'cycle', inclinePct: 5 })).toEqual({ activity: 'cycle' });
+    expect(parseCardioMetadata({ activity: 'walk', incline_pct: 12 }).incline_pct).toBe(12);
+    expect(parseCardioMetadata({ activity: 'walk', incline_pct: 30 }).incline_pct).toBeNull();
+  });
+
+  it('an incline walk burns more than the same walk on the level', () => {
+    const body = { weightKg: 72, bmrKcal: 1688 };
+    const walk = { activity: 'walk' as const, durationMin: 30, distanceM: 2500 };
+    const level = cardioSessionEnergy(walk, body)!;
+    const uphill = cardioSessionEnergy({ ...walk, inclinePct: 10 }, body)!;
+    expect(level.method).toBe('speed');
+    expect(uphill.method).toBe('speed');
+    // 5 km/h for 30 min: 7.67 MET × 72 × 0.5 = 276 gross − 35 rest = 241 net.
+    expect(uphill.netKcal).toBe(241);
+    expect(uphill.netKcal).toBeGreaterThan(level.netKcal * 2.5);
+  });
+
   it('parses stored metadata defensively', () => {
     expect(parseCardioMetadata({ activity: 'run', distance_m: 5000, avg_hr: '150', max_hr: 999, rpe: 11 })).toEqual({
       activity: 'run',
       distance_m: 5000,
+      incline_pct: null,
       avg_hr: 150,
       max_hr: null,
       kcal: null,

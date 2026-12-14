@@ -7,6 +7,7 @@
 export * from './types';
 export * from './energy';
 export * from './activityBonus';
+export * from './moveTarget';
 export * from './targets';
 export * from './plan';
 export * from './nutrients';

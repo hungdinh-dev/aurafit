@@ -71,6 +71,7 @@ export default function CardioLogScreen() {
   const [startMin, setStartMin] = useState<number | null>(null);
   const [duration, setDuration] = useState('');
   const [distance, setDistance] = useState('');
+  const [incline, setIncline] = useState('');
   const [avgHr, setAvgHr] = useState('');
   const [maxHr, setMaxHr] = useState('');
   const [watchOn, setWatchOn] = useState(false);
@@ -90,6 +91,10 @@ export default function CardioLogScreen() {
   const distanceKm = parseNumberInput(distance);
   const distanceM = distanceKm != null && distanceKm > 0 && Number.isFinite(distanceKm) ? distanceKm * 1000 : null;
   const speed = validDuration ? health.speedKmh(validDuration, distanceM) : null;
+  const onFoot = activity === 'walk' || activity === 'run';
+  const inclineNum = onFoot ? parseNumberInput(incline) : null;
+  const inclinePct =
+    inclineNum != null && Number.isFinite(inclineNum) && inclineNum > 0 && inclineNum <= CARDIO_LIMITS.inclinePct.max ? inclineNum : null;
   const pace = validDuration ? health.paceMinPerKm(validDuration, distanceM) : null;
   const avgHrNum = parseNumberInput(avgHr);
   const validAvgHr = avgHrNum != null && avgHrNum >= CARDIO_LIMITS.hr.min && avgHrNum <= CARDIO_LIMITS.hr.max ? avgHrNum : null;
@@ -104,7 +109,7 @@ export default function CardioLogScreen() {
   const energy =
     estimateDuration != null && bmrKcal != null
       ? health.cardioSessionEnergy(
-          { activity, durationMin: estimateDuration, distanceM, avgHr: validAvgHr, kcal: deviceKcal, kcalKind },
+          { activity, durationMin: estimateDuration, distanceM, inclinePct, avgHr: validAvgHr, kcal: deviceKcal, kcalKind },
           { weightKg: body.weightKg, bmrKcal, age: body.age, restHr: body.restHr, hrMax: hrMax.bpm },
         )
       : null;
@@ -156,7 +161,7 @@ export default function CardioLogScreen() {
 
   const save = () => {
     const result = validateCardioForm(
-      { activity, date, startMin: start, duration, distance, avgHr, maxHr, kcal: watchOn ? kcal : '', kcalKind, rpe, note },
+      { activity, date, startMin: start, duration, distance, incline, avgHr, maxHr, kcal: watchOn ? kcal : '', kcalKind, rpe, note },
       { now: new Date(), today, timeZone: deviceTimeZone() },
     );
     if (!result.ok) {
@@ -308,6 +313,23 @@ export default function CardioLogScreen() {
             }
             style={{ backgroundColor: colors.surfaceNested }}
           />
+          {onFoot ? (
+            <TextField
+              label={t('health:cardioLog.incline')}
+              placeholder={t('health:cardioLog.inclinePlaceholder')}
+              value={incline}
+              onChangeText={(v) => {
+                setIncline(v);
+                clearError('incline');
+              }}
+              keyboardType="decimal-pad"
+              inputMode="decimal"
+              maxLength={4}
+              error={!!errors.incline}
+              message={errorText('incline') ?? (inclinePct != null ? t('health:cardioLog.inclineHint') : undefined)}
+              style={{ backgroundColor: colors.surfaceNested }}
+            />
+          ) : null}
           <View style={styles.pair}>
             <View style={styles.half}>
               <TextField
