@@ -56,7 +56,8 @@ export function servingsText(ref: nutrition.DishRef, servings: number, t: T, lan
 /** "2 quả", "1½ bó", "2 thìa canh". */
 export function marketText(amount: nutrition.MarketAmount, t: T, lang: Lang): string {
   const qty = qtyText(amount.qty, lang === 'en' ? '.' : ',');
-  return t(`mealplan:market.${amount.unit}`, { count: amount.qty, qty });
+  // A fraction of one is still singular in English ("½ head", not "½ heads").
+  return t(`mealplan:market.${amount.unit}`, { count: amount.qty <= 1 ? 1 : amount.qty, qty });
 }
 
 /** "275 g", "1,2 kg", "400 ml". */

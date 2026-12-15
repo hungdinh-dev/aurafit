@@ -183,5 +183,20 @@
     "title": "Feeling weighed down by food?",
     "body": "If you often worry about every calorie, skip meals, lose control when eating or feel guilty afterwards, talk to a doctor, a dietitian or a mental health professional. If you don't feel safe, call your local emergency number.",
     "link": "Find support"
+  },
+  "appUpdate": {
+    "title": "Check for updates",
+    "checking": "Checking…",
+    "build": "Build {{build}}",
+    "latestTitle": "You have the latest version",
+    "latestBody": "Build {{build}}.",
+    "availableTitle": "A new version is ready",
+    "availableBody": "Reload to use it. Everything you saved stays.",
+    "reload": "Reload now",
+    "later": "Later",
+    "offlineTitle": "No connection",
+    "offlineBody": "Connect to the internet and try again.",
+    "unknownTitle": "Couldn’t check",
+    "unknownBody": "Reload the app to get the latest version."
   }
 }

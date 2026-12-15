@@ -622,6 +622,9 @@ interface ScoreContext {
   split: Partial<Record<MealSlot, number>>;
 }
 
+/** Extra weight on carb / fat deviation beyond PLAN_MACRO_TOLERANCE (kcal and protein use 20). */
+const MACRO_BAND_WEIGHT = 6;
+
 function scoreDay(picks: readonly Choice[], ctx: ScoreContext): number {
   const { targets: t, settings } = ctx;
   let k = 0;
@@ -653,6 +656,15 @@ function scoreDay(picks: readonly Choice[], ctx: ScoreContext): number {
   score += 0.5 * Math.max(0, pDev - (PLAN_PROTEIN_MAX - 1));
   score += settings.style === 'lowcarb' ? 0.6 * Math.max(0, cDev) : 0.6 * Math.abs(cDev);
   score += (settings.style === 'clean' ? 0.9 : 0.6) * Math.abs(fDev);
+  // Outside the ±15 % band the day shows "lệch" in the app: push back harder, still below kcal / protein.
+  // Not for vegetarian: its protein comes with fat (tofu, eggs), so the band would only cost protein.
+  // Low carb: fewer carbs and more fat are the point, so only the other direction counts.
+  const bandWeight = settings.style === 'vegetarian' ? 0 : MACRO_BAND_WEIGHT;
+  const lowcarb = settings.style === 'lowcarb';
+  const carbMiss = lowcarb ? Math.max(0, cDev) : Math.abs(cDev);
+  const fatMiss = lowcarb ? Math.max(0, -fDev) : Math.abs(fDev);
+  score += bandWeight * Math.max(0, carbMiss - PLAN_MACRO_TOLERANCE);
+  score += bandWeight * Math.max(0, fatMiss - PLAN_MACRO_TOLERANCE);
   for (const slot of PLAN_SLOTS) {
     const share = ctx.split[slot];
     if (share == null || t.kcal <= 0) continue;

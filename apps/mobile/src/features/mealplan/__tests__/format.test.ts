@@ -1,4 +1,9 @@
-import { moneyText, pctText, qtyText, signed, weightText } from '../format';
+import { createInstance } from 'i18next';
+
+import en from '@/i18n/en/mealplan.json';
+import vi from '@/i18n/vi/mealplan.json';
+
+import { marketText, moneyText, pctText, qtyText, signed, weightText } from '../format';
 
 describe('meal plan format helpers', () => {
   it('writes quarters and halves as fractions', () => {
@@ -29,5 +34,34 @@ describe('meal plan format helpers', () => {
     expect(signed(-4.6)).toBe('−5');
     expect(signed(12)).toBe('+12');
     expect(signed(0.2)).toBe('0');
+  });
+});
+
+describe('market amounts', () => {
+  const make = async (lng: 'vi' | 'en') => {
+    const i18n = createInstance();
+    await i18n.init({
+      lng,
+      resources: {
+        vi: { mealplan: vi },
+        en: { mealplan: en },
+      },
+      interpolation: { escapeValue: false },
+    });
+    return i18n.t as unknown as Parameters<typeof marketText>[1];
+  };
+
+  it('keeps fractions of one singular and always names a unit in English', async () => {
+    const t = await make('en');
+    expect(marketText({ unit: 'head', qty: 0.5 }, t, 'en')).toBe('½ head');
+    expect(marketText({ unit: 'head', qty: 2 }, t, 'en')).toBe('2 heads');
+    expect(marketText({ unit: 'fruit', qty: 4.5 }, t, 'en')).toBe('4½ pcs');
+    expect(marketText({ unit: 'bulb', qty: 0.5 }, t, 'en')).toBe('½ pc');
+  });
+
+  it('uses Vietnamese counters', async () => {
+    const t = await make('vi');
+    expect(marketText({ unit: 'fruit', qty: 4.5 }, t, 'vi')).toBe('4½ quả');
+    expect(marketText({ unit: 'head', qty: 0.5 }, t, 'vi')).toBe('½ cái');
   });
 });

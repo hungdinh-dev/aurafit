@@ -188,6 +188,23 @@ describe('generateMealPlan', () => {
     expect(day).toContainEqual(keep[0]);
     expect(day.filter((it) => it.slot === 'dinner')).toHaveLength(4);
   });
+
+  it('keeps fat and carbs inside the ±15 % band on almost every day', () => {
+    // A lean target (fat 25 % of kcal) used to give "lệch" fat on about 1 day in 4.
+    const lean: PlanTargets = { kcal: 2100, protein_g: 159, carb_g: 236, fat_g: 58 };
+    let total = 0;
+    let off = 0;
+    for (const style of ['viet', 'clean', 'protein'] as const) {
+      for (const seed of [1, 2, 3, 4]) {
+        for (const day of days(generateMealPlan({ weekStart: WEEK, targets: lean, settings: settingsWith({ style }), seed }))) {
+          const s = planDayStatus(planTotals(day), lean);
+          total++;
+          if (!s.fatOk || !s.carbOk) off++;
+        }
+      }
+    }
+    expect(off / total).toBeLessThanOrEqual(0.1);
+  });
 });
 
 describe('swapCandidates', () => {

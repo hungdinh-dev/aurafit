@@ -109,18 +109,30 @@ export function useExtendRest() {
  * an older one now ends yesterday (past rest days stay rest days).
  */
 export function useEndRest() {
+  const qc = useQueryClient();
   const invalidate = useInvalidateRest();
   return useMutation({
     mutationFn: async (period: RestPeriod) => {
       assertSupabase();
       const today = localToday();
-      const res =
-        period.start_date >= today
-          ? await supabase.from('rest_periods').delete().eq('id', period.id)
-          : await supabase.from('rest_periods').update({ end_date: time.addDays(today, -1) }).eq('id', period.id);
+      const removed = period.start_date >= today;
+      const res = removed
+        ? await supabase.from('rest_periods').delete().eq('id', period.id)
+        : await supabase.from('rest_periods').update({ end_date: time.addDays(today, -1) }).eq('id', period.id);
       if (res.error) throw res.error;
+      return { removed, endDate: time.addDays(today, -1) };
     },
-    onSuccess: invalidate,
+    // Show the result at once (the screen otherwise keeps "Đang nghỉ" until the refetch lands), then refetch.
+    onSuccess: ({ removed, endDate }, period) => {
+      qc.setQueriesData<RestPeriod[]>({ queryKey: restKeys.all }, (old) =>
+        Array.isArray(old)
+          ? removed
+            ? old.filter((p) => p.id !== period.id)
+            : old.map((p) => (p.id === period.id ? { ...p, end_date: endDate } : p))
+          : old,
+      );
+      void invalidate();
+    },
   });
 }
 

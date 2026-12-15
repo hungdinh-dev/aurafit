@@ -413,6 +413,7 @@ export default function MealPlanWeekScreen() {
         <View style={styles.barButtons}>
           <Button
             title={t('week.regen')}
+            accessibilityLabel={t('week.regenA11y')}
             variant="gray"
             size="medium"
             loading={save.isPending}

@@ -16,14 +16,17 @@
 import { getBusyState, unsentChangeCount } from './busy';
 import { usePwaStore } from './store';
 import {
+  RESUME_CHECK_MIN_MS,
   UPDATE_CHECK_INTERVAL_MS,
   chunkErrorAction,
   chunkUrlOf,
   classifyChunkResponse,
   isChunkLoadError,
+  manualCheckResult,
   onWaitingWorker,
   shouldCheckForUpdate,
   type ChunkProbe,
+  type ManualCheck,
 } from './updateLogic';
 
 const SW_URL = '/sw.js';
@@ -105,18 +108,48 @@ async function register() {
   // next offline start has the root layout's chunks, not only the shell.
   void navigator.serviceWorker.ready.then((r) => r.active?.postMessage({ type: 'CACHE_URLS', urls: loadedAssetUrls() }));
 
-  document.addEventListener('visibilitychange', checkForUpdate);
-  window.addEventListener('online', checkForUpdate);
-  setInterval(checkForUpdate, UPDATE_CHECK_INTERVAL_MS);
+  const onResume = () => checkForUpdate(RESUME_CHECK_MIN_MS);
+  document.addEventListener('visibilitychange', onResume);
+  window.addEventListener('online', onResume);
+  window.addEventListener('pageshow', onResume);
+  setInterval(() => checkForUpdate(UPDATE_CHECK_INTERVAL_MS), UPDATE_CHECK_INTERVAL_MS);
 }
 
-function checkForUpdate() {
+function checkForUpdate(minGapMs: number) {
   const reg = registration;
   if (!reg || document.visibilityState !== 'visible' || navigator.onLine === false) return;
   const now = Date.now();
-  if (!shouldCheckForUpdate(lastCheckAt, now)) return;
+  if (!shouldCheckForUpdate(lastCheckAt, now, minGapMs)) return;
   lastCheckAt = now;
   reg.update().catch(() => {});
+}
+
+/** Short id of the build this page runs ("Phiên bản" in Settings), or null in dev. */
+export function currentBuild(): string | null {
+  return pageBuild();
+}
+
+/**
+ * "Kiểm tra cập nhật" in Settings: asks the server which build it serves now. When it differs, the
+ * worker is told to fetch it too, so "Tải lại" (applyUpdate) lands on the new build.
+ */
+export async function checkForUpdateNow(): Promise<ManualCheck> {
+  const online = navigator.onLine !== false;
+  let server: string | null = null;
+  if (online) {
+    try {
+      const html = await (await fetch('/', { cache: 'no-store' })).text();
+      server = /<meta name="aurafit-build" content="([^"]+)"/.exec(html)?.[1] ?? null;
+    } catch {
+      return 'offline';
+    }
+  }
+  const result = manualCheckResult(pageBuild(), server, online);
+  if (result === 'available' && registration) {
+    lastCheckAt = Date.now();
+    await registration.update().catch(() => {});
+  }
+  return result;
 }
 
 async function onWaiting(worker: ServiceWorker) {

@@ -8,7 +8,9 @@ import {
   classifyChunkResponse,
   isBusy,
   isChunkLoadError,
+  manualCheckResult,
   onWaitingWorker,
+  RESUME_CHECK_MIN_MS,
   shouldCheckForUpdate,
 } from '../updateLogic';
 
@@ -104,5 +106,19 @@ describe('shouldCheckForUpdate', () => {
     expect(shouldCheckForUpdate(NOW - 60_000, NOW)).toBe(false);
     expect(shouldCheckForUpdate(NOW - UPDATE_CHECK_INTERVAL_MS, NOW)).toBe(true);
     expect(shouldCheckForUpdate(NOW + 60_000, NOW)).toBe(true);
+  });
+
+  it("checks again a minute after the app comes back to the screen", () => {
+    expect(shouldCheckForUpdate(NOW - 30_000, NOW, RESUME_CHECK_MIN_MS)).toBe(false);
+    expect(shouldCheckForUpdate(NOW - RESUME_CHECK_MIN_MS, NOW, RESUME_CHECK_MIN_MS)).toBe(true);
+  });
+});
+
+describe('manualCheckResult', () => {
+  it('compares the running build with the server build', () => {
+    expect(manualCheckResult('abc', 'abc', true)).toBe('latest');
+    expect(manualCheckResult('abc', 'def', true)).toBe('available');
+    expect(manualCheckResult('abc', 'def', false)).toBe('offline');
+    expect(manualCheckResult(null, 'def', true)).toBe('unsupported');
   });
 });

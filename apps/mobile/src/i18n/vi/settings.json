@@ -177,5 +177,20 @@
     "title": "Thấy nặng nề với chuyện ăn uống?",
     "body": "Nếu bạn hay lo từng calo, bỏ bữa, ăn mất kiểm soát hoặc thấy tội lỗi sau khi ăn, hãy nói chuyện với bác sĩ, chuyên gia dinh dưỡng hoặc chuyên gia tâm lý. Khi thấy không an toàn, gọi số cấp cứu nơi bạn ở.",
     "link": "Tìm nguồn hỗ trợ"
+  },
+  "appUpdate": {
+    "title": "Kiểm tra cập nhật",
+    "checking": "Đang kiểm tra…",
+    "build": "Bản {{build}}",
+    "latestTitle": "Bạn đang dùng bản mới nhất",
+    "latestBody": "Phiên bản {{build}}.",
+    "availableTitle": "Có bản mới",
+    "availableBody": "Tải lại để dùng bản mới. Dữ liệu đã lưu vẫn còn nguyên.",
+    "reload": "Tải lại ngay",
+    "later": "Để sau",
+    "offlineTitle": "Không có mạng",
+    "offlineBody": "Kết nối mạng rồi thử lại.",
+    "unknownTitle": "Không kiểm tra được",
+    "unknownBody": "Tải lại ứng dụng để lấy bản mới nhất."
   }
 }

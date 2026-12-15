@@ -30,10 +30,10 @@
   "market": {
     "piece_one": "{{qty}} piece",
     "piece_other": "{{qty}} pieces",
-    "fruit_one": "{{qty}}",
-    "fruit_other": "{{qty}}",
-    "bulb_one": "{{qty}}",
-    "bulb_other": "{{qty}}",
+    "fruit_one": "{{qty}} pc",
+    "fruit_other": "{{qty}} pcs",
+    "bulb_one": "{{qty}} pc",
+    "bulb_other": "{{qty}} pcs",
     "clove_one": "{{qty}} clove",
     "clove_other": "{{qty}} cloves",
     "stalk_one": "{{qty}} stalk",
@@ -132,7 +132,8 @@
     "dayEmpty": "Nothing planned for this day. Tap \"Regenerate this day\" for suggestions.",
     "disclaimer": "Calories and protein are estimates from food composition tables; restaurant dishes can be 10–20 % off. The plan is a suggestion, not advice from a doctor or dietitian.",
     "barCaption": "Plan for {{day}}",
-    "regen": "Regenerate this day",
+    "regen": "Regenerate",
+    "regenA11y": "Regenerate this day's plan",
     "grocery": "Groceries"
   },
   "meal": {

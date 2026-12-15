@@ -442,7 +442,7 @@ export function ActionBar({ caption, value, children }: { caption: string; value
     <View pointerEvents="box-none" style={[styles.barWrap, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
       <GlassSurface style={styles.bar}>
         <View style={styles.flex} accessible accessibilityLabel={`${caption}: ${value ?? t('loading')}`}>
-          <Text variant="caption" color="secondary">
+          <Text variant="caption" color="secondary" numberOfLines={1}>
             {caption}
           </Text>
           {value === null ? (

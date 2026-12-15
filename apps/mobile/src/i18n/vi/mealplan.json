@@ -119,7 +119,8 @@
     "dayEmpty": "Ngày này chưa có món. Bấm \"Tạo lại ngày này\" để gợi ý.",
     "disclaimer": "Số kcal và đạm là ước tính từ bảng thành phần thực phẩm; món ngoài hàng có thể lệch 10–20 %. Thực đơn là gợi ý, không thay lời khuyên của bác sĩ hay chuyên gia dinh dưỡng.",
     "barCaption": "Thực đơn {{day}}",
-    "regen": "Tạo lại ngày này",
+    "regen": "Tạo lại",
+    "regenA11y": "Tạo lại thực đơn ngày này",
     "grocery": "Đi chợ"
   },
   "meal": {

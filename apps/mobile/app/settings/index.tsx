@@ -1,5 +1,6 @@
 import { health, time } from '@aurafit/core';
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Platform, View } from 'react-native';
 
@@ -27,6 +28,7 @@ import { useMyProfile } from '@/features/profile/api';
 import { useActiveRest } from '@/features/rest/api';
 import { useUpdateProfile } from '@/features/settings/api';
 import { usePrefs, type Prefs } from '@/features/settings/prefs';
+import { applyUpdate, checkForUpdateNow, currentBuild } from '@/features/pwa/serviceWorker';
 import { useInstallEntry } from '@/features/pwa/useInstallEntry';
 import { LANGUAGES, useLanguage } from '@/i18n';
 import { useAuth, useSignOut } from '@/lib/auth';
@@ -76,6 +78,8 @@ export default function SettingsScreen() {
   const update = useUpdateCoachSettings();
   const signOut = useSignOut();
   const install = useInstallEntry();
+  const build = Platform.OS === 'web' ? currentBuild() : null;
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
   const prefs = usePrefs();
   const today = localToday();
   const water = useWaterToday(today);
@@ -177,6 +181,31 @@ export default function SettingsScreen() {
     : devPreview
       ? t('settings:devPreview')
       : undefined;
+
+  /** "Kiểm tra cập nhật" (web): the update banner only shows once the app notices a deploy. */
+  const onCheckUpdate = async () => {
+    if (checkingUpdate) return;
+    setCheckingUpdate(true);
+    const result = await checkForUpdateNow();
+    setCheckingUpdate(false);
+    if (result === 'latest') {
+      void dialog.notify({
+        title: t('settings:appUpdate.latestTitle'),
+        message: t('settings:appUpdate.latestBody', { build: (build ?? '').slice(0, 7) }),
+      });
+    } else if (result === 'offline') {
+      void dialog.notify({ title: t('settings:appUpdate.offlineTitle'), message: t('settings:appUpdate.offlineBody') });
+    } else {
+      const available = result === 'available';
+      const ok = await dialog.confirm({
+        title: t(available ? 'settings:appUpdate.availableTitle' : 'settings:appUpdate.unknownTitle'),
+        message: t(available ? 'settings:appUpdate.availableBody' : 'settings:appUpdate.unknownBody'),
+        confirmLabel: t('settings:appUpdate.reload'),
+        cancelLabel: t('settings:appUpdate.later'),
+      });
+      if (ok) applyUpdate();
+    }
+  };
 
   const confirmSignOut = async () => {
     const ok = await dialog.confirm({
@@ -469,6 +498,15 @@ export default function SettingsScreen() {
             onPress={() => router.push('/settings/privacy')}
           />
           {/* Web only (null on iOS): install as an app, screen 37. */}
+          {Platform.OS === 'web' ? (
+            <ListRow
+              icon="arrow.clockwise"
+              iconColor={colors.icon.blue}
+              title={t('settings:appUpdate.title')}
+              value={checkingUpdate ? t('settings:appUpdate.checking') : build ? t('settings:appUpdate.build', { build: build.slice(0, 7) }) : undefined}
+              onPress={() => void onCheckUpdate()}
+            />
+          ) : null}
           {install ? <ListRow icon="plus.app" iconColor={colors.icon.green} title={install.title} value={install.value} onPress={install.open} /> : null}
           <ListRow
             icon="questionmark.circle.fill"

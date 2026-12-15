@@ -94,9 +94,25 @@ export function chunkUrlOf(error: unknown): string | null {
   return null;
 }
 
-/** Background update checks: when the app becomes visible again, at most every 30 minutes. */
+/** Background update check while the app stays open. */
 export const UPDATE_CHECK_INTERVAL_MS = 30 * 60 * 1000;
+/**
+ * When the app comes back to the screen (an installed PWA is mostly resumed, not reloaded): check
+ * again after a minute. sw.js is tiny and served no-cache, so this is cheap, and a deploy shows up
+ * the next time the user opens the app instead of up to 30 minutes later.
+ */
+export const RESUME_CHECK_MIN_MS = 60 * 1000;
 
-export function shouldCheckForUpdate(lastCheckAt: number | null, now: number): boolean {
-  return lastCheckAt == null || now - lastCheckAt >= UPDATE_CHECK_INTERVAL_MS || now < lastCheckAt;
+export function shouldCheckForUpdate(lastCheckAt: number | null, now: number, minGapMs = UPDATE_CHECK_INTERVAL_MS): boolean {
+  return lastCheckAt == null || now - lastCheckAt >= minGapMs || now < lastCheckAt;
+}
+
+/** Result of "Kiểm tra cập nhật" in Settings. */
+export type ManualCheck = 'available' | 'latest' | 'offline' | 'unsupported';
+
+/** Compares the build of the page with the one the server has now (null = unknown). */
+export function manualCheckResult(pageBuild: string | null, serverBuild: string | null, online: boolean): ManualCheck {
+  if (!online) return 'offline';
+  if (!pageBuild || !serverBuild) return 'unsupported';
+  return pageBuild === serverBuild ? 'latest' : 'available';
 }
