@@ -918,6 +918,7 @@ export const FOOD_EXTRAS: Readonly<Record<string, FoodExtrasRecipe>> = {
     ],
   },
   'long-trang-trung': { parts: [], note: 'Lòng trắng không có cholesterol, gần như không béo.' },
+  'trung-vit-luoc': { parts: [['egg_duck', 70]], note: 'USDA chỉ có số liệu trứng vịt tươi; luộc chín gần như không đổi kcal và chất béo.' },
   'trung-vit-lon': { parts: [['egg_duck', 60]], note: 'Tính như trứng vịt tươi (chưa có nguồn riêng cho hột vịt lộn).' },
   'trung-cut': { parts: [['egg_quail', 50]] },
   'ca-hoi': { parts: [['salmon', 100]] },

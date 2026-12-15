@@ -194,6 +194,8 @@ const PROTEIN: readonly Row[] = [
   ['trung-op-la', 'Trứng ốp la', 'Fried egg', QUA(50), [95, 6.3, 0.4, 7.5, 0, 0.4, 95], 'trứng chiên|trứng rán|fried egg'],
   ['trung-chien', 'Trứng chiên (2 quả)', 'Omelette (2 eggs)', PHAN(110), [200, 13, 1, 16, 0, 1, 300], 'trứng tráng|omelette|trứng đúc thịt'],
   ['long-trang-trung', 'Lòng trắng trứng', 'Egg white', QUA(33), [17, 3.6, 0.2, 0.1, 0, 0.2, 55], 'egg white'],
+  // Trứng vịt: USDA FoodData Central SR Legacy #172189 (Egg, duck, whole, fresh, raw) × 70 g (1 quả theo USDA).
+  ['trung-vit-luoc', 'Trứng vịt luộc', 'Boiled duck egg', QUA(70), [130, 9, 1, 9.6, 0, 0.7, 102], 'trứng vịt|hột vịt|hột vịt luộc|duck egg'],
   ['trung-vit-lon', 'Trứng vịt lộn', 'Balut', QUA(70), [130, 10, 3, 8.5, 0, 0, 100], 'hột vịt lộn|balut'],
   ['trung-cut', 'Trứng cút luộc', 'Quail eggs', QUA(50, 5), [80, 6.5, 0.2, 5.5, 0, 0.2, 70], 'hột gà cút|quail egg'],
   ['ca-hoi', 'Cá hồi (chín)', 'Salmon, cooked', GRAM(100), [206, 22, 0, 12.4, 0, 0, 60], 'salmon'],

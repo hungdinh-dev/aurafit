@@ -37,6 +37,9 @@ describe('built-in food extras', () => {
   it('computes egg cholesterol and coffee caffeine from the refs', () => {
     const egg = FOOD_DB.find((f) => f.id === 'trung-luoc')!;
     expect(builtinExtras(egg).cholesterol_mg).toBeCloseTo(186, 0);
+    const duck = FOOD_DB.find((f) => f.id === 'trung-vit-luoc')!;
+    expect(builtinExtras(duck).cholesterol_mg).toBeCloseTo(619, 0); // 884 mg/100 g × 70 g (USDA #172189)
+    expect(builtinExtras(duck).sat_fat_g).toBeCloseTo(2.6, 1);
     const coffee = FOOD_DB.find((f) => f.id === 'ca-phe-den')!;
     expect(builtinExtras(coffee).caffeine_mg).toBeGreaterThan(50);
     const rice = FOOD_DB.find((f) => f.id === 'com-trang')!;
