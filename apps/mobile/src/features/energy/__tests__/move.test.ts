@@ -1,6 +1,6 @@
 import type { health } from '@aurafit/core';
 
-import { isTrainingDay, parseWalkSetting, serializeWalkSetting, stepsOfDay } from '../move';
+import { isTrainingDay, moveKcalBySource, parseWalkSetting, serializeWalkSetting, stepsOfDay, walkMinutesFor } from '../move';
 
 const sample = (value: number, source: health.HealthSource, id: string): health.HealthSample => ({
   type: 'steps',
@@ -53,5 +53,34 @@ describe('stepsOfDay', () => {
   it('else the closed day summary, else unknown', () => {
     expect(stepsOfDay(7421, [])).toBe(7421);
     expect(stepsOfDay(null, [])).toBeNull();
+  });
+});
+
+describe('moveKcalBySource', () => {
+  const s = (source: 'cardio' | 'gym' | 'device', activity: string, netKcal: number) => ({ source, activity, netKcal });
+  it('splits weights from cardio', () => {
+    expect(moveKcalBySource([s('gym', 'gym', 180.4), s('cardio', 'walk', 120), s('device', 'run', 300.6)])).toEqual({
+      gymKcal: 180,
+      cardioKcal: 421,
+    });
+  });
+  it('counts a device workout of activity gym as weights', () => {
+    expect(moveKcalBySource([s('device', 'gym', 150)])).toEqual({ gymKcal: 150, cardioKcal: 0 });
+  });
+  it('ignores missing or negative estimates', () => {
+    expect(moveKcalBySource([s('cardio', 'walk', Number.NaN), s('gym', 'gym', -5)])).toEqual({ gymKcal: 0, cardioKcal: 0 });
+    expect(moveKcalBySource([])).toEqual({ gymKcal: 0, cardioKcal: 0 });
+  });
+});
+
+describe('walkMinutesFor', () => {
+  it('rounds up to 5 minutes', () => {
+    expect(walkMinutesFor(278, 6.2)).toBe(45);
+    expect(walkMinutesFor(31, 6.2)).toBe(5);
+    expect(walkMinutesFor(32, 6.2)).toBe(10);
+  });
+  it('is 0 when nothing is left or the rate is unknown', () => {
+    expect(walkMinutesFor(0, 6.2)).toBe(0);
+    expect(walkMinutesFor(100, 0)).toBe(0);
   });
 });

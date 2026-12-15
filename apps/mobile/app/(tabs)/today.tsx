@@ -13,11 +13,11 @@ import { localNowMin } from '@/features/coach/lib/clock';
 import { dateFromLocal, useFormat } from '@/features/coach/lib/format';
 import { useTodayReadiness } from '@/features/coach/useTodayReadiness';
 import { useTodayScore } from '@/features/coach/useTodayScore';
-import { MoveTargetCard } from '@/features/energy/components/MoveTargetCard';
+import { MoveCard } from '@/features/energy/components/MoveCard';
 import { useActivityBonusSetting } from '@/features/energy/useActivityBonusSetting';
 import { useEnergyRange } from '@/features/energy/useDayEnergy';
 import { useMoveTarget } from '@/features/energy/useMoveTarget';
-import { useAddWater, useWeighIns } from '@/features/health/api';
+import { useAddWater, useRemoveWater, useWeighIns } from '@/features/health/api';
 import { TodaySupplementsRow, useTodaySupplements } from '@/features/health/components/TodaySupplementsRow';
 import { slotForTime } from '@/features/nutrition/analysis';
 import { useCurrentTargets, useFreeDays, useSavedFoods } from '@/features/nutrition/api';
@@ -46,7 +46,6 @@ import {
   ListRow,
   Screen,
   Skeleton,
-  SkeletonCard,
   SkeletonGroup,
   SkeletonText,
   SymbolIcon,
@@ -61,8 +60,8 @@ import {
 import { useFocusRing } from '@/ui/glass';
 
 const WATER_GLASS_ML = health.GLASS_PRESETS_ML[0];
-/** CharacterAvatar geometry (its defaults), so the placeholder takes the same space. */
-const AVATAR_SIZE = 104;
+/** CharacterAvatar geometry at the compact header size, so the placeholder takes the same space. */
+const AVATAR_SIZE = 72;
 const AVATAR_HEIGHT = Math.round(AVATAR_SIZE * 1.15);
 const AVATAR_BODY = Math.round(AVATAR_SIZE * 0.58);
 
@@ -99,6 +98,7 @@ export default function TodayScreen() {
   const water = live.water;
   const sleep = live.sleep;
   const addWater = useAddWater(selected);
+  const removeWater = useRemoveWater(selected);
   // Trend weight on the selected day (PRG-08 row; same 90-day window as the health log, shared cache).
   const weighIns = useWeighIns(90);
   const weightKg = health.trendOn(health.weightTrend(weighIns.data ?? [], { until: today }), selected);
@@ -198,6 +198,18 @@ export default function TodayScreen() {
     ]).finally(() => setPulling(false));
   };
 
+  // One caption under the score: how far from "excellent" today, else provisional / closed.
+  const scoreNote = isToday
+    ? [
+        live.provisional.toExcellent === 0 ? t('today:excellentNow') : t('today:toExcellentShort', { count: live.provisional.toExcellent }),
+        t('today:provisionalShort'),
+      ].join(' · ')
+    : open
+      ? t('today:provisional')
+      : score !== null
+        ? t('today:closed')
+        : null;
+
   const scoreA11y = scoreLoading
     ? t('common:loading')
     : isToday
@@ -257,6 +269,8 @@ export default function TodayScreen() {
           </FadeIn>
         ) : null}
 
+        {/* Compact header (canvas H1): avatar, day score, streak and shields on one row; the coach's
+            line under it, about today only. Aura and level live on the Tôi tab. */}
         <View style={styles.hero}>
           {coachLoading ? (
             <SkeletonGroup style={styles.avatarSkeleton}>
@@ -273,113 +287,83 @@ export default function TodayScreen() {
               />
             </FadeIn>
           )}
-          <View style={styles.heroText}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={scoreA11y}
+            accessibilityHint={t('today:scoreHint')}
+            accessibilityState={{ busy: scoreLoading }}
+            onFocus={scoreRing.onFocus}
+            onBlur={scoreRing.onBlur}
+            onPress={() => {
+              haptics.selection();
+              router.push('/coach/score');
+            }}
+            style={({ pressed }) => [styles.scoreButton, { opacity: pressed ? 0.6 : 1 }, scoreRing.style]}>
+            <Text variant="footnote" color="secondary">
+              {t('today:dayScore')}
+            </Text>
+            {scoreLoading ? (
+              <>
+                <Skeleton width={64} height={28} radius={8} style={styles.scoreSkeleton} />
+                <SkeletonText variant="caption" width={120} />
+              </>
+            ) : (
+              <FadeIn>
+                <View style={styles.scoreRow}>
+                  <Text variant="metric">{score === null ? '–' : String(score)}</Text>
+                  <Text variant="subheadline" color="secondary">
+                    {t('today:scoreOutOf')}
+                  </Text>
+                  <SymbolIcon name="chevron.right" size={13} color="tertiary" weight="semibold" style={styles.scoreChevron} />
+                </View>
+                {scoreNote ? (
+                  <Text variant="caption" color={isToday && live.provisional.toExcellent === 0 ? 'tint' : 'tertiary'} numberOfLines={2}>
+                    {scoreNote}
+                  </Text>
+                ) : null}
+              </FadeIn>
+            )}
+          </Pressable>
+          {/* Streak and shields sit next to the day score (PRG-05 §3). */}
+          <View style={styles.badges}>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={scoreA11y}
-              accessibilityHint={t('today:scoreHint')}
-              accessibilityState={{ busy: scoreLoading }}
-              onFocus={scoreRing.onFocus}
-              onBlur={scoreRing.onBlur}
-              onPress={() => {
-                haptics.selection();
-                router.push('/coach/score');
-              }}
-              style={({ pressed }) => [styles.scoreButton, { opacity: pressed ? 0.6 : 1 }, scoreRing.style]}>
-              <Text variant="footnote" color="secondary">
-                {t('today:dayScore')}
+              accessibilityLabel={t('coach:streak', { count: streak })}
+              onPress={() => router.push('/coach/quests')}
+              style={({ pressed }) => [styles.badge, { opacity: pressed ? 0.5 : 1 }]}>
+              <LineIcon name="flame.fill" variant="filled" size={18} color={colors.streak} />
+              <Text variant="headline" color={colors.streak}>
+                {String(streak)}
               </Text>
-              {scoreLoading ? (
-                <>
-                  <View style={[styles.scoreRow, styles.scoreRowLoading]}>
-                    <Skeleton width={72} height={44} radius={10} style={styles.scoreSkeleton} />
-                    <Text variant="headline" color="secondary">
-                      {t('today:scoreOutOf')}
-                    </Text>
-                    <SymbolIcon name="chevron.right" size={15} color="tertiary" weight="semibold" style={styles.scoreChevron} />
-                  </View>
-                  <SkeletonText variant="footnote" width={150} />
-                </>
-              ) : (
-                <FadeIn style={styles.scoreBody}>
-                  <View style={styles.scoreRow}>
-                    <Text variant="metricLarge">{score === null ? '–' : String(score)}</Text>
-                    <Text variant="headline" color="secondary">
-                      {t('today:scoreOutOf')}
-                    </Text>
-                    <SymbolIcon name="chevron.right" size={15} color="tertiary" weight="semibold" style={styles.scoreChevron} />
-                  </View>
-                  {isToday ? (
-                    <Text variant="footnote" color={live.provisional.toExcellent === 0 ? 'tint' : 'secondary'}>
-                      {live.provisional.toExcellent === 0
-                        ? t('today:excellentNow')
-                        : t('today:toExcellent', { count: live.provisional.toExcellent })}
-                    </Text>
-                  ) : null}
-                </FadeIn>
-              )}
-              {open ? (
-                <Text variant="caption" color="tertiary">
-                  {t('today:provisional')}
-                </Text>
-              ) : score !== null ? (
-                <Text variant="caption" color="tertiary">
-                  {t('today:closed')}
-                </Text>
-              ) : null}
             </Pressable>
-            {/* Streak and shields sit next to the day score (PRG-05 §3). */}
-            <View style={styles.badges}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('coach:streak', { count: streak })}
-                onPress={() => router.push('/coach/quests')}
-                style={({ pressed }) => [styles.badge, { opacity: pressed ? 0.5 : 1 }]}>
-                <LineIcon name="flame.fill" variant="filled" size={20} color={colors.streak} />
-                <Text variant="headline" color={colors.streak}>
-                  {String(streak)}
-                </Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('coach:shieldsFragments', { shields, fragments: state.data?.shield_fragments ?? 0 })}
-                onPress={() => router.push('/coach/quests')}
-                style={({ pressed }) => [styles.badge, { opacity: pressed ? 0.5 : 1 }]}>
-                <LineIcon name="shield.fill" variant="filled" size={18} color={colors.shield} />
-                <Text variant="headline" color={colors.shield}>
-                  {String(shields)}
-                </Text>
-              </Pressable>
-            </View>
-            {state.isLoading ? (
-              <SkeletonText variant="footnote" width={130} />
-            ) : state.data ? (
-              <FadeIn>
-                <Text variant="footnote" weight="600">
-                  {t('today:auraLevel', { aura: t(`coach:aura.${asAuraTier(state.data.aura_tier)}`), level: state.data.level })}
-                </Text>
-              </FadeIn>
-            ) : null}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('coach:shieldsFragments', { shields, fragments: state.data?.shield_fragments ?? 0 })}
+              onPress={() => router.push('/coach/quests')}
+              style={({ pressed }) => [styles.badge, { opacity: pressed ? 0.5 : 1 }]}>
+              <LineIcon name="shield.fill" variant="filled" size={16} color={colors.shield} />
+              <Text variant="headline" color={colors.shield}>
+                {String(shields)}
+              </Text>
+            </Pressable>
           </View>
         </View>
 
-        {/* The coach talks about today only. */}
+        {/* The coach talks about today only: one short line, no card. */}
         {isToday ? (
           coachLoading ? (
-            <SkeletonCard level="nested" heading={false} lines={2} />
+            <SkeletonText variant="footnote" width="80%" />
           ) : (
             <FadeIn>
-              <Card level="nested">
-                <Text variant="subheadline">
-                  {t('coach:lineWithName', {
-                    name: charName,
-                    line:
-                      line.situation === 'protein_low'
-                        ? t(`coach:lines.${voice}.protein_low`, { grams: line.grams ?? 0 })
-                        : t(`coach:lines.${voice}.${line.situation}`),
-                  })}
-                </Text>
-              </Card>
+              <Text variant="footnote" color="secondary" numberOfLines={2} style={styles.coachLine}>
+                {t('coach:lineWithName', {
+                  name: charName,
+                  line:
+                    line.situation === 'protein_low'
+                      ? t(`coach:lines.${voice}.protein_low`, { grams: line.grams ?? 0 })
+                      : t(`coach:lines.${voice}.${line.situation}`),
+                })}
+              </Text>
             </FadeIn>
           )
         ) : null}
@@ -435,6 +419,21 @@ export default function TodayScreen() {
           onAdd={() => router.push({ pathname: '/food/add', params: { date: selected } })}
         />
 
+        {time.compareDates(selected, today) <= 0 ? (
+          <MoveCard
+            target={move.target}
+            trainingDay={move.trainingDay}
+            steps={move.steps}
+            gymKcal={move.gymKcal}
+            cardioKcal={move.cardioKcal}
+            walk={move.walk}
+            isToday={isToday}
+            loading={move.isLoading}
+            onDetails={() => router.navigate('/train' as Href)}
+            onLogCardio={canWrite ? () => router.push('/health/cardio-log' as Href) : undefined}
+          />
+        ) : null}
+
         <DeficitCard
           rows={energy.days}
           selected={selected}
@@ -444,19 +443,6 @@ export default function TodayScreen() {
           onSelect={nav.select}
           onDetails={() => openStats(periodFor('week', selected))}
         />
-
-        {time.compareDates(selected, today) <= 0 ? (
-          <MoveTargetCard
-            target={move.target}
-            trainingDay={move.trainingDay}
-            steps={move.steps}
-            walk={move.walk}
-            onWalkChange={move.setWalk}
-            isToday={isToday}
-            loading={move.isLoading}
-            onLogCardio={canWrite ? () => router.push('/health/cardio-log' as Href) : undefined}
-          />
-        ) : null}
 
         {/* Values still on first load get a pulsing bar (in `trailing`, so `chevron` is set explicitly). */}
         <GroupedList>
@@ -474,6 +460,27 @@ export default function TodayScreen() {
             trailing={
               <>
                 {water.isLoading ? <SkeletonText variant="subheadline" width={88} /> : null}
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t('today:removeWaterA11y', { ml: WATER_GLASS_ML })}
+                  disabled={!canWrite || waterMl <= 0 || removeWater.isPending}
+                  hitSlop={6}
+                  onPress={() => {
+                    haptics.light();
+                    removeWater.mutate(WATER_GLASS_ML, { onError: () => haptics.error() });
+                  }}
+                  style={({ pressed }) => [
+                    styles.waterBtn,
+                    styles.waterMinus,
+                    {
+                      backgroundColor: colors.surfaceNested,
+                      opacity: !canWrite || waterMl <= 0 ? 0.4 : pressed ? 0.6 : 1,
+                    },
+                  ]}>
+                  <Text variant="subheadline" weight="700">
+                    {t('today:removeWater', { ml: WATER_GLASS_ML })}
+                  </Text>
+                </Pressable>
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={t('today:addWaterA11y', { ml: WATER_GLASS_ML })}
@@ -594,16 +601,13 @@ const capitalize = (s: string) => (s ? s.charAt(0).toLocaleUpperCase() + s.slice
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  hero: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
-  heroText: { flex: 1, gap: spacing.xs },
-  scoreButton: { gap: spacing.xxs, borderRadius: 12, alignSelf: 'flex-start', minHeight: MIN_TOUCH },
-  scoreBody: { gap: spacing.xs },
+  hero: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  scoreButton: { flex: 1, minWidth: 0, gap: 1, borderRadius: 12, minHeight: MIN_TOUCH, justifyContent: 'center' },
   scoreRow: { flexDirection: 'row', alignItems: 'baseline', gap: 2 },
-  // Placeholder row: centred, and the 44-pt block + margins take the metricLarge line height (56).
-  scoreRowLoading: { alignItems: 'center' },
-  scoreSkeleton: { marginVertical: 6 },
+  scoreSkeleton: { marginVertical: 2 },
   scoreChevron: { marginLeft: spacing.xs },
-  badges: { flexDirection: 'row', gap: spacing.sm },
+  badges: { flexDirection: 'row', gap: spacing.xs },
+  coachLine: { marginTop: -spacing.xs },
   badge: { minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   avatarSkeleton: { width: AVATAR_SIZE, height: AVATAR_HEIGHT, alignItems: 'center', justifyContent: 'center' },
   banner: { borderRadius: 16, padding: spacing.md, minHeight: MIN_TOUCH, justifyContent: 'center' },
@@ -615,4 +619,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  waterMinus: { minWidth: 44, paddingHorizontal: spacing.sm, marginRight: spacing.xs },
 });

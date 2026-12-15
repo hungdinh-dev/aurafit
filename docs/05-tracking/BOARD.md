@@ -2,13 +2,13 @@
 
 Một dòng cho mỗi chức năng **đang được làm** (đã có hồ sơ). Sửa cột Giai đoạn mỗi khi chuyển giai đoạn ([WORKFLOW.md](WORKFLOW.md)). Danh mục đầy đủ mọi chức năng ở [../FEATURES.md](../FEATURES.md).
 
-Cập nhật lần cuối: 2026-12-14 (FEATURES.md đã đối chiếu với code; canvas chia theo mã chức năng)
+Cập nhật lần cuối: 2026-12-15 (Hôm nay: thẻ Vận động, đầu trang gọn, nút bớt nước – đã code, chưa phát hành)
 
 ## Đang làm
 
 | Mã | Chức năng | Giai đoạn | Trạng thái | Bước tiếp theo | Chờ ai | Hồ sơ |
 |---|---|---|---|---|---|---|
-| PRG-05 · PRG-06 | Hôm nay v2: xem ngày trước, bộ lọc ngày, thâm hụt calo, ghi bù đúng ngày | 8 Đã phát hành | 🔨 | PO thử trên máy, xác nhận hướng C, trả lời Q-3 | PO | [PRG-05-hom-nay-v2.md](features/PRG-05-hom-nay-v2.md) |
+| PRG-05 · PRG-06 | Hôm nay v2: xem ngày trước, bộ lọc ngày, thâm hụt calo, ghi bù đúng ngày; 15/12 thêm thẻ Vận động (H1b), đầu trang gọn, nước −/+ | 6 Kiểm thử | 🔨 | PO duyệt H1b trên canvas rồi phát hành lên `main`, `dev`; thử trên máy; trả lời Q-3 | PO | [PRG-05-hom-nay-v2.md](features/PRG-05-hom-nay-v2.md) |
 | NUT-17 · NUT-18 · PRG-07 | Mục tiêu có thời hạn, Giảm mỡ + tăng cơ, Cấp tốc, trang Kế hoạch chi tiết | 8 Đã phát hành | 🔨 | PO thử trên máy, trả lời Q-1 → Q-3 | PO | [NUT-17-ke-hoach-muc-tieu.md](features/NUT-17-ke-hoach-muc-tieu.md) |
 | HLT-08 | Calo buổi tập (ròng) và phần ăn thêm ngày tập nhiều | 8 Đã phát hành | 🔨 | Thử với đồng hồ thật, PO chốt mục 8 nghiên cứu 06 | PO | [HLT-08-calo-van-dong.md](features/HLT-08-calo-van-dong.md) |
 | WRK-25 | Tập v2: mô hình phục hồi ở đầu trang, thẻ chỉ số 30 ngày mở bảng chi tiết | 8 Đã phát hành | 🔨 | PO thử, trả lời Q-2 (bài cho thẻ 1RM) | PO | [WRK-25-tap-v2.md](features/WRK-25-tap-v2.md) |

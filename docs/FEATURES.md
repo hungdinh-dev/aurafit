@@ -43,13 +43,13 @@ File tổng hợp **mọi chức năng** của AuraFit. Mỗi chức năng có m
 
 | Mã | Chức năng | Ưu tiên | Mốc | Bảng DB | Trạng thái |
 |---|---|---|---|---|---|
-| HLT-01 | Nước: ghi 1 chạm + nhắc thông minh | Must | M3 | `health_samples` | ✅ |
+| HLT-01 | Nước: ghi 1 chạm (+250, có nút −250 khi bấm nhầm, 15/12) + nhắc thông minh | Must | M3 | `health_samples` | ✅ |
 | HLT-02 | Cân nặng: ghi, cân nặng xu hướng, nhắc cân | Must | M3 | `health_samples`, `daily_summaries` | ✅ |
 | HLT-03 | Chỉnh TDEE hằng tuần theo xu hướng cân nặng | Must | M3 | `nutrition_targets` | ✅ |
 | HLT-04 | Giấc ngủ: nhập tay (giờ ngủ, giờ dậy, chất lượng) | Must | M3 | `health_samples` | ✅ |
 | HLT-05 | Kết nối **Apple Health** (Apple Watch, Garmin qua Apple Health) | Must | M3 | `health_samples` | 🟡 mới là màn chờ, chưa nhập dữ liệu (web không đọc được Apple Health) |
 | HLT-06 | Tổng hợp theo ngày cho biểu đồ | Must | M3 | `daily_summaries` | ✅ |
-| HLT-08 | **Calo vận động ròng** + phần ăn thêm ngày tập nhiều; thẻ **Mục tiêu vận động** ở Hôm nay và Tập (14/12) – [hồ sơ](05-tracking/features/HLT-08-calo-van-dong.md) | Must | 12/2026 | `coach_settings.activity_bonus_enabled`, `health_samples` | ✅ |
+| HLT-08 | **Calo vận động ròng** + phần ăn thêm ngày tập nhiều; thẻ **Mục tiêu vận động** ở Tập (14/12); ở Hôm nay thay bằng thẻ **Vận động** dưới Bữa ăn: viền lửa đổ từ đáy theo kcal đã đốt, thanh Tập tạ / Cardio (15/12) – [hồ sơ](05-tracking/features/HLT-08-calo-van-dong.md) | Must | 12/2026 | `coach_settings.activity_bonus_enabled`, `health_samples` | ✅ |
 | HLT-09 | **Ghi cardio** từ trang Tập, ước tính kcal rõ nguồn, độ dốc máy chạy | Must | 12/2026 | `health_samples` (`cardio_session`) | ✅ |
 | HLT-10 | (đề xuất) **Thực phẩm chức năng / thuốc**: lịch uống, nhắc, tỉ lệ tuân thủ | Should | 12/2026 | `supplements`, `supplement_logs` | ✅ chưa có màn vẽ |
 | HLT-11 | (đề xuất) **Tim mạch & chất béo**: chất béo bão hoà, cholesterol, caffeine, rượu theo ngày (`/food/heart`) | Should | 12/2026 | `meal_items`, `saved_foods` | ✅ chưa có màn vẽ |
@@ -117,7 +117,7 @@ File tổng hợp **mọi chức năng** của AuraFit. Mỗi chức năng có m
 | PRG-02 | Biểu đồ ngày / tuần / tháng / năm | Must | M6 | `daily_summaries` | ✅ |
 | PRG-03 | Heatmap theo điểm ngày | Must | M6 | `daily_scores` | ✅ |
 | PRG-04 | Tổng kết tuần + "Về đích ngày…" | Must | M6 | `daily_summaries`, `goals` | ✅ |
-| PRG-05 | **Hôm nay v2**: xem ngày trước, Ngày / Tuần, thâm hụt calo, thẻ Bữa ăn – [hồ sơ](05-tracking/features/PRG-05-hom-nay-v2.md) | Must | 12/2026 | đọc nhiều bảng | ✅ |
+| PRG-05 | **Hôm nay v2**: xem ngày trước, Ngày / Tuần, thâm hụt calo, thẻ Bữa ăn, thẻ Vận động, đầu trang gọn (điểm + chuỗi + khiên một hàng, lời Kai 1 dòng; 15/12) – [hồ sơ](05-tracking/features/PRG-05-hom-nay-v2.md) | Must | 12/2026 | đọc nhiều bảng | ✅ |
 | PRG-06 | **Thống kê** có bộ lọc kỳ Ngày / Tuần / Tháng / Năm | Must | 12/2026 | `daily_summaries` | ✅ |
 | PRG-07 | **Kế hoạch chi tiết** (`/plan`) | Must | 12/2026 | `goals`, `nutrition_targets` | ✅ |
 | PRG-08 | **Xu hướng cân nặng** (`/progress/weight`) | Must | 12/2026 | `health_samples` | ✅ còn: sửa / xoá số cân đã ghi |

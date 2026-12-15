@@ -67,6 +67,8 @@ export function CharacterAvatar({
   const initial = displayName.charAt(0).toUpperCase();
   const height = Math.round(size * 1.15);
   const body = Math.round(size * 0.58);
+  // Mood badge: 28 pt at the default size, scaled down with smaller avatars (compact Today header).
+  const badge = Math.max(18, Math.min(28, Math.round(size * 0.27)));
   const gradientId = `aura-${character}-${aura}`;
 
   return (
@@ -109,9 +111,17 @@ export function CharacterAvatar({
         style={[
           styles.badge,
           styles.center,
-          { backgroundColor: colors.surface, borderColor: colors.background, right: size * 0.12, bottom: height * 0.14 },
+          {
+            width: badge,
+            height: badge,
+            borderRadius: badge / 2,
+            backgroundColor: colors.surface,
+            borderColor: colors.background,
+            right: size * 0.12 - (28 - badge) / 2,
+            bottom: height * 0.14 - (28 - badge) / 2,
+          },
         ]}>
-        <SymbolIcon name={MOOD_SYMBOL[mood]} size={14} color={color} weight="semibold" />
+        <SymbolIcon name={MOOD_SYMBOL[mood]} size={Math.round(badge / 2)} color={color} weight="semibold" />
       </View>
     </View>
   );
@@ -119,5 +129,5 @@ export function CharacterAvatar({
 
 const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
-  badge: { position: 'absolute', width: 28, height: 28, borderRadius: 14, borderWidth: 2 },
+  badge: { position: 'absolute', borderWidth: 2 },
 });

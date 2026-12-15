@@ -134,6 +134,49 @@ export function useAddWater(day: string) {
   });
 }
 
+/**
+ * Undo a mis-tap on the water row (HLT-01): takes `ml` off the day's latest manual water entry –
+ * deletes it when it holds `ml` or less, else lowers it. Device and other entries are never touched.
+ * Optimistic, like `useAddWater`; throws 'nothing_to_remove' when the day has no manual entry.
+ */
+export function useRemoveWater(day: string) {
+  const qc = useQueryClient();
+  const { user } = useAuth();
+  const key = healthKeys.water(user?.id ?? 'anonymous', day);
+  return useMutation({
+    mutationFn: async (ml: number) => {
+      if (!user) throw new Error('not_signed_in');
+      assertSupabase();
+      const { data, error } = await supabase
+        .from('health_samples')
+        .select('id, value')
+        .eq('user_id', user.id)
+        .eq('type', 'water')
+        .eq('source', 'manual')
+        .eq('local_date', day)
+        .order('created_at', { ascending: false })
+        .limit(1);
+      if (error) throw error;
+      const last = data?.[0];
+      if (!last) throw new Error('nothing_to_remove');
+      const value = Number(last.value);
+      const res =
+        value <= ml
+          ? await supabase.from('health_samples').delete().eq('id', last.id)
+          : await supabase.from('health_samples').update({ value: value - ml }).eq('id', last.id);
+      if (res.error) throw res.error;
+    },
+    onMutate: async (ml) => {
+      await qc.cancelQueries({ queryKey: key });
+      const previous = qc.getQueryData<number>(key);
+      qc.setQueryData<number>(key, Math.max(0, (previous ?? 0) - ml));
+      return { previous };
+    },
+    onError: (_e, _ml, ctx) => qc.setQueryData(key, ctx?.previous),
+    onSettled: () => qc.invalidateQueries({ queryKey: key }),
+  });
+}
+
 export type SleepEntry = { durationMin: number; bedAt: string | null; wakeAt: string | null; quality: number | null };
 
 /** Sleep session ending on `day` (sleep belongs to the wake date). Device data wins over manual. */

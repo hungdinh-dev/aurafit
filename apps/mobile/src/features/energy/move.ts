@@ -75,3 +75,27 @@ export function stepsOfDay(summarySteps: number | null | undefined, samples: rea
   }
   return summarySteps != null && Number.isFinite(summarySteps) && summarySteps >= 0 ? Math.round(summarySteps) : null;
 }
+
+/**
+ * A day's logged / recorded sessions split for the Today "Vận động" card: weights (finished
+ * workout sessions, or a device workout of activity 'gym') and cardio (everything else).
+ * Net kcal, rounded; sessions without a finite estimate count as 0.
+ */
+export function moveKcalBySource(
+  sessions: readonly { source: 'cardio' | 'gym' | 'device'; activity: string; netKcal: number }[],
+): { gymKcal: number; cardioKcal: number } {
+  let gym = 0;
+  let cardio = 0;
+  for (const s of sessions) {
+    const k = Number.isFinite(s.netKcal) && s.netKcal > 0 ? s.netKcal : 0;
+    if (s.source === 'gym' || s.activity === 'gym') gym += k;
+    else cardio += k;
+  }
+  return { gymKcal: Math.round(gym), cardioKcal: Math.round(cardio) };
+}
+
+/** Walk minutes (rounded up to 5) that burn `kcal` at `kcalPerMin`; 0 when nothing is left. */
+export function walkMinutesFor(kcal: number, kcalPerMin: number): number {
+  if (!(kcal > 0) || !(kcalPerMin > 0)) return 0;
+  return Math.ceil(kcal / kcalPerMin / 5) * 5;
+}

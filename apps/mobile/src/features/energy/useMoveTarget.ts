@@ -5,7 +5,7 @@ import { useMyProfile } from '@/features/profile/api';
 import { kv } from '@/lib/storage';
 
 import { useDaySteps, usePlannedTraining } from './api';
-import { isTrainingDay, parseWalkSetting, serializeWalkSetting, WALK_STORAGE_KEY, type WalkSetting } from './move';
+import { isTrainingDay, moveKcalBySource, parseWalkSetting, serializeWalkSetting, WALK_STORAGE_KEY, type WalkSetting } from './move';
 import { useDayEnergy } from './useDayEnergy';
 import { useEnergyBody } from './useEnergyBody';
 
@@ -27,6 +27,9 @@ export function useMoveTarget(
   target: nutrition.MoveTarget | null;
   trainingDay: boolean;
   steps: number | null;
+  /** Net kcal of the day's weights sessions / of its cardio sessions (Today "Vận động" bars). */
+  gymKcal: number;
+  cardioKcal: number;
   walk: WalkSetting;
   setWalk: (next: WalkSetting) => void;
 } {
@@ -44,6 +47,7 @@ export function useMoveTarget(
   };
 
   const gymLogged = energy.sessions.some((s) => s.source === 'gym');
+  const { gymKcal, cardioKcal } = useMemo(() => moveKcalBySource(energy.sessions), [energy.sessions]);
   const trainingDay = isTrainingDay({ day, explicit: opts.trainingDay, gymLogged, survey: planned.data?.survey ?? null });
   const gymMinutes = opts.gymMinutes ?? planned.data?.program?.sessionMinutes ?? null;
   const heightCm = profile.data?.height_cm != null ? Number(profile.data.height_cm) : null;
@@ -70,6 +74,8 @@ export function useMoveTarget(
     target,
     trainingDay,
     steps: stepCount,
+    gymKcal,
+    cardioKcal,
     walk,
     setWalk,
   };
