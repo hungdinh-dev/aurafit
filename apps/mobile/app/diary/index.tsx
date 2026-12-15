@@ -1,19 +1,15 @@
 import { nutrition, time } from '@aurafit/core';
-import { useRouter, type Href } from 'expo-router';
+import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import {
-  CAPTURE_BUTTON_CLEARANCE,
-  CAPTURE_BUTTON_SIZE,
-  WEB_TAB_BAR,
-  webTabBarBottom,
-} from '@/features/capture/CaptureButton';
+import { BackHeader } from '@/features/coach/components/BackHeader';
 import { useCoachSettings } from '@/features/coach/api';
 import { localToday } from '@/features/coach/lib/clock';
 import { useFormat } from '@/features/coach/lib/format';
+import { useHideNumbers } from '@/features/rest/api';
 import { asMealSlot } from '@/features/nutrition/analysis';
 import { useFreeDays, weekOf } from '@/features/nutrition/api';
 import { FoodThumb } from '@/features/nutrition/components/FoodThumb';
@@ -41,29 +37,36 @@ import {
   useTheme,
 } from '@/ui';
 
-/** Height of the iOS 26 floating tab bar the capture button sits on (CaptureButton.tsx). */
-const NATIVE_TAB_BAR = 62;
+/** Calendar date YYYY-MM-DD from a route param, or null. */
+function asDate(value: string | string[] | undefined): string | null {
+  const v = Array.isArray(value) ? value[0] : value;
+  return v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null;
+}
 
-/** Nhật ký (NUT-08, NUT-09): week strip, day total, meals, free-day entry. */
+/**
+ * Nhật ký (NUT-08, NUT-09): week strip, day total, meals, free-day entry.
+ * Since 12/2026 (canvas H1c → 2b) it is a page opened from the "Nhật ký" button on Today's meals card,
+ * on the day being viewed (`?date=YYYY-MM-DD`); its tab slot went to Cẩm nang.
+ */
 export default function DiaryScreen() {
   const { t } = useTranslation(['nutrition', 'common']);
   const router = useRouter();
   const { colors } = useTheme();
   const f = useFormat();
+  const hide = useHideNumbers();
   const { user } = useAuth();
   const today = localToday();
-  const [selected, setSelected] = useState(today);
+  const params = useLocalSearchParams<{ date?: string }>();
+  const start = asDate(params.date);
+  const [selected, setSelected] = useState(start && time.compareDates(start, today) <= 0 ? start : today);
   const week = weekOf(selected);
   const day = useDayNutrition(selected);
   const settings = useCoachSettings();
   const freeDays = useFreeDays(week.start, week.end);
   const deleteMeal = useDeleteMealWithUndo();
   const insets = useSafeAreaInsets();
-  // The undo toast floats above the tab bar row and the capture button.
-  const toastBottom =
-    Platform.OS === 'web'
-      ? webTabBarBottom(insets.bottom) - insets.bottom + WEB_TAB_BAR.height + spacing.sm
-      : NATIVE_TAB_BAR + spacing.sm + CAPTURE_BUTTON_SIZE + spacing.sm;
+  // No tab bar on this page: the undo toast sits just above the home indicator.
+  const toastBottom = insets.bottom + spacing.md;
 
   const target = day.targets?.kcal ?? null;
   const eaten = day.consumed.kcal;
@@ -77,7 +80,8 @@ export default function DiaryScreen() {
 
   return (
     <View style={styles.fill}>
-      <Screen title={t('nutrition:diary.title')} bottomInset={CAPTURE_BUTTON_CLEARANCE}>
+      <BackHeader />
+      <Screen title={t('nutrition:diary.title')}>
         <View style={styles.week} accessibilityRole="tablist">
           {week.dates.map((date) => {
             const on = date === selected;
@@ -106,6 +110,7 @@ export default function DiaryScreen() {
           })}
         </View>
 
+        {hide.hideNumbers ? null : (
         <Card style={styles.stack}>
           {day.isLoading ? (
             <SkeletonGroup style={styles.stack}>
@@ -140,6 +145,7 @@ export default function DiaryScreen() {
             </FadeIn>
           )}
         </Card>
+        )}
 
         {/* Section caption drawn here (GroupedList's own style), so it stays put while the rows load. */}
         <View style={styles.section}>
@@ -179,7 +185,7 @@ export default function DiaryScreen() {
                         time: f.clock(meal.eaten_at),
                         source: t(`nutrition:sources.${sourceKey(meal.source)}`),
                       })}
-                      value={t('nutrition:kcalValue', { kcal: f.num(kcal) })}
+                      value={hide.hideNumbers ? '•••' : t('nutrition:kcalValue', { kcal: f.num(kcal) })}
                       onPress={() => router.push({ pathname: '/diary/meal/[id]', params: { id: meal.id } })}
                       openHint={t('nutrition:diary.openHint')}
                       onDelete={

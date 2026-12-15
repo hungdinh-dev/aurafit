@@ -53,7 +53,7 @@ export async function loadDay(admin: Db, userId: string, localDate: string, time
 
   const [
     settingsRes, profileRes, stateRes, targetRes, mealsRes, samplesRes, recentRes, freeDayRes, programRes,
-    workoutsRes, taskDefsRes, taskLogsRes, questsRes, scoresRes, bossRes, badgesRes, prsRes,
+    workoutsRes, taskDefsRes, taskLogsRes, questsRes, scoresRes, bossRes, badgesRes, prsRes, restRes,
   ] = await Promise.all([
     admin.from('coach_settings').select('strictness, free_days_per_week').eq('user_id', userId).maybeSingle(),
     admin.from('profiles').select('sex, birth_date, height_cm').eq('user_id', userId).maybeSingle(),
@@ -83,6 +83,9 @@ export async function loadDay(admin: Db, userId: string, localDate: string, time
     admin.from('user_badges').select('badge_code').eq('user_id', userId),
     admin.from('personal_records').select('kind').eq('user_id', userId)
       .gte('achieved_at', dayStart).lt('achieved_at', dayEnd),
+    // COA-09: is this day inside a rest-mode period?
+    admin.from('rest_periods').select('id').eq('user_id', userId)
+      .lte('start_date', localDate).gte('end_date', localDate).limit(1),
   ]);
 
   // ---- nutrition
@@ -204,6 +207,7 @@ export async function loadDay(admin: Db, userId: string, localDate: string, time
       restingHr: hr.length ? Math.round(sum(hr) / hr.length) : null,
     },
     freeDayRequest: freeDay?.kind === 'quota' || freeDay?.kind === 'shield' ? freeDay.kind : 'none',
+    restMode: rows(restRes).length > 0,
     prs: {
       newPrs: prs.filter((p) => p.kind !== 'progression_level').length,
       calisthenicsLevelUps: prs.filter((p) => p.kind === 'progression_level').length,

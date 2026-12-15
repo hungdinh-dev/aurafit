@@ -21,7 +21,10 @@ import { ACTIVITY_KCAL_ROUTE } from '@/features/energy/useEnergyText';
 import { useWaterToday, useWeighIns } from '@/features/health/api';
 import { cancelWaterReminders, remindersAvailable, scheduleWaterReminders } from '@/features/health/reminders';
 import { appleHealthSource } from '@/features/health/sources';
+import { useUnreadNotificationCount } from '@/features/notifications/api';
+import { NOTIFICATIONS_ROUTE } from '@/features/notifications/routes';
 import { useMyProfile } from '@/features/profile/api';
+import { useActiveRest } from '@/features/rest/api';
 import { useUpdateProfile } from '@/features/settings/api';
 import { usePrefs, type Prefs } from '@/features/settings/prefs';
 import { useInstallEntry } from '@/features/pwa/useInstallEntry';
@@ -59,7 +62,7 @@ const SEGMENTED_HEIGHT = 36;
 const stepperSkeleton = <Skeleton width={STEPPER_WIDTH} height={MIN_TOUCH} radius={radii.pill} />;
 const switchSkeleton = <Skeleton width={51} height={31} radius={radii.pill} />;
 
-/** Cài đặt (ONB-02, ONB-04, NUT-12, HLT-01, COA-07). */
+/** Cài đặt (ONB-02, ONB-04, NUT-12, HLT-01, COA-07; entry rows for NTF-01/02 and COA-09/10). */
 export default function SettingsScreen() {
   const { t } = useTranslation(['settings', 'coach', 'common', 'health', 'account', 'tools', 'help', 'admin']);
   const router = useRouter();
@@ -80,6 +83,9 @@ export default function SettingsScreen() {
   // Admin role of this account (null for normal users): shows the "Quản trị" group. The server
   // checks the role again on every admin call.
   const adminRole = useAdminRole().data;
+  // NTF-01 / COA-09 entry rows: unread count and "resting" state as the row values.
+  const unreadNotifications = useUnreadNotificationCount();
+  const resting = useActiveRest().period !== null;
 
   // While changes are saving, show them already (the controls would otherwise sit still until the refetch).
   const pendingPatch = usePendingCoachSettings();
@@ -313,6 +319,15 @@ export default function SettingsScreen() {
               )
             }
           />
+          {/* COA-09 / COA-10 (RestMode.dc.html). */}
+          <ListRow
+            icon="moon.fill"
+            iconColor={colors.icon.indigo}
+            title={t('settings:entries.rest')}
+            subtitle={resting ? undefined : t('settings:entries.restSub')}
+            value={resting ? t('settings:entries.resting') : undefined}
+            onPress={() => router.push('/settings/rest-mode')}
+          />
         </GroupedList>
 
         <GroupedList header={t('settings:quietHours')} footer={t('settings:remindersNote')}>
@@ -403,6 +418,15 @@ export default function SettingsScreen() {
         <GroupedList
           header={t('settings:groups.reminders')}
           footer={remindersAvailable ? t('settings:remindersNote') : t('settings:remindersWebLater')}>
+          {/* NTF-01 / NTF-02: in-app inbox and its settings. */}
+          <ListRow
+            icon="bell.fill"
+            iconColor={colors.icon.orange}
+            title={t('settings:entries.notifications')}
+            subtitle={t('settings:entries.notificationsSub')}
+            value={unreadNotifications > 0 ? String(unreadNotifications) : undefined}
+            onPress={() => router.push(NOTIFICATIONS_ROUTE)}
+          />
           {switchRow('waterReminders', t('settings:waterReminders'), onWaterReminders, !remindersAvailable)}
           {switchRow('weighReminders', t('settings:weighReminders'), undefined, !remindersAvailable)}
           {switchRow('mealReminders', t('settings:mealReminders'), undefined, !remindersAvailable)}

@@ -40,6 +40,8 @@ export function MealsCard({
   canWrite,
   onOpenMeal,
   onAdd,
+  onOpenDiary,
+  hideNumbers = false,
 }: {
   meals: readonly MealLike[] | null | undefined;
   loading: boolean;
@@ -48,6 +50,10 @@ export function MealsCard({
   canWrite: boolean;
   onOpenMeal: (mealId: string) => void;
   onAdd: () => void;
+  /** Opens Nhật ký on this day (canvas H1c): the diary left the tab bar for Cẩm nang. */
+  onOpenDiary?: () => void;
+  /** COA-10 "Ẩn số": kcal and grams show as dots; dishes and slots stay. */
+  hideNumbers?: boolean;
 }) {
   const { t } = useTranslation(['today', 'nutrition']);
   const { colors } = useTheme();
@@ -61,7 +67,7 @@ export function MealsCard({
     dinner: colors.data.sleep,
     snack: colors.data.fiber,
   };
-  const kcal = (v: number) => f.num(v);
+  const kcal = (v: number) => (hideNumbers ? '•••' : f.num(v));
   const peek = (s: SlotSummary) =>
     s.items.length ? s.items.map((i) => i.name).join(', ') : isToday ? t('today:meals.notYet') : t('today:meals.notLogged');
   const toggle = () => {
@@ -82,6 +88,21 @@ export function MealsCard({
             </Text>
           )}
         </View>
+        {onOpenDiary ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('today:meals.diaryA11y')}
+            onPress={() => {
+              haptics.selection();
+              onOpenDiary();
+            }}
+            style={({ pressed }) => [styles.toggle, { backgroundColor: colors.tintSoft, opacity: pressed ? 0.6 : 1 }]}>
+            <SymbolIcon name="book" size={15} color="tint" weight="semibold" />
+            <Text variant="subheadline" weight="600" color="tint">
+              {t('today:meals.diary')}
+            </Text>
+          </Pressable>
+        ) : null}
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ expanded: open }}

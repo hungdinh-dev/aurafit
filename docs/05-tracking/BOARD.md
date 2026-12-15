@@ -2,13 +2,18 @@
 
 Một dòng cho mỗi chức năng **đang được làm** (đã có hồ sơ). Sửa cột Giai đoạn mỗi khi chuyển giai đoạn ([WORKFLOW.md](WORKFLOW.md)). Danh mục đầy đủ mọi chức năng ở [../FEATURES.md](../FEATURES.md).
 
-Cập nhật lần cuối: 2026-12-15 (Hôm nay: thẻ Vận động, đầu trang gọn, nút bớt nước – đã code, chưa phát hành)
+Cập nhật lần cuối: 2026-12-15 (Cẩm nang, công cụ tính, thông báo, chế độ nghỉ, lịch tập linh hoạt, thực đơn – đã code, đã áp migration, chưa phát hành)
 
 ## Đang làm
 
 | Mã | Chức năng | Giai đoạn | Trạng thái | Bước tiếp theo | Chờ ai | Hồ sơ |
 |---|---|---|---|---|---|---|
 | PRG-05 · PRG-06 | Hôm nay v2: xem ngày trước, bộ lọc ngày, thâm hụt calo, ghi bù đúng ngày; 15/12 thêm thẻ Vận động (H1b), đầu trang gọn, nước −/+ | 6 Kiểm thử | 🔨 | PO duyệt H1b trên canvas rồi phát hành lên `main`, `dev`; thử trên máy; trả lời Q-3 | PO | [PRG-05-hom-nay-v2.md](features/PRG-05-hom-nay-v2.md) |
+| KNW-01 → 03 · NUT-08 | Cẩm nang thay tab Nhật ký; Nhật ký mở từ thẻ Bữa ăn (K1–K3, H1c, 2b) | 6 Review | 🔨 | PO thử; chốt ai viết và duyệt bài, ảnh cho thẻ chủ đề | PO | canvas K1–K3 |
+| CAL-03 · CAL-04 · CAL-05 | Máy tính macro, chỉ số cơ thể, nước – đạm – chất xơ | 6 Review | 🔨 | PO thử; chốt có nút "lưu làm mục tiêu" không | PO | canvas 44–46 |
+| NTF-01 → 04 · COA-09 · COA-10 | Thông báo trong app, chế độ nghỉ, ẩn số | 6 Review | 🔨 | Migration đã áp, `close-day` + `weekly-review` đã deploy 15/12; PO chốt giới hạn dùng chế độ nghỉ, TDEE thích ứng có bỏ ngày nghỉ không | PO | canvas 53, 54, 38, 67 |
+| WRK-23 · WRK-24 | Lịch tập tuần / tháng, đổi lịch ngày, môn cố định | 6 Review | 🔨 | PO thử; sau đó tính môn thể thao vào phục hồi và calo | PO | canvas 68–71 |
+| PLN-01 → 05 | Thực đơn tuần, đổi món, công thức, đi chợ | 6 Review | 🔨 | PO thử thực đơn và giá ước tính | PO | canvas 47–52 |
 | NUT-17 · NUT-18 · PRG-07 | Mục tiêu có thời hạn, Giảm mỡ + tăng cơ, Cấp tốc, trang Kế hoạch chi tiết | 8 Đã phát hành | 🔨 | PO thử trên máy, trả lời Q-1 → Q-3 | PO | [NUT-17-ke-hoach-muc-tieu.md](features/NUT-17-ke-hoach-muc-tieu.md) |
 | HLT-08 | Calo buổi tập (ròng) và phần ăn thêm ngày tập nhiều | 8 Đã phát hành | 🔨 | Thử với đồng hồ thật, PO chốt mục 8 nghiên cứu 06 | PO | [HLT-08-calo-van-dong.md](features/HLT-08-calo-van-dong.md) |
 | WRK-25 | Tập v2: mô hình phục hồi ở đầu trang, thẻ chỉ số 30 ngày mở bảng chi tiết | 8 Đã phát hành | 🔨 | PO thử, trả lời Q-2 (bài cho thẻ 1RM) | PO | [WRK-25-tap-v2.md](features/WRK-25-tap-v2.md) |

@@ -209,7 +209,9 @@ describe('helpers', () => {
   });
 
   it('shows only public tools when signed out', () => {
-    expect(toolsIn('energy', false).map((x) => x.id)).toEqual(['tdee']);
+    expect(toolsIn('energy', false).map((x) => x.id)).toEqual(['tdee', 'body']);
+    expect(toolsIn('nutrition', false).map((x) => x.id)).toEqual(['macro', 'water', 'recipes']);
+    expect(toolsIn('nutrition', true).map((x) => x.id)).toEqual(['macro', 'water', 'mealplan', 'recipes']);
     expect(toolsIn('training', false)).toEqual([]);
     expect(toolsIn('training', true).map((x) => x.id)).toEqual(['plates']);
   });

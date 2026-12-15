@@ -7,7 +7,7 @@ import { useTheme } from '@/ui';
 
 /**
  * Native tab bar (UITabBarController): iOS 26 draws Liquid Glass and minimizes it on scroll.
- * Hôm nay · Nhật ký · Tập · Tôi + the floating capture button (opens /food/add as a sheet).
+ * Hôm nay · Cẩm nang · Tập · Tôi + the floating capture button (opens /food/add as a sheet).
  * Selected tab (UI-01 FR-3): filled SF Symbol in mint + bold label; no Material indicator pill on
  * Android. (iOS 26 draws its own system selection, which apps cannot remove.)
  */
@@ -25,8 +25,8 @@ export default function TabsLayout() {
           <NativeTabs.Trigger.Label>{t('tabs.today')}</NativeTabs.Trigger.Label>
           <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} />
         </NativeTabs.Trigger>
-        <NativeTabs.Trigger name="diary">
-          <NativeTabs.Trigger.Label>{t('tabs.diary')}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger name="handbook">
+          <NativeTabs.Trigger.Label>{t('tabs.handbook')}</NativeTabs.Trigger.Label>
           <NativeTabs.Trigger.Icon sf={{ default: 'book', selected: 'book.fill' }} />
         </NativeTabs.Trigger>
         <NativeTabs.Trigger name="train">

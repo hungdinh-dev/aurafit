@@ -15,7 +15,7 @@ import { useFocusRing, useWebGlassMode, webGlassStyle } from '@/ui/glass';
 /** Same icons as the native tabs in _layout.tsx: outline, solid when selected (UI-01 line set). */
 const TAB_ICONS: Record<string, { icon: SFSymbol; selected: SFSymbol }> = {
   today: { icon: 'house', selected: 'house.fill' },
-  diary: { icon: 'book', selected: 'book.fill' },
+  handbook: { icon: 'book', selected: 'book.fill' },
   train: { icon: 'dumbbell', selected: 'dumbbell.fill' },
   me: { icon: 'person', selected: 'person.fill' },
 };
@@ -26,7 +26,7 @@ const ICON_SIZE = 26;
 
 /**
  * Web tabs (Metro picks this file for web; iOS keeps NativeTabs in _layout.tsx).
- * Hôm nay · Nhật ký · Tập · Tôi as a floating Liquid-Glass-style pill (CSS backdrop blur,
+ * Hôm nay · Cẩm nang · Tập · Tôi as a floating Liquid-Glass-style pill (CSS backdrop blur,
  * design-language §3.1) with the capture button beside it, as in the Main mockup.
  */
 export default function TabsLayout() {
@@ -35,7 +35,7 @@ export default function TabsLayout() {
     <View style={styles.fill}>
       <Tabs screenOptions={{ headerShown: false }} tabBar={(props) => <GlassTabBar {...props} />}>
         <Tabs.Screen name="today" options={{ title: t('tabs.today') }} />
-        <Tabs.Screen name="diary" options={{ title: t('tabs.diary') }} />
+        <Tabs.Screen name="handbook" options={{ title: t('tabs.handbook') }} />
         <Tabs.Screen name="train" options={{ title: t('tabs.train') }} />
         <Tabs.Screen name="me" options={{ title: t('tabs.me') }} />
       </Tabs>

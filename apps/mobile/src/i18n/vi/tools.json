@@ -1,7 +1,7 @@
 {
   "entry": {
     "title": "Công cụ tính",
-    "subtitle": "TDEE · BMR · lộ trình"
+    "subtitle": "TDEE · BMI · macro · nước"
   },
   "hub": {
     "title": "Công cụ",
@@ -13,6 +13,7 @@
     "profileMissing": "Hồ sơ chưa đủ số đo – máy tính dùng số mẫu và bạn sửa được.",
     "sections": {
       "energy": "Năng lượng & cơ thể",
+      "nutrition": "Dinh dưỡng",
       "training": "Tập luyện"
     },
     "tools": {
@@ -20,6 +21,30 @@
         "title": "TDEE & BMR",
         "sub": "kcal mỗi ngày, lộ trình về đích",
         "value": "TDEE của bạn: {{kcal}} kcal"
+      },
+      "body": {
+        "title": "Chỉ số cơ thể",
+        "sub": "BMI châu Á, % mỡ, cân nặng hợp lý",
+        "value": "BMI {{bmi}} · {{category}}",
+        "valueBf": "BMI {{bmi}} · mỡ {{bf}} %"
+      },
+      "macro": {
+        "title": "Macro",
+        "sub": "Chia protein, carb, chất béo",
+        "value": "{{kcal}} kcal · P {{p}} · C {{c}} · F {{f}} g"
+      },
+      "water": {
+        "title": "Nước · protein · chất xơ",
+        "sub": "Lượng cần mỗi ngày theo cân nặng",
+        "value": "Nước {{l}} lít · protein {{p}} g · xơ {{f}} g"
+      },
+      "mealplan": {
+        "title": "Thực đơn tuần",
+        "sub": "Thực đơn theo mục tiêu, đổi món, đi chợ"
+      },
+      "recipes": {
+        "title": "Công thức",
+        "sub": "Món nhà Việt, tính sẵn kcal và đạm"
       },
       "plates": {
         "title": "Bánh tạ",
@@ -220,5 +245,252 @@
     "goalPace": "{{goal}} · {{pace}} ({{kg}} kg/tuần)",
     "applied": "Đã đặt mục tiêu {{kcal}} kcal/ngày.",
     "applyError": "Chưa lưu được mục tiêu. Thử lại nhé."
+  },
+  "macro": {
+    "docTitle": "Máy tính macro",
+    "title": "Macro",
+    "lead": "Chia kcal thành protein, carb và chất béo.",
+    "kcalCaption": "Năng lượng mục tiêu",
+    "kcalValue": "{{kcal}} kcal",
+    "kcalDec": "Giảm {{step}} kcal",
+    "kcalInc": "Tăng {{step}} kcal",
+    "kcalBelow": "TDEE {{tdee}} · thiếu {{kcal}} kcal/ngày",
+    "kcalAbove": "TDEE {{tdee}} · dư {{kcal}} kcal/ngày",
+    "kcalEqual": "Bằng TDEE {{tdee}} · giữ cân",
+    "sourceTarget": "Mục tiêu hằng ngày hiện tại",
+    "sourceProfile": "Tính từ hồ sơ của bạn",
+    "sourceExample": "Số mẫu",
+    "toTdee": "Tính TDEE",
+    "weight": "Cân nặng",
+    "presetTitle": "Kiểu chia",
+    "presets": {
+      "balanced": {
+        "name": "Cân bằng",
+        "desc": "Protein {{gkg}} g/kg · béo {{fat}} % kcal · hợp để giữ cân."
+      },
+      "high_protein": {
+        "name": "Nhiều protein",
+        "desc": "Protein {{gkg}} g/kg · béo {{fat}} % kcal · hợp khi giảm mỡ, giống mục tiêu app đặt khi giảm mỡ."
+      },
+      "low_carb": {
+        "name": "Ít carb",
+        "desc": "Protein {{gkg}} g/kg · béo {{fat}} % kcal · carb còn khoảng 25 %."
+      },
+      "keto": {
+        "name": "Keto",
+        "desc": "Carb {{carb}} g (keto ≤ {{max}} g) · protein 1,6 g/kg · béo bù phần còn lại."
+      },
+      "custom": {
+        "name": "Tuỳ chỉnh",
+        "desc": "Tự chỉnh protein và % chất béo bên dưới."
+      }
+    },
+    "proteinNote": "{{gkg}} g/kg · {{g}} g",
+    "proteinA11y": "Protein, gam mỗi kg",
+    "proteinDec": "Giảm protein 0,1 g/kg",
+    "proteinInc": "Tăng protein 0,1 g/kg",
+    "proteinGuide": "Giữ cân 1,2–1,6 g/kg · giảm mỡ 1,8–2,2 g/kg · tăng cơ 1,6–2,2 g/kg",
+    "fatNote": "{{g}} g · tối thiểu {{min}} g",
+    "fatAtMin": "Ở mức tối thiểu {{g}} g (0,6 g/kg)",
+    "fatKeto": "Phần còn lại sau protein và carb · {{g}} g",
+    "fatA11y": "Chất béo, phần trăm năng lượng",
+    "fatDec": "Giảm 5 % chất béo",
+    "fatInc": "Tăng 5 % chất béo",
+    "carbNote": "Phần còn lại sau protein và chất béo",
+    "carbKeto": "Keto: giữ {{carb}} g, tối đa {{max}} g/ngày",
+    "short": "Năng lượng chưa đủ cho protein và chất béo tối thiểu. Tăng kcal hoặc giảm protein.",
+    "dayTitle": "Mỗi ngày",
+    "unitLabel": "Đơn vị",
+    "unitG": "Hiện theo gam",
+    "unitPct": "Hiện theo phần trăm",
+    "itemSub": "{{kcal}} kcal · {{other}} · {{gkg}} g/kg",
+    "mealTitle": "Chia theo bữa",
+    "mealSub": "Chia đều, mỗi bữa",
+    "mealsLabel": "Số bữa",
+    "mealsA11y_other": "{{count}} bữa",
+    "fatShort": "Béo",
+    "footnote": "Protein 4 kcal/g · carb 4 kcal/g · chất béo 9 kcal/g. Chất béo lấy số lớn hơn giữa % kcal và 0,6 g/kg. Keto giữ carb ≤ 50 g/ngày. Tính theo cân nặng {{kg}} kg.",
+    "capped": "BMI trên 25: protein và chất béo tính theo {{kg}} kg (cân nặng ở BMI 25), giống mục tiêu hằng ngày của app.",
+    "kcalUnit": "kcal",
+    "kcalLine": "{{source}} · {{note}}"
+  },
+  "body": {
+    "docTitle": "Chỉ số cơ thể",
+    "title": "Chỉ số cơ thể",
+    "lead": "BMI, % mỡ và khoảng cân nặng hợp lý.",
+    "tabs": {
+      "bmi": "BMI",
+      "bodyfat": "% mỡ",
+      "ideal": "Cân nặng hợp lý"
+    },
+    "fields": {
+      "heightCm": "Chiều cao",
+      "weightKg": "Cân nặng",
+      "neckCm": "Cổ",
+      "waistCm": "Eo",
+      "hipCm": "Hông"
+    },
+    "range": "Cần trong khoảng {{min}}–{{max}} {{unit}}.",
+    "prefillMissing": "Hồ sơ chưa đủ số đo – máy tính dùng số mẫu và bạn sửa được.",
+    "signedOut": "Đang dùng số mẫu. Mọi phép tính chạy trên máy bạn, không gửi đi đâu.",
+    "bmi": {
+      "caption": "BMI của bạn",
+      "a11y": "BMI {{bmi}}, {{category}}",
+      "categories": {
+        "underweight": "Gầy",
+        "normal": "Bình thường",
+        "overweight": "Thừa cân",
+        "obese": "Béo phì"
+      },
+      "ranges": {
+        "underweight": "dưới 18,5",
+        "normal": "18,5 – 22,9",
+        "overweight": "23 – 24,9",
+        "obese": "từ 25"
+      },
+      "scaleNote": "Ngưỡng châu Á – Thái Bình Dương (WHO, 2000): thấp hơn mốc quốc tế 25 / 30 vì người châu Á gặp nguy cơ tiểu đường, tim mạch ở BMI thấp hơn. WHO (2004) cũng dùng 23 và 27,5 làm mốc hành động cho người châu Á.",
+      "normalRange": "Ở {{h}} cm, BMI bình thường ứng với {{min}}–{{max}} kg.",
+      "limitTitle": "BMI không phân biệt cơ và mỡ",
+      "limitBody": "Người tập tạ nhiều cơ có thể bị xếp thừa cân dù ít mỡ. Ngược lại, người gầy mà ít cơ vẫn có thể nhiều mỡ. Hãy xem thêm % mỡ và vòng eo.",
+      "toBodyFat": "Ước tính % mỡ bằng thước dây"
+    },
+    "bf": {
+      "figureA11y": "Vị trí đo: 1 cổ, 2 eo, 3 hông",
+      "neck": "1 · Cổ",
+      "neckHow": "Ngay dưới yết hầu",
+      "waist": "2 · Eo",
+      "waistHowMale": "Ngang rốn",
+      "waistHowFemale": "Chỗ nhỏ nhất",
+      "hip": "3 · Hông",
+      "hipHowMale": "Chỉ cần với nữ",
+      "hipHowFemale": "Chỗ mông nở nhất",
+      "tapeTip": "Thước sát da, không siết, thở ra bình thường.",
+      "waistFromLog": "Vòng eo lấy từ lần đo ngày {{date}}.",
+      "caption": "% mỡ ước tính · US Navy",
+      "a11y": "Mỡ ước tính {{pct}} %, {{category}}",
+      "categories": {
+        "essential": "Thiết yếu",
+        "athlete": "Vận động viên",
+        "fitness": "Cân đối",
+        "average": "Trung bình",
+        "high": "Cao"
+      },
+      "scale": {
+        "male": "Nam: 14–17 % cân đối · 18–24 % trung bình · từ 25 % là cao",
+        "female": "Nữ: 21–24 % cân đối · 25–31 % trung bình · từ 32 % là cao"
+      },
+      "lean": "Khối nạc",
+      "fat": "Khối mỡ",
+      "invalid": "Số đo chưa hợp lệ: vòng eo (cộng hông với nữ) phải lớn hơn vòng cổ, và kết quả phải nằm trong 2–60 %.",
+      "footnote": "Công thức US Navy (Hodgdon & Beckett, đơn vị cm) chỉ là ước tính, sai số khoảng ±3–4 %. Đo buổi sáng, 2–3 lần lấy trung bình. Phân loại theo bảng tham khảo của ACE.",
+      "pct": "{{pct}} %"
+    },
+    "whtr": {
+      "title": "Eo / chiều cao",
+      "sub": "Nên dưới 0,5: vòng eo chưa tới nửa chiều cao",
+      "bands": {
+        "healthy": "Tốt",
+        "increased": "Nên giảm vòng eo",
+        "high": "Nguy cơ cao"
+      }
+    },
+    "ideal": {
+      "caption": "Khoảng cân nặng hợp lý",
+      "note": "BMI 18,5–22,9 ở chiều cao {{h}} cm (chuẩn châu Á)",
+      "me": "Bạn {{kg}} kg",
+      "above": "Cao hơn khoảng {{kg}} kg so với mốc trên",
+      "below": "Thấp hơn khoảng {{kg}} kg so với mốc dưới",
+      "inside": "Bạn đang trong khoảng hợp lý",
+      "bfTitle": "Theo % mỡ cơ thể",
+      "bfIntro": "Giữ khối nạc {{lean}} kg (từ tab % mỡ: {{bf}} %) và hạ mỡ về mức mục tiêu.",
+      "target": "Mỡ mục tiêu",
+      "targetDec": "Giảm 1 % mỡ mục tiêu",
+      "targetInc": "Tăng 1 % mỡ mục tiêu",
+      "weightAt": "Cân nặng tương ứng",
+      "leanNote": "Con số để định hướng: khi giảm cân thường mất thêm một ít khối nạc.",
+      "needBf": "Nhập số đo hợp lệ ở tab % mỡ để tính cân nặng theo % mỡ mục tiêu.",
+      "toBodyFat": "Sửa số đo thước dây",
+      "footnote": "Khoảng tham khảo cho người trưởng thành; không áp dụng cho trẻ em, phụ nữ mang thai và vận động viên chuyên nghiệp. Với người tập tạ, mốc theo % mỡ thường sát thực tế hơn BMI.",
+      "rangeValue": "{{min}} – {{max}}",
+      "weightValue": "≈ {{kg}} kg"
+    },
+    "disclaimer": "Kết quả là ước tính, không thay cho chẩn đoán hay tư vấn y tế."
+  },
+  "water": {
+    "docTitle": "Nước, protein, chất xơ",
+    "title": "Nước, protein, chất xơ",
+    "lead": "Mục tiêu mỗi ngày theo cân nặng và năng lượng. Chạm từng ô để xem cách tính.",
+    "tabs": {
+      "water": "Nước",
+      "protein": "Protein",
+      "fiber": "Chất xơ"
+    },
+    "units": {
+      "liters": "lít",
+      "grams": "gam",
+      "gPerDay": "g/ngày"
+    },
+    "kcal": "Năng lượng",
+    "kcalRange": "Năng lượng cần trong khoảng {{min}}–{{max}} kcal.",
+    "water": {
+      "noExercise": "Không",
+      "hours": "{{h}} giờ",
+      "a11y_other": "{{l}} lít mỗi ngày, khoảng {{count}} cốc 250 ml",
+      "glasses_other": "≈ {{count}} cốc 250 ml",
+      "formula": "35 ml × {{w}} kg ≈ {{base}} ml · tập +{{exercise}} ml · thời tiết +{{heat}} ml = {{total}} ml",
+      "exercise": "Giờ tập mỗi ngày",
+      "exerciseSub": "+{{ml}} ml cho mỗi giờ",
+      "exerciseDec": "Giảm 30 phút tập",
+      "exerciseInc": "Tăng 30 phút tập",
+      "climate": "Thời tiết",
+      "climates": {
+        "normal": "Bình thường",
+        "hot": "Nóng",
+        "very_hot": "Rất nóng"
+      },
+      "climateNote": "Nóng: trên 30 °C hoặc ra nhiều mồ hôi (+{{hot}} ml). Rất nóng: làm việc ngoài trời (+{{veryHot}} ml).",
+      "why": "Đây là lượng nước uống, giống mục tiêu trên màn Hôm nay (35 ml/kg, trong khoảng 1,5–4 lít). Tham khảo EFSA: tổng nước cần 2,0 lít (nữ) / 2,5 lít (nam) mỗi ngày kể cả nước trong thức ăn. Khi tập, uống theo mồ hôi mất, không uống quá 1 lít mỗi giờ.",
+      "reminders": "Đặt nhắc uống nước"
+    },
+    "protein": {
+      "goalLabel": "Mục tiêu",
+      "a11y": "{{low}} đến {{high}} gam mỗi ngày, gợi ý {{g}} gam",
+      "note": "{{low}}–{{high}} g/kg · gợi ý {{g}} g ({{gkg}} g/kg, như mục tiêu hằng ngày), chia {{meals}} bữa ≈ {{meal}} g",
+      "capped": "BMI trên 25: tính theo {{kg}} kg (cân nặng ở BMI 25), giống mục tiêu hằng ngày của app.",
+      "foodsTitle": "Khoảng 30 g protein có trong",
+      "foods": {
+        "tilapia": {
+          "name": "Cá rô phi",
+          "amount": "150 g sống"
+        },
+        "chicken": {
+          "name": "Ức gà luộc, bỏ da",
+          "amount": "100 g chín"
+        },
+        "tofu": {
+          "name": "Đậu phụ",
+          "amount": "280 g"
+        },
+        "eggs": {
+          "name": "Trứng gà",
+          "amount": "5 quả"
+        }
+      },
+      "kcal": "≈ {{kcal}} kcal",
+      "foodsNote": "Thanh ngắn = ít kcal hơn cho cùng 30 g protein. Số liệu gần đúng, đổi theo cách chế biến.",
+      "range": "{{low}}–{{high}}"
+    },
+    "fiber": {
+      "note": "{{per}} g cho mỗi 1.000 kcal × {{kcal}} kcal (Viện Y học Hoa Kỳ). Tăng dần và uống đủ nước để bụng dễ chịu.",
+      "foods": {
+        "guava": "Ổi 100 g ≈ 5 g",
+        "blackBeans": "Đậu đen chín 100 g ≈ 9 g",
+        "sweetPotato": "Khoai lang 150 g ≈ 4 g",
+        "waterSpinach": "Rau muống luộc 200 g ≈ 4 g",
+        "oats": "Yến mạch 40 g ≈ 4 g"
+      },
+      "why": "Chất xơ giúp no lâu, đường huyết lên chậm hơn và tiêu hoá đều. Ưu tiên rau, đậu, củ và trái cây nguyên quả thay vì nước ép."
+    },
+    "disclaimer": "Kết quả là ước tính cho người khoẻ mạnh, không thay cho tư vấn y tế. Người có bệnh thận, tim hoặc đang dùng thuốc lợi tiểu nên hỏi bác sĩ về lượng nước và protein."
   }
 }

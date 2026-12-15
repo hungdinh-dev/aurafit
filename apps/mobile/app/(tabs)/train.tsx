@@ -1,6 +1,6 @@
 import { time, workout } from '@aurafit/core';
 import { router, type Href } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
@@ -18,13 +18,15 @@ import {
   useTrainingSets,
   useWorkoutSessions,
 } from '@/features/workout/api';
+import { WeekSection } from '@/features/workout/calendar/components/WeekSection';
+import { useTrainingCalendar } from '@/features/workout/calendar/useTrainingCalendar';
 import { useCatalogNames } from '@/features/workout/catalog';
 import { ErrorCard, PreviewNote } from '@/features/workout/components/common';
 import { MidnightPrompt, shouldAskAtMidnight } from '@/features/workout/components/MidnightPrompt';
 import { StaleSessionCard } from '@/features/workout/components/StaleSessionCard';
 import { isStaleInProgress } from '@/features/workout/pastLog';
 import { formatWeekday } from '@/features/workout/format';
-import { adaptSession, pickTodaySession, sampleSession, weekStrip } from '@/features/workout/plan';
+import { adaptSession, pickTodaySession, sampleSession } from '@/features/workout/plan';
 import { useWorkoutStore } from '@/features/workout/store';
 import { Train30Card } from '@/features/workout/train/components/Train30Card';
 import { MetricTiles, type SheetKind, type TileData } from '@/features/workout/train/components/MetricTiles';
@@ -46,27 +48,26 @@ import {
   ListRow,
   Screen,
   SegmentedControl,
-  SkeletonRows,
   Text,
   spacing,
-  useTheme,
 } from '@/ui';
 
 const KINDS: readonly workout.EquipmentProfileKind[] = ['gym', 'home', 'bodyweight'];
 
 /**
- * Tập v2 (WRK-25): recovery hero first (PO 12/12), then today's session, the 30-day metric tiles
- * with their detail sheets, the heat calendar, the small cards, this week's schedule and the links.
+ * Tập v2 (WRK-25): recovery hero first (PO 12/12), then the tappable week strip with the fixed
+ * weekly sports (WRK-23 / WRK-24, screen 68), today's session, the 30-day metric tiles with their
+ * detail sheets, the heat calendar, the small cards and the links.
  */
 export default function TrainScreen() {
   const { t } = useTranslation(['workout', 'coach']);
-  const { colors } = useTheme();
   const [language] = useLanguage();
   const names = useCatalogNames();
   const fmt = useTrainFormat();
   const canSync = useCanSync();
   const today = todayLocal();
   const weekFrom = time.startOfWeek(today);
+  const weekTo = time.addDays(weekFrom, 6);
 
   const kind = useWorkoutStore((s) => s.profileKind);
   const setKind = useWorkoutStore((s) => s.setProfileKind);
@@ -90,17 +91,29 @@ export default function TrainScreen() {
   };
   const sheetTitle = useSheetTitle(shownSheet);
 
-  const plan = useMemo(() => {
-    const done = sessions.data ?? [];
-    if (program.data) {
-      const pick = pickTodaySession(program.data, today, done);
-      return { pick, strip: weekStrip(program.data, today, done) };
-    }
-    return { pick: null, strip: weekStrip(null, today, done) };
-  }, [program.data, sessions.data, today]);
+  const plan = useMemo(
+    () => ({ pick: program.data ? pickTodaySession(program.data, today, sessions.data ?? []) : null }),
+    [program.data, sessions.data, today]
+  );
+
+  // WRK-23 / WRK-24: the week with the user's changes. When today was changed (sport, busy, tired,
+  // swap – or a session moved here), the calendar decides today's session.
+  const calendar = useTrainingCalendar(weekFrom, weekTo, today);
+  const todayCal = calendar.todayDay;
+  const changedToday = !!program.data && !!todayCal?.changed;
+  const calendarSession = calendar.todaySession;
 
   const sample = useMemo(() => sampleSession(profile.equipment), [profile.equipment]);
-  const planned = plan.pick?.session ?? null;
+  const planned = changedToday ? calendarSession : (plan.pick?.session ?? null);
+  // "Tập nhẹ hơn" chosen for today turns on the lighter session once (the user can still turn it off).
+  const lighterToday = !!todayCal?.lighter;
+  const lighterApplied = useRef(false);
+  useEffect(() => {
+    if (lighterToday && !lighterApplied.current) {
+      lighterApplied.current = true;
+      setLighter(true);
+    }
+  }, [lighterToday, setLighter]);
   const isRestDay = !!program.data && !planned;
   // With a program, today's planned session decides; without one the survey's training days do.
   const move = useMoveTarget(today, { trainingDay: program.data ? !!planned : null });
@@ -123,6 +136,9 @@ export default function TrainScreen() {
   const dateLabel = t('plan.today', { weekday: formatWeekday(new Date(), language) });
   const program_ = program.data;
   const weekNo = plan.pick?.weekNo ?? 1;
+  const weekMeta = program_
+    ? t('calendar.weekMeta', { week: weekNo, total: program_.totalWeeks, split: t(`split.${program_.split}`) })
+    : null;
   const nextDeload = program_?.sessions.find((s) => s.isDeload && s.weekNo >= weekNo)?.weekNo ?? null;
   const programMeta = program_
     ? `${t('plan.programMeta', { weeks: program_.totalWeeks, split: t(`split.${program_.split}`), week: weekNo })}${
@@ -263,6 +279,8 @@ export default function TrainScreen() {
 
         <RecoveryHero readiness={{ loading: readinessToday.isLoading, score: readiness.score, band: readiness.band }} />
 
+        <WeekSection calendar={calendar} today={today} meta={weekMeta} />
+
         <View style={{ gap: spacing.sm }}>
           <View className="flex-row items-center justify-between">
             <Text variant="headline">{t('plan.where')}</Text>
@@ -368,36 +386,6 @@ export default function TrainScreen() {
           onPress={() => router.push('/progress/weight' as Href)}
           onLog={() => router.push('/health/log')}
         />
-
-        {/* Section caption drawn here (GroupedList's own style), so it stays put while the week loads. */}
-        <View style={{ gap: 6 }}>
-          <Text variant="footnote" color="secondary" style={{ paddingHorizontal: spacing.lg }} accessibilityRole="header">
-            {t('plan.week')}
-          </Text>
-          {weekLoading ? (
-            <SkeletonRows rows={7} icon value />
-          ) : (
-            <FadeIn>
-              <GroupedList>
-                {plan.strip.map((d) => (
-                  <ListRow
-                    key={d.date}
-                    title={`${t(`weekdayShort.${d.dayOfWeek}` as 'weekdayShort.1')} · ${d.name ?? t('plan.status.rest')}`}
-                    value={
-                      d.status === 'done'
-                        ? t('plan.status.done')
-                        : d.status === 'today'
-                          ? t('plan.status.today')
-                          : undefined
-                    }
-                    icon={d.status === 'done' ? 'checkmark.circle.fill' : d.status === 'today' ? 'star.fill' : 'circle'}
-                    iconColor={d.status === 'done' ? colors.icon.mint : d.status === 'today' ? colors.icon.orange : colors.icon.gray}
-                  />
-                ))}
-              </GroupedList>
-            </FadeIn>
-          )}
-        </View>
 
         <GroupedList header={t('train.links')}>
           {links.map((l) => (

@@ -11,17 +11,30 @@ export function TodayHeaderActions({
   onStats,
   onCalendar,
   onNotifications,
+  unread = 0,
 }: {
   onStats: () => void;
   onCalendar: () => void;
   onNotifications: () => void;
+  /** Unread in-app notifications (NTF-01): a dot on the bell and a count in its label. */
+  unread?: number;
 }) {
   const { t } = useTranslation('today');
+  const { colors } = useTheme();
   return (
     <>
       <GlassButton symbol="chart.xyaxis.line" accessibilityLabel={t('header.stats')} onPress={onStats} />
       <GlassButton symbol="calendar" accessibilityLabel={t('header.calendar')} onPress={onCalendar} />
-      <GlassButton symbol="bell.fill" accessibilityLabel={t('header.notifications')} onPress={onNotifications} />
+      <View>
+        <GlassButton
+          symbol="bell.fill"
+          accessibilityLabel={unread > 0 ? t('header.notificationsUnread', { count: unread }) : t('header.notifications')}
+          onPress={onNotifications}
+        />
+        {unread > 0 ? (
+          <View pointerEvents="none" style={[styles.dot, { backgroundColor: colors.destructive, borderColor: colors.background }]} />
+        ) : null}
+      </View>
     </>
   );
 }
@@ -52,6 +65,7 @@ export function ViewingBar({ dayLabel, onToday }: { dayLabel: string; onToday: (
 }
 
 const styles = StyleSheet.create({
+  dot: { position: 'absolute', top: 9, right: 9, width: 10, height: 10, borderRadius: 5, borderWidth: 2 },
   bar: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -1,0 +1,166 @@
+import { useTranslation } from 'react-i18next';
+
+import { useFormat } from '@/features/coach/lib/format';
+import { useHideNumbers } from '@/features/rest/api';
+
+import type { AppNotification } from './api';
+
+export type NotificationText = { title: string; body: string; action: string };
+
+const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+const str = (v: unknown): string | null => (typeof v === 'string' && v.trim() !== '' ? v : null);
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Renders a notification from its kind + params in the current language. Respects COA-10:
+ * kcal / water amounts when `hideNumbers`, streak / level / Aura when `hideScores`.
+ */
+export function useNotificationText(): (n: AppNotification) => NotificationText {
+  const { t } = useTranslation(['notifications', 'coach']);
+  const fmt = useFormat();
+  const { hideNumbers, hideScores } = useHideNumbers();
+
+  const day = (v: unknown) => {
+    const d = str(v);
+    return d && DATE.test(d) ? fmt.dayMonth(d) : '';
+  };
+  const bossName = (v: unknown) => {
+    const code = str(v);
+    return code ? t(`coach:boss.codes.${code}.name` as 'coach:boss.codes.sugar_demon.name', { defaultValue: code }) : '';
+  };
+  const badgeName = (v: unknown): string | null => {
+    const code = str(v);
+    if (!code) return null;
+    if (code.startsWith('boss_') && code !== 'boss_slayer' && code !== 'boss_slayer_10') {
+      return t('notifications:badges.boss', { boss: bossName(code.slice('boss_'.length)) });
+    }
+    const name = t(`notifications:badges.${code}` as 'notifications:badges.streak_7', { defaultValue: '' });
+    return name || null;
+  };
+
+  return (n) => {
+    const p = n.params;
+    switch (n.kind) {
+      case 'meal_reminder':
+        return {
+          title: t('notifications:kinds.meal_reminder.title'),
+          body: t('notifications:kinds.meal_reminder.body'),
+          action: t('notifications:kinds.meal_reminder.action'),
+        };
+      case 'water_reminder': {
+        const ml = num(p.ml);
+        const target = num(p.targetMl);
+        return {
+          title:
+            hideNumbers || ml === null || target === null
+              ? t('notifications:kinds.water_reminder.titleHidden')
+              : t('notifications:kinds.water_reminder.title', { ml: fmt.liters(ml), target: `${fmt.liters(target)} L` }),
+          body: t('notifications:kinds.water_reminder.body'),
+          action: t('notifications:kinds.water_reminder.action'),
+        };
+      }
+      case 'weigh_reminder':
+        return {
+          title: t('notifications:kinds.weigh_reminder.title'),
+          body: t('notifications:kinds.weigh_reminder.body', { count: num(p.days) ?? 3 }),
+          action: t('notifications:kinds.weigh_reminder.action'),
+        };
+      case 'streak_milestone': {
+        const streak = num(p.streak);
+        return {
+          title:
+            hideScores || streak === null
+              ? t('notifications:kinds.streak_milestone.titleHidden')
+              : t('notifications:kinds.streak_milestone.title', { count: streak }),
+          body: t('notifications:kinds.streak_milestone.body'),
+          action: t('notifications:kinds.streak_milestone.action'),
+        };
+      }
+      case 'streak_protected': {
+        const streak = num(p.streak);
+        return {
+          title: t('notifications:kinds.streak_protected.title'),
+          body:
+            hideScores || streak === null
+              ? t('notifications:kinds.streak_protected.bodyHidden', { date: day(p.date) })
+              : t('notifications:kinds.streak_protected.body', { count: streak, date: day(p.date) }),
+          action: t('notifications:kinds.streak_protected.action'),
+        };
+      }
+      case 'level_up': {
+        const level = num(p.level);
+        return {
+          title:
+            hideScores || level === null
+              ? t('notifications:kinds.level_up.titleHidden')
+              : t('notifications:kinds.level_up.title', { level }),
+          body: t('notifications:kinds.level_up.body'),
+          action: t('notifications:kinds.level_up.action'),
+        };
+      }
+      case 'badge_earned': {
+        const badge = badgeName(p.code);
+        return {
+          title: badge
+            ? t('notifications:kinds.badge_earned.title', { badge })
+            : t('notifications:kinds.badge_earned.titleUnknown'),
+          body: t('notifications:kinds.badge_earned.body'),
+          action: t('notifications:kinds.badge_earned.action'),
+        };
+      }
+      case 'aura_tier_up': {
+        const tier = str(p.tier);
+        return {
+          title:
+            hideScores || !tier
+              ? t('notifications:kinds.aura_tier_up.titleHidden')
+              : t('notifications:kinds.aura_tier_up.title', {
+                  tier: t(`coach:aura.${tier}` as 'coach:aura.gold', { defaultValue: tier }),
+                }),
+          body: t('notifications:kinds.aura_tier_up.body'),
+          action: t('notifications:kinds.aura_tier_up.action'),
+        };
+      }
+      case 'perfect_week':
+        return {
+          title: t('notifications:kinds.perfect_week.title'),
+          body: t('notifications:kinds.perfect_week.body'),
+          action: t('notifications:kinds.perfect_week.action'),
+        };
+      case 'boss_spawned':
+        return {
+          title: t('notifications:kinds.boss_spawned.title', { boss: bossName(p.boss) }),
+          body: t('notifications:kinds.boss_spawned.body', { count: num(p.hits) ?? 5 }),
+          action: t('notifications:kinds.boss_spawned.action'),
+        };
+      case 'boss_defeated':
+        return {
+          title: t('notifications:kinds.boss_defeated.title', { boss: bossName(p.boss) }),
+          body: t('notifications:kinds.boss_defeated.body'),
+          action: t('notifications:kinds.boss_defeated.action'),
+        };
+      case 'target_adjusted': {
+        const kcal = num(p.kcal);
+        return {
+          title:
+            hideNumbers || kcal === null
+              ? t('notifications:kinds.target_adjusted.titleHidden')
+              : t('notifications:kinds.target_adjusted.title', { kcal: fmt.num(kcal) }),
+          body: t('notifications:kinds.target_adjusted.body', { date: day(p.from) }),
+          action: t('notifications:kinds.target_adjusted.action'),
+        };
+      }
+      case 'friend_request':
+      case 'friend_accepted': {
+        const name = str(p.name);
+        return {
+          title: name
+            ? t(`notifications:kinds.${n.kind}.title`, { name })
+            : t(`notifications:kinds.${n.kind}.titleNoName`),
+          body: t(`notifications:kinds.${n.kind}.body`),
+          action: t(`notifications:kinds.${n.kind}.action`),
+        };
+      }
+    }
+  };
+}

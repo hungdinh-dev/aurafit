@@ -2,7 +2,9 @@
 // Called hourly by pg_cron (see migrations/…_close_day_cron.sql). For every user whose local
 // clock passed 03:00 of the next day (public.due_close_days), it loads the day (load.ts), runs
 // `coach.closeDay` from @aurafit/core (coach-adapter.ts) and persists everything atomically via
-// public.apply_close_day (idempotent: a day is never closed twice). Then updates duo streaks.
+// public.apply_close_day (idempotent: a day is never closed twice). Then writes the day's in-app
+// notifications (notify.ts), deletes notifications older than 30 days, and updates duo streaks.
+// Rest mode (COA-09): load.ts reads rest_periods, core holds streak / Aura / quests / boss / XP.
 //
 // Body (all optional): { now?: ISO timestamp, user_id?: uuid, max_backfill_days?: 1–14,
 //                        limit?: number, dry_run?: boolean }
@@ -10,9 +12,12 @@ import { z } from 'zod';
 import type { Json } from '@aurafit/db';
 import { json, readJson, serve } from '../_shared/http.ts';
 import { createAdminClient, type Db, requireServiceCaller } from '../_shared/supabase.ts';
+import type { coach } from '@aurafit/core';
+import { insertNotifications, pruneNotifications } from '../_shared/notify.ts';
 import { closeLoadedDay, ENGINE_NAME } from './coach-adapter.ts';
 import { updateDuoStreaks } from './duo.ts';
 import { loadDay } from './load.ts';
+import { notificationsForDay } from './notify.ts';
 import type { CloseDayPayload } from './types.ts';
 
 const BodySchema = z.object({
@@ -37,6 +42,12 @@ async function closeUserDay(admin: Db, userId: string, localDate: string, timezo
     if (dryRun) return { user_id: userId, local_date: localDate, status: 'dry_run', payload };
     const { data, error } = await admin.rpc('apply_close_day', { p: payload as unknown as Json });
     if (error) throw error;
+    if (data) {
+      // In-app notifications (NTF-01) for this day's good news + 30-day cleanup. Best effort.
+      const events = (payload.score.breakdown.events ?? []) as coach.CoachEvent[];
+      await insertNotifications(admin, userId, notificationsForDay(localDate, events));
+      await pruneNotifications(admin, userId);
+    }
     return { user_id: userId, local_date: localDate, status: data ? 'applied' : 'already_closed' };
   } catch (err) {
     const message = err instanceof Error ? err.message : JSON.stringify(err);

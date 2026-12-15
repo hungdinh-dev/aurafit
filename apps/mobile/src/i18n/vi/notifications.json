@@ -1,0 +1,274 @@
+{
+  "centre": {
+    "title": "Thông báo",
+    "unread_other": "{{count}} thông báo chưa đọc",
+    "allRead": "Đã đọc hết. Tuyệt!",
+    "allSeen": "Bạn đã xem hết mọi thứ.",
+    "markAll": "Đánh dấu đã đọc hết",
+    "settings": "Cài đặt thông báo",
+    "filtersLabel": "Lọc theo loại",
+    "filters": {
+      "all": "Tất cả",
+      "coach": "Huấn luyện viên",
+      "friends": "Bạn bè",
+      "reminders": "Nhắc nhở"
+    },
+    "filterCount_other": "{{label}}, {{count}} chưa đọc",
+    "groups": {
+      "today": "Hôm nay",
+      "yesterday": "Hôm qua",
+      "earlier": "Trước đó"
+    },
+    "unreadState": "Chưa đọc",
+    "readState": "Đã đọc",
+    "toggleToRead": "Chạm để đánh dấu đã đọc.",
+    "toggleToUnread": "Chạm để đánh dấu chưa đọc.",
+    "footnote": "Chạm vào một thông báo để đổi giữa đã đọc và chưa đọc. Thông báo cũ hơn 30 ngày tự xoá.",
+    "inAppOnly": "Hiện thông báo chỉ nằm trong hộp thư này, chưa gửi lên màn hình khoá.",
+    "emptyTitle": "Yên ắng quá",
+    "emptyBody": "Chưa có thông báo nào. Nhắc nhở, thành tích, boss tuần và lời mời kết bạn sẽ xuất hiện ở đây.",
+    "emptyFiltered": "Không có thông báo nào trong mục này.",
+    "emptyChoose": "Chọn loại thông báo",
+    "emptyToday": "Về Hôm nay",
+    "signedOut": "Đăng nhập để xem thông báo.",
+    "loadError": "Chưa tải được thông báo.",
+    "retry": "Thử lại",
+    "saveError": "Chưa lưu được. Thử lại sau."
+  },
+  "kinds": {
+    "meal_reminder": {
+      "title": "Bữa trưa đâu rồi?",
+      "body": "Đã quá 14:00 mà chưa thấy bữa trưa. Chụp một tấm để giữ số liệu nha.",
+      "action": "Ghi bữa"
+    },
+    "water_reminder": {
+      "title": "Nước: {{ml}} / {{target}}",
+      "titleHidden": "Uống thêm nước nhé",
+      "body": "Đang chậm hơn nhịp trong ngày một chút. Một ly nữa là bắt kịp.",
+      "action": "Ghi nước"
+    },
+    "weigh_reminder": {
+      "title": "Cân sáng nay?",
+      "body_other": "Đã {{count}} ngày chưa cân. Cân ngay sau khi thức dậy để xu hướng chính xác hơn.",
+      "action": "Ghi cân nặng"
+    },
+    "streak_milestone": {
+      "title_other": "Streak {{count}} ngày!",
+      "titleHidden": "Mốc streak mới!",
+      "body": "Giữ nhịp này nhé. Mỗi ngày đạt là thêm một bước tới mục tiêu.",
+      "action": "Xem Hồ sơ"
+    },
+    "streak_protected": {
+      "title": "Khiên đã giữ streak",
+      "body_other": "Ngày {{date}} chưa đạt, một khiên đã được dùng để streak {{count}} ngày không bị đứt.",
+      "bodyHidden": "Ngày {{date}} chưa đạt, một khiên đã được dùng để streak không bị đứt.",
+      "action": "Xem Hồ sơ"
+    },
+    "level_up": {
+      "title": "Lên cấp {{level}}",
+      "titleHidden": "Lên cấp mới",
+      "body": "XP tích luỹ đã đủ để lên cấp.",
+      "action": "Xem Hồ sơ"
+    },
+    "badge_earned": {
+      "title": "Huy hiệu mới: {{badge}}",
+      "titleUnknown": "Huy hiệu mới",
+      "body": "Huy hiệu đã nằm trong Hồ sơ.",
+      "action": "Xem huy hiệu"
+    },
+    "aura_tier_up": {
+      "title": "Aura lên bậc {{tier}}",
+      "titleHidden": "Aura lên bậc mới",
+      "body": "Các chỉ số 30 ngày qua đều tiến bộ. Cứ đều đặn như vậy.",
+      "action": "Xem Hồ sơ"
+    },
+    "perfect_week": {
+      "title": "Tuần hoàn hảo",
+      "body": "7/7 ngày đạt mục tiêu trong tuần.",
+      "action": "Xem Hồ sơ"
+    },
+    "boss_spawned": {
+      "title": "Boss tuần xuất hiện: {{boss}}",
+      "body_other": "Cần {{count}} đòn để hạ boss. Mỗi ngày đạt điều kiện là một đòn.",
+      "action": "Xem boss"
+    },
+    "boss_defeated": {
+      "title": "Đã hạ {{boss}}",
+      "body": "Phần thưởng: mảnh khiên, huy hiệu và phụ kiện mới.",
+      "action": "Xem boss"
+    },
+    "target_adjusted": {
+      "title": "Mục tiêu mới: {{kcal}} kcal",
+      "titleHidden": "Mục tiêu tuần mới đã sẵn sàng",
+      "body": "Áp dụng từ {{date}}, dựa trên cân nặng và ăn uống 2 tuần qua.",
+      "action": "Xem kế hoạch"
+    },
+    "friend_request": {
+      "title": "{{name}} muốn kết bạn",
+      "titleNoName": "Có lời mời kết bạn mới",
+      "body": "Mở Bạn bè để chấp nhận hoặc từ chối.",
+      "action": "Xem lời mời"
+    },
+    "friend_accepted": {
+      "title": "{{name}} đã chấp nhận lời mời",
+      "titleNoName": "Lời mời kết bạn đã được chấp nhận",
+      "body": "Hai bạn đã là bạn bè trên AuraFit.",
+      "action": "Xem bạn bè"
+    }
+  },
+  "badges": {
+    "first_excellent_day": "Ngày xuất sắc đầu tiên",
+    "streak_7": "Streak 7 ngày",
+    "streak_30": "Streak 30 ngày",
+    "streak_100": "Streak 100 ngày",
+    "streak_365": "Streak 365 ngày",
+    "perfect_week": "Tuần hoàn hảo",
+    "boss_slayer": "Thợ săn boss",
+    "boss_slayer_10": "Hạ 10 boss",
+    "boss": "Hạ {{boss}}",
+    "level_5": "Cấp 5",
+    "level_10": "Cấp 10",
+    "level_25": "Cấp 25",
+    "level_50": "Cấp 50",
+    "aura_gold": "Aura Vàng",
+    "aura_red": "Aura Đỏ",
+    "first_pr": "Kỷ lục đầu tiên",
+    "calisthenics_level_up": "Lên bậc calisthenics",
+    "weight_milestone": "Mốc cân nặng",
+    "full_shields": "Đầy khiên"
+  },
+  "settings": {
+    "title": "Cài đặt thông báo",
+    "push": {
+      "title": "Thông báo đẩy",
+      "tags": {
+        "default": "Chưa bật",
+        "granted": "Đã cho phép",
+        "denied": "Đang chặn",
+        "unsupported": "Không hỗ trợ",
+        "needs_install": "Cần cài app"
+      },
+      "body": {
+        "default": "Hiện nhắc nhở nằm trong hộp thư của app. Cho phép thông báo trước, để khi AuraFit có thông báo đẩy bạn nhận được cả khi không mở app.",
+        "granted": "Máy này đã cho phép. AuraFit chưa gửi thông báo đẩy; khi có, bạn không cần bật lại.",
+        "denied": "Trình duyệt hoặc máy đang chặn thông báo của AuraFit. Hộp thư trong app vẫn hoạt động.",
+        "unsupported": "Trình duyệt này không hỗ trợ thông báo. Hộp thư trong app vẫn hoạt động.",
+        "needs_install": "Trên iPhone, chỉ app đã thêm vào màn hình chính mới xin được quyền thông báo."
+      },
+      "action": {
+        "default": "Cho phép thông báo",
+        "denied": "Xem cách bật lại",
+        "needs_install": "Xem cách cài"
+      }
+    },
+    "rhythm": "Nhịp nhắc",
+    "maxPerDay": "Tối đa mỗi ngày",
+    "maxValue_other": "{{count}} nhắc",
+    "rhythmNote": "Không nhắc trong giờ yên lặng và khi đang ở chế độ nghỉ. Giờ yên lặng dùng chung với mục Giờ yên lặng trong Cài đặt.",
+    "groups": {
+      "coach": "Huấn luyện viên",
+      "health": "Sức khoẻ",
+      "friends": "Bạn bè"
+    },
+    "topics": {
+      "meal": {
+        "label": "Nhắc ghi bữa",
+        "sub": "Khi đã quá 14:00 mà chưa có bữa trưa"
+      },
+      "achievements": {
+        "label": "Thành tích",
+        "sub": "Mốc streak, huy hiệu, lên cấp, Aura"
+      },
+      "boss": {
+        "label": "Boss tuần",
+        "sub": "Boss mới và khi hạ được boss"
+      },
+      "weekly": {
+        "label": "Mục tiêu tuần",
+        "sub": "Khi mục tiêu kcal được chỉnh vào tối Chủ nhật"
+      },
+      "water": {
+        "label": "Nước thông minh",
+        "sub": "Chỉ nhắc khi bạn đang chậm so với mục tiêu trong ngày"
+      },
+      "weigh": {
+        "label": "Nhắc cân",
+        "sub": "Buổi sáng, khi đã 3 ngày chưa cân"
+      },
+      "friends": {
+        "label": "Lời mời kết bạn",
+        "sub": "Lời mời mới và khi được chấp nhận"
+      }
+    },
+    "channelNote": "Hiện mọi thông báo nằm trong hộp thư của app. Nhắc nhở được tạo khi bạn mở app.",
+    "saveError": "Chưa lưu được. Thử lại sau."
+  },
+  "permission": {
+    "close": "Đóng",
+    "later": "Để sau",
+    "push": {
+      "title": "Bật nhắc nhở đúng lúc",
+      "lead": "Cho phép thông báo ngay bây giờ, để khi AuraFit có thông báo đẩy bạn nhận được nhắc nhở cả lúc không mở app.",
+      "now": "Hiện tại nhắc nhở nằm trong hộp thư của app, xem khi mở app.",
+      "soon": "Khi có thông báo đẩy",
+      "benefits": {
+        "water": {
+          "title": "Nhắc nước thông minh",
+          "body": "Chỉ nhắc khi bạn đang chậm so với mục tiêu trong ngày."
+        },
+        "meal": {
+          "title": "Nhắc ghi bữa",
+          "body": "Khi đã quá giờ ăn mà chưa có bữa nào được ghi."
+        },
+        "news": {
+          "title": "Thành tích và lời mời kết bạn",
+          "body": "Mốc streak, huy hiệu, boss tuần, bạn bè."
+        }
+      },
+      "limit_other": "Tối đa {{count}} nhắc mỗi ngày, không nhắc trong giờ yên lặng {{from}}–{{to}}. Tắt từng loại bất cứ lúc nào trong Cài đặt thông báo.",
+      "grant": "Cho phép thông báo",
+      "grantHint": "Máy sẽ hỏi xác nhận ngay sau khi bạn chạm.",
+      "granted": "Đã cho phép thông báo",
+      "chooseKinds": "Chọn loại nhắc"
+    },
+    "install": {
+      "title": "Cài app trước để nhận nhắc nhở",
+      "lead": "Trên iPhone, chỉ app đã thêm vào màn hình chính mới xin được quyền thông báo. Tab Safari không hỏi được.",
+      "stepTitle": "Cài mất khoảng 20 giây",
+      "stepBody": "Chia sẻ › Thêm vào MH chính. Sau đó đăng nhập lại một lần.",
+      "guide": "Xem cách cài",
+      "inbox": "Xem nhắc nhở trong hộp thư app"
+    },
+    "denied": {
+      "title": "Thông báo đang bị chặn",
+      "lead": "Bạn đã chọn Không cho phép. Trình duyệt không cho AuraFit hỏi lại, nên cần bật trong cài đặt của máy.",
+      "platform": "Chọn loại máy",
+      "platforms": {
+        "ios": "iPhone",
+        "android": "Android"
+      },
+      "steps": {
+        "ios": {
+          "s1": "Mở app Cài đặt của iPhone, chọn Thông báo.",
+          "s2": "Kéo xuống, chọn AuraFit trong danh sách app.",
+          "s3": "Bật Cho phép thông báo, chọn kiểu hiện.",
+          "s4": "Quay lại đây, chạm Kiểm tra lại."
+        },
+        "android": {
+          "s1": "Giữ biểu tượng AuraFit › Thông tin ứng dụng.",
+          "s2": "Chọn Thông báo, bật Hiện thông báo.",
+          "s3": "Nếu dùng trong Chrome: chạm biểu tượng cài đặt trang cạnh địa chỉ › Quyền › Thông báo.",
+          "s4": "Quay lại đây, chạm Kiểm tra lại."
+        }
+      },
+      "inboxTitle": "Hộp thư trong app vẫn hoạt động",
+      "inboxBody": "Mọi nhắc nhở nằm ở đây, xem khi mở app.",
+      "recheck": "Tôi đã bật – kiểm tra lại",
+      "stillOff": "Vẫn đang tắt – xem lại bước 3"
+    },
+    "unsupported": {
+      "title": "Trình duyệt này chưa hỗ trợ thông báo",
+      "lead": "Hộp thư trong app vẫn hoạt động. Thử Chrome, Edge hoặc Safari bản mới, hoặc cài app vào màn hình chính."
+    }
+  }
+}

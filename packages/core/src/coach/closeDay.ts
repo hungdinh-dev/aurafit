@@ -4,6 +4,10 @@
  * streak (may spend a shield) → ⭐ fragment → history → quests → boss hit → XP / level →
  * hard stats / Aura → perfect week → workout celebrations → badges → mood.
  * Deterministic: same state + input → same output. Days must be closed in increasing order.
+ *
+ * Rest mode (COA-09, `input.restMode`): the day is still scored and stored, but it is "held":
+ * no free-day request, no shield spent, streak / Aura / boss / quests / XP / badges unchanged,
+ * and the record is flagged so later stats and perfect weeks skip it.
  */
 import { applyBossDay, bossHp, spawnWeeklyBoss, type BossBattle, type BossCode, type BossWeekPlan } from './boss';
 import { evaluateBadges } from './badges';
@@ -75,6 +79,8 @@ export interface CloseDayInput {
   freeDayRequest?: FreeDayRequest;
   /** Hardcore: the user armed a shield for today (other levels use shields automatically). */
   shieldArmed?: boolean;
+  /** COA-09: the day lies inside one of the user's rest-mode periods (`rest_periods`). */
+  restMode?: boolean;
   quests?: readonly Quest[];
   questFacts?: QuestFacts;
   /** Needed when a new week's boss must be spawned. */
@@ -96,6 +102,8 @@ export type CoachEvent =
   | { type: 'shield_earned'; shields: number; source: 'excellent_day' | 'boss_reward' }
   | { type: 'streak_extended'; streak: number }
   | { type: 'streak_protected'; streak: number }
+  | { type: 'streak_held'; streak: number }
+  | { type: 'rest_mode_day' }
   | { type: 'streak_lost'; previousStreak: number }
   | { type: 'streak_milestone'; streak: number }
   | { type: 'quest_completed'; code: QuestCode; xp: number }
@@ -147,6 +155,7 @@ export function closeDay(prev: CoachState, input: CloseDayInput): CloseDayResult
     throw new Error(`day_already_closed:${date}`);
   }
   const rules = rulesFor(input.settings.strictness);
+  const rest = input.restMode === true;
   const events: CoachEvent[] = [];
   const ledger: ShieldLedgerEntry[] = [];
   let wallet: ShieldWallet = { shields: prev.shields, fragments: prev.shieldFragments };
@@ -173,8 +182,9 @@ export function closeDay(prev: CoachState, input: CloseDayInput): CloseDayResult
   }
 
   // 3. Free day.
+  // Rest mode: a free-day request is ignored (it would only cost quota or a shield for nothing).
   const free = resolveFreeDay({
-    request: input.freeDayRequest ?? 'none',
+    request: rest ? 'none' : (input.freeDayRequest ?? 'none'),
     quotaUsedBefore: quotaUsedThisWeek(prev.history, date),
     allowance: freeDayAllowance(input.settings.strictness, input.settings.freeDaysPerWeek),
     shieldsAvailable: wallet.shields,
@@ -190,15 +200,17 @@ export function closeDay(prev: CoachState, input: CloseDayInput): CloseDayResult
 
   // 4. Score.
   const score = computeDailyScore({ ...input.score, strictness: input.settings.strictness, freeDay: free.kind });
-  events.push({ type: 'day_scored', total: score.total, result: score.result });
+  if (rest) events.push({ type: 'rest_mode_day' });
+  else events.push({ type: 'day_scored', total: score.total, result: score.result });
   if (score.penaltyPts > 0) events.push({ type: 'free_day_penalty', penaltyPts: score.penaltyPts });
 
   // 5. Streak.
-  const st = applyDayToStreak(prev, score.result, {
-    available: wallet.shields,
-    autoShield: rules.autoShield,
-    armedByUser: input.shieldArmed,
-  });
+  const st = applyDayToStreak(
+    prev,
+    score.result,
+    { available: wallet.shields, autoShield: rules.autoShield, armedByUser: input.shieldArmed },
+    { restMode: rest },
+  );
   let lastStreakLostDate = prev.lastStreakLostDate;
   if (st.shieldUsed) {
     const c = consumeShield(wallet, 'protect_streak', date);
@@ -207,6 +219,8 @@ export function closeDay(prev: CoachState, input: CloseDayInput): CloseDayResult
       ledger.push(c.entry);
     }
     events.push({ type: 'shield_used', purpose: 'protect_streak' }, { type: 'streak_protected', streak: st.streak });
+  } else if (st.outcome === 'held') {
+    events.push({ type: 'streak_held', streak: st.streak });
   } else if (st.outcome === 'extended') {
     events.push({ type: 'streak_extended', streak: st.streak });
   } else if (st.outcome === 'lost') {
@@ -223,7 +237,7 @@ export function closeDay(prev: CoachState, input: CloseDayInput): CloseDayResult
     if (f.shieldsGained > 0) events.push({ type: 'shield_earned', shields: wallet.shields, source });
     else if (f.fragmentsWasted === 0) events.push({ type: 'shield_fragment_earned', fragments: wallet.fragments, source });
   };
-  if (score.result === 'excellent') {
+  if (score.result === 'excellent' && !rest) {
     events.push({ type: 'excellent_day' });
     rewardFragment('excellent_day');
   }
@@ -238,11 +252,12 @@ export function closeDay(prev: CoachState, input: CloseDayInput): CloseDayResult
     criteria: score.criteria,
     strengthTrendPct: input.strengthTrendPct ?? null,
     bodyProgressScore: input.bodyProgressScore ?? null,
+    ...(rest ? { restMode: true } : {}),
   };
   const history = [...prev.history, record].filter((r) => diffDays(r.localDate, date) < HISTORY_DAYS);
 
-  // 8. Quests.
-  const questResults = evaluateQuests(input.quests ?? [], {
+  // 8. Quests (rest mode: not evaluated – neither completed nor missed).
+  const questResults = evaluateQuests(rest ? [] : (input.quests ?? []), {
     loggedFullDay: score.criteria.loggedFullDay,
     kcalInRange: score.criteria.kcalInRange,
     proteinMet: score.criteria.proteinMet,
@@ -262,7 +277,7 @@ export function closeDay(prev: CoachState, input: CloseDayInput): CloseDayResult
   // 9. Boss hit.
   let bossWins = prev.bossWins;
   let bossDefeated: BossCode | null = null;
-  const hit = applyBossDay(boss, record);
+  const hit = rest ? { battle: boss, damage: 0, defeated: false } : applyBossDay(boss, record);
   boss = hit.battle;
   if (hit.damage > 0) events.push({ type: 'boss_hit', bossCode: boss.bossCode, damage: hit.damage, hp: bossHp(boss) });
   if (hit.defeated) {
@@ -273,16 +288,17 @@ export function closeDay(prev: CoachState, input: CloseDayInput): CloseDayResult
   }
 
   // 10. XP / level (XP never decreases).
-  const xpGained = dailyXp(score.total, st.streak, questXp);
+  const xpGained = rest ? 0 : dailyXp(score.total, st.streak, questXp);
   const xp = prev.xp + xpGained;
   const level = Math.max(prev.level, levelForXp(xp));
   events.push({ type: 'xp_gained', xp: xpGained });
   for (let l = prev.level + 1; l <= level; l++) events.push({ type: 'level_up', level: l });
 
   // 11. Hard stats & Aura.
+  // Rest mode: Aura is held at yesterday's value (stats are still returned for the snapshot).
   const stats = computeHardStats(history, date, input.settings.strictness);
-  const aura = auraScore(stats);
-  const auraTier = auraTierFor(aura);
+  const aura = rest ? prev.auraScore : auraScore(stats);
+  const auraTier = rest ? prev.auraTier : auraTierFor(aura);
   const cmp = compareTiers(auraTier, prev.auraTier);
   if (cmp > 0) events.push({ type: 'aura_tier_up', tier: auraTier, previousTier: prev.auraTier });
   if (cmp < 0) events.push({ type: 'aura_tier_down', tier: auraTier, previousTier: prev.auraTier });
@@ -292,7 +308,7 @@ export function closeDay(prev: CoachState, input: CloseDayInput): CloseDayResult
   if (isoWeekday(date) === 7) {
     const start = weekStart(date);
     const week = history.filter((r) => r.localDate >= start && r.localDate <= date);
-    perfectWeek = week.length === 7 && week.every((r) => r.result !== 'fail');
+    perfectWeek = week.length === 7 && week.every((r) => r.result !== 'fail' && !r.restMode);
     if (perfectWeek) events.push({ type: 'perfect_week', weekStart: start });
   }
 
@@ -304,26 +320,29 @@ export function closeDay(prev: CoachState, input: CloseDayInput): CloseDayResult
   if (input.weightMilestone) events.push({ type: 'weight_milestone' });
 
   // 14. Badges.
-  const newBadges = evaluateBadges(
-    {
-      streak: st.streak,
-      level,
-      auraTier,
-      excellentToday: score.result === 'excellent',
-      perfectWeek,
-      bossDefeated,
-      bossWins,
-      newPrs: input.newPrs ?? 0,
-      calisthenicsLevelUps: input.calisthenicsLevelUps ?? 0,
-      weightMilestone: input.weightMilestone ?? false,
-      shields: wallet.shields,
-    },
-    prev.badges,
-  );
+  const newBadges = rest
+    ? []
+    : evaluateBadges(
+        {
+          streak: st.streak,
+          level,
+          auraTier,
+          excellentToday: score.result === 'excellent',
+          perfectWeek,
+          bossDefeated,
+          bossWins,
+          newPrs: input.newPrs ?? 0,
+          calisthenicsLevelUps: input.calisthenicsLevelUps ?? 0,
+          weightMilestone: input.weightMilestone ?? false,
+          shields: wallet.shields,
+        },
+        prev.badges,
+      );
   for (const code of newBadges) events.push({ type: 'badge_earned', code });
 
   // 15. R12: below the safety floor two days in a row → gentle nudge (all strictness levels).
   const yesterday = history.find((r) => r.localDate === addDays(date, -1));
+  // Kept in rest mode too: a safety nudge, not a reminder.
   if (score.criteria.belowFloor && yesterday?.criteria.belowFloor) events.push({ type: 'below_floor_two_days' });
 
   // 16. Morning mood for the next day (the app refines it live during the day).

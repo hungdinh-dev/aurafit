@@ -1,0 +1,282 @@
+{
+  "centre": {
+    "title": "Notifications",
+    "unread_one": "{{count}} unread notification",
+    "unread_other": "{{count}} unread notifications",
+    "allRead": "All read. Nice!",
+    "allSeen": "You're all caught up.",
+    "markAll": "Mark all as read",
+    "settings": "Notification settings",
+    "filtersLabel": "Filter by type",
+    "filters": {
+      "all": "All",
+      "coach": "Coach",
+      "friends": "Friends",
+      "reminders": "Reminders"
+    },
+    "filterCount_one": "{{label}}, {{count}} unread",
+    "filterCount_other": "{{label}}, {{count}} unread",
+    "groups": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "earlier": "Earlier"
+    },
+    "unreadState": "Unread",
+    "readState": "Read",
+    "toggleToRead": "Tap to mark as read.",
+    "toggleToUnread": "Tap to mark as unread.",
+    "footnote": "Tap a notification to switch between read and unread. Notifications older than 30 days are deleted.",
+    "inAppOnly": "For now, notifications only appear in this inbox, not on your lock screen.",
+    "emptyTitle": "All quiet",
+    "emptyBody": "No notifications yet. Reminders, achievements, the weekly boss and friend requests will show up here.",
+    "emptyFiltered": "Nothing in this section.",
+    "emptyChoose": "Choose notification types",
+    "emptyToday": "Back to Today",
+    "signedOut": "Sign in to see your notifications.",
+    "loadError": "Couldn't load notifications.",
+    "retry": "Try again",
+    "saveError": "Couldn't save. Please try again later."
+  },
+  "kinds": {
+    "meal_reminder": {
+      "title": "Where's lunch?",
+      "body": "It's past 2 PM and there's no lunch yet. Snap a photo to keep your log complete.",
+      "action": "Log a meal"
+    },
+    "water_reminder": {
+      "title": "Water: {{ml}} / {{target}}",
+      "titleHidden": "Time for some water",
+      "body": "A little behind today's pace. One more glass and you're caught up.",
+      "action": "Log water"
+    },
+    "weigh_reminder": {
+      "title": "Weigh in this morning?",
+      "body_one": "{{count}} day without a weigh-in. Weigh right after waking up for a more accurate trend.",
+      "body_other": "{{count}} days without a weigh-in. Weigh right after waking up for a more accurate trend.",
+      "action": "Log weight"
+    },
+    "streak_milestone": {
+      "title_one": "{{count}}-day streak!",
+      "title_other": "{{count}}-day streak!",
+      "titleHidden": "New streak milestone!",
+      "body": "Keep this rhythm. Every day you hit is one more step toward your goal.",
+      "action": "Open profile"
+    },
+    "streak_protected": {
+      "title": "A shield saved your streak",
+      "body_one": "{{date}} was a miss, so a shield kept your {{count}}-day streak going.",
+      "body_other": "{{date}} was a miss, so a shield kept your {{count}}-day streak going.",
+      "bodyHidden": "{{date}} was a miss, so a shield kept your streak going.",
+      "action": "Open profile"
+    },
+    "level_up": {
+      "title": "Level {{level}}",
+      "titleHidden": "New level",
+      "body": "You've earned enough XP to level up.",
+      "action": "Open profile"
+    },
+    "badge_earned": {
+      "title": "New badge: {{badge}}",
+      "titleUnknown": "New badge",
+      "body": "It's in your profile now.",
+      "action": "See badges"
+    },
+    "aura_tier_up": {
+      "title": "Aura up to {{tier}}",
+      "titleHidden": "Aura up a tier",
+      "body": "Your 30-day stats are improving. Keep it steady.",
+      "action": "Open profile"
+    },
+    "perfect_week": {
+      "title": "Perfect week",
+      "body": "You hit your goal 7 out of 7 days this week.",
+      "action": "Open profile"
+    },
+    "boss_spawned": {
+      "title": "This week's boss: {{boss}}",
+      "body_one": "{{count}} hit to defeat it. Every qualifying day is a hit.",
+      "body_other": "{{count}} hits to defeat it. Every qualifying day is a hit.",
+      "action": "See the boss"
+    },
+    "boss_defeated": {
+      "title": "You defeated {{boss}}",
+      "body": "Reward: a shield fragment, a badge and a new accessory.",
+      "action": "See the boss"
+    },
+    "target_adjusted": {
+      "title": "New target: {{kcal}} kcal",
+      "titleHidden": "Your new weekly target is ready",
+      "body": "Starts {{date}}, based on your weight and eating over the last 2 weeks.",
+      "action": "See plan"
+    },
+    "friend_request": {
+      "title": "{{name}} wants to be friends",
+      "titleNoName": "New friend request",
+      "body": "Open Friends to accept or decline.",
+      "action": "See request"
+    },
+    "friend_accepted": {
+      "title": "{{name}} accepted your request",
+      "titleNoName": "Your friend request was accepted",
+      "body": "You're now friends on AuraFit.",
+      "action": "See friends"
+    }
+  },
+  "badges": {
+    "first_excellent_day": "First excellent day",
+    "streak_7": "7-day streak",
+    "streak_30": "30-day streak",
+    "streak_100": "100-day streak",
+    "streak_365": "365-day streak",
+    "perfect_week": "Perfect week",
+    "boss_slayer": "Boss slayer",
+    "boss_slayer_10": "10 bosses down",
+    "boss": "Beat {{boss}}",
+    "level_5": "Level 5",
+    "level_10": "Level 10",
+    "level_25": "Level 25",
+    "level_50": "Level 50",
+    "aura_gold": "Gold Aura",
+    "aura_red": "Red Aura",
+    "first_pr": "First record",
+    "calisthenics_level_up": "Calisthenics level up",
+    "weight_milestone": "Weight milestone",
+    "full_shields": "Full shields"
+  },
+  "settings": {
+    "title": "Notification settings",
+    "push": {
+      "title": "Push notifications",
+      "tags": {
+        "default": "Off",
+        "granted": "Allowed",
+        "denied": "Blocked",
+        "unsupported": "Not supported",
+        "needs_install": "Install first"
+      },
+      "body": {
+        "default": "Reminders live in the in-app inbox for now. Allow notifications now so that when AuraFit adds push, you get them even when the app is closed.",
+        "granted": "This device is allowed. AuraFit doesn't send push notifications yet; when it does, you won't need to turn them on again.",
+        "denied": "Your browser or device is blocking AuraFit's notifications. The in-app inbox still works.",
+        "unsupported": "This browser doesn't support notifications. The in-app inbox still works.",
+        "needs_install": "On iPhone, only apps added to the Home Screen can ask for notification permission."
+      },
+      "action": {
+        "default": "Allow notifications",
+        "denied": "How to turn them back on",
+        "needs_install": "How to install"
+      }
+    },
+    "rhythm": "Reminder rhythm",
+    "maxPerDay": "Max per day",
+    "maxValue_one": "{{count}} reminder",
+    "maxValue_other": "{{count}} reminders",
+    "rhythmNote": "No reminders during quiet hours or in rest mode. Quiet hours are shared with Quiet hours in Settings.",
+    "groups": {
+      "coach": "Coach",
+      "health": "Health",
+      "friends": "Friends"
+    },
+    "topics": {
+      "meal": {
+        "label": "Meal reminders",
+        "sub": "When it's past 2 PM and there's no lunch yet"
+      },
+      "achievements": {
+        "label": "Achievements",
+        "sub": "Streak milestones, badges, level ups, Aura"
+      },
+      "boss": {
+        "label": "Weekly boss",
+        "sub": "A new boss and when you defeat it"
+      },
+      "weekly": {
+        "label": "Weekly target",
+        "sub": "When your kcal target is adjusted on Sunday evening"
+      },
+      "water": {
+        "label": "Smart water",
+        "sub": "Only when you're behind today's target"
+      },
+      "weigh": {
+        "label": "Weigh-in reminders",
+        "sub": "In the morning, after 3 days without a weigh-in"
+      },
+      "friends": {
+        "label": "Friend requests",
+        "sub": "New requests and when yours are accepted"
+      }
+    },
+    "channelNote": "For now, all notifications live in the in-app inbox. Reminders are created when you open the app.",
+    "saveError": "Couldn't save. Please try again later."
+  },
+  "permission": {
+    "close": "Close",
+    "later": "Not now",
+    "push": {
+      "title": "Get reminders at the right time",
+      "lead": "Allow notifications now, so that when AuraFit adds push you get reminders even when the app is closed.",
+      "now": "For now, reminders live in the in-app inbox; you see them when you open the app.",
+      "soon": "When push arrives",
+      "benefits": {
+        "water": {
+          "title": "Smart water reminders",
+          "body": "Only when you're behind today's target."
+        },
+        "meal": {
+          "title": "Meal reminders",
+          "body": "When a mealtime has passed with nothing logged."
+        },
+        "news": {
+          "title": "Achievements and friend requests",
+          "body": "Streak milestones, badges, the weekly boss, friends."
+        }
+      },
+      "limit_one": "At most {{count}} reminder a day, none during quiet hours {{from}}–{{to}}. Turn off any type anytime in Notification settings.",
+      "limit_other": "At most {{count}} reminders a day, none during quiet hours {{from}}–{{to}}. Turn off any type anytime in Notification settings.",
+      "grant": "Allow notifications",
+      "grantHint": "Your device will ask you to confirm right after you tap.",
+      "granted": "Notifications allowed",
+      "chooseKinds": "Choose reminder types"
+    },
+    "install": {
+      "title": "Install the app to get reminders",
+      "lead": "On iPhone, only apps added to the Home Screen can ask for notification permission. A Safari tab can't.",
+      "stepTitle": "Takes about 20 seconds",
+      "stepBody": "Share › Add to Home Screen. Then sign in once more.",
+      "guide": "How to install",
+      "inbox": "See reminders in the in-app inbox"
+    },
+    "denied": {
+      "title": "Notifications are blocked",
+      "lead": "You chose Don't Allow. The browser won't let AuraFit ask again, so turn them on in your device settings.",
+      "platform": "Choose your device",
+      "platforms": {
+        "ios": "iPhone",
+        "android": "Android"
+      },
+      "steps": {
+        "ios": {
+          "s1": "Open the iPhone Settings app and tap Notifications.",
+          "s2": "Scroll down and choose AuraFit in the app list.",
+          "s3": "Turn on Allow Notifications and pick a style.",
+          "s4": "Come back here and tap Check again."
+        },
+        "android": {
+          "s1": "Long-press the AuraFit icon › App info.",
+          "s2": "Tap Notifications and turn on Show notifications.",
+          "s3": "In Chrome: tap the site settings icon next to the address › Permissions › Notifications.",
+          "s4": "Come back here and tap Check again."
+        }
+      },
+      "inboxTitle": "The in-app inbox still works",
+      "inboxBody": "Every reminder is here; check it when you open the app.",
+      "recheck": "I turned them on – check again",
+      "stillOff": "Still off – look at step 3 again"
+    },
+    "unsupported": {
+      "title": "This browser doesn't support notifications yet",
+      "lead": "The in-app inbox still works. Try a recent Chrome, Edge or Safari, or install the app to your Home Screen."
+    }
+  }
+}

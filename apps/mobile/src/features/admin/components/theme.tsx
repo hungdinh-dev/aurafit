@@ -164,7 +164,7 @@ export function TodayPreview({ config, scheme }: { config: ThemeConfig; scheme: 
           {t('common:tabs.today')}
         </Text>
         <Text variant="caption" color={base.secondaryLabel}>
-          {t('common:tabs.diary')}
+          {t('common:tabs.handbook')}
         </Text>
         <Text variant="caption" color={base.secondaryLabel}>
           {t('common:tabs.train')}

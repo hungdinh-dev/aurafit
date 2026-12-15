@@ -1329,5 +1329,262 @@
         "link": "Ghi cân nặng"
       }
     }
+  },
+  "calendar": {
+    "monthButton": "Lịch tháng",
+    "weekA11y": "Các ngày trong tuần, chạm để xem và đổi lịch",
+    "weekMeta": "Tuần {{week}}/{{total}} · {{split}}",
+    "dayLabel": "{{weekday}} {{date}}",
+    "none": "Ngoài lộ trình",
+    "undone": "Đã hoàn tác thay đổi",
+    "undoError": "Không hoàn tác được. Thử lại nhé.",
+    "weekdayLong": {
+      "1": "Thứ Hai",
+      "2": "Thứ Ba",
+      "3": "Thứ Tư",
+      "4": "Thứ Năm",
+      "5": "Thứ Sáu",
+      "6": "Thứ Bảy",
+      "7": "Chủ nhật"
+    },
+    "weekdayEvery": {
+      "1": "thứ Hai",
+      "2": "thứ Ba",
+      "3": "thứ Tư",
+      "4": "thứ Năm",
+      "5": "thứ Sáu",
+      "6": "thứ Bảy",
+      "7": "Chủ nhật"
+    },
+    "focus": {
+      "upper": "Thân trên",
+      "lower": "Thân dưới",
+      "full": "Toàn thân"
+    },
+    "tag": {
+      "upper": "Trên",
+      "lower": "Dưới",
+      "full": "Toàn",
+      "rest": "Nghỉ",
+      "missed": "Lỡ",
+      "done": "Xong"
+    },
+    "sport": {
+      "football": "Bóng đá",
+      "badminton": "Cầu lông",
+      "pickleball": "Pickleball",
+      "tennis": "Tennis",
+      "running": "Chạy bộ",
+      "swimming": "Bơi",
+      "cycling": "Đạp xe",
+      "basketball": "Bóng rổ",
+      "other": "Môn khác",
+      "mobility": "Cardio nhẹ và giãn cơ"
+    },
+    "sportTag": {
+      "football": "Bóng",
+      "badminton": "Cầu",
+      "pickleball": "Pickle",
+      "tennis": "Tennis",
+      "running": "Chạy",
+      "swimming": "Bơi",
+      "cycling": "Đạp xe",
+      "basketball": "Rổ",
+      "other": "Khác",
+      "mobility": "Giãn"
+    },
+    "intensity": {
+      "light": "nhẹ",
+      "moderate": "vừa",
+      "hard": "nặng"
+    },
+    "intensityLabel": {
+      "light": "Nhẹ",
+      "moderate": "Vừa",
+      "hard": "Nặng"
+    },
+    "badge": {
+      "today": "Hôm nay",
+      "upcoming": "Sắp tới",
+      "done": "Đã xong",
+      "missed": "Lỡ",
+      "changed": "Đã đổi",
+      "deload": "Giảm tải",
+      "fixed": "Cố định"
+    },
+    "sub": {
+      "planned": "{{exercises}} bài · {{sets}} set · khoảng {{minutes}} phút",
+      "done": "Đã tập · {{exercises}} bài · {{sets}} set",
+      "missed": "Chưa có buổi nào được ghi",
+      "lighter": "Tập nhẹ hơn: bớt 1 set mỗi bài",
+      "sport": "{{minutes}} phút · cường độ {{intensity}}",
+      "every": "mỗi {{weekday}}",
+      "rest": "Ngày hồi phục",
+      "range": "Lộ trình chạy từ {{from}} đến {{to}}",
+      "insteadOf": "Thay cho buổi {{name}}"
+    },
+    "body": {
+      "alsoSport": "Cùng ngày có {{sport}} ({{minutes}} phút).",
+      "sportMuscles": "Môn này dùng nhiều: {{muscles}}. Không cộng vào khối lượng tạ.",
+      "restNext": "Có trận đấu, việc bận hay muốn tập bù? Đổi lịch, giáo án tự xếp lại.",
+      "restPast": "Đi bộ nhẹ 20–30 phút nếu muốn."
+    },
+    "actions": {
+      "change": "Đổi lịch",
+      "changeDay": "Đổi lịch ngày này",
+      "edit": "Sửa",
+      "undo": "Hoàn tác",
+      "summary": "Xem tóm tắt buổi",
+      "logPast": "Ghi bù buổi này",
+      "addOrMove": "Thêm hoạt động hoặc dời buổi",
+      "editSport": "Sửa môn cố định"
+    },
+    "a11y": {
+      "none": "không có lịch",
+      "done": "đã xong",
+      "missed": "lỡ",
+      "today": "hôm nay",
+      "upcoming": "sắp tới",
+      "changed": "đã đổi"
+    },
+    "fixed": {
+      "title": "Thể thao cố định",
+      "add": "Thêm môn cố định",
+      "empty": "Ví dụ đá bóng mỗi thứ Năm: app tự xếp buổi tập quanh trận.",
+      "row": "Mỗi {{weekday}} · {{minutes}} phút · {{intensity}}"
+    },
+    "month": {
+      "title": "Lịch tập",
+      "label": "Tháng {{month}}, {{year}}",
+      "meta": "{{split}} · {{from}} – {{to}}",
+      "atWeek": "đang ở tuần {{week}}/{{total}}",
+      "prev": "Tháng trước",
+      "next": "Tháng sau",
+      "today": "Hôm nay"
+    },
+    "legend": {
+      "title": "Chú thích",
+      "sport": "Thể thao",
+      "solid": "Màu đậm: đã xong · nhạt: sắp tới"
+    },
+    "summary": {
+      "done": "Buổi tạ đã tập",
+      "sport": "Buổi thể thao",
+      "missed": "Buổi lỡ",
+      "a11y": "{{month}}: đã tập {{done}} trên {{total}} buổi tạ, {{sport}} buổi thể thao, lỡ {{missed}} buổi"
+    }
+  },
+  "dayChange": {
+    "title": "Đổi lịch {{day}}",
+    "current": "Đang có: {{name}}",
+    "currentRest": "Đang là ngày nghỉ",
+    "hasOverride": "Ngày này đã đổi lịch; lưu lần này sẽ thay thay đổi cũ.",
+    "reasonsLabel": "Hôm đó bạn…",
+    "reason": {
+      "sport": "Chơi thể thao",
+      "busy": "Bận, đi vắng",
+      "sick": "Mệt hoặc ốm",
+      "swap": "Muốn tập buổi khác"
+    },
+    "sportLabel": "Môn",
+    "duration": "Thời lượng",
+    "minutes": "{{value}} phút",
+    "less": "Bớt",
+    "more": "Thêm",
+    "intensity": "Cường độ",
+    "intensityNote": {
+      "light": "Nhẹ: chơi vui, ít chạy nước rút.",
+      "moderate": "Vừa: chơi đều cả buổi, có lúc chạy nhanh.",
+      "hard": "Nặng: thi đấu, chạy nước rút và đổi hướng liên tục."
+    },
+    "repeat": "Lặp lại mỗi {{weekday}}",
+    "repeatHint": "Các tuần sau tự xếp buổi tập quanh trận",
+    "busy": {
+      "days": "Bận mấy ngày",
+      "value_other": "{{count}} ngày",
+      "one": "Chỉ {{from}}.",
+      "range": "Từ {{from}} đến {{to}}.",
+      "sessions_other": "Có {{count}} buổi tập trong khoảng này; bước sau chọn lùi lịch, dời hoặc bỏ.",
+      "none": "Không có buổi tập nào trong khoảng này."
+    },
+    "sick": {
+      "tired": "Hơi mệt",
+      "tiredNote": "Vẫn tập nhưng nhẹ hơn: bớt set, dừng xa thất bại hơn",
+      "ill": "Ốm, cần nghỉ",
+      "illNote": "Bỏ buổi hôm đó, buổi sau lùi theo"
+    },
+    "swap": {
+      "label": "Buổi muốn tập thay",
+      "from": "Buổi của {{day}}, hai buổi đổi chỗ cho nhau",
+      "recent": "Hôm trước vừa tập {{name}}, nên tránh",
+      "mobilityNote": "Phục hồi · 20–30 phút; buổi hôm đó lùi sang lần tập sau",
+      "restNote": "{{name}} lùi sang lần tập sau",
+      "restNoteNone": "Giữ nguyên ngày nghỉ"
+    },
+    "next": "Xem đề xuất"
+  },
+  "dayPlan": {
+    "title": "Xử lý buổi {{name}}",
+    "sportLine": "{{sport}} · {{minutes}} phút · {{intensity}}",
+    "sameDay": "{{day}} · trùng ngày {{name}}",
+    "noSessionDay": "{{day}} · ngày nghỉ",
+    "busyLine_other": "Bận {{count}} ngày",
+    "swapLine": "Tập {{to}} thay {{name}}",
+    "musclesLabel": "Nhóm cơ chịu tải nhiều",
+    "explain": {
+      "high": "{{sport}} nặng gần bằng một buổi tập cùng nhóm cơ với {{name}}. Tập các cơ này cùng ngày hoặc ngay hôm sau dễ quá tải.",
+      "medium": "{{sport}} dùng nhiều nhóm cơ của buổi {{name}}. Cách một ngày giữa hai buổi giúp cơ kịp hồi phục.",
+      "low": "Chơi nhẹ nên vẫn tập được {{name}}, chỉ cần bớt set.",
+      "different": "{{sport}} chủ yếu dùng nhóm cơ khác với buổi {{name}}.",
+      "unknown": "Chưa rõ môn này dùng nhóm cơ nào, nên app đề xuất theo cường độ.",
+      "noSession": "Hôm đó không có buổi tập. {{sport}} được ghi vào lịch.",
+      "nextDay": "Hôm sau có buổi {{name}} dùng cùng nhóm cơ; cân nhắc tập nhẹ hơn."
+    },
+    "recoveryLink": "Xem bản đồ phục hồi",
+    "optionsLabel": "Chọn cách xử lý",
+    "recommended": "Đề xuất",
+    "option": {
+      "replaceSport": "Thay buổi bằng {{sport}}",
+      "replaceSportDesc": "Bỏ buổi {{name}}. {{sport}} được ghi vào lịch thay cho buổi này.",
+      "replace": "Bỏ buổi này",
+      "replaceDesc": "Bỏ buổi {{name}}, các buổi khác giữ nguyên ngày.",
+      "shift": "Lùi lịch 1 buổi",
+      "shiftDesc": "{{name}} sang {{to}}, các buổi sau lùi theo. Lộ trình dài thêm 1 buổi.",
+      "shiftDescNext": "{{name}} sang ngày tập kế tiếp, các buổi sau lùi theo.",
+      "lighter": "Giữ buổi, tập nhẹ hơn",
+      "lighterDesc": "Bớt 1 set mỗi bài, dừng xa thất bại hơn. Hợp khi chỉ hơi mệt.",
+      "lighterSportDesc": "Bớt 1 set mỗi bài, dừng xa thất bại hơn. Hợp khi chỉ chơi nhẹ.",
+      "keep": "Giữ buổi như kế hoạch",
+      "keepDesc": "{{sport}} vẫn được ghi vào lịch.",
+      "move": "Dời sang ngày trống",
+      "moveDesc": "Chọn một ngày nghỉ trong 7 ngày tới."
+    },
+    "moveTo": "Dời sang",
+    "noFreeDay": "7 ngày tới không có ngày trống.",
+    "previewTitle": "7 ngày tới sau khi đổi",
+    "previewNote": "Ô viền cam là ngày khác với kế hoạch.",
+    "undoHint": "Đổi lại hoặc hoàn tác được bất cứ lúc nào trong Lịch tháng.",
+    "save": "Lưu thay đổi",
+    "saved": "Đã lưu thay đổi lịch",
+    "saveError": "Không lưu được. Thử lại nhé.",
+    "notSignedIn": "Đăng nhập để đổi lịch tập."
+  },
+  "recurring": {
+    "titleAdd": "Thêm môn cố định",
+    "titleEdit": "Sửa môn cố định",
+    "weekday": "Ngày trong tuần",
+    "handling": "Khi trùng buổi {{name}} mỗi {{weekday}}",
+    "handlingNone": "Nếu có buổi tập vào {{weekday}}",
+    "replaceDesc": "Bỏ {{name}} hôm đó, môn này tính là buổi vận động của ngày.",
+    "replaceDescAny": "Bỏ buổi tập hôm đó, môn này tính là buổi vận động của ngày.",
+    "shiftDesc": "{{name}} lùi sang ngày tập kế tiếp mỗi tuần, lộ trình dài thêm.",
+    "shiftDescAny": "Buổi tập hôm đó lùi sang ngày tập kế tiếp mỗi tuần, lộ trình dài thêm.",
+    "save": "Lưu",
+    "saved": "Đã lưu môn cố định",
+    "stop": "Ngừng môn này",
+    "stopTitle": "Ngừng {{sport}}?",
+    "stopMessage": "Các tuần tới không còn xếp lịch quanh môn này. Các tuần đã qua vẫn giữ.",
+    "stopped": "Đã ngừng môn cố định",
+    "cancel": "Huỷ"
   }
 }

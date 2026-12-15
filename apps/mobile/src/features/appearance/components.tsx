@@ -244,7 +244,7 @@ export function GlassPreview() {
   const { colors, isDark } = useTheme();
   const mode = useGlassMode();
   const stops = [colors.data.protein, colors.data.carb, colors.data.water, colors.tint, colors.data.fat, colors.data.sugar];
-  const tabs = (['today', 'diary', 'train', 'me'] as const).map((k) => t(`common:tabs.${k}`));
+  const tabs = (['today', 'handbook', 'train', 'me'] as const).map((k) => t(`common:tabs.${k}`));
   const bar = (
     <View style={styles.previewTabs}>
       {tabs.map((label) => (

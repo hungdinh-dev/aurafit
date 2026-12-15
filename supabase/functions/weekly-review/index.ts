@@ -6,11 +6,13 @@
 //  • Service (Bearer CRON_SECRET / service role, hourly on Sun–Mon UTC via pg_cron): for each user
 //    whose local time is Sunday ≥ 20:00, runs core `health.adaptTdee` and, when it adjusts, inserts
 //    a `nutrition_targets` row (reason 'weekly_adjust', effective tomorrow) with the explanation.
-//    Idempotent: skipped when a weekly_adjust row was created in the last 6 days.
+//    Idempotent: skipped when a weekly_adjust row was created in the last 6 days. An adjustment
+//    also drops a 'target_adjusted' in-app notification (NTF-01, _shared/notify.ts).
 // Spec: lifestyle.md §2 (Sunday TDEE), progress-insights.md (weekly summary), nutrition.md §1.6.
 import { z } from 'zod';
 import type { Json } from '@aurafit/db';
 import { json, readJson, serve } from '../_shared/http.ts';
+import { insertNotifications } from '../_shared/notify.ts';
 import { createAdminClient, type Db, isServiceCaller, requireUser } from '../_shared/supabase.ts';
 import { addDays, isoWeekday, localDateOf, localTimeOf } from '../_shared/time.ts';
 import { adaptiveTdee, type AdaptiveTdeeResult, type BodyFacts, safetyFloor } from './adaptive.ts';
@@ -162,6 +164,13 @@ serve(async (req) => {
     if (!body.dry_run) {
       const ins = await admin.from('nutrition_targets').insert(row);
       if (ins.error) throw ins.error;
+      // NTF-01: tell the user in the in-app inbox (best effort, muted topics respected).
+      await insertNotifications(admin, p.user_id, [{
+        kind: 'target_adjusted',
+        params: { kcal, deltaKcal: applied, from: row.effective_from },
+        link: '/plan',
+        dedupeKey: `target_adjusted:${row.effective_from}`,
+      }]);
     }
     results.push({ user_id: p.user_id, adjusted: true, tdee: { from: result.previousTdeeKcal, to: result.newTdeeKcal }, kcal, summary });
   }

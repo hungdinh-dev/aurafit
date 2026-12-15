@@ -78,14 +78,18 @@ supabase functions deploy weekly-review
   `"unstable": ["sloppy-imports"]` because the TS packages use extensionless imports.
 - `verify_jwt` is set per function in `config.toml`: true for analyze-*, false for close-day /
   weekly-review (they check `CRON_SECRET` or a user JWT themselves).
-- **What is deployed** (project `aurafit`, 16/11/2026): the bundle from
+- **What is deployed** (project `aurafit`; close-day and weekly-review redeployed 15/12/2026): the bundle from
   `node supabase/scripts/bundle-functions.mjs` – one minified `index.js` per function (packages/core and
   packages/db inlined, only `zod` / `@supabase/supabase-js` stay external) plus a `deno.json` with those two
   imports. It was uploaded through the Supabase MCP `deploy_edge_function` (entrypoint `index.js`,
   import map `deno.json`, `verify_jwt` as in `config.toml`), because no Supabase CLI login was available.
   Redeploy after changing a function, packages/core or packages/db: rebundle, then upload
-  `supabase/.deploy/<name>/` the same way (or `supabase functions deploy <name> --use-api` once the CLI is
-  logged in).
+  `supabase/.deploy/<name>/`. With the CLI logged in, do **not** run `supabase functions deploy` on the source
+  folders: the hosted bundler cannot resolve the extensionless imports in packages/core and fails with
+  "Module not found …/packages/core/src/nutrition". Instead copy `supabase/.deploy/<name>/` into
+  `<tmp>/supabase/functions/<name>/`, write a `<tmp>/supabase/config.toml` with `[functions.<name>]`
+  `verify_jwt`, `entrypoint = "./functions/<name>/index.js"` and `import_map = "./functions/<name>/deno.json"`,
+  then run `supabase functions deploy <name> --use-api --remote=<ref>` from `<tmp>`.
 
 ### Function contracts
 

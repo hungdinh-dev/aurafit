@@ -1,3 +1,5 @@
+import type { nutrition } from '@aurafit/core';
+
 import { localToday } from '@/features/coach/lib/clock';
 import { useWeighIns } from '@/features/health/api';
 import { useCurrentGoal, useCurrentTargets } from '@/features/nutrition/api';
@@ -13,12 +15,21 @@ export type TdeePrefillState = {
   canSave: boolean;
   /** Signed in (or dev preview) – the screen shows the profile wording, not the public one. */
   signedIn: boolean;
-  /** Still waiting for the first profile / weight / goal fetch. */
+  /** Still waiting for the first profile / weight / goal / target fetch. */
   loading: boolean;
   /** kcal of the target row in effect today, for the "current target" line. */
   currentKcal: number | null;
+  /** The target row in effect today (macro / daily-needs calculators start from it). */
+  currentTargets: CurrentTargets | null;
+  /** Current goal as stored (`recomp` included, unlike `prefill.values.goal`). */
+  goalType: nutrition.GoalType | null;
   today: string;
 };
+
+export type CurrentTargets = { kcal: number; tdeeKcal: number | null; protein_g: number; carb_g: number; fat_g: number };
+
+const GOAL_TYPES: readonly string[] = ['lose_fat', 'maintain', 'gain_muscle', 'recomp'] satisfies nutrition.GoalType[];
+const isGoalType = (v: unknown): v is nutrition.GoalType => typeof v === 'string' && GOAL_TYPES.includes(v);
 
 /** Profile, latest weigh-in, goal and current target for the calculators (empty when signed out). */
 export function useTdeePrefill(): TdeePrefillState {
@@ -30,6 +41,7 @@ export function useTdeePrefill(): TdeePrefillState {
   const goal = useCurrentGoal();
   const targets = useCurrentTargets();
 
+  const current = targets.data?.current ?? null;
   const last = weighIns.data?.length ? weighIns.data[weighIns.data.length - 1] : undefined;
   const prefill = prefillFromProfile({
     profile: profile.data ?? null,
@@ -43,8 +55,18 @@ export function useTdeePrefill(): TdeePrefillState {
     canSave: !!user && isSupabaseConfigured,
     signedIn: !!user || devPreview,
     // `isLoading` (not `isPending`): disabled queries – signed out – stay pending forever.
-    loading: profile.isLoading || weighIns.isLoading || goal.isLoading,
-    currentKcal: targets.data?.current?.kcal ?? null,
+    loading: profile.isLoading || weighIns.isLoading || goal.isLoading || targets.isLoading,
+    currentKcal: current?.kcal ?? null,
+    currentTargets: current
+      ? {
+          kcal: current.kcal,
+          tdeeKcal: current.tdee_kcal,
+          protein_g: current.protein_g,
+          carb_g: current.carb_g,
+          fat_g: current.fat_g,
+        }
+      : null,
+    goalType: isGoalType(goal.data?.goal_type) ? goal.data.goal_type : null,
     today,
   };
 }

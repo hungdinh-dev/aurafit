@@ -104,5 +104,78 @@
     "soundEffects": "Âm thanh hiệu ứng",
     "soundEffectsNote": "Tiếng khi xong một hiệp, hết giờ nghỉ, xong buổi tập, tick việc cần làm, ghi món ăn.",
     "soundTry": "Nghe thử"
+  },
+  "entries": {
+    "notifications": "Thông báo",
+    "notificationsSub": "Hộp thư, loại nhắc, giờ yên lặng",
+    "rest": "Chế độ nghỉ & ẩn số",
+    "restSub": "Nghỉ khi ốm hay đi xa mà không mất streak",
+    "resting": "Đang nghỉ"
+  },
+  "rest": {
+    "title": "Chế độ nghỉ & ẩn số",
+    "lead": "Con số và chuỗi ngày nên giúp bạn, không gây áp lực. Nghỉ hay ẩn số đều không làm mất tiến bộ.",
+    "section": "Chế độ nghỉ · khi ốm, đi xa, bận hay đến kỳ",
+    "reasonLegend": "Lý do · không bắt buộc, chỉ bạn thấy",
+    "reasons": {
+      "sick": "Ốm",
+      "travel": "Du lịch",
+      "busy": "Bận",
+      "period": "Chu kỳ",
+      "other": "Khác"
+    },
+    "duration": "Thời gian",
+    "range": "Hôm nay {{start}} đến hết {{end}}",
+    "rangeToday": "Chỉ hôm nay {{start}}",
+    "days_other": "{{count}} ngày",
+    "fewer": "Bớt 1 ngày",
+    "more": "Thêm 1 ngày",
+    "promises": {
+      "streak_other": "Giữ nguyên streak {{count}} ngày, Aura không tụt",
+      "streakHidden": "Giữ nguyên streak, Aura không tụt",
+      "reminders": "Không có nhắc nhở trong app",
+      "score": "Ngày nghỉ không tính điểm: bỏ buổi tập hay ăn khác kế hoạch đều không sao",
+      "quests": "Nhiệm vụ ngày nghỉ không tính là lỡ, khiên không bị dùng"
+    },
+    "note": "Kết thúc sớm bất cứ lúc nào. Những ngày đã nghỉ vẫn được giữ.",
+    "start_other": "Bật chế độ nghỉ {{count}} ngày",
+    "active": {
+      "a11y": "Đang trong chế độ nghỉ",
+      "title": "Đang nghỉ",
+      "titleReason": "Đang nghỉ · {{reason}}",
+      "summary_other": "{{count}} ngày, đến hết {{end}}",
+      "held_other": "Streak {{count}} ngày đang được giữ",
+      "heldHidden": "Streak đang được giữ",
+      "remindersOff": "Nhắc nhở đang tắt",
+      "noScore": "Ngày nghỉ không tính điểm"
+    },
+    "addDay": "Thêm 1 ngày",
+    "endEarly": "Kết thúc sớm",
+    "endTitle": "Kết thúc chế độ nghỉ?",
+    "endBody": "Từ hôm nay, ngày lại được tính điểm như bình thường. Những ngày đã nghỉ vẫn được giữ.",
+    "endConfirm": "Kết thúc",
+    "started_other": "Đã bật chế độ nghỉ {{count}} ngày. Nghỉ ngơi tốt nhé.",
+    "ended": "Đã kết thúc nghỉ. Hôm nay lại tính như bình thường.",
+    "error": "Chưa lưu được. Thử lại sau.",
+    "signedOut": "Đăng nhập để dùng chế độ nghỉ."
+  },
+  "hide": {
+    "section": "Ẩn số",
+    "numbers": "Ẩn kcal và cân nặng",
+    "numbersSub": "Hôm nay và Nhật ký chỉ còn chất lượng bữa và thói quen",
+    "scores": "Ẩn streak, điểm và Aura",
+    "scoresSub": "Vẫn được khen và nhắc, chỉ không hiện con số",
+    "previewA11y": "Xem trước một bữa trong Nhật ký",
+    "previewMeal": "Cơm gà xối mỡ",
+    "previewMeta": "Bữa trưa · 12:20",
+    "previewMetaHidden": "Bữa trưa · có thể thêm rau",
+    "previewKcal": "{{kcal}} kcal",
+    "previewDay": "Cả ngày {{eaten}}/{{target}}",
+    "previewTag": "Đủ đạm"
+  },
+  "support": {
+    "title": "Thấy nặng nề với chuyện ăn uống?",
+    "body": "Nếu bạn hay lo từng calo, bỏ bữa, ăn mất kiểm soát hoặc thấy tội lỗi sau khi ăn, hãy nói chuyện với bác sĩ, chuyên gia dinh dưỡng hoặc chuyên gia tâm lý. Khi thấy không an toàn, gọi số cấp cứu nơi bạn ở.",
+    "link": "Tìm nguồn hỗ trợ"
   }
 }

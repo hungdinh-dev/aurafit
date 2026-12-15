@@ -7,7 +7,8 @@
     "today": "Today",
     "diary": "Diary",
     "train": "Train",
-    "me": "Me"
+    "me": "Me",
+    "handbook": "Handbook"
   },
   "actions": {
     "continue": "Continue",

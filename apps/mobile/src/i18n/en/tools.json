@@ -1,7 +1,7 @@
 {
   "entry": {
     "title": "Calculators",
-    "subtitle": "TDEE · BMR · roadmap"
+    "subtitle": "TDEE · BMI · macros · water"
   },
   "hub": {
     "title": "Calculators",
@@ -13,6 +13,7 @@
     "profileMissing": "Your profile is missing some measurements – the calculator uses sample values you can edit.",
     "sections": {
       "energy": "Energy & body",
+      "nutrition": "Nutrition",
       "training": "Training"
     },
     "tools": {
@@ -20,6 +21,30 @@
         "title": "TDEE & BMR",
         "sub": "Calories per day, roadmap to your goal",
         "value": "Your TDEE: {{kcal}} kcal"
+      },
+      "body": {
+        "title": "Body indices",
+        "sub": "Asian BMI, body fat, healthy weight",
+        "value": "BMI {{bmi}} · {{category}}",
+        "valueBf": "BMI {{bmi}} · body fat {{bf}} %"
+      },
+      "macro": {
+        "title": "Macros",
+        "sub": "Split protein, carbs and fat",
+        "value": "{{kcal}} kcal · P {{p}} · C {{c}} · F {{f}} g"
+      },
+      "water": {
+        "title": "Water · protein · fiber",
+        "sub": "Daily needs by body weight",
+        "value": "Water {{l}} L · protein {{p}} g · fiber {{f}} g"
+      },
+      "mealplan": {
+        "title": "Weekly meal plan",
+        "sub": "Meals that fit your targets, swaps, grocery list"
+      },
+      "recipes": {
+        "title": "Recipes",
+        "sub": "Vietnamese home dishes with kcal and protein"
       },
       "plates": {
         "title": "Plates",
@@ -223,5 +248,255 @@
     "goalPace": "{{goal}} · {{pace}} ({{kg}} kg/week)",
     "applied": "Target set to {{kcal}} kcal/day.",
     "applyError": "Couldn't save the target. Please try again."
+  },
+  "macro": {
+    "docTitle": "Macro calculator",
+    "title": "Macros",
+    "lead": "Split your calories into protein, carbs and fat.",
+    "kcalCaption": "Target energy",
+    "kcalValue": "{{kcal}} kcal",
+    "kcalDec": "Decrease by {{step}} kcal",
+    "kcalInc": "Increase by {{step}} kcal",
+    "kcalBelow": "TDEE {{tdee}} · {{kcal}} kcal/day deficit",
+    "kcalAbove": "TDEE {{tdee}} · {{kcal}} kcal/day surplus",
+    "kcalEqual": "Equal to TDEE {{tdee}} · maintain",
+    "sourceTarget": "Your current daily target",
+    "sourceProfile": "From your profile",
+    "sourceExample": "Sample values",
+    "toTdee": "Calculate TDEE",
+    "weight": "Weight",
+    "presetTitle": "Split",
+    "presets": {
+      "balanced": {
+        "name": "Balanced",
+        "desc": "Protein {{gkg}} g/kg · fat {{fat}} % of kcal · suits maintaining."
+      },
+      "high_protein": {
+        "name": "High protein",
+        "desc": "Protein {{gkg}} g/kg · fat {{fat}} % of kcal · suits fat loss, the same as the app’s fat-loss target."
+      },
+      "low_carb": {
+        "name": "Low carb",
+        "desc": "Protein {{gkg}} g/kg · fat {{fat}} % of kcal · carbs about 25 %."
+      },
+      "keto": {
+        "name": "Keto",
+        "desc": "Carbs {{carb}} g (keto ≤ {{max}} g) · protein 1.6 g/kg · fat fills the rest."
+      },
+      "custom": {
+        "name": "Custom",
+        "desc": "Set protein and fat % yourself below."
+      }
+    },
+    "proteinNote": "{{gkg}} g/kg · {{g}} g",
+    "proteinA11y": "Protein, grams per kg",
+    "proteinDec": "Decrease protein by 0.1 g/kg",
+    "proteinInc": "Increase protein by 0.1 g/kg",
+    "proteinGuide": "Maintain 1.2–1.6 g/kg · fat loss 1.8–2.2 g/kg · muscle gain 1.6–2.2 g/kg",
+    "fatNote": "{{g}} g · minimum {{min}} g",
+    "fatAtMin": "At the minimum of {{g}} g (0.6 g/kg)",
+    "fatKeto": "What protein and carbs leave · {{g}} g",
+    "fatA11y": "Fat, percent of energy",
+    "fatDec": "Decrease fat by 5 %",
+    "fatInc": "Increase fat by 5 %",
+    "carbNote": "What protein and fat leave",
+    "carbKeto": "Keto: {{carb}} g, at most {{max}} g/day",
+    "short": "Not enough energy for protein and the minimum fat. Raise kcal or lower protein.",
+    "dayTitle": "Per day",
+    "unitLabel": "Unit",
+    "unitG": "Show grams",
+    "unitPct": "Show percent",
+    "itemSub": "{{kcal}} kcal · {{other}} · {{gkg}} g/kg",
+    "mealTitle": "Per meal",
+    "mealSub": "Split evenly, per meal",
+    "mealsLabel": "Meals",
+    "mealsA11y_one": "{{count}} meal",
+    "mealsA11y_other": "{{count}} meals",
+    "fatShort": "Fat",
+    "footnote": "Protein 4 kcal/g · carbs 4 kcal/g · fat 9 kcal/g. Fat is the larger of the % of kcal and 0.6 g/kg. Keto keeps carbs ≤ 50 g/day. Based on a weight of {{kg}} kg.",
+    "capped": "BMI above 25: protein and fat use {{kg}} kg (your weight at BMI 25), like the app’s daily targets.",
+    "kcalUnit": "kcal",
+    "kcalLine": "{{source}} · {{note}}"
+  },
+  "body": {
+    "docTitle": "Body indices",
+    "title": "Body indices",
+    "lead": "BMI, body fat and a healthy weight range.",
+    "tabs": {
+      "bmi": "BMI",
+      "bodyfat": "Body fat",
+      "ideal": "Healthy weight"
+    },
+    "fields": {
+      "heightCm": "Height",
+      "weightKg": "Weight",
+      "neckCm": "Neck",
+      "waistCm": "Waist",
+      "hipCm": "Hip"
+    },
+    "range": "Must be between {{min}} and {{max}} {{unit}}.",
+    "prefillMissing": "Your profile is missing some measurements – the calculator uses sample values you can edit.",
+    "signedOut": "Using sample values. Everything is calculated on your device and sent nowhere.",
+    "bmi": {
+      "caption": "Your BMI",
+      "a11y": "BMI {{bmi}}, {{category}}",
+      "categories": {
+        "underweight": "Underweight",
+        "normal": "Normal",
+        "overweight": "Overweight",
+        "obese": "Obese"
+      },
+      "ranges": {
+        "underweight": "below 18.5",
+        "normal": "18.5 – 22.9",
+        "overweight": "23 – 24.9",
+        "obese": "25 and above"
+      },
+      "scaleNote": "Asia-Pacific cut-offs (WHO, 2000): lower than the international 25 / 30 because Asian people face diabetes and heart risks at a lower BMI. WHO (2004) also uses 23 and 27.5 as action points for Asian populations.",
+      "normalRange": "At {{h}} cm, a normal BMI means {{min}}–{{max}} kg.",
+      "limitTitle": "BMI does not tell muscle from fat",
+      "limitBody": "Muscular lifters can be rated overweight with little fat. Thin people with little muscle can still carry a lot of fat. Look at body fat and waist too.",
+      "toBodyFat": "Estimate body fat with a tape measure"
+    },
+    "bf": {
+      "figureA11y": "Where to measure: 1 neck, 2 waist, 3 hip",
+      "neck": "1 · Neck",
+      "neckHow": "Just below the Adam’s apple",
+      "waist": "2 · Waist",
+      "waistHowMale": "At the navel",
+      "waistHowFemale": "At the narrowest point",
+      "hip": "3 · Hip",
+      "hipHowMale": "Only needed for women",
+      "hipHowFemale": "At the widest point of the buttocks",
+      "tapeTip": "Tape on bare skin, not tight, breathe out normally.",
+      "waistFromLog": "Waist from your reading on {{date}}.",
+      "caption": "Estimated body fat · US Navy",
+      "a11y": "Estimated body fat {{pct}} %, {{category}}",
+      "categories": {
+        "essential": "Essential",
+        "athlete": "Athlete",
+        "fitness": "Fit",
+        "average": "Average",
+        "high": "High"
+      },
+      "scale": {
+        "male": "Men: 14–17 % fit · 18–24 % average · 25 % and above is high",
+        "female": "Women: 21–24 % fit · 25–31 % average · 32 % and above is high"
+      },
+      "lean": "Lean mass",
+      "fat": "Fat mass",
+      "invalid": "These measurements don’t work: the waist (plus hip for women) must be larger than the neck, and the result must fall within 2–60 %.",
+      "footnote": "The US Navy formula (Hodgdon & Beckett, in cm) is an estimate, off by about ±3–4 %. Measure in the morning, 2–3 times and take the average. Categories from the ACE reference chart.",
+      "pct": "{{pct}} %"
+    },
+    "whtr": {
+      "title": "Waist / height",
+      "sub": "Keep it under 0.5: waist less than half your height",
+      "bands": {
+        "healthy": "Good",
+        "increased": "Reduce your waist",
+        "high": "High risk"
+      }
+    },
+    "ideal": {
+      "caption": "Healthy weight range",
+      "note": "BMI 18.5–22.9 at {{h}} cm (Asian standard)",
+      "me": "You {{kg}} kg",
+      "above": "About {{kg}} kg above the upper end",
+      "below": "About {{kg}} kg below the lower end",
+      "inside": "You are within the healthy range",
+      "bfTitle": "By body fat",
+      "bfIntro": "Keep your {{lean}} kg lean mass (from the body fat tab: {{bf}} %) and bring fat down to the target.",
+      "target": "Target body fat",
+      "targetDec": "Decrease target body fat by 1 %",
+      "targetInc": "Increase target body fat by 1 %",
+      "weightAt": "Matching weight",
+      "leanNote": "A guide only: losing weight usually costs some lean mass too.",
+      "needBf": "Enter valid measurements on the body fat tab to get a weight for a target body fat.",
+      "toBodyFat": "Edit tape measurements",
+      "footnote": "A reference range for adults; not for children, pregnant women or professional athletes. For people who lift, body-fat targets are usually closer to reality than BMI.",
+      "rangeValue": "{{min}} – {{max}}",
+      "weightValue": "≈ {{kg}} kg"
+    },
+    "disclaimer": "Results are estimates and do not replace a diagnosis or medical advice."
+  },
+  "water": {
+    "docTitle": "Water, protein, fiber",
+    "title": "Water, protein, fiber",
+    "lead": "Daily targets from your weight and energy. Tap a tile to see how it’s worked out.",
+    "tabs": {
+      "water": "Water",
+      "protein": "Protein",
+      "fiber": "Fiber"
+    },
+    "units": {
+      "liters": "L",
+      "grams": "g",
+      "gPerDay": "g/day"
+    },
+    "kcal": "Energy",
+    "kcalRange": "Energy must be between {{min}} and {{max}} kcal.",
+    "water": {
+      "noExercise": "None",
+      "hours": "{{h}} h",
+      "a11y_one": "{{l}} liters a day, about {{count}} glass of 250 ml",
+      "a11y_other": "{{l}} liters a day, about {{count}} glasses of 250 ml",
+      "glasses_one": "≈ {{count}} glass of 250 ml",
+      "glasses_other": "≈ {{count}} glasses of 250 ml",
+      "formula": "35 ml × {{w}} kg ≈ {{base}} ml · exercise +{{exercise}} ml · weather +{{heat}} ml = {{total}} ml",
+      "exercise": "Exercise per day",
+      "exerciseSub": "+{{ml}} ml per hour",
+      "exerciseDec": "Decrease exercise by 30 minutes",
+      "exerciseInc": "Increase exercise by 30 minutes",
+      "climate": "Weather",
+      "climates": {
+        "normal": "Normal",
+        "hot": "Hot",
+        "very_hot": "Very hot"
+      },
+      "climateNote": "Hot: above 30 °C or sweating a lot (+{{hot}} ml). Very hot: working outdoors (+{{veryHot}} ml).",
+      "why": "This is what to drink, the same target as on Today (35 ml/kg, kept within 1.5–4 liters). For reference, EFSA puts total water needs at 2.0 L (women) / 2.5 L (men) a day including water from food. When exercising, drink to replace sweat and no more than 1 liter an hour.",
+      "reminders": "Set water reminders"
+    },
+    "protein": {
+      "goalLabel": "Goal",
+      "a11y": "{{low}} to {{high}} grams a day, {{g}} grams suggested",
+      "note": "{{low}}–{{high}} g/kg · suggested {{g}} g ({{gkg}} g/kg, as in your daily targets), over {{meals}} meals ≈ {{meal}} g",
+      "capped": "BMI above 25: based on {{kg}} kg (your weight at BMI 25), like the app’s daily targets.",
+      "foodsTitle": "About 30 g of protein is in",
+      "foods": {
+        "tilapia": {
+          "name": "Tilapia",
+          "amount": "150 g raw"
+        },
+        "chicken": {
+          "name": "Boiled chicken breast, skinless",
+          "amount": "100 g cooked"
+        },
+        "tofu": {
+          "name": "Tofu",
+          "amount": "280 g"
+        },
+        "eggs": {
+          "name": "Chicken eggs",
+          "amount": "5 eggs"
+        }
+      },
+      "kcal": "≈ {{kcal}} kcal",
+      "foodsNote": "Shorter bar = fewer kcal for the same 30 g of protein. Approximate values; cooking changes them.",
+      "range": "{{low}}–{{high}}"
+    },
+    "fiber": {
+      "note": "{{per}} g per 1,000 kcal × {{kcal}} kcal (US Institute of Medicine). Increase slowly and drink enough water to keep your gut comfortable.",
+      "foods": {
+        "guava": "Guava 100 g ≈ 5 g",
+        "blackBeans": "Cooked black beans 100 g ≈ 9 g",
+        "sweetPotato": "Sweet potato 150 g ≈ 4 g",
+        "waterSpinach": "Boiled water spinach 200 g ≈ 4 g",
+        "oats": "Oats 40 g ≈ 4 g"
+      },
+      "why": "Fiber keeps you full longer, slows the rise in blood sugar and keeps digestion regular. Favor vegetables, beans, tubers and whole fruit over juice."
+    },
+    "disclaimer": "Results are estimates for healthy people and do not replace medical advice. People with kidney or heart disease, or on diuretics, should ask a doctor about water and protein."
   }
 }

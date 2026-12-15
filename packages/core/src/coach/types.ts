@@ -55,6 +55,11 @@ export interface DayRecord {
   strengthTrendPct: number | null;
   /** 0–100 body progress score of that day (see `bodyProgressScore`), if known. */
   bodyProgressScore: number | null;
+  /**
+   * COA-09: the day fell inside a rest-mode period. Kept in history for the record, but left out of
+   * stats / Aura, boss picking and perfect weeks, so a sick week neither helps nor hurts.
+   */
+  restMode?: boolean;
 }
 
 export interface ShieldLedgerEntry {

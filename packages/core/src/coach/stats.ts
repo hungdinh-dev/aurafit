@@ -67,10 +67,10 @@ function weightOf(record: DayRecord, asOf: string, halfLife: number): number {
   return 0.5 ** (diffDays(record.localDate, asOf) / halfLife);
 }
 
-/** Records within the 30-day window ending at `asOf` (inclusive). */
+/** Records within the 30-day window ending at `asOf` (inclusive). Rest-mode days (COA-09) are skipped. */
 export function windowRecords(history: readonly DayRecord[], asOf: string): DayRecord[] {
   const from = addDays(asOf, -(STAT_WINDOW_DAYS - 1));
-  return history.filter((r) => r.localDate >= from && r.localDate <= asOf);
+  return history.filter((r) => r.localDate >= from && r.localDate <= asOf && !r.restMode);
 }
 
 export function computeHardStats(history: readonly DayRecord[], asOf: string, strictness: Strictness): HardStats {

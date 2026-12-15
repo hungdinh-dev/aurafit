@@ -104,5 +104,84 @@
     "soundEffects": "Sound effects",
     "soundEffectsNote": "A sound when you finish a set, rest is over, a workout ends, you tick a task or log a meal.",
     "soundTry": "Play a sample"
+  },
+  "entries": {
+    "notifications": "Notifications",
+    "notificationsSub": "Inbox, reminder types, quiet hours",
+    "rest": "Rest mode & hide numbers",
+    "restSub": "Take a break when sick or travelling without losing your streak",
+    "resting": "Resting"
+  },
+  "rest": {
+    "title": "Rest mode & hide numbers",
+    "lead": "Numbers and streaks should help you, not stress you. Resting or hiding numbers never costs you progress.",
+    "section": "Rest mode · when you're sick, travelling, busy or on your period",
+    "reasonLegend": "Reason · optional, only you see it",
+    "reasons": {
+      "sick": "Sick",
+      "travel": "Travel",
+      "busy": "Busy",
+      "period": "Period",
+      "other": "Other"
+    },
+    "duration": "Length",
+    "range": "Today {{start}} through {{end}}",
+    "rangeToday": "Just today {{start}}",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "fewer": "One day less",
+    "more": "One day more",
+    "promises": {
+      "streak_one": "Your {{count}}-day streak is kept, Aura doesn’t drop",
+      "streak_other": "Your {{count}}-day streak is kept, Aura doesn’t drop",
+      "streakHidden": "Your streak is kept, Aura doesn’t drop",
+      "reminders": "No in-app reminders",
+      "score": "Rest days aren’t scored: skipping a workout or eating off-plan is fine",
+      "quests": "Quests on rest days don’t count as missed, no shield is used"
+    },
+    "note": "End early anytime. Days you already rested stay kept.",
+    "start_one": "Start rest mode for {{count}} day",
+    "start_other": "Start rest mode for {{count}} days",
+    "active": {
+      "a11y": "Rest mode is on",
+      "title": "Resting",
+      "titleReason": "Resting · {{reason}}",
+      "summary_one": "{{count}} day, through {{end}}",
+      "summary_other": "{{count}} days, through {{end}}",
+      "held_one": "Your {{count}}-day streak is on hold",
+      "held_other": "Your {{count}}-day streak is on hold",
+      "heldHidden": "Your streak is on hold",
+      "remindersOff": "Reminders are off",
+      "noScore": "Rest days aren’t scored"
+    },
+    "addDay": "Add 1 day",
+    "endEarly": "End early",
+    "endTitle": "End rest mode?",
+    "endBody": "From today, days are scored as usual again. Days you already rested stay kept.",
+    "endConfirm": "End",
+    "started_one": "Rest mode is on for {{count}} day. Rest well.",
+    "started_other": "Rest mode is on for {{count}} days. Rest well.",
+    "ended": "Rest mode ended. Today counts as usual.",
+    "error": "Couldn't save. Please try again later.",
+    "signedOut": "Sign in to use rest mode."
+  },
+  "hide": {
+    "section": "Hide numbers",
+    "numbers": "Hide kcal and weight",
+    "numbersSub": "Today and the Diary show meal quality and habits only",
+    "scores": "Hide streak, points and Aura",
+    "scoresSub": "You still get praise and reminders, just without the numbers",
+    "previewA11y": "Preview of a meal in the Diary",
+    "previewMeal": "Chicken rice",
+    "previewMeta": "Lunch · 12:20",
+    "previewMetaHidden": "Lunch · could add some veggies",
+    "previewKcal": "{{kcal}} kcal",
+    "previewDay": "Day {{eaten}}/{{target}}",
+    "previewTag": "Protein met"
+  },
+  "support": {
+    "title": "Feeling weighed down by food?",
+    "body": "If you often worry about every calorie, skip meals, lose control when eating or feel guilty afterwards, talk to a doctor, a dietitian or a mental health professional. If you don't feel safe, call your local emergency number.",
+    "link": "Find support"
   }
 }

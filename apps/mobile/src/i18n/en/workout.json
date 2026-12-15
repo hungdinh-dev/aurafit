@@ -1352,5 +1352,265 @@
         "link": "Log weight"
       }
     }
+  },
+  "calendar": {
+    "monthButton": "Month",
+    "weekA11y": "Days of the week, tap to see and change",
+    "weekMeta": "Week {{week}}/{{total}} · {{split}}",
+    "dayLabel": "{{weekday}} {{date}}",
+    "none": "Outside the program",
+    "undone": "Change undone",
+    "undoError": "Could not undo. Please try again.",
+    "weekdayLong": {
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday",
+      "7": "Sunday"
+    },
+    "weekdayEvery": {
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday",
+      "7": "Sunday"
+    },
+    "focus": {
+      "upper": "Upper body",
+      "lower": "Lower body",
+      "full": "Full body"
+    },
+    "tag": {
+      "upper": "Upper",
+      "lower": "Lower",
+      "full": "Full",
+      "rest": "Rest",
+      "missed": "Missed",
+      "done": "Done"
+    },
+    "sport": {
+      "football": "Football",
+      "badminton": "Badminton",
+      "pickleball": "Pickleball",
+      "tennis": "Tennis",
+      "running": "Running",
+      "swimming": "Swimming",
+      "cycling": "Cycling",
+      "basketball": "Basketball",
+      "other": "Other sport",
+      "mobility": "Light cardio and stretching"
+    },
+    "sportTag": {
+      "football": "Ball",
+      "badminton": "Badm.",
+      "pickleball": "Pickle",
+      "tennis": "Tennis",
+      "running": "Run",
+      "swimming": "Swim",
+      "cycling": "Bike",
+      "basketball": "Hoops",
+      "other": "Other",
+      "mobility": "Stretch"
+    },
+    "intensity": {
+      "light": "light",
+      "moderate": "moderate",
+      "hard": "hard"
+    },
+    "intensityLabel": {
+      "light": "Light",
+      "moderate": "Medium",
+      "hard": "Hard"
+    },
+    "badge": {
+      "today": "Today",
+      "upcoming": "Upcoming",
+      "done": "Done",
+      "missed": "Missed",
+      "changed": "Changed",
+      "deload": "Deload",
+      "fixed": "Weekly"
+    },
+    "sub": {
+      "planned": "{{exercises}} exercises · {{sets}} sets · about {{minutes}} min",
+      "done": "Trained · {{exercises}} exercises · {{sets}} sets",
+      "missed": "No workout logged",
+      "lighter": "Lighter: 1 set less per exercise",
+      "sport": "{{minutes}} min · {{intensity}} intensity",
+      "every": "every {{weekday}}",
+      "rest": "Recovery day",
+      "range": "The program runs from {{from}} to {{to}}",
+      "insteadOf": "Instead of {{name}}"
+    },
+    "body": {
+      "alsoSport": "{{sport}} the same day ({{minutes}} min).",
+      "sportMuscles": "This sport works: {{muscles}}. Not added to your lifting volume.",
+      "restNext": "A match, a busy day or a session to make up? Change the day and the program rearranges itself.",
+      "restPast": "A light 20–30 minute walk if you like."
+    },
+    "actions": {
+      "change": "Change",
+      "changeDay": "Change this day",
+      "edit": "Edit",
+      "undo": "Undo",
+      "summary": "View summary",
+      "logPast": "Log this session",
+      "addOrMove": "Add an activity or move a session",
+      "editSport": "Edit weekly sport"
+    },
+    "a11y": {
+      "none": "nothing planned",
+      "done": "done",
+      "missed": "missed",
+      "today": "today",
+      "upcoming": "upcoming",
+      "changed": "changed"
+    },
+    "fixed": {
+      "title": "Weekly sports",
+      "add": "Add a weekly sport",
+      "empty": "For example football every Thursday: the app plans your sessions around it.",
+      "row": "Every {{weekday}} · {{minutes}} min · {{intensity}}"
+    },
+    "month": {
+      "title": "Training calendar",
+      "label": "{{monthName}} {{year}}",
+      "meta": "{{split}} · {{from}} – {{to}}",
+      "atWeek": "now in week {{week}}/{{total}}",
+      "prev": "Previous month",
+      "next": "Next month",
+      "today": "Today"
+    },
+    "legend": {
+      "title": "Legend",
+      "sport": "Sport",
+      "solid": "Solid: done · light: upcoming"
+    },
+    "summary": {
+      "done": "Lifting sessions done",
+      "sport": "Sport sessions",
+      "missed": "Missed",
+      "a11y": "{{month}}: {{done}} of {{total}} lifting sessions done, {{sport}} sport sessions, {{missed}} missed"
+    }
+  },
+  "dayChange": {
+    "title": "Change {{day}}",
+    "current": "Planned: {{name}}",
+    "currentRest": "Planned: rest day",
+    "hasOverride": "This day was already changed; saving replaces that change.",
+    "reasonsLabel": "That day you…",
+    "reason": {
+      "sport": "Play a sport",
+      "busy": "Are busy or away",
+      "sick": "Feel tired or ill",
+      "swap": "Want another session"
+    },
+    "sportLabel": "Sport",
+    "duration": "Duration",
+    "minutes": "{{value}} min",
+    "less": "Less",
+    "more": "More",
+    "intensity": "Intensity",
+    "intensityNote": {
+      "light": "Light: just for fun, few sprints.",
+      "moderate": "Medium: steady play, some fast running.",
+      "hard": "Hard: a real match, sprints and constant changes of direction."
+    },
+    "repeat": "Repeat every {{weekday}}",
+    "repeatHint": "Later weeks plan your sessions around it",
+    "busy": {
+      "days": "Busy for",
+      "value_one": "{{count}} day",
+      "value_other": "{{count}} days",
+      "one": "Only {{from}}.",
+      "range": "From {{from}} to {{to}}.",
+      "sessions_one": "{{count}} session in this period; next you choose to push back, move or skip it.",
+      "sessions_other": "{{count}} sessions in this period; next you choose to push back, move or skip them.",
+      "none": "No sessions in this period."
+    },
+    "sick": {
+      "tired": "A bit tired",
+      "tiredNote": "Still train, but lighter: fewer sets, further from failure",
+      "ill": "Ill, need rest",
+      "illNote": "Skip that day; the next sessions move back"
+    },
+    "swap": {
+      "label": "Session to train instead",
+      "from": "The session of {{day}}; the two swap places",
+      "recent": "You trained {{name}} the day before, better avoid",
+      "mobilityNote": "Recovery · 20–30 min; that day’s session moves to the next training day",
+      "restNote": "{{name}} moves to the next training day",
+      "restNoteNone": "Keep the rest day"
+    },
+    "next": "See suggestion"
+  },
+  "dayPlan": {
+    "title": "Handle {{name}}",
+    "sportLine": "{{sport}} · {{minutes}} min · {{intensity}}",
+    "sameDay": "{{day}} · same day as {{name}}",
+    "noSessionDay": "{{day}} · rest day",
+    "busyLine_one": "Busy for {{count}} day",
+    "busyLine_other": "Busy for {{count}} days",
+    "swapLine": "Train {{to}} instead of {{name}}",
+    "musclesLabel": "Muscles worked hard",
+    "explain": {
+      "high": "This much {{sport}} is close to a full session for the muscles of {{name}}. Training them the same day or the day after risks overload.",
+      "medium": "{{sport}} works many muscles of {{name}}. A day between the two lets them recover.",
+      "low": "An easy game, so {{name}} still works – just with fewer sets.",
+      "different": "{{sport}} mostly works other muscles than {{name}}.",
+      "unknown": "The muscles this sport works are not known, so the suggestion follows the intensity.",
+      "noSession": "No session that day. {{sport}} is added to the calendar.",
+      "nextDay": "The next day’s {{name}} works the same muscles; consider training lighter."
+    },
+    "recoveryLink": "View recovery map",
+    "optionsLabel": "Choose what to do",
+    "recommended": "Suggested",
+    "option": {
+      "replaceSport": "Replace the session with {{sport}}",
+      "replaceSportDesc": "Skip {{name}}. {{sport}} goes on the calendar instead.",
+      "replace": "Skip this session",
+      "replaceDesc": "Skip {{name}}; the other sessions keep their days.",
+      "shift": "Push back 1 session",
+      "shiftDesc": "{{name}} moves to {{to}}, later sessions move back too. The program gets 1 session longer.",
+      "shiftDescNext": "{{name}} moves to the next training day, later sessions move back too.",
+      "lighter": "Keep it, train lighter",
+      "lighterDesc": "1 set less per exercise, further from failure. Good when just a bit tired.",
+      "lighterSportDesc": "1 set less per exercise, further from failure. Good for an easy game.",
+      "keep": "Keep the session as planned",
+      "keepDesc": "{{sport}} still goes on the calendar.",
+      "move": "Move to a free day",
+      "moveDesc": "Pick a rest day in the next 7 days."
+    },
+    "moveTo": "Move to",
+    "noFreeDay": "No free day in the next 7 days.",
+    "previewTitle": "Next 7 days after the change",
+    "previewNote": "Orange borders mark days that differ from the plan.",
+    "undoHint": "You can change or undo this any time in the month calendar.",
+    "save": "Save change",
+    "saved": "Schedule change saved",
+    "saveError": "Could not save. Please try again.",
+    "notSignedIn": "Sign in to change your training schedule."
+  },
+  "recurring": {
+    "titleAdd": "Add a weekly sport",
+    "titleEdit": "Edit weekly sport",
+    "weekday": "Day of the week",
+    "handling": "When it falls on {{name}} every {{weekday}}",
+    "handlingNone": "If a session is planned on {{weekday}}",
+    "replaceDesc": "Skip {{name}} that day; the sport counts as the day’s training.",
+    "replaceDescAny": "Skip the session that day; the sport counts as the day’s training.",
+    "shiftDesc": "{{name}} moves to the next training day each week; the program gets longer.",
+    "shiftDescAny": "That day’s session moves to the next training day each week; the program gets longer.",
+    "save": "Save",
+    "saved": "Weekly sport saved",
+    "stop": "Stop this sport",
+    "stopTitle": "Stop {{sport}}?",
+    "stopMessage": "Coming weeks are no longer planned around it. Past weeks keep it.",
+    "stopped": "Weekly sport stopped",
+    "cancel": "Cancel"
   }
 }

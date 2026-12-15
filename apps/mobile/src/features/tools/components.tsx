@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, TextInput, View, type LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Line, Polygon, Polyline } from 'react-native-svg';
+import Svg, { Circle, Line, Polygon, Polyline } from 'react-native-svg';
 
 import {
   Card,
@@ -459,6 +459,126 @@ export function ActionBar({ caption, value, children }: { caption: string; value
   );
 }
 
+
+// ---------------------------------------------------------------------------------------------
+// Calculator pieces (CalcMacro / CalcBody / CalcWater)
+
+/** Small colour dot of a legend (never the only carrier of meaning – always next to a label). */
+export function Dot({ color, size = 10 }: { color: string; size?: number }) {
+  return <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color }} />;
+}
+
+/** Rounded label with a colour dot (BMI / body-fat category). */
+export function CategoryPill({ label, color }: { label: string; color?: string }) {
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.pill, { backgroundColor: colors.fill }]}>
+      {color ? <Dot color={color} /> : null}
+      <Text variant="footnote" weight="600">
+        {label}
+      </Text>
+    </View>
+  );
+}
+
+/** Row with a title (and caption) on the left and a control or value on the right. */
+export function ValueRow({
+  title,
+  subtitle,
+  dot,
+  trailing,
+  first,
+}: {
+  title: string;
+  subtitle?: string;
+  dot?: string;
+  trailing?: React.ReactNode;
+  first?: boolean;
+}) {
+  const { colors } = useTheme();
+  return (
+    <View
+      style={[
+        styles.valueRow,
+        { borderTopColor: colors.separator, borderTopWidth: first ? 0 : StyleSheet.hairlineWidth },
+      ]}>
+      <View style={styles.flex}>
+        <View style={styles.macroName}>
+          {dot ? <Dot color={dot} /> : null}
+          <Text variant="body">{title}</Text>
+        </View>
+        {subtitle ? (
+          <Text variant="footnote" color="secondary">
+            {subtitle}
+          </Text>
+        ) : null}
+      </View>
+      {trailing}
+    </View>
+  );
+}
+
+const DONUT_SIZE = 128;
+const DONUT_STROKE = 16;
+
+/**
+ * Energy split ring (CalcMacro mockup): one arc per macro in its data colour, kcal in the middle.
+ * One image for screen readers (`accessibilityLabel` says the shares in words).
+ */
+export function Donut({
+  parts,
+  center,
+  centerUnit,
+  accessibilityLabel,
+}: {
+  parts: readonly { value: number; color: string }[];
+  center: string;
+  centerUnit: string;
+  accessibilityLabel: string;
+}) {
+  const { colors } = useTheme();
+  const r = (DONUT_SIZE - DONUT_STROKE) / 2;
+  const circumference = 2 * Math.PI * r;
+  const total = parts.reduce((sum, p) => sum + p.value, 0) || 1;
+  const arcs = parts.map((p, i) => {
+    const length = (p.value / total) * circumference;
+    const before = parts.slice(0, i).reduce((sum, q) => sum + (q.value / total) * circumference, 0);
+    const gap = length > 4 ? 2.5 : 0;
+    return { color: p.color, dash: `${Math.max(0, length - gap)} ${circumference}`, offset: -before };
+  });
+  return (
+    <View
+      style={styles.donut}
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={accessibilityLabel}>
+      <Svg width={DONUT_SIZE} height={DONUT_SIZE}>
+        <Circle cx={DONUT_SIZE / 2} cy={DONUT_SIZE / 2} r={r} fill="none" stroke={colors.fill} strokeWidth={DONUT_STROKE} />
+        {arcs.map((a, i) => (
+          <Circle
+            key={i}
+            cx={DONUT_SIZE / 2}
+            cy={DONUT_SIZE / 2}
+            r={r}
+            fill="none"
+            stroke={a.color}
+            strokeWidth={DONUT_STROKE}
+            strokeDasharray={a.dash}
+            strokeDashoffset={a.offset}
+            transform={`rotate(-90 ${DONUT_SIZE / 2} ${DONUT_SIZE / 2})`}
+          />
+        ))}
+      </Svg>
+      <View style={styles.donutCenter} pointerEvents="none">
+        <Text variant="headline">{center}</Text>
+        <Text variant="caption" color="secondary">
+          {centerUnit}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   // 2 × 44 pt buttons + input + unit + padding need ~236 pt: narrower cards wrap to their own row instead of overlapping.
@@ -492,6 +612,10 @@ const styles = StyleSheet.create({
   swatch: { width: 10, height: 10, borderRadius: 3 },
   chart: { gap: spacing.xs },
   chartAxis: { flexDirection: 'row', justifyContent: 'space-between' },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: spacing.md, minHeight: 32, borderRadius: radii.pill },
+  valueRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 60, paddingVertical: spacing.sm },
+  donut: { width: DONUT_SIZE, height: DONUT_SIZE },
+  donutCenter: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   barWrap: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: spacing.gutter },
   bar: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderRadius: radii.group },
 });

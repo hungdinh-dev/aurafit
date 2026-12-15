@@ -107,10 +107,10 @@ export function bossReward(code: BossCode): BossReward {
   return { shieldFragments: 1, accessoryCode: `accessory_${code}`, badgeCode: `boss_${code}` };
 }
 
-/** Records of the week before `weekStartDate` (Mon–Sun). */
+/** Records of the week before `weekStartDate` (Mon–Sun), without rest-mode days (COA-09). */
 export function previousWeekRecords(history: readonly DayRecord[], weekStartDate: string): DayRecord[] {
   const from = addDays(weekStartDate, -7);
-  return history.filter((r) => r.localDate >= from && r.localDate < weekStartDate);
+  return history.filter((r) => r.localDate >= from && r.localDate < weekStartDate && !r.restMode);
 }
 
 /** Pick the boss for the week: lowest last-week success rate; ties / no data → catalogue order. */

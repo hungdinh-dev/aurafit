@@ -7,10 +7,12 @@
 import { time, workout } from '@aurafit/core';
 import { useMemo } from 'react';
 
+import { useTrainingCalendar } from '@/features/workout/calendar/useTrainingCalendar';
 import { useActiveProgram, useGymProfile, useWorkoutSessions, type PlanSession } from '@/features/workout/api';
 import { adaptSession, pickTodaySession, sampleSession } from '@/features/workout/plan';
 import { useWorkoutStore } from '@/features/workout/store';
 
+import { localToday } from './lib/clock';
 import { trainingFor } from './insights';
 
 export interface TodayPlan {
@@ -35,12 +37,16 @@ export function useTodayPlan(day: string): TodayPlan {
   const program = useActiveProgram();
   // Same window (and query key) as the Train tab.
   const sessions = useWorkoutSessions(time.addDays(time.startOfWeek(day), -14));
+  // WRK-24: a day the user changed (sport, busy, tired, swap, moved session) follows the calendar.
+  const calendar = useTrainingCalendar(day, day, localToday());
+  const calDay = calendar.byDate.get(day) ?? null;
+  const calSession = calDay?.session ? (calendar.sessionById.get(calDay.session.id) ?? null) : null;
 
   return useMemo(() => {
     const done = sessions.data ?? [];
     const p = program.data ?? null;
     const pick = p ? pickTodaySession(p, day, done) : null;
-    const planned = pick?.session ?? null;
+    const planned = p && calDay?.changed ? calSession : (pick?.session ?? null);
     const target = planned ?? pick?.next ?? null;
     const sample = sampleSession(profile.equipment);
     const exercises = target ? adaptSession(target.exercises, profile.equipment).exercises : sample.exercises;
@@ -51,8 +57,8 @@ export function useTodayPlan(day: string): TodayPlan {
       hasProgram: !!p,
       isRestDay: !!p && !planned,
       exercises,
-      training: trainingFor({ day, program: p, isScheduledDay: pick?.isScheduledDay ?? false, sessions: done }),
-      isLoading: program.isLoading || sessions.isLoading,
+      training: trainingFor({ day, program: p, isScheduledDay: p && calDay?.changed ? !!planned : (pick?.isScheduledDay ?? false), sessions: done }),
+      isLoading: program.isLoading || sessions.isLoading || calendar.isLoading,
     };
-  }, [day, program.data, program.isLoading, sessions.data, sessions.isLoading, profile.equipment]);
+  }, [day, program.data, program.isLoading, sessions.data, sessions.isLoading, profile.equipment, calDay, calSession, calendar.isLoading]);
 }

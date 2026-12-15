@@ -137,6 +137,7 @@ export function buildCloseDayInput(day: LoadedDay): CloseDayInput {
       weight: { weighInDue: day.weight.weighRequired, weighed: day.weight.kg !== null },
     },
     freeDayRequest: day.freeDayRequest,
+    restMode: day.restMode,
     quests: day.quests.map((q) => ({
       code: q.code as coach.QuestCode,
       stat: (q.stat ?? 'diet_discipline') as coach.StatCode,
@@ -190,6 +191,8 @@ export function toPayload(day: LoadedDay, prev: CoachState, initLedger: coach.Sh
         detail: r.score.detail,
         tasks_redistributed: r.score.tasksRedistributed,
         free_day: FREE_DAY_KINDS.has(free) ? free : 'none',
+        // COA-09: read by duo.ts (duo streak held) and the app (day shown as rest, not as a miss).
+        rest_day: r.record.restMode === true,
         xp_gained: r.xpGained,
         quests: r.questResults.map((q) => ({ code: q.quest.code, completed: q.completed, xp: q.xp })),
         events: r.events,

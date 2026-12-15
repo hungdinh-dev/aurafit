@@ -20,3 +20,5 @@ export * from './templates';
 export * from './schedule';
 export * from './generator';
 export * from './report';
+export * from './sports';
+export * from './calendar';

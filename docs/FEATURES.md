@@ -102,8 +102,8 @@ File tổng hợp **mọi chức năng** của AuraFit. Mỗi chức năng có m
 | WRK-18 | **Hồ sơ phòng gym chi tiết** (bước tạ thật từng máy, bánh tạ có sẵn) + **máy tính lắp bánh tạ** (EXT-13) | Must | M5 | `equipment_profiles.inventory` | ✅ |
 | WRK-19 | **Tạ đeo thêm, rep từng bên, dây kháng lực nhiều sợi** (EXT-14) | Must | M5 | `set_logs.added_load_kg`, `set_logs.side`, `set_logs.bands` | ✅ |
 | WRK-20 | **7 giáo án mẫu** soạn theo nguyên tắc khoa học: toàn thân A/B, trên/dưới, đẩy/kéo/chân, 5×5, tại nhà, calisthenics, nữ ưu tiên thân dưới (EXT-26) | Must | M5 | `program_templates`, `program_template_sessions`, `program_template_exercises` | ✅ |
-| WRK-23 | **Lịch tập tuần / tháng** chạm được (màn 68, 71) | Should | – | `planned_sessions` | 💡 mới có màn vẽ |
-| WRK-24 | **Đổi lịch ngày**: lý do, môn thể thao cố định, cách xử lý buổi tập (màn 69, 70) | Should | – | `planned_sessions` | 💡 mới có màn vẽ |
+| WRK-23 | **Lịch tập tuần / tháng** chạm được (màn 68, 71) | Should | – | `planned_sessions`, `training_day_overrides` | ✅ |
+| WRK-24 | **Đổi lịch ngày**: lý do, môn thể thao cố định, cách xử lý buổi tập (màn 69, 70) | Should | – | `training_day_overrides`, `recurring_activities` | 🟡 môn thể thao chưa tính vào phục hồi và calo |
 | WRK-25 | **Tập v2**: phục hồi ở đầu trang, thẻ chỉ số 30 ngày mở bảng chi tiết – [hồ sơ](05-tracking/features/WRK-25-tap-v2.md) | Must | 12/2026 | đọc `set_logs`, `muscle_recovery` | ✅ |
 | WRK-26 | **Ghi bù buổi đã tập**, sửa ngày giờ, hỏi khi bắt đầu sau 0 giờ | Must | 12/2026 | `workout_sessions.logged_later` | ✅ còn: chạm ngày trống trên lịch, kiểu "Kết hợp" |
 | WRK-27 | **30 ngày theo khối lượng** (set, bài, phút, kcal ước tính) | Must | 12/2026 | đọc `set_logs` | ✅ |
@@ -160,8 +160,8 @@ Nguồn và lý do: [03-design/expansion-2026-12.md](03-design/expansion-2026-12
 | NUT-15 | **Thư viện món Việt chuẩn** có biến thể; tìm không dấu, đồng nghĩa vùng miền | Must | Beta mở rộng | `foods`, `food_aliases` (mới) | 🟡 239 món Việt, tìm không dấu; chưa có biến thể, đồng nghĩa vùng miền |
 | NUT-16 | **Hỏi cách chế biến / dầu mỡ ẩn** trong câu hỏi làm rõ (AI hay ước thiếu chất béo) | Must | Beta mở rộng | `meal_items` | ✅ |
 | HLT-07 | **Check-in tuần có giải thích** vì sao TDEE và mục tiêu đổi | Must | Beta mở rộng | `nutrition_targets` | 💡 |
-| COA-09 | **Chế độ nghỉ** (ốm, đi xa, bận): giữ streak, tắt nhắc, mục tiêu tạm "giữ"; tuỳ chọn **streak theo tuần** (4/7 ngày) | Should | Beta mở rộng | `coach_state`, `rest_periods` (mới) | 💡 |
-| COA-10 | **Ẩn số**: ẩn kcal, cân nặng; ẩn streak / điểm / Aura | Should | Beta mở rộng | `profiles.preferences` | 💡 |
+| COA-09 | **Chế độ nghỉ** (ốm, đi xa, bận): giữ streak, tắt nhắc, mục tiêu tạm "giữ"; tuỳ chọn **streak theo tuần** (4/7 ngày) | Should | Beta mở rộng | `coach_state`, `rest_periods` | 🟡 giữ streak, không tính điểm, tắt nhắc; chưa có streak theo tuần và mục tiêu "giữ" |
+| COA-10 | **Ẩn số**: ẩn kcal, cân nặng; ẩn streak / điểm / Aura | Should | Beta mở rộng | `coach_settings` | 🟡 Hôm nay, Nhật ký, thông báo; Tiến độ và Tôi chưa ẩn |
 | COA-11 | Kỷ lục streak + tổng ngày đạt, mốc streak sớm, "khởi đầu mới" thứ Hai | Should | v1.0 | `coach_state` | 💡 |
 | WRK-21 | Cột **"Lần trước"** + điền sẵn khi ghi set | Must | M5 | `set_logs` | ✅ |
 | WRK-22 | **Đồng hồ nghỉ theo mốc thời gian** (`endsAt`) + Wake Lock trên web; báo khi khoá máy bằng push từ server | Must | M5 | `workout_sessions` | 🟡 đồng hồ theo mốc thời gian đã có; chưa có push khi khoá máy |
@@ -181,30 +181,30 @@ Nguồn và lý do: [03-design/expansion-2026-12.md](03-design/expansion-2026-12
 
 | Mã | Chức năng | Ưu tiên | Giai đoạn | Bảng DB | Trạng thái |
 |---|---|---|---|---|---|
-| CAL-01 | Trang **Công cụ** | Should | v1.0 | – | 🟡 mới có TDEE và máy tính bánh tạ |
+| CAL-01 | Trang **Công cụ** | Should | v1.0 | – | ✅ TDEE, chỉ số cơ thể, macro, nước, bánh tạ |
 | CAL-02 | **TDEE / BMR**: tự chọn công thức (Mifflin-St Jeor, Katch-McArdle khi có % mỡ), dải ±, "Vì sao?", lộ trình, sàn an toàn. Dùng chung lõi tính với NUT-01 | Must | Beta kín | `nutrition_targets` | ✅ |
-| CAL-03 | **Macro**: preset, protein theo g/kg, chất béo tối thiểu, chia theo bữa | Should | v1.0 | `nutrition_targets` | 💡 |
-| CAL-04 | **Chỉ số cơ thể**: BMI thang châu Á, % mỡ (US Navy), dải cân khoẻ mạnh, tỉ lệ eo / chiều cao | Should | v1.0 | `health_samples` | 💡 |
-| CAL-05 | **Nước, protein, chất xơ** mỗi ngày | Should | v1.0 | – | 💡 |
+| CAL-03 | **Macro**: preset, protein theo g/kg, chất béo tối thiểu, chia theo bữa | Should | v1.0 | `nutrition_targets` | ✅ chưa lưu làm mục tiêu |
+| CAL-04 | **Chỉ số cơ thể**: BMI thang châu Á, % mỡ (US Navy), dải cân khoẻ mạnh, tỉ lệ eo / chiều cao | Should | v1.0 | `health_samples` | ✅ |
+| CAL-05 | **Nước, protein, chất xơ** mỗi ngày | Should | v1.0 | – | ✅ nước theo quy tắc của app (35 ml/kg) |
 
 ### 10.4 Thực đơn
 
 | Mã | Chức năng | Ưu tiên | Giai đoạn | Bảng DB | Trạng thái |
 |---|---|---|---|---|---|
-| PLN-01 | **Tạo thực đơn**: mục tiêu, số bữa, kiểu ăn, dị ứng, ăn ngoài, thời gian nấu, ngân sách, mâm gia đình | Later | v1.x | `meal_plans` (mới) | 💡 |
-| PLN-02 | **Thực đơn tuần**: khoá, đổi, tạo lại, đồ thừa, "Đã ăn" ghi Nhật ký 1 chạm | Later | v1.x | `meal_plan_items` (mới) | 💡 |
-| PLN-03 | **Đổi món tương đương** giữ tổng ngày ±5 % | Later | v1.x | – | 💡 |
-| PLN-04 | **Công thức** + chi tiết, nhân khẩu phần, đơn vị chợ | Later | v1.x | `recipes`, `recipe_ingredients` (mới) | 💡 |
-| PLN-05 | **Danh sách đi chợ** gộp theo quầy, đánh dấu, chia sẻ | Later | v1.x | `grocery_items` (mới) | 💡 |
+| PLN-01 | **Tạo thực đơn**: mục tiêu, số bữa, kiểu ăn, dị ứng, ăn ngoài, thời gian nấu, ngân sách, mâm gia đình | Later | v1.x | `meal_plans` | ✅ `/meal-plan/setup` |
+| PLN-02 | **Thực đơn tuần**: khoá, đổi, tạo lại, đồ thừa, "Đã ăn" ghi Nhật ký 1 chạm | Later | v1.x | `meal_plan_items` | ✅ `/meal-plan` |
+| PLN-03 | **Đổi món tương đương** giữ tổng ngày ±5 % | Later | v1.x | – | ✅ `/meal-plan` |
+| PLN-04 | **Công thức** + chi tiết, nhân khẩu phần, đơn vị chợ | Later | v1.x | – (dữ liệu tĩnh trong app) | ✅ `/recipes` |
+| PLN-05 | **Danh sách đi chợ** gộp theo quầy, đánh dấu, chia sẻ | Later | v1.x | `meal_plan_grocery_checks` | ✅ `/meal-plan/grocery` |
 
 ### 10.5 Thông báo
 
 | Mã | Chức năng | Ưu tiên | Giai đoạn | Bảng DB | Trạng thái |
 |---|---|---|---|---|---|
-| NTF-01 | **Hộp thư thông báo trong app** – kênh chính trên web | Must | Beta mở rộng | `notifications` | 💡 |
-| NTF-02 | **Cài đặt thông báo** theo loại và kênh, giờ yên lặng, tối đa 3 nhắc/ngày, gộp tóm tắt | Must | Beta mở rộng | `notification_preferences` | 💡 |
-| NTF-03 | **Web push** cho bản cài (iOS 16.4+, Android) + thẻ mồi xin quyền; badge số việc còn lại | Should | v1.0 | `push_subscriptions` | 💡 |
-| NTF-04 | **Nhắc thông minh**: chỉ nhắc khi việc chưa xong, tự lùi khi bị phớt lờ, xoay mẫu câu, ẩn số liệu trên màn khoá | Should | v1.0 | `notifications` | 💡 |
+| NTF-01 | **Hộp thư thông báo trong app** – kênh chính trên web | Must | Beta mở rộng | `notifications` | ✅ |
+| NTF-02 | **Cài đặt thông báo** theo loại và kênh, giờ yên lặng, tối đa 3 nhắc/ngày, gộp tóm tắt | Must | Beta mở rộng | `notification_preferences` | 🟡 chưa có kênh và gộp tóm tắt |
+| NTF-03 | **Web push** cho bản cài (iOS 16.4+, Android) + thẻ mồi xin quyền; badge số việc còn lại | Should | v1.0 | `push_subscriptions` | 🟡 có thẻ mồi xin quyền; chưa gửi push thật |
+| NTF-04 | **Nhắc thông minh**: chỉ nhắc khi việc chưa xong, tự lùi khi bị phớt lờ, xoay mẫu câu, ẩn số liệu trên màn khoá | Should | v1.0 | `notifications` | 🟡 nhắc bữa trưa, nước, cân khi việc chưa xong, có giới hạn mỗi ngày |
 
 ### 10.6 Tài khoản, bảo mật, Premium, trợ giúp
 
@@ -267,5 +267,15 @@ Admin hiện có trong app dùng RPC `admin_*` kiểm vai trò trong database (c
 | UI-02 | **Hiệu ứng chuyển động** cho mọi trang – [hồ sơ](05-tracking/features/UI-02-hieu-ung.md) | Should | 12/2026 | – | ✅ chưa đo FPS máy thật |
 | UI-03 | (đề xuất) **Âm thanh hiệu ứng** (xong set, hết giờ nghỉ, xong buổi), bật / tắt ở Giao diện | Should | 12/2026 | – | ✅ |
 | OPS-01 | **Tác vụ chốt ngày** chạy mỗi giờ (pg_cron → `close-day`) | Must | 12/2026 | `daily_summaries`, `daily_scores` | ✅ bật lại 13/12 |
+
+### 10.10 Cẩm nang (đề xuất 15/12/2026)
+
+Tab **Cẩm nang** thay chỗ tab Nhật ký trên thanh tab; Nhật ký (NUT-08) mở bằng nút "Nhật ký" trên thẻ Bữa ăn ở Hôm nay (canvas H1c → 2b).
+
+| Mã | Chức năng | Ưu tiên | Giai đoạn | Bảng DB | Trạng thái |
+|---|---|---|---|---|---|
+| KNW-01 | (đề xuất) **Tab Cẩm nang**: 4 chủ đề (Bài tập → thư viện bài tập, Dinh dưỡng thể thao, Thực phẩm & calo → tìm món, Kiến thức nền), tìm bài, bài hợp mục tiêu, bài đã lưu | Should | 12/2026 | – | ✅ |
+| KNW-02 | (đề xuất) **Trang chủ đề và bài viết**: lọc theo nhóm, tóm tắt, nội dung, bảng thực phẩm, nguồn, đọc tiếp, lưu (trên máy), chia sẻ. 9 bài đầu, nội dung nằm trong code | Should | 12/2026 | – | ✅ chưa có người duyệt nội dung |
+| KNW-03 | (đề xuất) **Ô "Với bạn"** trong bài: đạm theo cân nặng và kế hoạch, nước, TDEE và mức thâm hụt | Should | 12/2026 | – | ✅ |
 
 **Tổng đề xuất:** 61 mã mới (10 bổ sung nhóm cũ + 51 nhóm mới). Bảng DB ghi "(mới)" chưa có trong `04-database/`; cần thiết kế khi mã được chốt.

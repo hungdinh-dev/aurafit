@@ -369,6 +369,8 @@ export type Database = {
           activity_bonus_enabled: boolean
           free_day_mode: string
           free_days_per_week: number
+          hide_numbers: boolean
+          hide_scores: boolean
           photo_quota_per_day: number
           quiet_end: string
           quiet_start: string
@@ -385,6 +387,8 @@ export type Database = {
           activity_bonus_enabled?: boolean
           free_day_mode?: string
           free_days_per_week?: number
+          hide_numbers?: boolean
+          hide_scores?: boolean
           photo_quota_per_day?: number
           quiet_end?: string
           quiet_start?: string
@@ -400,6 +404,8 @@ export type Database = {
           activity_bonus_enabled?: boolean
           free_day_mode?: string
           free_days_per_week?: number
+          hide_numbers?: boolean
+          hide_scores?: boolean
           photo_quota_per_day?: number
           quiet_end?: string
           quiet_start?: string
@@ -1355,6 +1361,138 @@ export type Database = {
           },
         ]
       }
+      meal_plan_grocery_checks: {
+        Row: {
+          at_home: boolean
+          checked: boolean
+          item_key: string
+          label: string | null
+          plan_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          at_home?: boolean
+          checked?: boolean
+          item_key: string
+          label?: string | null
+          plan_id: string
+          updated_at?: string
+        }
+        Update: {
+          at_home?: boolean
+          checked?: boolean
+          item_key?: string
+          label?: string | null
+          plan_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meal_plan_grocery_checks_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "meal_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      meal_plan_items: {
+        Row: {
+          created_at: string
+          dish_id: string
+          dish_kind: string
+          eaten_item_id: string | null
+          eaten_meal_id: string | null
+          id: string
+          local_date: string
+          locked: boolean
+          plan_id: string
+          position: number
+          servings: number
+          slot: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          dish_id: string
+          dish_kind: string
+          eaten_item_id?: string | null
+          eaten_meal_id?: string | null
+          id?: string
+          local_date: string
+          locked?: boolean
+          plan_id: string
+          position?: number
+          servings: number
+          slot: string
+        }
+        Update: {
+          created_at?: string
+          dish_id?: string
+          dish_kind?: string
+          eaten_item_id?: string | null
+          eaten_meal_id?: string | null
+          id?: string
+          local_date?: string
+          locked?: boolean
+          plan_id?: string
+          position?: number
+          servings?: number
+          slot?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meal_plan_items_eaten_item_id_fkey"
+            columns: ["eaten_item_id"]
+            isOneToOne: false
+            referencedRelation: "meal_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meal_plan_items_eaten_meal_id_fkey"
+            columns: ["eaten_meal_id"]
+            isOneToOne: false
+            referencedRelation: "meal_entries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meal_plan_items_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "meal_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      meal_plans: {
+        Row: {
+          created_at: string
+          id: string
+          settings: Json
+          updated_at: string
+          user_id: string
+          week_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          settings?: Json
+          updated_at?: string
+          user_id?: string
+          week_start: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          settings?: Json
+          updated_at?: string
+          user_id?: string
+          week_start?: string
+        }
+        Relationships: []
+      }
       meal_reactions: {
         Row: {
           created_at: string
@@ -1565,6 +1703,68 @@ export type Database = {
             referencedColumns: ["code"]
           },
         ]
+      }
+      notification_preferences: {
+        Row: {
+          max_reminders_per_day: number
+          muted_topics: string[]
+          push_permission: string | null
+          push_permission_at: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          max_reminders_per_day?: number
+          muted_topics?: string[]
+          push_permission?: string | null
+          push_permission_at?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          max_reminders_per_day?: number
+          muted_topics?: string[]
+          push_permission?: string | null
+          push_permission_at?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      notifications: {
+        Row: {
+          created_at: string
+          dedupe_key: string | null
+          id: string
+          kind: string
+          link: string | null
+          params: Json
+          read_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          dedupe_key?: string | null
+          id?: string
+          kind: string
+          link?: string | null
+          params?: Json
+          read_at?: string | null
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          dedupe_key?: string | null
+          id?: string
+          kind?: string
+          link?: string | null
+          params?: Json
+          read_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
       }
       nutrition_targets: {
         Row: {
@@ -2060,6 +2260,77 @@ export type Database = {
           stat?: string | null
           user_id?: string
           xp_reward?: number
+        }
+        Relationships: []
+      }
+      recurring_activities: {
+        Row: {
+          action: string
+          created_at: string
+          ends_on: string | null
+          id: string
+          intensity: string
+          minutes: number
+          sport: string
+          starts_on: string
+          user_id: string
+          weekday: number
+        }
+        ComputedFields: never
+        Insert: {
+          action?: string
+          created_at?: string
+          ends_on?: string | null
+          id?: string
+          intensity?: string
+          minutes: number
+          sport: string
+          starts_on?: string
+          user_id?: string
+          weekday: number
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          ends_on?: string | null
+          id?: string
+          intensity?: string
+          minutes?: number
+          sport?: string
+          starts_on?: string
+          user_id?: string
+          weekday?: number
+        }
+        Relationships: []
+      }
+      rest_periods: {
+        Row: {
+          created_at: string
+          end_date: string
+          id: string
+          reason: string | null
+          start_date: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          end_date: string
+          id?: string
+          reason?: string | null
+          start_date: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          end_date?: string
+          id?: string
+          reason?: string | null
+          start_date?: string
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -2588,6 +2859,73 @@ export type Database = {
           unit?: string | null
         }
         Relationships: []
+      }
+      training_day_overrides: {
+        Row: {
+          action: string
+          batch_id: string | null
+          created_at: string
+          id: string
+          intensity: string | null
+          kind: string
+          local_date: string
+          minutes: number | null
+          note: string | null
+          planned_session_id: string | null
+          program_id: string | null
+          sport: string | null
+          to_date: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action?: string
+          batch_id?: string | null
+          created_at?: string
+          id?: string
+          intensity?: string | null
+          kind: string
+          local_date: string
+          minutes?: number | null
+          note?: string | null
+          planned_session_id?: string | null
+          program_id?: string | null
+          sport?: string | null
+          to_date?: string | null
+          user_id?: string
+        }
+        Update: {
+          action?: string
+          batch_id?: string | null
+          created_at?: string
+          id?: string
+          intensity?: string | null
+          kind?: string
+          local_date?: string
+          minutes?: number | null
+          note?: string | null
+          planned_session_id?: string | null
+          program_id?: string | null
+          sport?: string | null
+          to_date?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "training_day_overrides_planned_session_id_fkey"
+            columns: ["planned_session_id"]
+            isOneToOne: false
+            referencedRelation: "planned_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "training_day_overrides_program_id_fkey"
+            columns: ["program_id"]
+            isOneToOne: false
+            referencedRelation: "programs"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_badges: {
         Row: {

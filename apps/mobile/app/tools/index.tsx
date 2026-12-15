@@ -5,6 +5,7 @@ import { StyleSheet } from 'react-native';
 
 import { BackHeader } from '@/features/coach/components/BackHeader';
 import { useFormat } from '@/features/coach/lib/format';
+import { hubValues } from '@/features/tools/calculators';
 import { Note } from '@/features/tools/components';
 import { TOOL_SECTIONS, toolsIn, type ToolId } from '@/features/tools/registry';
 import { resolveInputs, toCalculatorInput } from '@/features/tools/tdee';
@@ -24,11 +25,30 @@ export default function ToolsHubScreen() {
   const complete = state.signedIn && !state.loading && prefill.missing.length === 0;
   const inputs = resolveInputs({}, prefill.values);
   const tdee = complete ? nutrition.calculateEnergy(toCalculatorInput(inputs)).tdeeKcal : null;
+  // The other calculators' results for this profile (ToolsHub mockup's second line).
+  const values = complete
+    ? hubValues({ prefill: prefill.values, currentTargets: state.currentTargets, goalType: state.goalType, inputs })
+    : null;
 
-  const subtitle = (id: ToolId) =>
-    id === 'tdee' && tdee != null
-      ? t('hub.tools.tdee.value', { kcal: fmt.num(Math.round(tdee / 10) * 10) })
-      : t(`hub.tools.${id}.sub`);
+  const subtitle = (id: ToolId): string => {
+    if (id === 'tdee' && tdee != null) return t('hub.tools.tdee.value', { kcal: fmt.num(Math.round(tdee / 10) * 10) });
+    if (values && id === 'body') {
+      const { bmi, category, bodyFatPct } = values.body;
+      const bmiText = new Intl.NumberFormat(fmt.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(bmi);
+      return bodyFatPct != null
+        ? t('hub.tools.body.valueBf', { bmi: bmiText, bf: fmt.num(bodyFatPct, 1) })
+        : t('hub.tools.body.value', { bmi: bmiText, category: t(`body.bmi.categories.${category}`) });
+    }
+    if (values && id === 'macro') {
+      const m = values.macro;
+      return t('hub.tools.macro.value', { kcal: fmt.num(m.kcal), p: fmt.num(m.protein_g), c: fmt.num(m.carb_g), f: fmt.num(m.fat_g) });
+    }
+    if (values && id === 'water') {
+      const w = values.needs;
+      return t('hub.tools.water.value', { l: fmt.liters(w.waterMl), p: fmt.num(w.proteinG), f: fmt.num(w.fiberG) });
+    }
+    return t(`hub.tools.${id}.sub`);
+  };
 
   return (
     <>

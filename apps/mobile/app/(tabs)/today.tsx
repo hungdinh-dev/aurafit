@@ -33,6 +33,9 @@ import { DayStrip } from '@/features/today/components/DayStrip';
 import { DeficitCard } from '@/features/today/components/DeficitCard';
 import { MealsCard } from '@/features/today/components/MealsCard';
 import { TodayHeaderActions, ViewingBar } from '@/features/today/components/TodayHeader';
+import { NOTIFICATIONS_ROUTE } from '@/features/notifications/routes';
+import { useNotificationBell } from '@/features/notifications/useReminderSync';
+import { useHideNumbers } from '@/features/rest/api';
 import { rangeLabel } from '@/features/today/format';
 import { figuresOf, targetsOn, weekBudgetView } from '@/features/today/summary';
 import { useSelectedDay } from '@/features/today/useSelectedDay';
@@ -50,7 +53,6 @@ import {
   SkeletonText,
   SymbolIcon,
   Text,
-  dialog,
   haptics,
   radii,
   spacing,
@@ -132,6 +134,9 @@ export default function TodayScreen() {
   const charName = profile.data?.character_name ?? (character === 'mira' ? 'Mira' : 'Kai');
   const voice = asVoice(settings.data?.voice);
   const streak = state.data?.streak ?? 0;
+  // NTF-01 bell (also creates due in-app reminders) and COA-10 hide numbers / scores.
+  const unread = useNotificationBell();
+  const hide = useHideNumbers();
   const shields = state.data?.shields ?? 0;
 
   const waterTarget = live.waterTargetMl;
@@ -231,9 +236,8 @@ export default function TodayScreen() {
           <TodayHeaderActions
             onStats={() => openStats(periodFor('week', today))}
             onCalendar={() => setPickerOpen(true)}
-            onNotifications={() =>
-              void dialog.notify({ title: t('today:header.notifications'), message: t('today:header.notificationsSoon') })
-            }
+            onNotifications={() => router.push(NOTIFICATIONS_ROUTE)}
+            unread={unread}
           />
         }>
         <DayStrip
@@ -287,6 +291,7 @@ export default function TodayScreen() {
               />
             </FadeIn>
           )}
+          {hide.hideScores ? <View style={styles.flexFill} /> : (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={scoreA11y}
@@ -324,7 +329,9 @@ export default function TodayScreen() {
               </FadeIn>
             )}
           </Pressable>
+          )}
           {/* Streak and shields sit next to the day score (PRG-05 §3). */}
+          {hide.hideScores ? null : (
           <View style={styles.badges}>
             <Pressable
               accessibilityRole="button"
@@ -347,6 +354,7 @@ export default function TodayScreen() {
               </Text>
             </Pressable>
           </View>
+          )}
         </View>
 
         {/* The coach talks about today only: one short line, no card. */}
@@ -379,6 +387,24 @@ export default function TodayScreen() {
           </Text>
         ) : null}
 
+        {hide.hideNumbers ? (
+          <Card style={styles.hiddenCard}>
+            <Text variant="headline">{t('today:hidden.title')}</Text>
+            <Text variant="subheadline" color="secondary">
+              {t('today:hidden.body')}
+            </Text>
+            <Pressable
+              accessibilityRole="link"
+              hitSlop={8}
+              onPress={() => router.push('/settings/rest-mode' as Href)}
+              style={({ pressed }) => [styles.hiddenLink, { opacity: pressed ? 0.6 : 1 }]}>
+              <Text variant="subheadline" weight="600" color="tint">
+                {t('today:hidden.open')}
+              </Text>
+              <SymbolIcon name="chevron.right" size={13} color="tint" weight="semibold" />
+            </Pressable>
+          </Card>
+        ) : (
         <NutritionCard
           scope={scope}
           onScopeChange={setScope}
@@ -409,6 +435,7 @@ export default function TodayScreen() {
             ) : null
           }
         />
+        )}
 
         <MealsCard
           meals={day.meals}
@@ -417,6 +444,8 @@ export default function TodayScreen() {
           canWrite={canWrite}
           onOpenMeal={(id) => router.push({ pathname: '/diary/meal/[id]', params: { id } })}
           onAdd={() => router.push({ pathname: '/food/add', params: { date: selected } })}
+          onOpenDiary={() => router.push({ pathname: '/diary', params: { date: selected } })}
+          hideNumbers={hide.hideNumbers}
         />
 
         {time.compareDates(selected, today) <= 0 ? (
@@ -434,6 +463,7 @@ export default function TodayScreen() {
           />
         ) : null}
 
+        {hide.hideNumbers ? null : (
         <DeficitCard
           rows={energy.days}
           selected={selected}
@@ -443,6 +473,7 @@ export default function TodayScreen() {
           onSelect={nav.select}
           onDetails={() => openStats(periodFor('week', selected))}
         />
+        )}
 
         {/* Values still on first load get a pulsing bar (in `trailing`, so `chevron` is set explicitly). */}
         <GroupedList>
@@ -513,7 +544,15 @@ export default function TodayScreen() {
           <ListRow
             icon="scalemass"
             title={t('health:weight')}
-            value={weighIns.isLoading ? undefined : weightKg != null ? t('health:weightTrend.kg', { value: f.num(weightKg, 1) }) : t('today:noData')}
+            value={
+              weighIns.isLoading
+                ? undefined
+                : hide.hideNumbers
+                  ? t('today:hidden.hiddenValue')
+                  : weightKg != null
+                    ? t('health:weightTrend.kg', { value: f.num(weightKg, 1) })
+                    : t('today:noData')
+            }
             trailing={weighIns.isLoading ? <SkeletonText variant="subheadline" width={64} /> : undefined}
             chevron
             onPress={() => router.push('/progress/weight' as Href)}
@@ -600,6 +639,9 @@ export default function TodayScreen() {
 const capitalize = (s: string) => (s ? s.charAt(0).toLocaleUpperCase() + s.slice(1) : s);
 
 const styles = StyleSheet.create({
+  hiddenCard: { gap: spacing.sm },
+  hiddenLink: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: MIN_TOUCH, alignSelf: 'flex-start' },
+  flexFill: { flex: 1 },
   flex: { flex: 1 },
   hero: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   scoreButton: { flex: 1, minWidth: 0, gap: 1, borderRadius: 12, minHeight: MIN_TOUCH, justifyContent: 'center' },

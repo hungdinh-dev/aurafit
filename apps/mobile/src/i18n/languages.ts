@@ -21,6 +21,9 @@ import viSettings from "./vi/settings.json";
 import viTasks from "./vi/tasks.json";
 import viToday from "./vi/today.json";
 import viWorkout from "./vi/workout.json";
+import viHandbook from "./vi/handbook.json";
+import viNotifications from "./vi/notifications.json";
+import viMealplan from "./vi/mealplan.json";
 
 export const LANGUAGES = ["vi", "en"] as const;
 export type Language = (typeof LANGUAGES)[number];
@@ -45,6 +48,9 @@ export const vi = {
   pwa: viPwa,
   admin: viAdmin,
   plan: viPlan,
+  handbook: viHandbook,
+  notifications: viNotifications,
+  mealplan: viMealplan,
 } as const;
 
 export type Namespace = keyof typeof vi;

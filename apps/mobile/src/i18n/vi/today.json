@@ -80,7 +80,7 @@
     "stats": "Thống kê",
     "calendar": "Chọn ngày hoặc khoảng ngày",
     "notifications": "Thông báo",
-    "notificationsSoon": "Hộp thư thông báo sắp có."
+    "notificationsUnread_other": "Thông báo, {{count}} chưa đọc"
   },
   "dayScore": "Điểm ngày",
   "dayScoreA11y": "Điểm ngày {{date}}: {{score}} trên 100",
@@ -214,6 +214,8 @@
     "collapse": "Thu gọn",
     "detailsA11y": "Xem chi tiết từng bữa",
     "collapseA11y": "Thu gọn danh sách bữa",
+    "diary": "Nhật ký",
+    "diaryA11y": "Mở Nhật ký ngày này",
     "notYet": "Chưa ăn",
     "notLogged": "Không ghi",
     "barA11y": "Tỉ lệ calo theo bữa: {{parts}}",
@@ -264,5 +266,11 @@
   "removeWater": "−{{ml}}",
   "removeWaterA11y": "Bớt {{ml}} ml nước (bấm nhầm)",
   "provisionalShort": "tạm tính",
-  "toExcellentShort_other": "Còn {{count}} điểm tới xuất sắc"
+  "toExcellentShort_other": "Còn {{count}} điểm tới xuất sắc",
+  "hidden": {
+    "title": "Đang ẩn kcal và cân nặng",
+    "body": "Cứ ghi bữa như thường, app vẫn tính giúp bạn. Bật lại trong Chế độ nghỉ & ẩn số.",
+    "open": "Mở cài đặt",
+    "hiddenValue": "Đang ẩn"
+  }
 }

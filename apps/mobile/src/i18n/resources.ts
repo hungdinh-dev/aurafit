@@ -22,6 +22,9 @@ import enSettings from "./en/settings.json";
 import enTasks from "./en/tasks.json";
 import enToday from "./en/today.json";
 import enWorkout from "./en/workout.json";
+import enHandbook from "./en/handbook.json";
+import enNotifications from "./en/notifications.json";
+import enMealplan from "./en/mealplan.json";
 import { vi } from "./languages";
 
 export {
@@ -54,6 +57,9 @@ export const en = {
   pwa: enPwa,
   admin: enAdmin,
   plan: enPlan,
+  handbook: enHandbook,
+  notifications: enNotifications,
+  mealplan: enMealplan,
 } satisfies Record<keyof typeof vi, object>;
 
 export const resources = { vi, en } as const;

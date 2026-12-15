@@ -81,7 +81,8 @@
     "stats": "Stats",
     "calendar": "Pick a day or a date range",
     "notifications": "Notifications",
-    "notificationsSoon": "The notification inbox is coming soon."
+    "notificationsUnread_one": "Notifications, {{count}} unread",
+    "notificationsUnread_other": "Notifications, {{count}} unread"
   },
   "dayScore": "Daily score",
   "dayScoreA11y": "Score for {{date}}: {{score}} out of 100",
@@ -215,6 +216,8 @@
     "collapse": "Collapse",
     "detailsA11y": "Show each meal in detail",
     "collapseA11y": "Collapse the meal list",
+    "diary": "Diary",
+    "diaryA11y": "Open this day's diary",
     "notYet": "Not yet",
     "notLogged": "Not logged",
     "barA11y": "Calories by meal: {{parts}}",
@@ -267,5 +270,11 @@
   "removeWaterA11y": "Remove {{ml}} ml of water (mis-tap)",
   "provisionalShort": "provisional",
   "toExcellentShort_one": "{{count}} point to excellent",
-  "toExcellentShort_other": "{{count}} points to excellent"
+  "toExcellentShort_other": "{{count}} points to excellent",
+  "hidden": {
+    "title": "Calories and weight are hidden",
+    "body": "Keep logging meals as usual; the app still does the maths. Turn numbers back on in Rest mode & hide numbers.",
+    "open": "Open settings",
+    "hiddenValue": "Hidden"
+  }
 }
