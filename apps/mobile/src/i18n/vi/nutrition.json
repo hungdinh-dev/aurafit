@@ -337,6 +337,59 @@
     "extrasMg": "{{v}} mg",
     "unknown": "?"
   },
+  "foodDetail": {
+    "back": "Quay lại",
+    "close": "Đóng",
+    "save": "Lưu vào Món của tôi",
+    "saved": "Bỏ khỏi Món của tôi",
+    "savedToast": "Đã lưu {{name}} vào Món của tôi",
+    "unsavedToast": "Đã bỏ {{name}} khỏi Món của tôi",
+    "unsaveTitle": "Bỏ khỏi Món của tôi?",
+    "unsaveMessage": "{{name}} sẽ không còn trong Món của tôi. Các bữa đã ghi giữ nguyên.",
+    "signInToSave": "Đăng nhập để lưu món và thêm ảnh.",
+    "addPhoto": "Thêm ảnh của bạn",
+    "changePhoto": "Đổi ảnh",
+    "photoTitle": "Ảnh của bạn cho món này",
+    "photoMessage": "Ảnh chỉ hiện với bạn, thay hình minh hoạ ở món này. Số liệu giữ nguyên.",
+    "takePhoto": "Chụp ảnh",
+    "pickPhoto": "Chọn từ thư viện",
+    "removePhoto": "Xoá ảnh",
+    "photoSaved": "Đã lưu ảnh",
+    "photoRemoved": "Đã xoá ảnh",
+    "photoError": "Chưa lưu được ảnh. Thử lại sau.",
+    "photoPermission": "Cần quyền camera để chụp ảnh.",
+    "heroA11y": "Hình món {{name}}",
+    "heroPhotoA11y": "Ảnh của bạn: {{name}}",
+    "unitA11y": "Đơn vị, đang chọn {{unit}}",
+    "unitTitle": "Đơn vị",
+    "unitServing": "{{unit}} ({{weight}})",
+    "gram": "gam",
+    "ml": "ml",
+    "quickA11y": "Chọn nhanh",
+    "hintWeight": "Không cân được? Chọn theo {{unit}}: 1 {{unit}} ≈ {{weight}}.",
+    "slotA11y": "Thêm vào {{meal}}, chạm để đổi bữa",
+    "slotTitle": "Thêm vào bữa",
+    "add": "Thêm · {{kcal}} kcal",
+    "update": "Cập nhật · {{kcal}} kcal",
+    "score": {
+      "title": "Điểm món",
+      "why": "Vì sao?",
+      "outOf": "/100",
+      "noScore": "Chưa chấm được điểm món này: nguồn chưa có số {{list}}.",
+      "a11y": "Điểm món {{score}} trên 100, mức {{band}}. {{summary}} Chạm để xem vì sao.",
+      "missingNote": "Chưa tính {{list}}: nguồn chưa có số.",
+      "guessNote": "Mức chế biến và cách nấu đoán từ tên món."
+    },
+    "fit": {
+      "fits": "Hợp mục tiêu {{goal}}. {{meal}} còn {{left}} kcal.",
+      "consider": "Cân nhắc: {{meal}} sẽ quá phần dự kiến {{over}} kcal.",
+      "over": "Vượt phần {{meal}} {{over}} kcal.",
+      "protein": "Bữa này còn thiếu {{g}} g đạm.",
+      "noTarget": "Lập kế hoạch để xem món có hợp mục tiêu không."
+    },
+    "sourceUsda": "Béo bão hoà, cholesterol theo {{ref}}",
+    "savingPhoto": "Đang lưu ảnh…"
+  },
   "edit": {
     "title": "Sửa món",
     "titleSaved": "Sửa Món của tôi",
@@ -521,7 +574,8 @@
       "cholesterol_mg": "Cholesterol",
       "sodium_mg": "Natri",
       "caffeine_mg": "Caffeine",
-      "alcohol_g": "Cồn"
+      "alcohol_g": "Cồn",
+      "water_g": "Nước"
     }
   },
   "manual": {
@@ -636,5 +690,111 @@
       "near": "Gần mức",
       "over": "Vượt mức"
     }
+  },
+  "score": {
+    "title": "Vì sao điểm món",
+    "eyebrow": "Tính trên máy, không dùng AI",
+    "heading": "Vì sao {{score}} điểm?",
+    "subject": "{{name}} · {{portion}}",
+    "bands": {
+      "good": "Tốt",
+      "fair": "Khá",
+      "average": "Trung bình",
+      "limit": "Nên hạn chế"
+    },
+    "estimate": "Ước lượng",
+    "sameForAll": "Điểm chất lượng giống nhau với mọi người. Độ hợp mục tiêu ở thẻ dưới thì theo kế hoạch của bạn.",
+    "fitTitle": "Hợp mục tiêu {{goal}}?",
+    "fitLevels": {
+      "fits": "Hợp",
+      "consider": "Cân nhắc",
+      "over": "Vượt"
+    },
+    "fitBasis": "So với phần {{meal}}: {{share}} % của {{target}} kcal mỗi ngày.",
+    "groupsTitle": "Điểm chất lượng = 4 nhóm cộng lại",
+    "groups": {
+      "nutrition": "Dinh dưỡng",
+      "processing": "Mức chế biến",
+      "cooking": "Cách nấu",
+      "satiety": "Độ no"
+    },
+    "base": "Điểm gốc",
+    "baseRule": "Mọi món bắt đầu từ 30",
+    "total": "Tổng",
+    "processing": {
+      "whole": "Nguyên bản",
+      "homeCooked": "Món nấu từ đồ tươi",
+      "processed": "Đồ chế biến (giò, chả, đồ muối, bánh mì…)",
+      "ultra": "Siêu chế biến (mì gói, xúc xích, nước ngọt, bánh kẹo…)"
+    },
+    "cooking": {
+      "raw": "Sống, tươi, đồ uống",
+      "boiled": "Luộc, hấp, nấu nước",
+      "oily": "Xào, kho, nướng, quay",
+      "deepFried": "Chiên, rán ngập dầu",
+      "unknown": "Chưa rõ cách nấu"
+    },
+    "satiety": {
+      "low": "{{d}} kcal/g: ít năng lượng trên mỗi gam, no lâu",
+      "mid": "{{d}} kcal/g: mức vừa",
+      "high": "{{d}} kcal/g: đậm năng lượng, dễ ăn quá",
+      "unknown": "Chưa rõ khối lượng"
+    },
+    "reasons": {
+      "proteinHigh": "Đạm {{v}} % năng lượng (≥ 25 %)",
+      "proteinMid": "Đạm {{v}} % năng lượng (15–25 %)",
+      "fiberHigh": "Chất xơ {{v}} g mỗi 100 kcal (≥ 3 g)",
+      "fiberMid": "Chất xơ {{v}} g mỗi 100 kcal (≥ 1,5 g)",
+      "satFatHigh": "Béo bão hoà {{v}} % năng lượng (> 15 %)",
+      "satFatMid": "Béo bão hoà {{v}} % năng lượng (10–15 %)",
+      "sugarHigh": "Đường {{v}} % năng lượng (> 25 %)",
+      "sugarMid": "Đường {{v}} % năng lượng (> 10 %)",
+      "sodiumHigh": "Natri {{v}} mg mỗi 100 kcal (> 300 mg)",
+      "sodiumMid": "Natri {{v}} mg mỗi 100 kcal (> 150 mg)"
+    },
+    "reasonsLowKcal": {
+      "sodiumHigh": "Natri {{v}} mg (> 400 mg)",
+      "sodiumMid": "Natri {{v}} mg (> 200 mg)"
+    },
+    "noReasons": "Không có tiêu chí nào cộng hay trừ",
+    "short": {
+      "proteinHigh": "nhiều đạm",
+      "proteinMid": "khá nhiều đạm",
+      "fiberHigh": "nhiều chất xơ",
+      "fiberMid": "có chất xơ",
+      "satFatHigh": "béo bão hoà chiếm {{v}} % năng lượng",
+      "satFatMid": "béo bão hoà chiếm {{v}} % năng lượng",
+      "sugarHigh": "đường chiếm {{v}} % năng lượng",
+      "sugarMid": "đường chiếm {{v}} % năng lượng",
+      "sodiumHigh": "nhiều natri",
+      "sodiumMid": "hơi nhiều natri"
+    },
+    "summaryPlus": "{{parts}}.",
+    "summaryMinus": "Bị trừ vì {{parts}}.",
+    "nutrients": {
+      "protein_g": "đạm",
+      "fiber_g": "chất xơ",
+      "sat_fat_g": "béo bão hoà",
+      "sugar_g": "đường",
+      "sodium_mg": "natri"
+    },
+    "methodTitle": "Cách tính và nguồn",
+    "method": "Cách cộng trừ là của AuraFit, chưa được nghiên cứu kiểm chứng. Các ngưỡng lấy từ nguồn công khai: béo bão hoà và đường dưới 10 % năng lượng, natri dưới 2.000 mg/ngày (WHO); chất xơ 14 g mỗi 1.000 kcal (Dietary Guidelines for Americans); mức chế biến theo thang NOVA; độ no theo mật độ năng lượng kcal/g.",
+    "notScored": "Chưa chấm chỉ số đường huyết và vi chất vì kho món chưa có số đáng tin. Cholesterol không trừ điểm nhưng vẫn hiện số mg.",
+    "eatingOut": "Món Việt ăn ngoài lệch nhiều về dầu, nước sốt, topping giữa các quán, nên điểm chỉ là ước lượng. Mức chế biến và cách nấu đoán từ tên món.",
+    "wholeDay": "Một món điểm thấp vẫn ổn nếu các bữa khác cân lại. Xem điểm ngày ở Hôm nay. Điểm không phải lời khuyên y tế.",
+    "totalExpr": "{{a}} + {{b}} + {{c}} + {{d}} = {{total}}",
+    "cookingShort": {
+      "raw": "tươi",
+      "boiled": "ít dầu",
+      "oily": "có dầu mỡ",
+      "deepFried": "chiên ngập dầu"
+    }
+  },
+  "goals": {
+    "lose_fat": "giảm mỡ",
+    "recomp": "giảm mỡ, tăng cơ",
+    "maintain": "giữ cân",
+    "gain_muscle": "tăng cơ"
   }
 }

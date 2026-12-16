@@ -13,6 +13,8 @@ export const catalogSchema = z.array(z.object({
   name_en: z.string().nullish(),
   kcal: amount, protein_g: amount.nullable(), carb_g: amount.nullable(), fat_g: amount.nullable(),
   fiber_g: amount.nullable(), sugar_g: amount.nullable(), sodium_mg: amount.nullable(),
+  // food_catalog_v3 (16/12): from the same VDD source rows; absent in older caches.
+  sat_fat_g: amount.nullish(), cholesterol_mg: amount.nullish(), water_g: amount.nullish(),
 })).refine(rows => new Set(rows.map(r => r.id)).size === rows.length);
 export type CatalogRow = z.infer<typeof catalogSchema>[number];
 
@@ -90,6 +92,8 @@ export function catalogFood(row: CatalogRow, labels: PortionLabels, index?: Cata
       kcal: row.kcal, protein_g: row.protein_g ?? 0, carb_g: row.carb_g ?? 0, fat_g: row.fat_g ?? 0,
       fiber_g: row.fiber_g ?? 0, sugar_g: row.sugar_g ?? 0, sodium_mg: row.sodium_mg ?? 0,
     },
+    perExtras: { sat_fat_g: row.sat_fat_g ?? null, cholesterol_mg: row.cholesterol_mg ?? null, caffeine_mg: null, alcohol_g: null },
+    water_g: row.water_g ?? null,
     vdd: dish ? { region: regionOf(row.id), estimated: grams != null, per100: sibling ? catalogFood(sibling, labels) : null } : null,
   };
 }

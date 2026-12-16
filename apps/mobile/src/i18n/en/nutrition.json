@@ -357,6 +357,59 @@
     "extrasMg": "{{v}} mg",
     "unknown": "?"
   },
+  "foodDetail": {
+    "back": "Back",
+    "close": "Close",
+    "save": "Save to My foods",
+    "saved": "Remove from My foods",
+    "savedToast": "Saved {{name}} to My foods",
+    "unsavedToast": "Removed {{name}} from My foods",
+    "unsaveTitle": "Remove from My foods?",
+    "unsaveMessage": "{{name}} will no longer be in My foods. Logged meals stay as they are.",
+    "signInToSave": "Sign in to save foods and add photos.",
+    "addPhoto": "Add your photo",
+    "changePhoto": "Change photo",
+    "photoTitle": "Your photo for this food",
+    "photoMessage": "Only you see it; it replaces the illustration for this food. Numbers stay the same.",
+    "takePhoto": "Take photo",
+    "pickPhoto": "Choose from library",
+    "removePhoto": "Remove photo",
+    "photoSaved": "Photo saved",
+    "photoRemoved": "Photo removed",
+    "photoError": "Couldn't save the photo. Try again later.",
+    "photoPermission": "Camera access is needed to take a photo.",
+    "heroA11y": "Picture of {{name}}",
+    "heroPhotoA11y": "Your photo: {{name}}",
+    "unitA11y": "Unit, {{unit}} selected",
+    "unitTitle": "Unit",
+    "unitServing": "{{unit}} ({{weight}})",
+    "gram": "grams",
+    "ml": "ml",
+    "quickA11y": "Quick picks",
+    "hintWeight": "No scale? Pick by {{unit}}: 1 {{unit}} ≈ {{weight}}.",
+    "slotA11y": "Add to {{meal}}, tap to change meal",
+    "slotTitle": "Add to meal",
+    "add": "Add · {{kcal}} kcal",
+    "update": "Update · {{kcal}} kcal",
+    "score": {
+      "title": "Food score",
+      "why": "Why?",
+      "outOf": "/100",
+      "noScore": "This food can't be scored: the source has no {{list}} data.",
+      "a11y": "Food score {{score}} out of 100, {{band}}. {{summary}} Tap to see why.",
+      "missingNote": "Not counted: {{list}} (no data in the source).",
+      "guessNote": "Processing and cooking are guessed from the name."
+    },
+    "fit": {
+      "fits": "Fits your {{goal}} goal. {{meal}} has {{left}} kcal left.",
+      "consider": "Consider: {{meal}} would go {{over}} kcal over plan.",
+      "over": "{{over}} kcal over your {{meal}} share.",
+      "protein": "This meal still needs {{g}} g protein.",
+      "noTarget": "Make a plan to see if foods fit your goal."
+    },
+    "sourceUsda": "Saturated fat and cholesterol from {{ref}}",
+    "savingPhoto": "Saving photo…"
+  },
   "edit": {
     "title": "Edit item",
     "titleSaved": "Edit My food",
@@ -544,7 +597,8 @@
       "cholesterol_mg": "Cholesterol",
       "sodium_mg": "Sodium",
       "caffeine_mg": "Caffeine",
-      "alcohol_g": "Alcohol"
+      "alcohol_g": "Alcohol",
+      "water_g": "Water"
     }
   },
   "manual": {
@@ -664,5 +718,111 @@
       "near": "Close",
       "over": "Over"
     }
+  },
+  "score": {
+    "title": "Why this score",
+    "eyebrow": "Calculated on device, no AI",
+    "heading": "Why {{score}} points?",
+    "subject": "{{name}} · {{portion}}",
+    "bands": {
+      "good": "Good",
+      "fair": "Fair",
+      "average": "Average",
+      "limit": "Limit"
+    },
+    "estimate": "Estimate",
+    "sameForAll": "The quality score is the same for everyone. Goal fit below depends on your plan.",
+    "fitTitle": "Fits {{goal}}?",
+    "fitLevels": {
+      "fits": "Fits",
+      "consider": "Consider",
+      "over": "Over"
+    },
+    "fitBasis": "Against your {{meal}} share: {{share}}% of {{target}} kcal a day.",
+    "groupsTitle": "Quality score = 4 groups added up",
+    "groups": {
+      "nutrition": "Nutrition",
+      "processing": "Processing",
+      "cooking": "Cooking",
+      "satiety": "Fullness"
+    },
+    "base": "Base",
+    "baseRule": "Every food starts at 30",
+    "total": "Total",
+    "processing": {
+      "whole": "Whole food",
+      "homeCooked": "Cooked from fresh food",
+      "processed": "Processed (cold cuts, pickles, bread…)",
+      "ultra": "Ultra-processed (instant noodles, sausages, soda, sweets…)"
+    },
+    "cooking": {
+      "raw": "Raw, fresh, drinks",
+      "boiled": "Boiled, steamed, in broth",
+      "oily": "Stir-fried, braised, grilled, roasted",
+      "deepFried": "Deep-fried",
+      "unknown": "Cooking unknown"
+    },
+    "satiety": {
+      "low": "{{d}} kcal/g: low energy per gram, keeps you full",
+      "mid": "{{d}} kcal/g: medium",
+      "high": "{{d}} kcal/g: energy-dense, easy to overeat",
+      "unknown": "Weight unknown"
+    },
+    "reasons": {
+      "proteinHigh": "Protein {{v}}% of energy (≥ 25%)",
+      "proteinMid": "Protein {{v}}% of energy (15–25%)",
+      "fiberHigh": "Fiber {{v}} g per 100 kcal (≥ 3 g)",
+      "fiberMid": "Fiber {{v}} g per 100 kcal (≥ 1.5 g)",
+      "satFatHigh": "Saturated fat {{v}}% of energy (> 15%)",
+      "satFatMid": "Saturated fat {{v}}% of energy (10–15%)",
+      "sugarHigh": "Sugar {{v}}% of energy (> 25%)",
+      "sugarMid": "Sugar {{v}}% of energy (> 10%)",
+      "sodiumHigh": "Sodium {{v}} mg per 100 kcal (> 300 mg)",
+      "sodiumMid": "Sodium {{v}} mg per 100 kcal (> 150 mg)"
+    },
+    "reasonsLowKcal": {
+      "sodiumHigh": "Sodium {{v}} mg (> 400 mg)",
+      "sodiumMid": "Sodium {{v}} mg (> 200 mg)"
+    },
+    "noReasons": "No criterion added or removed points",
+    "short": {
+      "proteinHigh": "high in protein",
+      "proteinMid": "fair protein",
+      "fiberHigh": "high in fiber",
+      "fiberMid": "some fiber",
+      "satFatHigh": "saturated fat is {{v}}% of energy",
+      "satFatMid": "saturated fat is {{v}}% of energy",
+      "sugarHigh": "sugar is {{v}}% of energy",
+      "sugarMid": "sugar is {{v}}% of energy",
+      "sodiumHigh": "high in sodium",
+      "sodiumMid": "somewhat salty"
+    },
+    "summaryPlus": "{{parts}}.",
+    "summaryMinus": "Points off: {{parts}}.",
+    "nutrients": {
+      "protein_g": "protein",
+      "fiber_g": "fiber",
+      "sat_fat_g": "saturated fat",
+      "sugar_g": "sugar",
+      "sodium_mg": "sodium"
+    },
+    "methodTitle": "Method and sources",
+    "method": "How points add up is AuraFit's own and not research-validated. Thresholds come from public guidance: saturated fat and sugar under 10% of energy, sodium under 2,000 mg/day (WHO); fiber 14 g per 1,000 kcal (Dietary Guidelines for Americans); processing on the NOVA scale; fullness by energy density in kcal/g.",
+    "notScored": "Glycemic index and micronutrients are not scored yet: the food data has no reliable numbers. Cholesterol takes no points but its mg are shown.",
+    "eatingOut": "Vietnamese dishes eaten out vary a lot in oil, sauce and toppings, so the score is an estimate. Processing and cooking are guessed from the name.",
+    "wholeDay": "One low-scoring food is fine if other meals balance it. See your day score on Today. The score is not medical advice.",
+    "totalExpr": "{{a}} + {{b}} + {{c}} + {{d}} = {{total}}",
+    "cookingShort": {
+      "raw": "fresh",
+      "boiled": "little oil",
+      "oily": "cooked with oil",
+      "deepFried": "deep-fried"
+    }
+  },
+  "goals": {
+    "lose_fat": "fat loss",
+    "recomp": "recomposition",
+    "maintain": "maintenance",
+    "gain_muscle": "muscle gain"
   }
 }

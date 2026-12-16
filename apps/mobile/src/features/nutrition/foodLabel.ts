@@ -2,10 +2,13 @@
  * Food detail (screen 90): energy split and the nutrition label rows for the chosen portion.
  * Unknown values stay null (shown as "—"), never zero.
  */
-import type { nutrition } from '@aurafit/core';
+import { nutrition } from '@aurafit/core';
+
+import { gramsPerServing, itemExtras, itemNutrients, type TrayFood, type TrayItem } from './tray';
 
 export type LabelKey =
   | 'kcal'
+  | 'water_g'
   | 'carb_g'
   | 'sugar_g'
   | 'fiber_g'
@@ -42,11 +45,17 @@ export function energySplit(n: nutrition.Nutrients, missing: readonly string[] =
   return { protein: pct(p, 4), carb: pct(c, 4), fat: pct(f, 9) };
 }
 
-/** Label rows in reading order. Caffeine and alcohol only when present. */
-export function labelRows(n: nutrition.Nutrients, extras: nutrition.ExtraNutrients | null, missing: readonly string[] = []): LabelRow[] {
+/** Label rows in reading order. Water only when the source has it; caffeine and alcohol only when present. */
+export function labelRows(
+  n: nutrition.Nutrients,
+  extras: nutrition.ExtraNutrients | null,
+  missing: readonly string[] = [],
+  water: number | null = null,
+): LabelRow[] {
   const row = (key: LabelKey, value: number | null, unit: LabelRow['unit'], level: 0 | 1 = 0, bold = false): LabelRow => ({ key, value, unit, level, bold });
   const rows: LabelRow[] = [
     row('kcal', n.kcal, 'kcal', 0, true),
+    ...(water != null ? [row('water_g', water, 'g')] : []),
     row('carb_g', known(n.carb_g, 'carb_g', missing), 'g', 0, true),
     row('sugar_g', known(n.sugar_g, 'sugar_g', missing), 'g', 1),
     row('fiber_g', known(n.fiber_g, 'fiber_g', missing), 'g', 1),
@@ -64,4 +73,38 @@ export function labelRows(n: nutrition.Nutrients, extras: nutrition.ExtraNutrien
 /** "HAP-211054" from "vdd:dish:HAP-211054", "10001" from "vdd:ingredient:10001". */
 export function vddCode(builtinId: string | null | undefined): string | null {
   return builtinId?.startsWith('vdd:') ? builtinId.split(':').pop() ?? null : null;
+}
+
+/** Key of the user's own photo for a food (food_photos.food_key); null for foods without a stable id. */
+export function foodPhotoKey(food: TrayFood): string | null {
+  if (food.builtinId) return food.builtinId;
+  if (food.savedFood) return `mine:${food.savedFood.id}`;
+  return null;
+}
+
+/** Processing level and cooking method of a food, guessed from its name and category. */
+export function foodProfileOf(food: TrayFood): nutrition.FoodProfile {
+  const builtin = food.builtinId && !food.builtinId.startsWith('vdd:') ? nutrition.FOOD_DB.find((f) => f.id === food.builtinId) : null;
+  const kind = food.builtinId?.startsWith('vdd:ingredient:') ? 'ingredient' : food.builtinId?.startsWith('vdd:dish:') ? 'dish' : null;
+  return nutrition.guessFoodProfile({ name: food.name, category: builtin?.category ?? null, kind });
+}
+
+/** Dish score of what is on the screen (the amount does not change it). Null when data is short. */
+export function scoreItem(item: TrayItem): nutrition.FoodScore | null {
+  const n = itemNutrients(item);
+  const extras = itemExtras(item);
+  const perServing = gramsPerServing(item.food);
+  const servings = item.mode === 'gram' ? null : item.amount;
+  const grams = item.mode === 'gram' ? item.amount : perServing != null && servings != null ? perServing * servings : null;
+  if (!(n.kcal > 0)) return null;
+  return nutrition.scoreFood({ n, satFat_g: extras.sat_fat_g, missing: item.food.missing ?? [], grams, profile: foodProfileOf(item.food) });
+}
+
+/** Water of the chosen portion, when the source gives it per serving. */
+export function itemWater(item: TrayItem): number | null {
+  const w = item.food.water_g;
+  if (w == null) return null;
+  const perServing = gramsPerServing(item.food);
+  const servings = item.mode === 'gram' ? (perServing ? item.amount / perServing : null) : item.amount;
+  return servings == null || !Number.isFinite(servings) ? null : w * servings;
 }

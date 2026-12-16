@@ -45,6 +45,7 @@ export const nutritionKeys = {
   photo: (path: string) => ['nutrition', 'photo', path] as const,
   barcode: (code: string) => ['nutrition', 'barcode', code] as const,
   freeDays: (uid: string, start: string, end: string) => ['nutrition', 'free-days', uid, start, end] as const,
+  foodPhoto: (uid: string, foodKey: string) => ['nutrition', 'food-photo', uid, foodKey] as const,
 };
 
 const MEAL_SELECT = '*, meal_items(*)';
@@ -849,6 +850,66 @@ export async function uploadMealPhoto(userId: string, localUri: string): Promise
     .upload(path, body, { contentType: 'image/jpeg', upsert: false });
   if (error) throw error;
   return path;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Food photos (NUT-19): the user's own picture of a food in the catalog or in Món của tôi.
+// Private to them (bucket meal-photos, folder <uid>/foods/). Never changes the numbers.
+
+/** Photo path for a food (`foodPhotoKey`), or null. */
+export function useFoodPhoto(foodKey: string | null) {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: nutritionKeys.foodPhoto(user?.id ?? 'anonymous', foodKey ?? ''),
+    enabled: !!user && !!foodKey && isSupabaseConfigured,
+    queryFn: async (): Promise<string | null> => {
+      assertSupabase();
+      const { data, error } = await supabase.from('food_photos').select('photo_path').eq('food_key', foodKey!).maybeSingle();
+      if (error) throw error;
+      return data?.photo_path ?? null;
+    },
+  });
+}
+
+/** Uploads a compressed JPEG as the food's photo and removes the file it replaces. */
+export function useSetFoodPhoto() {
+  const qc = useQueryClient();
+  const { user } = useAuth();
+  return useMutation({
+    mutationFn: async ({ foodKey, localUri, previous }: { foodKey: string; localUri: string; previous: string | null }) => {
+      assertSupabase();
+      if (!user) throw new Error('not_signed_in');
+      const path = `${user.id}/foods/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+      const body = await (await fetch(localUri)).arrayBuffer();
+      const up = await supabase.storage.from(StorageBuckets.mealPhotos).upload(path, body, { contentType: 'image/jpeg', upsert: false });
+      if (up.error) throw up.error;
+      const { error } = await supabase
+        .from('food_photos')
+        .upsert({ user_id: user.id, food_key: foodKey, photo_path: path, updated_at: new Date().toISOString() });
+      if (error) {
+        await supabase.storage.from(StorageBuckets.mealPhotos).remove([path]);
+        throw error;
+      }
+      if (previous) await supabase.storage.from(StorageBuckets.mealPhotos).remove([previous]);
+      return path;
+    },
+    onSuccess: (path, { foodKey }) => qc.setQueryData(nutritionKeys.foodPhoto(user?.id ?? 'anonymous', foodKey), path),
+  });
+}
+
+/** Removes the food's photo (row and file); the emoji picture comes back. */
+export function useRemoveFoodPhoto() {
+  const qc = useQueryClient();
+  const { user } = useAuth();
+  return useMutation({
+    mutationFn: async ({ foodKey, path }: { foodKey: string; path: string }) => {
+      assertSupabase();
+      const { error } = await supabase.from('food_photos').delete().eq('food_key', foodKey);
+      if (error) throw error;
+      await supabase.storage.from(StorageBuckets.mealPhotos).remove([path]);
+    },
+    onSuccess: (_v, { foodKey }) => qc.setQueryData(nutritionKeys.foodPhoto(user?.id ?? 'anonymous', foodKey), null),
+  });
 }
 
 // ---------------------------------------------------------------------------------------------

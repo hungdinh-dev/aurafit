@@ -3,15 +3,25 @@
 | | |
 |---|---|
 | **Mã** | `NUT-19` Ảnh món của bạn (thêm, đổi, xoá) · `NUT-20` Điểm món / điểm bữa 0–100. Mã đề xuất 💡 (16/12/2026), đã ghi vào `FEATURES.md` §10.1 |
-| **Giai đoạn** | 1 Kế hoạch + thiết kế (chưa code) |
-| **Trạng thái** | ⬜ Chờ PO duyệt thiết kế và câu hỏi mở |
+| **Giai đoạn** | 2 Code: màn 90 và 91 xong 16/12; điểm bữa và ảnh bữa ở 61b chưa làm |
+| **Trạng thái** | 🟡 Một phần. Câu hỏi mở theo đề xuất: chấm cả đồ uống, ảnh riêng tư, trọng số 60/20/10/10, chạm thẻ mở 90 còn "+" thêm nhanh |
 | **Ưu tiên** | Should (NUT-19) · Must (NUT-20) – đề xuất |
 | **Người quyết định (PO)** | Chủ dự án |
 | **Người làm** | Claude Code |
 | **Chức năng liên quan** | `NUT-02` Ảnh + AI · `NUT-05` Món của tôi · `NUT-08` Nhật ký · `NUT-12` Chất xơ, natri · `NUT-13` Khẩu phần kiểu Việt · `NUT-15` Thư viện món Việt |
-| **Thiết kế** | Canvas AuraFit UI Preview: [61b Chi tiết bữa ăn v2](https://claude.ai/artifact/HAnTsEbBdyLQEkmMmydz6v#artboard-MealDetailV2) (trang NUT, bên phải màn 61) · [90 Chi tiết món](https://claude.ai/artifact/HAnTsEbBdyLQEkmMmydz6v#artboard-FoodDetail) · [91 Vì sao điểm món](https://claude.ai/artifact/HAnTsEbBdyLQEkmMmydz6v#artboard-FoodScore) (trang "Chưa triển khai") |
+| **Thiết kế** | Canvas AuraFit UI Preview: [61b Chi tiết bữa ăn v2](https://claude.ai/artifact/HAnTsEbBdyLQEkmMmydz6v#artboard-MealDetailV2) (trang NUT, bên phải màn 61) · [90 Chi tiết món](https://claude.ai/artifact/HAnTsEbBdyLQEkmMmydz6v#artboard-FoodDetail) · [91 Vì sao điểm món](https://claude.ai/artifact/HAnTsEbBdyLQEkmMmydz6v#artboard-FoodScore) (cả hai ở trang NUT) |
 | **Tham khảo** | Tiêu chí chấm món PO gửi 16/12 (calo + macro so mục tiêu, mật độ dinh dưỡng, mức chế biến, cách nấu, độ no, lưu ý món Việt). Ảnh chụp quảng cáo một app đếm calo khác do PO gửi 16/12 (điểm dinh dưỡng, bảng thành phần đầy đủ, ô khẩu phần + đơn vị). Chỉ lấy ý tưởng chức năng, không chép giao diện hay tên |
 | **Cập nhật lần cuối** | 2026-12-16 |
+
+## Đã làm (16/12/2026)
+
+- **Core:** `packages/core/src/nutrition/foodScore.ts`: `guessFoodProfile` (mức chế biến, cách nấu đoán từ tên, nhóm món, loại VDD), `scoreFood`, `goalFit`; 22 test.
+- **Quy tắc thiếu số:** phải có đạm và natri mới chấm. Thiếu chất xơ, đường hay béo bão hoà thì phần đó 0 điểm, thẻ ghi "Ước lượng" và "Chưa tính …". Lý do: món VDD không bao giờ ghi đường và béo bão hoà. Kết quả: 953/1.071 món VDD, 403/834 nguyên liệu có điểm.
+- **Màn 90** (`components/FoodDetail.tsx`) thay `PortionEditor`: ảnh lớn, nút quay lại, tim lưu Món của tôi, "Thêm ảnh của bạn", kcal và % ngày, thẻ điểm + hợp mục tiêu, số lượng + đơn vị (phần / gam), bảng dinh dưỡng có Nước, béo bão hoà, cholesterol, thanh dưới chọn bữa + Thêm.
+- **Màn 91** (`components/FoodScoreView.tsx`): 4 nhóm điểm với từng tiêu chí, hợp mục tiêu, cách tính và nguồn.
+- **NUT-19:** bảng `food_photos` (RLS theo chủ, ảnh trong `<uid>/foods/`), hook `useFoodPhoto`, `useSetFoodPhoto`, `useRemoveFoodPhoto`.
+- **Dữ liệu kho:** migration `20261216080000` thêm béo bão hoà, cholesterol, nước từ bảng gốc VDD (bỏ số sai: béo bão hoà lớn hơn chất béo, cholesterol của 7 món lỗi); RPC `food_catalog_v3`. Migration `20261216090000` sửa 16 món ghi chất xơ bằng mg / μg (thực ra là gam).
+
 
 ---
 

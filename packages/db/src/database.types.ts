@@ -1055,6 +1055,28 @@ export type Database = {
           },
         ]
       }
+      food_photos: {
+        Row: {
+          food_key: string
+          photo_path: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          food_key: string
+          photo_path: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          food_key?: string
+          photo_path?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       free_days: {
         Row: {
           compensated: boolean
@@ -3148,6 +3170,7 @@ export type Database = {
       }
     }
     Functions: {
+      food_catalog_v3: { Args: Record<never, never>; Returns: Json }
       food_catalog_v2: { Args: Record<never, never>; Returns: Json }
       food_catalog_v1: { Args: Record<never, never>; Returns: Json }
       admin_discard_draft: { Args: { p_key: string }; Returns: undefined }

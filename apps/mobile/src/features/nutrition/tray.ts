@@ -35,6 +35,8 @@ export interface TrayFood {
   /** Built-in database id (marks the item as an estimate). */
   builtinId?: string | null;
   missing?: readonly string[];
+  /** Water in grams of one serving, when the source gives it (VDD foods per 100 g). */
+  water_g?: number | null;
   /** Viện Dinh dưỡng dish: region, whether `serving.grams` is AuraFit's estimate, the same food per 100 g. */
   vdd?: { region: VddRegion | null; estimated: boolean; per100: TrayFood | null } | null;
 }

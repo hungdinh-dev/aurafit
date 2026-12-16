@@ -9,6 +9,7 @@ import { localNowMin, localToday } from '@/features/coach/lib/clock';
 import { useFormat } from '@/features/coach/lib/format';
 import { MEAL_SLOTS, asMealSlot } from '@/features/nutrition/analysis';
 import {
+  useCurrentGoal,
   useDeleteMeal,
   useRecentMealsSince,
   useRepeatMeal,
@@ -24,7 +25,8 @@ import { FoodGrid, FoodGridSkeleton } from '@/features/nutrition/components/Food
 import { FoodSearchBar } from '@/features/nutrition/components/FoodSearchBar';
 import { usePortionLabels } from '@/features/nutrition/components/itemLabels';
 import { NutrientFilterSheet } from '@/features/nutrition/components/NutrientFilterSheet';
-import { PortionEditor } from '@/features/nutrition/components/PortionEditor';
+import { FoodDetail, type FitContext } from '@/features/nutrition/components/FoodDetail';
+import { FoodScoreView } from '@/features/nutrition/components/FoodScoreView';
 import { QuickAddForm } from '@/features/nutrition/components/QuickAddForm';
 import { TrayBar } from '@/features/nutrition/components/TrayBar';
 import { TrayReview } from '@/features/nutrition/components/TrayReview';
@@ -87,6 +89,7 @@ import {
 /** What the sheet shows; `browse` is the root, the others are pushed on top of it. */
 type SheetView =
   | { kind: 'portion'; item: TrayItem; editing: boolean }
+  | { kind: 'score'; item: TrayItem }
   | { kind: 'quick'; name: string }
   | { kind: 'create'; name: string }
   | { kind: 'tray' };
@@ -240,6 +243,23 @@ export default function AddFoodSheet() {
     setStack([...liveStack, next]);
   };
   const pop = () => setStack(liveStack.slice(0, -1));
+
+  // Goal fit on the food detail (90 / 91): this meal's share of the day, minus what is already in it.
+  const goal = useCurrentGoal();
+  const portionKey = view?.kind === 'portion' || view?.kind === 'score' ? view.item.food.key : null;
+  const fit = useMemo((): FitContext | null => {
+    const target = day.targets;
+    if (!target) return null;
+    const logged = nutrition.sumNutrients((day.meals ?? []).filter((m) => m.meal_slot === slot).flatMap((m) => m.meal_items));
+    const inTray = trayTotals(tray.items.filter((i) => i.food.key !== portionKey));
+    return {
+      targetKcal: target.kcal,
+      targetProtein_g: target.protein_g,
+      slotKcal: logged.kcal + inTray.kcal,
+      slotProtein_g: logged.protein_g + inTray.protein_g,
+      goal: (goal.data?.goal_type as nutrition.GoalType | undefined) ?? null,
+    };
+  }, [day.targets, day.meals, slot, tray.items, portionKey, goal.data]);
   const announce = (text: string) => AccessibilityInfo.announceForAccessibility(text);
 
   // ---------------------------------------------------------------- tray actions
@@ -488,6 +508,8 @@ export default function AddFoodSheet() {
     ? t('nutrition:add.title')
     : view.kind === 'portion'
       ? t('nutrition:portion.title')
+      : view.kind === 'score'
+        ? t('nutrition:score.title')
       : view.kind === 'quick'
         ? t('nutrition:manual.quickTitle')
         : view.kind === 'create'
@@ -499,6 +521,29 @@ export default function AddFoodSheet() {
   const summary = t('nutrition:tray.summary', { count: tray.items.length, kcal: f.num(totals.kcal) });
   const historyLoading = activeTab !== 'explore' && (saved.isLoading || recent.isLoading);
   const exploreMore = activeTab === 'explore' ? tabFoods.length - shownTabFoods.length : 0;
+
+  if (view?.kind === 'portion') {
+    return (
+      <FoodDetail
+        key={view.item.food.key}
+        initial={view.item}
+        editing={view.editing}
+        slot={slot}
+        onSlot={(s) => tray.setSlot(s)}
+        fit={fit}
+        signedIn={!!user}
+        onSubmit={putItem}
+        onRemove={() => {
+          removeItem(view.item);
+          pop();
+        }}
+        onBack={pop}
+        onClose={() => router.back()}
+        onWhy={(item) => push({ kind: 'score', item })}
+        onMessage={(text) => showToast({ message: text })}
+      />
+    );
+  }
 
   return (
     <View style={styles.fill}>
@@ -561,17 +606,8 @@ export default function AddFoodSheet() {
           </Text>
         ) : null}
 
-        {view?.kind === 'portion' ? (
-          <PortionEditor
-            key={view.item.food.key}
-            initial={view.item}
-            editing={view.editing}
-            onSubmit={putItem}
-            onRemove={() => {
-              removeItem(view.item);
-              pop();
-            }}
-          />
+        {view?.kind === 'score' ? (
+          <FoodScoreView item={view.item} slot={slot} fit={fit} />
         ) : view?.kind === 'quick' ? (
           <QuickAddForm initialName={view.name} onSubmit={(food) => putItem(defaultItem(food))} />
         ) : view?.kind === 'create' ? (

@@ -25,6 +25,7 @@ export * from './foodDb';
 export * from './foodSearch';
 export * from './servings';
 export * from './portionEstimate';
+export * from './foodScore';
 export * from './manualFood';
 export * from './extras';
 export * from './foodExtras';

@@ -61,6 +61,7 @@ export const WEB_SYMBOLS = {
   'book.fill': filled('menu_book', 0xea19, 1.09),
   'books.vertical.fill': filled('library_books', 0xe02f),
   calendar: outline('calendar_today', 0xe935),
+  camera: outline('photo_camera', 0xe412),
   'camera.fill': filled('photo_camera', 0xe412),
   'chart.bar.fill': filled('bar_chart', 0xe26b, 1.5),
   'chart.line.uptrend.xyaxis': outline('monitoring', 0xf190, 1.33),
@@ -101,6 +102,7 @@ export const WEB_SYMBOLS = {
   'hand.raised.fill': filled('front_hand', 0xe769),
   // No clapping hands in Material Symbols; closest two-hands glyph.
   'hands.clap.fill': filled('sign_language', 0xebe5, 1.08),
+  heart: outline('favorite', 0xe87d),
   'heart.fill': filled('favorite', 0xe87d),
   'heart.text.square.fill': filled('monitor_heart', 0xeaa2),
   house: outline('home', 0xe88a, 1.33),
