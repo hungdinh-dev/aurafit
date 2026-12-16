@@ -65,7 +65,12 @@
     "vddDish": "National Institute of Nutrition · Per serving",
     "vddIngredient": "National Institute of Nutrition · Per 100 g",
     "partial": "Partial data",
-    "vddRegion": { "VPF": "Nationwide", "SFF": "Northern", "HAN": "Hanoi", "HAP": "Hai Phong" },
+    "vddRegion": {
+      "VPF": "Nationwide",
+      "SFF": "Northern",
+      "HAN": "Hanoi",
+      "HAP": "Hai Phong"
+    },
     "vddServing": "1 serving per the Institute ({{region}}) = {{kcal}} kcal. The Institute does not state its weight.",
     "vddServingEstimated": "1 serving per the Institute ({{region}}) = {{kcal}} kcal, about {{weight}}. AuraFit estimates the weight from a food with the same protein, carb and fat split.",
     "vddLarge": "This serving is large ({{kcal}} kcal): possibly a whole plate, pot or a serving for several people. Ate less? Pick ½ or type a smaller amount, e.g. 0.3.",
@@ -520,7 +525,27 @@
     "add": "Add to meal · {{kcal}} kcal",
     "update": "Update · {{kcal}} kcal",
     "remove": "Remove from meal",
-    "estimate": "Average estimate; the real dish can differ by place and recipe."
+    "estimate": "Average estimate; the real dish can differ by place and recipe.",
+    "dayShare": "{{pct}}% of daily target",
+    "energyShare": "{{pct}}% of energy",
+    "sourceVdd": "Source: National Institute of Nutrition · code {{code}}",
+    "labelTitle": "Nutrition facts",
+    "labelFor": "For {{text}}",
+    "noData": "no data",
+    "microLater": "Vitamins and minerals will appear once the National Institute of Nutrition data has consistent units.",
+    "rows": {
+      "kcal": "Energy",
+      "carb_g": "Carbohydrate",
+      "sugar_g": "Sugars",
+      "fiber_g": "Fiber",
+      "protein_g": "Protein",
+      "fat_g": "Fat",
+      "sat_fat_g": "Saturated fat",
+      "cholesterol_mg": "Cholesterol",
+      "sodium_mg": "Sodium",
+      "caffeine_mg": "Caffeine",
+      "alcohol_g": "Alcohol"
+    }
   },
   "manual": {
     "quickTitle": "Quick add calories",

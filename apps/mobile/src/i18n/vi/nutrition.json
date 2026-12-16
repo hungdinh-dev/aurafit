@@ -65,7 +65,12 @@
     "vddDish": "Viện Dinh dưỡng · Món ăn theo phần",
     "vddIngredient": "Viện Dinh dưỡng · Thực phẩm trên 100 g",
     "partial": "Thiếu chỉ số",
-    "vddRegion": { "VPF": "Toàn quốc", "SFF": "Miền Bắc", "HAN": "Hà Nội", "HAP": "Hải Phòng" },
+    "vddRegion": {
+      "VPF": "Toàn quốc",
+      "SFF": "Miền Bắc",
+      "HAN": "Hà Nội",
+      "HAP": "Hải Phòng"
+    },
     "vddServing": "1 phần theo Viện ({{region}}) = {{kcal}} kcal. Viện không ghi một phần nặng bao nhiêu gam.",
     "vddServingEstimated": "1 phần theo Viện ({{region}}) = {{kcal}} kcal, khoảng {{weight}}. Số gam do AuraFit ước tính từ món có cùng tỉ lệ đạm, carb, béo.",
     "vddLarge": "Một phần ở đây khá lớn ({{kcal}} kcal), có thể là cả đĩa, cả nồi hoặc suất nhiều người. Ăn ít hơn thì chọn ½ hoặc gõ số nhỏ hơn, ví dụ 0,3.",
@@ -497,7 +502,27 @@
     "add": "Thêm vào bữa · {{kcal}} kcal",
     "update": "Cập nhật · {{kcal}} kcal",
     "remove": "Bỏ khỏi bữa",
-    "estimate": "Số liệu là ước tính trung bình, món thực tế có thể chênh tuỳ quán và cách nấu."
+    "estimate": "Số liệu là ước tính trung bình, món thực tế có thể chênh tuỳ quán và cách nấu.",
+    "dayShare": "{{pct}} % mục tiêu ngày",
+    "energyShare": "{{pct}} % năng lượng",
+    "sourceVdd": "Nguồn: Viện Dinh dưỡng Quốc gia · mã {{code}}",
+    "labelTitle": "Thành phần dinh dưỡng",
+    "labelFor": "Cho {{text}}",
+    "noData": "chưa có số liệu",
+    "microLater": "Vitamin và khoáng chất sẽ có khi kho số liệu Viện Dinh dưỡng được chuẩn hoá đơn vị.",
+    "rows": {
+      "kcal": "Năng lượng",
+      "carb_g": "Carbohydrate",
+      "sugar_g": "Đường",
+      "fiber_g": "Chất xơ",
+      "protein_g": "Chất đạm",
+      "fat_g": "Chất béo",
+      "sat_fat_g": "Béo bão hoà",
+      "cholesterol_mg": "Cholesterol",
+      "sodium_mg": "Natri",
+      "caffeine_mg": "Caffeine",
+      "alcohol_g": "Cồn"
+    }
   },
   "manual": {
     "quickTitle": "Thêm nhanh calo",
