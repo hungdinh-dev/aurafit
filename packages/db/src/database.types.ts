@@ -3148,6 +3148,8 @@ export type Database = {
       }
     }
     Functions: {
+      food_catalog_v2: { Args: Record<never, never>; Returns: Json }
+      food_catalog_v1: { Args: Record<never, never>; Returns: Json }
       admin_discard_draft: { Args: { p_key: string }; Returns: undefined }
       admin_get_config: { Args: { p_key: string }; Returns: Json }
       admin_publish_config: {

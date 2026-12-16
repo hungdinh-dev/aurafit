@@ -47,7 +47,7 @@ export function TrayReview(props: TrayReviewProps) {
 
   return (
     <View style={styles.gap}>
-      <NutrientSummary nutrients={totals} note={note} noteColor={noteColor} accessibilityLabel={t('nutrition:tray.totalsA11y')} />
+      <NutrientSummary missing={items.flatMap(item => item.food.missing ?? [])} nutrients={totals} note={note} noteColor={noteColor} accessibilityLabel={t('nutrition:tray.totalsA11y')} />
 
       <GroupedList header={t('nutrition:tray.items', { count: items.length })}>
         {items.map((item) => {

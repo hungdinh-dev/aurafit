@@ -99,8 +99,11 @@ export function PortionEditor({ initial, editing, onSubmit, onRemove }: PortionE
   const quick = gram ? QUICK.map((m) => Math.round(m * servingGrams)) : [...QUICK];
   const min = gram ? MIN_GRAMS : MIN_SERVINGS;
   const max = gram ? MAX_GRAMS : MAX_SERVINGS;
+  const fromVdd = food.builtinId?.startsWith('vdd:');
   const source = t(`nutrition:portion.sources.${food.source}`);
-  const meta = [source, refText ? t('nutrition:portion.oneServing', { text: refText }) : null].filter(Boolean).join(' · ');
+  const meta = fromVdd && !food.logged
+    ? food.builtinId?.startsWith('vdd:dish:') ? t('nutrition:add.vddDish') : t('nutrition:add.vddIngredient')
+    : [source, refText ? t('nutrition:portion.oneServing', { text: refText }) : null].filter(Boolean).join(' · ');
 
   return (
     <View style={styles.gap}>
@@ -177,7 +180,7 @@ export function PortionEditor({ initial, editing, onSubmit, onRemove }: PortionE
         ) : null}
       </Card>
 
-      <NutrientSummary nutrients={n} details accessibilityLabel={t('nutrition:portion.nutritionA11y')} />
+      <NutrientSummary nutrients={n} missing={food.missing} details accessibilityLabel={t('nutrition:portion.nutritionA11y')} />
 
       <Button
         title={editing ? t('nutrition:portion.update', { kcal: f.num(n.kcal) }) : t('nutrition:portion.add', { kcal: f.num(n.kcal) })}
@@ -194,7 +197,7 @@ export function PortionEditor({ initial, editing, onSubmit, onRemove }: PortionE
 
       {food.source === 'builtin' ? (
         <Text variant="footnote" color="secondary">
-          {t('nutrition:portion.estimate')}
+          {fromVdd ? t('nutrition:add.vddNote') : t('nutrition:portion.estimate')}
         </Text>
       ) : null}
     </View>

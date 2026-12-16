@@ -7,7 +7,7 @@ import { nutrition } from '@aurafit/core';
 import type { Tables } from '@aurafit/db';
 
 import type { MealSlot } from './analysis';
-import { builtinFoodIdOf } from './itemEdit';
+import { builtinFoodIdOf, parseMarks } from './itemEdit';
 import { rankSavedFoods, recentItems, type RecentItem } from './mealOps';
 import type { PortionLabels, TrayFood } from './tray';
 
@@ -71,6 +71,7 @@ export function recentTrayFood(item: MealItemRow, saved: readonly SavedFood[] = 
     savedFood: linked ? { id: linked.id, use_count: linked.use_count } : null,
     barcode: item.barcode,
     builtinId: builtinFoodIdOf(item.clarifications),
+    missing: parseMarks(item.clarifications).find(m => m.questionId === 'food.missing')?.optionId.split(',') ?? [],
   };
 }
 
