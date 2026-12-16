@@ -46,6 +46,7 @@ export const nutritionKeys = {
   barcode: (code: string) => ['nutrition', 'barcode', code] as const,
   freeDays: (uid: string, start: string, end: string) => ['nutrition', 'free-days', uid, start, end] as const,
   foodPhoto: (uid: string, foodKey: string) => ['nutrition', 'food-photo', uid, foodKey] as const,
+  foodMicros: (foodId: string) => ['nutrition', 'food-micros', foodId] as const,
 };
 
 const MEAL_SELECT = '*, meal_items(*)';
@@ -855,6 +856,28 @@ export async function uploadMealPhoto(userId: string, localUri: string): Promise
 // ---------------------------------------------------------------------------------------------
 // Food photos (NUT-19): the user's own picture of a food in the catalog or in Món của tôi.
 // Private to them (bucket meal-photos, folder <uid>/foods/). Never changes the numbers.
+
+/**
+ * Vi chất of a Viện Dinh dưỡng food (NUT-21), per serving as the library stores it: read on demand,
+ * not bundled, since ~80 values a food would make the catalog several times larger. Library data
+ * changes only with a migration, so it is kept for a day.
+ */
+export function useFoodMicros(builtinId: string | null | undefined) {
+  const { user } = useAuth();
+  const id = builtinId?.startsWith('vdd:') ? builtinId : null;
+  return useQuery({
+    queryKey: nutritionKeys.foodMicros(id ?? ''),
+    enabled: !!user && !!id && isSupabaseConfigured,
+    staleTime: 24 * 60 * 60 * 1000,
+    gcTime: 24 * 60 * 60 * 1000,
+    queryFn: async (): Promise<nutrition.MicroRow[]> => {
+      assertSupabase();
+      const { data, error } = await supabase.rpc('food_micros', { p_food_id: id! });
+      if (error) throw error;
+      return (data ?? []).map((r) => ({ key: r.key, amount: Number(r.amount) }));
+    },
+  });
+}
 
 /** Photo path for a food (`foodPhotoKey`), or null. */
 export function useFoodPhoto(foodKey: string | null) {

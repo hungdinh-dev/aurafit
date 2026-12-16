@@ -32,6 +32,7 @@ import {
   type TrayMode,
 } from '../tray';
 import { FoodThumb } from './FoodThumb';
+import { MicroSection } from './MicroSection';
 import { usePortionLabels } from './itemLabels';
 import { ScoreBar, bandColor, useScoreText } from './scoreText';
 
@@ -584,9 +585,7 @@ export function FoodDetail({ initial, editing, slot, onSlot, fit, signedIn, onSu
                 </View>
               );
             })}
-            <Text variant="footnote" color="secondary" style={styles.labelFoot}>
-              {t('nutrition:portion.microLater')}
-            </Text>
+            <MicroSection builtinId={food.logged ? null : food.builtinId} servings={valid ? servingsOf(item) : 0} signedIn={signedIn} />
           </Card>
 
           {editing && onRemove ? (
@@ -657,7 +656,6 @@ const styles = StyleSheet.create({
   labelHead: { paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, gap: 2 },
   labelRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm, minHeight: 40, paddingVertical: spacing.sm, paddingHorizontal: spacing.lg },
   labelSub: { paddingLeft: spacing.lg * 2, minHeight: 34, paddingVertical: 6 },
-  labelFoot: { paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
   num: { fontVariant: ['tabular-nums'] },
   bar: {
     position: 'absolute',

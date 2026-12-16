@@ -13,6 +13,14 @@
 
 ---
 
+## 00. NUT-21 đã chạy (16/12/2026)
+
+- **Dữ liệu:** migration `20261216100000_food_micros.sql`. Bảng gốc `food_admin.food_nutrients` (51.985 dòng) và `food_catalog` **không đổi**; nhật ký bữa ăn lưu số riêng nên không bị ảnh hưởng. Bảng mới `food_admin.food_micros` dựng từ bảng gốc qua bảng ánh xạ `food_admin.nutrient_map` và hàm `food_admin.rebuild_food_micros()` (chạy lại được sau khi nhập thêm món).
+- **Làm sạch:** gộp tên trùng (canxi / calcium / ca, sat (= sắt) / iron / fe, kem / zinc / zn, magie / magnesium / mg, kali / potassium / k; không món nào có hai tên). Sửa đơn vị ghi nhầm khi độ lớn của số cho thấy rõ: vitamin C món "g" và "μg" là mg; beta-caroten "mg" và "g" là μg; kali "μg" là mg; béo chuyển hoá mg đổi ra g. Ẩn (giữ dòng kèm lý do trong cột `excluded`): 9 MUFA+PUFA ghi mg, 11 axit béo lớn hơn tổng chất béo, và các số vượt trần như vitamin A 192.000 μg (Gan lợn luộc), sắt 434,9 mg (Thịt ba chỉ quay), kẽm 510 mg, B2 81 mg (Bánh trôi), vitamin E 173 mg (thịt gà).
+- **Kết quả:** khoảng 21.800 giá trị cho 1.799 món và nguyên liệu: khoáng chất, vitamin, carotenoid, axit béo, 18 axit amin. Món theo phần của Viện chỉ có vài chỉ số (Phở bò tái chín: 7); nguyên liệu có tới 45.
+- **App:** RPC `food_micros(p_food_id)` (chỉ người đã đăng nhập), hook `useFoodMicros` (lưu một ngày, không nhét vào bản offline), core `microLines` với % nhu cầu ngày theo FDA 2016 cho người lớn. Màn 90 có mục "Xem vi chất (N)" dưới bảng dinh dưỡng, chia nhóm, nhân theo khẩu phần.
+- **Chưa làm:** purin (Viện không có số), nhu cầu theo tuổi và giới tính của Viện Dinh dưỡng, vi chất cho 240 món sẵn có của AuraFit (nguồn USDA).
+
 ## 0. Cập nhật 16/12/2026: sau khi nhập dữ liệu Viện
 
 Supabase đã có `food_catalog` 2.145 mục: 1.071 món VDD theo phần, 834 thực phẩm VDD trên 100 g, 240 món AuraFit (cách nhập: [viendinhduong/README.md](../../viendinhduong/README.md)). Mục 1–7 bên dưới là kế hoạch viết trước khi nhập; phần "thêm món" phần lớn đã xong, phần vi chất (NUT-21) vẫn đúng.

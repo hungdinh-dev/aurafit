@@ -3171,6 +3171,10 @@ export type Database = {
     }
     Functions: {
       food_catalog_v3: { Args: Record<never, never>; Returns: Json }
+      food_micros: {
+        Args: { p_food_id: string }
+        Returns: { key: string; amount: number; unit: string }[]
+      }
       food_catalog_v2: { Args: Record<never, never>; Returns: Json }
       food_catalog_v1: { Args: Record<never, never>; Returns: Json }
       admin_discard_draft: { Args: { p_key: string }; Returns: undefined }
