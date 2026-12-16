@@ -1,4 +1,4 @@
-import { catalogSchema, findCatalog } from '../catalog';
+import { catalogIndex, catalogSchema, dishGrams, findCatalog, regionOf } from '../catalog';
 import snapshot from '../catalog.snapshot.json';
 import { defaultFilters, matchesFilters } from '../foodFilters';
 import { canUseGrams, defaultItem, itemNutrients, trayToMealItems, type PortionLabels } from '../tray';
@@ -64,4 +64,37 @@ test('filtering can find matches beyond the first 24 search hits', () => {
   }));
   const hits = findCatalog(foods, 'com', labels, food => food.per.kcal === 25);
   expect(hits.dishes.map(f => f.key)).toEqual(['vdd:dish:25']);
+});
+
+describe('VDD dish serving weight', () => {
+  test('Chả quế borrows its weight from the same food per 100 g', () => {
+    const food = findCatalog(rows, 'cha que', labels).dishes.find(f => f.key === 'vdd:dish:VPF-000437')!;
+    expect(food.serving?.grams).toBe(32);
+    expect(food.vdd).toMatchObject({ region: 'VPF', estimated: true });
+    expect(canUseGrams(food)).toBe(true);
+    // 2 servings (as logged) ≈ 64 g = 216 kcal; 100 g = 338 kcal.
+    expect(itemNutrients({ ...defaultItem(food), amount: 2 }).kcal).toBe(216);
+    expect(itemNutrients({ food, mode: 'gram', amount: 100 }).kcal).toBe(338);
+  });
+
+  test('Bánh bèo Hải Phòng is not given the weight of plain bánh bèo, but offers it per 100 g', () => {
+    const food = findCatalog(rows, 'banh beo', labels).dishes.find(f => f.key === 'vdd:dish:HAP-211054')!;
+    expect(food.serving?.grams).toBeNull();
+    expect(food.vdd).toMatchObject({ region: 'HAP', estimated: false });
+    expect(food.vdd?.per100).toMatchObject({ key: 'vdd:ingredient:15002', per: expect.objectContaining({ kcal: 118 }) });
+    expect(defaultItem(food.vdd!.per100!)).toMatchObject({ mode: 'gram', amount: 100 });
+  });
+
+  test('regions come from the dish code', () => {
+    expect(regionOf('vdd:dish:HAN-113047')).toBe('HAN');
+    expect(regionOf('vdd:dish:SFF-111032')).toBe('SFF');
+    expect(regionOf('vdd:ingredient:10001')).toBeNull();
+  });
+
+  test('a share of VDD dishes gets an estimated weight, each within a plausible range', () => {
+    const index = catalogIndex(rows);
+    const grams = rows.filter(r => r.kind === 'dish').map(r => dishGrams(r, index)).filter((g): g is number => g != null);
+    expect(grams.length).toBeGreaterThan(50);
+    expect(grams.every(g => g >= 5 && g <= 2000)).toBe(true);
+  });
 });

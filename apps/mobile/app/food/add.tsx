@@ -46,7 +46,7 @@ import {
 import { frequentFoods, mineFoods, recentFoods, savedTrayFood, searchAllFoods } from '@/features/nutrition/foodSources';
 import { CATEGORY_EMOJI } from '@/features/nutrition/foodVisual';
 import { defaultLogSlot, withLogDate } from '@/features/nutrition/logDate';
-import { catalogFood, findCatalog } from '@/features/nutrition/catalog';
+import { catalogFood, catalogIndex, findCatalog } from '@/features/nutrition/catalog';
 import { useFoodCatalog } from '@/features/nutrition/useFoodCatalog';
 import { lastMealInSlot, recentItems } from '@/features/nutrition/mealOps';
 import {
@@ -188,7 +188,7 @@ export default function AddFoodSheet() {
     [mealList, savedList, slot, labels],
   );
   const explore = useMemo(() => [
-    ...exploreFoods(labels.lang), ...catalog.map(row => catalogFood(row, labels)),
+    ...exploreFoods(labels.lang), ...catalog.map(row => catalogFood(row, labels, catalogIndex(catalog))),
   ], [catalog, labels]);
   // A past day repeats a meal from before it ("như bữa tối hôm trước"), never a later one.
   const lastSameSlot = useMemo(
@@ -397,12 +397,17 @@ export default function AddFoodSheet() {
     const tag = foodTags(food)[0] ?? null;
     const tagLabel = tag ? t(`nutrition:filter.tags.${tag}`) : undefined;
     const meta = metaOf(food);
+    // Region of a VDD dish unless its name already ends with it ("Xôi xéo · Hà Nội").
+    const regionLabel = (x: TrayFood) => {
+      const label = x.vdd?.region ? t(`nutrition:add.vddRegion.${x.vdd.region}`) : null;
+      return label && !x.name.toLowerCase().includes(label.toLowerCase()) ? label : null;
+    };
     return (
       <FoodCard
         title={food.name}
         builtinId={food.builtinId}
         meta={food.builtinId?.startsWith('vdd:')
-            ? [servingRefText(food, labels), t('nutrition:kcalValue', { kcal: f.num(food.per.kcal) }), food.missing?.length ? '*' : 'VDD'].join(' · ')
+            ? [servingRefText(food, labels), t('nutrition:kcalValue', { kcal: f.num(food.per.kcal) }), regionLabel(food), food.missing?.length ? '*' : 'VDD'].filter(Boolean).join(' · ')
             : cardMetaOf(food)}
         tag={tag}
         tagLabel={tagLabel}

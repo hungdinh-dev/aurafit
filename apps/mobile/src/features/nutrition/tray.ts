@@ -35,7 +35,12 @@ export interface TrayFood {
   /** Built-in database id (marks the item as an estimate). */
   builtinId?: string | null;
   missing?: readonly string[];
+  /** Viện Dinh dưỡng dish: region, whether `serving.grams` is AuraFit's estimate, the same food per 100 g. */
+  vdd?: { region: VddRegion | null; estimated: boolean; per100: TrayFood | null } | null;
 }
+
+/** Region code in a Viện Dinh dưỡng dish code (VPF-…, SFF-…, HAN-…, HAP-…). */
+export type VddRegion = 'VPF' | 'SFF' | 'HAN' | 'HAP';
 
 /** `serving`: `amount` servings · `gram`: `amount` grams (ml for drinks). */
 export type TrayMode = 'serving' | 'gram';

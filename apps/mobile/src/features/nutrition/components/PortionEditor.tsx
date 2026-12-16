@@ -39,6 +39,8 @@ export type PortionEditorProps = {
 };
 
 const QUICK = nutrition.PORTION_MULTIPLIERS;
+/** A VDD serving above this is flagged: often a whole plate, pot or a serving for several people. */
+export const LARGE_SERVING_KCAL = 700;
 
 /**
  * Portion of one food before it goes into the tray (MyFitnessPal "serving size", MacroFactor
@@ -104,6 +106,23 @@ export function PortionEditor({ initial, editing, onSubmit, onRemove }: PortionE
   const meta = fromVdd && !food.logged
     ? food.builtinId?.startsWith('vdd:dish:') ? t('nutrition:add.vddDish') : t('nutrition:add.vddIngredient')
     : [source, refText ? t('nutrition:portion.oneServing', { text: refText }) : null].filter(Boolean).join(' · ');
+  // VDD dishes: what "1 phần" means, a warning for big servings, the same food per 100 g.
+  const vdd = !food.logged ? food.vdd ?? null : null;
+  const region = t(`nutrition:add.vddRegion.${vdd?.region ?? 'VPF'}`);
+  const vddKcal = f.num(food.per.kcal);
+  const servingNote = vdd
+    ? vdd.estimated && food.serving?.grams
+      ? t('nutrition:add.vddServingEstimated', { region, kcal: vddKcal, weight: nutrition.weightText(food.serving.grams, isLiquid(food)) })
+      : t('nutrition:add.vddServing', { region, kcal: vddKcal })
+    : null;
+  const large = !!vdd && food.per.kcal >= LARGE_SERVING_KCAL;
+  const per100 = vdd?.per100 ?? null;
+  const usePer100 = () => {
+    if (!per100) return;
+    haptics.selection();
+    setItem({ food: per100, mode: 'gram', amount: 100 });
+    setText(formatDecimal(100, f.locale));
+  };
 
   return (
     <View style={styles.gap}>
@@ -114,7 +133,29 @@ export function PortionEditor({ initial, editing, onSubmit, onRemove }: PortionE
         <Text variant="footnote" color="secondary">
           {meta}
         </Text>
+        {servingNote ? (
+          <Text variant="footnote" color="secondary">
+            {servingNote}
+          </Text>
+        ) : null}
+        {large ? (
+          <Text variant="footnote" color="warning">
+            {t('nutrition:add.vddLarge', { kcal: vddKcal })}
+          </Text>
+        ) : null}
       </View>
+
+      {per100 ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={usePer100}
+          style={({ pressed }) => [styles.altRow, { backgroundColor: colors.fill, opacity: pressed ? 0.6 : 1 }]}>
+          <SymbolIcon name="scalemass" size={18} color={colors.tint} />
+          <Text variant="subheadline" color="tint" style={styles.altText}>
+            {t('nutrition:add.vddUse100', { name: per100.name, kcal: f.num(per100.per.kcal) })}
+          </Text>
+        </Pressable>
+      ) : null}
 
       {canUseGrams(food) && !isWeightOnly(food) ? (
         <SegmentedControl
@@ -235,6 +276,8 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   unit: { flexShrink: 1 },
+  altRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: MIN_TOUCH, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radii.field },
+  altText: { flex: 1 },
   quick: { flexDirection: 'row', gap: spacing.sm },
   quickChip: { flex: 1, justifyContent: 'center', minHeight: MIN_TOUCH },
 });
