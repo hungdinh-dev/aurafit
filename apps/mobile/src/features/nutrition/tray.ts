@@ -34,6 +34,7 @@ export interface TrayFood {
   barcode?: string | null;
   /** Built-in database id (marks the item as an estimate). */
   builtinId?: string | null;
+  missing?: readonly string[];
 }
 
 /** `serving`: `amount` servings · `gram`: `amount` grams (ml for drinks). */
@@ -206,6 +207,9 @@ export function trayToMealItems(items: readonly TrayItem[], labels: PortionLabel
     const { food } = item;
     const quantity = quantityOf(item);
     const clarifications = food.builtinId ? [builtinMark(food.builtinId)] : [];
+    if (food.missing?.length) {
+      clarifications.push({ ...builtinMark(food.missing.join(',')), questionId: 'food.missing' });
+    }
     const base = {
       confidence: null,
       barcode: food.barcode ?? null,

@@ -177,7 +177,7 @@ export function PortionEditor({ initial, editing, onSubmit, onRemove }: PortionE
         ) : null}
       </Card>
 
-      <NutrientSummary nutrients={n} details accessibilityLabel={t('nutrition:portion.nutritionA11y')} />
+      <NutrientSummary nutrients={n} missing={food.missing} details accessibilityLabel={t('nutrition:portion.nutritionA11y')} />
 
       <Button
         title={editing ? t('nutrition:portion.update', { kcal: f.num(n.kcal) }) : t('nutrition:portion.add', { kcal: f.num(n.kcal) })}

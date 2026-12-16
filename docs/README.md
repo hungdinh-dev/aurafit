@@ -9,6 +9,7 @@ AuraFit được xây lại từ đầu. Thư mục này là **nguồn sự th�
 | Muốn xem | Mở file |
 |---|---|
 | ⭐ **Đọc tài liệu theo thứ tự nào** (lộ trình cho PM) | [DOC-PM.md](DOC-PM.md) |
+| **NUT-15 · Danh mục 2.145 mục, dữ liệu trống và quyết định gộp** | [Danh mục AuraFit và VDD](viendinhduong/README.md) |
 | ⭐ **Tổng hợp toàn bộ dự án trong một file** (mục 0: hiện trạng; còn lại: kế hoạch gốc) | [TONG_HOP.md](TONG_HOP.md) |
 | ⭐ **Theo dõi phát triển**: chức năng đang làm, giai đoạn, BRD, as-is / to-be, to-do, lịch sử | [05-tracking/README.md](05-tracking/README.md) |
 | **Toàn bộ chức năng** dạng bảng (mã, ưu tiên, mốc, bảng DB) | [FEATURES.md](FEATURES.md) |

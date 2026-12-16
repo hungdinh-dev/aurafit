@@ -302,7 +302,7 @@ export function ItemEditor({
                   {t(`today:macros.${key}`)}
                 </Text>
               </View>
-              <Text variant="headline">{t('nutrition:grams', { g: f.num(g, 1) })}</Text>
+              <Text variant="headline">{value.keptMarks.some(m => m.questionId === 'food.missing' && m.optionId.split(',').includes(key + '_g')) ? '—' : t('nutrition:grams', { g: f.num(g, 1) })}</Text>
             </View>
           ))}
         </View>

@@ -7,6 +7,8 @@
 
 ## 0. Hiện trạng (14/12/2026)
 
+**Bổ sung ngày 16/12/2026 · NUT-15.** [Danh mục Supabase](viendinhduong/README.md) đã công bố 240 món AuraFit và 1.905 mục VDD. Đã gộp 2 bản ghi và giữ 38 mục chờ xác minh. Mã app đang ở nhánh `codex/food-catalog`, chưa phát hành.
+
 | | |
 |---|---|
 | **Đang chạy ở đâu** | Web/PWA trên Cloudflare Pages: https://aurafit-cxp.pages.dev (nhánh `main`), https://dev.aurafit-cxp.pages.dev (nhánh `dev`). Cài ra màn hình chính được như app |

@@ -157,7 +157,7 @@ Nguồn và lý do: [03-design/expansion-2026-12.md](03-design/expansion-2026-12
 |---|---|---|---|---|---|
 | NUT-13 | **Khẩu phần kiểu Việt** (tô, chén, đĩa, miếng, ly) quy đổi gam + chip nhanh ½ · 1 · 1½ · 2 | Must | Beta mở rộng | `food_portions` (mới) | ✅ |
 | NUT-14 | **Đĩa chung / mâm chung**: thêm nhiều món một lượt, phần của mình trong mâm gia đình | Should | Beta mở rộng | `meal_items` | 💡 |
-| NUT-15 | **Thư viện món Việt chuẩn** có biến thể; tìm không dấu, đồng nghĩa vùng miền | Must | Beta mở rộng | `foods`, `food_aliases` (mới) | 🟡 239 món Việt, tìm không dấu; chưa có biến thể, đồng nghĩa vùng miền |
+| NUT-15 | [Thư viện món Việt](viendinhduong/README.md) theo phần và theo 100 g, tìm không dấu và phân biệt vùng | Must | Beta mở rộng | `food_catalog`, `food_admin.food_sources` | 🟡 Supabase có 2.145 mục. App đã kiểm thử, chưa phát hành. Còn 38 mục cần xác minh. |
 | NUT-16 | **Hỏi cách chế biến / dầu mỡ ẩn** trong câu hỏi làm rõ (AI hay ước thiếu chất béo) | Must | Beta mở rộng | `meal_items` | ✅ |
 | HLT-07 | **Check-in tuần có giải thích** vì sao TDEE và mục tiêu đổi | Must | Beta mở rộng | `nutrition_targets` | 💡 |
 | COA-09 | **Chế độ nghỉ** (ốm, đi xa, bận): giữ streak, tắt nhắc, mục tiêu tạm "giữ"; tuỳ chọn **streak theo tuần** (4/7 ngày) | Should | Beta mở rộng | `coach_state`, `rest_periods` | 🟡 giữ streak, không tính điểm, tắt nhắc; chưa có streak theo tuần và mục tiêu "giữ" |
