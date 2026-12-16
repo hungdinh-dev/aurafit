@@ -824,28 +824,38 @@
     "maintain": "maintenance",
     "gain_muscle": "muscle gain"
   },
-  "micros": {
-    "show": "Show micronutrients ({{count}})",
-    "hide": "Hide micronutrients",
-    "title": "Micronutrients",
-    "forPortion": "For {{text}}",
-    "groups": {
+  "facts": {
+    "title": "Nutrition facts",
+    "for": "For {{text}}",
+    "macros": {
+      "carb": "Carbs",
+      "protein": "Protein",
+      "fat": "Fat"
+    },
+    "pct": "{{pct}}%",
+    "showAll": "Show full nutrition facts",
+    "hide": "Show less",
+    "countA11y": "{{known}} of {{total}} values known",
+    "sections": {
       "minerals": "Minerals",
       "vitamins": "Vitamins",
+      "other": "Other",
       "carotenoids": "Carotenoids",
       "fats": "Fatty acids",
       "aminoAcids": "Amino acids"
     },
+    "offline": "Couldn’t load minerals and vitamins. Check your connection.",
+    "sourceVdd": "Values from Vietnam’s National Institute of Nutrition, code {{code}}, scaled to the portion.",
+    "sourceBase": "Minerals, vitamins and fatty acids from {{name}} (National Institute of Nutrition, code {{code}}), for {{grams}} g a serving.",
+    "sourceBaseDish": "This dish is just {{name}}: what the Institute didn’t measure for the dish comes from {{name}} (code {{code}}), about {{grams}} g a serving.",
+    "cleaned": "AuraFit hides a few clear errors in the source and fixes mislabelled units.",
+    "noMicros": "The source has no minerals or vitamins for this food.",
+    "legend": "— means the source has no number. % is the share of an adult’s daily value (US FDA reference)."
+  },
+  "micros": {
     "dv": "{{pct}}%",
     "dvA11y": "{{pct}}% of the daily value",
-    "loading": "Loading micronutrients…",
-    "error": "Couldn't load micronutrients. A connection is needed.",
     "retry": "Try again",
-    "signIn": "Sign in to see this food's micronutrients.",
-    "none": "Viện Dinh dưỡng has no micronutrient data for this food.",
-    "notVdd": "Micronutrients are only available for Viện Dinh dưỡng dishes and ingredients.",
-    "note": "Numbers from Vietnam's National Institute of Nutrition, scaled to the portion. % is the share of an adult's daily value (US FDA reference). AuraFit hides a few clear errors (such as over 60 mg of iron in a serving) and fixes mislabelled units.",
-    "dishNote": "The institute's per-serving dishes often list only a few minerals and vitamins; ingredients per 100 g are more complete.",
     "names": {
       "calcium_mg": "Calcium",
       "iron_mg": "Iron",

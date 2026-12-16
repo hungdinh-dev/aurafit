@@ -796,28 +796,38 @@
     "maintain": "giữ cân",
     "gain_muscle": "tăng cơ"
   },
-  "micros": {
-    "show": "Xem vi chất ({{count}})",
-    "hide": "Ẩn vi chất",
-    "title": "Vi chất",
-    "forPortion": "Cho {{text}}",
-    "groups": {
+  "facts": {
+    "title": "Giá trị dinh dưỡng",
+    "for": "Cho {{text}}",
+    "macros": {
+      "carb": "Carb",
+      "protein": "Chất đạm",
+      "fat": "Chất béo"
+    },
+    "pct": "{{pct}}%",
+    "showAll": "Xem thông tin dinh dưỡng đầy đủ",
+    "hide": "Thu gọn",
+    "countA11y": "{{known}} trên {{total}} chỉ số có số liệu",
+    "sections": {
       "minerals": "Khoáng chất",
       "vitamins": "Vitamin",
+      "other": "Chất khác",
       "carotenoids": "Carotenoid",
       "fats": "Axit béo",
       "aminoAcids": "Axit amin"
     },
+    "offline": "Chưa tải được khoáng chất và vitamin. Cần kết nối mạng.",
+    "sourceVdd": "Số của Viện Dinh dưỡng Quốc gia, mã {{code}}, nhân theo khẩu phần.",
+    "sourceBase": "Khoáng chất, vitamin và axit béo lấy theo {{name}} (Viện Dinh dưỡng, mã {{code}}), tính cho {{grams}} g mỗi phần.",
+    "sourceBaseDish": "Món này chỉ gồm {{name}}: chất Viện chưa đo cho món được lấy theo {{name}} (mã {{code}}), khoảng {{grams}} g mỗi phần.",
+    "cleaned": "AuraFit ẩn vài số lỗi rõ của nguồn và sửa đơn vị ghi nhầm.",
+    "noMicros": "Nguồn chưa có khoáng chất và vitamin cho món này.",
+    "legend": "— là nguồn chưa có số. % là phần nhu cầu một ngày của người lớn (mức tham chiếu FDA, Mỹ)."
+  },
+  "micros": {
     "dv": "{{pct}} %",
     "dvA11y": "{{pct}} % nhu cầu mỗi ngày",
-    "loading": "Đang tải vi chất…",
-    "error": "Chưa tải được vi chất. Cần kết nối mạng.",
     "retry": "Thử lại",
-    "signIn": "Đăng nhập để xem vi chất của món này.",
-    "none": "Viện Dinh dưỡng chưa có số vi chất cho món này.",
-    "notVdd": "Vi chất chỉ có ở món và nguyên liệu của Viện Dinh dưỡng.",
-    "note": "Số của Viện Dinh dưỡng Quốc gia, nhân theo khẩu phần. % là phần nhu cầu một ngày của người lớn theo mức tham chiếu FDA (Mỹ). AuraFit ẩn vài số lỗi rõ (ví dụ sắt hơn 60 mg một phần) và sửa đơn vị ghi nhầm.",
-    "dishNote": "Món ăn theo phần của Viện thường chỉ có vài khoáng chất và vitamin; nguyên liệu tính theo 100 g có đủ hơn.",
     "names": {
       "calcium_mg": "Canxi",
       "iron_mg": "Sắt",

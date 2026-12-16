@@ -21,6 +21,16 @@
 - **App:** RPC `food_micros(p_food_id)` (chỉ người đã đăng nhập), hook `useFoodMicros` (lưu một ngày, không nhét vào bản offline), core `microLines` với % nhu cầu ngày theo FDA 2016 cho người lớn. Màn 90 có mục "Xem vi chất (N)" dưới bảng dinh dưỡng, chia nhóm, nhân theo khẩu phần.
 - **Chưa làm:** purin (Viện không có số), nhu cầu theo tuổi và giới tính của Viện Dinh dưỡng, vi chất cho 240 món sẵn có của AuraFit (nguồn USDA).
 
+### 00b. Thẻ "Giá trị dinh dưỡng" dùng chung (màn 90b, 16/12/2026)
+
+- **Giao diện:** một thẻ thay cho thẻ năng lượng, bảng dinh dưỡng và mục Xem vi chất. Luôn hiện vòng kcal với carb, đạm, béo (gam và % năng lượng). Nút "Xem thông tin dinh dưỡng đầy đủ" mở **danh sách cố định giống nhau cho mọi món**: đa lượng (đường, xơ, béo bão hoà, béo chuyển hoá, béo không no một / nhiều nối đôi, cholesterol, nước), 10 khoáng chất, 12 vitamin. Chỉ số nguồn chưa có thì ghi "—", không ẩn dòng. Sau đó là các nhóm chỉ hiện khi có số: chất khác, carotenoid, axit béo, axit amin. Ô số lượng, đơn vị, bữa và nút Thêm chuyển xuống thanh dưới. Core: `nutritionFacts`, `factsCount`, `factDecimals` (`packages/core/src/nutrition/micros.ts`). App: `NutritionFacts.tsx`; bỏ `MicroSection.tsx`.
+- **Món đơn lấy vi chất theo thực phẩm gốc của Viện:** migration `20261216110000_food_micro_base.sql` thêm bảng `food_admin.food_micro_base(food_id, base_id, grams, method, note)`. Bảng chỉ thêm dòng, không sửa `food_catalog` hay `food_micros`.
+  - `builtin_serving`: 45 món sẵn có ghép tay với một nguyên liệu Viện. Ví dụ "Trứng gà luộc" lấy theo "Trứng gà ta" (mã 9001) × 50 g. Đồ uống dùng ml làm gam. Chỉ giữ dòng khi kcal / 100 g lệch không quá 25 %.
+  - `vdd_single_food`: 37 món Viện chỉ gồm một thực phẩm, ví dụ "Trứng gà ta luộc" ↔ "Trứng gà ta". Số gam suy từ kcal. Mỗi đa lượng chiếm ít nhất 10 % năng lượng phải khớp trong 12 %.
+  - Món đã có số riêng thì giữ số riêng; chỉ chỉ số còn thiếu mới lấy từ thực phẩm gốc. Thẻ ghi rõ "lấy theo … (Viện Dinh dưỡng, mã …), tính cho … g".
+- **Ai xem được:** RPC mới `food_micros_v2(p_food_id)` cấp cho `anon` và `authenticated`, nên xem được cả khi chưa đăng nhập. RPC cũ `food_micros` giữ nguyên.
+- **Còn lại:** món nhiều nguyên liệu (cần công thức, tạm gác theo PO). Có 1 dòng cũ theo luật trước: Tương ớt (VPF-000499) → 13021, 9,8 g; chờ PO quyết có xoá không. Các món sẵn có chưa ghép được vì lệch kcal hoặc không có gam: khoai lang, giá đỗ, dưa hấu, vải, dâu tây, nem chua, sữa chua có đường, giò lụa.
+
 ## 0. Cập nhật 16/12/2026: sau khi nhập dữ liệu Viện
 
 Supabase đã có `food_catalog` 2.145 mục: 1.071 món VDD theo phần, 834 thực phẩm VDD trên 100 g, 240 món AuraFit (cách nhập: [viendinhduong/README.md](../../viendinhduong/README.md)). Mục 1–7 bên dưới là kế hoạch viết trước khi nhập; phần "thêm món" phần lớn đã xong, phần vi chất (NUT-21) vẫn đúng.

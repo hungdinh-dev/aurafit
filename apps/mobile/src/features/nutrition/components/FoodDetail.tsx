@@ -1,7 +1,7 @@
 import { nutrition } from '@aurafit/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useFormat } from '@/features/coach/lib/format';
@@ -10,7 +10,7 @@ import { Button, Card, Chip, GlassButton, GlassSurface, MIN_TOUCH, SymbolIcon, T
 import { MEAL_SLOTS, type MealSlot } from '../analysis';
 import { useCreateSavedFood, useDeleteSavedFood, useFoodPhoto, useRemoveFoodPhoto, useSavedFoods, useSetFoodPhoto } from '../api';
 import { compressMealPhoto, pickMealPhoto } from '../draft';
-import { energySplit, foodPhotoKey, itemWater, labelRows, scoreItem, vddCode, type LabelRow } from '../foodLabel';
+import { energySplit, foodPhotoKey, itemWater, scoreItem, vddCode } from '../foodLabel';
 import { formatDecimal, parseDecimal } from '../numberInput';
 import {
   MAX_GRAMS,
@@ -32,7 +32,7 @@ import {
   type TrayMode,
 } from '../tray';
 import { FoodThumb } from './FoodThumb';
-import { MicroSection } from './MicroSection';
+import { NutritionFacts } from './NutritionFacts';
 import { usePortionLabels } from './itemLabels';
 import { ScoreBar, bandColor, useScoreText } from './scoreText';
 
@@ -251,12 +251,6 @@ export function FoodDetail({ initial, editing, slot, onSlot, fit, signedIn, onSu
   // ---------------------------------------------------------------- energy, score, fit, label
   const split = energySplit(n, missing);
   const dayPct = fit && valid ? Math.round((n.kcal / fit.targetKcal) * 100) : null;
-  const macros = [
-    ['protein', n.protein_g, split.protein, colors.data.protein],
-    ['carb', n.carb_g, split.carb, colors.data.carb],
-    ['fat', n.fat_g, split.fat, colors.data.fat],
-  ] as const;
-  const macroText = (key: string, g: number) => (missing.includes(`${key}_g`) ? '—' : t('nutrition:grams', { g: f.num(g, 1) }));
   const score = valid ? scoreItem(item) : null;
   const meal = t(`nutrition:meals.${slot}`);
   const goalFit =
@@ -281,20 +275,6 @@ export function FoodDetail({ initial, editing, slot, onSlot, fit, signedIn, onSu
         : t('nutrition:foodDetail.fit.over', { meal: meal.toLowerCase(), over: f.num(-goalFit.leftKcal) })
     : null;
   const fitProtein = goalFit?.proteinShort_g ? t('nutrition:foodDetail.fit.protein', { g: f.num(goalFit.proteinShort_g) }) : null;
-  const rows = labelRows(n, itemExtras(item), missing, itemWater(item));
-  const rowValue = (r: LabelRow) =>
-    r.value == null ? '—' : r.unit === 'kcal' ? `${f.num(r.value)} kcal` : `${f.num(r.value, r.unit === 'g' ? 1 : 0)} ${r.unit}`;
-  const energyA11y = [
-    t('nutrition:kcalValue', { kcal: f.num(n.kcal) }),
-    portionFor,
-    dayPct != null ? t('nutrition:portion.dayShare', { pct: f.num(dayPct) }) : null,
-    ...macros.map(([key, g, pct]) =>
-      [`${t(`today:macros.${key}`)} ${macroText(key, g)}`, pct != null ? t('nutrition:portion.energyShare', { pct: f.num(pct) }) : null].filter(Boolean).join(', '),
-    ),
-  ]
-    .filter(Boolean)
-    .join('; ');
-
   const pickSlot = async () => {
     const next = await dialog.choose<MealSlot>({
       title: t('nutrition:foodDetail.slotTitle'),
@@ -311,10 +291,10 @@ export function FoodDetail({ initial, editing, slot, onSlot, fit, signedIn, onSu
   const barBottom = insets.bottom + spacing.sm;
 
   return (
-    <View style={styles.fill}>
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.fill}>
       <ScrollView
         style={styles.fill}
-        contentContainerStyle={{ paddingBottom: barBottom + 92 }}
+        contentContainerStyle={{ paddingBottom: spacing.xl }}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode={Platform.OS === 'web' ? 'none' : 'on-drag'}
         automaticallyAdjustKeyboardInsets>
@@ -371,48 +351,17 @@ export function FoodDetail({ initial, editing, slot, onSlot, fit, signedIn, onSu
             ) : null}
           </View>
 
-          <Card style={styles.gapMd}>
-            <View accessible accessibilityLabel={`${t('nutrition:portion.nutritionA11y')}: ${energyA11y}`} accessibilityLiveRegion="polite" style={styles.gapMd}>
-              <View style={styles.kcalRow}>
-                <View style={styles.kcalLine}>
-                  <Text variant="metric">{f.num(n.kcal)}</Text>
-                  <Text variant="subheadline" color="secondary">
-                    {t('nutrition:kcal')}
-                  </Text>
-                </View>
-                <View style={styles.flex}>
-                  {portionFor ? (
-                    <Text variant="footnote" color="secondary" align="right">
-                      {portionFor}
-                    </Text>
-                  ) : null}
-                  {dayPct != null ? (
-                    <Text variant="footnote" color="secondary" align="right">
-                      {t('nutrition:portion.dayShare', { pct: f.num(dayPct) })}
-                    </Text>
-                  ) : null}
-                </View>
-              </View>
-              <View style={styles.macros}>
-                {macros.map(([key, g, pct, color]) => (
-                  <View key={key} style={styles.macro}>
-                    <View style={styles.macroName}>
-                      <View style={[styles.dot, { backgroundColor: color }]} />
-                      <Text variant="footnote" color="secondary">
-                        {t(`today:macros.${key}`)}
-                      </Text>
-                    </View>
-                    <Text variant="headline">{macroText(key, g)}</Text>
-                    {pct != null ? (
-                      <Text variant="caption" color="secondary">
-                        {t('nutrition:portion.energyShare', { pct: f.num(pct) })}
-                      </Text>
-                    ) : null}
-                  </View>
-                ))}
-              </View>
-            </View>
-          </Card>
+          <NutritionFacts
+            nutrients={n}
+            missing={missing}
+            extras={itemExtras(item)}
+            water={itemWater(item)}
+            split={split}
+            builtinId={food.logged ? null : food.builtinId ?? null}
+            servings={valid ? servingsOf(item) : 0}
+            portionFor={portionFor}
+            dayPct={dayPct}
+          />
 
           {score ? (
             <Pressable
@@ -502,35 +451,6 @@ export function FoodDetail({ initial, editing, slot, onSlot, fit, signedIn, onSu
                 </Text>
               </Pressable>
             ) : null}
-            <View style={styles.amountRow}>
-              <TextInput
-                value={text}
-                onChangeText={onType}
-                keyboardType="decimal-pad"
-                inputMode="decimal"
-                selectTextOnFocus
-                maxLength={6}
-                accessibilityLabel={t('nutrition:portion.amountA11y', { unit: unitLabel })}
-                selectionColor={colors.tint}
-                maxFontSizeMultiplier={1.4}
-                style={[
-                  typography.headline,
-                  styles.input,
-                  { color: colors.label, backgroundColor: colors.surfaceNested, borderColor: valid ? 'transparent' : colors.destructive },
-                ]}
-              />
-              <Pressable
-                accessibilityRole={twoUnits ? 'button' : 'text'}
-                accessibilityLabel={t('nutrition:foodDetail.unitA11y', { unit: unitLabel })}
-                disabled={!twoUnits}
-                onPress={pickUnit}
-                style={({ pressed }) => [styles.unit, { backgroundColor: colors.surfaceNested, opacity: pressed ? 0.7 : 1 }]}>
-                <Text variant="body" numberOfLines={1} style={styles.unitText}>
-                  {unitLabel}
-                </Text>
-                {twoUnits ? <SymbolIcon name="chevron.down" size={14} color={colors.secondaryLabel} /> : null}
-              </Pressable>
-            </View>
             <View style={styles.quick} accessibilityLabel={t('nutrition:foodDetail.quickA11y')}>
               {quick.map((q, i) => {
                 const on = Math.abs(item.amount - q) < (gram ? 0.5 : 0.01);
@@ -538,11 +458,7 @@ export function FoodDetail({ initial, editing, slot, onSlot, fit, signedIn, onSu
                 return <Chip key={`${i}-${q}`} label={label} selected={on} onPress={() => setAmount(q)} style={styles.quickChip} />;
               })}
             </View>
-            {!valid ? (
-              <Text variant="footnote" color="destructive" accessibilityLiveRegion="polite">
-                {t('nutrition:portion.invalid', { min: f.num(min, 1), max: f.num(max) })}
-              </Text>
-            ) : gram && portionText ? (
+            {!valid ? null : gram && portionText ? (
               <Text variant="footnote" color="secondary">
                 {t('nutrition:portion.summary', { text: portionText })}
               </Text>
@@ -552,41 +468,6 @@ export function FoodDetail({ initial, editing, slot, onSlot, fit, signedIn, onSu
               </Text>
             ) : null}
           </View>
-
-          <Card padding={0} style={styles.label}>
-            <View style={styles.labelHead}>
-              <Text variant="headline" accessibilityRole="header">
-                {t('nutrition:portion.labelTitle')}
-              </Text>
-              {portionFor ? (
-                <Text variant="footnote" color="secondary">
-                  {t('nutrition:portion.labelFor', { text: portionFor })}
-                </Text>
-              ) : null}
-            </View>
-            {rows.map((r, i) => {
-              const sub = r.level === 1;
-              return (
-                <View
-                  key={r.key}
-                  accessible
-                  accessibilityLabel={`${t(`nutrition:portion.rows.${r.key}`)}: ${r.value == null ? t('nutrition:portion.noData') : rowValue(r)}`}
-                  style={[
-                    styles.labelRow,
-                    sub && styles.labelSub,
-                    i > 0 && !sub ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.separator } : null,
-                  ]}>
-                  <Text variant={sub ? 'subheadline' : 'body'} color={sub ? 'secondary' : 'label'} weight={r.bold ? '600' : undefined} style={styles.flex}>
-                    {t(`nutrition:portion.rows.${r.key}`)}
-                  </Text>
-                  <Text variant={sub ? 'subheadline' : 'body'} color={r.value == null ? 'secondary' : 'label'} weight={r.bold ? '700' : '600'} style={styles.num}>
-                    {rowValue(r)}
-                  </Text>
-                </View>
-              );
-            })}
-            <MicroSection builtinId={food.logged ? null : food.builtinId} servings={valid ? servingsOf(item) : 0} signedIn={signedIn} />
-          </Card>
 
           {editing && onRemove ? (
             <Button title={t('nutrition:portion.remove')} variant="plain" destructive symbol="trash" onPress={onRemove} />
@@ -599,25 +480,63 @@ export function FoodDetail({ initial, editing, slot, onSlot, fit, signedIn, onSu
         </View>
       </ScrollView>
 
-      <GlassSurface style={[styles.bar, { bottom: barBottom }]}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('nutrition:foodDetail.slotA11y', { meal })}
-          onPress={pickSlot}
-          style={({ pressed }) => [styles.slot, { backgroundColor: colors.fill, opacity: pressed ? 0.7 : 1 }]}>
-          <Text variant="subheadline" weight="600" numberOfLines={1}>
-            {meal}
-          </Text>
-          <SymbolIcon name="chevron.down" size={13} color={colors.secondaryLabel} />
-        </Pressable>
-        <Button
-          title={editing ? t('nutrition:foodDetail.update', { kcal: f.num(n.kcal) }) : t('nutrition:foodDetail.add', { kcal: f.num(n.kcal) })}
-          disabled={!valid}
-          onPress={submit}
-          style={styles.flex}
-        />
-      </GlassSurface>
-    </View>
+      <View style={[styles.barWrap, { paddingBottom: barBottom }]}>
+        <GlassSurface style={styles.bar}>
+          <View style={styles.barRow}>
+            <TextInput
+              value={text}
+              onChangeText={onType}
+              keyboardType="decimal-pad"
+              inputMode="decimal"
+              selectTextOnFocus
+              maxLength={6}
+              accessibilityLabel={t('nutrition:portion.amountA11y', { unit: unitLabel })}
+              selectionColor={colors.tint}
+              maxFontSizeMultiplier={1.4}
+              style={[
+                typography.headline,
+                styles.input,
+                { color: colors.label, backgroundColor: colors.surfaceNested, borderColor: valid ? 'transparent' : colors.destructive },
+              ]}
+            />
+            <Pressable
+              accessibilityRole={twoUnits ? 'button' : 'text'}
+              accessibilityLabel={t('nutrition:foodDetail.unitA11y', { unit: unitLabel })}
+              disabled={!twoUnits}
+              onPress={pickUnit}
+              style={({ pressed }) => [styles.unit, { backgroundColor: colors.surfaceNested, opacity: pressed ? 0.7 : 1 }]}>
+              <Text variant="body" numberOfLines={1} style={styles.unitText}>
+                {unitLabel}
+              </Text>
+              {twoUnits ? <SymbolIcon name="chevron.down" size={14} color={colors.secondaryLabel} /> : null}
+            </Pressable>
+          </View>
+          {!valid ? (
+            <Text variant="footnote" color="destructive" accessibilityLiveRegion="polite" style={styles.barNote}>
+              {t('nutrition:portion.invalid', { min: f.num(min, 1), max: f.num(max) })}
+            </Text>
+          ) : null}
+          <View style={styles.barRow}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('nutrition:foodDetail.slotA11y', { meal })}
+              onPress={pickSlot}
+              style={({ pressed }) => [styles.slot, { backgroundColor: colors.fill, opacity: pressed ? 0.7 : 1 }]}>
+              <Text variant="subheadline" weight="600" numberOfLines={1}>
+                {meal}
+              </Text>
+              <SymbolIcon name="chevron.down" size={13} color={colors.secondaryLabel} />
+            </Pressable>
+            <Button
+              title={editing ? t('nutrition:foodDetail.update', { kcal: f.num(n.kcal) }) : t('nutrition:foodDetail.add', { kcal: f.num(n.kcal) })}
+              disabled={!valid}
+              onPress={submit}
+              style={styles.flex}
+            />
+          </View>
+        </GlassSurface>
+      </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -633,39 +552,22 @@ const styles = StyleSheet.create({
   sourceRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   gapMd: { gap: spacing.md },
   gapSm: { gap: spacing.sm },
-  kcalRow: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm },
   kcalLine: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.xs },
   bandLabel: { marginLeft: spacing.sm },
   pill: { borderRadius: radii.pill, paddingHorizontal: spacing.sm, paddingVertical: 2, marginLeft: spacing.xs, alignSelf: 'center' },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   why: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 24 },
   fitRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth, paddingTop: spacing.sm, marginTop: spacing.xs },
-  macros: { flexDirection: 'row', gap: spacing.md },
-  macro: { flex: 1, gap: 2 },
-  macroName: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  dot: { width: 8, height: 8, borderRadius: 4 },
   section: { paddingHorizontal: spacing.xs },
   altRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: MIN_TOUCH, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radii.field },
-  amountRow: { flexDirection: 'row', gap: spacing.sm },
-  input: { flex: 1, minWidth: 0, minHeight: 50, borderRadius: radii.field, borderWidth: 1, paddingHorizontal: spacing.lg },
-  unit: { width: 150, minHeight: 50, borderRadius: radii.field, paddingHorizontal: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  input: { flex: 1, minWidth: 0, minHeight: 48, borderRadius: radii.field, borderWidth: 1, paddingHorizontal: spacing.lg },
+  unit: { width: 170, minHeight: 48, borderRadius: radii.field, paddingHorizontal: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   unitText: { flex: 1 },
   quick: { flexDirection: 'row', gap: spacing.sm },
   quickChip: { flex: 1, justifyContent: 'center', minHeight: MIN_TOUCH },
-  label: { paddingVertical: spacing.sm },
-  labelHead: { paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, gap: 2 },
-  labelRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm, minHeight: 40, paddingVertical: spacing.sm, paddingHorizontal: spacing.lg },
-  labelSub: { paddingLeft: spacing.lg * 2, minHeight: 34, paddingVertical: 6 },
-  num: { fontVariant: ['tabular-nums'] },
-  bar: {
-    position: 'absolute',
-    left: spacing.gutter,
-    right: spacing.gutter,
-    borderRadius: 33,
-    padding: spacing.sm,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
+  barWrap: { paddingHorizontal: spacing.gutter, paddingTop: spacing.xs },
+  bar: { borderRadius: 28, padding: spacing.sm, gap: spacing.sm },
+  barRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  barNote: { paddingHorizontal: spacing.sm },
   slot: { minHeight: MIN_TOUCH + 6, paddingHorizontal: spacing.md, borderRadius: radii.pill, flexDirection: 'row', alignItems: 'center', gap: 4, maxWidth: 140 },
 });
