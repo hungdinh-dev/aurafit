@@ -40,7 +40,7 @@ Hệ quả: người dùng không biết "1 phần" to hay nhỏ, không nhập 
 
 | # | Việc | Vì sao |
 |---|---|---|
-| A | Gỡ `mon-an.json`, `thuc-pham.json` và bản MD/JSON chuẩn hoá khỏi repo công khai, lưu riêng; quyết định có viết lại lịch sử git không | Dữ liệu có bản quyền đang công khai |
+| A | ✅ 16/12: `docs/viendinhduong/` đã bỏ khỏi git (`.gitignore`), giữ bản local; repo chuyển sang riêng tư. Dữ liệu trong Supabase giữ nguyên (PO: Viện cho tải về tự do) | Không công khai dữ liệu gốc |
 | B | Chuẩn hoá `nutrient_definitions`: 1 khoá + 1 đơn vị cho mỗi chất, đổi g/mg/μg theo hệ số, bỏ 4 khoá rác (`182-6-g`, `28-8g`, `2mg`, `85-5mg`), gộp `kcal`/`nang-luong` | Điều kiện để cộng vi chất (NUT-21) |
 | C | Duyệt tay các món nghi sai: Sữa bò tươi natri 352 mg/100 g, Khoai tây chiên HP (béo = đạm), Bún ốc HP, Cốm làng vòng 2.992 kcal | Số sai đi thẳng vào tổng ngày |
 | D | Bảng số gam cho món VDD phổ biến (khoảng 150 món: phở, bún, cơm suất, xôi, bánh mì) do người cân hoặc tra cứu, ghi nguồn; thay cho ước lượng ở 0.2.1 | Ước lượng chỉ phủ 98/1.071 món |
