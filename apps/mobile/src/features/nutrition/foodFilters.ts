@@ -178,6 +178,7 @@ export function matchesFilters(food: TrayFood, filters: FoodFilters): boolean {
   for (const key of NUTRIENT_FILTER_KEYS) {
     const range = filters.ranges[key];
     if (!range.on) continue;
+    if (food.missing?.includes(key)) return false;
     const value = v[key];
     if (value == null || !inRange(key, range, value)) return false;
   }

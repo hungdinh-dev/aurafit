@@ -8,6 +8,7 @@ Mới nhất ở trên. Mỗi lần phát hành hoặc chuyển giai đoạn qua
 
 | Ngày | Loại | Mã | Nội dung | Commit / link |
 |---|---|---|---|---|
+| 2026-12-16 | 🗄️ | NUT-15 | Đã nhập 2.185 nguồn, công bố 2.145 mục, gộp 2 và giữ 38 mục cần xác minh. App phân biệt ô trống với số 0. Chưa phát hành. | [Hồ sơ](../viendinhduong/README.md) |
 | 2026-12-15 | 🛠️ | PWA-04 | PWA nhận bản mới nhanh hơn: mở lại app (kể cả app cài trên màn hình chính) là kiểm tra bản mới nếu đã qua 1 phút, thay vì 30 phút; Cài đặt có dòng **Kiểm tra cập nhật** (web) hiện mã bản đang chạy, hỏi máy chủ bản mới nhất và tải lại khi có bản mới | – |
 | 2026-12-15 | 🐛 | PLN-02 · PLN-05 · COA-09 | Sửa 4 lỗi khi thử trên web thật: thực đơn mới tạo không còn báo chất béo "lệch" (bộ tạo phạt mạnh khi carb / chất béo ra ngoài ±15 %, trừ kiểu chay và low-carb; ngày lệch chất béo ở kiểu thường từ ~8 % còn ~1 %); thanh dưới thực đơn tuần không còn bị chật (nút "Tạo lại" ngắn, chú thích một dòng); danh sách đi chợ tiếng Anh ghi đơn vị (pc / pcs) và "½ head" số ít; kết thúc chế độ nghỉ đổi màn hình ngay, không đợi tải lại | – |
 | 2026-12-15 | ✨ | KNW-01 → 03 (đề xuất) · PRG-05 · NUT-08 | **Cẩm nang** thay tab Nhật ký (canvas K1–K3): 4 chủ đề (Bài tập → thư viện, Dinh dưỡng thể thao, Thực phẩm & calo → tìm món, Kiến thức nền), tìm bài không dấu, bài hợp mục tiêu, lưu bài trên máy; 9 bài đầu có nguồn; ô "Với bạn" (đạm theo cân nặng và kế hoạch, nước, TDEE). Nhật ký thành trang `/diary` mở từ nút "Nhật ký" ở thẻ Bữa ăn, đúng ngày đang xem (H1c, 2b) | `claude/eating-below-bmr-weight-loss-7c04d1` |

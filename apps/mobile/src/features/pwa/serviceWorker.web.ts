@@ -88,6 +88,8 @@ async function register() {
   } catch {
     return; // e.g. private mode with storage disabled – the app works without a worker
   }
+  // Some privacy settings and embedded browsers stub registration without a result.
+  if (!reg) return;
   registration = reg;
   lastCheckAt = Date.now();
 

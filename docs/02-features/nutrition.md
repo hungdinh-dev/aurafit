@@ -2,6 +2,10 @@
 
 **Trạng thái:** 🟧 Thiết kế nháp · **Ưu tiên:** Must (D-005, D-012)
 
+## NUT-15 · Danh mục thực phẩm ngày 16/12/2026
+
+Trong màn Thêm món, chọn **Món theo phần** hoặc **Trên 100 g**. Cùng tên nhưng khác vùng hoặc khẩu phần có thể có giá trị khác nhau. Trường chưa biết hiện —, giá trị 0 vẫn hiện 0. Bộ lọc loại mục không có số đo tương ứng. [Trạng thái, giới hạn của nhật ký và kiểm thử](../viendinhduong/README.md).
+
 ## Mục tiêu
 
 Người dùng biết **mình đã ăn bao nhiêu** và **còn được ăn bao nhiêu** so với mục tiêu, gần như không phải nhập liệu: chụp ảnh, hoặc chọn lại món đã có.

@@ -46,6 +46,8 @@ import {
 import { frequentFoods, mineFoods, recentFoods, savedTrayFood, searchAllFoods } from '@/features/nutrition/foodSources';
 import { CATEGORY_EMOJI } from '@/features/nutrition/foodVisual';
 import { defaultLogSlot, withLogDate } from '@/features/nutrition/logDate';
+import { catalogFood, findCatalog } from '@/features/nutrition/catalog';
+import { useFoodCatalog } from '@/features/nutrition/useFoodCatalog';
 import { lastMealInSlot, recentItems } from '@/features/nutrition/mealOps';
 import {
   countInTray,
@@ -171,6 +173,8 @@ export default function AddFoodSheet() {
     },
     [],
   );
+  const catalog = useFoodCatalog(!!user);
+  const vdd = useMemo(() => query.trim() ? findCatalog(catalog, query, labels, food => matchesFilters(food, filters)) : { dishes: [], ingredients: [] }, [catalog, query, labels, filters]);
   const results = useMemo(
     () => (query.trim() ? searchAllFoods(query, { saved: savedList, recents: recentItems(mealList, 80), labels }) : null),
     [query, savedList, mealList, labels],
@@ -183,7 +187,9 @@ export default function AddFoodSheet() {
     }),
     [mealList, savedList, slot, labels],
   );
-  const explore = useMemo(() => exploreFoods(labels.lang), [labels.lang]);
+  const explore = useMemo(() => [
+    ...exploreFoods(labels.lang), ...catalog.map(row => catalogFood(row, labels)),
+  ], [catalog, labels]);
   // A past day repeats a meal from before it ("như bữa tối hôm trước"), never a later one.
   const lastSameSlot = useMemo(
     () => lastMealInSlot(logDate ? mealList.filter((m) => m.local_date < logDate) : mealList, slot, logDay),
@@ -192,18 +198,20 @@ export default function AddFoodSheet() {
 
   // ---------------------------------------------------------------- filters
 
-  const activeCount = activeFilterCount(filters);
+  const [vddKind, setVddKind] = useState<'dish' | 'ingredient' | null>(null);
+  const scope = results || activeTab === 'explore' ? vddKind : null;
+  const activeCount = activeFilterCount(filters) + (scope ? 1 : 0);
   const nutrientCount = nutrientFilterCount(filters);
   const filteredResults = useMemo(() => {
     if (!results) return null;
-    const keep = (list: readonly TrayFood[]) => list.filter((food) => matchesFilters(food, filters));
-    return { recent: keep(results.recent), mine: keep(results.mine), builtin: keep(results.builtin) };
-  }, [results, filters]);
+    const keep = (list: readonly TrayFood[]) => list.filter((food) => (!scope || food.builtinId?.startsWith('vdd:' + scope + ':')) && matchesFilters(food, filters));
+    return { recent: keep(results.recent), mine: keep(results.mine), builtin: keep(results.builtin), dishes: scope === 'ingredient' ? [] : vdd.dishes, ingredients: scope === 'dish' ? [] : vdd.ingredients };
+  }, [results, filters, vdd, scope]);
   const tabSource = activeTab === 'explore' ? explore : history[activeTab];
-  const tabFoods = useMemo(() => tabSource.filter((food) => matchesFilters(food, filters)), [tabSource, filters]);
+  const tabFoods = useMemo(() => tabSource.filter((food) => (!scope || food.builtinId?.startsWith('vdd:' + scope + ':')) && matchesFilters(food, filters)), [tabSource, filters, scope]);
   const shownTabFoods = activeTab === 'explore' ? tabFoods.slice(0, exploreLimit) : tabFoods;
   const resultCount = filteredResults
-    ? filteredResults.recent.length + filteredResults.mine.length + filteredResults.builtin.length
+    ? filteredResults.recent.length + filteredResults.mine.length + filteredResults.builtin.length + filteredResults.dishes.length + filteredResults.ingredients.length
     : tabFoods.length;
 
   const updateFilters = (next: FoodFilters) => {
@@ -212,6 +220,7 @@ export default function AddFoodSheet() {
   };
   const clearFilters = () => {
     haptics.light();
+    setVddKind(null);
     updateFilters(defaultFilters());
   };
 
@@ -365,7 +374,8 @@ export default function AddFoodSheet() {
     [
       food.parts?.length ? t('nutrition:add.comboParts', { count: food.parts.length }) : servingRefText(food, labels),
       t('nutrition:kcalValue', { kcal: f.num(food.per.kcal) }),
-      t('nutrition:macroShort.protein', { g: f.num(food.per.protein_g) }),
+      t('nutrition:macroShort.protein', { g: food.missing?.includes('protein_g') ? '—' : f.num(food.per.protein_g) }),
+      food.missing?.length ? t('nutrition:add.partial') : null,
     ]
       .filter(Boolean)
       .join(' · ');
@@ -376,7 +386,7 @@ export default function AddFoodSheet() {
       t('nutrition:kcalValue', { kcal: f.num(food.per.kcal) }),
       food.parts?.length
         ? t('nutrition:add.cardParts', { count: food.parts.length })
-        : t('nutrition:macroShort.protein', { g: f.num(food.per.protein_g) }),
+        : t('nutrition:macroShort.protein', { g: food.missing?.includes('protein_g') ? '—' : f.num(food.per.protein_g) }),
     ]
       .map((part) => part.replace(/ /g, ' '))
       .join(' · ');
@@ -391,7 +401,9 @@ export default function AddFoodSheet() {
       <FoodCard
         title={food.name}
         builtinId={food.builtinId}
-        meta={cardMetaOf(food)}
+        meta={food.builtinId?.startsWith('vdd:')
+            ? [servingRefText(food, labels), t('nutrition:kcalValue', { kcal: f.num(food.per.kcal) }), food.missing?.length ? '*' : 'VDD'].join(' · ')
+            : cardMetaOf(food)}
         tag={tag}
         tagLabel={tagLabel}
         count={count}
@@ -419,6 +431,17 @@ export default function AddFoodSheet() {
       accessibilityLabel={t('nutrition:filter.chipsA11y')}
       style={styles.chipScroll}
       contentContainerStyle={styles.chipRow}>
+      {results || activeTab === 'explore' ? (['dish', 'ingredient'] as const).map(kind => (
+        <FilterChip
+          key={kind}
+          label={kind === 'dish' ? t('nutrition:add.byServing') : t('nutrition:add.byWeight')}
+          selected={scope === kind}
+          onPress={() => {
+            setVddKind(scope === kind ? null : kind);
+            updateFilters({ ...filters, category: null });
+          }}
+        />
+      )) : null}
       <FilterChip
         label={nutrientCount > 0 ? `${t('nutrition:filter.nutrition')} · ${f.num(nutrientCount)}` : t('nutrition:filter.nutrition')}
         menu
@@ -431,7 +454,7 @@ export default function AddFoodSheet() {
         emoji={filters.category ? CATEGORY_EMOJI[filters.category] : undefined}
         menu
         selected={!!filters.category}
-        onPress={() => setCategorySheet(true)}
+        onPress={() => { setVddKind(null); setCategorySheet(true); }}
       />
       {FOOD_TAGS.map((tag) => (
         <FilterChip
@@ -596,8 +619,14 @@ export default function AddFoodSheet() {
                 {grid(filteredResults.builtin)}
               </GridSection>
             ) : null}
+            {filteredResults.dishes.length > 0 ? (
+              <GridSection header={t('nutrition:add.vddDish')} footer={t('nutrition:add.vddNote')}>{grid(filteredResults.dishes)}</GridSection>
+            ) : null}
+            {filteredResults.ingredients.length > 0 ? (
+              <GridSection header={t('nutrition:add.vddIngredient')} footer={t('nutrition:add.vddNote')}>{grid(filteredResults.ingredients)}</GridSection>
+            ) : null}
             {resultCount === 0 ? (
-              results.recent.length + results.mine.length + results.builtin.length > 0 && activeCount > 0 ? (
+              results.recent.length + results.mine.length + results.builtin.length + vdd.dishes.length + vdd.ingredients.length > 0 && activeCount > 0 ? (
                 filteredEmpty
               ) : (
                 <Text variant="subheadline" color="secondary" accessibilityLiveRegion="polite">
@@ -722,7 +751,7 @@ export default function AddFoodSheet() {
               ) : null}
               {activeTab === 'explore' && tabFoods.length > 0 ? (
                 <Text variant="footnote" color="secondary" style={styles.caption}>
-                  {t('nutrition:add.estimateNote')}
+                  {t('nutrition:add.estimateNote')} {t('nutrition:add.vddNote')}
                 </Text>
               ) : null}
             </View>

@@ -13,11 +13,12 @@ export type NutrientSummaryProps = {
   noteColor?: string;
   /** Show fiber / sugar / sodium under the macros. */
   details?: boolean;
+  missing?: readonly string[];
   accessibilityLabel: string;
 };
 
 /** Live kcal + protein / carb / fat preview (portion editor, quick add, tray totals). */
-export function NutrientSummary({ nutrients: n, note, noteColor, details, accessibilityLabel }: NutrientSummaryProps) {
+export function NutrientSummary({ nutrients: n, note, noteColor, details, missing, accessibilityLabel }: NutrientSummaryProps) {
   const { t } = useTranslation(['nutrition', 'today']);
   const { colors } = useTheme();
   const f = useFormat();
@@ -26,9 +27,11 @@ export function NutrientSummary({ nutrients: n, note, noteColor, details, access
     ['carb', n.carb_g, colors.data.carb],
     ['fat', n.fat_g, colors.data.fat],
   ] as const;
+  const formatMacro = (key: string, grams: number) =>
+    missing?.includes(key + '_g') ? '—' : t('nutrition:grams', { g: f.num(grams, 1) });
   const summary = [
     t('nutrition:kcalValue', { kcal: f.num(n.kcal) }),
-    ...macros.map(([key, g]) => `${t(`today:macros.${key}`)} ${t('nutrition:grams', { g: f.num(g, 1) })}`),
+    ...macros.map(([key, g]) => `${t(`today:macros.${key}`)} ${formatMacro(key, g)}`),
     note,
   ]
     .filter(Boolean)
@@ -63,16 +66,16 @@ export function NutrientSummary({ nutrients: n, note, noteColor, details, access
                   {t(`today:macros.${key}`)}
                 </Text>
               </View>
-              <Text variant="headline">{t('nutrition:grams', { g: f.num(g, 1) })}</Text>
+              <Text variant="headline">{formatMacro(key, g)}</Text>
             </View>
           ))}
         </View>
         {details ? (
           <Text variant="footnote" color="secondary">
             {t('nutrition:portion.details', {
-              fiber: f.num(n.fiber_g, 1),
-              sugar: f.num(n.sugar_g, 1),
-              sodium: f.num(n.sodium_mg),
+              fiber: missing?.includes('fiber_g') ? '—' : f.num(n.fiber_g, 1),
+              sugar: missing?.includes('sugar_g') ? '—' : f.num(n.sugar_g, 1),
+              sodium: missing?.includes('sodium_mg') ? '—' : f.num(n.sodium_mg),
             })}
           </Text>
         ) : null}

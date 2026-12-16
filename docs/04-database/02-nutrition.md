@@ -1,6 +1,10 @@
 # DB – Dinh dưỡng
 
-**Phiên bản hiện tại:** v1 (thiết kế, chưa migrate) · **Chức năng:** NUT-01 → NUT-12 · **Mốc:** M1–M2
+**NUT-15 · 16/12/2026.** Đã triển khai danh mục v2 trên Supabase. Các phần thiết kế v1 phía dưới mô tả lịch sử module.
+
+## Danh mục dùng chung
+
+`public.food_catalog` chứa 2.145 mục, có RLS. `kcal` bắt buộc. Đạm, carb, béo, đường, xơ và natri cho phép NULL. `basis` phân biệt `per_serving` với `per_100g`. Ứng dụng dùng RPC `food_catalog_v2()`, còn v1 vẫn hoạt động. `food_admin.food_sources` lưu các trạng thái published, review và merged với liên kết merged_into. Không sửa dữ liệu lịch sử meal_items. [Quy trình tái tạo và kiểm tra](../viendinhduong/README.md).
 
 ## Lịch sử phiên bản
 
