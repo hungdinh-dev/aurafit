@@ -29,6 +29,8 @@ export type FoodCardProps = {
   title: string;
   /** For the picture: the dish emoji on its food group's soft colour. */
   builtinId?: string | null;
+  /** The user's own photo of this food (`food_photos`), the same one its detail shows. */
+  photoPath?: string | null;
   /** "450 kcal · P 28 g" (one serving). */
   meta: string;
   /** First tag of the food, shown as a pill over the picture. */
@@ -52,7 +54,7 @@ export type FoodCardProps = {
  * actions and accessibility labels as the old list rows (`nutrition:add.*A11y`). Two separate
  * buttons (≥ 44 pt), so VoiceOver reaches both.
  */
-export function FoodCard({ title, builtinId, meta, tag, tagLabel, count, countText, onOpen, openLabel, onAdd, addLabel }: FoodCardProps) {
+export function FoodCard({ title, builtinId, photoPath, meta, tag, tagLabel, count, countText, onOpen, openLabel, onAdd, addLabel }: FoodCardProps) {
   const { colors } = useTheme();
   const [hovered, setHovered] = useState(false);
   const ring = useFocusRing(colors.tint);
@@ -74,7 +76,7 @@ export function FoodCard({ title, builtinId, meta, tag, tagLabel, count, countTe
         {({ pressed }) => (
           <>
             <View>
-              <FoodThumb name={title} builtinId={builtinId} variant="cover" size={VISUAL_HEIGHT} />
+              <FoodThumb name={title} builtinId={builtinId} photoPath={photoPath} variant="cover" size={VISUAL_HEIGHT} />
               {pill && tagLabel ? (
                 <View style={[styles.tag, { backgroundColor: pill }]}>
                   <Text variant="caption" weight="700" color={readableTextOn(pill)} numberOfLines={1}>

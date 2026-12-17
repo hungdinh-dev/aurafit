@@ -2,6 +2,7 @@ import { nutrition, time } from '@aurafit/core';
 import { StorageBuckets, type Tables, type TablesInsert, type TablesUpdate } from '@aurafit/db';
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 
+import { isMissingBackend } from '@/features/account/errors';
 import { localToday } from '@/features/coach/lib/clock';
 import { isRecord, toJson } from '@/features/coach/lib/json';
 import { useAuth } from '@/lib/auth';
@@ -10,17 +11,30 @@ import { assertSupabase, isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { z } from '@/lib/zod';
 
 import { AnalyzeResponseSchema, type AnalyzeResponse, type ComputedItem, type MealSlot } from './analysis';
-import { mealTimeFields } from './logDate';
+import { systemFoodImagePath, type SystemFoodImageMap } from './foodImages';
+import {
+  addMealPhotoPatch,
+  coverMealPhotoPatch,
+  mealThumbPathOf,
+  newMealPhotoPaths,
+  removeMealPhotoPatch,
+  type MealPhotoPatch,
+} from './mealPhotos';
+import { mealTimeFields, pastEatenAt } from './logDate';
 import {
   addPartsToMeal,
   insertSavedFood,
+  moveMealItem,
+  movedMealEatenAt,
   restoreMeal,
   restoreMealItem,
   restoreSavedFood,
   savedFoodFromMeal,
   undoAdd,
+  undoMove,
   type AddPart,
   type AddResult,
+  type MoveResult,
 } from './mealOps';
 
 export type MealEntry = Tables<'meal_entries'>;
@@ -45,8 +59,12 @@ export const nutritionKeys = {
   photo: (path: string) => ['nutrition', 'photo', path] as const,
   barcode: (code: string) => ['nutrition', 'barcode', code] as const,
   freeDays: (uid: string, start: string, end: string) => ['nutrition', 'free-days', uid, start, end] as const,
-  foodPhoto: (uid: string, foodKey: string) => ['nutrition', 'food-photo', uid, foodKey] as const,
+  /** Every food photo of the user, food_key → path (one query for the whole "Thêm món" grid). */
+  foodPhotos: (uid: string) => ['nutrition', 'food-photos', uid] as const,
   foodMicros: (foodId: string) => ['nutrition', 'food-micros-v2', foodId] as const,
+  /** System pictures of library foods (NUT-23), food id → public URL; the same for everyone. */
+  systemFoodImages: () => ['nutrition', 'system-food-images'] as const,
+  canEditFoodImages: (uid: string) => ['nutrition', 'can-edit-food-images', uid] as const,
 };
 
 const MEAL_SELECT = '*, meal_items(*)';
@@ -582,6 +600,92 @@ export function useUpdateMeal() {
   });
 }
 
+// ---------------------------------------------------------------------------------------------
+// Meal photos (NUT-24): up to 3 per meal, cover in photo_path, the others in extra_photo_paths.
+
+/** Saves a photo patch and shows it at once; the latest cached meal decides the order. */
+function useMealPhotoPatch() {
+  const qc = useQueryClient();
+  const { user } = useAuth();
+  const keyOf = (id: string) => nutritionKeys.meal(user?.id ?? 'anonymous', id);
+  /** The meal as the screen shows it now (a previous change may still be saving). */
+  const latest = (meal: MealWithItems) => qc.getQueryData<MealWithItems | null>(keyOf(meal.id)) ?? meal;
+  const save = async (meal: MealWithItems, patch: MealPhotoPatch) => {
+    assertSupabase();
+    const key = keyOf(meal.id);
+    const previous = qc.getQueryData<MealWithItems | null>(key);
+    if (previous) qc.setQueryData<MealWithItems | null>(key, { ...previous, ...patch });
+    // A server without the NUT-24 column still takes the cover alone.
+    const legacy = (previous ?? meal).extra_photo_paths === undefined && patch.extra_photo_paths.length === 0;
+    const body = legacy ? { photo_path: patch.photo_path } : patch;
+    const { error } = await supabase.from('meal_entries').update(body).eq('id', meal.id);
+    if (error) {
+      if (previous) qc.setQueryData(key, previous);
+      throw error;
+    }
+  };
+  const settle = () => invalidateMealQueries(qc);
+  return { user, latest, save, settle };
+}
+
+/**
+ * Adds a photo to a meal: uploads the compressed photo and its thumbnail, then saves the paths.
+ * `photoUri` / `thumbUri` come from compressMealPhoto (1024 px) and (MEAL_THUMB_EDGE).
+ */
+export function useAddMealPhoto() {
+  const { user, latest, save, settle } = useMealPhotoPatch();
+  return useMutation({
+    mutationFn: async ({ meal, photoUri, thumbUri }: { meal: MealWithItems; photoUri: string; thumbUri: string | null }) => {
+      assertSupabase();
+      if (!user) throw new Error('not_signed_in');
+      const { path, thumb } = newMealPhotoPaths(user.id);
+      const patch = addMealPhotoPatch(latest(meal), path);
+      if (!patch) throw new Error('meal_photos_full');
+      const bucket = supabase.storage.from(StorageBuckets.mealPhotos);
+      const up = await bucket.upload(path, await (await fetch(photoUri)).arrayBuffer(), { contentType: 'image/jpeg', upsert: false });
+      if (up.error) throw up.error;
+      // The thumbnail only saves data on the strip: a failed one falls back to the photo.
+      if (thumbUri) {
+        await bucket.upload(thumb, await (await fetch(thumbUri)).arrayBuffer(), { contentType: 'image/jpeg', upsert: false });
+      }
+      try {
+        await save(meal, patch);
+      } catch (e) {
+        await bucket.remove([path, thumb]);
+        throw e;
+      }
+      return path;
+    },
+    onSettled: settle,
+  });
+}
+
+/** Removes a photo (and its files); removing the cover promotes the next photo. */
+export function useRemoveMealPhoto() {
+  const { latest, save, settle } = useMealPhotoPatch();
+  return useMutation({
+    mutationFn: async ({ meal, path }: { meal: MealWithItems; path: string }) => {
+      const patch = removeMealPhotoPatch(latest(meal), path);
+      if (!patch) return;
+      await save(meal, patch);
+      await supabase.storage.from(StorageBuckets.mealPhotos).remove([path, mealThumbPathOf(path)]);
+    },
+    onSettled: settle,
+  });
+}
+
+/** Makes a photo the meal's cover (the Diary row and friends show it). */
+export function useSetMealCover() {
+  const { latest, save, settle } = useMealPhotoPatch();
+  return useMutation({
+    mutationFn: async ({ meal, path }: { meal: MealWithItems; path: string }) => {
+      const patch = coverMealPhotoPatch(latest(meal), path);
+      if (patch) await save(meal, patch);
+    },
+    onSettled: settle,
+  });
+}
+
 type ItemUpdate = Pick<
   TablesUpdate<'meal_items'>,
   | 'name'
@@ -683,6 +787,34 @@ export function useAddToMeal() {
         now,
         eatenAt: at.eaten_at,
       });
+    },
+    onSettled: () => invalidateMealQueries(qc),
+  });
+}
+
+/**
+ * Moves a logged item to another slot of the same day (drag on Today's "Bữa ăn" card, NUT-22):
+ * into that slot's first meal, or a new one at the slot's usual time (never in the future).
+ * Undo with `useUndoMove`.
+ */
+export function useMoveMealItem() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { itemId: string; from: MealWithItems; toSlot: MealSlot; toMealId: string | null }): Promise<MoveResult> => {
+      assertSupabase();
+      const usual = pastEatenAt(input.from.local_date, input.toSlot, deviceTimeZone());
+      return moveMealItem(supabase, { ...input, eatenAt: movedMealEatenAt(usual, new Date()) });
+    },
+    onSettled: () => invalidateMealQueries(qc),
+  });
+}
+
+export function useUndoMove() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (res: MoveResult) => {
+      assertSupabase();
+      await undoMove(supabase, res);
     },
     onSettled: () => invalidateMealQueries(qc),
   });
@@ -854,8 +986,9 @@ export async function uploadMealPhoto(userId: string, localUri: string): Promise
 }
 
 // ---------------------------------------------------------------------------------------------
-// Food photos (NUT-19): the user's own picture of a food in the catalog or in Món của tôi.
-// Private to them (bucket meal-photos, folder <uid>/foods/). Never changes the numbers.
+// Food photos (NUT-19 · NUT-23): the user's own picture of a food they made (Món của tôi, key
+// "mine:<id>"; library foods show the admin's system picture). Private to them (bucket
+// meal-photos, folder <uid>/foods/). Never changes the numbers.
 
 /** Micronutrients of a food per serving, and the VDD ingredient they come from for single-food items. */
 export type FoodMicros = {
@@ -892,18 +1025,40 @@ export function useFoodMicros(builtinId: string | null | undefined) {
   });
 }
 
-/** Photo path for a food (`foodPhotoKey`), or null. */
-export function useFoodPhoto(foodKey: string | null) {
+export type FoodPhotoMap = Readonly<Record<string, string>>;
+
+/**
+ * All of the user's food photos (food_key → storage path), loaded once: the "Thêm món" cards and
+ * the food detail read the same map, so a photo set inside shows on the card outside at once.
+ */
+export function useFoodPhotos() {
   const { user } = useAuth();
   return useQuery({
-    queryKey: nutritionKeys.foodPhoto(user?.id ?? 'anonymous', foodKey ?? ''),
-    enabled: !!user && !!foodKey && isSupabaseConfigured,
-    queryFn: async (): Promise<string | null> => {
+    queryKey: nutritionKeys.foodPhotos(user?.id ?? 'anonymous'),
+    enabled: !!user && isSupabaseConfigured,
+    staleTime: 5 * 60 * 1000,
+    queryFn: async (): Promise<FoodPhotoMap> => {
       assertSupabase();
-      const { data, error } = await supabase.from('food_photos').select('photo_path').eq('food_key', foodKey!).maybeSingle();
+      const { data, error } = await supabase.from('food_photos').select('food_key, photo_path');
       if (error) throw error;
-      return data?.photo_path ?? null;
+      return Object.fromEntries((data ?? []).map((r) => [r.food_key, r.photo_path]));
     },
+  });
+}
+
+/** Photo path for a food (`foodPhotoKey`), or null – from `useFoodPhotos`. */
+export function useFoodPhoto(foodKey: string | null) {
+  const photos = useFoodPhotos();
+  return { ...photos, data: foodKey ? (photos.data?.[foodKey] ?? null) : null };
+}
+
+/** Sets (path) or clears (null) one entry of the cached photo map. */
+function setCachedFoodPhoto(qc: QueryClient, uid: string, foodKey: string, path: string | null) {
+  qc.setQueryData<FoodPhotoMap>(nutritionKeys.foodPhotos(uid), (prev) => {
+    const next: Record<string, string> = { ...(prev ?? {}) };
+    if (path) next[foodKey] = path;
+    else delete next[foodKey];
+    return next;
   });
 }
 
@@ -929,7 +1084,7 @@ export function useSetFoodPhoto() {
       if (previous) await supabase.storage.from(StorageBuckets.mealPhotos).remove([previous]);
       return path;
     },
-    onSuccess: (path, { foodKey }) => qc.setQueryData(nutritionKeys.foodPhoto(user?.id ?? 'anonymous', foodKey), path),
+    onSuccess: (path, { foodKey }) => setCachedFoodPhoto(qc, user?.id ?? 'anonymous', foodKey, path),
   });
 }
 
@@ -944,7 +1099,108 @@ export function useRemoveFoodPhoto() {
       if (error) throw error;
       await supabase.storage.from(StorageBuckets.mealPhotos).remove([path]);
     },
-    onSuccess: (_v, { foodKey }) => qc.setQueryData(nutritionKeys.foodPhoto(user?.id ?? 'anonymous', foodKey), null),
+    onSuccess: (_v, { foodKey }) => setCachedFoodPhoto(qc, user?.id ?? 'anonymous', foodKey, null),
+  });
+}
+
+// ---------------------------------------------------------------------------------------------
+// System pictures of library foods (NUT-23): one per food for everyone, set only by admins
+// (`food_images`, public bucket food-images). See foodImages.ts for which picture a food shows.
+
+/** Public URL of a picture in the food-images bucket. */
+export function systemFoodImageUrl(path: string): string {
+  return supabase.storage.from(StorageBuckets.foodImages).getPublicUrl(path).data.publicUrl;
+}
+
+/**
+ * Every system picture, food id → public URL. Public data (signed-out visitors see it too), read
+ * once for the whole app: cards, the food detail and meal rows share it. A server without the
+ * migration has none.
+ */
+export function useSystemFoodImages() {
+  return useQuery({
+    queryKey: nutritionKeys.systemFoodImages(),
+    enabled: isSupabaseConfigured,
+    staleTime: 30 * 60 * 1000,
+    gcTime: 24 * 60 * 60 * 1000,
+    queryFn: async (): Promise<SystemFoodImageMap> => {
+      assertSupabase();
+      const { data, error } = await supabase.from('food_images').select('food_id, path');
+      if (error) {
+        if (isMissingBackend(error)) return {};
+        throw error;
+      }
+      return Object.fromEntries((data ?? []).map((r) => [r.food_id, systemFoodImageUrl(r.path)]));
+    },
+  });
+}
+
+/** Whether the signed-in account may change library pictures (admin roles owner / admin / content_editor). */
+export function useCanEditFoodImages() {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: nutritionKeys.canEditFoodImages(user?.id ?? 'anonymous'),
+    enabled: !!user && isSupabaseConfigured,
+    staleTime: 5 * 60 * 1000,
+    queryFn: async (): Promise<boolean> => {
+      assertSupabase();
+      const { data, error } = await supabase.rpc('can_edit_food_images');
+      if (error) {
+        if (isMissingBackend(error)) return false;
+        throw error;
+      }
+      return data === true;
+    },
+  });
+}
+
+/** Sets (url) or clears (null) one entry of the cached system picture map. */
+function setCachedSystemImage(qc: QueryClient, foodId: string, url: string | null) {
+  qc.setQueryData<SystemFoodImageMap>(nutritionKeys.systemFoodImages(), (prev) => {
+    const next: Record<string, string> = { ...(prev ?? {}) };
+    if (url) next[foodId] = url;
+    else delete next[foodId];
+    return next;
+  });
+}
+
+/**
+ * Admin: uploads a compressed JPEG as a library food's picture for everyone, then deletes the file
+ * it replaces. The server checks the role and that the food exists.
+ */
+export function useSetSystemFoodImage() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ foodId, localUri }: { foodId: string; localUri: string }) => {
+      assertSupabase();
+      const path = systemFoodImagePath(foodId);
+      const body = await (await fetch(localUri)).arrayBuffer();
+      const bucket = supabase.storage.from(StorageBuckets.foodImages);
+      const up = await bucket.upload(path, body, { contentType: 'image/jpeg', upsert: false, cacheControl: '31536000' });
+      if (up.error) throw up.error;
+      const { data: previous, error } = await supabase.rpc('admin_set_food_image', { p_food_id: foodId, p_path: path });
+      if (error) {
+        await bucket.remove([path]);
+        throw error;
+      }
+      if (previous) await bucket.remove([previous]);
+      return systemFoodImageUrl(path);
+    },
+    onSuccess: (url, { foodId }) => setCachedSystemImage(qc, foodId, url),
+  });
+}
+
+/** Admin: back to the emoji picture for everyone (row and file). */
+export function useRemoveSystemFoodImage() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ foodId }: { foodId: string }) => {
+      assertSupabase();
+      const { data: previous, error } = await supabase.rpc('admin_remove_food_image', { p_food_id: foodId });
+      if (error) throw error;
+      if (previous) await supabase.storage.from(StorageBuckets.foodImages).remove([previous]);
+    },
+    onSuccess: (_v, { foodId }) => setCachedSystemImage(qc, foodId, null),
   });
 }
 

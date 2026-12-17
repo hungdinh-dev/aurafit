@@ -8,8 +8,19 @@ import { useFormat } from '@/features/coach/lib/format';
 import { Button, Card, Chip, GlassButton, GlassSurface, MIN_TOUCH, SymbolIcon, Text, dialog, haptics, radii, spacing, useTheme } from '@/ui';
 
 import { MEAL_SLOTS, type MealSlot } from '../analysis';
-import { useCreateSavedFood, useDeleteSavedFood, useFoodPhoto, useRemoveFoodPhoto, useSavedFoods, useSetFoodPhoto } from '../api';
-import { compressMealPhoto, pickMealPhoto } from '../draft';
+import {
+  useCanEditFoodImages,
+  useCreateSavedFood,
+  useDeleteSavedFood,
+  useFoodPhoto,
+  useRemoveFoodPhoto,
+  useRemoveSystemFoodImage,
+  useSavedFoods,
+  useSetFoodPhoto,
+  useSetSystemFoodImage,
+  useSystemFoodImages,
+} from '../api';
+import { FOOD_IMAGE_MAX_EDGE, compressMealPhoto, pickMealPhoto } from '../draft';
 import { energySplit, foodPhotoKey, itemWater, scoreItem, vddCode } from '../foodLabel';
 import { formatDecimal, parseDecimal } from '../numberInput';
 import {
@@ -70,8 +81,9 @@ const HERO = 260;
 const PROTEIN_GOALS: readonly nutrition.GoalType[] = ['lose_fat', 'recomp', 'gain_muscle'];
 
 /**
- * Chi tiết món trước khi thêm (canvas screen 90 · NUT-13 · NUT-19 · NUT-20): the user's photo or
- * the dish picture with back, save and photo buttons; name and source; kcal with the share of the
+ * Chi tiết món trước khi thêm (canvas screen 90 · NUT-13 · NUT-19 · NUT-20 · NUT-23): the user's
+ * photo (own foods) or the system picture (library foods; only admins change it, for everyone)
+ * with back, save and photo buttons; name and source; kcal with the share of the
  * day; protein / carb / fat with their share of energy; the dish score with goal fit (→ 91); the
  * portion as amount + unit with ½ · 1 · 1½ · 2; the nutrition label for that portion; and a bar
  * that stays at the bottom to pick the meal and add.
@@ -98,6 +110,13 @@ export function FoodDetail({ initial, editing, slot, onSlot, fit, signedIn, onSu
   const setPhoto = useSetFoodPhoto();
   const removePhoto = useRemoveFoodPhoto();
   const photoPath = photo.data ?? null;
+  // Library foods: one system picture for everyone, changed only by admins (NUT-23).
+  const libraryId = food.builtinId ?? null;
+  const canEditSystem = useCanEditFoodImages().data === true && !!libraryId;
+  const systemImages = useSystemFoodImages();
+  const hasSystemImage = !!libraryId && !!systemImages.data?.[libraryId];
+  const setSystem = useSetSystemFoodImage();
+  const removeSystem = useRemoveSystemFoodImage();
   const saved = useSavedFoods();
   const createSaved = useCreateSavedFood();
   const deleteSaved = useDeleteSavedFood();
@@ -133,7 +152,41 @@ export function FoodDetail({ initial, editing, slot, onSlot, fit, signedIn, onSu
     );
   };
 
+  const openSystemPhoto = async () => {
+    if (!libraryId) return;
+    const choice = await dialog.choose<'camera' | 'library' | 'remove'>({
+      title: t('nutrition:foodDetail.systemPhotoTitle'),
+      message: t('nutrition:foodDetail.systemPhotoMessage'),
+      options: [
+        { label: t('nutrition:foodDetail.takePhoto'), value: 'camera' },
+        { label: t('nutrition:foodDetail.pickPhoto'), value: 'library' },
+        ...(hasSystemImage ? [{ label: t('nutrition:foodDetail.systemRemovePhoto'), value: 'remove' as const, destructive: true }] : []),
+      ],
+      cancelLabel: t('common:actions.cancel'),
+    });
+    if (!choice) return;
+    if (choice === 'remove') {
+      removeSystem.mutate(
+        { foodId: libraryId },
+        { onSuccess: () => onMessage(t('nutrition:foodDetail.systemPhotoRemoved')), onError: () => onMessage(t('nutrition:foodDetail.photoError')) },
+      );
+      return;
+    }
+    const picked = await pickMealPhoto(choice);
+    if (!picked) return;
+    if ('error' in picked) return onMessage(t('nutrition:foodDetail.photoPermission'));
+    try {
+      const uri = await compressMealPhoto(picked.uri, FOOD_IMAGE_MAX_EDGE);
+      await setSystem.mutateAsync({ foodId: libraryId, localUri: uri });
+      haptics.success();
+      onMessage(t('nutrition:foodDetail.systemPhotoSaved'));
+    } catch {
+      onMessage(t('nutrition:foodDetail.photoError'));
+    }
+  };
+
   const openPhoto = async () => {
+    if (canEditSystem) return openSystemPhoto();
     if (!signedIn || !photoKey) return onMessage(t('nutrition:foodDetail.signInToSave'));
     const choice = await dialog.choose<'camera' | 'library' | 'remove'>({
       title: t('nutrition:foodDetail.photoTitle'),
@@ -321,7 +374,23 @@ export function FoodDetail({ initial, editing, slot, onSlot, fit, signedIn, onSu
             <GlassButton symbol="xmark" size={40} overMedia accessibilityLabel={t('nutrition:foodDetail.close')} onPress={onClose} />
           </View>
         </View>
-        {photoKey ? (
+        {canEditSystem ? (
+          <View style={[styles.photoBtn, { top: HERO + top - 36 - spacing.md }]}>
+            <GlassButton
+              symbol="camera"
+              size={36}
+              label={
+                setSystem.isPending
+                  ? t('nutrition:foodDetail.savingPhoto')
+                  : hasSystemImage
+                    ? t('nutrition:foodDetail.systemChangePhoto')
+                    : t('nutrition:foodDetail.systemAddPhoto')
+              }
+              accessibilityLabel={hasSystemImage ? t('nutrition:foodDetail.systemChangePhoto') : t('nutrition:foodDetail.systemAddPhoto')}
+              onPress={openPhoto}
+            />
+          </View>
+        ) : photoKey ? (
           <View style={[styles.photoBtn, { top: HERO + top - 36 - spacing.md }]}>
             <GlassButton
               symbol="camera"

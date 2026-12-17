@@ -1,11 +1,12 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, View } from 'react-native';
 
 import { useFormat } from '@/features/coach/lib/format';
 import {
   Card,
   FadeIn,
+  dialog,
   LineIcon,
   MIN_TOUCH,
   SkeletonGroup,
@@ -19,7 +20,13 @@ import {
   type SFSymbol,
 } from '@/ui';
 
-import { groupDayMeals, type MealLike, type MealSlot, type SlotSummary } from '../meals';
+import { MEAL_SLOTS, groupDayMeals, slotAtY, type MealLike, type MealSlot, type SlotItem, type SlotSummary } from '../meals';
+import { DragHandle } from './DragHandle';
+
+/** Height of the floating copy of a dragged item. */
+const GHOST_HEIGHT = 56;
+
+type Drag = { item: SlotItem; from: MealSlot; over: MealSlot | null };
 
 const SLOT_ICON: Record<MealSlot, SFSymbol> = {
   breakfast: 'sunrise.fill',
@@ -32,6 +39,8 @@ const SLOT_ICON: Record<MealSlot, SFSymbol> = {
  * "Bữa ăn" card on Today (PRG-05, canvas H1/H6): the selected day's meals at a glance – kcal share
  * bar and four slot tiles (kcal + the first dishes) – and a "Chi tiết" button that unfolds every
  * slot with its time, dishes, protein and kcal; dishes open the meal, "+" adds to that day.
+ * Unfolded, each dish has a grip: drag it onto another slot (or tap it and pick one) to move it
+ * there – `onMoveItem` asks to confirm first (NUT-22, canvas H6b / H6c).
  */
 export function MealsCard({
   meals,
@@ -41,6 +50,7 @@ export function MealsCard({
   onOpenMeal,
   onAdd,
   onOpenDiary,
+  onMoveItem,
   hideNumbers = false,
 }: {
   meals: readonly MealLike[] | null | undefined;
@@ -52,6 +62,8 @@ export function MealsCard({
   onAdd: () => void;
   /** Opens Nhật ký on this day (canvas H1c): the diary left the tab bar for Cẩm nang. */
   onOpenDiary?: () => void;
+  /** Moves a dish to another slot of the day (confirms first). No grips without it. */
+  onMoveItem?: (itemId: string, toSlot: MealSlot) => void;
   /** COA-10 "Ẩn số": kcal and grams show as dots; dishes and slots stay. */
   hideNumbers?: boolean;
 }) {
@@ -60,6 +72,59 @@ export function MealsCard({
   const f = useFormat();
   const [open, setOpen] = useState(false);
   const day = groupDayMeals(meals);
+  const canMove = canWrite && !!onMoveItem;
+
+  // ---------------------------------------------------------------- drag (unfolded list only)
+  // Positions are in the list's own coordinates (slot onLayout + item onLayout inside it) and the
+  // finger is "where the grip was + travel", so page scroll and web/native differences don't matter.
+  const [drag, setDrag] = useState<Drag | null>(null);
+  const dragRef = useRef<Drag | null>(null);
+  const slotBoxes = useRef<Partial<Record<MealSlot, { y: number; h: number }>>>({});
+  const itemBoxes = useRef<Record<string, { y: number; h: number }>>({});
+  const startY = useRef(0);
+  const [ghostTop] = useState(() => new Animated.Value(0));
+  const setDragState = (d: Drag | null) => {
+    dragRef.current = d;
+    setDrag(d);
+  };
+  const itemCenter = (slot: MealSlot, itemId: string) => {
+    const s = slotBoxes.current[slot];
+    const i = itemBoxes.current[itemId];
+    return s && i ? s.y + i.y + i.h / 2 : null;
+  };
+  const dragStart = (item: SlotItem, from: MealSlot) => {
+    const center = itemCenter(from, item.id);
+    if (center == null) return;
+    haptics.medium();
+    startY.current = center;
+    ghostTop.setValue(center - GHOST_HEIGHT / 2);
+    setDragState({ item, from, over: from });
+  };
+  const dragMove = (dy: number) => {
+    const d = dragRef.current;
+    if (!d) return;
+    const y = startY.current + dy;
+    ghostTop.setValue(y - GHOST_HEIGHT / 2);
+    const over = slotAtY(MEAL_SLOTS.map((slot) => ({ slot, ...(slotBoxes.current[slot] ?? { y: 0, h: 0 }) })), y);
+    if (over !== d.over) {
+      if (over && over !== d.from) haptics.selection();
+      setDragState({ ...d, over });
+    }
+  };
+  const dragEnd = (drop: boolean) => {
+    const d = dragRef.current;
+    setDragState(null);
+    if (drop && d?.over && d.over !== d.from) onMoveItem?.(d.item.id, d.over);
+  };
+  const chooseSlot = async (item: SlotItem, from: MealSlot) => {
+    haptics.selection();
+    const to = await dialog.choose<MealSlot>({
+      title: t('today:meals.moveChooseTitle', { name: item.name }),
+      options: MEAL_SLOTS.filter((s) => s !== from).map((s) => ({ label: t(`nutrition:meals.${s}`), value: s })),
+      cancelLabel: t('today:meals.moveCancel'),
+    });
+    if (to) onMoveItem?.(item.id, to);
+  };
 
   const slotColor: Record<MealSlot, string> = {
     breakfast: colors.aura.gold,
@@ -178,8 +243,18 @@ export function MealsCard({
           ) : (
             <FadeIn>
               <View style={styles.list}>
-                {day.slots.map((s) => (
-                  <View key={s.slot} style={[styles.slot, { backgroundColor: colors.surfaceNested }]}>
+                {day.slots.map((s) => {
+                  const target = drag != null && drag.over === s.slot && drag.from !== s.slot;
+                  return (
+                  <View
+                    key={s.slot}
+                    onLayout={(e) => {
+                      slotBoxes.current[s.slot] = { y: e.nativeEvent.layout.y, h: e.nativeEvent.layout.height };
+                    }}
+                    style={[
+                      styles.slot,
+                      { backgroundColor: target ? colors.tintSoft : colors.surfaceNested, borderColor: target ? colors.tint : 'transparent' },
+                    ]}>
                     <View style={styles.slotHead}>
                       <LineIcon name={SLOT_ICON[s.slot]} size={20} color={slotColor[s.slot]} />
                       <View style={styles.flex}>
@@ -209,12 +284,32 @@ export function MealsCard({
                       ) : null}
                     </View>
                     {s.items.map((it) => (
-                      <Pressable
+                      <View
                         key={it.id}
+                        onLayout={(e) => {
+                          itemBoxes.current[it.id] = { y: e.nativeEvent.layout.y, h: e.nativeEvent.layout.height };
+                        }}
+                        style={[
+                          styles.itemRow,
+                          { borderTopColor: colors.separator, opacity: drag?.item.id === it.id ? 0.35 : 1 },
+                          canMove ? null : styles.itemIndent,
+                        ]}>
+                      {canMove ? (
+                        <DragHandle
+                          color={colors.tertiaryLabel}
+                          accessibilityLabel={t('today:meals.dragA11y', { name: it.name })}
+                          accessibilityHint={t('today:meals.dragHint')}
+                          onDragStart={() => dragStart(it, s.slot)}
+                          onDragMove={dragMove}
+                          onDragEnd={dragEnd}
+                          onTap={() => void chooseSlot(it, s.slot)}
+                        />
+                      ) : null}
+                      <Pressable
                         accessibilityRole="link"
                         accessibilityLabel={t('today:meals.itemA11y', { name: it.name, kcal: kcal(it.kcal), protein: kcal(it.proteinG) })}
                         onPress={() => onOpenMeal(it.mealId)}
-                        style={({ pressed }) => [styles.item, { borderTopColor: colors.separator, opacity: pressed ? 0.6 : 1 }]}>
+                        style={({ pressed }) => [styles.item, { opacity: pressed ? 0.6 : 1 }]}>
                         <View style={styles.flex}>
                           <Text variant="subheadline" numberOfLines={1}>
                             {it.name}
@@ -229,21 +324,46 @@ export function MealsCard({
                           {kcal(it.kcal)}
                         </Text>
                       </Pressable>
+                      </View>
                     ))}
                     {!s.items.length && canWrite ? (
                       <Pressable
                         accessibilityRole="button"
                         onPress={onAdd}
-                        style={({ pressed }) => [styles.item, { borderTopColor: colors.separator, opacity: pressed ? 0.6 : 1 }]}>
-                        <Text variant="subheadline" color="tint" weight="600">
-                          {isToday
+                        style={({ pressed }) => [styles.item, styles.itemIndent, styles.itemLine, { borderTopColor: colors.separator, opacity: pressed ? 0.6 : 1 }]}>
+                        <Text variant="subheadline" color={target ? 'label' : 'tint'} weight="600">
+                          {target
+                            ? t('today:meals.dropHere', { slot: t(`nutrition:mealsLower.${s.slot}`) })
+                            : isToday
                             ? t('today:meals.addSlot', { slot: t(`nutrition:mealsLower.${s.slot}`) })
                             : t('today:meals.backfillSlot', { slot: t(`nutrition:mealsLower.${s.slot}`) })}
                         </Text>
                       </Pressable>
                     ) : null}
                   </View>
-                ))}
+                  );
+                })}
+                {drag ? (
+                  <Animated.View
+                    pointerEvents="none"
+                    accessibilityElementsHidden
+                    importantForAccessibility="no-hide-descendants"
+                    style={[styles.ghost, { top: ghostTop, backgroundColor: colors.glassSolid, borderColor: colors.tint }]}>
+                    <View style={styles.flex}>
+                      <Text variant="subheadline" weight="600" numberOfLines={1}>
+                        {drag.item.name}
+                      </Text>
+                      <Text variant="caption" color={drag.over && drag.over !== drag.from ? 'tint' : 'secondary'} numberOfLines={1}>
+                        {drag.over && drag.over !== drag.from
+                          ? t('today:meals.dropHere', { slot: t(`nutrition:mealsLower.${drag.over}`) })
+                          : t(`nutrition:meals.${drag.from}`)}
+                      </Text>
+                    </View>
+                    <Text variant="subheadline" weight="600" style={styles.tabular}>
+                      {kcal(drag.item.kcal)}
+                    </Text>
+                  </Animated.View>
+                ) : null}
               </View>
             </FadeIn>
           )}
@@ -273,17 +393,37 @@ const styles = StyleSheet.create({
   tileHead: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   tabular: { fontVariant: ['tabular-nums'] },
   list: { gap: spacing.sm },
-  slot: { borderRadius: 16, paddingLeft: spacing.md, paddingRight: spacing.xs, paddingVertical: spacing.xs },
+  slot: { borderRadius: 16, borderWidth: 2, paddingLeft: spacing.md - 2, paddingRight: spacing.xs - 2, paddingVertical: spacing.xs - 2 },
   slotHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 52 },
   add: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
+  itemRow: { flexDirection: 'row', alignItems: 'stretch', borderTopWidth: StyleSheet.hairlineWidth },
+  // Without grips the dish names still line up under the slot name (icon 20 + gap 8).
+  itemIndent: { paddingLeft: 28 },
+  itemLine: { borderTopWidth: StyleSheet.hairlineWidth },
   item: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
     minHeight: MIN_TOUCH,
     paddingVertical: spacing.xs,
-    paddingLeft: 28,
     paddingRight: spacing.md,
-    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  ghost: {
+    position: 'absolute',
+    left: spacing.lg,
+    right: 0,
+    height: GHOST_HEIGHT,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    borderRadius: 14,
+    borderWidth: 1.5,
+    shadowColor: '#000',
+    shadowOpacity: 0.35,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 8,
   },
 });

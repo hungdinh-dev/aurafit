@@ -1055,6 +1055,28 @@ export type Database = {
           },
         ]
       }
+      food_images: {
+        Row: {
+          food_id: string
+          path: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          food_id: string
+          path: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          food_id?: string
+          path?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       food_photos: {
         Row: {
           food_key: string
@@ -1249,6 +1271,7 @@ export type Database = {
           ai_request_id: string | null
           created_at: string
           eaten_at: string
+          extra_photo_paths: string[]
           id: string
           is_shared: boolean
           local_date: string
@@ -1263,6 +1286,7 @@ export type Database = {
           ai_request_id?: string | null
           created_at?: string
           eaten_at?: string
+          extra_photo_paths?: string[]
           id?: string
           is_shared?: boolean
           local_date: string
@@ -1276,6 +1300,7 @@ export type Database = {
           ai_request_id?: string | null
           created_at?: string
           eaten_at?: string
+          extra_photo_paths?: string[]
           id?: string
           is_shared?: boolean
           local_date?: string
@@ -3183,6 +3208,7 @@ export type Database = {
       food_catalog_v1: { Args: Record<never, never>; Returns: Json }
       admin_discard_draft: { Args: { p_key: string }; Returns: undefined }
       admin_get_config: { Args: { p_key: string }; Returns: Json }
+      admin_remove_food_image: { Args: { p_food_id: string }; Returns: string | null }
       admin_publish_config: {
         Args: { p_body: Json; p_key: string; p_note?: string }
         Returns: number
@@ -3191,12 +3217,17 @@ export type Database = {
         Args: { p_key: string; p_version: number }
         Returns: number
       }
+      admin_set_food_image: {
+        Args: { p_food_id: string; p_path: string }
+        Returns: string | null
+      }
       admin_save_draft: {
         Args: { p_body: Json; p_key: string }
         Returns: undefined
       }
       admin_whoami: { Args: Record<PropertyKey, never>; Returns: string }
       apply_close_day: { Args: { p: Json }; Returns: boolean }
+      can_edit_food_images: { Args: Record<PropertyKey, never>; Returns: boolean }
       due_close_days: {
         Args: { p_limit?: number; p_max_backfill?: number; p_now?: string }
         Returns: {

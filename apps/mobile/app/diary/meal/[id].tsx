@@ -1,5 +1,4 @@
 import { nutrition, time } from '@aurafit/core';
-import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -13,13 +12,13 @@ import {
   useCurrentTargets,
   useDeleteMeal,
   useMeal,
-  useMealPhotoUrl,
   useRepeatMeal,
   useSaveMealAsFood,
   useSavedFoods,
   useUpdateMeal,
   type MealWithItems,
 } from '@/features/nutrition/api';
+import { MealPhotoGallery } from '@/features/nutrition/components/MealPhotoGallery';
 import { MealTotalsCard, MealTotalsCardSkeleton } from '@/features/nutrition/components/MealTotalsCard';
 import { UndoToast } from '@/features/nutrition/components/UndoToast';
 import { useItemLabels } from '@/features/nutrition/components/itemLabels';
@@ -56,9 +55,8 @@ import {
 
 const TIME_STEP = 15;
 const SAVE_DELAY_MS = 700;
-const PHOTO_H = 200;
 
-/** Chi tiết bữa ăn (screen 61 – NUT-08, NUT-05): photo, slot/time, items, totals, save/repeat/delete. */
+/** Chi tiết bữa ăn (screen 61 – NUT-08, NUT-05, NUT-24): up to 3 photos, slot/time, items, totals, save/repeat/delete. */
 export default function MealDetailScreen() {
   const { t } = useTranslation(['nutrition', 'common']);
   const router = useRouter();
@@ -229,9 +227,12 @@ function MealDetail({
         source: t(`nutrition:sources.${sourceKey}`),
       })}
       bottomInset={spacing.xxxl + spacing.xl}>
-      {meal.photo_path ? (
-        <MealPhoto path={meal.photo_path} names={names} count={fromAi ? meal.meal_items.length : 0} />
-      ) : null}
+      <MealPhotoGallery
+        meal={meal}
+        names={names}
+        aiCount={fromAi ? meal.meal_items.length : 0}
+        onMessage={(message) => show({ message })}
+      />
 
       <View style={styles.section}>
         <Text variant="footnote" color="secondary" style={styles.caption} accessibilityRole="header">
@@ -366,45 +367,6 @@ function MealDetail({
   );
 }
 
-function MealPhoto({ path, names, count }: { path: string; names: string; count: number }) {
-  const { t } = useTranslation('nutrition');
-  const { colors } = useTheme();
-  const reduced = useReducedMotion();
-  const url = useMealPhotoUrl(path);
-  // First the signed URL, then the picture itself: pulse until the image is on screen.
-  const [shown, setShown] = useState(false);
-  const waiting = url.isLoading || (!!url.data && !shown);
-  return (
-    <View
-      style={[styles.photo, { backgroundColor: colors.surfaceNested }]}
-      accessible
-      accessibilityRole="image"
-      accessibilityLabel={t('detail.photoA11y', { items: names })}>
-      {waiting ? <Skeleton height={PHOTO_H} radius={0} style={StyleSheet.absoluteFill} /> : null}
-      {url.data ? (
-        <Image
-          source={{ uri: url.data }}
-          style={StyleSheet.absoluteFill}
-          contentFit="cover"
-          accessible={false}
-          transition={reduced ? 0 : motion.duration}
-          onLoad={() => setShown(true)}
-          onError={() => setShown(true)}
-        />
-      ) : url.isLoading ? null : (
-        <View style={[StyleSheet.absoluteFill, styles.center]}>
-          <SymbolIcon name="fork.knife" size={28} color="tertiary" />
-        </View>
-      )}
-      {count > 0 ? (
-        <View style={styles.chip}>
-          <Chip label={t('detail.aiItems', { count })} symbol="sparkles" selected />
-        </View>
-      ) : null}
-    </View>
-  );
-}
-
 /** Loading stand-in for `MealDetail` (cold open, e.g. from a link): same sections, static captions real. */
 function MealDetailSkeleton() {
   const { t } = useTranslation('nutrition');
@@ -461,7 +423,5 @@ const styles = StyleSheet.create({
   // Same as Screen's title block.
   titleBlock: { gap: 2 },
   caption: { paddingHorizontal: spacing.lg },
-  photo: { height: PHOTO_H, borderRadius: radii.inner + 6, overflow: 'hidden' },
-  chip: { position: 'absolute', left: spacing.md, bottom: spacing.md },
   deleted: { alignItems: 'center', gap: spacing.md, paddingVertical: spacing.xxl, marginTop: spacing.xxl },
 });

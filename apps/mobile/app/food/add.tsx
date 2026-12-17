@@ -11,6 +11,7 @@ import { MEAL_SLOTS, asMealSlot } from '@/features/nutrition/analysis';
 import {
   useCurrentGoal,
   useDeleteMeal,
+  useFoodPhotos,
   useRecentMealsSince,
   useRepeatMeal,
   useSaveMeal,
@@ -47,6 +48,7 @@ import {
 } from '@/features/nutrition/foodFilters';
 import { frequentFoods, mineFoods, recentFoods, savedTrayFood, searchAllFoods } from '@/features/nutrition/foodSources';
 import { CATEGORY_EMOJI } from '@/features/nutrition/foodVisual';
+import { foodPhotoKey } from '@/features/nutrition/foodLabel';
 import { defaultLogSlot, withLogDate } from '@/features/nutrition/logDate';
 import { catalogFood, catalogIndex, findCatalog } from '@/features/nutrition/catalog';
 import { useFoodCatalog } from '@/features/nutrition/useFoodCatalog';
@@ -150,6 +152,7 @@ export default function AddFoodSheet() {
   const [categorySheet, setCategorySheet] = useState(false);
 
   const saved = useSavedFoods();
+  const foodPhotos = useFoodPhotos();
   const recent = useRecentMealsSince();
   const day = useDayNutrition(logDay);
   const save = useSaveMeal();
@@ -411,6 +414,12 @@ export default function AddFoodSheet() {
       .map((part) => part.replace(/ /g, ' '))
       .join(' · ');
 
+  /** The user's own photo of a food – the same map the detail reads, so both always agree. */
+  const photoKeyOf = (food: TrayFood) => {
+    const key = foodPhotoKey(food);
+    return key ? (foodPhotos.data?.[key] ?? null) : null;
+  };
+
   const foodCard = (food: TrayFood) => {
     const count = countInTray(tray.items, food.key);
     const countText = nutrition.formatQty(count, labels.decimal);
@@ -426,6 +435,7 @@ export default function AddFoodSheet() {
       <FoodCard
         title={food.name}
         builtinId={food.builtinId}
+        photoPath={photoKeyOf(food)}
         meta={food.builtinId?.startsWith('vdd:')
             ? [servingRefText(food, labels), t('nutrition:kcalValue', { kcal: f.num(food.per.kcal) }), regionLabel(food), food.missing?.length ? '*' : 'VDD'].filter(Boolean).join(' · ')
             : cardMetaOf(food)}

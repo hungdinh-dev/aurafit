@@ -86,3 +86,23 @@ export function groupDayMeals(meals: readonly MealLike[] | null | undefined): Da
     kcal,
   };
 }
+
+/**
+ * The slot whose box holds `y` while a dish is dragged (boxes in list coordinates, top to bottom).
+ * Above the first box → the first slot, below the last → the last, in a gap → the nearer box.
+ */
+export function slotAtY(boxes: readonly { slot: MealSlot; y: number; h: number }[], y: number): MealSlot | null {
+  const real = boxes.filter((b) => b.h > 0);
+  if (!real.length) return null;
+  let best = real[0]!;
+  let bestDist = Infinity;
+  for (const b of real) {
+    if (y >= b.y && y < b.y + b.h) return b.slot;
+    const dist = y < b.y ? b.y - y : y - (b.y + b.h);
+    if (dist < bestDist) {
+      bestDist = dist;
+      best = b;
+    }
+  }
+  return best.slot;
+}

@@ -4,7 +4,8 @@ import { StyleSheet, Text as RNText, View } from 'react-native';
 
 import { Skeleton, useReducedMotion, useTheme } from '@/ui';
 
-import { useMealPhotoUrl } from '../api';
+import { useMealPhotoUrl, useSystemFoodImages } from '../api';
+import { systemFoodImage } from '../foodImages';
 import { foodVisual, type FoodCategory } from '../foodVisual';
 
 /** Soft tile color per category (decorative; the emoji carries the meaning). */
@@ -36,7 +37,7 @@ export type FoodThumbProps = {
   name: string;
   builtinId?: string | null;
   category?: FoodCategory | null;
-  /** Storage path of the user's own meal photo (wins over the emoji). */
+  /** Storage path of the user's own photo (a meal, or a food they made); wins over everything. */
   photoPath?: string | null;
   /** Side of the square tile; the height of a `cover`. */
   size?: number;
@@ -48,14 +49,20 @@ export type FoodThumbProps = {
 };
 
 /**
- * Leading picture of a food / meal row: the user's meal photo when there is one, otherwise the
- * dish emoji on a soft category-colored tile. Decorative – rows already say the dish name.
+ * Leading picture of a food / meal row: the user's photo when there is one, else the food's system
+ * picture set by admins or the drawn placeholder (`foodImages.ts`), else the dish emoji on a soft category-colored tile. The "Thêm món"
+ * card and the food detail both draw it, so a picture changed inside shows outside too.
+ * Decorative – rows already say the dish name.
  */
 export function FoodThumb({ name, builtinId, category, photoPath, size = 40, variant = 'tile' }: FoodThumbProps) {
   const { colors } = useTheme();
   const reduced = useReducedMotion();
   const url = useMealPhotoUrl(photoPath ?? null);
   const [failed, setFailed] = useState(false);
+  // The URL that failed to load: a new picture set later is tried again.
+  const [failedSystem, setFailedSystem] = useState<string | null>(null);
+  const uploaded = useSystemFoodImages();
+  const system = systemFoodImage(builtinId, uploaded.data);
   const visual = foodVisual({ name, builtinId, category });
   const cover = variant === 'cover';
   const radius = cover ? 0 : Math.round(size * 0.28);
@@ -80,6 +87,24 @@ export function FoodThumb({ name, builtinId, category, photoPath, size = 40, var
             onError={() => setFailed(true)}
           />
         ) : null}
+      </View>
+    );
+  }
+
+  if (system && system !== failedSystem) {
+    return (
+      <View
+        style={[styles.box, box, { backgroundColor: colors.surfaceNested }]}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants">
+        <Image
+          source={{ uri: system }}
+          style={StyleSheet.absoluteFill}
+          contentFit="cover"
+          accessible={false}
+          transition={reduced ? 0 : 150}
+          onError={() => setFailedSystem(system)}
+        />
       </View>
     );
   }

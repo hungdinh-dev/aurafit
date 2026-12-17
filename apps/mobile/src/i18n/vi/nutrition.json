@@ -335,7 +335,28 @@
     "extrasLine": "Mỡ BH {{sat}} · Cholesterol {{chol}} · Caffeine {{caf}} · Cồn {{alc}}",
     "extrasG": "{{v}} g",
     "extrasMg": "{{v}} mg",
-    "unknown": "?"
+    "unknown": "?",
+    "photos": {
+      "addTitle": "Thêm ảnh bữa ăn",
+      "addMessage": "Còn {{left}} ảnh. Ảnh được thu nhỏ trên máy trước khi tải lên (~150 KB).",
+      "addFirst": "Thêm ảnh bữa ăn (tối đa 3)",
+      "addMore": "Thêm ảnh\n(còn {{left}})",
+      "addA11y": "Thêm ảnh bữa ăn, còn {{left}} ảnh",
+      "added": "Đã thêm ảnh",
+      "error": "Chưa lưu được ảnh. Thử lại sau.",
+      "tileTitle": "Ảnh {{n}}/{{total}}",
+      "tileA11y": "Ảnh {{n}} trên {{total}}",
+      "stripA11y": "Ảnh bữa ăn: {{count}} trên {{max}}",
+      "view": "Xem ảnh này",
+      "makeCover": "Đặt làm ảnh bìa",
+      "coverSet": "Đã đặt làm ảnh bìa",
+      "cover": "Bìa",
+      "remove": "Xoá ảnh",
+      "removeTitle": "Xoá ảnh này?",
+      "removeBody": "Ảnh bị xoá hẳn, không khôi phục được. Món và calo giữ nguyên.",
+      "removeCoverBody": "Ảnh kế tiếp sẽ thành ảnh bìa. Ảnh bị xoá hẳn; món và calo giữ nguyên.",
+      "removed": "Đã xoá ảnh"
+    }
   },
   "foodDetail": {
     "back": "Quay lại",
@@ -388,7 +409,14 @@
       "noTarget": "Lập kế hoạch để xem món có hợp mục tiêu không."
     },
     "sourceUsda": "Béo bão hoà, cholesterol theo {{ref}}",
-    "savingPhoto": "Đang lưu ảnh…"
+    "savingPhoto": "Đang lưu ảnh…",
+    "systemAddPhoto": "Thêm ảnh cho mọi người",
+    "systemChangePhoto": "Đổi ảnh cho mọi người",
+    "systemPhotoTitle": "Ảnh hệ thống của món này",
+    "systemPhotoMessage": "Ảnh hiện cho mọi người dùng ở thẻ Thêm món và Chi tiết món. Chỉ admin đổi được. Ảnh được thu về 800 px trước khi tải lên.",
+    "systemRemovePhoto": "Xoá ảnh, về biểu tượng",
+    "systemPhotoSaved": "Đã đổi ảnh cho mọi người",
+    "systemPhotoRemoved": "Đã xoá ảnh hệ thống"
   },
   "edit": {
     "title": "Sửa món",

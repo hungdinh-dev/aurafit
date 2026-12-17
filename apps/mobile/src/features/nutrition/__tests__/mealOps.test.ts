@@ -6,12 +6,16 @@ import {
   findSavedByName,
   lastMealInSlot,
   mealRestoreRows,
+  moveMealItem,
+  moveTargetOf,
+  movedMealEatenAt,
   partsFromSavedFood,
   rankSavedFoods,
   recentItems,
   restoreMeal,
   savedFoodFromMeal,
   undoAdd,
+  undoMove,
   type Client,
 } from '../mealOps';
 import { UNDO_MS, useUndoToast } from '../undo';
@@ -58,6 +62,7 @@ function meal(id: string, items: Tables<'meal_items'>[], extra: Partial<Meal> = 
     user_id: 'u1',
     eaten_at: '2026-12-10T05:20:00Z',
     local_date: '2026-12-10',
+    extra_photo_paths: [],
     meal_slot: 'lunch',
     source: 'photo',
     photo_path: 'u1/a.jpg',
@@ -104,7 +109,7 @@ function fakeClient(options: { failItems?: boolean } = {}) {
           const data = rows.map(() => ({ id: `${table}-${++counter}` }));
           return { data: Array.isArray(state.payload) ? data : data[0], error: null };
         }
-        return { data: null, error: null };
+        return { data: state.op === 'select' ? [] : null, error: null };
       };
       const builder = {
         insert(payload: unknown) {
@@ -126,6 +131,9 @@ function fakeClient(options: { failItems?: boolean } = {}) {
         },
         eq(col: string, value: unknown) {
           state.filter = { [col]: value };
+          return builder;
+        },
+        limit() {
           return builder;
         },
         in(col: string, values: unknown) {
@@ -328,5 +336,53 @@ describe('undo toast store', () => {
     expect(useUndoToast.getState().toast).not.toBeNull();
     useUndoToast.getState().dismiss(id);
     expect(useUndoToast.getState().toast).toBeNull();
+  });
+});
+
+describe('move an item to another meal', () => {
+  const lunch = meal('m1', [item('i1', 'Ức gà luộc', 322), item('i2', 'Cơm trắng', 200)], { photo_path: null });
+  const dinner = meal('m2', [item('i3', 'Canh cải', 35)], { meal_slot: 'dinner', eaten_at: '2026-12-10T12:00:00Z', photo_path: null });
+
+  it('targets the first meal of the slot that day, or none', () => {
+    expect(moveTargetOf([lunch, dinner], 'i1', 'dinner')).toMatchObject({ from: { id: 'm1' }, item: { id: 'i1' }, toMealId: 'm2' });
+    expect(moveTargetOf([lunch, dinner], 'i1', 'breakfast')?.toMealId).toBeNull();
+    expect(moveTargetOf([lunch, dinner], 'i1', 'lunch')).toBeNull();
+    expect(moveTargetOf([lunch, dinner], 'nope', 'dinner')).toBeNull();
+  });
+
+  it('never dates a created meal in the future', () => {
+    const now = new Date('2026-12-10T08:00:00Z');
+    expect(movedMealEatenAt('2026-12-10T12:00:00Z', now)).toBe(now.toISOString());
+    expect(movedMealEatenAt('2026-12-10T00:00:00Z', now)).toBe('2026-12-10T00:00:00Z');
+  });
+
+  it('re-points the item and keeps a meal that still has dishes', async () => {
+    const { client, calls } = fakeClient();
+    const res = await moveMealItem(client, { itemId: 'i1', from: lunch, toSlot: 'dinner', toMealId: 'm2', eatenAt: 'x' });
+    expect(res).toMatchObject({ toMealId: 'm2', toCreated: false, fromDeleted: false });
+    expect(calls).toEqual([{ table: 'meal_items', op: 'update', payload: { meal_entry_id: 'm2' }, filter: { id: 'i1' } }]);
+  });
+
+  it('creates the target meal and removes the emptied one; undo restores both ways', async () => {
+    const single = meal('m3', [item('i9', 'Lê', 52)], { meal_slot: 'snack', photo_path: null });
+    const { client, calls } = fakeClient();
+    const res = await moveMealItem(client, { itemId: 'i9', from: single, toSlot: 'breakfast', toMealId: null, eatenAt: '2026-12-10T00:00:00Z' });
+    expect(res).toMatchObject({ toCreated: true, fromDeleted: true });
+    expect(calls[0]).toMatchObject({ table: 'meal_entries', op: 'insert', payload: { meal_slot: 'breakfast', local_date: '2026-12-10', source: 'photo' } });
+    expect(calls.at(-1)).toMatchObject({ table: 'meal_entries', op: 'delete', filter: { id: 'm3' } });
+
+    calls.length = 0;
+    await undoMove(client, res);
+    expect(calls[0]).toMatchObject({ table: 'meal_entries', op: 'insert', payload: { id: 'm3', meal_slot: 'snack' } });
+    expect(calls[0]!.payload).not.toHaveProperty('meal_items');
+    expect(calls[1]).toMatchObject({ table: 'meal_items', op: 'update', payload: { meal_entry_id: 'm3' }, filter: { id: 'i9' } });
+    expect(calls.at(-1)).toMatchObject({ table: 'meal_entries', op: 'delete', filter: { id: res.toMealId } });
+  });
+
+  it('keeps an emptied meal that has a photo', async () => {
+    const withPhoto = meal('m4', [item('i5', 'Phở bò', 450)], { meal_slot: 'breakfast' });
+    const { client } = fakeClient();
+    const res = await moveMealItem(client, { itemId: 'i5', from: withPhoto, toSlot: 'lunch', toMealId: 'm1', eatenAt: 'x' });
+    expect(res.fromDeleted).toBe(false);
   });
 });

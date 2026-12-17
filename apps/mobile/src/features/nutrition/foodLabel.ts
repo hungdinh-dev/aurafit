@@ -75,9 +75,12 @@ export function vddCode(builtinId: string | null | undefined): string | null {
   return builtinId?.startsWith('vdd:') ? builtinId.split(':').pop() ?? null : null;
 }
 
-/** Key of the user's own photo for a food (food_photos.food_key); null for foods without a stable id. */
+/**
+ * Key of the user's own photo for a food (food_photos.food_key): only foods they made (Món của
+ * tôi). Library foods show the system picture that admins set (NUT-23), so they have no key.
+ */
 export function foodPhotoKey(food: TrayFood): string | null {
-  if (food.builtinId) return food.builtinId;
+  if (food.builtinId) return null;
   if (food.savedFood) return `mine:${food.savedFood.id}`;
   return null;
 }

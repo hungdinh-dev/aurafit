@@ -34,4 +34,6 @@ export const StorageBuckets = {
   mealPhotos: 'meal-photos',
   taskPhotos: 'task-photos',
   exerciseMedia: 'exercise-media',
+  /** Public: system pictures of library foods, written only by admins (NUT-23). */
+  foodImages: 'food-images',
 } as const;

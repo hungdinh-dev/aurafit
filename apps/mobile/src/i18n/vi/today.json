@@ -227,7 +227,18 @@
     "itemA11y": "{{name}}, {{kcal}} kcal, đạm {{protein}} g. Mở bữa ăn",
     "addA11y": "Thêm món vào {{slot}}",
     "addSlot": "Thêm {{slot}}",
-    "backfillSlot": "Ghi bù {{slot}}"
+    "backfillSlot": "Ghi bù {{slot}}",
+    "moveTitle": "Chuyển {{name}} sang {{to}}?",
+    "moveBody": "{{kcal}} kcal sẽ tính vào {{to}} thay cho {{from}}. Tổng cả ngày không đổi.",
+    "moveConfirm": "Chuyển",
+    "moveKeep": "Giữ nguyên",
+    "moveError": "Chưa chuyển được món. Kiểm tra mạng rồi thử lại.",
+    "moved": "Đã chuyển {{name}} sang {{to}}",
+    "moveChooseTitle": "Chuyển {{name}} sang bữa nào?",
+    "moveCancel": "Huỷ",
+    "dragA11y": "Chuyển {{name}} sang bữa khác",
+    "dragHint": "Kéo thả vào bữa khác, hoặc chạm để chọn bữa",
+    "dropHere": "Thả vào {{slot}}"
   },
   "moveCard": {
     "title": "Vận động",

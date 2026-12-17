@@ -41,8 +41,9 @@ describe('food detail helpers', () => {
     expect(foodProfileOf({ ...egg, name: 'Thịt bò thăn', builtinId: 'vdd:ingredient:7001' }).processing).toBe('whole');
   });
 
-  test('photo key: catalog id, saved food id, nothing for a recent item', () => {
-    expect(foodPhotoKey(egg)).toBe('trung-vit-luoc');
+  test('photo key: only the user\'s own foods (library foods follow the system picture)', () => {
+    expect(foodPhotoKey(egg)).toBeNull();
+    expect(foodPhotoKey({ ...egg, savedFood: { id: 'abc', use_count: 1 } })).toBeNull();
     expect(foodPhotoKey({ ...egg, builtinId: null, savedFood: { id: 'abc', use_count: 1 } })).toBe('mine:abc');
     expect(foodPhotoKey({ ...egg, builtinId: null })).toBeNull();
   });

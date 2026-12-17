@@ -1,4 +1,4 @@
-import { groupDayMeals, type MealLike } from '../meals';
+import { groupDayMeals, slotAtY, type MealLike } from '../meals';
 
 const item = (id: string, name: string, kcal: number | null, protein: number | null = 0) => ({
   id,
@@ -49,5 +49,26 @@ describe('groupDayMeals', () => {
       { id: 'f', meal_slot: 'dinner', eaten_at: '2026-12-13T12:00:00Z', meal_items: [item('g', 'Gà', 300, 30)] },
     ]);
     expect(day.slots[2]!.firstAt).toBe('2026-12-13T12:00:00Z');
+  });
+});
+
+describe('slotAtY', () => {
+  const boxes = [
+    { slot: 'breakfast' as const, y: 0, h: 100 },
+    { slot: 'lunch' as const, y: 108, h: 100 },
+    { slot: 'dinner' as const, y: 216, h: 80 },
+    { slot: 'snack' as const, y: 304, h: 80 },
+  ];
+  it('finds the box under the finger', () => {
+    expect(slotAtY(boxes, 50)).toBe('breakfast');
+    expect(slotAtY(boxes, 250)).toBe('dinner');
+  });
+  it('snaps gaps and the outside to the nearest box', () => {
+    expect(slotAtY(boxes, 105)).toBe('lunch');
+    expect(slotAtY(boxes, -40)).toBe('breakfast');
+    expect(slotAtY(boxes, 900)).toBe('snack');
+  });
+  it('ignores boxes not laid out yet', () => {
+    expect(slotAtY([{ slot: 'lunch', y: 0, h: 0 }], 10)).toBeNull();
   });
 });

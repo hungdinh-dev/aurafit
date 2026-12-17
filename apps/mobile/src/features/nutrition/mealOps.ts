@@ -308,3 +308,104 @@ export function lastMealInSlot(
   const sorted = [...meals].sort((a, b) => Date.parse(b.eaten_at) - Date.parse(a.eaten_at));
   return sorted.find((m) => m.meal_slot === slot && m.local_date !== today && m.meal_items.length > 0) ?? null;
 }
+
+// ---------------------------------------------------------------------------------------------
+// Move a logged item to another meal of the same day (drag on Today's "Bữa ăn" card, NUT-22)
+
+/** What a move did, so it can be undone exactly. */
+export interface MoveResult {
+  itemId: string;
+  /** The meal the item left; `fromDeleted` = it had nothing else left and was removed. */
+  from: Tables<'meal_entries'>;
+  fromDeleted: boolean;
+  toMealId: string;
+  /** The target slot had no meal that day, so one was created for the item. */
+  toCreated: boolean;
+}
+
+/**
+ * Where an item would go: the meal holding it, the item, and the earliest meal of `toSlot` that
+ * day (null = a new meal is needed). Null when the item is unknown or already in `toSlot`.
+ */
+export function moveTargetOf<M extends MealRowWithItems>(
+  meals: readonly M[],
+  itemId: string,
+  toSlot: MealSlot,
+): { from: M; item: MealItemRow; toMealId: string | null } | null {
+  const from = meals.find((m) => m.meal_items.some((i) => i.id === itemId));
+  const item = from?.meal_items.find((i) => i.id === itemId);
+  if (!from || !item || from.meal_slot === toSlot) return null;
+  const to = [...meals]
+    .filter((m) => m.meal_slot === toSlot && m.local_date === from.local_date)
+    .sort((a, b) => Date.parse(a.eaten_at) - Date.parse(b.eaten_at))[0];
+  return { from, item, toMealId: to?.id ?? null };
+}
+
+/** `eaten_at` of a meal created by a move: the day at the slot's usual time, never later than `now`. */
+export function movedMealEatenAt(usualAt: string, now: Date): string {
+  return Date.parse(usualAt) > now.getTime() ? now.toISOString() : usualAt;
+}
+
+/**
+ * Moves one item to `toSlot` on its meal's day: into `toMealId` (the slot's first meal) or into a
+ * new meal at `eatenAt`. A meal left empty is removed unless it keeps a photo, so the diary shows
+ * no empty slot. The numbers do not change – only which meal holds them.
+ */
+export async function moveMealItem(
+  client: Client,
+  input: {
+    itemId: string;
+    from: Tables<'meal_entries'> & { meal_items: readonly Pick<MealItemRow, 'id'>[] };
+    toSlot: MealSlot;
+    toMealId: string | null;
+    eatenAt: string;
+  },
+): Promise<MoveResult> {
+  const { meal_items: siblings, ...from } = input.from;
+  let toMealId = input.toMealId;
+  let toCreated = false;
+  if (!toMealId) {
+    const { data, error } = await client
+      .from('meal_entries')
+      .insert({
+        user_id: from.user_id,
+        meal_slot: input.toSlot,
+        source: from.source,
+        local_date: from.local_date,
+        eaten_at: input.eatenAt,
+      })
+      .select('id')
+      .single();
+    if (error) throw error;
+    toMealId = data.id;
+    toCreated = true;
+  }
+  const { error } = await client.from('meal_items').update({ meal_entry_id: toMealId }).eq('id', input.itemId);
+  if (error) {
+    if (toCreated) await client.from('meal_entries').delete().eq('id', toMealId);
+    throw error;
+  }
+  let fromDeleted = false;
+  if (!siblings.some((i) => i.id !== input.itemId) && !from.photo_path) {
+    // Best effort: an empty meal left behind is only cosmetic.
+    const { error: delError } = await client.from('meal_entries').delete().eq('id', from.id);
+    fromDeleted = !delError;
+  }
+  return { itemId: input.itemId, from, fromDeleted, toMealId, toCreated };
+}
+
+/** Puts the item back where it was (re-creating its meal with the same id when the move removed it). */
+export async function undoMove(client: Client, res: MoveResult): Promise<void> {
+  if (res.fromDeleted) {
+    const { updated_at: _updated, ...entry } = res.from;
+    const { error } = await client.from('meal_entries').insert(entry);
+    if (error) throw error;
+  }
+  const { error } = await client.from('meal_items').update({ meal_entry_id: res.from.id }).eq('id', res.itemId);
+  if (error) throw error;
+  if (res.toCreated) {
+    // Only when still empty: something added to it since must not go with it (items cascade).
+    const { data } = await client.from('meal_items').select('id').eq('meal_entry_id', res.toMealId).limit(1);
+    if (data && data.length === 0) await client.from('meal_entries').delete().eq('id', res.toMealId);
+  }
+}

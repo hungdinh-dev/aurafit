@@ -355,7 +355,28 @@
     "extrasLine": "Sat. fat {{sat}} · Cholesterol {{chol}} · Caffeine {{caf}} · Alcohol {{alc}}",
     "extrasG": "{{v}} g",
     "extrasMg": "{{v}} mg",
-    "unknown": "?"
+    "unknown": "?",
+    "photos": {
+      "addTitle": "Add meal photo",
+      "addMessage": "{{left}} left. The photo is shrunk on your device before upload (~150 KB).",
+      "addFirst": "Add meal photo (up to 3)",
+      "addMore": "Add photo\n({{left}} left)",
+      "addA11y": "Add meal photo, {{left}} left",
+      "added": "Photo added",
+      "error": "Couldn't save the photo. Try again later.",
+      "tileTitle": "Photo {{n}}/{{total}}",
+      "tileA11y": "Photo {{n}} of {{total}}",
+      "stripA11y": "Meal photos: {{count}} of {{max}}",
+      "view": "View this photo",
+      "makeCover": "Make cover",
+      "coverSet": "Set as cover",
+      "cover": "Cover",
+      "remove": "Delete photo",
+      "removeTitle": "Delete this photo?",
+      "removeBody": "The photo is deleted for good. Foods and calories stay the same.",
+      "removeCoverBody": "The next photo becomes the cover. The photo is deleted for good; foods and calories stay the same.",
+      "removed": "Photo deleted"
+    }
   },
   "foodDetail": {
     "back": "Back",
@@ -408,7 +429,14 @@
       "noTarget": "Make a plan to see if foods fit your goal."
     },
     "sourceUsda": "Saturated fat and cholesterol from {{ref}}",
-    "savingPhoto": "Saving photo…"
+    "savingPhoto": "Saving photo…",
+    "systemAddPhoto": "Add picture for everyone",
+    "systemChangePhoto": "Change picture for everyone",
+    "systemPhotoTitle": "System picture of this food",
+    "systemPhotoMessage": "Every user sees it on the Add food card and the food detail. Only admins can change it. The photo is resized to 800 px before upload.",
+    "systemRemovePhoto": "Remove picture, back to the icon",
+    "systemPhotoSaved": "Picture changed for everyone",
+    "systemPhotoRemoved": "System picture removed"
   },
   "edit": {
     "title": "Edit item",

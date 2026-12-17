@@ -230,7 +230,18 @@
     "itemA11y": "{{name}}, {{kcal}} kcal, protein {{protein}} g. Open meal",
     "addA11y": "Add food to {{slot}}",
     "addSlot": "Add {{slot}}",
-    "backfillSlot": "Log {{slot}} later"
+    "backfillSlot": "Log {{slot}} later",
+    "moveTitle": "Move {{name}} to {{to}}?",
+    "moveBody": "{{kcal}} kcal will count toward {{to}} instead of {{from}}. The day total stays the same.",
+    "moveConfirm": "Move",
+    "moveKeep": "Keep it",
+    "moveError": "Couldn’t move the item. Check your connection and try again.",
+    "moved": "Moved {{name}} to {{to}}",
+    "moveChooseTitle": "Move {{name}} to which meal?",
+    "moveCancel": "Cancel",
+    "dragA11y": "Move {{name}} to another meal",
+    "dragHint": "Drag onto another meal, or tap to choose one",
+    "dropHere": "Drop into {{slot}}"
   },
   "moveCard": {
     "title": "Movement",

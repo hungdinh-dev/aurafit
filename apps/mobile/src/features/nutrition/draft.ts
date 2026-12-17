@@ -53,6 +53,9 @@ export const useMealDraft = create<DraftStore>((set, get) => ({
 /** Longest edge sent to the AI (analyze-meal expects ~1024 px, ≤ 4 MB). */
 export const PHOTO_MAX_EDGE = 1024;
 
+/** Longest edge of a library food's system picture (NUT-23): sharp on the food detail, ~60–90 KB. */
+export const FOOD_IMAGE_MAX_EDGE = 800;
+
 export type PhotoPickResult = { uri: string } | { error: 'permission' } | null;
 
 const isWeb = Platform.OS === 'web';
@@ -78,15 +81,15 @@ export async function pickMealPhoto(from: 'camera' | 'library'): Promise<PhotoPi
   return asset ? { uri: asset.uri } : null;
 }
 
-/** Resizes so the longest edge is ≤ 1024 px and re-encodes as JPEG (~0.7). */
-export async function compressMealPhoto(uri: string): Promise<string> {
-  if (isWeb) return compressMealPhotoWeb(uri);
+/** Resizes so the longest edge is ≤ `maxEdge` px (1024 by default) and re-encodes as JPEG (~0.7). */
+export async function compressMealPhoto(uri: string, maxEdge: number = PHOTO_MAX_EDGE): Promise<string> {
+  if (isWeb) return compressMealPhotoWeb(uri, maxEdge);
   const ctx = ImageManipulator.ImageManipulator.manipulate(uri);
   const probe = await ctx.renderAsync();
   const landscape = probe.width >= probe.height;
   const longest = Math.max(probe.width, probe.height);
-  if (longest > PHOTO_MAX_EDGE) {
-    ctx.resize(landscape ? { width: PHOTO_MAX_EDGE } : { height: PHOTO_MAX_EDGE });
+  if (longest > maxEdge) {
+    ctx.resize(landscape ? { width: maxEdge } : { height: maxEdge });
   }
   const image = await ctx.renderAsync();
   const saved = await image.saveAsync({ compress: 0.7, format: ImageManipulator.SaveFormat.JPEG });
@@ -94,14 +97,14 @@ export async function compressMealPhoto(uri: string): Promise<string> {
 }
 
 /**
- * Web: decode straight into a ≤ 1024 px canvas (the browser downsamples and applies EXIF
+ * Web: decode straight into a ≤ `maxEdge` px canvas (the browser downsamples and applies EXIF
  * orientation). Loading a full 24–48 MP iPhone photo first would exceed mobile Safari's canvas
  * size limit and the JS resampler is slow. Returns a blob: URI of the JPEG; canvases are freed.
  */
-async function compressMealPhotoWeb(uri: string): Promise<string> {
+async function compressMealPhotoWeb(uri: string, maxEdge: number): Promise<string> {
   const ctx = ImageManipulator.ImageManipulator.manipulate(uri, {
-    maxWidth: PHOTO_MAX_EDGE,
-    maxHeight: PHOTO_MAX_EDGE,
+    maxWidth: maxEdge,
+    maxHeight: maxEdge,
   });
   try {
     const image = await ctx.renderAsync();
