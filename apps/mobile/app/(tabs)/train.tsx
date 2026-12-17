@@ -6,6 +6,7 @@ import { Pressable, View } from 'react-native';
 
 import { CAPTURE_BUTTON_CLEARANCE } from '@/features/capture/CaptureButton';
 import { useTodayReadiness } from '@/features/coach/useTodayReadiness';
+import { MoveCard } from '@/features/energy/components/MoveCard';
 import { MoveTargetCard } from '@/features/energy/components/MoveTargetCard';
 import { useMoveTarget } from '@/features/energy/useMoveTarget';
 import { RecoveryHero } from '@/features/recovery/components/RecoveryHero';
@@ -18,7 +19,7 @@ import {
   useTrainingSets,
   useWorkoutSessions,
 } from '@/features/workout/api';
-import { WeekSection } from '@/features/workout/calendar/components/WeekSection';
+import { FixedSportsSection, WeekSection } from '@/features/workout/calendar/components/WeekSection';
 import { useTrainingCalendar } from '@/features/workout/calendar/useTrainingCalendar';
 import { useCatalogNames } from '@/features/workout/catalog';
 import { ErrorCard, PreviewNote } from '@/features/workout/components/common';
@@ -27,11 +28,12 @@ import { StaleSessionCard } from '@/features/workout/components/StaleSessionCard
 import { isStaleInProgress } from '@/features/workout/pastLog';
 import { formatWeekday } from '@/features/workout/format';
 import { adaptSession, pickTodaySession, sampleSession } from '@/features/workout/plan';
+import { displaySessionName } from '@/features/workout/split';
 import { useWorkoutStore } from '@/features/workout/store';
 import { Train30Card } from '@/features/workout/train/components/Train30Card';
 import { MetricTiles, type SheetKind, type TileData } from '@/features/workout/train/components/MetricTiles';
 import { SetsWeekMini, VolumeMini, WeightCard } from '@/features/workout/train/components/MiniCards';
-import { TodayCard, TodayCardSkeleton } from '@/features/workout/train/components/TodayCard';
+import { TodayCard } from '@/features/workout/train/components/TodayCard';
 import { TrainSheetBody, useSheetTitle } from '@/features/workout/train/components/TrainSheet';
 import { useTrainFormat } from '@/features/workout/train/format';
 import { calendarGrid, pctChange } from '@/features/workout/train/stats';
@@ -48,16 +50,20 @@ import {
   ListRow,
   Screen,
   SegmentedControl,
+  Skeleton,
+  SkeletonText,
   Text,
+  radii,
   spacing,
 } from '@/ui';
 
 const KINDS: readonly workout.EquipmentProfileKind[] = ['gym', 'home', 'bodyweight'];
 
 /**
- * Tập v2 (WRK-25): recovery hero first (PO 12/12), then the tappable week strip with the fixed
- * weekly sports (WRK-23 / WRK-24, screen 68), today's session, the 30-day metric tiles with their
- * detail sheets, the heat calendar, the small cards and the links.
+ * Tập (WRK-25 / WRK-29, T1b – PO 17/12): the week strip with each day's split comes first and
+ * today's card under it holds the session (exercises with sets × reps and load, start, log
+ * buttons). Then the compact move card (details open the full move target), where you train today,
+ * the fixed weekly sports, muscle recovery, the 30-day tiles and calendar, the small cards and links.
  */
 export default function TrainScreen() {
   const { t } = useTranslation(['workout', 'coach']);
@@ -132,7 +138,7 @@ export default function TrainScreen() {
   const weekLoading = program.isLoading || sessions.isLoading;
   const planLoading = weekLoading || gym.isLoading;
 
-  const title = target ? target.name : names.templateSession(sample.templateSlug, sample.rotationIndex);
+  const title = target ? displaySessionName(target.name) : names.templateSession(sample.templateSlug, sample.rotationIndex);
   const dateLabel = t('plan.today', { weekday: formatWeekday(new Date(), language) });
   const program_ = program.data;
   const weekNo = plan.pick?.weekNo ?? 1;
@@ -148,7 +154,7 @@ export default function TrainScreen() {
 
   const startSession = () =>
     void starter.start({
-      title: target ? target.name : t('session.quickTitle'),
+      title: target ? displaySessionName(target.name) : t('session.quickTitle'),
       exercises: exercises.exercises,
       profile,
       plannedSessionId: target?.id ?? null,
@@ -237,13 +243,50 @@ export default function TrainScreen() {
     router.push(href);
   };
 
+  const [moveOpen, setMoveOpen] = useState(false);
+
   const links = [
+    { key: 'schedule', label: t('plan.links.schedule'), href: '/workout/schedule' as const, symbol: 'calendar' as const },
     { key: 'recovery', label: t('plan.links.recovery'), href: '/recovery' as const, symbol: 'bolt.heart.fill' as const },
     { key: 'map', label: t('plan.links.map'), href: '/recovery/map' as const, symbol: 'figure.arms.open' as const },
     { key: 'report', label: t('plan.links.report'), href: '/progress/strength' as const, symbol: 'chart.line.uptrend.xyaxis' as const },
     { key: 'library', label: t('plan.links.library'), href: '/exercises' as const, symbol: 'books.vertical.fill' as const },
     { key: 'templates', label: t('plan.links.templates'), href: '/workout/templates' as const, symbol: 'list.bullet.rectangle' as const },
   ];
+
+  // Today's session block inside today's day card (T1b).
+  const renderToday = () =>
+    planLoading ? (
+      <View style={{ gap: spacing.md }}>
+        <SkeletonText variant="subheadline" width="60%" />
+        <Skeleton height={56} radius={radii.pill} />
+      </View>
+    ) : (
+      <FadeIn>
+        <TodayCard
+          bare
+          showTitle={isRestDay || !program_ || changedToday}
+          dateLabel={dateLabel}
+          title={title}
+          kindLabel={t(`equipmentKind.${kind}`)}
+          exercises={exercises.exercises}
+          replacedCount={exercises.replaced.length}
+          isRestDay={isRestDay}
+          showSession={!(isRestDay && !target)}
+          recommendation={readiness.score !== null ? readiness.recommendation : null}
+          lighter={lighter}
+          onToggleLighter={() => setLighter(!lighter)}
+          startError={!!starter.error}
+          starting={starter.isPending}
+          startDisabled={!!active || exercises.exercises.length === 0}
+          onStart={startNow}
+          programMeta={programMeta}
+          onPickTemplate={() => router.push('/workout/templates')}
+          onLogPast={() => router.push('/workout/log-past' as Href)}
+          onLogCardio={() => router.push('/health/cardio-log')}
+        />
+      </FadeIn>
+    );
 
   return (
     <>
@@ -277,9 +320,34 @@ export default function TrainScreen() {
           </Card>
         ) : null}
 
-        <RecoveryHero readiness={{ loading: readinessToday.isLoading, score: readiness.score, band: readiness.band }} />
+        <WeekSection calendar={calendar} today={today} meta={weekMeta} renderToday={renderToday} />
 
-        <WeekSection calendar={calendar} today={today} meta={weekMeta} />
+        <MoveCard
+          target={move.target}
+          trainingDay={move.trainingDay}
+          steps={move.steps}
+          gymKcal={move.gymKcal}
+          cardioKcal={move.cardioKcal}
+          walk={move.walk}
+          isToday
+          loading={move.isLoading}
+          onDetails={() => setMoveOpen((v) => !v)}
+          onLogCardio={canSync ? () => router.push('/health/cardio-log') : undefined}
+        />
+        {moveOpen ? (
+          <FadeIn>
+            <MoveTargetCard
+              target={move.target}
+              trainingDay={move.trainingDay}
+              steps={move.steps}
+              walk={move.walk}
+              onWalkChange={move.setWalk}
+              isToday
+              loading={move.isLoading}
+              onLogCardio={() => router.push('/health/cardio-log')}
+            />
+          </FadeIn>
+        ) : null}
 
         <View style={{ gap: spacing.sm }}>
           <View className="flex-row items-center justify-between">
@@ -304,43 +372,9 @@ export default function TrainScreen() {
 
         {program.isError ? <ErrorCard onRetry={() => void program.refetch()} /> : null}
 
-        {planLoading ? (
-          <TodayCardSkeleton dateLabel={dateLabel} />
-        ) : (
-          <FadeIn>
-            <TodayCard
-              dateLabel={dateLabel}
-              title={title}
-              kindLabel={t(`equipmentKind.${kind}`)}
-              exercises={exercises.exercises}
-              replacedCount={exercises.replaced.length}
-              isRestDay={isRestDay}
-              showSession={!(isRestDay && !target)}
-              recommendation={readiness.score !== null ? readiness.recommendation : null}
-              lighter={lighter}
-              onToggleLighter={() => setLighter(!lighter)}
-              startError={!!starter.error}
-              starting={starter.isPending}
-              startDisabled={!!active || exercises.exercises.length === 0}
-              onStart={startNow}
-              programMeta={programMeta}
-              onPickTemplate={() => router.push('/workout/templates')}
-              onLogPast={() => router.push('/workout/log-past' as Href)}
-              onLogCardio={() => router.push('/health/cardio-log')}
-            />
-          </FadeIn>
-        )}
+        <FixedSportsSection calendar={calendar} today={today} />
 
-        <MoveTargetCard
-          target={move.target}
-          trainingDay={move.trainingDay}
-          steps={move.steps}
-          walk={move.walk}
-          onWalkChange={move.setWalk}
-          isToday
-          loading={move.isLoading}
-          onLogCardio={() => router.push('/health/cardio-log')}
-        />
+        <RecoveryHero readiness={{ loading: readinessToday.isLoading, score: readiness.score, band: readiness.band }} />
 
         {train.isError ? <ErrorCard onRetry={train.refetch} /> : null}
 

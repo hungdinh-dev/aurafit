@@ -382,6 +382,60 @@ export function useCreateProgram() {
   });
 }
 
+export interface SaveScheduleInput {
+  /** Planned sessions that get these exercises (this weekday / rotation slot, this week onwards). */
+  sessions: readonly { id: string; isDeload: boolean }[];
+  exercises: readonly workout.PlannedExercise[];
+}
+
+/**
+ * Lịch tập (WRK-30): replace the exercises of the given planned sessions. Deload sessions get the
+ * deload version (about half the sets, RIR + 2) so the block keeps its easy weeks.
+ */
+export function useSaveSchedule() {
+  const qc = useQueryClient();
+  const { user } = useAuth();
+  return useMutation({
+    mutationFn: async ({ sessions, exercises }: SaveScheduleInput): Promise<void> => {
+      if (!user) throw new Error('not_signed_in');
+      assertSupabase();
+      if (sessions.length === 0) return;
+      const ids = await exerciseIds(qc);
+      const rows: TablesInsert<'planned_exercises'>[] = sessions.flatMap((s) =>
+        exercises.map((raw, i) => {
+          const e = s.isDeload ? workout.deloadExercise(raw) : raw;
+          return {
+            planned_session_id: s.id,
+            exercise_id: requireId(ids, e.exerciseSlug),
+            sort_order: i + 1,
+            sets: e.sets,
+            rep_min: e.repMin,
+            rep_max: e.repMax,
+            target_rir: e.targetRir,
+            rest_sec: e.restSec,
+            target_load_kg: e.targetLoadKg,
+            is_extra: e.isExtra,
+            backup_exercise_id: e.backupExerciseSlug ? (ids.bySlug.get(e.backupExerciseSlug) ?? null) : null,
+          };
+        })
+      );
+      const del = await supabase
+        .from('planned_exercises')
+        .delete()
+        .in(
+          'planned_session_id',
+          sessions.map((s) => s.id)
+        );
+      if (del.error) throw del.error;
+      for (let i = 0; i < rows.length; i += 400) {
+        const { error } = await supabase.from('planned_exercises').insert(rows.slice(i, i + 400));
+        if (error) throw error;
+      }
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ['workout', 'program'] }),
+  });
+}
+
 /** Training preferences used by the generator (latest goal + experience level). */
 /**
  * Training goal for program choice. "Giảm mỡ, tăng cơ" (recomp, NUT-17) trains like muscle gain –

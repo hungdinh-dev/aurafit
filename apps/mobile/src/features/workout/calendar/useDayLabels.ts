@@ -5,6 +5,8 @@ import { useFormat } from '@/features/coach/lib/format';
 import { useCatalogNames } from '@/features/workout/catalog';
 import { useTheme } from '@/ui';
 
+import { displaySessionName, type SplitTag } from '../split';
+
 /** Calendar colours by day type (mockup 68–71: up / low / sport); `soft` = 16 % alpha. */
 export function useCalendarPalette() {
   const { colors } = useTheme();
@@ -55,13 +57,15 @@ export function useDayLabels() {
   const dayLabel = (date: string) => t('calendar.dayLabel', { weekday: weekdayLong(date), date: f.dayMonth(date) });
   const focusName = (focus: workout.BodyFocus) => t(`calendar.focus.${focus}`);
 
-  const visual = (day: workout.CalendarDay, opts: { restTag: boolean }): DayVisual => {
+  /** `tags`: split tag by session id, so the pill says Push / Pull / Legs instead of the body focus. */
+  const visual = (day: workout.CalendarDay, opts: { restTag: boolean; tags?: ReadonlyMap<string, SplitTag> }): DayVisual => {
     const activity = day.activities[0] ?? null;
     const sportColors = activity ? (activity.sport === workout.MOBILITY ? palette.mobility : palette.sport) : null;
     const base: DayVisual = { tag: '', bg: 'transparent', fg: palette.rest, border: null, dashed: false, sportDot: null };
     if (day.session) {
       const c = palette[day.session.focus];
-      const v: DayVisual = { ...base, tag: t(`calendar.tag.${day.session.focus}`), sportDot: sportColors?.solid ?? null };
+      const split = opts.tags?.get(day.session.id);
+      const v: DayVisual = { ...base, tag: t(`calendar.tag.${split ?? day.session.focus}`), sportDot: sportColors?.solid ?? null };
       if (day.status === 'done') return { ...v, bg: c.solid, fg: palette.onSolid };
       if (day.status === 'missed') return { ...v, tag: t('calendar.tag.missed'), fg: palette.missed, border: palette.missed };
       return { ...v, bg: c.soft, fg: c.solid, border: day.session.isDeload ? c.solid : null, dashed: day.session.isDeload };
@@ -77,7 +81,7 @@ export function useDayLabels() {
   /** VoiceOver text of a day: "Thứ Bảy 12/12, Thân dưới, sắp tới, đã đổi". */
   const a11y = (day: workout.CalendarDay, today: string) => {
     const what = day.session
-      ? day.session.name
+      ? displaySessionName(day.session.name)
       : day.activities[0]
         ? sportName(day.activities[0].sport)
         : day.status === 'none'

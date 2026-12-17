@@ -297,7 +297,7 @@ export default function DayPlanScreen() {
                 key={d.date}
                 weekday={t(`weekdayShort.${time.isoWeekday(d.date)}` as 'weekdayShort.1')}
                 dayNumber={String(Number(d.date.slice(8)))}
-                visual={labels.visual(d, { restTag: true })}
+                visual={labels.visual(d, { restTag: true, tags: calendar.tagBySession })}
                 selected={false}
                 isToday={d.date === today}
                 marked={false}

@@ -417,7 +417,8 @@
       "library": "Library",
       "templates": "Programs",
       "map": "Muscle map",
-      "report": "Strength report"
+      "report": "Strength report",
+      "schedule": "Training schedule"
     }
   },
   "session": {
@@ -1380,9 +1381,9 @@
       "7": "Sunday"
     },
     "focus": {
-      "upper": "Upper body",
-      "lower": "Lower body",
-      "full": "Full body"
+      "upper": "Upper · Push · Pull",
+      "lower": "Lower · Legs",
+      "full": "Full Body"
     },
     "tag": {
       "upper": "Upper",
@@ -1390,7 +1391,10 @@
       "full": "Full",
       "rest": "Rest",
       "missed": "Missed",
-      "done": "Done"
+      "done": "Done",
+      "push": "Push",
+      "pull": "Pull",
+      "legs": "Legs"
     },
     "sport": {
       "football": "Football",
@@ -1495,7 +1499,8 @@
       "sport": "Sport sessions",
       "missed": "Missed",
       "a11y": "{{month}}: {{done}} of {{total}} lifting sessions done, {{sport}} sport sessions, {{missed}} missed"
-    }
+    },
+    "scheduleButton": "Schedule"
   },
   "dayChange": {
     "title": "Change {{day}}",
@@ -1612,5 +1617,55 @@
     "stopMessage": "Coming weeks are no longer planned around it. Past weeks keep it.",
     "stopped": "Weekly sport stopped",
     "cancel": "Cancel"
+  },
+  "schedule": {
+    "title": "Training schedule",
+    "intro": "Fixed exercises for each session. On a training day the Train tab uses exactly these.",
+    "program": "Program",
+    "programRow": "{{total}} weeks · now in week {{week}}",
+    "changeProgram": "Change program",
+    "week": "This week",
+    "weekFooter": "Editing a day changes that day in the coming weeks. Deload weeks halve the sets.",
+    "rotation": "Rotation sessions",
+    "rotationFooter": "Rotation program: the day you train gets the next session.",
+    "rest": "Rest between sets",
+    "dayMeta": "{{count}} exercises · ~{{minutes}} min",
+    "noProgram": "No program yet",
+    "noProgramBody": "Pick a program to get a schedule by day, then edit exercises and loads here.",
+    "pick": "Pick a program",
+    "preview": "Sign in to save your schedule.",
+    "exercises": "Exercises",
+    "setsReps": "{{sets}} × {{reps}}",
+    "repRange": "{{min}}–{{max}}",
+    "noLoad": "No load set",
+    "bodyweight": "Bodyweight",
+    "kg": "{{value}} kg",
+    "add": "Add from library",
+    "save": "Save schedule",
+    "saved": "Schedule saved",
+    "saveError": "Could not save. Try again.",
+    "empty": "No exercises yet. Add some from the library.",
+    "moveUp": "Move {{name}} up",
+    "moveDown": "Move {{name}} down",
+    "remove": "Remove {{name}}",
+    "applyNote": "Applies to {{count}} sessions from week {{week}}.",
+    "notFound": "This session is not in your program.",
+    "editDay": "Edit exercises and loads",
+    "loadTitle": "Load",
+    "sets": "Sets",
+    "repMin": "Fewest reps",
+    "repMax": "Most reps",
+    "load": "Load",
+    "restValue": "{{value}}",
+    "done": "Done",
+    "clearLoad": "Clear load",
+    "setLoad": "Set a load",
+    "loadHint": "With no load, the first session suggests one from the reps you manage.",
+    "lastTime": "Last time: {{value}}",
+    "decrease": "Decrease {{label}}",
+    "increase": "Increase {{label}}",
+    "added": "Added {{name}}",
+    "removeShort": "Remove",
+    "restDay": "Rest"
   }
 }

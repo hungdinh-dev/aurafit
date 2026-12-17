@@ -1,9 +1,12 @@
 import { workout } from '@aurafit/core';
-import { StyleSheet, View } from 'react-native';
+import type { ReactNode } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Button, Card, Text, radii, spacing, useTheme } from '@/ui';
+import { Button, Card, SymbolIcon, Text, radii, spacing, useTheme } from '@/ui';
 
 import type { PlanSession } from '../../api';
+import { PlanExerciseList } from '../../components/PlanExerciseList';
+import { displaySessionName } from '../../split';
 import { sessionTotals } from '../model';
 import type { DayLabels } from '../useDayLabels';
 
@@ -25,6 +28,10 @@ export interface DayDetailCardProps {
   onSummary: (workoutId: string) => void;
   onLogPast: (date: string) => void;
   onEditRecurring: (id: string) => void;
+  /** Train tab, today: the session block (exercises, start, log buttons) inside this card. */
+  children?: ReactNode;
+  /** "Sửa bài và mức tạ" (WRK-29) under a planned session. */
+  onEditSchedule?: () => void;
 }
 
 type Badge = { label: string; tone: 'tint' | 'warning' | 'danger' | 'plain' };
@@ -41,11 +48,11 @@ export function DayDetailCard(p: DayDetailCardProps) {
   let title: string;
   const subs: string[] = [];
   if (day.session) {
-    title = day.session.name;
+    title = displaySessionName(day.session.name);
     const totals = p.session ? sessionTotals(p.session) : null;
     if (day.status === 'done') subs.push(totals ? t('calendar.sub.done', { exercises: totals.exercises, sets: totals.sets }) : t('calendar.badge.done'));
     else if (day.status === 'missed') subs.push(t('calendar.sub.missed'));
-    else if (totals) subs.push(t('calendar.sub.planned', { exercises: totals.exercises, sets: totals.sets, minutes: totals.minutes }));
+    else if (totals && !p.children) subs.push(t('calendar.sub.planned', { exercises: totals.exercises, sets: totals.sets, minutes: totals.minutes }));
     if (day.lighter && day.status !== 'done') subs.push(t('calendar.sub.lighter'));
   } else if (activity) {
     title = sportName(activity.sport);
@@ -64,7 +71,7 @@ export function DayDetailCard(p: DayDetailCardProps) {
     title = t('calendar.tag.rest');
     subs.push(t('calendar.sub.rest'));
   }
-  if (day.changed && p.baseName && p.baseName !== day.session?.name) subs.push(t('calendar.sub.insteadOf', { name: p.baseName }));
+  if (day.changed && p.baseName && p.baseName !== day.session?.name) subs.push(t('calendar.sub.insteadOf', { name: displaySessionName(p.baseName) }));
 
   // Body.
   let body = '';
@@ -73,14 +80,18 @@ export function DayDetailCard(p: DayDetailCardProps) {
       sport: sportName(activity.sport),
       minutes: activity.minutes ? f.num(activity.minutes) : '–',
     });
-  } else if (day.session && p.session && !(isToday && p.compactToday) && day.status !== 'done' && day.status !== 'missed') {
-    body = p.session.exercises.map((e) => names.exercise(e.exerciseSlug)).join(' · ');
   } else if (activity && activity.sport !== workout.MOBILITY) {
     const muscles = workout.sportMuscles(activity.sport, true).map((m) => names.muscle(m));
     body = muscles.length ? t('calendar.body.sportMuscles', { muscles: muscles.join(', ') }) : '';
   } else if (!day.session && day.status === 'rest') {
     body = future ? t('calendar.body.restNext') : t('calendar.body.restPast');
   }
+
+  // Exercises with sets × reps and load (WRK-29); today's are in `children` on the Train tab.
+  const list =
+    day.session && p.session && !p.children && !(isToday && p.compactToday) && day.status !== 'done' && day.status !== 'missed'
+      ? p.session.exercises
+      : null;
 
   // Badge.
   let badge: Badge | null = null;
@@ -138,6 +149,9 @@ export function DayDetailCard(p: DayDetailCardProps) {
           {body}
         </Text>
       ) : null}
+      {list && list.length > 0 ? <PlanExerciseList exercises={list} /> : null}
+      {p.children}
+      {p.onEditSchedule && day.session ? <EditLink label={t('schedule.editDay')} onPress={p.onEditSchedule} /> : null}
       {actions.length > 0 ? (
         <View style={styles.actions}>
           {actions.map((a) => (
@@ -154,6 +168,22 @@ export function DayDetailCard(p: DayDetailCardProps) {
         </View>
       ) : null}
     </Card>
+  );
+}
+
+function EditLink({ label, onPress }: { label: string; onPress: () => void }) {
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      hitSlop={8}
+      style={({ pressed }) => [styles.edit, pressed ? { opacity: 0.6 } : null]}>
+      <SymbolIcon name="slider.horizontal.3" size={15} color={colors.tintText} />
+      <Text variant="subheadline" weight="600" color="tint">
+        {label}
+      </Text>
+    </Pressable>
   );
 }
 
@@ -188,4 +218,5 @@ const styles = StyleSheet.create({
   titles: { gap: 2 },
   badge: { height: 24, paddingHorizontal: 9, borderRadius: radii.pill, alignItems: 'center', justifyContent: 'center' },
   actions: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
+  edit: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 44 },
 });

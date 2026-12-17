@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { useCatalogNames } from '@/features/workout/catalog';
+import { PlanExerciseList } from '@/features/workout/components/PlanExerciseList';
 import { Button, Card, Chip, FadeIn, Skeleton, SkeletonCard, SkeletonText, SymbolIcon, Text, radii, spacing, useTheme, type SFSymbol } from '@/ui';
 
 /** Muscles named under the session title ("Ngực · Vai · Tay sau"). */
@@ -38,6 +39,12 @@ export interface TodayCardProps {
   onLogPast?: () => void;
   /** HLT-09: "Ghi cardio" (cardio log screen). Hidden when absent. */
   onLogCardio?: () => void;
+  /**
+   * Inside today's day card under the week strip (T1b): no card, date or rest-day block of its own –
+   * the day card shows those. The session title shows only when `showTitle` (rest day: next session).
+   */
+  bare?: boolean;
+  showTitle?: boolean;
 }
 
 export function TodayCard(p: TodayCardProps) {
@@ -53,15 +60,18 @@ export function TodayCard(p: TodayCardProps) {
     { key: 'place', symbol: 'dumbbell', label: p.kindLabel },
   ];
 
+  const Wrap = p.bare ? View : Card;
   return (
-    <Card style={styles.card}>
-      <Text variant="footnote" color="secondary">
-        {p.dateLabel}
-      </Text>
+    <Wrap style={styles.card}>
+      {p.bare ? null : (
+        <Text variant="footnote" color="secondary">
+          {p.dateLabel}
+        </Text>
+      )}
 
       {p.showSession ? (
         <View style={styles.block}>
-          <Text variant="title">{p.title}</Text>
+          {!p.bare || p.showTitle ? <Text variant={p.bare ? 'headline' : 'title'}>{p.title}</Text> : null}
           {muscles.length ? (
             <Text variant="subheadline" color="secondary">
               {muscles.join(' · ')}
@@ -75,9 +85,7 @@ export function TodayCard(p: TodayCardProps) {
               </View>
             ))}
           </View>
-          <Text variant="footnote" color="secondary" numberOfLines={3}>
-            {p.exercises.map((e) => names.exercise(e.exerciseSlug)).join(' · ')}
-          </Text>
+          {p.isRestDay ? null : <PlanExerciseList exercises={p.exercises} />}
           {p.replacedCount > 0 ? (
             <Text variant="footnote" color="secondary">
               {t('plan.replaced', { count: p.replacedCount })}
@@ -86,7 +94,7 @@ export function TodayCard(p: TodayCardProps) {
         </View>
       ) : null}
 
-      {p.isRestDay ? (
+      {p.isRestDay && !p.bare ? (
         <View style={styles.block}>
           <Text variant="headline">{t('plan.restDay')}</Text>
           <Text variant="footnote" color="secondary">
@@ -163,7 +171,7 @@ export function TodayCard(p: TodayCardProps) {
           <Button title={t('plan.pickTemplate')} variant="gray" size="medium" onPress={p.onPickTemplate} />
         </View>
       )}
-    </Card>
+    </Wrap>
   );
 }
 

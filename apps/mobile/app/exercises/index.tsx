@@ -19,6 +19,7 @@ import {
   type EquipmentFilter,
   type GroupFilter,
 } from '@/features/workout/library';
+import { useScheduleDraft } from '@/features/workout/schedule';
 import { draftForExercise } from '@/features/workout/sessionLogic';
 import { useWorkoutStore } from '@/features/workout/store';
 import { GroupedList, SymbolIcon, Screen, Text, TextField, haptics, radii, spacing, useTheme } from '@/ui';
@@ -53,7 +54,8 @@ export default function LibraryScreen() {
   const groupList = useMemo(() => exercisesInGroup(group, fav.slugs), [group, fav.slugs]);
   const equipmentCounts = useMemo(() => countBy('equipment', groupList), [groupList]);
   const list = useMemo(
-    () => filterExercises({ group, equipment, query, favorites: fav.slugs }, names.exercise),
+    // Search matches the English and the local name.
+    () => filterExercises({ group, equipment, query, favorites: fav.slugs }, (slug) => `${names.exerciseEn(slug)} ${names.exercise(slug)}`),
     [group, equipment, query, fav.slugs, names],
   );
 
@@ -78,6 +80,13 @@ export default function LibraryScreen() {
   };
 
   const open = (slug: string) => {
+    // Lịch tập (WRK-30, L4): add to the day being edited.
+    if (pick === 'schedule') {
+      haptics.success();
+      useScheduleDraft.getState().add(slug);
+      router.back();
+      return;
+    }
     if (pick && active) {
       haptics.success();
       const state = useWorkoutStore.getState();
@@ -208,7 +217,8 @@ export default function LibraryScreen() {
       ) : (
         <GroupedList header={header}>
           {list.map((e) => {
-            const name = names.exercise(e.slug);
+            const name = names.exerciseEn(e.slug);
+            const local = names.exerciseLocal(e.slug);
             const isFav = fav.isFavorite(e.slug);
             return (
               <ExerciseRow
@@ -216,6 +226,7 @@ export default function LibraryScreen() {
                 exercise={e}
                 title={name}
                 subtitle={[
+                  local,
                   group === 'all' || group === 'favorites' || searching ? names.group(e.groupCode) : null,
                   names.equipment(e.equipment),
                   t(`level.${e.level}`),

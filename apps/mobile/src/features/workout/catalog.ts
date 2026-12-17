@@ -4,6 +4,8 @@ import { useMemo } from "react";
 import i18n, { useLanguage, type Language } from "@/i18n";
 import { vi } from "@/i18n/languages";
 
+import { EXERCISE_NAMES_EN } from "./exerciseNamesEn";
+
 /**
  * Localised names of the workout catalog (exercises, groups, muscles, heads, equipment, templates).
  * Generated into `i18n/<lang>/workout.json → catalog` from the seed (CSV + catalog.mjs), so names
@@ -30,6 +32,16 @@ export function catalogNames(language: Language) {
   return {
     exercise: (slug: string): string =>
       (pick(c.exercise, slug) as string | undefined) ?? slug,
+    /** English name: the main exercise name on the Train tab, schedule and library (PO 17/12). */
+    exerciseEn: (slug: string): string =>
+      EXERCISE_NAMES_EN[slug] ??
+      (pick(c.exercise, slug) as string | undefined) ??
+      slug,
+    /** Name in the app language under the English one ("Đẩy ngực ngang tạ đòn"); null when the same. */
+    exerciseLocal: (slug: string): string | null => {
+      const local = pick(c.exercise, slug) as string | undefined;
+      return local && local !== EXERCISE_NAMES_EN[slug] ? local : null;
+    },
     group: (code: workout.MuscleGroupCode): string => c.group[code],
     muscle: (code: workout.MuscleCode): string => c.muscle[code],
     head: (code: workout.MuscleHeadCode): string => c.head[code],

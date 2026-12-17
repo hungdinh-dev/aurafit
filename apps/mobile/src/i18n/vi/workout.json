@@ -358,9 +358,9 @@
     "7": "CN"
   },
   "split": {
-    "full_body": "toàn thân",
-    "upper_lower": "trên / dưới",
-    "ppl": "đẩy / kéo / chân"
+    "full_body": "Full Body",
+    "upper_lower": "Upper / Lower",
+    "ppl": "Push / Pull / Legs"
   },
   "level": {
     "beginner": "Người mới",
@@ -411,7 +411,8 @@
       "library": "Thư viện",
       "templates": "Giáo án",
       "map": "Bản đồ cơ",
-      "report": "Báo cáo sức mạnh"
+      "report": "Báo cáo sức mạnh",
+      "schedule": "Lịch tập"
     }
   },
   "session": {
@@ -998,30 +999,30 @@
     },
     "template": {
       "full_body_ab": {
-        "name": "Toàn thân A/B",
+        "name": "Full Body A/B",
         "description": "Hai buổi A/B xoay vòng, 3 buổi/tuần. Mỗi nhóm cơ được tập 3 lần/tuần với 2–3 set mỗi bài. Hợp với người mới và người bận.",
         "sessions": {
-          "0": "Toàn thân A",
-          "1": "Toàn thân B"
+          "0": "Full Body A",
+          "1": "Full Body B"
         }
       },
       "upper_lower": {
-        "name": "Trên / Dưới",
-        "description": "4 buổi/tuần xen kẽ thân trên và thân dưới. Mỗi nhóm cơ 2 lần/tuần, 10–16 set/tuần. Hợp với người đã tập 3–6 tháng.",
+        "name": "Upper / Lower",
+        "description": "4 buổi/tuần xen kẽ Upper và Lower. Mỗi nhóm cơ 2 lần/tuần, 10–16 set/tuần. Hợp với người đã tập 3–6 tháng.",
         "sessions": {
-          "0": "Thân trên A",
-          "1": "Thân dưới A",
-          "2": "Thân trên B",
-          "3": "Thân dưới B"
+          "0": "Upper A",
+          "1": "Lower A",
+          "2": "Upper B",
+          "3": "Lower B"
         }
       },
       "push_pull_legs": {
-        "name": "Đẩy / Kéo / Chân",
+        "name": "Push / Pull / Legs",
         "description": "Ba buổi Đẩy – Kéo – Chân xoay vòng. 6 buổi/tuần = mỗi nhóm cơ 2 lần/tuần; có thể tập 3 buổi/tuần theo lịch xoay vòng.",
         "sessions": {
-          "0": "Đẩy",
-          "1": "Kéo",
-          "2": "Chân"
+          "0": "Push",
+          "1": "Pull",
+          "2": "Legs"
         }
       },
       "strength_5x5": {
@@ -1052,10 +1053,10 @@
         "name": "Nữ – ưu tiên mông/chân",
         "description": "Trên/dưới 4 buổi/tuần, thêm khối lượng cho mông và đùi sau. Cùng nguyên tắc khoa học như các giáo án khác.",
         "sessions": {
-          "0": "Thân dưới A (mông)",
-          "1": "Thân trên A",
-          "2": "Thân dưới B (đùi sau)",
-          "3": "Thân trên B"
+          "0": "Lower A (glutes)",
+          "1": "Upper A",
+          "2": "Lower B (hamstrings)",
+          "3": "Upper B"
         }
       }
     }
@@ -1357,17 +1358,20 @@
       "7": "Chủ nhật"
     },
     "focus": {
-      "upper": "Thân trên",
-      "lower": "Thân dưới",
-      "full": "Toàn thân"
+      "upper": "Upper · Push · Pull",
+      "lower": "Lower · Legs",
+      "full": "Full Body"
     },
     "tag": {
-      "upper": "Trên",
-      "lower": "Dưới",
-      "full": "Toàn",
+      "upper": "Upper",
+      "lower": "Lower",
+      "full": "Full",
       "rest": "Nghỉ",
       "missed": "Lỡ",
-      "done": "Xong"
+      "done": "Xong",
+      "push": "Push",
+      "pull": "Pull",
+      "legs": "Legs"
     },
     "sport": {
       "football": "Bóng đá",
@@ -1472,7 +1476,8 @@
       "sport": "Buổi thể thao",
       "missed": "Buổi lỡ",
       "a11y": "{{month}}: đã tập {{done}} trên {{total}} buổi tạ, {{sport}} buổi thể thao, lỡ {{missed}} buổi"
-    }
+    },
+    "scheduleButton": "Lịch tập"
   },
   "dayChange": {
     "title": "Đổi lịch {{day}}",
@@ -1586,5 +1591,55 @@
     "stopMessage": "Các tuần tới không còn xếp lịch quanh môn này. Các tuần đã qua vẫn giữ.",
     "stopped": "Đã ngừng môn cố định",
     "cancel": "Huỷ"
+  },
+  "schedule": {
+    "title": "Lịch tập",
+    "intro": "Bài cố định cho từng buổi. Hôm có buổi, trang Tập lấy đúng các bài này.",
+    "program": "Giáo án",
+    "programRow": "{{total}} tuần · đang ở tuần {{week}}",
+    "changeProgram": "Đổi giáo án",
+    "week": "Trong tuần",
+    "weekFooter": "Sửa một ngày sẽ áp dụng cho ngày đó ở các tuần tới. Tuần giảm tải tự giảm số hiệp.",
+    "rotation": "Các buổi xoay vòng",
+    "rotationFooter": "Giáo án xoay vòng: hôm bạn tập sẽ là buổi kế tiếp.",
+    "rest": "Nghỉ giữa hiệp",
+    "dayMeta": "{{count}} bài · ~{{minutes}} phút",
+    "noProgram": "Chưa có giáo án",
+    "noProgramBody": "Chọn giáo án để có lịch tập theo ngày, rồi sửa bài và mức tạ ở đây.",
+    "pick": "Chọn giáo án",
+    "preview": "Đăng nhập để lưu lịch tập.",
+    "exercises": "Bài tập",
+    "setsReps": "{{sets}} × {{reps}}",
+    "repRange": "{{min}}–{{max}}",
+    "noLoad": "Chưa đặt tạ",
+    "bodyweight": "Tạ cơ thể",
+    "kg": "{{value}} kg",
+    "add": "Thêm bài từ thư viện",
+    "save": "Lưu lịch",
+    "saved": "Đã lưu lịch tập",
+    "saveError": "Chưa lưu được. Thử lại.",
+    "empty": "Chưa có bài nào. Thêm bài từ thư viện.",
+    "moveUp": "Đưa {{name}} lên",
+    "moveDown": "Đưa {{name}} xuống",
+    "remove": "Bỏ {{name}}",
+    "applyNote": "Áp dụng cho {{count}} buổi từ tuần {{week}}.",
+    "notFound": "Không tìm thấy buổi này trong giáo án.",
+    "editDay": "Sửa bài và mức tạ",
+    "loadTitle": "Mức tạ",
+    "sets": "Số hiệp",
+    "repMin": "Số lần ít nhất",
+    "repMax": "Số lần nhiều nhất",
+    "load": "Mức tạ",
+    "restValue": "{{value}}",
+    "done": "Xong",
+    "clearLoad": "Bỏ mức tạ",
+    "setLoad": "Đặt mức tạ",
+    "loadHint": "Chưa đặt tạ thì buổi đầu app gợi ý theo số lần bạn làm được.",
+    "lastTime": "Lần trước: {{value}}",
+    "decrease": "Giảm {{label}}",
+    "increase": "Tăng {{label}}",
+    "added": "Đã thêm {{name}}",
+    "removeShort": "Bỏ bài",
+    "restDay": "Nghỉ"
   }
 }

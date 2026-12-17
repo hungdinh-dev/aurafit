@@ -134,7 +134,7 @@ export default function TrainingCalendarScreen() {
                       <DayCell
                         key={date}
                         dayNumber={String(Number(date.slice(8)))}
-                        visual={labels.visual(d, { restTag: false })}
+                        visual={labels.visual(d, { restTag: false, tags: calendar.tagBySession })}
                         selected={date === selected}
                         isToday={date === today}
                         marked={d.marked}

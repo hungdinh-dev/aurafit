@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 
 import { useActiveProgram, useWorkoutSessions, type ActiveProgram, type PlanSession, type SessionRow } from '../api';
 import { pickTodaySession } from '../plan';
+import { splitTag, type SplitTag } from '../split';
 import { useDayOverrides, useRecurringActivities } from './api';
 import { toCalendarProgram } from './model';
 
@@ -12,6 +13,8 @@ export interface TrainingCalendar {
   program: ActiveProgram | null;
   /** Planned session by id (exercises for the day cards). */
   sessionById: Map<string, PlanSession>;
+  /** Push / Pull / Legs, Upper / Lower or Full of each planned session (WRK-29). */
+  tagBySession: Map<string, SplitTag>;
   /** `today`'s day (when in range) and its planned session after changes. */
   todayDay: workout.CalendarDay | null;
   todaySession: PlanSession | null;
@@ -55,12 +58,14 @@ export function useTrainingCalendar(from: string, to: string, today: string): Tr
     const days = resolveWith(overrides.data ?? []);
     const byDate = new Map(days.map((d) => [d.date, d] as const));
     const sessionById = new Map((p?.sessions ?? []).map((s) => [s.id, s] as const));
+    const tagBySession = new Map((p?.sessions ?? []).map((s) => [s.id, splitTag(s, p?.split ?? null)] as const));
     const todayDay = byDate.get(today) ?? null;
     return {
       days,
       resolveWith,
       byDate,
       sessionById,
+      tagBySession,
       todayDay,
       todaySession: todayDay?.session ? (sessionById.get(todayDay.session.id) ?? null) : null,
     };

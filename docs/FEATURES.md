@@ -108,6 +108,10 @@ File tổng hợp **mọi chức năng** của AuraFit. Mỗi chức năng có m
 | WRK-26 | **Ghi bù buổi đã tập**, sửa ngày giờ, hỏi khi bắt đầu sau 0 giờ | Must | 12/2026 | `workout_sessions.logged_later` | ✅ còn: chạm ngày trống trên lịch, kiểu "Kết hợp" |
 | WRK-27 | **30 ngày theo khối lượng** (set, bài, phút, kcal ước tính) | Must | 12/2026 | đọc `set_logs` | ✅ |
 | WRK-28 | (đề xuất) **Báo cáo sức mạnh**, tiến bộ từng bài (`/progress/strength`, `/progress/exercise/[slug]`) | Should | 12/2026 | `personal_records`, `set_logs` | ✅ chưa có màn vẽ |
+| WRK-29 | (đề xuất) **Tập: lịch tuần ở đầu trang**, mỗi ngày ghi tên buổi (Push / Pull / Legs / Upper / Lower / Nghỉ), chạm ngày xem bài; thẻ **Vận động** gọn ngay dưới (màn T1b, 17/12) | Must | 12/2026 | đọc `planned_sessions`, `planned_exercises` | 🟡 code 17/12, chưa phát hành |
+| WRK-30 | (đề xuất) **Lịch tập cố định**: bài từng ngày, set, rep, mức tạ (cùng mức hoặc từng set), nghỉ, RIR, tự tăng tạ, bài dự phòng (màn L1–L3, `/workout/schedule`) | Must | 12/2026 | `planned_sessions`, `planned_exercises` (+ mức tạ từng set) | 🟡 code 17/12: bài, set, rep, mức tạ, nghỉ, thứ tự; còn: tạ từng set, RIR, tự tăng tạ, bài dự phòng |
+| WRK-31 | (đề xuất) **Thêm bài từ thư viện vào buổi**: lọc nhóm cơ, dụng cụ, gợi ý theo set còn thiếu (màn L4) | Must | 12/2026 | `exercises`, `planned_exercises` | 🟡 code 17/12 (thư viện chế độ chọn); còn: gợi ý set còn thiếu |
+| WRK-32 | (đề xuất) **Thư viện ~800 bài**: tên Anh là tên chính, tên Việt là dòng mô tả, tìm bằng cả hai; nguồn đề xuất free-exercise-db (Unlicense) | Must | 12/2026 | `exercises`, `exercise_media` | 🟡 tên Anh chính + tên Việt + tìm cả hai (17/12); còn: thêm bài, hiện 146 |
 
 ## 7. Hôm nay & Tiến độ – [đặc tả](02-features/progress-insights.md)
 
