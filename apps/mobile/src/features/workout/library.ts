@@ -16,8 +16,31 @@ export const MUSCLE_GROUPS: readonly workout.MuscleGroupCode[] = [
   'legs',
 ];
 
-/** First filter row: a muscle group, the user's favourites, or every exercise. */
-export type GroupFilter = workout.MuscleGroupCode | 'favorites' | 'all';
+/**
+ * First filter row: a muscle group (strength moves only), stretches of every group, the user's
+ * favourites, or every exercise.
+ */
+export type GroupFilter = workout.MuscleGroupCode | 'stretch' | 'favorites' | 'all';
+
+/** Equipment chips of the library, in display order (the gym profile keeps EQUIPMENT_CODES). */
+export const LIBRARY_EQUIPMENT: readonly workout.EquipmentCode[] = [
+  'barbell',
+  'dumbbell',
+  'cable',
+  'machine',
+  'smith_machine',
+  'bodyweight',
+  'pullup_bar',
+  'band',
+  'kettlebell',
+  'medicine_ball',
+  'stability_ball',
+  'foam_roller',
+  'other',
+];
+
+/** Rows rendered at first and per "show more" (~900 exercises would slow the web list). */
+export const LIBRARY_PAGE = 60;
 /** Second filter row: one equipment type or any. */
 export type EquipmentFilter = workout.EquipmentCode | 'all';
 
@@ -43,7 +66,8 @@ export interface LibraryFilter {
 function inGroup(e: workout.Exercise, group: GroupFilter, favorites: ReadonlySet<string>): boolean {
   if (group === 'all') return true;
   if (group === 'favorites') return favorites.has(e.slug);
-  return e.groupCode === group;
+  if (group === 'stretch') return e.category === 'mobility';
+  return e.groupCode === group && e.category === 'strength';
 }
 
 /** Exercises in the group filter only (the equipment row counts within these). */
@@ -76,14 +100,14 @@ export function filterExercises(
   return filter.equipment === 'all' ? base : base.filter((e) => e.equipment === filter.equipment);
 }
 
-/** Exercises per key: by muscle group or by equipment. */
+/** Exercises per key: by group tile (stretches under `stretch`) or by equipment. */
 export function countBy(
   key: 'group' | 'equipment',
   catalog: readonly workout.Exercise[] = workout.EXERCISES,
 ): Record<string, number> {
   const out: Record<string, number> = {};
   for (const e of catalog) {
-    const k = key === 'group' ? e.groupCode : e.equipment;
+    const k = key === 'equipment' ? e.equipment : e.category === 'mobility' ? 'stretch' : e.groupCode;
     out[k] = (out[k] ?? 0) + 1;
   }
   return out;

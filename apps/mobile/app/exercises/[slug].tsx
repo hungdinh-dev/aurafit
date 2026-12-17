@@ -67,7 +67,10 @@ export default function ExerciseDetailScreen() {
   }
 
   const name = names.exercise(exercise.slug);
-  const steps = (fmt.language === 'vi' ? content.data?.stepsVi : content.data?.stepsEn) ?? [];
+  const localSteps = (fmt.language === 'vi' ? content.data?.stepsVi : content.data?.stepsEn) ?? [];
+  // Library exercises (WRK-32) only have English steps so far: show those, marked, before the generic ones.
+  const englishOnly = localSteps.length === 0 && fmt.language !== 'en' && (content.data?.stepsEn.length ?? 0) > 0;
+  const steps = englishOnly ? (content.data?.stepsEn ?? []) : localSteps;
   const tips = (fmt.language === 'vi' ? content.data?.tipsVi : content.data?.tipsEn) ?? [];
   const best = history.data ? workout.bestEstimatedOneRm(history.data.logs) : null;
   const maxLoad = bests.data?.max_load;
@@ -176,6 +179,11 @@ export default function ExerciseDetailScreen() {
             </SkeletonGroup>
           ) : (
             <FadeIn style={{ gap: spacing.md }}>
+              {englishOnly ? (
+                <Text variant="footnote" color="secondary">
+                  {t('exercise.stepsEnglish')}
+                </Text>
+              ) : null}
               {(steps.length ? steps : GENERIC_STEPS.map((k) => t(`exercise.steps.${k}`))).map((s, i) => (
                 <View key={i} className="flex-row" style={{ gap: spacing.md }}>
                   <Text variant="headline" color="tint" style={{ width: 20 }}>

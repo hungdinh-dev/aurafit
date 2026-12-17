@@ -89,7 +89,11 @@ insert into public.equipment (code, name_vi, name_en, home_friendly, sort_order)
   ('bodyweight', 'Trọng lượng cơ thể', 'Bodyweight', true, 6),
   ('pullup_bar', 'Xà đơn', 'Pull-up bar', true, 7),
   ('band', 'Dây kháng lực', 'Resistance band', true, 8),
-  ('kettlebell', 'Tạ ấm', 'Kettlebell', true, 9)
+  ('kettlebell', 'Tạ ấm', 'Kettlebell', true, 9),
+  ('medicine_ball', 'Bóng tạ', 'Medicine ball', true, 10),
+  ('stability_ball', 'Bóng tập', 'Stability ball', true, 11),
+  ('foam_roller', 'Con lăn giãn cơ', 'Foam roller', true, 12),
+  ('other', 'Dụng cụ khác', 'Other equipment', false, 13)
 on conflict (code) do update set name_vi = excluded.name_vi, name_en = excluded.name_en,
   home_friendly = excluded.home_friendly, sort_order = excluded.sort_order;
 

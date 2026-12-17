@@ -4,13 +4,15 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { EQUIPMENT_CODES, useCanSync } from '@/features/workout/api';
+import { useCanSync } from '@/features/workout/api';
 import { useCatalogNames } from '@/features/workout/catalog';
 import { EmptyCard, PushedHeader } from '@/features/workout/components/common';
 import { ExerciseRow } from '@/features/workout/components/ExerciseRow';
 import { MuscleThumb } from '@/features/workout/components/MuscleThumb';
 import { useFavoriteExercises } from '@/features/workout/favorites';
 import {
+  LIBRARY_EQUIPMENT,
+  LIBRARY_PAGE,
   MUSCLE_GROUPS,
   countBy,
   exercisesInGroup,
@@ -46,6 +48,7 @@ export default function LibraryScreen() {
   const [equipment, setEquipment] = useState<EquipmentFilter>('all');
   const [query, setQuery] = useState('');
   const active = useWorkoutStore((s) => s.active);
+  const [paging, setPaging] = useState({ key: '', limit: LIBRARY_PAGE });
 
   // Until the user picks, open on their favourites when they have some.
   const group: GroupFilter = groupPick ?? (fav.slugs.length > 0 ? 'favorites' : 'chest');
@@ -59,8 +62,20 @@ export default function LibraryScreen() {
     [group, equipment, query, fav.slugs, names],
   );
 
+  // A new filter starts from the top of its list again.
+  const filterKey = `${group}|${equipment}|${query}`;
+  const limit = paging.key === filterKey ? paging.limit : LIBRARY_PAGE;
+  const shown = list.slice(0, limit);
+  const more = list.length - shown.length;
+
   const groupLabel = (g: GroupFilter) =>
-    g === 'favorites' ? t('library.favorites') : g === 'all' ? t('library.all') : names.group(g);
+    g === 'favorites'
+      ? t('library.favorites')
+      : g === 'all'
+        ? t('library.all')
+        : g === 'stretch'
+          ? t('library.stretch')
+          : names.group(g);
   const header = [
     searching ? t('library.search') : groupLabel(group),
     equipment === 'all' ? null : names.equipment(equipment),
@@ -98,10 +113,10 @@ export default function LibraryScreen() {
     router.push({ pathname: '/exercises/[slug]', params: { slug } });
   };
 
-  const tiles: GroupFilter[] = ['favorites', ...MUSCLE_GROUPS, 'all'];
+  const tiles: GroupFilter[] = ['favorites', ...MUSCLE_GROUPS, 'stretch', 'all'];
   const equipmentKeys: EquipmentFilter[] = [
     'all',
-    ...EQUIPMENT_CODES.filter((k) => (equipmentCounts[k] ?? 0) > 0 || k === equipment),
+    ...LIBRARY_EQUIPMENT.filter((k) => (equipmentCounts[k] ?? 0) > 0 || k === equipment),
   ];
 
   return (
@@ -146,6 +161,8 @@ export default function LibraryScreen() {
                     <SymbolIcon name="star.fill" size={26} color={colors.warning} />
                   ) : g === 'all' ? (
                     <SymbolIcon name="figure.strengthtraining.traditional" size={28} color={colors.tintText} />
+                  ) : g === 'stretch' ? (
+                    <SymbolIcon name="figure.arms.open" size={28} color={colors.tintText} />
                   ) : (
                     <MuscleThumb primary={GROUP_MUSCLES[g]} height={46} />
                   )}
@@ -216,7 +233,7 @@ export default function LibraryScreen() {
         )
       ) : (
         <GroupedList header={header}>
-          {list.map((e) => {
+          {shown.map((e) => {
             const name = names.exerciseEn(e.slug);
             const local = names.exerciseLocal(e.slug);
             const isFav = fav.isFavorite(e.slug);
@@ -247,6 +264,19 @@ export default function LibraryScreen() {
           })}
         </GroupedList>
       )}
+      {more > 0 ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setPaging({ key: filterKey, limit: limit + LIBRARY_PAGE })}
+          style={({ pressed, hovered }) => [
+            styles.more,
+            { backgroundColor: pressed || hovered ? colors.fill : colors.surface, borderColor: colors.separator },
+          ]}>
+          <Text variant="subheadline" weight="600" color={colors.tintText}>
+            {t('library.more', { count: Math.min(more, LIBRARY_PAGE), total: more })}
+          </Text>
+        </Pressable>
+      ) : null}
     </Screen>
   );
 }
@@ -268,6 +298,13 @@ const styles = StyleSheet.create({
   },
   tileIcon: { height: 48, justifyContent: 'center', alignItems: 'center' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  more: {
+    minHeight: 44,
+    borderRadius: radii.inner,
+    borderWidth: StyleSheet.hairlineWidth,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   chip: {
     minHeight: 36,
     borderRadius: radii.pill,

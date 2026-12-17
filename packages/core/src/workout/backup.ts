@@ -4,7 +4,7 @@
  * movement pattern, then the same mechanic / group / secondary muscles and a similar level.
  * Swapping keeps sets × reps and target RIR (the load is reset because the implement differs).
  */
-import { EXERCISES, requireExercise } from './catalog/exercises';
+import { CURATED_EXERCISES, requireExercise } from './catalog/exercises';
 import type { EquipmentCode, Exercise, ExperienceLevel } from './types';
 
 export interface BackupOptions {
@@ -56,7 +56,7 @@ export function isAvailable(exercise: Exercise, available?: readonly EquipmentCo
 export function findBackupExercises(slug: string, opts: BackupOptions = {}): BackupCandidate[] {
   const source = requireExercise(slug);
   const exclude = new Set(opts.excludeSlugs ?? []);
-  return (opts.catalog ?? EXERCISES)
+  return (opts.catalog ?? CURATED_EXERCISES)
     .filter((c) => !exclude.has(c.slug) && isEquivalent(source, c) && isAvailable(c, opts.availableEquipment))
     .map((c) => ({ slug: c.slug, score: similarity(source, c) }))
     .sort((a, b) => b.score - a.score || a.slug.localeCompare(b.slug))

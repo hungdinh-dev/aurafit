@@ -10,6 +10,8 @@ import type {
   MuscleHeadCode,
 } from '../types';
 
+import { LIBRARY_EXERCISES } from './library';
+
 /** WRK-16 defaults stored in `exercises.default_rest_sec` (06-workout.md §4b). */
 export const DEFAULT_REST_SEC: Readonly<Record<Mechanic, number>> = { compound: 150, isolation: 75 };
 
@@ -43,15 +45,17 @@ function ex(
     defaultRepMax,
     loadStepKg,
     defaultRestSec: DEFAULT_REST_SEC[mechanic],
+    category: 'strength',
   };
 }
 
 /**
- * The 146 seed exercises (`seed/exercises_v1.csv`). Movement patterns, default rep ranges
+ * The 146 curated seed exercises (`seed/exercises_v1.csv`). Movement patterns, default rep ranges
  * (compound 6–12, isolation 10–20 – feature-backlog.md §6 [20]; seconds / metres for
  * time / distance measures) and load steps are added here because the CSV does not carry them.
+ * Templates, the generator and backups draw from these first.
  */
-export const EXERCISES: readonly Exercise[] = [
+export const CURATED_EXERCISES: readonly Exercise[] = [
   ex('barbell_bench_press', 'chest', 'chest', ['front_delts', 'triceps'], 'barbell', 'compound', 'beginner', 'reps', false, 'push_h', 6, 12, 2.5),
   ex('incline_barbell_bench_press', 'chest', 'chest', ['front_delts', 'triceps'], 'barbell', 'compound', 'intermediate', 'reps', false, 'push_h', 6, 12, 2.5),
   ex('dumbbell_bench_press', 'chest', 'chest', ['front_delts', 'triceps'], 'dumbbell', 'compound', 'beginner', 'reps', true, 'push_h', 6, 12, 2),
@@ -200,6 +204,9 @@ export const EXERCISES: readonly Exercise[] = [
   ex('hip_adduction_machine', 'legs', 'adductors', [], 'machine', 'isolation', 'beginner', 'reps', false, null, 10, 20, 5),
   ex('smith_machine_lunge', 'legs', 'quads', ['glutes', 'hamstrings'], 'smith_machine', 'compound', 'beginner', 'reps', false, 'lunge', 8, 12, 2.5),
 ];
+
+/** Curated exercises plus the free-exercise-db library (WRK-32), ~900 in all. */
+export const EXERCISES: readonly Exercise[] = [...CURATED_EXERCISES, ...LIBRARY_EXERCISES];
 
 const bySlug = new Map(EXERCISES.map((e) => [e.slug, e] as const));
 

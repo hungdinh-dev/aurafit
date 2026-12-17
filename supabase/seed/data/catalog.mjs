@@ -91,6 +91,10 @@ export const equipment = [
   ['pullup_bar', 'Xà đơn', 'Pull-up bar', true],
   ['band', 'Dây kháng lực', 'Resistance band', true],
   ['kettlebell', 'Tạ ấm', 'Kettlebell', true],
+  ['medicine_ball', 'Bóng tạ', 'Medicine ball', true],
+  ['stability_ball', 'Bóng tập', 'Stability ball', true],
+  ['foam_roller', 'Con lăn giãn cơ', 'Foam roller', true],
+  ['other', 'Dụng cụ khác', 'Other equipment', false],
 ];
 
 // Per-head stimulus overrides (muscle-recovery.md §1b, chest examples).

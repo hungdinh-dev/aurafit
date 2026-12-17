@@ -1,9 +1,11 @@
-import type { workout } from '@aurafit/core';
+import { workout } from '@aurafit/core';
 
 import en from '@/i18n/en/workout.json';
+import vi from '@/i18n/vi/workout.json';
 
 import type { ActiveProgram, PlanSession } from '../api';
 import { EXERCISE_NAMES_EN } from '../exerciseNamesEn';
+import { LIBRARY_EQUIPMENT, countBy, exercisesInGroup, filterExercises } from '../library';
 import { moveItem, newPlannedExercise, scheduleSlots, slotOfSession, slotTargets, useScheduleDraft } from '../schedule';
 import { displaySessionName, splitTag } from '../split';
 
@@ -119,5 +121,35 @@ describe('split names', () => {
 describe('English exercise names', () => {
   it('match the English catalog', () => {
     expect(EXERCISE_NAMES_EN).toEqual(en.catalog.exercise);
+  });
+});
+
+describe('exercise library (WRK-32)', () => {
+  it('names every exercise in both languages', () => {
+    expect(workout.EXERCISES.length).toBeGreaterThanOrEqual(800);
+    for (const e of workout.EXERCISES) {
+      expect(vi.catalog.exercise[e.slug as keyof typeof vi.catalog.exercise]).toBeTruthy();
+      expect(EXERCISE_NAMES_EN[e.slug]).toBeTruthy();
+    }
+  });
+
+  it('keeps stretches out of the muscle groups and in their own tile', () => {
+    const legs = exercisesInGroup('legs', []);
+    const stretch = exercisesInGroup('stretch', []);
+    expect(legs.every((e) => e.category === 'strength')).toBe(true);
+    expect(stretch.length).toBe(123);
+    expect(stretch.every((e) => e.category === 'mobility')).toBe(true);
+    expect(countBy('group').stretch).toBe(123);
+  });
+
+  it('searches the whole library by English or Vietnamese name, without accents', () => {
+    const nameOf = (slug: string) => `${EXERCISE_NAMES_EN[slug]} ${vi.catalog.exercise[slug as keyof typeof vi.catalog.exercise]}`;
+    const hits = filterExercises({ group: 'chest', equipment: 'all', query: 'atlas stone', favorites: [] }, nameOf);
+    expect(hits.map((e) => e.slug)).toContain('atlas_stones');
+    expect(filterExercises({ group: 'all', equipment: 'all', query: 'gian dui sau', favorites: [] }, nameOf).length).toBeGreaterThan(5);
+  });
+
+  it('has a chip for every equipment the library uses', () => {
+    expect(Object.keys(countBy('equipment')).every((k) => (LIBRARY_EQUIPMENT as readonly string[]).includes(k))).toBe(true);
   });
 });

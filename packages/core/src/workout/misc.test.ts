@@ -1,18 +1,34 @@
-import { EXERCISES, getExercise, nextProgressionExercise } from './catalog/exercises';
+import { CURATED_EXERCISES, EXERCISES, getExercise, nextProgressionExercise } from './catalog/exercises';
+import { LIBRARY_EXERCISES } from './catalog/library';
 import { MUSCLE_CODES, MUSCLE_HEAD_CODES, muscleOfHead } from './catalog/muscles';
 import { defaultRest } from './restDefaults';
 import { analyzeSides, analyzeUnilateralSets, effectiveLoad } from './specialLoad';
 import { headStimulus, muscleStimulus } from './stimulus';
 
 describe('catalog', () => {
-  it('has the 146 seed exercises, 18 muscles and 37 heads', () => {
-    expect(EXERCISES).toHaveLength(146);
-    expect(new Set(EXERCISES.map((e) => e.slug)).size).toBe(146);
+  it('has the 146 curated exercises, the 769-exercise library, 18 muscles and 37 heads', () => {
+    expect(CURATED_EXERCISES).toHaveLength(146);
+    expect(LIBRARY_EXERCISES).toHaveLength(769);
+    expect(EXERCISES).toHaveLength(915);
+    expect(new Set(EXERCISES.map((e) => e.slug)).size).toBe(915);
     expect(MUSCLE_CODES).toHaveLength(18);
     expect(MUSCLE_HEAD_CODES).toHaveLength(37);
     expect(new Set(MUSCLE_HEAD_CODES).size).toBe(37);
     expect(muscleOfHead('triceps_long')).toBe('triceps');
     expect(() => muscleOfHead('nope' as never)).toThrow('unknown_head');
+  });
+
+  it('maps library exercises onto the app muscles, equipment and categories', () => {
+    const muscles = new Set(MUSCLE_CODES);
+    for (const e of LIBRARY_EXERCISES) {
+      expect(muscles.has(e.primaryMuscle)).toBe(true);
+      for (const m of e.secondaryMuscles) expect(muscles.has(m)).toBe(true);
+      expect(e.defaultRepMin).toBeLessThanOrEqual(e.defaultRepMax);
+      if (e.category === 'mobility') expect(e).toMatchObject({ measure: 'time', movementPattern: null });
+    }
+    expect(CURATED_EXERCISES.every((e) => e.category === 'strength')).toBe(true);
+    expect(LIBRARY_EXERCISES.filter((e) => e.category === 'mobility').length).toBe(123);
+    expect(getExercise('barbell_full_squat')).toMatchObject({ groupCode: 'legs', equipment: 'barbell', movementPattern: 'squat' });
   });
 
   it('sets rest and rep defaults by mechanic', () => {

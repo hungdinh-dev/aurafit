@@ -86,7 +86,12 @@ export type EquipmentCode =
   | 'bodyweight'
   | 'pullup_bar'
   | 'band'
-  | 'kettlebell';
+  | 'kettlebell'
+  | 'medicine_ball'
+  | 'stability_ball'
+  | 'foam_roller'
+  /** Sled, landmine, stones, tyre… (library exercises from free-exercise-db). */
+  | 'other';
 
 export type Mechanic = 'compound' | 'isolation';
 export type ExperienceLevel = 'beginner' | 'intermediate' | 'advanced';
@@ -101,6 +106,8 @@ export type MovementPattern =
   | 'core'
   | 'carry';
 export type Measure = 'reps' | 'time' | 'distance';
+/** `exercises.category`: strength moves, or stretches (mobility) that plans never pick. */
+export type ExerciseCategory = 'strength' | 'mobility';
 export type MuscleSize = 'large' | 'medium' | 'small';
 export type BodyView = 'front' | 'back' | 'both';
 export type GoalType = 'lose_fat' | 'maintain' | 'gain_muscle';
@@ -128,6 +135,7 @@ export interface Exercise {
   loadStepKg: number | null;
   /** `exercises.default_rest_sec` (WRK-16). */
   defaultRestSec: number;
+  category: ExerciseCategory;
 }
 
 /** One logged set (`set_logs`, v1.3). */
