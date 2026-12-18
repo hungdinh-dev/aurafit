@@ -3,20 +3,25 @@
 //
 //   node supabase/seed/build-exercise-media.mjs [--offline]
 //
-// Input:   supabase/seed/data/exercise-media-match.json   app slug → Everkinetic id_num / wger exercise id
-// Sources: Everkinetic (https://github.com/everkinetic/data, CC BY-SA 4.0) – two SVG line drawings per
+// Input:   supabase/seed/data/exercise-media-match.json   app slug → Open Exercises Dataset id /
+//          Everkinetic id_num / wger exercise id
+// Sources: Open Exercises Dataset (https://github.com/laurentwu/open-exercises-dataset, CC BY 4.0, by
+//          Laurent Wu; AI-generated, confirmed by the author in issue #1) – one animated WebP per exercise
+//          (~120 KB), downloaded at a pinned commit. Hosted here: jsDelivr refuses the 637 MB repo;
+//          Everkinetic (https://github.com/everkinetic/data, CC BY-SA 4.0) – two SVG line drawings per
 //          exercise (relaxation = start, tension = end);
 //          wger (https://wger.de, CC BY-SA 3.0 / 4.0, CC-BY 4.0, CC0, author per file) – photos and
 //          drawings (400 px thumbnails), and videos that stay on wger.de (5–30 MB each).
 //          AI-generated wger images are left out.
-// Outputs: apps/mobile/public/exercise-media/ek/<id>-<0|1>.svg
+// Outputs: apps/mobile/public/exercise-media/oed/<id>.webp
+//          apps/mobile/public/exercise-media/ek/<id>-<0|1>.svg
 //          apps/mobile/public/exercise-media/wger/<image id>.png
 //          apps/mobile/src/features/workout/exerciseMediaData.ts
 //
-// Everkinetic drawings win over wger pictures; a wger video is added either way. Files already on
-// disk are not downloaded again. --offline only rewrites the TS from the files and the API cache.
+// Priority: Open Exercises Dataset animation > Everkinetic drawings > wger pictures; a wger video is
+// added either way. Files already on disk are not downloaded again; files no exercise uses are deleted. --offline only rewrites the TS from the files and the API cache.
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -28,6 +33,9 @@ const offline = process.argv.includes('--offline');
 
 const EK_RAW = 'https://raw.githubusercontent.com/everkinetic/data/master/dist/svg';
 const WGER_API = 'https://wger.de/api/v2';
+/** Pinned commit of laurentwu/open-exercises-dataset (v0.2.0): a moved file can't break the app. */
+const OED_COMMIT = '02e4fd1a676455a4a7624d8d2d96cb8e2fd59e70';
+const OED_RAW = `https://raw.githubusercontent.com/laurentwu/open-exercises-dataset/${OED_COMMIT}/media`;
 
 const LICENSES = {
   1: ['CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'],
@@ -79,12 +87,12 @@ async function download(url, file, optional = false) {
 
 /** wger picture, saved under the extension of its real type (thumbnails of JPEGs say .png). */
 async function wgerImage(p) {
-  for (const ext of ['jpg', 'png']) {
+  for (const ext of ['jpg', 'png', 'gif']) {
     if (existsSync(join(publicDir, 'wger', `${p.id}.${ext}`))) return `/exercise-media/wger/${p.id}.${ext}`;
   }
   if (offline) fail(`missing wger image ${p.id}`);
   const buf = Buffer.from(await (await fetchOk(p.thumbnails?.medium ?? p.image)).arrayBuffer());
-  const ext = buf[0] === 0xff && buf[1] === 0xd8 ? 'jpg' : buf.subarray(1, 4).toString() === 'PNG' ? 'png' : fail(`unknown image type ${p.id}`);
+  const ext = buf[0] === 0xff && buf[1] === 0xd8 ? 'jpg' : buf.subarray(1, 4).toString() === 'PNG' ? 'png' : buf.subarray(0, 3).toString() === 'GIF' ? 'gif' : fail(`unknown image type ${p.id}`);
   mkdirSync(join(publicDir, 'wger'), { recursive: true });
   writeFileSync(join(publicDir, 'wger', `${p.id}.${ext}`), buf);
   await sleep(150);
@@ -106,7 +114,7 @@ const match = JSON.parse(readFileSync(join(here, 'data', 'exercise-media-match.j
 const lib = JSON.parse(readFileSync(join(here, 'data', 'exercise-library.json'), 'utf8'));
 const enNames = JSON.parse(readFileSync(join(repoRoot, 'apps', 'mobile', 'src', 'i18n', 'en', 'workout.json'), 'utf8'))
   .catalog.exercise;
-for (const slug of [...Object.keys(match.everkinetic), ...Object.keys(match.wger)]) {
+for (const slug of [...Object.keys(match.oed), ...Object.keys(match.everkinetic), ...Object.keys(match.wger)]) {
   if (!enNames[slug]) fail(`unknown exercise ${slug}`);
 }
 if (lib.length < 700) fail('exercise-library.json looks incomplete');
@@ -126,22 +134,53 @@ function credit(source, author, licenseId) {
   return creditIndex.get(key);
 }
 
+/** Checks once that every matched animation exists at the pinned commit. */
+async function oedAnimation(id) {
+  const file = join(cacheDir, 'oed-media.json');
+  if (!oedAnimation.ids) {
+    if (!existsSync(file)) {
+      if (offline) fail(`--offline needs ${file}`);
+      const tree = await (
+        await fetchOk(`https://api.github.com/repos/laurentwu/open-exercises-dataset/git/trees/${OED_COMMIT}?recursive=1`)
+      ).json();
+      mkdirSync(cacheDir, { recursive: true });
+      writeFileSync(file, JSON.stringify(tree.tree.map((t) => t.path).filter((p) => p.startsWith('media/'))));
+    }
+    oedAnimation.ids = new Set(JSON.parse(readFileSync(file, 'utf8')));
+  }
+  if (!oedAnimation.ids.has(`media/${id}.webp`)) fail(`no animation for ${id} at ${OED_COMMIT}`);
+  await download(`${OED_RAW}/${id}.webp`, join(publicDir, 'oed', `${id}.webp`));
+  return `/exercise-media/oed/${id}.webp`;
+}
+
 const rows = {};
+const used = new Set();
+let oedCount = 0;
 let ekFiles = 0;
 const missingEk = new Set();
 let wgerFiles = 0;
 for (const slug of Object.keys(enNames)) {
+  const oed = match.oed[slug];
   const ek = match.everkinetic[slug];
   const wgerId = match.wger[slug];
   let frames = [];
   let frameCredit = null;
+  /** Line art / renders on white: the app inverts them in dark mode (photos it leaves alone). */
+  let invert = false;
 
-  if (ek) {
+  if (oed) {
+    frames = [await oedAnimation(oed)];
+    frameCredit = credit('Open Exercises Dataset', 'Laurent Wu', 4);
+    invert = true;
+    oedCount += 1;
+  }
+  if (frames.length === 0 && ek) {
     const both = [await everkineticFrame(ek, 'relaxation', 0), await everkineticFrame(ek, 'tension', 1)];
     if (both.every(Boolean)) {
       frames = both;
       ekFiles += 2;
       frameCredit = credit('Everkinetic', 'Greg Priday', 2);
+      invert = true;
     } else {
       missingEk.add(ek);
     }
@@ -169,15 +208,34 @@ for (const slug of Object.keys(enNames)) {
     if (v) video = [v.video, Math.max(1, Math.round(v.size / 1e6)), credit('wger', v.license_author?.trim(), v.license)];
   }
 
-  if (frames.length || video) rows[slug] = [frames, frameCredit, video];
+  if (frames.length || video) rows[slug] = [frames, frameCredit, video, invert];
+  for (const f of frames) used.add(f);
+}
+
+// Drop local files that no exercise shows any more (e.g. replaced by an animation).
+let removed = 0;
+for (const dir of ['oed', 'ek', 'wger']) {
+  if (!existsSync(join(publicDir, dir))) continue;
+  for (const name of readdirSync(join(publicDir, dir))) {
+    if (!used.has(`/exercise-media/${dir}/${name}`)) {
+      rmSync(join(publicDir, dir, name));
+      removed += 1;
+    }
+  }
 }
 
 const ts = `// GENERATED by supabase/seed/build-exercise-media.mjs from supabase/seed/data/exercise-media-match.json –
-// do not edit by hand. Everkinetic (CC BY-SA 4.0) and wger (CC BY-SA / CC-BY / CC0) media.
+// do not edit by hand. Open Exercises Dataset (CC BY 4.0), Everkinetic (CC BY-SA 4.0) and wger
+// (CC BY-SA / CC-BY / CC0) media.
 import type { MediaCredit } from './exerciseMedia';
 
-/** [frames (1–2 paths), frame credit index | null, video [url, MB, credit index] | null] */
-export type MediaRow = [frames: string[], credit: number | null, video: [url: string, mb: number, credit: number] | null];
+/** [frames (1–2 paths or URLs), frame credit index | null, video [url, MB, credit index] | null, invert in dark mode] */
+export type MediaRow = [
+  frames: string[],
+  credit: number | null,
+  video: [url: string, mb: number, credit: number] | null,
+  invert: boolean,
+];
 
 export const MEDIA_CREDITS: readonly MediaCredit[] = ${JSON.stringify(credits, null, 2)};
 
@@ -192,4 +250,4 @@ writeFileSync(join(repoRoot, 'apps', 'mobile', 'src', 'features', 'workout', 'ex
 const pictures = Object.values(rows).filter((r) => r[0].length).length;
 const withVideo = Object.values(rows).filter((r) => r[2]).length;
 if (missingEk.size) console.log(`build-exercise-media: Everkinetic has no drawings for ${[...missingEk].join(', ')}`);
-console.log(`build-exercise-media: ${pictures} exercises with pictures (${ekFiles} Everkinetic + ${wgerFiles} wger files), ${withVideo} with video, ${credits.length} credits`);
+console.log(`build-exercise-media: ${pictures} exercises with pictures (${oedCount} animations, ${ekFiles} Everkinetic + ${wgerFiles} wger files), ${withVideo} with video, ${credits.length} credits, ${removed} unused files removed`);

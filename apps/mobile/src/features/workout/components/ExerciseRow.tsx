@@ -11,6 +11,7 @@ import { RowActionButton } from '@/features/nutrition/components/RowActionButton
 import { useFocusRing } from '@/features/nutrition/components/focusRing';
 import { SymbolIcon, Text, spacing, useTheme } from '@/ui';
 
+import { hasExerciseMedia } from '../exerciseMedia';
 import { ExerciseThumb } from './ExerciseMedia';
 import { MuscleThumb } from './MuscleThumb';
 
@@ -63,7 +64,9 @@ export const ExerciseRow = memo(function ExerciseRow({
         ]}>
         <View style={[styles.thumb, { backgroundColor: colors.surfaceNested }]}>
           {/* The exercise drawing when one is licensed (WRK-32), else the target muscles. */}
-          {ExerciseThumb({ slug: exercise.slug }) ?? (
+          {hasExerciseMedia(exercise.slug) ? (
+            <ExerciseThumb slug={exercise.slug} />
+          ) : (
             <MuscleThumb primary={[exercise.primaryMuscle]} secondary={exercise.secondaryMuscles} height={40} />
           )}
         </View>

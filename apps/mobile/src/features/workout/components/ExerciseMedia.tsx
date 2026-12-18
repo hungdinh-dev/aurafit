@@ -9,8 +9,23 @@ import { creditText, exerciseMediaOf, type MediaCredit } from '../exerciseMedia'
 
 /** Frame time of the two-frame drawings (start ↔ end position). */
 const FRAME_MS = 900;
-/** Drawings and photos come on white (the SVGs paint their own white page): a white tile in both themes. */
+/** Drawings and photos come on white (the SVGs paint their own white page). */
 export const MEDIA_TILE = '#FFFFFF';
+/** Dark mode: drawings are inverted (hue turned back, so red muscles stay red); 0.92 maps white to this. */
+const INVERT_FILTER = 'invert(0.92) hue-rotate(180deg)';
+const INVERTED_TILE = '#141414';
+
+/**
+ * Tile colour and image filter of a picture. Inverting is a CSS filter, so it runs on web; native keeps
+ * the white tile in both themes. Photos are never inverted (they would turn into negatives).
+ */
+export function useMediaLook(invert: boolean): { tile: string; image: object } {
+  const { scheme } = useTheme();
+  if (invert && scheme === 'dark' && Platform.OS === 'web') {
+    return { tile: INVERTED_TILE, image: { filter: INVERT_FILTER } };
+  }
+  return { tile: MEDIA_TILE, image: {} };
+}
 
 export interface ExerciseMediaProps {
   slug: string;
@@ -48,7 +63,12 @@ export function ExerciseMedia({ slug, mediaUrl, accessibilityLabel, height = 220
   return (
     <View style={{ gap: spacing.sm }}>
       {frames.length > 0 ? (
-        <FrameLoop frames={frames} height={height} accessibilityLabel={accessibilityLabel} />
+        <FrameLoop
+          frames={frames}
+          invert={media?.invert ?? false}
+          height={height}
+          accessibilityLabel={accessibilityLabel}
+        />
       ) : null}
       {media?.video ? <ExerciseVideo video={media.video} poster={frames[0]} label={accessibilityLabel} /> : null}
       {media ? (
@@ -64,9 +84,20 @@ export function ExerciseMedia({ slug, mediaUrl, accessibilityLabel, height = 220
 }
 
 /** Two frames alternate like a short animation; Reduce Motion shows the first one (tap to flip). */
-function FrameLoop({ frames, height, accessibilityLabel }: { frames: readonly string[]; height: number; accessibilityLabel: string }) {
+function FrameLoop({
+  frames,
+  invert,
+  height,
+  accessibilityLabel,
+}: {
+  frames: readonly string[];
+  invert: boolean;
+  height: number;
+  accessibilityLabel: string;
+}) {
   const { t } = useTranslation('workout');
   const reduced = useReducedMotion();
+  const look = useMediaLook(invert);
   const [index, setIndex] = useState(0);
   const animate = frames.length > 1 && !reduced;
 
@@ -82,14 +113,16 @@ function FrameLoop({ frames, height, accessibilityLabel }: { frames: readonly st
       accessibilityLabel={frames.length > 1 ? `${accessibilityLabel}. ${t('exercise.framesHint')}` : accessibilityLabel}
       disabled={frames.length < 2}
       onPress={() => setIndex((i) => (i + 1) % frames.length)}
-      style={[styles.box, { height, backgroundColor: MEDIA_TILE }]}>
+      style={[styles.box, { height, backgroundColor: look.tile }]}>
       {frames.map((uri, i) => (
         // Every frame stays mounted (decoded once) and only the visible one is opaque: no flicker.
         <Image
           key={uri}
           source={{ uri }}
           contentFit="contain"
-          style={[StyleSheet.absoluteFill, styles.frame, { opacity: i === index ? 1 : 0 }]}
+          // An animated WebP plays by itself; Reduce Motion stops it on its first frame.
+          autoplay={!reduced}
+          style={[StyleSheet.absoluteFill, styles.frame, look.image, { opacity: i === index ? 1 : 0 }]}
           accessibilityElementsHidden
           importantForAccessibility="no"
         />
@@ -146,11 +179,20 @@ function ExerciseVideo({
 
 /** Small first frame for list rows, or `null` when the exercise has no picture. */
 export function ExerciseThumb({ slug, size = 44 }: { slug: string; size?: number }) {
-  const frame = exerciseMediaOf(slug)?.frames[0];
+  const media = exerciseMediaOf(slug);
+  const look = useMediaLook(media?.invert ?? false);
+  const frame = media?.frames[0];
   if (!frame) return null;
   return (
-    <View style={[styles.thumb, { width: size, height: size + 4, backgroundColor: MEDIA_TILE }]}>
-      <Image source={{ uri: frame }} contentFit="contain" style={styles.thumbImage} accessibilityElementsHidden />
+    <View style={[styles.thumb, { width: size, height: size + 4, backgroundColor: look.tile }]}>
+      {/* Still in the list: dozens of looping animations would cost battery for little. */}
+      <Image
+        source={{ uri: frame }}
+        contentFit="contain"
+        autoplay={false}
+        style={[styles.thumbImage, look.image]}
+        accessibilityElementsHidden
+      />
     </View>
   );
 }

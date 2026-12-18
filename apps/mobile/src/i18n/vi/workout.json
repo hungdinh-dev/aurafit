@@ -270,10 +270,11 @@
     "favOn": "Đã lưu ưa thích",
     "credits": "Nguồn hình và video",
     "creditsTitle": "Nguồn hình bài tập",
-    "creditsIntro": "{{pictures}} bài có hình, {{videos}} bài có video. Hình và video dùng theo giấy phép mở, ghi tên tác giả như giấy phép yêu cầu. Hình Everkinetic được dùng nguyên bản. Các bài khác đang chờ nguồn có giấy phép.",
+    "creditsIntro": "{{pictures}} bài có hình, {{videos}} bài có video. Hình và video dùng theo giấy phép mở, ghi tên tác giả như giấy phép yêu cầu. Thay đổi duy nhất: ở chế độ tối, hình vẽ và hình động được đảo màu (giữ màu cơ) để dễ nhìn trên nền tối. Các bài khác đang chờ nguồn có giấy phép.",
     "creditsEverkinetic": "Hình vẽ nét tư thế đầu và cuối của Greg Priday (everkinetic.com), qua dự án mở everkinetic/data.",
     "creditsWger": "Ảnh và video do cộng đồng wger.de đóng góp. Video phát trực tiếp từ wger.de.",
-    "creditsAuthors": "Tác giả và giấy phép"
+    "creditsAuthors": "Tác giả và giấy phép",
+    "creditsOed": "Hình động của Open Exercises Dataset (Laurent Wu), tạo bằng công cụ AI, giấy phép CC BY 4.0."
   },
   "recovery": {
     "title": "Phục hồi",

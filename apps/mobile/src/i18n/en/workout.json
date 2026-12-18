@@ -272,10 +272,11 @@
     "favOn": "In favourites",
     "credits": "Picture and video credits",
     "creditsTitle": "Exercise picture credits",
-    "creditsIntro": "{{pictures}} exercises have pictures, {{videos}} have videos. They are used under open licences, credited as each licence asks. Everkinetic drawings are used unchanged. Other exercises wait for a licensed source.",
+    "creditsIntro": "{{pictures}} exercises have pictures, {{videos}} have videos. They are used under open licences, credited as each licence asks. The one change: in dark mode, drawings and animations are colour-inverted (muscle colours kept) to read on a dark background. Other exercises wait for a licensed source.",
     "creditsEverkinetic": "Start and end line drawings by Greg Priday (everkinetic.com), via the open everkinetic/data project.",
     "creditsWger": "Photos and videos contributed by the wger.de community. Videos play directly from wger.de.",
-    "creditsAuthors": "Authors and licences"
+    "creditsAuthors": "Authors and licences",
+    "creditsOed": "Animations from the Open Exercises Dataset by Laurent Wu, made with AI tools, licensed CC BY 4.0."
   },
   "recovery": {
     "title": "Recovery",

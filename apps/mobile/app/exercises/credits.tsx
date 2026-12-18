@@ -25,6 +25,9 @@ export default function ExerciseCreditsScreen() {
       <Card style={{ gap: spacing.md }}>
         <Text variant="subheadline">{t('library.creditsIntro', coverage)}</Text>
         <Text variant="footnote" color="secondary">
+          {t('library.creditsOed')}
+        </Text>
+        <Text variant="footnote" color="secondary">
           {t('library.creditsEverkinetic')}
         </Text>
         <Text variant="footnote" color="secondary">

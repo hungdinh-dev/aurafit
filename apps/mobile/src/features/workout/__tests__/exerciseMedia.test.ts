@@ -37,12 +37,23 @@ describe('exercise media (WRK-32)', () => {
     for (const c of MEDIA_CREDITS) expect(c.licenseUrl).toMatch(/^https:\/\/creativecommons\.org\//);
   });
 
-  it('plays the two Everkinetic frames of a curated exercise', () => {
+  it('prefers the animation of a curated exercise', () => {
     const media = exerciseMediaOf('barbell_bench_press');
-    expect(media?.frames).toHaveLength(2);
-    expect(media && media.credit && creditText(media.credit)).toBe('Greg Priday · Everkinetic · CC BY-SA 4.0');
+    expect(media?.frames).toHaveLength(1);
+    expect(media?.invert).toBe(true);
+    expect(media && media.credit && creditText(media.credit)).toBe('Laurent Wu · Open Exercises Dataset · CC BY 4.0');
     expect(exerciseMediaOf('not_an_exercise')).toBeNull();
-    expect(mediaCoverage().pictures).toBeGreaterThan(250);
+    expect(mediaCoverage().pictures).toBeGreaterThan(500);
+  });
+
+  it('ships the animations itself, and inverts only drawings', () => {
+    const files = Object.values(MEDIA).flatMap((row) => row[0]);
+    expect(files.filter((f) => f.startsWith('/exercise-media/oed/')).length).toBeGreaterThan(400);
+    expect(files.filter((f) => !f.startsWith('/exercise-media/'))).toEqual([]);
+    for (const [frames, credit, , invert] of Object.values(MEDIA)) {
+      if (invert) expect(['Everkinetic', 'Open Exercises Dataset']).toContain(MEDIA_CREDITS[credit ?? -1]?.source);
+      if (frames.some((f) => f.includes('/wger/'))) expect(invert).toBe(false);
+    }
   });
 
   it('keeps the SVG drawings free of scripts', () => {
