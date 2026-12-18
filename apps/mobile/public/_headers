@@ -16,9 +16,10 @@
 # - connect-src data: blob: : photo upload does fetch(localUri) on a picked/resized image.
 # - Supabase project benfpcvucjkcfsjvuflv: REST, Auth, Storage, Edge Functions (https) + Realtime (wss).
 #   Point previews at another Supabase project? Add its URL here too.
+# - media-src https://wger.de: exercise videos (CC BY-SA) play from wger on demand (WRK-32).
 
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-AILIv+ahb+aGgDek+F12LVhedTT+m/uTOMg2WGYk6jo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://benfpcvucjkcfsjvuflv.supabase.co; media-src 'self' blob: https://benfpcvucjkcfsjvuflv.supabase.co; font-src 'self' data:; connect-src 'self' data: blob: https://benfpcvucjkcfsjvuflv.supabase.co wss://benfpcvucjkcfsjvuflv.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-AILIv+ahb+aGgDek+F12LVhedTT+m/uTOMg2WGYk6jo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://benfpcvucjkcfsjvuflv.supabase.co; media-src 'self' blob: https://benfpcvucjkcfsjvuflv.supabase.co https://wger.de; font-src 'self' data:; connect-src 'self' data: blob: https://benfpcvucjkcfsjvuflv.supabase.co wss://benfpcvucjkcfsjvuflv.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
@@ -52,3 +53,10 @@
 # Self-hosted ZXing decoder: one folder per zxing-wasm version (scripts/copy-zxing-wasm.mjs).
 /zxing/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Exercise pictures (WRK-32, supabase/seed/build-exercise-media.mjs): third-party SVG / PNG / JPEG.
+# Names are stable, so a month of caching. The extra CSP (enforced together with the one above)
+# keeps an SVG opened on its own from running anything.
+/exercise-media/*
+  Cache-Control: public, max-age=2592000
+  Content-Security-Policy: default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox

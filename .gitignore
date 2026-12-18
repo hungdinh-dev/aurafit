@@ -36,3 +36,6 @@ apps/mobile/assets/ui-idea/
 
 # Viện Dinh dưỡng raw and normalized data + import scripts: kept local only (bản sao: Downloads/Aurafit key save/Data Thuc Pham/viendinhduong)
 docs/viendinhduong/
+
+# build-exercise-media.mjs API snapshots
+supabase/seed/data/.media-cache/

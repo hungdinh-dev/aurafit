@@ -269,7 +269,13 @@
     "favLocal": "Not signed in: favourites are saved on this device only.",
     "favError": "Couldn't save the favourite. Please try again.",
     "favOff": "Add to favourites",
-    "favOn": "In favourites"
+    "favOn": "In favourites",
+    "credits": "Picture and video credits",
+    "creditsTitle": "Exercise picture credits",
+    "creditsIntro": "{{pictures}} exercises have pictures, {{videos}} have videos. They are used under open licences, credited as each licence asks. Everkinetic drawings are used unchanged. Other exercises wait for a licensed source.",
+    "creditsEverkinetic": "Start and end line drawings by Greg Priday (everkinetic.com), via the open everkinetic/data project.",
+    "creditsWger": "Photos and videos contributed by the wger.de community. Videos play directly from wger.de.",
+    "creditsAuthors": "Authors and licences"
   },
   "recovery": {
     "title": "Recovery",
@@ -703,6 +709,11 @@
   },
   "exercise": {
     "mediaPlaceholder": "Guide animation · coming soon (licensed source)",
+    "creditImage": "Picture",
+    "creditVideo": "Video",
+    "framesHint": "Start and end positions, tap to switch",
+    "video": "Watch video ({{mb}} MB)",
+    "videoA11y": "Watch the guide video, about {{mb}} MB, from wger.de",
     "speed": "Playback speed",
     "guide": "Guide",
     "stepsEnglish": "Steps in English.",

@@ -267,7 +267,13 @@
     "favLocal": "Chưa đăng nhập: danh sách ưa thích chỉ lưu trên máy này.",
     "favError": "Không lưu được bài ưa thích. Thử lại nhé.",
     "favOff": "Lưu vào ưa thích",
-    "favOn": "Đã lưu ưa thích"
+    "favOn": "Đã lưu ưa thích",
+    "credits": "Nguồn hình và video",
+    "creditsTitle": "Nguồn hình bài tập",
+    "creditsIntro": "{{pictures}} bài có hình, {{videos}} bài có video. Hình và video dùng theo giấy phép mở, ghi tên tác giả như giấy phép yêu cầu. Hình Everkinetic được dùng nguyên bản. Các bài khác đang chờ nguồn có giấy phép.",
+    "creditsEverkinetic": "Hình vẽ nét tư thế đầu và cuối của Greg Priday (everkinetic.com), qua dự án mở everkinetic/data.",
+    "creditsWger": "Ảnh và video do cộng đồng wger.de đóng góp. Video phát trực tiếp từ wger.de.",
+    "creditsAuthors": "Tác giả và giấy phép"
   },
   "recovery": {
     "title": "Phục hồi",
@@ -692,6 +698,11 @@
   },
   "exercise": {
     "mediaPlaceholder": "Ảnh động hướng dẫn · sắp có (nguồn có giấy phép)",
+    "creditImage": "Hình",
+    "creditVideo": "Video",
+    "framesHint": "Hình tư thế đầu và cuối, chạm để đổi",
+    "video": "Xem video ({{mb}} MB)",
+    "videoA11y": "Xem video hướng dẫn, khoảng {{mb}} MB, tải từ wger.de",
     "speed": "Tốc độ phát",
     "guide": "Hướng dẫn",
     "stepsEnglish": "Hướng dẫn tiếng Anh, bản tiếng Việt sẽ có sau.",

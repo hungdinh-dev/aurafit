@@ -125,7 +125,7 @@ export default function ExerciseDetailScreen() {
         </SkeletonGroup>
       ) : (
         <FadeIn>
-          <ExerciseMedia mediaUrl={content.data?.mediaUrl} accessibilityLabel={name} />
+          <ExerciseMedia slug={exercise.slug} mediaUrl={content.data?.mediaUrl} accessibilityLabel={name} />
         </FadeIn>
       )}
 

@@ -24,7 +24,7 @@ import {
 import { useScheduleDraft } from '@/features/workout/schedule';
 import { draftForExercise } from '@/features/workout/sessionLogic';
 import { useWorkoutStore } from '@/features/workout/store';
-import { GroupedList, SymbolIcon, Screen, Text, TextField, haptics, radii, spacing, useTheme } from '@/ui';
+import { GroupedList, ListRow, SymbolIcon, Screen, Text, TextField, haptics, radii, spacing, useTheme } from '@/ui';
 
 const GROUP_COUNTS = countBy('group');
 const GROUP_MUSCLES = Object.fromEntries(MUSCLE_GROUPS.map((g) => [g, musclesOfGroup(g)])) as Record<
@@ -277,6 +277,11 @@ export default function LibraryScreen() {
           </Text>
         </Pressable>
       ) : null}
+
+      {/* CC BY-SA attribution of the exercise pictures and videos (WRK-32). */}
+      <GroupedList>
+        <ListRow icon="info.circle" title={t('library.credits')} onPress={() => router.push('/exercises/credits')} />
+      </GroupedList>
     </Screen>
   );
 }
