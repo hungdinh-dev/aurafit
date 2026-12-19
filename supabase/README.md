@@ -85,9 +85,11 @@ supabase functions deploy send-reminders
   weekly-review / send-push / send-reminders (they check `CRON_SECRET` or a user JWT themselves).
 - `send-push` and `send-reminders` import `packages/core/src/webpush` and `…/notifications` by relative
   path, so they are part of the same bundle step (`node supabase/scripts/bundle-functions.mjs send-push
-  send-reminders`). `close-day` and `weekly-review` must be redeployed with them once: the notification
-  kinds they write moved into `packages/core`.
-- **What is deployed** (project `aurafit`; close-day and weekly-review redeployed 15/12/2026): the bundle from
+  send-reminders`). `close-day` and `weekly-review` need no redeploy for push: a database trigger marks
+  the notification rows they write, and the only change in their bundle is three reminder kinds in a
+  lookup table of `_shared/notify.ts` that they never write. Their next regular redeploy picks it up.
+- **What is deployed** (project `aurafit`; close-day and weekly-review redeployed 15/12/2026, send-push and
+  send-reminders first deployed 19/12/2026): the bundle from
   `node supabase/scripts/bundle-functions.mjs` – one minified `index.js` per function (packages/core and
   packages/db inlined, only `zod` / `@supabase/supabase-js` stay external) plus a `deno.json` with those two
   imports. It was uploaded through the Supabase MCP `deploy_edge_function` (entrypoint `index.js`,
@@ -182,7 +184,7 @@ supabase secrets set VAPID_PUBLIC_KEY=... VAPID_PRIVATE_KEY=... VAPID_SUBJECT=ma
 ```
 
 Then set the **public** key as `EXPO_PUBLIC_VAPID_PUBLIC_KEY` in `apps/mobile/.env` and in Cloudflare Pages
-(Production and Preview) and rebuild the web app. Deploy the four functions (§4), then schedule:
+(Production and Preview) and rebuild the web app. Deploy `send-push` and `send-reminders` (§4), then schedule:
 
 ```sql
 select cron.schedule('send-push-minutely', '* * * * *',
@@ -205,9 +207,17 @@ Things to know:
 - Replacing the VAPID pair has the same effect.
 - Timer pushes are best effort: cron ticks once a minute and the push services add their own delay, so a
   rest-timer push can be a few seconds late.
-- **State of project `aurafit` (19/12/2026):** code only. The migration is not applied, the functions
-  are not deployed, no VAPID secrets exist and no cron job is scheduled. Nothing has been tried on a
-  real iPhone yet.
+- **State of project `aurafit` (19/12/2026):** the server side is on. The migration is applied (recorded
+  as `20261219054401 web_push`), `send-push` and `send-reminders` are deployed (version 1, the uploaded
+  files compared byte for byte with `supabase/.deploy/`), the VAPID secrets are set (`send-push` answers
+  `"configured": true`) and both cron jobs are scheduled (`select jobname, schedule from cron.job` shows 4).
+  Checked on the live database in a rolled-back transaction: registering a device, the client cannot read
+  `push_subscriptions`, an unknown push host is refused, a new notification becomes `pending`, a timer more
+  than 6 hours away is refused. Calls without credentials get 401. `EXPO_PUBLIC_VAPID_PUBLIC_KEY`
+  is set in Cloudflare Pages (found in the Preview build of the push branch, equal to the generated public
+  key). First real push: 19/12/2026 13:26 (UTC+7), the "Send test" button on an iPhone with iOS 18.7, app
+  installed from the branch preview – delivered and shown as a banner. Not tried yet: the notification on
+  the lock screen and a tap on it, the server reminders, the rest / focus timer pushes, Android and desktop.
 
 ### Coach logic (`@aurafit/core`)
 

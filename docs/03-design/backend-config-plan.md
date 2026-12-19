@@ -104,7 +104,7 @@ Link web ai cũng mở được → ai cũng tạo được tài khoản → t�
 | **P3** | `revoke all` quyền trên schema `public` khỏi role `anon` + default privileges cho bảng tạo sau | RLS đã chặn; thêm một lớp để bảng mới không vô tình lộ cho người chưa đăng nhập | Claude: migration |
 | **P4** | Tắt `pg_graphql` nếu không dùng | Bớt một cổng API (có thể đọc cấu trúc schema) | Claude: migration |
 | **P5** | Bảng `beta_allowlist` + hàm cho hook "Before User Created" (§1.4) | Chặn đăng ký ngoài danh sách | Claude: migration; chủ dự án bật hook trên Dashboard |
-| **P6** | (W4) Bảng `push_subscriptions` – app không đọc, không ghi trực tiếp, chỉ qua 2 hàm đăng ký / huỷ; Edge Function `send-push` nhận mã cron (người dùng chỉ gọi được "gửi thử" cho máy của mình) và `send-reminders` chỉ nhận mã cron. **Đã viết 19/12/2026** (`20261219000000_web_push.sql`, có kiểm tra PGlite), chưa áp lên Supabase | Nhắc nhở trên web | Claude |
+| **P6** | (W4) Bảng `push_subscriptions` – app không đọc, không ghi trực tiếp, chỉ qua 2 hàm đăng ký / huỷ; Edge Function `send-push` nhận mã cron (người dùng chỉ gọi được "gửi thử" cho máy của mình) và `send-reminders` chỉ nhận mã cron. **Đã viết 19/12/2026** (`20261219000000_web_push.sql`, có kiểm tra PGlite), **đã áp lên Supabase và deploy 2 hàm 19/12/2026** | Nhắc nhở trên web | Claude |
 | **P7** | Thêm kiểm tra PGlite cho P1–P6 vào bộ ~60 kiểm tra RLS hiện có | Giữ chuẩn hiện tại của repo | Claude |
 
 ---
@@ -153,6 +153,6 @@ Link web ai cũng mở được → ai cũng tạo được tài khoản → t�
 | B7 | Bật hook "Before User Created"; nhập email người beta vào `beta_allowlist` | Chủ dự án |
 | B8 | `public/_headers` + `_redirects` (đã có); nhập env trên Cloudflare Pages | Claude + chủ dự án |
 | B9 | Kiểm tra trọn vẹn: OTP + Google trên iPhone Safari và PWA; email ngoài danh sách bị từ chối; bạn bè thấy ảnh story; xoá tài khoản xoá sạch dữ liệu + ảnh; Security Advisor vẫn 0 cảnh báo | Claude + chủ dự án |
-| B10 | (W4) `push_subscriptions`, `send-push`, khoá VAPID. Code xong 19/12/2026; còn: chủ dự án tạo khoá VAPID (`node supabase/scripts/generate-vapid-keys.mjs`) và đặt secret + biến Cloudflare, áp migration, deploy, đặt cron, thử trên iPhone thật – `supabase/README.md` §5b | Claude + chủ dự án |
+| B10 | (W4) `push_subscriptions`, `send-push`, khoá VAPID. Code xong 19/12/2026; cùng ngày đã tạo khoá VAPID, đặt secret, áp migration, deploy `send-push` + `send-reminders`, đặt 2 lịch cron. Biến Cloudflare `EXPO_PUBLIC_VAPID_PUBLIC_KEY` đã đặt; "Gửi thử" tới iPhone thật đã nhận được. Còn: thử màn hình khoá, nhắc tự động, đồng hồ, Android – `supabase/README.md` §5b | Claude + chủ dự án |
 
 B1–B9 thuộc giai đoạn **W2** của `web-first-plan.md` (trước khi gửi link beta).

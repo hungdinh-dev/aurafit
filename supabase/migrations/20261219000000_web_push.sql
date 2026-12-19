@@ -231,7 +231,9 @@ create policy scheduled_pushes_owner_all on public.scheduled_pushes
     and fire_at > now() - interval '1 minute'
     and fire_at < now() + interval '6 hours');
 
-revoke all on public.scheduled_pushes from anon;
+-- Supabase's default privileges give new public tables ALL to authenticated (truncate, references,
+-- trigger included): take that back first, then grant only what the app uses.
+revoke all on public.scheduled_pushes from anon, authenticated;
 grant select, insert, update, delete on public.scheduled_pushes to authenticated;
 grant all on public.scheduled_pushes to service_role;
 

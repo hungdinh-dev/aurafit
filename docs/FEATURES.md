@@ -174,7 +174,7 @@ Nguồn và lý do: [03-design/expansion-2026-12.md](03-design/expansion-2026-12
 | COA-10 | **Ẩn số**: ẩn kcal, cân nặng; ẩn streak / điểm / Aura | Should | Beta mở rộng | `coach_settings` | 🟡 Hôm nay, Nhật ký, thông báo; Tiến độ và Tôi chưa ẩn |
 | COA-11 | Kỷ lục streak + tổng ngày đạt, mốc streak sớm, "khởi đầu mới" thứ Hai | Should | v1.0 | `coach_state` | 💡 |
 | WRK-21 | Cột **"Lần trước"** + điền sẵn khi ghi set | Must | M5 | `set_logs` | ✅ |
-| WRK-22 | **Đồng hồ nghỉ theo mốc thời gian** (`endsAt`) + Wake Lock trên web; báo khi khoá máy bằng push từ server | Must | M5 | `workout_sessions` | 🟡 đồng hồ theo mốc thời gian đã có; push khi hết giờ nghỉ đã có trong code (`scheduled_pushes` + `send-push`), chưa bật trên server và chưa thử trên iPhone thật |
+| WRK-22 | **Đồng hồ nghỉ theo mốc thời gian** (`endsAt`) + Wake Lock trên web; báo khi khoá máy bằng push từ server | Must | M5 | `workout_sessions` | 🟡 đồng hồ theo mốc thời gian đã có; push khi hết giờ nghỉ đã bật trên server 19/12/2026 (`scheduled_pushes` + `send-push`), chưa thử lúc khoá máy trên iPhone thật |
 
 ### 10.2 Nền tảng web cài được – PWA
 
@@ -213,8 +213,8 @@ Nguồn và lý do: [03-design/expansion-2026-12.md](03-design/expansion-2026-12
 |---|---|---|---|---|---|
 | NTF-01 | **Hộp thư thông báo trong app** – kênh chính trên web | Must | Beta mở rộng | `notifications` | ✅ |
 | NTF-02 | **Cài đặt thông báo** theo loại và kênh, giờ yên lặng, tối đa 3 nhắc/ngày, gộp tóm tắt | Must | Beta mở rộng | `notification_preferences` | 🟡 có công tắc thông báo đẩy theo từng máy và nút "Gửi thử"; tin đến trong giờ yên lặng được gộp thành một thông báo; chưa chọn kênh theo từng loại |
-| NTF-03 | **Web push** cho bản cài (iOS 16.4+, Android) + thẻ mồi xin quyền; badge số việc còn lại | Should | v1.0 | `push_subscriptions`, `scheduled_pushes` | 🟡 code xong (đăng ký máy, gửi từ server có mã hoá, service worker, hẹn giờ); **chưa bật trên server** (migration, khoá VAPID, cron) và **chưa thử trên iPhone thật**. Badge đang là số thông báo chưa đọc, không phải số việc còn lại |
-| NTF-04 | **Nhắc thông minh**: chỉ nhắc khi việc chưa xong, tự lùi khi bị phớt lờ, xoay mẫu câu, ẩn số liệu trên màn khoá | Should | v1.0 | `notifications` | 🟡 nhắc bữa trưa, nước, cân khi việc chưa xong, có giới hạn mỗi ngày; server tự nhắc cả khi không mở app (`send-reminders`, cần NTF-03 bật); chữ trên màn khoá không có số liệu sức khoẻ; chưa tự lùi khi bị phớt lờ, chưa xoay mẫu câu |
+| NTF-03 | **Web push** cho bản cài (iOS 16.4+, Android) + thẻ mồi xin quyền; badge số việc còn lại | Should | v1.0 | `push_subscriptions`, `scheduled_pushes` | 🟡 code xong (đăng ký máy, gửi từ server có mã hoá, service worker, hẹn giờ); **đã bật trên server 19/12/2026** (migration, khoá VAPID, cron); "Gửi thử" tới iPhone thật (iOS 18.7) đã nhận được. Chưa thử: màn hình khoá, chạm thông báo, Android, máy tính. Badge đang là số thông báo chưa đọc, không phải số việc còn lại |
+| NTF-04 | **Nhắc thông minh**: chỉ nhắc khi việc chưa xong, tự lùi khi bị phớt lờ, xoay mẫu câu, ẩn số liệu trên màn khoá | Should | v1.0 | `notifications` | 🟡 nhắc bữa trưa, nước, cân khi việc chưa xong, có giới hạn mỗi ngày; server tự nhắc cả khi không mở app (`send-reminders`, đã bật 19/12/2026, chưa thấy lượt nhắc thật nào); chữ trên màn khoá không có số liệu sức khoẻ; chưa tự lùi khi bị phớt lờ, chưa xoay mẫu câu |
 
 ### 10.6 Tài khoản, bảo mật, Premium, trợ giúp
 
