@@ -26,6 +26,8 @@ const MIN_LEAD_MS = 10_000;
 const TAKE_BACK_MS = 4000;
 
 const keyOf = (kind: TimerPushKind) => `aurafit.push.timer.${kind}`;
+/** Remembered across reloads: timers start before the settings are loaded again. */
+const offKeyOf = (kind: TimerPushKind) => `aurafit.push.timer-off.${kind}`;
 const takeBack = new Map<TimerPushKind, ReturnType<typeof setTimeout>>();
 const queues = new Map<TimerPushKind, Promise<void>>();
 
@@ -44,7 +46,8 @@ export function scheduleTimerPush(kind: TimerPushKind, fireAtMs: number): void {
   clearTakeBack(kind);
   if (!isSupabaseConfigured || !isPushActive() || typeof window === 'undefined') return;
   const lead = fireAtMs - Date.now();
-  if (lead < MIN_LEAD_MS) {
+  // Switched off in the notification settings (the server drops such a row as well).
+  if (lead < MIN_LEAD_MS || kv.getString(offKeyOf(kind))) {
     cancelTimerPush(kind); // an older, longer timer of this kind must not fire instead
     return;
   }
@@ -79,4 +82,14 @@ export function cancelTimerPush(kind: TimerPushKind): void {
     const { error } = await supabase.from('scheduled_pushes').delete().eq('user_id', userId).eq('kind', kind);
     if (!error) kv.remove(keyOf(kind));
   });
+}
+
+export function setTimerPushEnabled(kind: TimerPushKind, on: boolean): void {
+  const wasOff = !!kv.getString(offKeyOf(kind));
+  if (on === !wasOff) return;
+  if (on) kv.remove(offKeyOf(kind));
+  else {
+    kv.setString(offKeyOf(kind), '1');
+    cancelTimerPush(kind); // a timer that is running right now stays silent too
+  }
 }

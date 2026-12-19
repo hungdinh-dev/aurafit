@@ -2,7 +2,7 @@ import { time } from '@aurafit/core';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedSwitch } from '@/features/appearance/components';
 import { useCoachSettings, usePendingCoachSettings, useUpdateCoachSettings } from '@/features/coach/api';
@@ -16,12 +16,22 @@ import {
   useUpdateNotificationPrefs,
 } from '@/features/notifications/api';
 import { IconTile } from '@/features/notifications/components';
-import type { NotificationTopic } from '@/features/notifications/kinds';
+import {
+  NOTIFICATION_CHANNELS,
+  channelOf,
+  timerPushOn,
+  withChannel,
+  withTimerPush,
+  type NotificationChannel,
+  type NotificationTopic,
+} from '@/features/notifications/kinds';
 import { getPermissionState, type PermissionState } from '@/features/notifications/permission';
 import { disablePush, enablePush, getPushStatus, sendTestPush } from '@/features/notifications/push';
 import type { PushStatus } from '@/features/notifications/pushLogic';
+import type { TimerPushKind } from '@/features/notifications/timerPush';
 import { useAuth } from '@/lib/auth';
 import {
+  BottomSheet,
   Button,
   Card,
   FadeIn,
@@ -31,12 +41,14 @@ import {
   Screen,
   Skeleton,
   Stepper,
+  SymbolIcon,
   Text,
   dialog,
   haptics,
   radii,
   spacing,
   useTheme,
+  type SFSymbol,
 } from '@/ui';
 
 const STEP = 30;
@@ -49,9 +61,32 @@ const GROUPS: { key: 'coach' | 'health' | 'friends'; topics: NotificationTopic[]
   { key: 'friends', topics: ['friends'] },
 ];
 
+const TOPIC_ICON: Record<NotificationTopic, SFSymbol> = {
+  meal: 'fork.knife',
+  achievements: 'star.fill',
+  boss: 'target',
+  weekly: 'chart.line.uptrend.xyaxis',
+  water: 'drop.fill',
+  weigh: 'scalemass.fill',
+  friends: 'person.2.fill',
+};
+
+const CHANNEL_ICON: Record<NotificationChannel, SFSymbol> = {
+  push: 'bell.fill',
+  inbox: 'tray.and.arrow.down.fill',
+  off: 'minus.circle',
+};
+
+/** Timers that end while the phone is locked: pushed only, never stored in the inbox. */
+const TIMERS: { kind: TimerPushKind; key: 'rest' | 'focus'; icon: SFSymbol }[] = [
+  { kind: 'rest_done', key: 'rest', icon: 'dumbbell.fill' },
+  { kind: 'focus_done', key: 'focus', icon: 'clock' },
+];
+
 /**
- * Cài đặt thông báo (NTF-02, NotifSettings.dc.html). Channels: the in-app inbox always; push
- * (NTF-03) per device – the card on top shows this device's state, a switch and "Gửi thử".
+ * Cài đặt thông báo (NTF-02, NotifSettingsChannels.dc.html). On top this device's push state
+ * (NTF-03): a switch and "Gửi thử". Then one row per type; a tap opens a sheet with three
+ * channels – push + inbox, inbox only, off. Timers are push-only, so they get a plain switch.
  */
 export default function NotificationSettingsScreen() {
   const { t } = useTranslation(['notifications', 'settings', 'common']);
@@ -67,6 +102,9 @@ export default function NotificationSettingsScreen() {
   const [push, setPush] = useState<PushStatus | null>(null);
   const [pushBusy, setPushBusy] = useState(false);
   const [testing, setTesting] = useState(false);
+  const [picking, setPicking] = useState<NotificationTopic | null>(null);
+  // The sheet keeps its text while it slides out.
+  const [lastPicked, setLastPicked] = useState<NotificationTopic>('meal');
 
   // Re-read the browser / OS answer whenever the screen comes back (after the priming screen).
   useFocusEffect(
@@ -91,11 +129,14 @@ export default function NotificationSettingsScreen() {
     haptics.error();
     void dialog.notify({ title: t('notifications:settings.saveError') });
   };
-  const setMuted = (topic: NotificationTopic, on: boolean) => {
-    const muted = new Set(prefs.mutedTopics);
-    if (on) muted.delete(topic);
-    else muted.add(topic);
-    updatePrefs.mutate({ mutedTopics: [...muted] }, { onError });
+  const setChannel = (topic: NotificationTopic, channel: NotificationChannel) => {
+    if (channelOf(topic, prefs) !== channel) updatePrefs.mutate(withChannel(prefs, topic, channel), { onError });
+  };
+  const setTimer = (kind: TimerPushKind, on: boolean) =>
+    updatePrefs.mutate({ pushMutedTopics: withTimerPush(prefs.pushMutedTopics, kind, on) }, { onError });
+  const openPicker = (topic: NotificationTopic) => {
+    setLastPicked(topic);
+    setPicking(topic);
   };
 
   const timeStepper = (label: string, value: number, onChange: (v: number) => void) =>
@@ -214,6 +255,73 @@ export default function NotificationSettingsScreen() {
           </FadeIn>
         ) : null}
 
+        {GROUPS.map((g, gi) => (
+          <GroupedList
+            key={g.key}
+            header={t(`notifications:settings.groups.${g.key}`)}
+            footer={gi === GROUPS.length - 1 ? t('notifications:settings.channelNote') : undefined}>
+            {g.topics.map((topic) => {
+              const label = t(`notifications:settings.topics.${topic}.label`);
+              const channel = channelOf(topic, prefs);
+              const channelLabel = t(`notifications:settings.channels.${channel}.short`);
+              return (
+                <ListRow
+                  key={topic}
+                  icon={TOPIC_ICON[topic]}
+                  title={label}
+                  subtitle={t(`notifications:settings.topics.${topic}.sub`)}
+                  chevron
+                  disabled={!canEdit}
+                  accessibilityLabel={`${label}, ${channelLabel}`}
+                  accessibilityHint={t('notifications:settings.channels.hint')}
+                  onPress={() => !loading && openPicker(topic)}
+                  trailing={
+                    loading ? (
+                      <Skeleton width={56} height={20} radius={radii.tile} />
+                    ) : (
+                      <Text
+                        variant="subheadline"
+                        weight={channel === 'push' ? '600' : '400'}
+                        color={channel === 'push' ? 'tint' : channel === 'inbox' ? 'secondary' : 'tertiary'}
+                        numberOfLines={1}>
+                        {channelLabel}
+                      </Text>
+                    )
+                  }
+                />
+              );
+            })}
+          </GroupedList>
+        ))}
+
+        {Platform.OS === 'web' ? (
+          <GroupedList header={t('notifications:settings.groups.timers')} footer={t('notifications:settings.timersNote')}>
+            {TIMERS.map(({ kind, key, icon }) => {
+              const label = t(`notifications:settings.timers.${key}.label`);
+              return (
+                <ListRow
+                  key={kind}
+                  icon={icon}
+                  title={label}
+                  subtitle={t(`notifications:settings.timers.${key}.sub`)}
+                  trailing={
+                    loading ? (
+                      <Skeleton width={51} height={31} radius={radii.pill} />
+                    ) : (
+                      <ThemedSwitch
+                        value={timerPushOn(kind, prefs.pushMutedTopics)}
+                        disabled={!canEdit}
+                        accessibilityLabel={label}
+                        onValueChange={(v) => setTimer(kind, v)}
+                      />
+                    )
+                  }
+                />
+              );
+            })}
+          </GroupedList>
+        ) : null}
+
         <GroupedList header={t('notifications:settings.rhythm')} footer={t('notifications:settings.rhythmNote')}>
           <ListRow
             title={t('settings:quietStart')}
@@ -247,39 +355,58 @@ export default function NotificationSettingsScreen() {
             }
           />
         </GroupedList>
+      </Screen>
 
-        {GROUPS.map((g) => (
-          <GroupedList key={g.key} header={t(`notifications:settings.groups.${g.key}`)}>
-            {g.topics.map((topic) => {
-              const label = t(`notifications:settings.topics.${topic}.label`);
-              const on = !prefs.mutedTopics.includes(topic);
+      <BottomSheet
+        visible={picking !== null}
+        onClose={() => setPicking(null)}
+        title={t(`notifications:settings.topics.${lastPicked}.label`)}>
+        <View style={styles.sheet} accessibilityRole="radiogroup">
+          <Text variant="subheadline" color="secondary">
+            {t(`notifications:settings.topics.${lastPicked}.sub`)}
+          </Text>
+          <View style={[styles.options, { backgroundColor: colors.surfaceNested }]}>
+            {NOTIFICATION_CHANNELS.map((channel, i) => {
+              const selected = channelOf(lastPicked, prefs) === channel;
+              const name = t(`notifications:settings.channels.${channel}.label`);
+              const about = t(`notifications:settings.channels.${channel}.sub`);
               return (
-                <ListRow
-                  key={topic}
-                  title={label}
-                  subtitle={t(`notifications:settings.topics.${topic}.sub`)}
-                  trailing={
-                    loading ? (
-                      <Skeleton width={51} height={31} radius={radii.pill} />
-                    ) : (
-                      <ThemedSwitch
-                        value={on}
-                        disabled={!canEdit}
-                        accessibilityLabel={label}
-                        onValueChange={(v) => setMuted(topic, v)}
-                      />
-                    )
-                  }
-                />
+                <Pressable
+                  key={channel}
+                  accessibilityRole="radio"
+                  accessibilityLabel={`${name}. ${about}`}
+                  accessibilityState={{ checked: selected }}
+                  onPress={() => {
+                    haptics.selection();
+                    setChannel(lastPicked, channel);
+                    setPicking(null);
+                  }}
+                  style={({ pressed }) => [
+                    styles.option,
+                    i > 0 ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.separator } : null,
+                    { opacity: pressed ? 0.6 : 1 },
+                  ]}>
+                  <SymbolIcon name={CHANNEL_ICON[channel]} size={22} color={selected ? colors.tintText : colors.secondaryLabel} />
+                  <View style={styles.optionTexts}>
+                    <Text variant="body" weight={selected ? '600' : '400'}>
+                      {name}
+                    </Text>
+                    <Text variant="footnote" color="secondary">
+                      {about}
+                    </Text>
+                  </View>
+                  {selected ? <SymbolIcon name="checkmark" size={18} color={colors.tintText} weight="semibold" /> : <View style={styles.checkGap} />}
+                </Pressable>
               );
             })}
-          </GroupedList>
-        ))}
-
-        <Text variant="footnote" color="secondary" style={styles.note}>
-          {t('notifications:settings.channelNote')}
-        </Text>
-      </Screen>
+          </View>
+          {Platform.OS === 'web' && device !== 'on' ? (
+            <Text variant="footnote" color="secondary">
+              {t('notifications:settings.channels.deviceOff')}
+            </Text>
+          ) : null}
+        </View>
+      </BottomSheet>
     </>
   );
 }
@@ -292,5 +419,9 @@ const styles = StyleSheet.create({
   tag: { paddingHorizontal: spacing.sm, paddingVertical: 2, borderRadius: radii.pill },
   deviceRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: MIN_TOUCH },
   deviceLabel: { flex: 1 },
-  note: { paddingHorizontal: spacing.lg },
+  sheet: { gap: spacing.md, paddingBottom: spacing.sm },
+  options: { borderRadius: radii.group, overflow: 'hidden' },
+  option: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, minHeight: 64 },
+  optionTexts: { flex: 1, gap: 2 },
+  checkGap: { width: 18 },
 });

@@ -4,5 +4,6 @@
  * (Web Push encryption lives in `../webpush` and is imported by Edge Functions only.)
  */
 export * from './kinds';
+export * from './channels';
 export * from './reminders';
 export * from './pushText';

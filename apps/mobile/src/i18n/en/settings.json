@@ -49,7 +49,7 @@
   "weighReminders": "Weigh-in reminders (Mon · Wed · Fri)",
   "mealReminders": "Meal logging reminders",
   "remindersNote": "Never during quiet hours.",
-  "remindersWebLater": "Reminders aren't available in the web app yet – they arrive with push notifications.",
+  "remindersWeb": "On the web, reminders arrive as push notifications. Open Notifications to turn them on for this device and choose which types are pushed.",
   "appleHealth": "Apple Health",
   "health": "Health: weight, sleep",
   "signOutTitle": "Sign out?",
@@ -107,7 +107,7 @@
   },
   "entries": {
     "notifications": "Notifications",
-    "notificationsSub": "Inbox, reminder types, quiet hours",
+    "notificationsSub": "Inbox, which types are pushed, quiet hours",
     "rest": "Rest mode & hide numbers",
     "restSub": "Take a break when sick or travelling without losing your streak",
     "resting": "Resting"

@@ -182,13 +182,14 @@
     },
     "rhythm": "Reminder rhythm",
     "maxPerDay": "Max per day",
-    "maxValue_one": "{{count}} reminder",
-    "maxValue_other": "{{count}} reminders",
+    "maxValue_one": "{{count}}",
+    "maxValue_other": "{{count}}",
     "rhythmNote": "No reminders during quiet hours or in rest mode. Quiet hours are shared with Quiet hours in Settings.",
     "groups": {
       "coach": "Coach",
       "health": "Health",
-      "friends": "Friends"
+      "friends": "Friends",
+      "timers": "Timers"
     },
     "topics": {
       "meal": {
@@ -220,7 +221,37 @@
         "sub": "New requests and when yours are accepted"
       }
     },
-    "channelNote": "Every notification lives in the in-app inbox. Devices with push on also get it on the lock screen, without health numbers. News that arrives during quiet hours is bundled and sent when they end.",
+    "channels": {
+      "hint": "Tap to choose where it goes",
+      "deviceOff": "Push is off on this device. Turn it on in the card at the top to see notifications on the lock screen.",
+      "push": {
+        "short": "Push",
+        "label": "Push",
+        "sub": "Shows on the lock screen and stays in the in-app inbox"
+      },
+      "inbox": {
+        "short": "Inbox",
+        "label": "Inbox only",
+        "sub": "Stays in the app, never on the lock screen"
+      },
+      "off": {
+        "short": "Off",
+        "label": "Off",
+        "sub": "Don't send this type"
+      }
+    },
+    "timers": {
+      "rest": {
+        "label": "Rest between sets is over",
+        "sub": "When the phone is locked or the app is closed"
+      },
+      "focus": {
+        "label": "Focus session is over",
+        "sub": "When the phone is locked or the app is closed"
+      }
+    },
+    "timersNote": "Only sent to devices with push on. While the app is open, it tells you with sound and a haptic.",
+    "channelNote": "\"Push\" shows on the lock screen of devices with push on, without health numbers. \"Inbox\" stays in the app. News that arrives during quiet hours is bundled and sent when they end.",
     "saveError": "Couldn't save. Please try again later."
   },
   "permission": {

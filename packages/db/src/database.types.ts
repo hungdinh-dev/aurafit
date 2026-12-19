@@ -1755,6 +1755,7 @@ export type Database = {
         Row: {
           max_reminders_per_day: number
           muted_topics: string[]
+          push_muted_topics: string[]
           push_permission: string | null
           push_permission_at: string | null
           updated_at: string
@@ -1764,6 +1765,7 @@ export type Database = {
         Insert: {
           max_reminders_per_day?: number
           muted_topics?: string[]
+          push_muted_topics?: string[]
           push_permission?: string | null
           push_permission_at?: string | null
           updated_at?: string
@@ -1772,6 +1774,7 @@ export type Database = {
         Update: {
           max_reminders_per_day?: number
           muted_topics?: string[]
+          push_muted_topics?: string[]
           push_permission?: string | null
           push_permission_at?: string | null
           updated_at?: string

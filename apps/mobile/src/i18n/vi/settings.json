@@ -49,7 +49,7 @@
   "weighReminders": "Nhắc cân (T2 · T4 · T6)",
   "mealReminders": "Nhắc ghi bữa",
   "remindersNote": "Không bao giờ nhắc trong giờ yên lặng.",
-  "remindersWebLater": "Bản web chưa gửi được nhắc nhở – sẽ có khi bật thông báo đẩy.",
+  "remindersWeb": "Trên web, nhắc nhở đi qua thông báo đẩy. Vào Thông báo để bật cho máy này và chọn loại nào được đẩy.",
   "appleHealth": "Apple Health",
   "health": "Sức khoẻ: cân nặng, giấc ngủ",
   "signOutTitle": "Đăng xuất?",
@@ -107,7 +107,7 @@
   },
   "entries": {
     "notifications": "Thông báo",
-    "notificationsSub": "Hộp thư, loại nhắc, giờ yên lặng",
+    "notificationsSub": "Hộp thư, loại nào được đẩy, giờ yên lặng",
     "rest": "Chế độ nghỉ & ẩn số",
     "restSub": "Nghỉ khi ốm hay đi xa mà không mất streak",
     "resting": "Đang nghỉ"

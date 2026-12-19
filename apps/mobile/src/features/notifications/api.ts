@@ -4,7 +4,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/lib/auth';
 import { assertSupabase, isSupabaseConfigured, supabase } from '@/lib/supabase';
 
-import { isNotificationKind, NOTIFICATION_TOPICS, type NotificationKind, type NotificationTopic } from './kinds';
+import {
+  isNotificationKind,
+  isPushMutable,
+  NOTIFICATION_TOPICS,
+  type NotificationKind,
+  type NotificationTopic,
+  type PushMutable,
+} from './kinds';
 import type { DueReminder } from './reminders';
 
 export type NotificationRow = Tables<'notifications'>;
@@ -19,7 +26,10 @@ export type AppNotification = Omit<NotificationRow, 'kind' | 'params'> & {
 export type PushPermission = 'default' | 'granted' | 'denied' | 'unsupported';
 
 export type NotificationPrefs = {
+  /** Types that are off: nothing is created. */
   mutedTopics: NotificationTopic[];
+  /** Types kept in the inbox but not pushed, plus the timer pushes that are off. */
+  pushMutedTopics: PushMutable[];
   maxRemindersPerDay: number;
   pushPermission: PushPermission | null;
   pushPermissionAt: string | null;
@@ -27,6 +37,7 @@ export type NotificationPrefs = {
 
 export const DEFAULT_NOTIFICATION_PREFS: NotificationPrefs = {
   mutedTopics: [],
+  pushMutedTopics: [],
   maxRemindersPerDay: 3,
   pushPermission: null,
   pushPermissionAt: null,
@@ -168,6 +179,7 @@ function toPrefs(row: NotificationPrefsRow | null): NotificationPrefs {
   const perm = row.push_permission;
   return {
     mutedTopics: row.muted_topics.filter((t): t is NotificationTopic => topics.has(t)),
+    pushMutedTopics: row.push_muted_topics.filter(isPushMutable),
     maxRemindersPerDay: row.max_reminders_per_day,
     pushPermission: perm === 'default' || perm === 'granted' || perm === 'denied' || perm === 'unsupported' ? perm : null,
     pushPermissionAt: row.push_permission_at,
@@ -208,6 +220,7 @@ export function useUpdateNotificationPrefs() {
       if (!user) throw new Error('not_signed_in');
       const row: TablesInsert<'notification_preferences'> = { user_id: user.id };
       if (patch.mutedTopics) row.muted_topics = patch.mutedTopics;
+      if (patch.pushMutedTopics) row.push_muted_topics = patch.pushMutedTopics;
       if (patch.maxRemindersPerDay !== undefined) row.max_reminders_per_day = patch.maxRemindersPerDay;
       if (patch.pushPermission !== undefined) row.push_permission = patch.pushPermission;
       if (patch.pushPermissionAt !== undefined) row.push_permission_at = patch.pushPermissionAt;

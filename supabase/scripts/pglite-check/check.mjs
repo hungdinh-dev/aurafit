@@ -320,6 +320,38 @@ await as(B, async () => {
   });
   await as(A, () => expectOk('A cancels the timer', () => db.exec(`delete from public.scheduled_pushes where kind = 'rest_done'`)));
   (await count(`select count(*) from public.scheduled_pushes`)) === 0 ? ok('timer row removed') : bad('scheduled_pushes should be empty');
+
+  // ---- channel per type (NTF-02, 20261219100000): push / inbox only / off
+  await as(A, () => expectOk('A registers a push device again', () => db.exec(reg())));
+  await as(A, () => expectOk('A keeps achievements in the inbox only and switches the rest timer off', () => db.exec(
+    `insert into public.notification_preferences (user_id, push_muted_topics) values ('${A}', '{achievements,rest_timer}')
+     on conflict (user_id) do update set push_muted_topics = excluded.push_muted_topics`)));
+  await as(A, () => expectErr('A cannot push-mute an unknown topic', () => db.exec(`update public.notification_preferences set push_muted_topics = '{spam}'`), /check/));
+  await db.exec(`insert into public.notifications (user_id, kind, dedupe_key) values ('${A}', 'badge_earned', 'push-check-3'), ('${A}', 'boss_spawned', 'push-check-4')`);
+  (await one(`select push_state from public.notifications where dedupe_key = 'push-check-3'`)).push_state === 'skipped'
+    ? ok('an inbox-only type is stored but not queued for push') : bad('push-muted topic should be skipped');
+  (await one(`select push_state from public.notifications where dedupe_key = 'push-check-4'`)).push_state === 'pending'
+    ? ok('other types are still queued') : bad('boss_spawned should be pending');
+  await as(A, () => expectOk('A schedules a rest timer that is switched off (no error)', () => db.exec(
+    `insert into public.scheduled_pushes (user_id, kind, fire_at) values ('${A}', 'rest_done', now() + interval '2 minutes') on conflict (user_id, kind) do update set fire_at = excluded.fire_at`)));
+  await as(A, () => expectOk('A schedules a focus timer', () => db.exec(`insert into public.scheduled_pushes (kind, fire_at) values ('focus_done', now() + interval '5 minutes')`)));
+  {
+    const rows = await db.query(`select kind from public.scheduled_pushes order by kind`);
+    rows.rows.length === 1 && rows.rows[0].kind === 'focus_done' ? ok('the switched-off timer is dropped, the other one is kept') : bad(`scheduled_pushes: ${JSON.stringify(rows.rows)}`);
+  }
+  await as(A, () => expectOk('A moves the boss to the inbox and switches the focus timer off', () => db.exec(
+    `update public.notification_preferences set push_muted_topics = '{achievements,rest_timer,boss,focus_timer}'`)));
+  (await one(`select push_state from public.notifications where dedupe_key = 'push-check-4'`)).push_state === 'skipped'
+    ? ok('a waiting push of a type that was just switched off is taken back') : bad('pending boss row should become skipped');
+  (await count(`select count(*) from public.scheduled_pushes`)) === 0 ? ok('a scheduled timer that was just switched off is removed') : bad('focus timer should be deleted');
+  await as(A, () => expectOk('A switches everything back on', () => db.exec(`update public.notification_preferences set push_muted_topics = '{}'`)));
+  await db.exec(`insert into public.notifications (user_id, kind, dedupe_key) values ('${A}', 'badge_earned', 'push-check-5')`);
+  (await one(`select push_state from public.notifications where dedupe_key = 'push-check-5'`)).push_state === 'pending'
+    ? ok('a type switched back to push is queued again') : bad('badge_earned should be pending again');
+  await as(A, () => expectOk('A mutes achievements completely', () => db.exec(`update public.notification_preferences set muted_topics = '{achievements}'`)));
+  (await one(`select push_state from public.notifications where dedupe_key = 'push-check-5'`)).push_state === 'skipped'
+    ? ok('muting a type takes its waiting push back as well') : bad('muted topic: pending row should become skipped');
+  await db.exec(`delete from public.notification_preferences where user_id = '${A}'; delete from public.push_subscriptions; delete from public.scheduled_pushes`);
   await db.exec(`delete from public.notifications where dedupe_key like 'push-check-%'`);
 }
 

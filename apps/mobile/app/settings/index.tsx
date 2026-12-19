@@ -446,7 +446,7 @@ export default function SettingsScreen() {
 
         <GroupedList
           header={t('settings:groups.reminders')}
-          footer={remindersAvailable ? t('settings:remindersNote') : t('settings:remindersWebLater')}>
+          footer={remindersAvailable ? t('settings:remindersNote') : t('settings:remindersWeb')}>
           {/* NTF-01 / NTF-02: in-app inbox and its settings. */}
           <ListRow
             icon="bell.fill"
@@ -456,9 +456,11 @@ export default function SettingsScreen() {
             value={unreadNotifications > 0 ? String(unreadNotifications) : undefined}
             onPress={() => router.push(NOTIFICATIONS_ROUTE)}
           />
-          {switchRow('waterReminders', t('settings:waterReminders'), onWaterReminders, !remindersAvailable)}
-          {switchRow('weighReminders', t('settings:weighReminders'), undefined, !remindersAvailable)}
-          {switchRow('mealReminders', t('settings:mealReminders'), undefined, !remindersAvailable)}
+          {/* Device-scheduled reminders exist in the native build only. On the web every type is chosen
+              in the notification settings (push / inbox / off), so no dead switches here. */}
+          {remindersAvailable ? switchRow('waterReminders', t('settings:waterReminders'), onWaterReminders) : null}
+          {remindersAvailable ? switchRow('weighReminders', t('settings:weighReminders')) : null}
+          {remindersAvailable ? switchRow('mealReminders', t('settings:mealReminders')) : null}
         </GroupedList>
 
         {adminRole ? (

@@ -11,3 +11,6 @@ export function scheduleTimerPush(_kind: TimerPushKind, _fireAtMs: number): void
 
 /** The timer was paused, skipped or finished in the app: no push. */
 export function cancelTimerPush(_kind: TimerPushKind): void {}
+
+/** The user's switch for this timer push (NTF-02). Off: nothing is scheduled. */
+export function setTimerPushEnabled(_kind: TimerPushKind, _on: boolean): void {}

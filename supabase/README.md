@@ -218,6 +218,12 @@ Things to know:
   key). First real push: 19/12/2026 13:26 (UTC+7), the "Send test" button on an iPhone with iOS 18.7, app
   installed from the branch preview – delivered and shown as a banner. Not tried yet: the notification on
   the lock screen and a tap on it, the server reminders, the rest / focus timer pushes, Android and desktop.
+- **A channel per type (NTF-02, `20261219100000_notification_channels.sql`, applied 19/12/2026 as
+  `20261219065739 notification_channels`):** `notification_preferences.push_muted_topics` lists the
+  topics that stay in the inbox without a push, plus `rest_timer` / `focus_timer` for the two timer
+  pushes. The database decides, the Edge Functions are unchanged: the insert trigger on `notifications`
+  sets `push_state = 'skipped'` for such a topic, a trigger on `scheduled_pushes` drops a timer that is
+  switched off (no error), and changing the preferences takes back rows that were already waiting.
 
 ### Coach logic (`@aurafit/core`)
 

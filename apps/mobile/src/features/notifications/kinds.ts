@@ -9,6 +9,10 @@ import type { SFSymbol } from '@/ui';
  */
 const { NOTIFICATION_KINDS, REMINDER_KINDS, NOTIFICATION_TOPICS, isNotificationKind, topicOf } = notifications;
 export { NOTIFICATION_KINDS, REMINDER_KINDS, NOTIFICATION_TOPICS, isNotificationKind, topicOf };
+/** Where a type goes (NTF-02): push + inbox, inbox only, or off. */
+export const { NOTIFICATION_CHANNELS, channelOf, withChannel, timerPushOn, withTimerPush, isPushMutable } = notifications;
+export type NotificationChannel = notifications.NotificationChannel;
+export type PushMutable = notifications.PushMutable;
 export type NotificationKind = notifications.NotificationKind;
 export type ReminderKind = notifications.ReminderKind;
 export type NotificationTopic = notifications.NotificationTopic;

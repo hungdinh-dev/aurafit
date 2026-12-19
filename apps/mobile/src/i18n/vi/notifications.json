@@ -181,7 +181,8 @@
     "groups": {
       "coach": "Huấn luyện viên",
       "health": "Sức khoẻ",
-      "friends": "Bạn bè"
+      "friends": "Bạn bè",
+      "timers": "Đồng hồ"
     },
     "topics": {
       "meal": {
@@ -213,7 +214,37 @@
         "sub": "Lời mời mới và khi được chấp nhận"
       }
     },
-    "channelNote": "Mọi thông báo đều nằm trong hộp thư của app. Máy đã bật thông báo đẩy nhận thêm trên màn hình khoá, không kèm số liệu sức khoẻ. Tin đến trong giờ yên lặng được gộp lại và gửi khi hết giờ yên lặng.",
+    "channels": {
+      "hint": "Chạm để chọn nơi nhận",
+      "deviceOff": "Máy này chưa bật thông báo đẩy. Bật ở thẻ trên cùng để thấy thông báo ngoài màn hình khoá.",
+      "push": {
+        "short": "Đẩy",
+        "label": "Đẩy ra máy",
+        "sub": "Hiện trên màn hình khoá và nằm trong hộp thư của app"
+      },
+      "inbox": {
+        "short": "Hộp thư",
+        "label": "Chỉ hộp thư",
+        "sub": "Nằm trong app, không hiện ngoài màn hình khoá"
+      },
+      "off": {
+        "short": "Tắt",
+        "label": "Tắt",
+        "sub": "Không nhận loại này"
+      }
+    },
+    "timers": {
+      "rest": {
+        "label": "Hết giờ nghỉ giữa hiệp",
+        "sub": "Báo khi máy đang khoá hoặc không mở app"
+      },
+      "focus": {
+        "label": "Hết phiên tập trung",
+        "sub": "Báo khi máy đang khoá hoặc không mở app"
+      }
+    },
+    "timersNote": "Chỉ gửi tới máy đã bật thông báo đẩy. Khi app đang mở, app tự báo bằng âm thanh và rung.",
+    "channelNote": "\"Đẩy\" hiện trên màn hình khoá của máy đã bật thông báo đẩy, không kèm số liệu sức khoẻ. \"Hộp thư\" chỉ nằm trong app. Tin đến trong giờ yên lặng được gộp lại và gửi khi hết giờ yên lặng.",
     "saveError": "Chưa lưu được. Thử lại sau."
   },
   "permission": {
