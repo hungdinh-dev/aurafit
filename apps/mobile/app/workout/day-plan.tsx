@@ -208,7 +208,7 @@ export default function DayPlanScreen() {
           haptics.success();
           AccessibilityInfo.announceForAccessibility(t('dayPlan.saved'));
           if (router.canDismiss()) router.dismiss(2);
-          else router.replace('/workout/calendar' as Href);
+          else router.replace('/workout/schedule?view=month' as Href);
         },
         onError: () => {
           haptics.error();

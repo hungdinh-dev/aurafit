@@ -72,7 +72,7 @@ export function WeekSection({
         <Text variant="title" accessibilityRole="header" style={styles.flex} numberOfLines={1}>
           {t('plan.week')}
         </Text>
-        <Chip symbol="calendar" label={t('calendar.monthButton')} onPress={() => router.push('/workout/calendar' as Href)} />
+        <Chip symbol="calendar" label={t('calendar.monthButton')} onPress={() => router.push('/workout/schedule?view=month' as Href)} />
         <Chip symbol="list.bullet.rectangle" label={t('calendar.scheduleButton')} onPress={() => router.push('/workout/schedule' as Href)} />
       </View>
       {meta ? (

@@ -1,8 +1,8 @@
-import { time, workout } from '@aurafit/core';
+import { time } from '@aurafit/core';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { CAPTURE_BUTTON_CLEARANCE } from '@/features/capture/CaptureButton';
 import { useTodayReadiness } from '@/features/coach/useTodayReadiness';
@@ -19,19 +19,21 @@ import {
   useTrainingSets,
   useWorkoutSessions,
 } from '@/features/workout/api';
-import { FixedSportsSection, WeekSection } from '@/features/workout/calendar/components/WeekSection';
+import { WeekSection } from '@/features/workout/calendar/components/WeekSection';
 import { useTrainingCalendar } from '@/features/workout/calendar/useTrainingCalendar';
 import { useCatalogNames } from '@/features/workout/catalog';
 import { ErrorCard, PreviewNote } from '@/features/workout/components/common';
 import { MidnightPrompt, shouldAskAtMidnight } from '@/features/workout/components/MidnightPrompt';
 import { dayLabel } from '@/features/workout/components/PastLogParts';
-import { StaleSessionCard } from '@/features/workout/components/StaleSessionCard';
 import { isStaleInProgress } from '@/features/workout/pastLog';
 import { formatWeekday } from '@/features/workout/format';
 import { adaptSession, pickTodaySession, sampleSession } from '@/features/workout/plan';
 import { displaySessionName } from '@/features/workout/split';
-import { useWorkoutStore } from '@/features/workout/store';
+import { kindForDay, useWorkoutStore } from '@/features/workout/store';
+import { focusTag, useScheduleSuggestion } from '@/features/workout/suggestion';
+import { PlaceSheet } from '@/features/workout/train/components/PlaceSheet';
 import { Train30Card } from '@/features/workout/train/components/Train30Card';
+import { NoticeBell, TrainNoticeSheet } from '@/features/workout/train/components/TrainNotices';
 import { MetricTiles, type SheetKind, type TileData } from '@/features/workout/train/components/MetricTiles';
 import { SetsWeekMini, VolumeMini, WeightCard } from '@/features/workout/train/components/MiniCards';
 import { TodayCard } from '@/features/workout/train/components/TodayCard';
@@ -50,7 +52,6 @@ import {
   GroupedList,
   ListRow,
   Screen,
-  SegmentedControl,
   Skeleton,
   SkeletonText,
   Text,
@@ -58,13 +59,14 @@ import {
   spacing,
 } from '@/ui';
 
-const KINDS: readonly workout.EquipmentProfileKind[] = ['gym', 'home', 'bodyweight'];
-
 /**
- * Tập (WRK-25 / WRK-29, T1b – PO 17/12): the week strip with each day's split comes first and
- * today's card under it holds the session (exercises with sets × reps and load, start, log
- * buttons). Then the compact move card (details open the full move target), where you train today,
- * the fixed weekly sports, muscle recovery, the 30-day tiles and calendar, the small cards and links.
+ * Tập (WRK-25 / WRK-29, T1b – PO 17/12; T1c – PO 19/12): the week strip with each day's split comes
+ * first and today's card under it holds the session: "Bắt đầu tập" on top, then the exercises with
+ * sets × reps and load, then "Đổi buổi hôm nay" and the log buttons. Gym is the default place; the
+ * place pill changes it for today only. A bell in the header holds the notices (a session left open
+ * on an earlier day, the week suggested from the survey) instead of a card on the page. Then the
+ * compact move card, muscle recovery, the 30-day tiles and calendar, the small cards and links. The
+ * fixed weekly sports moved to Lịch tập (L1b).
  */
 export default function TrainScreen() {
   const { t } = useTranslation(['workout', 'coach']);
@@ -91,8 +93,12 @@ export default function TrainScreen() {
   const moveDay = time.compareDates(selectedDay, today) <= 0 ? selectedDay : today;
   const moveIsToday = moveDay === today;
 
-  const kind = useWorkoutStore((s) => s.profileKind);
-  const setKind = useWorkoutStore((s) => s.setProfileKind);
+  // Gym unless changed in Lịch tập › Mặc định; the place pill changes today only (T1c).
+  const defaultKind = useWorkoutStore((s) => s.profileKind);
+  const kind = useWorkoutStore((s) => kindForDay(s, today));
+  const setTodayKind = useWorkoutStore((s) => s.setTodayKind);
+  const [placeOpen, setPlaceOpen] = useState(false);
+  const [noticesOpen, setNoticesOpen] = useState(false);
   const lighter = useWorkoutStore((s) => s.lighter);
   const setLighter = useWorkoutStore((s) => s.setLighter);
   const active = useWorkoutStore((s) => s.active);
@@ -197,6 +203,23 @@ export default function TrainScreen() {
       : staleServer
         ? { id: staleServer.id, localDate: staleServer.localDate, title: null, canResume: false }
         : null;
+  // WRK-33: the week suggested from the survey's days, when there is no program or it differs.
+  const suggestion = useScheduleSuggestion();
+  const offerSuggestion =
+    canSync &&
+    !suggestion.isLoading &&
+    (suggestion.state === 'new' || (suggestion.state === 'differs' && suggestion.surveyDays.length > 0));
+  const scheduleNotice = offerSuggestion
+    ? {
+        isNew: suggestion.state === 'new',
+        days: suggestion.suggestion.days
+          .flatMap((d) =>
+            d.focus ? [`${t(`weekdayShort.${d.dayOfWeek}` as 'weekdayShort.1')} ${t(`calendar.tag.${focusTag(d.focus)}`)}`] : []
+          )
+          .join(' · '),
+      }
+    : null;
+  const noticeCount = (stale ? 1 : 0) + (scheduleNotice ? 1 : 0);
 
   // 30-day tiles (WRK-25 FR-2): value, change vs the 30 days before (BR-4), detail sheet.
   const { stats, weight } = train;
@@ -299,6 +322,8 @@ export default function TrainScreen() {
           onStart={startNow}
           programMeta={programMeta}
           onPickTemplate={() => router.push('/workout/templates')}
+          onChangePlace={() => setPlaceOpen(true)}
+          onChangeDay={() => router.push(`/workout/day-change?date=${today}` as Href)}
           onLogPast={() => router.push('/workout/log-past' as Href)}
           onLogCardio={() => router.push('/health/cardio-log')}
         />
@@ -311,17 +336,16 @@ export default function TrainScreen() {
         title={t('title')}
         bottomInset={CAPTURE_BUTTON_CLEARANCE}
         headerRight={
-          <GlassButton
-            symbol="chart.line.uptrend.xyaxis"
-            accessibilityLabel={t('plan.links.report')}
-            onPress={() => router.push('/progress/strength')}
-          />
+          <View style={{ flexDirection: 'row', gap: spacing.xs }}>
+            <NoticeBell count={noticeCount} onPress={() => setNoticesOpen(true)} />
+            <GlassButton
+              symbol="chart.line.uptrend.xyaxis"
+              accessibilityLabel={t('plan.links.report')}
+              onPress={() => router.push('/progress/strength')}
+            />
+          </View>
         }>
         {!canSync ? <PreviewNote /> : null}
-
-        {stale ? (
-          <StaleSessionCard sessionId={stale.id} localDate={stale.localDate} title={stale.title} canResume={stale.canResume} />
-        ) : null}
 
         {active && stale?.id !== active.id ? (
           <Card style={{ gap: spacing.md }}>
@@ -374,30 +398,7 @@ export default function TrainScreen() {
           </FadeIn>
         ) : null}
 
-        <View style={{ gap: spacing.sm }}>
-          <View className="flex-row items-center justify-between">
-            <Text variant="headline">{t('plan.where')}</Text>
-            <Pressable
-              accessibilityRole="button"
-              hitSlop={12}
-              onPress={() => router.push('/workout/gym')}
-              style={{ minHeight: 44, justifyContent: 'center' }}>
-              <Text variant="subheadline" color="tint">
-                {t('plan.gear')} ›
-              </Text>
-            </Pressable>
-          </View>
-          <SegmentedControl
-            accessibilityLabel={t('plan.where')}
-            options={KINDS.map((k) => ({ value: k, label: t(`equipmentKind.${k}`) }))}
-            value={kind}
-            onChange={setKind}
-          />
-        </View>
-
         {program.isError ? <ErrorCard onRetry={() => void program.refetch()} /> : null}
-
-        <FixedSportsSection calendar={calendar} today={today} />
 
         <RecoveryHero readiness={{ loading: readinessToday.isLoading, score: readiness.score, band: readiness.band }} />
 
@@ -468,6 +469,23 @@ export default function TrainScreen() {
           onNavigate={navigateFromSheet}
         />
       </BottomSheet>
+
+      <TrainNoticeSheet
+        visible={noticesOpen}
+        onClose={() => setNoticesOpen(false)}
+        stale={stale}
+        schedule={scheduleNotice}
+        onOpenSchedule={() => router.push('/workout/schedule' as Href)}
+      />
+
+      <PlaceSheet
+        visible={placeOpen}
+        onClose={() => setPlaceOpen(false)}
+        value={kind}
+        defaultKind={defaultKind}
+        onChange={(k) => setTodayKind(today, k)}
+        onOpenGear={() => router.push('/workout/gym')}
+      />
 
       <MidnightPrompt
         visible={midnightAt !== null}

@@ -436,6 +436,28 @@ export function useSaveSchedule() {
   });
 }
 
+/**
+ * Đổi buổi "Mọi Thứ …" (WRK-33, L1d): moves planned sessions to other weekdays (one update per
+ * target weekday). Changes are from `weekdayChanges`; the one-date change uses day overrides instead.
+ */
+export function useUpdateSessionDays() {
+  const qc = useQueryClient();
+  const { user } = useAuth();
+  return useMutation({
+    mutationFn: async (changes: readonly { id: string; dayOfWeek: number }[]): Promise<void> => {
+      if (!user) throw new Error('not_signed_in');
+      assertSupabase();
+      const byDay = new Map<number, string[]>();
+      for (const c of changes) byDay.set(c.dayOfWeek, [...(byDay.get(c.dayOfWeek) ?? []), c.id]);
+      for (const [day, ids] of byDay) {
+        const { error } = await supabase.from('planned_sessions').update({ day_of_week: day }).in('id', ids);
+        if (error) throw error;
+      }
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ['workout'] }),
+  });
+}
+
 /** Training preferences used by the generator (latest goal + experience level). */
 /**
  * Training goal for program choice. "Giảm mỡ, tăng cơ" (recomp, NUT-17) trains like muscle gain –

@@ -2,6 +2,7 @@
  * WRK-26 FR-8: a session left "in progress" on an earlier day (real data: one from 10/12 still open).
  * Offers "Kết thúc" (ends it at its last logged set) or "Huỷ buổi" on the Train tab instead of
  * letting it run for days. Resume stays possible for the running session on this device.
+ * T1d (PO 19/12): shown in the Train tab's notice sheet (bell) instead of a card on the page.
  */
 import type { time } from '@aurafit/core';
 import { router } from 'expo-router';
@@ -19,12 +20,18 @@ export function StaleSessionCard({
   localDate,
   title,
   canResume,
+  level = 'surface',
+  onClosed,
 }: {
   sessionId: string;
   localDate: time.LocalDate;
   /** Name of the session when known (running session on this device). */
   title: string | null;
   canResume: boolean;
+  /** `nested` inside a sheet. */
+  level?: 'surface' | 'nested';
+  /** After the session was ended or cancelled, or before resuming (closes the sheet). */
+  onClosed?: () => void;
 }) {
   const { t } = useTranslation('workout');
   const [language] = useLanguage();
@@ -34,7 +41,11 @@ export function StaleSessionCard({
     close.mutate(
       { sessionId, status },
       {
-        onSuccess: () => (status === 'completed' ? haptics.success() : haptics.light()),
+        onSuccess: () => {
+          if (status === 'completed') haptics.success();
+          else haptics.light();
+          onClosed?.();
+        },
         onError: () => haptics.error(),
       }
     );
@@ -51,7 +62,7 @@ export function StaleSessionCard({
   };
 
   return (
-    <Card style={styles.card}>
+    <Card level={level} style={styles.card}>
       <View style={styles.row}>
         <SymbolIcon name="exclamationmark.circle" size={20} color="warning" />
         <View style={styles.flex}>
@@ -99,7 +110,10 @@ export function StaleSessionCard({
           variant="plain"
           size="medium"
           block
-          onPress={() => router.push({ pathname: '/workout/[sessionId]', params: { sessionId } })}
+          onPress={() => {
+            onClosed?.();
+            router.push({ pathname: '/workout/[sessionId]', params: { sessionId } });
+          }}
         />
       ) : null}
     </Card>

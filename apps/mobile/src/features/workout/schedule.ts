@@ -126,3 +126,28 @@ export const useScheduleDraft = create<ScheduleDraftState>((setState) => ({
     setState((s) => ({ exercises: [...s.exercises, newPlannedExercise(slug, s.exercises.length + 1)], dirty: true })),
   clear: () => setState({ slotKey: null, exercises: [], dirty: false }),
 }));
+
+/** Training weekdays of a weekday program this week (rest days left out); rotation → []. */
+export function programWeekdays(program: ActiveProgram, today: string): number[] {
+  if (program.scheduleMode === 'rotation') return [];
+  return scheduleSlots(program, today)
+    .filter((s) => s.session && s.dayOfWeek !== null)
+    .map((s) => s.dayOfWeek as number);
+}
+
+/**
+ * WRK-33: whether the suggested week (survey days) should be offered. `new` – no program yet;
+ * `differs` – a weekday program on other days than the survey's; `same` – nothing to offer;
+ * `rotation` – a rotation program has no fixed days, so no suggestion is pushed.
+ */
+export type SuggestionState = 'new' | 'differs' | 'same' | 'rotation';
+
+export function suggestionState(
+  program: ActiveProgram | null,
+  suggestion: Pick<workout.WeekSuggestion, 'weekdays'>,
+  today: string
+): SuggestionState {
+  if (!program) return 'new';
+  if (program.scheduleMode === 'rotation') return 'rotation';
+  return workout.sameWeekdays(programWeekdays(program, today), suggestion.weekdays) ? 'same' : 'differs';
+}

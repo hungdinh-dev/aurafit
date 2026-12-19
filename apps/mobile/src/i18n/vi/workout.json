@@ -355,7 +355,8 @@
     "retry": "Thử lại",
     "preview": "Chế độ xem thử: dữ liệu chỉ lưu tạm trên máy, không gửi lên máy chủ.",
     "back": "Quay lại",
-    "close": "Đóng"
+    "close": "Đóng",
+    "cancel": "Huỷ"
   },
   "weekdayShort": {
     "1": "T2",
@@ -466,7 +467,10 @@
     },
     "quickTitle": "Buổi tập nhanh",
     "ended": "Buổi tập này đã kết thúc.",
-    "viewSummary": "Xem tóm tắt"
+    "viewSummary": "Xem tóm tắt",
+    "training": "Đang tập · {{time}}",
+    "progress": "{{done}}/{{total}} bài · {{setsDone}}/{{setsTotal}} set",
+    "setsDone": "{{status}} set xong"
   },
   "summary": {
     "title": "Xong buổi {{name}}",
@@ -1846,6 +1850,17 @@
           "2": "Lower B (hamstrings)",
           "3": "Upper B"
         }
+      },
+      "ppl_upper_lower": {
+        "name": "Push / Pull / Legs + Upper / Lower",
+        "description": "5 buổi/tuần: Push – Pull – Legs rồi Upper – Lower. Mỗi nhóm cơ vẫn được tập 2 lần/tuần.",
+        "sessions": {
+          "0": "Push",
+          "1": "Pull",
+          "2": "Legs",
+          "3": "Upper",
+          "4": "Lower"
+        }
       }
     }
   },
@@ -1957,7 +1972,9 @@
     },
     "today": {
       "minutes": "~{{value}} phút",
-      "exercises_other": "{{count}} bài"
+      "exercises_other": "{{count}} bài",
+      "placeA11y": "Nơi tập hôm nay: {{place}}. Chạm để đổi riêng hôm nay",
+      "changeDay": "Đổi buổi hôm nay"
     },
     "tile": {
       "workouts": "ngày có tập",
@@ -2117,6 +2134,19 @@
         "note": "Cân xu hướng làm mượt dao động nước, muối trong ngày.",
         "link": "Ghi cân nặng"
       }
+    },
+    "notices": {
+      "title": "Thông báo tập",
+      "bell": "Thông báo tập",
+      "bellCount_other": "Thông báo tập: {{count}} mới",
+      "scheduleNew": "Lịch gợi ý đã sẵn sàng",
+      "scheduleDiffers": "Lịch gợi ý theo ngày bạn chọn khác lịch hiện tại",
+      "view": "Xem",
+      "empty": "Không có thông báo mới."
+    },
+    "place": {
+      "default": "Mặc định",
+      "note": "Chỉ đổi cho hôm nay; các ngày khác vẫn là {{place}}. Đổi mặc định trong Lịch tập."
     }
   },
   "calendar": {
@@ -2430,6 +2460,74 @@
     "increase": "Tăng {{label}}",
     "added": "Đã thêm {{name}}",
     "removeShort": "Bỏ bài",
-    "restDay": "Nghỉ"
+    "restDay": "Nghỉ",
+    "viewLabel": "Xem theo",
+    "viewWeek": "Tuần",
+    "viewMonth": "Tháng",
+    "weekRange": "Tuần {{from}} – {{to}}",
+    "prevWeek": "Tuần trước",
+    "nextWeek": "Tuần sau",
+    "weekHint": "Chạm một ngày để đổi buổi (ví dụ Legs thành Upper), cho nghỉ, dời sang ngày khác hoặc sửa bài và mức tạ.",
+    "sportSub": "{{minutes}} phút",
+    "programSpan": "Giáo án từ {{from}} đến {{to}}.",
+    "defaults": {
+      "title": "Mặc định",
+      "place": "Nơi tập",
+      "missed": "Cách xếp khi lỡ buổi"
+    },
+    "suggest": {
+      "title": "Gợi ý theo ngày bạn chọn khi khảo sát",
+      "titleEdited": "Gợi ý theo ngày bạn chọn",
+      "body_other": "Bạn tập {{days}} ({{count}} buổi/tuần). AuraFit xếp {{plan}}, nghỉ {{rest}}, để mỗi nhóm cơ được tập 2 lần mỗi tuần.",
+      "noDays": "Chưa có ngày tập từ khảo sát: đang gợi ý 3 buổi T2, T4, T6.",
+      "dropped": "Cần ít nhất một ngày nghỉ: {{days}} để nghỉ.",
+      "added": "Một buổi một tuần thì mỗi nhóm cơ chỉ tập 1 lần: AuraFit thêm {{days}}.",
+      "pickDays": "Chọn ngày tập",
+      "changeDays": "Đổi ngày tập",
+      "doneDays": "Xong",
+      "suggested": "Lịch gợi ý",
+      "yourWeek": "Lịch tuần của bạn",
+      "current": "Lịch hiện tại",
+      "restSub": "Ngày hồi phục",
+      "meta_other": "{{count}} bài\n~{{minutes}} phút",
+      "use": "Dùng lịch này",
+      "useNote": "Lịch gợi ý, chưa lưu. Sau khi dùng vẫn sửa được bất cứ lúc nào.",
+      "replaceTitle": "Thay lịch hiện tại?",
+      "replaceBody": "Giáo án mới bắt đầu lại từ tuần 1 trên các ngày đã chọn. Các buổi đã tập vẫn được giữ.",
+      "replace": "Dùng lịch mới",
+      "keep": "Giữ lịch cũ",
+      "titleDefault": "Lịch gợi ý để bắt đầu"
+    },
+    "edit": {
+      "title": "Đổi buổi",
+      "choices": "Buổi của ngày",
+      "cardio": "Cardio",
+      "sub": {
+        "push": "Ngực · vai · tay sau",
+        "pull": "Lưng · xô · tay trước",
+        "legs": "Chân · mông",
+        "upper": "Thân trên",
+        "lower": "Thân dưới",
+        "full": "Toàn thân",
+        "cardio": "Chạy, đạp xe, môn khác",
+        "rest": "Hồi phục"
+      },
+      "noteSame": "Buổi gốc của ngày này.",
+      "noteRestDay": "Ngày nghỉ theo lịch.",
+      "noteCardio": "Bước sau chọn môn, thời gian và cách xếp buổi tập của ngày này.",
+      "noteRest": "{{current}} dời sang ngày tập kế tiếp; các buổi sau lùi một ngày tập.",
+      "noteSwap": "{{split}} đã có {{day}}: {{day}} sẽ tập {{current}}, để mỗi nhóm cơ vẫn đủ 2 lần/tuần.",
+      "noteMove": "Dời {{split}} từ {{day}} sang ngày này; {{day}} thành ngày nghỉ.",
+      "rotationNote": "Giáo án xoay vòng không cố định thứ: chỉ đổi được sang nghỉ hoặc cardio.",
+      "applyTo": "Áp dụng cho",
+      "once": "Chỉ ngày này",
+      "always": "Mọi {{weekday}}",
+      "moveDay": "Dời buổi sang ngày khác",
+      "exercises": "Sửa bài và mức tạ",
+      "save": "Lưu",
+      "next": "Tiếp tục",
+      "saved": "Đã đổi buổi",
+      "error": "Chưa lưu được. Thử lại."
+    }
   }
 }

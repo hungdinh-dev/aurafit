@@ -8,6 +8,7 @@ import {
   WORKOUT_STORE_KEY,
   WORKOUT_STORE_VERSION,
   createWorkoutStore,
+  kindForDay,
   type ActiveSession,
   type FinishedSession,
 } from '../store';
@@ -99,7 +100,7 @@ describe('workout store persistence (A7)', () => {
 
     const raw = JSON.parse(map.get(WORKOUT_STORE_KEY)!) as { state: Record<string, unknown>; version: number };
     expect(raw.version).toBe(WORKOUT_STORE_VERSION);
-    expect(Object.keys(raw.state).sort()).toEqual(['active', 'finished', 'localHistory', 'localInventory', 'profileKind', 'rest']);
+    expect(Object.keys(raw.state).sort()).toEqual(['active', 'finished', 'localHistory', 'localInventory', 'profileKind', 'rest', 'todayKind']);
     expect(createWorkoutStore(storage).getState().lighter).toBe(false);
   });
 
@@ -225,5 +226,26 @@ describe('workout store – summary (screen 65)', () => {
     expect(store.getState().finished).toEqual([]);
     expect(store.getState().active?.id).toBe('local-abc');
     expect(store.getState().profileKind).toBe('home');
+  });
+});
+
+describe('place for one day (T1c)', () => {
+  it('uses the one-day choice only on its date and drops it when set back to the default', () => {
+    const { storage, map } = memoryStorage();
+    const store = createWorkoutStore(storage);
+    expect(kindForDay(store.getState(), '2026-12-19')).toBe('gym');
+    store.getState().setTodayKind('2026-12-19', 'home');
+    expect(kindForDay(store.getState(), '2026-12-19')).toBe('home');
+    expect(kindForDay(store.getState(), '2026-12-20')).toBe('gym');
+    expect(JSON.parse(map.get(WORKOUT_STORE_KEY)!).state.todayKind).toEqual({ date: '2026-12-19', kind: 'home' });
+    store.getState().setTodayKind('2026-12-19', 'gym');
+    expect(store.getState().todayKind).toBeNull();
+  });
+
+  it('restores a stored choice and ignores a broken one', () => {
+    const ok = createWorkoutStore(memoryStorage(stored({ todayKind: { date: '2026-12-19', kind: 'bodyweight' } })).storage);
+    expect(ok.getState().todayKind).toEqual({ date: '2026-12-19', kind: 'bodyweight' });
+    const bad = createWorkoutStore(memoryStorage(stored({ todayKind: { date: 5, kind: 'pool' } })).storage);
+    expect(bad.getState().todayKind).toBeNull();
   });
 });

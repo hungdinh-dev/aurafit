@@ -360,7 +360,8 @@
     "retry": "Retry",
     "preview": "Preview mode: data stays on this device and is not sent to the server.",
     "back": "Back",
-    "close": "Close"
+    "close": "Close",
+    "cancel": "Cancel"
   },
   "weekdayShort": {
     "1": "Mon",
@@ -472,7 +473,10 @@
     },
     "quickTitle": "Quick workout",
     "ended": "This workout has ended.",
-    "viewSummary": "View summary"
+    "viewSummary": "View summary",
+    "training": "Training · {{time}}",
+    "progress": "{{done}}/{{total}} exercises · {{setsDone}}/{{setsTotal}} sets",
+    "setsDone": "{{status}} sets done"
   },
   "summary": {
     "title": "{{name}} done",
@@ -1859,6 +1863,17 @@
           "2": "Lower B (hamstrings)",
           "3": "Upper B"
         }
+      },
+      "ppl_upper_lower": {
+        "name": "Push / Pull / Legs + Upper / Lower",
+        "description": "5 days a week: Push – Pull – Legs, then Upper – Lower. Every muscle is still trained 2×/week.",
+        "sessions": {
+          "0": "Push",
+          "1": "Pull",
+          "2": "Legs",
+          "3": "Upper",
+          "4": "Lower"
+        }
       }
     }
   },
@@ -1973,7 +1988,9 @@
     "today": {
       "minutes": "~{{value}} min",
       "exercises_one": "{{count}} exercise",
-      "exercises_other": "{{count}} exercises"
+      "exercises_other": "{{count}} exercises",
+      "placeA11y": "Training place today: {{place}}. Tap to change it for today only",
+      "changeDay": "Change today"
     },
     "tile": {
       "workouts": "days trained",
@@ -2140,6 +2157,20 @@
         "note": "Trend weight smooths out daily water and salt swings.",
         "link": "Log weight"
       }
+    },
+    "notices": {
+      "title": "Training notices",
+      "bell": "Training notices",
+      "bellCount_one": "Training notices: {{count}} new",
+      "bellCount_other": "Training notices: {{count}} new",
+      "scheduleNew": "Your suggested schedule is ready",
+      "scheduleDiffers": "The schedule for the days you chose differs from your current one",
+      "view": "View",
+      "empty": "No new notices."
+    },
+    "place": {
+      "default": "Default",
+      "note": "For today only; other days stay {{place}}. Change the default in Schedule."
     }
   },
   "calendar": {
@@ -2456,6 +2487,76 @@
     "increase": "Increase {{label}}",
     "added": "Added {{name}}",
     "removeShort": "Remove",
-    "restDay": "Rest"
+    "restDay": "Rest",
+    "viewLabel": "View by",
+    "viewWeek": "Week",
+    "viewMonth": "Month",
+    "weekRange": "Week {{from}} – {{to}}",
+    "prevWeek": "Previous week",
+    "nextWeek": "Next week",
+    "weekHint": "Tap a day to change its session (e.g. Legs to Upper), rest, move it to another day or edit exercises and loads.",
+    "sportSub": "{{minutes}} min",
+    "programSpan": "Program from {{from}} to {{to}}.",
+    "defaults": {
+      "title": "Defaults",
+      "place": "Training place",
+      "missed": "When a session is missed"
+    },
+    "suggest": {
+      "title": "Suggested from the days you chose in the survey",
+      "titleEdited": "Suggested from the days you chose",
+      "body_one": "You train {{days}} ({{count}} day a week). AuraFit lays {{plan}}, rest {{rest}}.",
+      "body_other": "You train {{days}} ({{count}} days a week). AuraFit lays {{plan}}, rest {{rest}}, so every muscle is trained twice a week.",
+      "noDays": "No training days from the survey yet: suggesting 3 days, Mon, Wed, Fri.",
+      "dropped": "You need at least one rest day: {{days}} is a rest day.",
+      "added": "With one session a week each muscle is trained once: AuraFit adds {{days}}.",
+      "pickDays": "Pick training days",
+      "changeDays": "Change days",
+      "doneDays": "Done",
+      "suggested": "Suggested schedule",
+      "yourWeek": "Your week",
+      "current": "Current schedule",
+      "restSub": "Recovery day",
+      "meta_one": "{{count}} exercise\n~{{minutes}} min",
+      "meta_other": "{{count}} exercises\n~{{minutes}} min",
+      "use": "Use this schedule",
+      "useNote": "Suggested, not saved yet. You can change it any time after.",
+      "replaceTitle": "Replace your current schedule?",
+      "replaceBody": "The new program starts again at week 1 on the chosen days. Sessions you trained are kept.",
+      "replace": "Use the new one",
+      "keep": "Keep the old one",
+      "titleDefault": "A schedule to start with"
+    },
+    "edit": {
+      "title": "Change session",
+      "choices": "Session of the day",
+      "cardio": "Cardio",
+      "sub": {
+        "push": "Chest · shoulders · triceps",
+        "pull": "Back · lats · biceps",
+        "legs": "Legs · glutes",
+        "upper": "Upper body",
+        "lower": "Lower body",
+        "full": "Full body",
+        "cardio": "Run, ride, another sport",
+        "rest": "Recovery"
+      },
+      "noteSame": "This day's planned session.",
+      "noteRestDay": "A rest day in the plan.",
+      "noteCardio": "Next, pick the sport, the time and what happens to this day's session.",
+      "noteRest": "{{current}} moves to the next training day; later sessions move one training day.",
+      "noteSwap": "{{split}} is on {{day}}: {{day}} becomes {{current}}, so every muscle still gets twice a week.",
+      "noteMove": "{{split}} moves from {{day}} to this day; {{day}} becomes a rest day.",
+      "rotationNote": "A rotation program has no fixed weekdays: only rest or cardio can be chosen.",
+      "applyTo": "Apply to",
+      "once": "This day only",
+      "always": "Every {{weekday}}",
+      "moveDay": "Move the session to another day",
+      "exercises": "Edit exercises and loads",
+      "save": "Save",
+      "next": "Continue",
+      "saved": "Session changed",
+      "error": "Couldn't save. Try again."
+    }
   }
 }

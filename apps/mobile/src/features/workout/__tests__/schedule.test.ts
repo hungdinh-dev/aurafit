@@ -6,7 +6,16 @@ import vi from '@/i18n/vi/workout.json';
 import type { ActiveProgram, PlanSession } from '../api';
 import { EXERCISE_NAMES_EN } from '../exerciseNamesEn';
 import { LIBRARY_EQUIPMENT, countBy, exercisesInGroup, filterExercises } from '../library';
-import { moveItem, newPlannedExercise, scheduleSlots, slotOfSession, slotTargets, useScheduleDraft } from '../schedule';
+import {
+  moveItem,
+  newPlannedExercise,
+  programWeekdays,
+  scheduleSlots,
+  slotOfSession,
+  slotTargets,
+  suggestionState,
+  useScheduleDraft,
+} from '../schedule';
 import { displaySessionName, splitTag } from '../split';
 
 const ex = (slug: string): workout.PlannedExercise => newPlannedExercise(slug, 1);
@@ -151,5 +160,16 @@ describe('exercise library (WRK-32)', () => {
 
   it('has a chip for every equipment the library uses', () => {
     expect(Object.keys(countBy('equipment')).every((k) => (LIBRARY_EQUIPMENT as readonly string[]).includes(k))).toBe(true);
+  });
+});
+
+describe('suggested week vs program (WRK-33)', () => {
+  it('reads the program weekdays and compares them with the suggestion', () => {
+    expect(programWeekdays(weekday, '2026-11-17')).toEqual([1, 4]);
+    expect(suggestionState(null, { weekdays: [1, 4] }, '2026-11-17')).toBe('new');
+    expect(suggestionState(weekday, { weekdays: [4, 1] }, '2026-11-17')).toBe('same');
+    expect(suggestionState(weekday, { weekdays: [1, 2, 3, 5, 6] }, '2026-11-17')).toBe('differs');
+    expect(suggestionState({ ...weekday, scheduleMode: 'rotation' }, { weekdays: [1] }, '2026-11-17')).toBe('rotation');
+    expect(programWeekdays({ ...weekday, scheduleMode: 'rotation' }, '2026-11-17')).toEqual([]);
   });
 });

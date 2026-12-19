@@ -3,6 +3,9 @@
  * time / exercises / place, readiness advice, start button and the program line. Moved out of the
  * route file unchanged in behaviour; the readiness score itself now sits in the recovery hero.
  * Under the start button: "Ghi buổi đã tập" (WRK-26) and "Ghi cardio" (HLT-09).
+ * T1c (PO 19/12, inside the week strip's day card): "Bắt đầu tập" comes right under the meta pills
+ * and before the exercise list; the place pill changes where you train today only; the small
+ * buttons under the list are "Đổi buổi hôm nay", "Ghi buổi đã tập" and "Ghi cardio".
  */
 import { workout } from '@aurafit/core';
 import { useTranslation } from 'react-i18next';
@@ -10,7 +13,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { useCatalogNames } from '@/features/workout/catalog';
 import { PlanExerciseList } from '@/features/workout/components/PlanExerciseList';
-import { Button, Card, Chip, FadeIn, Skeleton, SkeletonCard, SkeletonText, SymbolIcon, Text, radii, spacing, useTheme, type SFSymbol } from '@/ui';
+import { Button, Card, Chip, FadeIn, PressScale, Skeleton, SkeletonCard, SkeletonText, SymbolIcon, Text, radii, spacing, useTheme, type SFSymbol } from '@/ui';
 
 /** Muscles named under the session title ("Ngực · Vai · Tay sau"). */
 const MAX_MUSCLES = 4;
@@ -45,6 +48,10 @@ export interface TodayCardProps {
    */
   bare?: boolean;
   showTitle?: boolean;
+  /** T1c: the place pill opens "where you train today" (today only). */
+  onChangePlace?: () => void;
+  /** T1c: "Đổi buổi hôm nay" (day change, screen 69). */
+  onChangeDay?: () => void;
 }
 
 export function TodayCard(p: TodayCardProps) {
@@ -61,6 +68,55 @@ export function TodayCard(p: TodayCardProps) {
   ];
 
   const Wrap = p.bare ? View : Card;
+  // T1c: inside the day card the start button comes before the exercise list.
+  const startFirst = !!p.bare;
+  const list = (
+    <View style={styles.block}>
+      {p.isRestDay ? null : <PlanExerciseList exercises={p.exercises} />}
+      {p.replacedCount > 0 ? (
+        <Text variant="footnote" color="secondary">
+          {t('plan.replaced', { count: p.replacedCount })}
+        </Text>
+      ) : null}
+    </View>
+  );
+  const start = (
+    <>
+      {p.startError ? (
+        <Text variant="footnote" color="destructive">
+          {t('plan.startError')}
+        </Text>
+      ) : null}
+      <Button
+        title={p.isRestDay ? t('plan.trainAnyway') : t('start')}
+        symbol={startFirst ? 'play.fill' : 'figure.strengthtraining.traditional'}
+        variant={p.isRestDay ? 'tinted' : 'filled'}
+        loading={p.starting}
+        disabled={p.startDisabled}
+        onPress={p.onStart}
+      />
+    </>
+  );
+  const actions = [
+    p.onChangeDay ? { key: 'day', title: t('train.today.changeDay'), onPress: p.onChangeDay } : null,
+    p.onLogPast ? { key: 'past', title: t('pastLog.entry.logPast'), onPress: p.onLogPast } : null,
+    p.onLogCardio ? { key: 'cardio', title: t('pastLog.entry.logCardio'), onPress: p.onLogCardio } : null,
+  ].filter((a): a is { key: string; title: string; onPress: () => void } => a !== null);
+  const secondary =
+    actions.length === 0 ? null : startFirst ? (
+      <View style={styles.links}>
+        {actions.map((a) => (
+          <Button key={a.key} title={a.title} variant="gray" size="small" onPress={a.onPress} />
+        ))}
+      </View>
+    ) : (
+      <View style={styles.secondary}>
+        {actions.map((a) => (
+          <Button key={a.key} title={a.title} variant="gray" size="medium" block style={styles.flex} onPress={a.onPress} />
+        ))}
+      </View>
+    );
+
   return (
     <Wrap style={styles.card}>
       {p.bare ? null : (
@@ -78,19 +134,29 @@ export function TodayCard(p: TodayCardProps) {
             </Text>
           ) : null}
           <View style={styles.meta}>
-            {meta.map((m) => (
-              <View key={m.key} style={[styles.pill, { backgroundColor: colors.fill }]}>
-                <SymbolIcon name={m.symbol} size={15} color="label" />
-                <Text variant="footnote">{m.label}</Text>
-              </View>
-            ))}
+            {meta.map((m) =>
+              m.key === 'place' && p.onChangePlace ? (
+                <PressScale
+                  key={m.key}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('train.today.placeA11y', { place: m.label })}
+                  onPress={p.onChangePlace}
+                  style={[styles.pill, { backgroundColor: colors.tintSoft }]}>
+                  <SymbolIcon name={m.symbol} size={15} color="tint" />
+                  <Text variant="footnote" color="tint">
+                    {m.label}
+                  </Text>
+                  <SymbolIcon name="chevron.down" size={12} color="tint" />
+                </PressScale>
+              ) : (
+                <View key={m.key} style={[styles.pill, { backgroundColor: colors.fill }]}>
+                  <SymbolIcon name={m.symbol} size={15} color="label" />
+                  <Text variant="footnote">{m.label}</Text>
+                </View>
+              )
+            )}
           </View>
-          {p.isRestDay ? null : <PlanExerciseList exercises={p.exercises} />}
-          {p.replacedCount > 0 ? (
-            <Text variant="footnote" color="secondary">
-              {t('plan.replaced', { count: p.replacedCount })}
-            </Text>
-          ) : null}
+          {startFirst ? null : list}
         </View>
       ) : null}
 
@@ -119,45 +185,11 @@ export function TodayCard(p: TodayCardProps) {
         </FadeIn>
       ) : null}
 
-      {p.startError ? (
-        <Text variant="footnote" color="destructive">
-          {t('plan.startError')}
-        </Text>
-      ) : null}
+      {start}
 
-      <Button
-        title={p.isRestDay ? t('plan.trainAnyway') : t('start')}
-        symbol="figure.strengthtraining.traditional"
-        variant={p.isRestDay ? 'tinted' : 'filled'}
-        loading={p.starting}
-        disabled={p.startDisabled}
-        onPress={p.onStart}
-      />
+      {startFirst && p.showSession ? list : null}
 
-      {p.onLogPast || p.onLogCardio ? (
-        <View style={styles.secondary}>
-          {p.onLogPast ? (
-            <Button
-              title={t('pastLog.entry.logPast')}
-              variant="gray"
-              size="medium"
-              block
-              style={styles.flex}
-              onPress={p.onLogPast}
-            />
-          ) : null}
-          {p.onLogCardio ? (
-            <Button
-              title={t('pastLog.entry.logCardio')}
-              variant="gray"
-              size="medium"
-              block
-              style={styles.flex}
-              onPress={p.onLogCardio}
-            />
-          ) : null}
-        </View>
-      ) : null}
+      {secondary}
 
       {p.programMeta ? (
         <Text variant="footnote" color="secondary">
@@ -210,6 +242,7 @@ const styles = StyleSheet.create({
   pill: { height: 30, borderRadius: 15, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 6 },
   advice: { gap: spacing.sm },
   secondary: { flexDirection: 'row', gap: spacing.sm },
+  links: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   /** Two buttons share the row: tighter padding than a lone medium button, no icon, so the labels fit. */
   flex: { flex: 1, minWidth: 0, paddingHorizontal: spacing.sm },
 });

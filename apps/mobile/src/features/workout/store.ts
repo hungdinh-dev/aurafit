@@ -50,6 +50,17 @@ export interface FinishedSession extends SessionReflection {
   exercises: { slug: string; plannedSets: number; sets: workout.SetLog[] }[];
 }
 
+/** A place chosen for one local date. */
+export interface DayKind {
+  date: string;
+  kind: workout.EquipmentProfileKind;
+}
+
+/** Place used on `date`: the one-day choice when it is for that date, else the default. */
+export function kindForDay(s: Pick<WorkoutState, 'profileKind' | 'todayKind'>, date: string): workout.EquipmentProfileKind {
+  return s.todayKind && s.todayKind.date === date ? s.todayKind.kind : s.profileKind;
+}
+
 export interface RestState {
   /** Epoch ms when the rest ends. */
   endsAt: number;
@@ -63,8 +74,10 @@ export interface RestState {
 export interface WorkoutState {
   active: ActiveSession | null;
   rest: RestState | null;
-  /** Equipment profile picked on the Train tab (WRK-02). */
+  /** Default place / equipment profile (WRK-02); gym unless changed in Lịch tập › Mặc định. */
   profileKind: workout.EquipmentProfileKind;
+  /** T1c: a place chosen for one day only ("Phòng gym ▾" on the Train tab); other days use the default. */
+  todayKind: DayKind | null;
   /** Readiness "lighter session" accepted for today's session. */
   lighter: boolean;
   /** Sets logged without an account (preview) – feeds recovery / volume locally. */
@@ -84,6 +97,8 @@ export interface WorkoutState {
   updateFinished: (id: string, patch: Partial<SessionReflection>) => void;
   setRest: (rest: RestState | null) => void;
   setProfileKind: (kind: workout.EquipmentProfileKind) => void;
+  /** Place for `date` only; the default (or null) clears it. */
+  setTodayKind: (date: string, kind: workout.EquipmentProfileKind | null) => void;
   setLighter: (lighter: boolean) => void;
   pushLocalHistory: (sets: readonly workout.SetLog[]) => void;
   removeLocalHistory: (predicate: (set: workout.SetLog) => boolean) => void;
@@ -96,12 +111,12 @@ export interface WorkoutState {
 
 export type PersistedWorkout = Pick<
   WorkoutState,
-  'active' | 'rest' | 'profileKind' | 'localHistory' | 'localInventory' | 'finished'
+  'active' | 'rest' | 'profileKind' | 'todayKind' | 'localHistory' | 'localInventory' | 'finished'
 >;
 
 export const WORKOUT_STORE_KEY = 'aurafit.workout';
 /** Bump with a step in `migrateWorkout` whenever the persisted shape changes. */
-export const WORKOUT_STORE_VERSION = 2;
+export const WORKOUT_STORE_VERSION = 3;
 /** Preview-mode sets kept on the device: covers recovery (8 d) and the Train tab (14 d), bounded in size. */
 export const LOCAL_HISTORY_DAYS = 35;
 export const LOCAL_HISTORY_MAX = 400;
@@ -176,6 +191,7 @@ export function partializeWorkout(s: WorkoutState, now = Date.now()): PersistedW
     active: s.active,
     rest: s.active ? s.rest : null,
     profileKind: s.profileKind,
+    todayKind: s.todayKind,
     localHistory: pruneLocalHistory(s.localHistory, now),
     localInventory: s.localInventory,
     finished: pruneFinished(s.finished, now),
@@ -195,6 +211,11 @@ export function sanitizePersisted(value: unknown, now = Date.now()): Partial<Per
   if (typeof value.profileKind === 'string' && (PROFILE_KINDS as readonly string[]).includes(value.profileKind)) {
     out.profileKind = value.profileKind as workout.EquipmentProfileKind;
   }
+  const tk = value.todayKind;
+  out.todayKind =
+    isRecord(tk) && typeof tk.date === 'string' && (PROFILE_KINDS as readonly unknown[]).includes(tk.kind)
+      ? { date: tk.date, kind: tk.kind as workout.EquipmentProfileKind }
+      : null;
   if (Array.isArray(value.localHistory)) {
     out.localHistory = pruneLocalHistory(value.localHistory.filter(isSetLog), now);
   }
@@ -221,6 +242,7 @@ export function sanitizePersisted(value: unknown, now = Date.now()): Partial<Per
  * Upgrades a stored value written by an older `WORKOUT_STORE_VERSION`. Version 0 never existed
  * (the store was memory-only before A7). Steps:
  * - 1 → 2: `finished` (workout summary) added; a missing list restores as `[]` in `sanitizePersisted`.
+ * - 2 → 3: `todayKind` (place for one day, T1c) added; a missing value restores as `null`.
  */
 export function migrateWorkout(persisted: unknown, _fromVersion: number): PersistedWorkout {
   return persisted as PersistedWorkout;
@@ -242,6 +264,7 @@ export function createWorkoutStore(storage: StateStorage = kvStateStorage) {
         active: null,
         rest: null,
         profileKind: 'gym',
+        todayKind: null,
         lighter: false,
         localHistory: [],
         localInventory: {},
@@ -263,6 +286,8 @@ export function createWorkoutStore(storage: StateStorage = kvStateStorage) {
           set((s) => ({ finished: s.finished.map((f) => (f.id === id ? { ...f, ...patch } : f)) })),
         setRest: (rest) => set({ rest }),
         setProfileKind: (profileKind) => set({ profileKind }),
+        setTodayKind: (date, kind) =>
+          set((s) => ({ todayKind: kind === null || kind === s.profileKind ? null : { date, kind } })),
         setLighter: (lighter) => set({ lighter }),
         pushLocalHistory: (sets) => set((s) => ({ localHistory: [...s.localHistory, ...sets] })),
         removeLocalHistory: (predicate) => set((s) => ({ localHistory: s.localHistory.filter((x) => !predicate(x)) })),

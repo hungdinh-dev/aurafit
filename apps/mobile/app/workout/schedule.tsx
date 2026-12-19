@@ -1,117 +1,244 @@
-import { workout } from '@aurafit/core';
-import { router, type Href } from 'expo-router';
-import { useMemo } from 'react';
+import { time, workout } from '@aurafit/core';
+import { router, useLocalSearchParams, type Href } from 'expo-router';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { todayLocal, useActiveProgram, useCanSync } from '@/features/workout/api';
-import { DayPill } from '@/features/workout/calendar/components/DayCell';
-import { sessionTotals } from '@/features/workout/calendar/model';
-import { useCalendarPalette, useDayLabels, type DayVisual } from '@/features/workout/calendar/useDayLabels';
-import { EmptyCard, ErrorCard, PreviewNote, PushedHeader } from '@/features/workout/components/common';
+import {
+  todayLocal,
+  useActiveProgram,
+  useCanSync,
+  useCreateProgram,
+  useGymProfile,
+  useTrainingPrefs,
+} from '@/features/workout/api';
+import { useCatalogNames } from '@/features/workout/catalog';
+import { DayEditSheet } from '@/features/workout/calendar/components/DayEditSheet';
+import { MonthSection } from '@/features/workout/calendar/components/MonthSection';
+import { ProgramWeek, SuggestedWeek, SuggestionCard } from '@/features/workout/calendar/components/ScheduleWeekParts';
+import { FixedSportsSection } from '@/features/workout/calendar/components/WeekSection';
+import { useDayLabels } from '@/features/workout/calendar/useDayLabels';
+import { useTrainingCalendar } from '@/features/workout/calendar/useTrainingCalendar';
+import { ErrorCard, PreviewNote, PushedHeader } from '@/features/workout/components/common';
 import { programWeek } from '@/features/workout/plan';
-import { scheduleSlots } from '@/features/workout/schedule';
-import { displaySessionName, splitTag, type SplitTag } from '@/features/workout/split';
-import { Button, GroupedList, ListRow, Screen, SkeletonCard, Text, spacing } from '@/ui';
+import { useWorkoutStore } from '@/features/workout/store';
+import { useScheduleSuggestion } from '@/features/workout/suggestion';
+import { PLACE_KINDS } from '@/features/workout/train/components/PlaceSheet';
+import { Button, GroupedList, ListRow, Screen, SegmentedControl, SkeletonCard, Text, dialog, haptics, spacing } from '@/ui';
 
-const FOCUS_OF: Record<SplitTag, workout.BodyFocus> = {
-  push: 'upper',
-  pull: 'upper',
-  upper: 'upper',
-  legs: 'lower',
-  lower: 'lower',
-  full: 'full',
-};
+type View_ = 'week' | 'month';
 
 /**
- * Lịch tập (WRK-30, screen L1): the program, then each weekday (or rotation session) with its
- * split, session name, exercise count and minutes. A training day opens its editor (L2).
+ * Lịch tập (WRK-30 L1 → WRK-33 L1b / L1c, PO 19/12): "Tuần | Tháng". Week: the schedule suggested
+ * from the survey's training days (2-3-4-6-7 → Push, Pull, Legs, rest, Upper, Lower) with "Đổi ngày
+ * tập" / "Đổi giáo án" and "Dùng lịch này" when it is not the current one; the program's week with
+ * dates (tap a day → L1d "Đổi buổi"); the program row; fixed weekly sports; defaults (place, how a
+ * missed session is handled). Month: the month calendar (screen 71) with the same day sheet.
  */
 export default function ScheduleScreen() {
   const labels = useDayLabels();
-  const { t, weekdayLong } = labels;
-  const palette = useCalendarPalette();
+  const { t, f } = labels;
+  const names = useCatalogNames();
   const canSync = useCanSync();
-  const program = useActiveProgram();
+  const params = useLocalSearchParams<{ view?: string }>();
+  const [view, setView] = useState<View_>(params.view === 'month' ? 'month' : 'week');
   const today = todayLocal();
+  const program = useActiveProgram();
   const p = program.data ?? null;
-  const slots = useMemo(() => (p ? scheduleSlots(p, today) : []), [p, today]);
-  const rotation = p?.scheduleMode === 'rotation';
 
-  const pill = (tag: SplitTag): DayVisual => {
-    const c = palette[FOCUS_OF[tag]];
-    return { tag: t(`calendar.tag.${tag}`), bg: c.soft, fg: c.solid, border: null, dashed: false, sportDot: null };
+  // Suggested week: the survey's days, or days picked here ("Đổi ngày tập").
+  const [pickedDays, setPickedDays] = useState<number[] | null>(null);
+  const [editingDays, setEditingDays] = useState(false);
+  const sugg = useScheduleSuggestion(pickedDays);
+  const offer = sugg.state === 'new' || pickedDays !== null || (sugg.state === 'differs' && sugg.surveyDays.length > 0);
+  const toggleDay = (d: number) => {
+    const base = pickedDays ?? sugg.suggestion.weekdays;
+    const next = base.includes(d) ? base.filter((x) => x !== d) : [...base, d];
+    setPickedDays(workout.normalizeWeekdays(next));
+  };
+
+  // "Dùng lịch này": a weekday program on the suggested days.
+  const defaultKind = useWorkoutStore((s) => s.profileKind);
+  const setDefaultKind = useWorkoutStore((s) => s.setProfileKind);
+  const gym = useGymProfile(defaultKind);
+  const prefs = useTrainingPrefs();
+  const create = useCreateProgram();
+  const applySuggestion = async () => {
+    const s = sugg.suggestion;
+    if (p) {
+      const ok = await dialog.confirm({
+        title: t('schedule.suggest.replaceTitle'),
+        message: t('schedule.suggest.replaceBody'),
+        confirmLabel: t('schedule.suggest.replace'),
+        cancelLabel: t('schedule.suggest.keep'),
+      });
+      if (!ok) return;
+    }
+    const template = workout.getTemplate(s.templateSlug);
+    const generated = workout.generateProgram({
+      goal: prefs.data?.goal ?? 'maintain',
+      level: prefs.data?.level ?? template.level,
+      daysPerWeek: s.weekdays.length,
+      availableEquipment: gym.profile.equipment,
+      templateSlug: s.templateSlug,
+      scheduleMode: 'weekday',
+      weekdays: s.weekdays,
+    });
+    create.mutate(
+      { program: generated, sessionName: (idx) => names.templateSession(s.templateSlug, idx), equipmentProfileId: gym.profile.id },
+      {
+        onSuccess: () => {
+          haptics.success();
+          setPickedDays(null);
+          setEditingDays(false);
+        },
+        onError: () => haptics.error(),
+      }
+    );
+  };
+
+  // The program's week shown (from the program start to its end).
+  const [weekStart, setWeekStart] = useState(() => time.startOfWeek(today));
+  const calendar = useTrainingCalendar(weekStart, time.addDays(weekStart, 6), today);
+  const end = p ? workout.programEnd(p) : null;
+  const canPrev = !!p && time.addDays(weekStart, -1) >= time.startOfWeek(p.startedOn);
+  const canNext = !!end && time.addDays(weekStart, 7) <= end;
+  const [editDate, setEditDate] = useState<string | null>(null);
+
+  const chooseDefaultPlace = async () => {
+    const kind = await dialog.choose({
+      title: t('schedule.defaults.place'),
+      options: PLACE_KINDS.map((k) => ({ label: t(`equipmentKind.${k}`), value: k })),
+      cancelLabel: t('state.cancel'),
+    });
+    if (kind) {
+      haptics.selection();
+      setDefaultKind(kind);
+    }
   };
 
   return (
-    <Screen title={t('schedule.title')}>
-      <PushedHeader />
-      {!canSync ? <PreviewNote text={t('schedule.preview')} /> : null}
-      <Text variant="subheadline" color="secondary" style={styles.intro}>
-        {t('schedule.intro')}
-      </Text>
+    <>
+      <Screen title={t('schedule.title')}>
+        <PushedHeader />
+        {!canSync ? <PreviewNote text={t('schedule.preview')} /> : null}
+        <SegmentedControl
+          accessibilityLabel={t('schedule.viewLabel')}
+          options={[
+            { value: 'week', label: t('schedule.viewWeek') },
+            { value: 'month', label: t('schedule.viewMonth') },
+          ]}
+          value={view}
+          onChange={setView}
+        />
 
-      {program.isError ? <ErrorCard onRetry={() => void program.refetch()} /> : null}
+        {program.isError ? <ErrorCard onRetry={() => void program.refetch()} /> : null}
 
-      {program.isLoading ? (
-        <SkeletonCard />
-      ) : !p ? (
-        <EmptyCard symbol="calendar" title={t('schedule.noProgram')} body={t('schedule.noProgramBody')}>
-          <Button title={t('schedule.pick')} size="medium" onPress={() => router.push('/workout/templates')} />
-        </EmptyCard>
-      ) : (
-        <>
-          <GroupedList header={t('schedule.program')}>
-            <ListRow
-              icon="list.bullet.rectangle"
-              title={t(`split.${p.split}`)}
-              subtitle={t('schedule.programRow', {
-                week: programWeek(p.startedOn, today, p.totalWeeks),
-                total: p.totalWeeks,
-              })}
-              accessibilityHint={t('schedule.changeProgram')}
-              onPress={() => router.push('/workout/templates')}
+        {view === 'month' ? (
+          <MonthSection today={today} onEditDay={setEditDate} />
+        ) : program.isLoading || sugg.isLoading ? (
+          <SkeletonCard />
+        ) : (
+          <>
+            <SuggestionCard
+              suggestion={sugg.suggestion}
+              fromSurvey={pickedDays === null && sugg.surveyDays.length > 0}
+              editing={editingDays}
+              onToggleEditing={() => setEditingDays((v) => !v)}
+              onToggleDay={toggleDay}
+              onOpenTemplates={() => router.push('/workout/templates')}
             />
-          </GroupedList>
 
-          <GroupedList
-            header={rotation ? t('schedule.rotation') : t('schedule.week')}
-            footer={rotation ? t('schedule.rotationFooter') : t('schedule.weekFooter')}>
-            {slots.map((slot) => {
-              const s = slot.session;
-              const title = rotation ? (s ? displaySessionName(s.name) : '') : weekdayLong(dowDate(slot.dayOfWeek ?? 1));
-              if (!s) {
-                return <ListRow key={slot.key} title={title} subtitle={t('schedule.restDay')} chevron={false} />;
-              }
-              const totals = sessionTotals(s);
-              const tag = splitTag(s, p.split);
-              const meta = t('schedule.dayMeta', { count: totals.exercises, minutes: totals.minutes });
-              return (
-                <ListRow
-                  key={slot.key}
-                  title={title}
-                  subtitle={rotation ? meta : `${displaySessionName(s.name)} · ${meta}`}
-                  trailing={
-                    <View style={styles.pill}>
-                      <DayPill v={pill(tag)} width={46} />
-                    </View>
-                  }
-                  onPress={() => router.push(`/workout/schedule-day?session=${s.id}` as Href)}
+            {offer ? (
+              <View style={styles.block}>
+                <Text variant="title" accessibilityRole="header">
+                  {p ? t('schedule.suggest.suggested') : t('schedule.suggest.yourWeek')}
+                </Text>
+                <SuggestedWeek suggestion={sugg.suggestion} />
+                {create.isError ? (
+                  <Text variant="footnote" color="destructive">
+                    {t('templates.createError')}
+                  </Text>
+                ) : null}
+                <Button
+                  title={t('schedule.suggest.use')}
+                  symbol="checkmark.circle.fill"
+                  loading={create.isPending}
+                  disabled={!canSync}
+                  onPress={() => void applySuggestion()}
                 />
-              );
-            })}
-          </GroupedList>
-        </>
-      )}
-    </Screen>
+                <Text variant="footnote" color="secondary" align="center">
+                  {t('schedule.suggest.useNote')}
+                </Text>
+              </View>
+            ) : null}
+
+            {p ? (
+              <View style={styles.block}>
+                {offer ? (
+                  <Text variant="title" accessibilityRole="header">
+                    {t('schedule.suggest.current')}
+                  </Text>
+                ) : null}
+                <ProgramWeek
+                  weekStart={weekStart}
+                  today={today}
+                  calendar={calendar}
+                  canPrev={canPrev}
+                  canNext={canNext}
+                  onPrev={() => setWeekStart(time.addDays(weekStart, -7))}
+                  onNext={() => setWeekStart(time.addDays(weekStart, 7))}
+                  onEdit={setEditDate}
+                />
+              </View>
+            ) : null}
+
+            {p ? (
+              <GroupedList header={t('schedule.program')}>
+                <ListRow
+                  icon="list.bullet.rectangle"
+                  title={t(`split.${p.split}`)}
+                  subtitle={t('schedule.programRow', {
+                    week: programWeek(p.startedOn, today, p.totalWeeks),
+                    total: p.totalWeeks,
+                  })}
+                  accessibilityHint={t('schedule.changeProgram')}
+                  onPress={() => router.push('/workout/templates')}
+                />
+              </GroupedList>
+            ) : null}
+
+            <FixedSportsSection calendar={calendar} today={today} />
+
+            <GroupedList header={t('schedule.defaults.title')}>
+              <ListRow
+                icon="dumbbell"
+                title={t('schedule.defaults.place')}
+                value={t(`equipmentKind.${defaultKind}`)}
+                onPress={() => void chooseDefaultPlace()}
+              />
+              <ListRow
+                icon="arrow.triangle.2.circlepath"
+                title={t('schedule.defaults.missed')}
+                value={p ? t(`templates.mode.${p.scheduleMode}`) : t('templates.mode.weekday')}
+                accessibilityHint={t('schedule.changeProgram')}
+                onPress={() => router.push('/workout/templates')}
+              />
+              <ListRow icon="dumbbell" title={t('plan.gear')} onPress={() => router.push('/workout/gym' as Href)} />
+            </GroupedList>
+            {p ? (
+              <Text variant="footnote" color="secondary" style={styles.footnote}>
+                {t('schedule.programSpan', { from: f.dayMonth(p.startedOn), to: f.dayMonth(end!) })}
+              </Text>
+            ) : null}
+          </>
+        )}
+      </Screen>
+      <DayEditSheet date={editDate} onClose={() => setEditDate(null)} today={today} />
+    </>
   );
 }
 
-/** A date with this ISO weekday (2024-01-01 was a Monday), for the weekday name. */
-function dowDate(dayOfWeek: number): string {
-  return `2024-01-0${dayOfWeek}`;
-}
-
 const styles = StyleSheet.create({
-  intro: { paddingHorizontal: spacing.xs },
-  pill: { marginRight: spacing.xs },
+  block: { gap: spacing.sm },
+  footnote: { paddingHorizontal: spacing.xs },
 });
