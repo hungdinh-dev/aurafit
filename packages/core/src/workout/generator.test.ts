@@ -21,7 +21,7 @@ describe('template choice (WRK-03 split by days)', () => {
     expect(chooseTemplate({ daysPerWeek: 3, availableEquipment: GYM })).toBe('full_body_ab');
     expect(chooseTemplate({ daysPerWeek: 4, availableEquipment: GYM })).toBe('upper_lower');
     expect(chooseTemplate({ daysPerWeek: 4, availableEquipment: GYM, priorityGroups: ['glutes'] })).toBe('women_lower_focus');
-    expect(chooseTemplate({ daysPerWeek: 5, availableEquipment: GYM })).toBe('push_pull_legs');
+    expect(chooseTemplate({ daysPerWeek: 5, availableEquipment: GYM })).toBe('ppl_upper_lower');
     expect(chooseTemplate({ daysPerWeek: 3, availableEquipment: ['dumbbell', 'band'] })).toBe('home_dumbbell_band');
     expect(chooseTemplate({ daysPerWeek: 3, availableEquipment: ['bodyweight', 'pullup_bar'] })).toBe('calisthenics_levels');
     expect(equipmentKindOf(['kettlebell'])).toBe('home');

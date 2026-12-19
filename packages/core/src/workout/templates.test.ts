@@ -16,9 +16,9 @@ function frequency(t: ProgramTemplate, weeks: number, muscles: MuscleCode[]): nu
 }
 
 describe('program templates (WRK-20)', () => {
-  it('has the 7 templates with unique slugs and rotation indexes', () => {
-    expect(PROGRAM_TEMPLATES).toHaveLength(7);
-    expect(new Set(PROGRAM_TEMPLATES.map((t) => t.slug)).size).toBe(7);
+  it('has the 8 templates with unique slugs and rotation indexes', () => {
+    expect(PROGRAM_TEMPLATES).toHaveLength(8);
+    expect(new Set(PROGRAM_TEMPLATES.map((t) => t.slug)).size).toBe(8);
     for (const t of PROGRAM_TEMPLATES) {
       expect(t.sessions.map((s) => s.rotationIndex)).toEqual(t.sessions.map((_, i) => i));
       expect(t.supportedDays).toContain(t.daysPerWeek);

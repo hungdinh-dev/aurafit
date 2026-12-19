@@ -2,7 +2,8 @@
  * WRK-03 – program generator: long-term block (8–12 weeks, deload every 4–6 weeks) built from a
  * WRK-20 template, adapted to level, equipment, session length and priority groups; plus the
  * short-term step `applyProgression` that turns last week's performance into next week's loads.
- * Split by days / week (workout.md): 2–3 → full body, 4 → upper / lower, 5–6 → push / pull / legs.
+ * Split by days / week (workout.md): 2–3 → full body, 4 → upper / lower, 5 → push / pull / legs +
+ * upper / lower (WRK-33), 6 → push / pull / legs.
  */
 import { requireExercise } from './catalog/exercises';
 import { adaptToEquipment, type PlannedExercise } from './backup';
@@ -37,6 +38,11 @@ export interface GeneratorInput {
   /** 8–12, default 8. */
   totalWeeks?: number;
   scheduleMode?: ScheduleMode;
+  /**
+   * Weekday mode: the training weekdays (1 = Mon … 7 = Sun), e.g. the days chosen in the survey
+   * (WRK-33). Used when there is one per session; otherwise the default spread of `defaultWeekdays`.
+   */
+  weekdays?: readonly number[];
 }
 
 export interface GeneratedSession {
@@ -92,6 +98,8 @@ export function chooseTemplate(input: Pick<GeneratorInput, 'daysPerWeek' | 'avai
     const lower = input.priorityGroups?.some((g) => g === 'glutes' || g === 'legs') ?? false;
     return lower ? 'women_lower_focus' : 'upper_lower';
   }
+  // WRK-33: 5 days → Push / Pull / Legs + Upper / Lower (each muscle 2×/week); 6 → PPL twice.
+  if (input.daysPerWeek === 5) return 'ppl_upper_lower';
   return 'push_pull_legs';
 }
 
@@ -165,7 +173,8 @@ export function generateProgram(input: GeneratorInput): GeneratedProgram {
     return { ...s, exercises: fitToDuration(adapted.exercises, sessionMinutes) };
   });
 
-  const weekdays = defaultWeekdays(daysPerWeek);
+  const chosen = [...new Set(input.weekdays ?? [])].filter((d) => Number.isInteger(d) && d >= 1 && d <= 7).sort((a, b) => a - b);
+  const weekdays = chosen.length === daysPerWeek ? chosen : defaultWeekdays(daysPerWeek);
   const weeks: GeneratedWeek[] = [];
   let k = 0;
   for (let weekNo = 1; weekNo <= totalWeeks; weekNo++) {

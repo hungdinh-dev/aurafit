@@ -1,5 +1,5 @@
 /**
- * WRK-20 – the 7 AuraFit template plans (feature-backlog.md §6, EXT-26), written by AuraFit
+ * WRK-20 – the AuraFit template plans (7, plus the 5-day PPL + Upper / Lower of WRK-33) (feature-backlog.md §6, EXT-26), written by AuraFit
  * (not copied from any AGPL source). Shared principles:
  * - every muscle ≥ 2×/week [12]; ~10–20 effective sets / muscle / week, beginners low [1][2];
  * - compound 6–12 reps, isolation 10–20 [20]; RIR 1–3 (beginners 2–3) [6][7];
@@ -38,7 +38,8 @@ export type TemplateSlug =
   | 'strength_5x5'
   | 'home_dumbbell_band'
   | 'calisthenics_levels'
-  | 'women_lower_focus';
+  | 'women_lower_focus'
+  | 'ppl_upper_lower';
 
 export interface ProgramTemplate {
   slug: TemplateSlug;
@@ -84,7 +85,7 @@ const session = (rotationIndex: number, code: string, focus: SessionFocus, exerc
   exercises,
 });
 
-export const PROGRAM_TEMPLATES: readonly ProgramTemplate[] = [
+const BASE_TEMPLATES: readonly ProgramTemplate[] = [
   {
     slug: 'full_body_ab',
     level: 'beginner',
@@ -316,6 +317,37 @@ export const PROGRAM_TEMPLATES: readonly ProgramTemplate[] = [
     ],
   },
 ];
+
+function baseSession(slug: TemplateSlug, code: string, rotationIndex: number): TemplateSession {
+  const t = BASE_TEMPLATES.find((x) => x.slug === slug);
+  const s = t?.sessions.find((x) => x.code === code);
+  if (!s) throw new Error(`unknown_template_session:${slug}/${code}`);
+  return { ...s, rotationIndex, exercises: s.exercises.map((e) => ({ ...e })) };
+}
+
+/**
+ * WRK-33 (PO 19/12): 5 training days → Push · Pull · Legs, then Upper · Lower, so every major
+ * muscle is still trained 2×/week [12]. Our own combination of the PPL and Upper / Lower sessions.
+ */
+const PPL_UPPER_LOWER: ProgramTemplate = {
+  slug: 'ppl_upper_lower',
+  level: 'intermediate',
+  daysPerWeek: 5,
+  supportedDays: [5],
+  split: 'ppl',
+  equipmentKind: 'gym',
+  progressionRule: 'double',
+  deloadEveryWeeks: 5,
+  sessions: [
+    baseSession('push_pull_legs', 'push', 0),
+    baseSession('push_pull_legs', 'pull', 1),
+    baseSession('push_pull_legs', 'legs', 2),
+    { ...baseSession('upper_lower', 'upper_a', 3), code: 'upper' },
+    { ...baseSession('upper_lower', 'lower_a', 4), code: 'lower' },
+  ],
+};
+
+export const PROGRAM_TEMPLATES: readonly ProgramTemplate[] = [...BASE_TEMPLATES, PPL_UPPER_LOWER];
 
 export function getTemplate(slug: TemplateSlug): ProgramTemplate {
   const t = PROGRAM_TEMPLATES.find((x) => x.slug === slug);

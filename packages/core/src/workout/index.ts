@@ -19,6 +19,7 @@ export * from './recovery';
 export * from './templates';
 export * from './schedule';
 export * from './generator';
+export * from './suggest';
 export * from './report';
 export * from './sports';
 export * from './calendar';
