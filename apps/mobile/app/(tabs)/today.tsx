@@ -462,7 +462,7 @@ export default function TodayScreen() {
             walk={move.walk}
             isToday={isToday}
             loading={move.isLoading}
-            onDetails={() => router.navigate('/train' as Href)}
+            onDetails={() => router.navigate({ pathname: '/train', params: { date: selected } } as Href)}
             onLogCardio={canWrite ? () => router.push('/health/cardio-log' as Href) : undefined}
           />
         ) : null}

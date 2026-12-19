@@ -1,5 +1,5 @@
 import { time, workout } from '@aurafit/core';
-import { router, type Href } from 'expo-router';
+import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
@@ -24,6 +24,7 @@ import { useTrainingCalendar } from '@/features/workout/calendar/useTrainingCale
 import { useCatalogNames } from '@/features/workout/catalog';
 import { ErrorCard, PreviewNote } from '@/features/workout/components/common';
 import { MidnightPrompt, shouldAskAtMidnight } from '@/features/workout/components/MidnightPrompt';
+import { dayLabel } from '@/features/workout/components/PastLogParts';
 import { StaleSessionCard } from '@/features/workout/components/StaleSessionCard';
 import { isStaleInProgress } from '@/features/workout/pastLog';
 import { formatWeekday } from '@/features/workout/format';
@@ -75,6 +76,21 @@ export default function TrainScreen() {
   const weekFrom = time.startOfWeek(today);
   const weekTo = time.addDays(weekFrom, 6);
 
+  // The day picked in the week strip; Today's "Vận động › Chi tiết" opens the day it shows
+  // (`/train?date=2026-12-15`), so both tabs show the same day's movement.
+  const params = useLocalSearchParams<{ date?: string }>();
+  const paramDate = typeof params.date === 'string' && time.isValidLocalDate(params.date) ? params.date : null;
+  const [selectedDay, setSelectedDay] = useState<string>(paramDate ?? today);
+  // A new `date` from Today replaces the pick (state adjusted during render, not in an effect).
+  const [seenParam, setSeenParam] = useState(paramDate);
+  if (paramDate !== seenParam) {
+    setSeenParam(paramDate);
+    if (paramDate) setSelectedDay(paramDate);
+  }
+  // Past and today only: a future day has no movement yet.
+  const moveDay = time.compareDates(selectedDay, today) <= 0 ? selectedDay : today;
+  const moveIsToday = moveDay === today;
+
   const kind = useWorkoutStore((s) => s.profileKind);
   const setKind = useWorkoutStore((s) => s.setProfileKind);
   const lighter = useWorkoutStore((s) => s.lighter);
@@ -122,7 +138,8 @@ export default function TrainScreen() {
   }, [lighterToday, setLighter]);
   const isRestDay = !!program.data && !planned;
   // With a program, today's planned session decides; without one the survey's training days do.
-  const move = useMoveTarget(today, { trainingDay: program.data ? !!planned : null });
+  // Today: today's planned session decides; another day uses the same rules as the Today tab.
+  const move = useMoveTarget(moveDay, moveIsToday ? { trainingDay: program.data ? !!planned : null } : {});
   const target = planned ?? plan.pick?.next ?? null;
   const exercises = useMemo(
     () => (target ? adaptSession(target.exercises, profile.equipment) : { exercises: sample.exercises, replaced: sample.replaced }),
@@ -320,7 +337,14 @@ export default function TrainScreen() {
           </Card>
         ) : null}
 
-        <WeekSection calendar={calendar} today={today} meta={weekMeta} renderToday={renderToday} />
+        <WeekSection
+          calendar={calendar}
+          today={today}
+          meta={weekMeta}
+          renderToday={renderToday}
+          selected={selectedDay}
+          onSelect={setSelectedDay}
+        />
 
         <MoveCard
           target={move.target}
@@ -329,10 +353,11 @@ export default function TrainScreen() {
           gymKcal={move.gymKcal}
           cardioKcal={move.cardioKcal}
           walk={move.walk}
-          isToday
+          isToday={moveIsToday}
+          dateLabel={moveIsToday ? null : dayLabel(moveDay, language)}
           loading={move.isLoading}
           onDetails={() => setMoveOpen((v) => !v)}
-          onLogCardio={canSync ? () => router.push('/health/cardio-log') : undefined}
+          onLogCardio={canSync && moveIsToday ? () => router.push('/health/cardio-log') : undefined}
         />
         {moveOpen ? (
           <FadeIn>
@@ -342,7 +367,7 @@ export default function TrainScreen() {
               steps={move.steps}
               walk={move.walk}
               onWalkChange={move.setWalk}
-              isToday
+              isToday={moveIsToday}
               loading={move.isLoading}
               onLogCardio={() => router.push('/health/cardio-log')}
             />

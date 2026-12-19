@@ -170,6 +170,14 @@ describe('previous-day fix and stale sessions', () => {
     expect(staleEndTime(start, ['2026-12-10T10:20:00.000Z', '2026-12-10T10:45:00.000Z'])).toBe('2026-12-10T10:45:00.000Z');
     expect(staleEndTime(start, [])).toBe(start);
   });
+
+  it('keeps the server start (microseconds) when no set is later, so ended_at >= started_at holds', () => {
+    const start = '2026-12-10T16:12:20.772464+00:00';
+    expect(staleEndTime(start, [])).toBe(start);
+    // A set stamped in the same millisecond is not later than the start.
+    expect(staleEndTime(start, ['2026-12-10T16:12:20.772+00:00'])).toBe(start);
+    expect(staleEndTime(start, ['not a date'])).toBe(start);
+  });
 });
 
 describe('copy sources', () => {

@@ -20,6 +20,8 @@ export interface DayDetailCardProps {
   labels: DayLabels;
   /** Program dates, for days outside it. */
   range: { from: string; to: string } | null;
+  /** Cardio logged that day ("HIIT 60 phút"), from `health_samples` – not part of the program. */
+  logged?: readonly string[] | null;
   /** Train tab: today's exercises are on the today card below, so the list is left out. */
   compactToday?: boolean;
   undoing?: boolean;
@@ -43,6 +45,9 @@ export function DayDetailCard(p: DayDetailCardProps) {
   const isToday = day.date === p.today;
   const activity = day.activities[0] ?? null;
   const future = day.date >= p.today;
+  const logged = p.logged && p.logged.length > 0 ? p.logged : null;
+  // A day with only logged cardio (no weights session, no planned sport) counts as trained.
+  const cardioOnly = !!logged && !day.session && !activity && day.status !== 'done';
 
   // Title + subtitle.
   let title: string;
@@ -62,7 +67,7 @@ export function DayDetailCard(p: DayDetailCardProps) {
         : sportName(activity.sport)
     );
     if (activity.source === 'recurring' && day.recurring) subs[0] = `${subs[0]} · ${t('calendar.sub.every', { weekday: weekdayEvery(day.recurring.weekday) })}`;
-  } else if (day.status === 'done') {
+  } else if (day.status === 'done' || cardioOnly) {
     title = t('calendar.badge.done');
   } else if (day.status === 'none') {
     title = t('calendar.none');
@@ -71,6 +76,7 @@ export function DayDetailCard(p: DayDetailCardProps) {
     title = t('calendar.tag.rest');
     subs.push(t('calendar.sub.rest'));
   }
+  if (logged) subs.push(t('calendar.sub.logged', { list: logged.join(' · ') }));
   if (day.changed && p.baseName && p.baseName !== day.session?.name) subs.push(t('calendar.sub.insteadOf', { name: displaySessionName(p.baseName) }));
 
   // Body.
@@ -83,7 +89,7 @@ export function DayDetailCard(p: DayDetailCardProps) {
   } else if (activity && activity.sport !== workout.MOBILITY) {
     const muscles = workout.sportMuscles(activity.sport, true).map((m) => names.muscle(m));
     body = muscles.length ? t('calendar.body.sportMuscles', { muscles: muscles.join(', ') }) : '';
-  } else if (!day.session && day.status === 'rest') {
+  } else if (!day.session && day.status === 'rest' && !cardioOnly) {
     body = future ? t('calendar.body.restNext') : t('calendar.body.restPast');
   }
 
@@ -96,7 +102,7 @@ export function DayDetailCard(p: DayDetailCardProps) {
   // Badge.
   let badge: Badge | null = null;
   if (day.marked) badge = { label: t('calendar.badge.changed'), tone: 'warning' };
-  else if (day.status === 'done') badge = { label: t('calendar.badge.done'), tone: 'tint' };
+  else if (day.status === 'done' || cardioOnly) badge = { label: t('calendar.badge.done'), tone: 'tint' };
   else if (day.status === 'missed') badge = { label: t('calendar.badge.missed'), tone: 'danger' };
   else if (isToday && day.session) badge = { label: t('calendar.badge.today'), tone: 'tint' };
   else if (day.session?.isDeload) badge = { label: t('calendar.badge.deload'), tone: 'plain' };

@@ -40,6 +40,7 @@ export function MoveCard({
   cardioKcal,
   walk,
   isToday,
+  dateLabel,
   loading,
   onDetails,
   onLogCardio,
@@ -52,6 +53,8 @@ export function MoveCard({
   cardioKcal: number;
   walk: WalkSetting;
   isToday: boolean;
+  /** Train tab, another day picked in the week strip: "Thứ 3, 15/12" in the subtitle. */
+  dateLabel?: string | null;
   loading: boolean;
   onDetails: () => void;
   /** "+" on the cardio bar (hidden when absent, e.g. signed-out preview or a past day). */
@@ -72,6 +75,7 @@ export function MoveCard({
           <Text variant="footnote" color="secondary">
             {t(trainingDay ? 'moveCard.trainingDay' : 'moveCard.restDay')} ·{' '}
             {t(isToday ? 'moveCard.soFar' : 'moveCard.wholeDay')}
+            {dateLabel ? ` · ${dateLabel}` : ''}
           </Text>
         ) : null}
       </View>

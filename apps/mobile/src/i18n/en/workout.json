@@ -2236,7 +2236,9 @@
       "every": "every {{weekday}}",
       "rest": "Recovery day",
       "range": "The program runs from {{from}} to {{to}}",
-      "insteadOf": "Instead of {{name}}"
+      "insteadOf": "Instead of {{name}}",
+      "logged": "Logged: {{list}}",
+      "loggedItem": "{{activity}} {{minutes}} min"
     },
     "body": {
       "alsoSport": "{{sport}} the same day ({{minutes}} min).",

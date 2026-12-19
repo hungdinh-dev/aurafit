@@ -1,8 +1,10 @@
 import { time, workout } from '@aurafit/core';
 import { router, type Href } from 'expo-router';
-import { useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
+import { useCardioSessions } from '@/features/health/cardio';
 import { Chip, FadeIn, SkeletonCard, Text, spacing } from '@/ui';
 
 import type { TrainingCalendar } from '../useTrainingCalendar';
@@ -23,6 +25,8 @@ export function WeekSection({
   today,
   meta,
   renderToday,
+  selected: selectedProp,
+  onSelect,
 }: {
   calendar: TrainingCalendar;
   today: string;
@@ -30,12 +34,32 @@ export function WeekSection({
   meta: string | null;
   /** Today's session block inside today's card. */
   renderToday?: () => ReactNode;
+  /** Selected day when the screen owns it (the Train move card follows it); else kept here. */
+  selected?: string;
+  onSelect?: (date: string) => void;
 }) {
   const labels = useDayLabels();
-  const { t } = labels;
+  const { t, f } = labels;
+  const { t: th } = useTranslation('health');
   const actions = useCalendarActions(labels);
-  const [selected, setSelected] = useState(today);
+  const [ownSelected, setOwnSelected] = useState(today);
+  const selected = selectedProp ?? ownSelected;
+  const setSelected = (date: string) => (onSelect ? onSelect(date) : setOwnSelected(date));
   const week = time.weekDates(today);
+  // Cardio logged by hand or from a device (HIIT, run …): the calendar only knows weights
+  // sessions, so a day with only cardio looked empty here while Today's move card counted it.
+  const cardio = useCardioSessions(week[0]!, week[6]!);
+  const loggedByDate = useMemo(() => {
+    const out = new Map<string, string[]>();
+    for (const c of [...(cardio.data ?? [])].reverse()) {
+      const item = t('calendar.sub.loggedItem', {
+        activity: th(`activity.${c.activity}` as 'activity.run'),
+        minutes: f.num(Math.round(c.durationMin)),
+      });
+      out.set(c.localDate, [...(out.get(c.localDate) ?? []), item]);
+    }
+    return out;
+  }, [cardio.data, t, th, f]);
   const days = week.map((d) => calendar.byDate.get(d)).filter((d): d is workout.CalendarDay => !!d);
   const day = calendar.byDate.get(week.includes(selected) ? selected : today) ?? null;
   const end = calendar.program ? workout.programEnd(calendar.program) : null;
@@ -86,6 +110,7 @@ export function WeekSection({
           baseName={day.baseSession?.name ?? null}
           labels={labels}
           range={calendar.program && end ? { from: calendar.program.startedOn, to: end } : null}
+          logged={loggedByDate.get(day.date) ?? null}
           undoing={actions.undoing}
           onChange={actions.onChange}
           onUndo={actions.onUndo}

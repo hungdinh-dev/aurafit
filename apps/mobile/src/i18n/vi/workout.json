@@ -2213,7 +2213,9 @@
       "every": "mỗi {{weekday}}",
       "rest": "Ngày hồi phục",
       "range": "Lộ trình chạy từ {{from}} đến {{to}}",
-      "insteadOf": "Thay cho buổi {{name}}"
+      "insteadOf": "Thay cho buổi {{name}}",
+      "logged": "Đã ghi: {{list}}",
+      "loggedItem": "{{activity}} {{minutes}} phút"
     },
     "body": {
       "alsoSport": "Cùng ngày có {{sport}} ({{minutes}} phút).",
