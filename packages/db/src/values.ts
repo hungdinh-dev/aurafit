@@ -133,12 +133,18 @@ export const DbValues = {
     split: ['full_body', 'upper_lower', 'ppl'],
     status: ['active', 'completed', 'archived'],
   },
+  push_subscriptions: {
+    platform: ['ios', 'android', 'desktop', 'other'],
+  },
   quests: {
     stat: ['diet_discipline', 'protein', 'sleep', 'water', 'training', 'strength', 'body_progress', 'self_growth'],
   },
   saved_foods: {
     kind: ['item', 'combo'],
     usual_slot: ['breakfast', 'lunch', 'dinner', 'snack'],
+  },
+  scheduled_pushes: {
+    kind: ['rest_done', 'focus_done'],
   },
   set_logs: {
     side: ['both', 'left', 'right'],

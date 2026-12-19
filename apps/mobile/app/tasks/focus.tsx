@@ -7,6 +7,7 @@ import { AppState, Platform, StyleSheet, View } from 'react-native';
 import { useCoachSettings } from '@/features/coach/api';
 import { BackHeader } from '@/features/coach/components/BackHeader';
 import { localToday, shortTime } from '@/features/coach/lib/clock';
+import { cancelTimerPush, scheduleTimerPush } from '@/features/notifications/timerPush';
 import { useFinishFocusSession, useSetTaskLog, useStartFocusSession, useTaskLogs } from '@/features/tasks/api';
 import {
   clearFocusSession,
@@ -43,11 +44,16 @@ import {
 import { sfx } from '@/lib/sfx';
 
 const LENGTHS = ['25', '50', '90'] as const;
-/** Local notifications exist only in the native app; on web the screen stays on instead (W4: Web Push). */
+/**
+ * Local notifications exist only in the native app. On web the screen stays on, and on a device
+ * with push on the server pushes the end of the session (TSK-02, features/notifications/timerPush).
+ */
 const CAN_NOTIFY = Platform.OS !== 'web';
 
 const cancelNotification = (id: string | null | undefined) => {
   if (id) void Notifications.cancelScheduledNotificationAsync(id).catch(() => {});
+  // Web: the end is a server push without a local id – paused, stopped or finished here: take it back.
+  if (!CAN_NOTIFY) cancelTimerPush('focus_done');
 };
 
 /**
@@ -110,8 +116,11 @@ export default function FocusScreen() {
   }, []);
 
   const scheduleEnd = async (startedAt: number, ms: number) => {
-    // Web: asking would show a browser prompt for notifications that cannot be scheduled anyway.
-    if (!CAN_NOTIFY) return;
+    // Web: no local scheduling (and no permission prompt here) – the server pushes when push is on.
+    if (!CAN_NOTIFY) {
+      scheduleTimerPush('focus_done', Date.now() + ms);
+      return;
+    }
     const mine = ++segment.current;
     try {
       const perm = await Notifications.getPermissionsAsync();

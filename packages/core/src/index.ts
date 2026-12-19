@@ -7,3 +7,4 @@ export * as health from './health';
 export * as coach from './coach';
 export * as workout from './workout';
 export * as time from './time';
+export * as notifications from './notifications';

@@ -100,6 +100,14 @@ verify_jwt = false
 [functions.weekly-review]
 verify_jwt = false
 
+# Web Push (NTF-03). send-push: pg_cron with CRON_SECRET (queue + timers) or a user JWT with
+# { "test": true } ("Gửi thử") – verified inside the function. send-reminders: cron only.
+[functions.send-push]
+verify_jwt = false
+
+[functions.send-reminders]
+verify_jwt = false
+
 # Account & privacy (screen 58). export-data: user JWT only.
 [functions.export-data]
 verify_jwt = true

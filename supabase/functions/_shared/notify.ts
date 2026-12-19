@@ -1,11 +1,16 @@
-// In-app notifications written by Edge Functions (NTF-01). No push delivery yet (PO, 12/2026).
-// Rows hold kind + params only; the app renders the text (i18n, hide-numbers).
+// In-app notifications written by Edge Functions (NTF-01). Rows hold kind + params only; the app
+// renders the inbox text (i18n, hide-numbers). Push (NTF-03) needs nothing here: a database trigger
+// marks a new row 'pending' when the user has a device, and send-push delivers it.
 // Kind → topic map must match migrations/20261216000000_notifications_rest_mode.sql
 // (private.notification_topic) and apps/mobile/src/features/notifications/kinds.ts.
 import type { Json } from '@aurafit/db';
 import type { Db } from './supabase.ts';
 
 export type ServerNotificationKind =
+  // Reminders: written by send-reminders while the app is closed (the app writes them when open).
+  | 'meal_reminder'
+  | 'water_reminder'
+  | 'weigh_reminder'
   | 'streak_milestone'
   | 'streak_protected'
   | 'level_up'
@@ -17,6 +22,9 @@ export type ServerNotificationKind =
   | 'target_adjusted';
 
 const TOPIC: Record<ServerNotificationKind, string> = {
+  meal_reminder: 'meal',
+  water_reminder: 'water',
+  weigh_reminder: 'weigh',
   streak_milestone: 'achievements',
   streak_protected: 'achievements',
   level_up: 'achievements',

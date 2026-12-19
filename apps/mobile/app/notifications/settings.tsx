@@ -18,6 +18,8 @@ import {
 import { IconTile } from '@/features/notifications/components';
 import type { NotificationTopic } from '@/features/notifications/kinds';
 import { getPermissionState, type PermissionState } from '@/features/notifications/permission';
+import { disablePush, enablePush, getPushStatus, sendTestPush } from '@/features/notifications/push';
+import type { PushStatus } from '@/features/notifications/pushLogic';
 import { useAuth } from '@/lib/auth';
 import {
   Button,
@@ -47,7 +49,10 @@ const GROUPS: { key: 'coach' | 'health' | 'friends'; topics: NotificationTopic[]
   { key: 'friends', topics: ['friends'] },
 ];
 
-/** Cài đặt thông báo (NTF-02, NotifSettings.dc.html). Channels: in-app only for now. */
+/**
+ * Cài đặt thông báo (NTF-02, NotifSettings.dc.html). Channels: the in-app inbox always; push
+ * (NTF-03) per device – the card on top shows this device's state, a switch and "Gửi thử".
+ */
 export default function NotificationSettingsScreen() {
   const { t } = useTranslation(['notifications', 'settings', 'common']);
   const router = useRouter();
@@ -59,12 +64,16 @@ export default function NotificationSettingsScreen() {
   const updateCoach = useUpdateCoachSettings();
   const pending = usePendingCoachSettings();
   const [perm, setPerm] = useState<PermissionState | null>(null);
+  const [push, setPush] = useState<PushStatus | null>(null);
+  const [pushBusy, setPushBusy] = useState(false);
+  const [testing, setTesting] = useState(false);
 
   // Re-read the browser / OS answer whenever the screen comes back (after the priming screen).
   useFocusEffect(
     useCallback(() => {
       let alive = true;
       void getPermissionState().then((p) => alive && setPerm(p));
+      void getPushStatus().then((s) => alive && setPush(s));
       return () => {
         alive = false;
       };
@@ -106,13 +115,52 @@ export default function NotificationSettingsScreen() {
 
   const permAction =
     perm === 'default' || perm === 'denied' || perm === 'needs_install' ? t(`notifications:settings.push.action.${perm}`) : null;
-  const permGood = perm === 'granted';
+  // Web with the permission granted: this device is either registered for push or switched off.
+  const device = perm === 'granted' && (push === 'on' || push === 'off') ? push : null;
+  const permGood = perm === 'granted' && device !== 'off';
+  const cardKey = device ?? perm;
+
+  const togglePush = async (on: boolean) => {
+    setPushBusy(true);
+    try {
+      if (!on) {
+        await disablePush({ remember: true });
+        setPush('off');
+        return;
+      }
+      const result = await enablePush();
+      if (result === 'on') {
+        haptics.success();
+        setPush('on');
+      } else if (result === 'denied') {
+        setPerm(await getPermissionState()); // taken back in the device settings meanwhile
+      } else {
+        haptics.error();
+        void dialog.notify({ title: t('notifications:settings.push.enableError') });
+      }
+    } finally {
+      setPushBusy(false);
+    }
+  };
+
+  const testPush = async () => {
+    setTesting(true);
+    try {
+      const result = await sendTestPush();
+      if (result === 'sent') haptics.success();
+      else haptics.error();
+      void dialog.notify({ title: t(`notifications:settings.push.testResult.${result}`) });
+      if (result === 'not_registered') setPush(await getPushStatus());
+    } finally {
+      setTesting(false);
+    }
+  };
 
   return (
     <>
       <BackHeader />
       <Screen title={t('notifications:settings.title')}>
-        {perm ? (
+        {perm && cardKey ? (
           <FadeIn>
             <Card style={styles.permCard}>
               <View style={styles.permHead}>
@@ -122,12 +170,12 @@ export default function NotificationSettingsScreen() {
                     <Text variant="headline">{t('notifications:settings.push.title')}</Text>
                     <View style={[styles.tag, { backgroundColor: permGood ? colors.tintSoft : colors.fill }]}>
                       <Text variant="caption" weight="600" color={permGood ? 'tint' : 'secondary'}>
-                        {t(`notifications:settings.push.tags.${perm}`)}
+                        {t(`notifications:settings.push.tags.${cardKey}`)}
                       </Text>
                     </View>
                   </View>
                   <Text variant="subheadline" color="secondary">
-                    {t(`notifications:settings.push.body.${perm}`)}
+                    {t(`notifications:settings.push.body.${cardKey}`)}
                   </Text>
                 </View>
               </View>
@@ -136,6 +184,30 @@ export default function NotificationSettingsScreen() {
                   title={permAction}
                   variant={perm === 'default' ? 'filled' : 'gray'}
                   onPress={() => router.push('/notifications/permission')}
+                />
+              ) : null}
+              {device ? (
+                <View style={styles.deviceRow}>
+                  <Text variant="body" style={styles.deviceLabel}>
+                    {t('notifications:settings.push.device')}
+                  </Text>
+                  <ThemedSwitch
+                    value={device === 'on'}
+                    disabled={pushBusy || !canEdit}
+                    accessibilityLabel={t('notifications:settings.push.device')}
+                    onValueChange={(v) => void togglePush(v)}
+                  />
+                </View>
+              ) : null}
+              {device === 'on' ? (
+                <Button
+                  title={t('notifications:settings.push.test')}
+                  variant="gray"
+                  size="medium"
+                  symbol="bell.fill"
+                  loading={testing}
+                  disabled={pushBusy}
+                  onPress={() => void testPush()}
                 />
               ) : null}
             </Card>
@@ -218,5 +290,7 @@ const styles = StyleSheet.create({
   permTexts: { flex: 1, gap: spacing.xs },
   permTitleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap' },
   tag: { paddingHorizontal: spacing.sm, paddingVertical: 2, borderRadius: radii.pill },
+  deviceRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: MIN_TOUCH },
+  deviceLabel: { flex: 1 },
   note: { paddingHorizontal: spacing.lg },
 });

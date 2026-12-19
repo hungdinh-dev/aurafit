@@ -64,6 +64,9 @@ Or in the dashboard: Edge Functions → Secrets. `CRON_SECRET` is optional: the 
 
 Use a **paid** Gemini key before real users (launch-plan.md §4, D-047).
 
+Web Push (§5b) needs three more secrets – `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` – and
+optionally `PUSH_ALLOWED_ORIGINS`. Without them push is off and everything else works.
+
 ## 4. Deploy functions
 
 ```bash
@@ -71,13 +74,19 @@ supabase functions deploy analyze-meal
 supabase functions deploy analyze-text
 supabase functions deploy close-day
 supabase functions deploy weekly-review
+supabase functions deploy send-push
+supabase functions deploy send-reminders
 ```
 
 - Each function has a `deno.json` import map (`@supabase/supabase-js`, `zod`, `@aurafit/db`, and for
   close-day / weekly-review `@aurafit/core` → `../../../packages/core/src/index.ts`) with
   `"unstable": ["sloppy-imports"]` because the TS packages use extensionless imports.
 - `verify_jwt` is set per function in `config.toml`: true for analyze-*, false for close-day /
-  weekly-review (they check `CRON_SECRET` or a user JWT themselves).
+  weekly-review / send-push / send-reminders (they check `CRON_SECRET` or a user JWT themselves).
+- `send-push` and `send-reminders` import `packages/core/src/webpush` and `…/notifications` by relative
+  path, so they are part of the same bundle step (`node supabase/scripts/bundle-functions.mjs send-push
+  send-reminders`). `close-day` and `weekly-review` must be redeployed with them once: the notification
+  kinds they write moved into `packages/core`.
 - **What is deployed** (project `aurafit`; close-day and weekly-review redeployed 15/12/2026): the bundle from
   `node supabase/scripts/bundle-functions.mjs` – one minified `index.js` per function (packages/core and
   packages/db inlined, only `zod` / `@supabase/supabase-js` stay external) plus a `deno.json` with those two
@@ -99,6 +108,8 @@ supabase functions deploy weekly-review
 | `analyze-text` | user JWT | `{ text, meal_slot? }` | same as above |
 | `close-day` | Bearer Vault `cron_secret` (or `CRON_SECRET` / service role key) | `{ now?, user_id?, max_backfill_days?, limit?, dry_run? }` | counts + per-day outcomes |
 | `weekly-review` | user JWT → read-only summary + TDEE preview; cron token → applies `weekly_adjust` targets | `{ now?, dry_run? }` | summary / results |
+| `send-push` | cron token → sends queued notifications and due timers; user JWT → only `{ test: true }` for the caller's own devices | cron: `{ now?, limit? }` · user: `{ test: true, endpoint? }` | cron: counts (`sent`, `skipped`, `held`, `timers`) · user: `{ sent }`; 503 `push_not_configured`, 404 `no_subscription` |
+| `send-reminders` | cron token only | `{ now?, user_id?, dry_run? }` | counts + reminders written per user |
 
 The app saves the confirmed meal itself (`meal_entries` + `meal_items` with `ai_request_id`);
 clarifying answers are applied on the device (no second AI call, D-014). "Phân tích lại" =
@@ -134,6 +145,69 @@ not re-run, so close-day never ran and Progress showed no data until 13/12. On 1
 created, both jobs were scheduled, a close-day dry run returned 200, and a manual run with
 `max_backfill_days: 5` closed 10–12/12 for every user (8 days applied, 0 failed).
 **After any rebuild or new environment, re-run this section** and check `select count(*) from cron.job;` is 2.
+
+## 5b. Web Push (NTF-03, migration `20261219000000_web_push.sql`)
+
+Push for the installed web app (iPhone / iPad from iOS 16.4 on the Home Screen, Android, desktop). It
+does **not** go through the App Store: no Apple Developer account, no APNs certificate, no review. The
+only setup is one VAPID key pair that this project makes itself.
+
+**How it works**
+
+- A device registers through `public.register_push_subscription` (endpoint, keys, the origin it was
+  installed from). `push_subscriptions` has no client access at all; endpoints are limited to the push
+  services of Apple, Google, Mozilla and Microsoft (`private.is_push_endpoint`).
+- Every row in `notifications` gets `push_state` from a trigger: `pending` when its user has a device,
+  else `skipped`. `send-push` (cron, every minute, only when `private.push_work_due()`) claims pending
+  rows, writes the text in the user's language (`packages/core/src/notifications/pushText.ts` – no
+  health numbers, no streak / level when scores are hidden) and sends it encrypted (RFC 8291 + VAPID,
+  `packages/core/src/webpush`, Web Crypto only). The payload is Declarative Web Push JSON, so iOS 18.4+
+  shows it without waking the service worker; older systems show it from `public/sw.js`.
+- Quiet hours and rest mode: rows wait and go out as **one** summary when quiet hours end; rows older
+  than 12 h (reminders: 3 h) are dropped. A device answering 404 / 410 is deleted.
+- `send-reminders` (cron, every 15 minutes) writes the lunch, water and weigh-in reminders for users who
+  have a device, with the same rules the app uses while it is open (`dueReminders`, daily cap, muted
+  topics), so they arrive when the app is closed.
+- Timers (rest between sets, focus session): the app upserts `scheduled_pushes` (one row per user and
+  kind); `send-push` picks up timers ending within the next minute, waits until the exact second and
+  pushes with a short TTL. The app takes the row back when the timer is cancelled or ends while the app
+  is in front.
+
+**Set up once per environment** (the values are NOT in git):
+
+```bash
+node supabase/scripts/generate-vapid-keys.mjs --out ../vapid.env   # a file outside the repo
+supabase secrets set VAPID_PUBLIC_KEY=... VAPID_PRIVATE_KEY=... VAPID_SUBJECT=mailto:you@your-domain
+# optional: PUSH_ALLOWED_ORIGINS=https://aurafit-cxp.pages.dev
+```
+
+Then set the **public** key as `EXPO_PUBLIC_VAPID_PUBLIC_KEY` in `apps/mobile/.env` and in Cloudflare Pages
+(Production and Preview) and rebuild the web app. Deploy the four functions (§4), then schedule:
+
+```sql
+select cron.schedule('send-push-minutely', '* * * * *',
+  $ select private.invoke_edge_function('send-push', '{"source":"cron"}'::jsonb)
+     where private.push_work_due() $);
+select cron.schedule('send-reminders-quarter-hourly', '*/15 * * * *',
+  $ select private.invoke_edge_function('send-reminders', '{"source":"cron"}'::jsonb)
+     where exists (select 1 from public.push_subscriptions) $);
+```
+
+Both jobs skip the HTTP call while nobody has a device or nothing is queued. Check a run with
+`select status_code, content from net._http_response order by id desc limit 1;`. Dry run of the
+reminders: `select private.invoke_edge_function('send-reminders', '{"dry_run":true}'::jsonb);`.
+
+Things to know:
+
+- A push subscription belongs to the **origin** the app was installed from. Moving the app to another
+  domain means every device registers again (the app does it at its next start, after the user allowed
+  notifications on the new origin).
+- Replacing the VAPID pair has the same effect.
+- Timer pushes are best effort: cron ticks once a minute and the push services add their own delay, so a
+  rest-timer push can be a few seconds late.
+- **State of project `aurafit` (19/12/2026):** code only. The migration is not applied, the functions
+  are not deployed, no VAPID secrets exist and no cron job is scheduled. Nothing has been tried on a
+  real iPhone yet.
 
 ### Coach logic (`@aurafit/core`)
 

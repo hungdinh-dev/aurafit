@@ -43,6 +43,14 @@ function response(
 }
 const html = (body: string, status = 200) => response(body, { status, contentType: 'text/html; charset=utf-8' });
 
+type FakeWindow = { url: string; focused: boolean; postMessage: jest.Mock; focus: jest.Mock };
+const appWindow = (path: string, focused = false, origin = ORIGIN): FakeWindow => ({
+  url: `${origin}${path}`,
+  focused,
+  postMessage: jest.fn(),
+  focus: jest.fn(async () => {}),
+});
+
 type RequestLike = string | { url: string };
 const keyOf = (req: RequestLike) => (typeof req === 'string' ? new URL(req, ORIGIN).href : req.url);
 
@@ -83,6 +91,12 @@ function load(build = 'unversioned') {
   const fetch = jest.fn<Promise<FakeResponse>, [RequestLike, unknown?]>();
   const skipWaiting = jest.fn();
   const claim = jest.fn(async () => {});
+  const showNotification = jest.fn(async (_title: string, _options: Record<string, unknown>) => {});
+  const setAppBadge = jest.fn(async (_count: number) => {});
+  const openWindow = jest.fn(async (_url: string) => null);
+  /** Open pages of the app (and of other sites, which the worker must ignore). */
+  const windows: FakeWindow[] = [];
+  const matchAll = jest.fn(async () => windows);
   class Request {
     url: string;
     method = 'GET';
@@ -96,8 +110,9 @@ function load(build = 'unversioned') {
     self: {
       addEventListener: (type: string, fn: (event: unknown) => void) => listeners.set(type, fn),
       location: { origin: ORIGIN },
-      registration: { navigationPreload: null },
-      clients: { claim },
+      registration: { navigationPreload: null, showNotification },
+      clients: { claim, matchAll, openWindow },
+      navigator: { setAppBadge },
       skipWaiting,
     },
     caches,
@@ -136,7 +151,26 @@ function load(build = 'unversioned') {
     return out.done;
   }
 
-  return { caches, named, fetch, skipWaiting, claim, dispatch, request, lifecycle };
+  /** Runs an event that only uses waitUntil (push, notificationclick, pushsubscriptionchange). */
+  async function run(type: string, event: Record<string, unknown>) {
+    const waits: Promise<unknown>[] = [];
+    dispatch(type, { ...event, waitUntil: (p: Promise<unknown>) => waits.push(p) });
+    await Promise.all(waits);
+  }
+  const push = (payload: unknown) =>
+    run('push', {
+      data:
+        payload === undefined
+          ? null
+          : {
+              json: () => {
+                if (typeof payload === 'string') throw new SyntaxError('not json');
+                return payload;
+              },
+            },
+    });
+
+  return { caches, named, fetch, skipWaiting, claim, dispatch, request, lifecycle, run, push, showNotification, setAppBadge, openWindow, windows };
 }
 
 const flush = () => new Promise<void>((resolve) => setImmediate(() => resolve()));
@@ -218,6 +252,93 @@ describe('sw.js lifecycle', () => {
     expect(port.postMessage).toHaveBeenCalledWith({ build: 'b6' });
     sw.dispatch('message', { data: { type: 'SKIP_WAITING' }, ports: [] });
     expect(sw.skipWaiting).toHaveBeenCalled();
+  });
+});
+
+describe('sw.js push (NTF-03)', () => {
+  const declarative = (notification: Record<string, unknown>) => ({ web_push: 8030, notification });
+
+  it('shows the declarative message, sets the badge and tells open pages', async () => {
+    const sw = load();
+    const page = appWindow('/today');
+    sw.windows.push(page, appWindow('/x', false, 'https://other.test'));
+    await sw.push(
+      declarative({
+        title: 'Bữa trưa đâu rồi?',
+        body: 'Chưa thấy bữa trưa hôm nay.',
+        navigate: `${ORIGIN}/food/add`,
+        lang: 'vi-VN',
+        tag: 'n-1',
+        app_badge: '3',
+      }),
+    );
+    expect(sw.showNotification).toHaveBeenCalledTimes(1);
+    expect(sw.showNotification).toHaveBeenCalledWith('Bữa trưa đâu rồi?', {
+      body: 'Chưa thấy bữa trưa hôm nay.',
+      icon: '/icons/icon-192.png',
+      data: { path: '/food/add' },
+      lang: 'vi-VN',
+      tag: 'n-1',
+    });
+    expect(sw.setAppBadge).toHaveBeenCalledWith(3);
+    expect(page.postMessage).toHaveBeenCalledWith({ type: 'AF_PUSH' });
+    expect(sw.windows[1]!.postMessage).not.toHaveBeenCalled();
+  });
+
+  it('always shows a notification, even for an empty or unreadable push', async () => {
+    const sw = load();
+    await sw.push(undefined);
+    await sw.push('garbage');
+    await sw.push({ something: 'else' });
+    await sw.push(declarative({ title: '', body: 42 }));
+    expect(sw.showNotification).toHaveBeenCalledTimes(4);
+    for (const call of sw.showNotification.mock.calls) {
+      expect(call[0]).toBe('AuraFit');
+      expect(call[1]).toMatchObject({ body: '', data: { path: '/' } });
+    }
+    expect(sw.setAppBadge).not.toHaveBeenCalled();
+  });
+
+  it('never keeps a link to another site', async () => {
+    const sw = load();
+    await sw.push(declarative({ title: 'a', navigate: 'https://evil.test/login' }));
+    await sw.push(declarative({ title: 'b', navigate: '//evil.test/login' }));
+    await sw.push(declarative({ title: 'c', navigate: '/notifications?x=1' }));
+    expect(sw.showNotification.mock.calls.map((c) => (c[1].data as { path: string }).path)).toEqual(['/', '/', '/notifications?x=1']);
+  });
+
+  it('a tap focuses the open app and asks it to navigate', async () => {
+    const sw = load();
+    const background = appWindow('/me');
+    const front = appWindow('/workout/abc', true);
+    sw.windows.push(background, front);
+    const close = jest.fn();
+    await sw.run('notificationclick', { notification: { close, data: { path: '/coach/quests' } } });
+    expect(close).toHaveBeenCalled();
+    expect(front.postMessage).toHaveBeenCalledWith({ type: 'AF_NAVIGATE', path: '/coach/quests' });
+    expect(front.focus).toHaveBeenCalled();
+    expect(background.postMessage).not.toHaveBeenCalled();
+    expect(sw.openWindow).not.toHaveBeenCalled();
+  });
+
+  it('a tap opens the app when no page is open or it cannot be focused', async () => {
+    const sw = load();
+    await sw.run('notificationclick', { notification: { close: jest.fn(), data: { path: '/friends' } } });
+    expect(sw.openWindow).toHaveBeenCalledWith('/friends');
+
+    const stuck = appWindow('/today');
+    stuck.focus.mockRejectedValueOnce(new Error('not allowed'));
+    sw.windows.push(stuck);
+    await sw.run('notificationclick', { notification: { close: jest.fn(), data: { path: 'https://evil.test/' } } });
+    expect(sw.openWindow).toHaveBeenLastCalledWith('/');
+  });
+
+  it('asks open pages to register again when the browser replaces the subscription', async () => {
+    const sw = load();
+    const page = appWindow('/today');
+    sw.windows.push(page);
+    await sw.run('pushsubscriptionchange', {});
+    expect(page.postMessage).toHaveBeenCalledWith({ type: 'AF_PUSH_RESUBSCRIBE' });
   });
 });
 

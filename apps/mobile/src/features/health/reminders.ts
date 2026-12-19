@@ -7,10 +7,10 @@ import { kv } from '@/lib/storage';
 const IDS_KEY = 'aurafit.water-reminder-ids';
 
 /**
- * Whether this build can deliver reminders. Native: local notifications. Web: not yet – browsers
- * cannot schedule local notifications, and Web Push (server-sent, iPhone only once the PWA is on
- * the Home Screen) arrives in W4. Until then the web functions below are silent no-ops (no
- * permission prompt); settings can use this flag to say reminders come later on the web.
+ * Whether this build schedules reminders on the device. Native: local notifications. Web: never –
+ * browsers cannot schedule local notifications, so the web functions below are silent no-ops (no
+ * permission prompt). On the web, reminders are written by the server (`send-reminders`) and pushed
+ * to devices that turned push on (NTF-03, features/notifications/push.web.ts).
  */
 export const remindersAvailable = Platform.OS !== 'web';
 

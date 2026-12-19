@@ -6,6 +6,7 @@ import { Platform } from 'react-native';
 import { create } from 'zustand';
 
 // store.ts only imports lib/storage + types, so this adds no import cycle.
+import { disablePush } from '@/features/notifications/push';
 import { useWorkoutStore } from '@/features/workout/store';
 
 import { env } from './env';
@@ -291,6 +292,9 @@ export async function signOut(scope: SignOutScope = 'local'): Promise<void> {
   try {
     clearLocalUserData();
     if (!isSupabaseConfigured) return;
+    // While still signed in: this device must stop getting the account's push notifications.
+    // Never holds the sign-out back for long (offline: the subscription is dropped locally anyway).
+    await Promise.race([disablePush({ remember: false }).catch(() => {}), new Promise((resolve) => setTimeout(resolve, 3000))]);
     const { error } = await supabase.auth.signOut({ scope });
     if (error) throw error;
   } finally {

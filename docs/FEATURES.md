@@ -174,7 +174,7 @@ Nguồn và lý do: [03-design/expansion-2026-12.md](03-design/expansion-2026-12
 | COA-10 | **Ẩn số**: ẩn kcal, cân nặng; ẩn streak / điểm / Aura | Should | Beta mở rộng | `coach_settings` | 🟡 Hôm nay, Nhật ký, thông báo; Tiến độ và Tôi chưa ẩn |
 | COA-11 | Kỷ lục streak + tổng ngày đạt, mốc streak sớm, "khởi đầu mới" thứ Hai | Should | v1.0 | `coach_state` | 💡 |
 | WRK-21 | Cột **"Lần trước"** + điền sẵn khi ghi set | Must | M5 | `set_logs` | ✅ |
-| WRK-22 | **Đồng hồ nghỉ theo mốc thời gian** (`endsAt`) + Wake Lock trên web; báo khi khoá máy bằng push từ server | Must | M5 | `workout_sessions` | 🟡 đồng hồ theo mốc thời gian đã có; chưa có push khi khoá máy |
+| WRK-22 | **Đồng hồ nghỉ theo mốc thời gian** (`endsAt`) + Wake Lock trên web; báo khi khoá máy bằng push từ server | Must | M5 | `workout_sessions` | 🟡 đồng hồ theo mốc thời gian đã có; push khi hết giờ nghỉ đã có trong code (`scheduled_pushes` + `send-push`), chưa bật trên server và chưa thử trên iPhone thật |
 
 ### 10.2 Nền tảng web cài được – PWA
 
@@ -182,7 +182,7 @@ Nguồn và lý do: [03-design/expansion-2026-12.md](03-design/expansion-2026-12
 |---|---|---|---|---|---|
 | PWA-01 | **Cài app vào màn hình chính**: hướng dẫn iOS / Android, banner, gợi ý cài trước khi đăng nhập, phát hiện trình duyệt nhúng (Zalo, Messenger) | Must | Beta kín | – | ✅ |
 | PWA-02 | **Offline & đồng bộ**: hàng chờ ghi bữa, ảnh lưu tạm chờ AI, xử lý xung đột | Should | Beta mở rộng | – | 🟡 hàng chờ ghi bữa, banner mất mạng; chưa kiểm tra xung đột trên máy |
-| PWA-03 | **Xin quyền đúng lúc** (thông báo, camera) + đường thay thế khi bị từ chối | Must | Beta mở rộng | – | 💡 |
+| PWA-03 | **Xin quyền đúng lúc** (thông báo, camera) + đường thay thế khi bị từ chối | Must | Beta mở rộng | – | 🟡 thông báo: màn mồi xin quyền từ một lần chạm, hướng dẫn cài lên màn hình chính trên iPhone, hướng dẫn bật lại khi bị chặn; camera chưa có màn mồi riêng |
 | PWA-04 | **Có bản cập nhật**: toast tải lại, không tự tải lại giữa buổi tập | Must | Beta kín | – | ✅ |
 | PWA-05 | **Giao diện**: hệ thống / sáng / tối, cỡ chữ, giảm trong suốt, tăng tương phản, giảm chuyển động, đơn vị | Must | Beta kín | `profiles.preferences` | ✅ |
 | PWA-06 | **Trạng thái dùng chung**: rỗng, skeleton, AI đang phân tích, lỗi, hết hạn mức | Must | Beta mở rộng | – | ✅ |
@@ -212,9 +212,9 @@ Nguồn và lý do: [03-design/expansion-2026-12.md](03-design/expansion-2026-12
 | Mã | Chức năng | Ưu tiên | Giai đoạn | Bảng DB | Trạng thái |
 |---|---|---|---|---|---|
 | NTF-01 | **Hộp thư thông báo trong app** – kênh chính trên web | Must | Beta mở rộng | `notifications` | ✅ |
-| NTF-02 | **Cài đặt thông báo** theo loại và kênh, giờ yên lặng, tối đa 3 nhắc/ngày, gộp tóm tắt | Must | Beta mở rộng | `notification_preferences` | 🟡 chưa có kênh và gộp tóm tắt |
-| NTF-03 | **Web push** cho bản cài (iOS 16.4+, Android) + thẻ mồi xin quyền; badge số việc còn lại | Should | v1.0 | `push_subscriptions` | 🟡 có thẻ mồi xin quyền; chưa gửi push thật |
-| NTF-04 | **Nhắc thông minh**: chỉ nhắc khi việc chưa xong, tự lùi khi bị phớt lờ, xoay mẫu câu, ẩn số liệu trên màn khoá | Should | v1.0 | `notifications` | 🟡 nhắc bữa trưa, nước, cân khi việc chưa xong, có giới hạn mỗi ngày |
+| NTF-02 | **Cài đặt thông báo** theo loại và kênh, giờ yên lặng, tối đa 3 nhắc/ngày, gộp tóm tắt | Must | Beta mở rộng | `notification_preferences` | 🟡 có công tắc thông báo đẩy theo từng máy và nút "Gửi thử"; tin đến trong giờ yên lặng được gộp thành một thông báo; chưa chọn kênh theo từng loại |
+| NTF-03 | **Web push** cho bản cài (iOS 16.4+, Android) + thẻ mồi xin quyền; badge số việc còn lại | Should | v1.0 | `push_subscriptions`, `scheduled_pushes` | 🟡 code xong (đăng ký máy, gửi từ server có mã hoá, service worker, hẹn giờ); **chưa bật trên server** (migration, khoá VAPID, cron) và **chưa thử trên iPhone thật**. Badge đang là số thông báo chưa đọc, không phải số việc còn lại |
+| NTF-04 | **Nhắc thông minh**: chỉ nhắc khi việc chưa xong, tự lùi khi bị phớt lờ, xoay mẫu câu, ẩn số liệu trên màn khoá | Should | v1.0 | `notifications` | 🟡 nhắc bữa trưa, nước, cân khi việc chưa xong, có giới hạn mỗi ngày; server tự nhắc cả khi không mở app (`send-reminders`, cần NTF-03 bật); chữ trên màn khoá không có số liệu sức khoẻ; chưa tự lùi khi bị phớt lờ, chưa xoay mẫu câu |
 
 ### 10.6 Tài khoản, bảo mật, Premium, trợ giúp
 

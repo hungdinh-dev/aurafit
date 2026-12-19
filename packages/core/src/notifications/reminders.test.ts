@@ -1,4 +1,4 @@
-import { dueReminders, inQuietHours, wakingDayShare, type ReminderFacts } from '../reminders';
+import { dueReminders, inQuietHours, wakingDayShare, type ReminderFacts } from './reminders';
 
 const base: ReminderFacts = {
   today: '2026-12-15',
@@ -81,5 +81,37 @@ describe('dueReminders', () => {
     expect(kinds({ ...behind, mutedTopics: ['meal'] })).toEqual(['water_reminder']);
     expect(kinds({ ...behind, maxPerDay: 3, remindersToday: 2 })).toEqual(['meal_reminder']);
     expect(kinds({ ...behind, maxPerDay: 1, remindersToday: 1 })).toEqual([]);
+  });
+});
+
+describe('dueReminders, unattended (server push while the app is closed)', () => {
+  const push = (f: Partial<ReminderFacts>) => kinds({ ...f, unattended: true });
+
+  it('pushes the lunch reminder between 14:00 and 16:00 only', () => {
+    expect(push({ lunchLogged: false, nowMin: 14 * 60 })).toEqual(['meal_reminder']);
+    expect(push({ lunchLogged: false, nowMin: 15 * 60 + 59 })).toEqual(['meal_reminder']);
+    expect(push({ lunchLogged: false, nowMin: 16 * 60 })).toEqual([]);
+    // The app itself still shows it later in the day (inbox only, nobody is woken up).
+    expect(kinds({ lunchLogged: false, nowMin: 20 * 60 })).toEqual(['meal_reminder']);
+  });
+
+  it('pushes no water reminder in the last 2 hours before bedtime', () => {
+    // Quiet hours start 22:30 → last pushed water reminder before 20:30.
+    expect(push({ nowMin: 20 * 60 + 29, waterMl: 0 })).toEqual(['water_reminder']);
+    expect(push({ nowMin: 20 * 60 + 30, waterMl: 0 })).toEqual([]);
+    expect(push({ nowMin: 22 * 60, waterMl: 0 })).toEqual([]);
+    expect(kinds({ nowMin: 22 * 60, waterMl: 0 })).toEqual(['water_reminder']);
+  });
+
+  it('handles a bedtime after midnight', () => {
+    // Quiet 01:00–09:00: at 22:00 there are 3 hours left, at 23:30 only 90 minutes.
+    const late = { quietStartMin: 60, quietEndMin: 9 * 60, waterMl: 0 };
+    expect(push({ ...late, nowMin: 22 * 60 })).toEqual(['water_reminder']);
+    expect(push({ ...late, nowMin: 23 * 60 + 30 })).toEqual([]);
+  });
+
+  it('keeps the morning weigh-in rule unchanged', () => {
+    expect(push({ nowMin: 7 * 60, daysSinceWeighIn: 4 })).toEqual(['weigh_reminder']);
+    expect(push({ nowMin: 5 * 60, daysSinceWeighIn: 4 })).toEqual([]); // still quiet hours
   });
 });

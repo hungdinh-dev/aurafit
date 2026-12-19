@@ -11,6 +11,7 @@ const raw = {
   EXPO_PUBLIC_SUPABASE_ANON_KEY: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,
   EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
   EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
+  EXPO_PUBLIC_VAPID_PUBLIC_KEY: process.env.EXPO_PUBLIC_VAPID_PUBLIC_KEY,
 };
 
 /** Empty strings and the `.env.example` placeholders ("YOUR-…") count as "not set". */
@@ -22,6 +23,8 @@ const schema = {
   EXPO_PUBLIC_SUPABASE_ANON_KEY: z.preprocess(blankToUndefined, z.string().min(20).optional()),
   EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID: z.preprocess(blankToUndefined, z.string().optional()),
   EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: z.preprocess(blankToUndefined, z.string().optional()),
+  // Web Push (NTF-03): the server's public VAPID key – a 65-byte P-256 point in base64url (87 chars).
+  EXPO_PUBLIC_VAPID_PUBLIC_KEY: z.preprocess(blankToUndefined, z.string().regex(/^[A-Za-z0-9_-]{87}$/).optional()),
 };
 
 const issues: string[] = [];
@@ -39,6 +42,8 @@ export type Env = {
   supabaseAnonKey?: string;
   googleIosClientId?: string;
   googleWebClientId?: string;
+  /** Unset = push is off in this build (the inbox still works). */
+  vapidPublicKey?: string;
 };
 
 export const env: Readonly<Env> = Object.freeze({
@@ -46,6 +51,7 @@ export const env: Readonly<Env> = Object.freeze({
   supabaseAnonKey: read('EXPO_PUBLIC_SUPABASE_ANON_KEY'),
   googleIosClientId: read('EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID'),
   googleWebClientId: read('EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID'),
+  vapidPublicKey: read('EXPO_PUBLIC_VAPID_PUBLIC_KEY'),
 });
 
 /** Human-readable env problems (shown in the dev console). */

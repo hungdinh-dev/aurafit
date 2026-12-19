@@ -11,6 +11,8 @@ import { DEFAULT_NOTIFICATION_PREFS, useNotificationPrefs, useUpdateNotification
 import { IconTile } from '@/features/notifications/components';
 import { NOTIFICATIONS_ROUTE } from '@/features/notifications/routes';
 import { getPermissionState, requestPermission, storedPermission, type PermissionState } from '@/features/notifications/permission';
+import { enablePush, getPushStatus } from '@/features/notifications/push';
+import type { EnablePushResult } from '@/features/notifications/pushLogic';
 import { useAuth } from '@/lib/auth';
 import {
   Button,
@@ -33,8 +35,8 @@ type Platform = 'ios' | 'android';
 const STEPS = ['s1', 's2', 's3', 's4'] as const;
 
 /**
- * Xin quyền thông báo (NTF-03 priming, PermissionPrime.dc.html). This round only asks the browser /
- * OS and stores the answer for the later push round; the copy says reminders live in the inbox.
+ * Xin quyền thông báo (NTF-03 priming, PermissionPrime.dc.html). Asks the browser / OS, stores the
+ * answer and – on the web – registers this device for push right away (features/notifications/push).
  */
 export default function NotificationPermissionScreen() {
   const { t } = useTranslation(['notifications', 'common']);
@@ -48,10 +50,14 @@ export default function NotificationPermissionScreen() {
   const [asking, setAsking] = useState(false);
   const [platform, setPlatform] = useState<Platform>('ios');
   const [rechecked, setRechecked] = useState(false);
+  /** Web: did registering this device for push work? null = not tried / not applicable (native). */
+  const [push, setPush] = useState<EnablePushResult | null>(null);
 
   useEffect(() => {
     let alive = true;
     void getPermissionState().then((p) => alive && setState(p));
+    // Already allowed earlier: show whether this device is really registered.
+    void getPushStatus().then((s) => alive && s === 'on' && setPush('on'));
     return () => {
       alive = false;
     };
@@ -67,7 +73,10 @@ export default function NotificationPermissionScreen() {
       const p = await requestPermission();
       setState(p);
       remember(p);
-      if (p === 'granted') haptics.success();
+      if (p === 'granted') {
+        haptics.success();
+        setPush(await enablePush());
+      }
     } finally {
       setAsking(false);
     }
@@ -78,6 +87,7 @@ export default function NotificationPermissionScreen() {
     setState(p);
     setRechecked(true);
     if (p !== 'denied') remember(p);
+    if (p === 'granted') setPush(await enablePush());
   };
 
   const later = () => (router.canGoBack() ? router.back() : router.replace(NOTIFICATIONS_ROUTE));
@@ -147,9 +157,14 @@ export default function NotificationPermissionScreen() {
                 <View style={styles.granted} accessibilityRole="text" accessibilityLiveRegion="polite">
                   <SymbolIcon name="checkmark.circle.fill" size={20} color="success" />
                   <Text variant="headline" color="success">
-                    {t('permission.push.granted')}
+                    {push === 'on' ? t('permission.push.granted') : t('permission.push.grantedNoPush')}
                   </Text>
                 </View>
+                {push === 'error' ? (
+                  <Text variant="footnote" color="secondary" align="center">
+                    {t('permission.push.enableError')}
+                  </Text>
+                ) : null}
                 <Button title={t('permission.push.chooseKinds')} variant="tinted" onPress={() => router.replace('/notifications/settings')} />
               </View>
             ) : (

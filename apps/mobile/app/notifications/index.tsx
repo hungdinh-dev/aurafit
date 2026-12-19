@@ -14,6 +14,7 @@ import {
   type AppNotification,
 } from '@/features/notifications/api';
 import { NotificationRow } from '@/features/notifications/components';
+import { isPushActive } from '@/features/notifications/push';
 import { categoryOf, KIND_ICON, NOTIFICATION_CATEGORIES, safeLink, type NotificationCategory } from '@/features/notifications/kinds';
 import { useNotificationText } from '@/features/notifications/text';
 import { useReminderSync } from '@/features/notifications/useReminderSync';
@@ -39,7 +40,7 @@ type Filter = 'all' | NotificationCategory;
 type DayGroup = 'today' | 'yesterday' | 'earlier';
 const DAY_GROUPS: DayGroup[] = ['today', 'yesterday', 'earlier'];
 
-/** Hộp thư thông báo (NTF-01, Notifications.dc.html). In-app only: nothing is pushed yet. */
+/** Hộp thư thông báo (NTF-01, Notifications.dc.html). The footnote about push only shows while this device has push off. */
 export default function NotificationsScreen() {
   const { t } = useTranslation(['notifications', 'common']);
   const router = useRouter();
@@ -199,9 +200,11 @@ export default function NotificationsScreen() {
             <Text variant="footnote" color="secondary" align="center">
               {t('centre.footnote')}
             </Text>
-            <Text variant="footnote" color="secondary" align="center">
-              {t('centre.inAppOnly')}
-            </Text>
+            {isPushActive() ? null : (
+              <Text variant="footnote" color="secondary" align="center">
+                {t('centre.inAppOnly')}
+              </Text>
+            )}
           </FadeIn>
         )}
       </Screen>

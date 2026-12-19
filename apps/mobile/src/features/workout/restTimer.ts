@@ -5,12 +5,14 @@
  * The countdown is always derived from `rest.endsAt` (a timestamp kept in the persisted store),
  * never from counting ticks: background tabs throttle or pause timers, so the value is re-read on
  * every tick and as soon as the app / tab is visible again. The web app has no local
- * notifications (Web Push comes in W4): it skips scheduling and keeps the screen awake instead.
+ * notifications: it keeps the screen awake, and on a device with push on the end of the rest is
+ * pushed by the server (WRK-22, features/notifications/timerPush) – see the store subscription below.
  */
 import * as Notifications from 'expo-notifications';
 import { useEffect, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 
+import { cancelTimerPush, scheduleTimerPush } from '@/features/notifications/timerPush';
 import i18n from '@/i18n';
 import { haptics } from '@/ui';
 
@@ -57,6 +59,17 @@ async function cancel(id: string | null | undefined): Promise<void> {
     // already fired / unavailable
   }
 }
+
+/**
+ * Web (WRK-22): every change of the running rest – start, ± 15 s, skip, workout ended, reload with
+ * a rest still running – moves or removes the server push. No-op on native (local notification above).
+ */
+useWorkoutStore.subscribe((state, previous) => {
+  const endsAt = state.rest?.endsAt ?? null;
+  if (endsAt === (previous.rest?.endsAt ?? null)) return;
+  if (endsAt !== null) scheduleTimerPush('rest_done', endsAt);
+  else cancelTimerPush('rest_done');
+});
 
 const clampRest = (sec: number) => Math.min(REST_MAX_SEC, Math.max(REST_MIN_SEC, Math.round(sec)));
 

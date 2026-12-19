@@ -84,6 +84,7 @@ Không chọn "Continue with GitHub" ở đầu trang: đó là luồng Workers 
 | `EXPO_PUBLIC_SUPABASE_URL` | `https://benfpcvucjkcfsjvuflv.supabase.co` |
 | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Khoá **publishable / anon** |
 | `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | Nếu dùng |
+| `EXPO_PUBLIC_VAPID_PUBLIC_KEY` | Khoá **công khai** VAPID của thông báo đẩy (87 ký tự, từ `node supabase/scripts/generate-vapid-keys.mjs`). Bỏ trống = bản build không có thông báo đẩy, hộp thư trong app vẫn chạy. Khoá riêng chỉ đặt ở secret của Supabase, không đặt ở đây |
 
 - `EXPO_PUBLIC_*` được **ghép thẳng vào file JS lúc build** → ai cũng đọc được. Chỉ đặt khoá publishable. **Không bao giờ** đặt `service_role` / `sb_secret_…` hay `GEMINI_API_KEY` ở đây.
 - Đổi biến xong phải build lại (Deployments → Retry deployment).

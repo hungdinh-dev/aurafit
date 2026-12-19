@@ -15,6 +15,13 @@
  *   · /_expo/static/*, /assets/*, /zxing/* (content-hashed, immutable) → cache first, cached on the
  *     way (never an HTML fallback or an error) into `aurafit-static`, max 300 files, oldest out.
  *   · anything else (manifest, icons, /sw.js) → browser default.
+ * - push (NTF-03): the server sends Declarative Web Push JSON ({ web_push: 8030, notification }).
+ *   iOS 18.4+ shows it by itself; everywhere else this worker shows it. EVERY push shows a
+ *   notification – a silent push makes Safari revoke the subscription. Then the app icon badge is
+ *   set and open pages are told to refresh their inbox (AF_PUSH).
+ * - notificationclick: focus the open app and ask it to go to the notification's route
+ *   (AF_NAVIGATE, same-origin paths only), or open the app there.
+ * - pushsubscriptionchange: open pages re-register the device (AF_PUSH_RESUBSCRIBE).
  */
 
 // @inject:start – replaced by scripts/build-sw.mjs; these defaults only apply to unprocessed builds.
@@ -28,6 +35,9 @@ const STATIC_CACHE = 'aurafit-static';
 const STATIC_MAX = 300;
 const IMMUTABLE = /^\/(?:_expo\/static|assets|zxing)\//;
 const NAV_TIMEOUT_MS = 4000;
+/** Title of a push whose payload could not be read (it must still be shown). */
+const APP_NAME = 'AuraFit';
+const NOTIFICATION_ICON = '/icons/icon-192.png';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(precacheShell());
@@ -78,6 +88,102 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(cacheFirst(request));
   }
 });
+
+self.addEventListener('push', (event) => {
+  event.waitUntil(showPush(event.data));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(openFromNotification(event.notification.data));
+});
+
+self.addEventListener('pushsubscriptionchange', (event) => {
+  event.waitUntil(tellPages({ type: 'AF_PUSH_RESUBSCRIBE' }));
+});
+
+/** Path + query of a same-origin URL; anything else (other sites, bad input) becomes "/". */
+function appPath(raw) {
+  if (typeof raw !== 'string' || raw === '') return '/';
+  try {
+    const url = new URL(raw, self.location.origin);
+    return url.origin === self.location.origin ? url.pathname + url.search : '/';
+  } catch {
+    return '/';
+  }
+}
+
+async function showPush(data) {
+  let notification = {};
+  try {
+    const message = data ? data.json() : null;
+    if (message && message.web_push === 8030 && message.notification && typeof message.notification === 'object') {
+      notification = message.notification;
+    }
+  } catch {
+    // not JSON – still show something below
+  }
+  const title = typeof notification.title === 'string' && notification.title !== '' ? notification.title : APP_NAME;
+  const options = {
+    body: typeof notification.body === 'string' ? notification.body : '',
+    icon: NOTIFICATION_ICON,
+    data: { path: appPath(notification.navigate) },
+  };
+  if (typeof notification.lang === 'string') options.lang = notification.lang;
+  if (typeof notification.tag === 'string' && notification.tag !== '') options.tag = notification.tag;
+  await self.registration.showNotification(title, options);
+
+  const badge = Number(notification.app_badge);
+  if (Number.isFinite(badge) && badge > 0 && self.navigator && typeof self.navigator.setAppBadge === 'function') {
+    try {
+      await self.navigator.setAppBadge(badge);
+    } catch {
+      // Badging needs the notification permission and an installed app – best effort
+    }
+  }
+  await tellPages({ type: 'AF_PUSH' });
+}
+
+async function appWindows() {
+  try {
+    const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    return all.filter((client) => {
+      try {
+        return new URL(client.url).origin === self.location.origin;
+      } catch {
+        return false;
+      }
+    });
+  } catch {
+    return [];
+  }
+}
+
+async function tellPages(message) {
+  for (const client of await appWindows()) {
+    try {
+      client.postMessage(message);
+    } catch {
+      // page is going away
+    }
+  }
+}
+
+async function openFromNotification(data) {
+  const path = appPath(data && data.path);
+  const windows = await appWindows();
+  const client = windows.find((c) => c.focused) || windows[0];
+  if (client) {
+    try {
+      client.postMessage({ type: 'AF_NAVIGATE', path });
+      await client.focus();
+      return;
+    } catch {
+      // could not focus (page closed meanwhile) – open a window instead
+    }
+  }
+  await self.clients.openWindow(path);
+}
 
 async function precacheShell() {
   const cache = await caches.open(SHELL_CACHE);

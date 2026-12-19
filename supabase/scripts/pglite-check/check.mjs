@@ -266,6 +266,63 @@ await as(B, async () => {
   ds === 0 ? ok('B cannot read A daily score') : bad(`B daily_scores ${ds}`);
 });
 
+// ----------------------------------------------------------------- web push (NTF-03)
+{
+  const P256 = 'B' + 'a'.repeat(86);
+  const AUTH = 'b'.repeat(22);
+  const EP = 'https://web.push.apple.com/QaBcDeFg';
+  const reg = (ep = EP) => `select public.register_push_subscription('${ep}', '${P256}', '${AUTH}', 'https://aurafit-cxp.pages.dev', 'ios', 'test')`;
+
+  await db.exec(`insert into public.notifications (user_id, kind, dedupe_key) values ('${A}', 'badge_earned', 'push-check-0')`);
+  (await one(`select push_state from public.notifications where dedupe_key = 'push-check-0'`)).push_state === 'skipped'
+    ? ok('notification without a push device is not queued') : bad('push_state should be skipped without a device');
+
+  await as(null, () => expectErr('anon cannot register a push device', () => db.exec(reg())));
+  await as(A, () => expectErr('A cannot register an unknown push service', () => db.exec(reg('https://evil.example.com/push')), /unknown_push_service/));
+  await as(A, () => expectErr('A cannot register a plain-http endpoint', () => db.exec(reg('http://web.push.apple.com/x')), /unknown_push_service/));
+  await as(A, () => expectOk('A registers a push device', () => db.exec(reg())));
+  await as(A, () => expectOk('A registers the same device again (upsert)', () => db.exec(reg())));
+  (await count(`select count(*) from public.push_subscriptions`)) === 1 ? ok('one row per endpoint') : bad('push_subscriptions should hold 1 row');
+  await as(A, () => expectErr('A cannot read push_subscriptions', () => db.query(`select endpoint from public.push_subscriptions`), /permission denied/));
+  await as(A, () => expectErr('A cannot write push_subscriptions directly', () => db.exec(`delete from public.push_subscriptions`), /permission denied/));
+
+  await db.exec(`insert into public.notifications (user_id, kind, dedupe_key) values ('${A}', 'badge_earned', 'push-check-1'), ('${B}', 'badge_earned', 'push-check-2')`);
+  (await one(`select push_state from public.notifications where dedupe_key = 'push-check-1'`)).push_state === 'pending'
+    ? ok('notification of a user with a device is queued for push') : bad('push_state should be pending with a device');
+  (await one(`select push_state from public.notifications where dedupe_key = 'push-check-2'`)).push_state === 'skipped'
+    ? ok('other users stay unqueued') : bad('B has no device: push_state should be skipped');
+  await as(A, () => expectErr('A cannot change push_state', () => db.exec(`update public.notifications set push_state = 'sent' where dedupe_key = 'push-check-1'`), /permission denied/));
+  (await one(`select private.push_work_due() as due`)).due === true ? ok('push_work_due sees the pending row') : bad('push_work_due should be true');
+
+  // The same phone, another account: the device moves, it is never shared.
+  await as(B, () => expectOk('B registers the same device', () => db.exec(reg())));
+  const owner = await one(`select user_id from public.push_subscriptions where endpoint = '${EP}'`);
+  owner?.user_id === B && (await count(`select count(*) from public.push_subscriptions`)) === 1
+    ? ok('device moved to B') : bad('device should belong to B only');
+  await as(A, async () => {
+    const r = await one(`select public.unregister_push_subscription('${EP}') as gone`);
+    r.gone === false ? ok("A cannot unregister B's device") : bad("A removed B's device");
+  });
+  await as(B, async () => {
+    const r = await one(`select public.unregister_push_subscription('${EP}') as gone`);
+    r.gone === true ? ok('B unregisters the device') : bad('B could not unregister');
+  });
+
+  await as(A, () => expectOk('A schedules a timer push', () => db.exec(`insert into public.scheduled_pushes (kind, fire_at, link) values ('rest_done', now() + interval '90 seconds', '/today')`)));
+  await as(A, () => expectOk('A moves the timer (upsert)', () => db.exec(`insert into public.scheduled_pushes (user_id, kind, fire_at) values ('${A}', 'rest_done', now() + interval '2 minutes') on conflict (user_id, kind) do update set fire_at = excluded.fire_at, link = excluded.link`)));
+  await as(A, () => expectErr('A cannot schedule a push a day ahead', () => db.exec(`insert into public.scheduled_pushes (kind, fire_at) values ('focus_done', now() + interval '1 day')`)));
+  await as(A, () => expectErr('A cannot schedule an unknown timer kind', () => db.exec(`insert into public.scheduled_pushes (kind, fire_at) values ('spam', now() + interval '1 minute')`)));
+  await as(A, () => expectErr('A cannot schedule a push with an outside link', () => db.exec(`insert into public.scheduled_pushes (kind, fire_at, link) values ('focus_done', now() + interval '1 minute', 'https://evil.example.com')`)));
+  await as(A, () => expectErr('A cannot schedule a push for B', () => db.exec(`insert into public.scheduled_pushes (user_id, kind, fire_at) values ('${B}', 'focus_done', now() + interval '1 minute')`), /row-level security/));
+  await as(B, async () => {
+    const n = await count(`select count(*) from public.scheduled_pushes`);
+    n === 0 ? ok("B cannot read A's timers") : bad(`B sees ${n} scheduled pushes`);
+  });
+  await as(A, () => expectOk('A cancels the timer', () => db.exec(`delete from public.scheduled_pushes where kind = 'rest_done'`)));
+  (await count(`select count(*) from public.scheduled_pushes`)) === 0 ? ok('timer row removed') : bad('scheduled_pushes should be empty');
+  await db.exec(`delete from public.notifications where dedupe_key like 'push-check-%'`);
+}
+
 // ----------------------------------------------------------------- types
 if (typesOut) {
   const { generateTypes } = await import('./gen-types.mjs');

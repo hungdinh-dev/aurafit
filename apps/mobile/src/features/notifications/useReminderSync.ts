@@ -16,7 +16,9 @@ const REMINDER_SET = new Set<string>(REMINDER_KINDS);
 
 /**
  * NTF-04 (light): while the app is open, adds today's due reminders (lunch, water, weigh-in) to
- * the in-app inbox. Mount it once on a screen that is open often (the Today bell). No push yet.
+ * the in-app inbox. Mount it once on a screen that is open often (the Today bell). When the app is closed the
+ * server writes the same reminders (send-reminders, same `dueReminders` rules, same dedupe keys)
+ * and pushes them to devices with push on.
  */
 export function useReminderSync(): void {
   const { user } = useAuth();

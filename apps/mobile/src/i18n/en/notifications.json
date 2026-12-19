@@ -26,7 +26,7 @@
     "toggleToRead": "Tap to mark as read.",
     "toggleToUnread": "Tap to mark as unread.",
     "footnote": "Tap a notification to switch between read and unread. Notifications older than 30 days are deleted.",
-    "inAppOnly": "For now, notifications only appear in this inbox, not on your lock screen.",
+    "inAppOnly": "Push is off on this device: notifications only live in this inbox. Turn it on in Notification settings to get them when the app is closed.",
     "emptyTitle": "All quiet",
     "emptyBody": "No notifications yet. Reminders, achievements, the weekly boss and friend requests will show up here.",
     "emptyFiltered": "Nothing in this section.",
@@ -148,15 +148,19 @@
     "push": {
       "title": "Push notifications",
       "tags": {
-        "default": "Off",
+        "default": "Not set up",
         "granted": "Allowed",
         "denied": "Blocked",
         "unsupported": "Not supported",
-        "needs_install": "Install first"
+        "needs_install": "Install first",
+        "on": "On",
+        "off": "Off"
       },
       "body": {
-        "default": "Reminders live in the in-app inbox for now. Allow notifications now so that when AuraFit adds push, you get them even when the app is closed.",
-        "granted": "This device is allowed. AuraFit doesn't send push notifications yet; when it does, you won't need to turn them on again.",
+        "default": "Allow notifications to get reminders even when the app is closed. Everything also stays in the in-app inbox.",
+        "granted": "This device allows notifications.",
+        "on": "This device gets reminders and news even when the app is closed.",
+        "off": "This device allows notifications, but push is switched off. The in-app inbox still works.",
         "denied": "Your browser or device is blocking AuraFit's notifications. The in-app inbox still works.",
         "unsupported": "This browser doesn't support notifications. The in-app inbox still works.",
         "needs_install": "On iPhone, only apps added to the Home Screen can ask for notification permission."
@@ -165,7 +169,16 @@
         "default": "Allow notifications",
         "denied": "How to turn them back on",
         "needs_install": "How to install"
-      }
+      },
+      "device": "Push on this device",
+      "test": "Send a test",
+      "testResult": {
+        "sent": "Sent. The notification should appear in a few seconds.",
+        "failed": "Couldn't send it. Try again later.",
+        "not_registered": "This device is not registered for notifications. Switch push off and on again.",
+        "unconfigured": "Push is not turned on for the server yet."
+      },
+      "enableError": "Couldn't turn push on. Check your connection and try again."
     },
     "rhythm": "Reminder rhythm",
     "maxPerDay": "Max per day",
@@ -207,7 +220,7 @@
         "sub": "New requests and when yours are accepted"
       }
     },
-    "channelNote": "For now, all notifications live in the in-app inbox. Reminders are created when you open the app.",
+    "channelNote": "Every notification lives in the in-app inbox. Devices with push on also get it on the lock screen, without health numbers. News that arrives during quiet hours is bundled and sent when they end.",
     "saveError": "Couldn't save. Please try again later."
   },
   "permission": {
@@ -215,9 +228,9 @@
     "later": "Not now",
     "push": {
       "title": "Get reminders at the right time",
-      "lead": "Allow notifications now, so that when AuraFit adds push you get reminders even when the app is closed.",
-      "now": "For now, reminders live in the in-app inbox; you see them when you open the app.",
-      "soon": "When push arrives",
+      "lead": "Allow notifications to get reminders even when the app is closed.",
+      "now": "Every reminder also stays in the in-app inbox, to read anytime.",
+      "soon": "What you'll get",
       "benefits": {
         "water": {
           "title": "Smart water reminders",
@@ -236,8 +249,10 @@
       "limit_other": "At most {{count}} reminders a day, none during quiet hours {{from}}–{{to}}. Turn off any type anytime in Notification settings.",
       "grant": "Allow notifications",
       "grantHint": "Your device will ask you to confirm right after you tap.",
-      "granted": "Notifications allowed",
-      "chooseKinds": "Choose reminder types"
+      "granted": "Notifications are on for this device",
+      "chooseKinds": "Choose reminder types",
+      "grantedNoPush": "Notifications allowed",
+      "enableError": "Allowed, but this device could not be registered. Open Notification settings to try again."
     },
     "install": {
       "title": "Install the app to get reminders",

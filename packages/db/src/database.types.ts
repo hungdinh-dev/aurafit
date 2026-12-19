@@ -1787,6 +1787,8 @@ export type Database = {
           kind: string
           link: string | null
           params: Json
+          push_state: string
+          pushed_at: string | null
           read_at: string | null
           user_id: string
         }
@@ -1798,6 +1800,8 @@ export type Database = {
           kind: string
           link?: string | null
           params?: Json
+          push_state?: string
+          pushed_at?: string | null
           read_at?: string | null
           user_id?: string
         }
@@ -1808,6 +1812,8 @@ export type Database = {
           kind?: string
           link?: string | null
           params?: Json
+          push_state?: string
+          pushed_at?: string | null
           read_at?: string | null
           user_id?: string
         }
@@ -2276,6 +2282,52 @@ export type Database = {
         }
         Relationships: []
       }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          failure_count: number
+          id: string
+          last_seen_at: string
+          last_sent_at: string | null
+          origin: string
+          p256dh: string
+          platform: string
+          user_agent: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          failure_count?: number
+          id?: string
+          last_seen_at?: string
+          last_sent_at?: string | null
+          origin: string
+          p256dh: string
+          platform?: string
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          failure_count?: number
+          id?: string
+          last_seen_at?: string
+          last_sent_at?: string | null
+          origin?: string
+          p256dh?: string
+          platform?: string
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       quests: {
         Row: {
           code: string
@@ -2508,6 +2560,34 @@ export type Database = {
           use_count?: number
           user_id?: string
           usual_slot?: string | null
+        }
+        Relationships: []
+      }
+      scheduled_pushes: {
+        Row: {
+          created_at: string
+          fire_at: string
+          id: string
+          kind: string
+          link: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          fire_at: string
+          id?: string
+          kind: string
+          link?: string | null
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          fire_at?: string
+          id?: string
+          kind?: string
+          link?: string | null
+          user_id?: string
         }
         Relationships: []
       }
@@ -3276,8 +3356,20 @@ export type Database = {
       }
       record_sign_in: { Args: Record<PropertyKey, never>; Returns: Json }
       redeem_invite: { Args: { p_code: string }; Returns: string }
+      register_push_subscription: {
+        Args: {
+          p_auth: string
+          p_endpoint: string
+          p_origin: string
+          p_p256dh: string
+          p_platform?: string
+          p_user_agent?: string
+        }
+        Returns: string
+      }
       revoke_my_session: { Args: { p_session_id: string }; Returns: boolean }
       start_duo_streak: { Args: { p_friend_id: string }; Returns: string }
+      unregister_push_subscription: { Args: { p_endpoint: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

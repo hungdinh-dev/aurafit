@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { startClientConfig } from '@/features/appConfig/api';
 import { SigningOutOverlay } from '@/features/auth/SigningOutOverlay';
+import { PushBridge } from '@/features/notifications/PushBridge';
 import { useOnboardingStatus } from '@/features/profile/api';
 import { BootScreen } from '@/features/pwa/components/BootScreen';
 import { PwaBanners } from '@/features/pwa/components/PwaBanners';
@@ -37,6 +38,8 @@ export default function RootLayout() {
             <SigningOutOverlay />
             {/* Web only: offline / sync / "new version" banners (screen 39). Native renders nothing. */}
             <PwaBanners />
+            {/* Web only: keeps this device registered for push, follows tapped notifications, app icon badge. */}
+            <PushBridge />
             {/* Web only: draws `dialog.confirm/choose/notify` (native uses system alerts, renders nothing). */}
             <DialogHost />
           </AppTheme>

@@ -1,67 +1,24 @@
+import { notifications } from '@aurafit/core';
+
 import type { SFSymbol } from '@/ui';
 
 /**
- * Notification kinds (NTF-01). Must match the `notifications.kind` check and
- * `private.notification_topic` in supabase/migrations/20261216000000_notifications_rest_mode.sql,
- * and supabase/functions/_shared/notify.ts.
+ * Notification kinds and topics (NTF-01, NTF-02) come from `@aurafit/core`
+ * (packages/core/src/notifications/kinds.ts) – one list for the app, the Edge Functions and the
+ * push text. This file adds what only the app needs: filter chips, icons and safe links.
  */
-export const NOTIFICATION_KINDS = [
-  'meal_reminder',
-  'water_reminder',
-  'weigh_reminder',
-  'streak_milestone',
-  'streak_protected',
-  'level_up',
-  'badge_earned',
-  'aura_tier_up',
-  'perfect_week',
-  'boss_spawned',
-  'boss_defeated',
-  'target_adjusted',
-  'friend_request',
-  'friend_accepted',
-] as const;
-export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
-
-/** Kinds the app itself may insert (RLS); everything else is written by the server. */
-export const REMINDER_KINDS = ['meal_reminder', 'water_reminder', 'weigh_reminder'] as const;
-export type ReminderKind = (typeof REMINDER_KINDS)[number];
-
-/** One switch per topic in the notification settings (NTF-02). */
-export const NOTIFICATION_TOPICS = ['meal', 'water', 'weigh', 'achievements', 'boss', 'weekly', 'friends'] as const;
-export type NotificationTopic = (typeof NOTIFICATION_TOPICS)[number];
-
-const TOPIC: Record<NotificationKind, NotificationTopic> = {
-  meal_reminder: 'meal',
-  water_reminder: 'water',
-  weigh_reminder: 'weigh',
-  streak_milestone: 'achievements',
-  streak_protected: 'achievements',
-  level_up: 'achievements',
-  badge_earned: 'achievements',
-  aura_tier_up: 'achievements',
-  perfect_week: 'achievements',
-  boss_spawned: 'boss',
-  boss_defeated: 'boss',
-  target_adjusted: 'weekly',
-  friend_request: 'friends',
-  friend_accepted: 'friends',
-};
-
-export function isNotificationKind(value: string): value is NotificationKind {
-  return (NOTIFICATION_KINDS as readonly string[]).includes(value);
-}
-
-export function topicOf(kind: NotificationKind): NotificationTopic {
-  return TOPIC[kind];
-}
+const { NOTIFICATION_KINDS, REMINDER_KINDS, NOTIFICATION_TOPICS, isNotificationKind, topicOf } = notifications;
+export { NOTIFICATION_KINDS, REMINDER_KINDS, NOTIFICATION_TOPICS, isNotificationKind, topicOf };
+export type NotificationKind = notifications.NotificationKind;
+export type ReminderKind = notifications.ReminderKind;
+export type NotificationTopic = notifications.NotificationTopic;
 
 /** Filter chips of the centre (Notifications.dc.html). */
 export const NOTIFICATION_CATEGORIES = ['coach', 'friends', 'reminders'] as const;
 export type NotificationCategory = (typeof NOTIFICATION_CATEGORIES)[number];
 
 export function categoryOf(kind: NotificationKind): NotificationCategory {
-  const topic = TOPIC[kind];
+  const topic = topicOf(kind);
   if (topic === 'friends') return 'friends';
   if (topic === 'meal' || topic === 'water' || topic === 'weigh') return 'reminders';
   return 'coach';

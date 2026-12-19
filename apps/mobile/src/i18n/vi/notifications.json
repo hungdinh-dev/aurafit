@@ -24,7 +24,7 @@
     "toggleToRead": "Chạm để đánh dấu đã đọc.",
     "toggleToUnread": "Chạm để đánh dấu chưa đọc.",
     "footnote": "Chạm vào một thông báo để đổi giữa đã đọc và chưa đọc. Thông báo cũ hơn 30 ngày tự xoá.",
-    "inAppOnly": "Hiện thông báo chỉ nằm trong hộp thư này, chưa gửi lên màn hình khoá.",
+    "inAppOnly": "Máy này chưa bật thông báo đẩy: thông báo chỉ nằm trong hộp thư này. Bật trong Cài đặt thông báo để nhận cả khi không mở app.",
     "emptyTitle": "Yên ắng quá",
     "emptyBody": "Chưa có thông báo nào. Nhắc nhở, thành tích, boss tuần và lời mời kết bạn sẽ xuất hiện ở đây.",
     "emptyFiltered": "Không có thông báo nào trong mục này.",
@@ -146,11 +146,15 @@
         "granted": "Đã cho phép",
         "denied": "Đang chặn",
         "unsupported": "Không hỗ trợ",
-        "needs_install": "Cần cài app"
+        "needs_install": "Cần cài app",
+        "on": "Đang bật",
+        "off": "Đang tắt"
       },
       "body": {
-        "default": "Hiện nhắc nhở nằm trong hộp thư của app. Cho phép thông báo trước, để khi AuraFit có thông báo đẩy bạn nhận được cả khi không mở app.",
-        "granted": "Máy này đã cho phép. AuraFit chưa gửi thông báo đẩy; khi có, bạn không cần bật lại.",
+        "default": "Cho phép thông báo để nhận nhắc nhở cả khi không mở app. Mọi thông báo vẫn nằm trong hộp thư của app.",
+        "granted": "Máy này đã cho phép thông báo.",
+        "on": "Máy này nhận nhắc nhở và tin mới cả khi không mở app.",
+        "off": "Máy này đã cho phép thông báo nhưng đang tắt thông báo đẩy. Hộp thư trong app vẫn hoạt động.",
         "denied": "Trình duyệt hoặc máy đang chặn thông báo của AuraFit. Hộp thư trong app vẫn hoạt động.",
         "unsupported": "Trình duyệt này không hỗ trợ thông báo. Hộp thư trong app vẫn hoạt động.",
         "needs_install": "Trên iPhone, chỉ app đã thêm vào màn hình chính mới xin được quyền thông báo."
@@ -159,7 +163,16 @@
         "default": "Cho phép thông báo",
         "denied": "Xem cách bật lại",
         "needs_install": "Xem cách cài"
-      }
+      },
+      "device": "Thông báo đẩy trên máy này",
+      "test": "Gửi thử",
+      "testResult": {
+        "sent": "Đã gửi. Thông báo sẽ hiện trong vài giây.",
+        "failed": "Chưa gửi được. Thử lại sau.",
+        "not_registered": "Máy này chưa đăng ký nhận thông báo. Tắt rồi bật lại công tắc.",
+        "unconfigured": "Máy chủ chưa bật thông báo đẩy."
+      },
+      "enableError": "Chưa bật được thông báo đẩy. Kiểm tra mạng rồi thử lại."
     },
     "rhythm": "Nhịp nhắc",
     "maxPerDay": "Tối đa mỗi ngày",
@@ -200,7 +213,7 @@
         "sub": "Lời mời mới và khi được chấp nhận"
       }
     },
-    "channelNote": "Hiện mọi thông báo nằm trong hộp thư của app. Nhắc nhở được tạo khi bạn mở app.",
+    "channelNote": "Mọi thông báo đều nằm trong hộp thư của app. Máy đã bật thông báo đẩy nhận thêm trên màn hình khoá, không kèm số liệu sức khoẻ. Tin đến trong giờ yên lặng được gộp lại và gửi khi hết giờ yên lặng.",
     "saveError": "Chưa lưu được. Thử lại sau."
   },
   "permission": {
@@ -208,9 +221,9 @@
     "later": "Để sau",
     "push": {
       "title": "Bật nhắc nhở đúng lúc",
-      "lead": "Cho phép thông báo ngay bây giờ, để khi AuraFit có thông báo đẩy bạn nhận được nhắc nhở cả lúc không mở app.",
-      "now": "Hiện tại nhắc nhở nằm trong hộp thư của app, xem khi mở app.",
-      "soon": "Khi có thông báo đẩy",
+      "lead": "Cho phép thông báo để nhận nhắc nhở cả lúc không mở app.",
+      "now": "Mọi nhắc nhở cũng nằm trong hộp thư của app, xem lại bất cứ lúc nào.",
+      "soon": "Bạn sẽ nhận được",
       "benefits": {
         "water": {
           "title": "Nhắc nước thông minh",
@@ -228,8 +241,10 @@
       "limit_other": "Tối đa {{count}} nhắc mỗi ngày, không nhắc trong giờ yên lặng {{from}}–{{to}}. Tắt từng loại bất cứ lúc nào trong Cài đặt thông báo.",
       "grant": "Cho phép thông báo",
       "grantHint": "Máy sẽ hỏi xác nhận ngay sau khi bạn chạm.",
-      "granted": "Đã cho phép thông báo",
-      "chooseKinds": "Chọn loại nhắc"
+      "granted": "Đã bật thông báo trên máy này",
+      "chooseKinds": "Chọn loại nhắc",
+      "grantedNoPush": "Đã cho phép thông báo",
+      "enableError": "Đã cho phép, nhưng chưa đăng ký được máy này. Mở Cài đặt thông báo để thử lại."
     },
     "install": {
       "title": "Cài app trước để nhận nhắc nhở",
