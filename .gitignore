@@ -39,3 +39,11 @@ docs/viendinhduong/
 
 # build-exercise-media.mjs API snapshots
 supabase/seed/data/.media-cache/
+
+# Claude rules, agents, skills and internal notes: local only, never commit
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+.ai/
+.claude/
+**/.claude/
