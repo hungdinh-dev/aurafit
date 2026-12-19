@@ -279,6 +279,7 @@ Admin hiện có trong app dùng RPC `admin_*` kiểm vai trò trong database (c
 | UI-02 | **Hiệu ứng chuyển động** cho mọi trang – [hồ sơ](05-tracking/features/UI-02-hieu-ung.md) | Should | 12/2026 | – | ✅ chưa đo FPS máy thật |
 | UI-03 | (đề xuất) **Âm thanh hiệu ứng** (xong set, hết giờ nghỉ, xong buổi), bật / tắt ở Giao diện | Should | 12/2026 | – | ✅ |
 | OPS-01 | **Tác vụ chốt ngày** chạy mỗi giờ (pg_cron → `close-day`) | Must | 12/2026 | `daily_summaries`, `daily_scores` | ✅ bật lại 13/12 |
+| OPS-02 | (đề xuất) **Nút báo lỗi cho bản dev**: chỉ hiện khi chạy bản phát triển; chụp màn hình, trạng thái app, log console và các thao tác gần nhất; che thông tin nhạy cảm; tạo báo cáo lỗi có các bước tái hiện. Khác HLP-01 (form góp ý của người dùng) | Should | – | – | 💡 |
 
 ### 10.10 Cẩm nang (đề xuất 15/12/2026)
 

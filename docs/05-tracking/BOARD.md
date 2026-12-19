@@ -32,6 +32,7 @@ Cập nhật lần cuối ngày 16/12/2026 · NUT-15
 | Mã | Chức năng | Nguồn | Ghi chú |
 |---|---|---|---|
 | HLT-10…14 · WRK-28 · ADM-19…21 · UI-03 | PM chốt các mã đề xuất cho phần đã có trong app nhưng chưa có mã | Đối chiếu 14/12 | Xem `FEATURES.md`, chữ "(đề xuất)"; cần vẽ màn cho các phần ghi "chưa có màn vẽ" |
+| OPS-02 | (đề xuất) Nút báo lỗi cho bản dev: chụp màn hình, trạng thái app, log, thao tác gần nhất; che thông tin nhạy cảm | PO, quy tắc làm việc 19/12 | Chưa có hồ sơ, chưa vẽ; PO chốt mã rồi mới làm |
 | – | Đồng bộ bản sao `03-design/ui-preview/` với canvas (hoặc bỏ bản sao) | Đối chiếu 14/12 | `screen-map.md` đã ghi là cũ; bảng chính là "0 · Theo dõi" trên canvas |
 
 ## Đã xong gần đây
