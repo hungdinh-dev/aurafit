@@ -25,6 +25,7 @@ Cập nhật lần cuối ngày 16/12/2026 · NUT-15
 | WRK-27 | Tập: 30 ngày xem theo khối lượng (set, bài, phút, kcal) | 8 Đã phát hành | 🔨 | Phát hành 13/12. Kcal tạ vẫn chỉ ước tính theo thời lượng | PO | [plans/2026-12-13-can-nang-tap-cardio.md](plans/2026-12-13-can-nang-tap-cardio.md) |
 | PRG-08 | Trang Xu hướng cân nặng | 8 Đã phát hành | 🔨 | Phát hành 13/12. Còn: sửa/xoá số cân đã ghi, chọn ngày xa hơn hôm qua | PO | [plans/2026-12-13-can-nang-tap-cardio.md](plans/2026-12-13-can-nang-tap-cardio.md) |
 | WRK-29 · WRK-26 · WRK-33 · WRK-34 | Tập T1c (chuông, Bắt đầu tập trên danh sách bài, nơi tập từng ngày), T1d (chuông: Kết thúc / Huỷ buổi), Lịch tập gợi ý từ ngày khảo sát Tuần / Tháng (L1b, L1c), đổi buổi một ngày (L1d), buổi tập dạng danh sách (6b) | 8 Đã phát hành | 🔨 phát hành 20/12 | PO thử bằng tài khoản (Dùng lịch này, Đổi buổi); sau đó cập nhật seed `program-templates.mjs` cho giáo án 5 buổi | PO | canvas trang 5 · Tập |
+| WRK-35 · WRK-36 · UI-04 · WRK-30 | Lịch giờ (L1e), đặt giờ + nhắc (L1f2), danh sách bài có hình và kéo đổi thứ tự (L2b, L2c), mức tạ bằng thước / dải rep (L3b, 31b), buổi tập có hình (6c), đổi buổi hôm nay (T1f) | 8 Đã phát hành | 🔨 phát hành 21/12 | PO thử trên iPhone: nhắc trước giờ tập khi app đóng, kéo thả bằng tay. Còn: lịch giờ 1 ngày / Tuần, tạ từng hiệp, bài dự phòng | PO | canvas trang 5 · Tập |
 | UI-02 | Hiệu ứng chuyển động cho mọi trang | 8 Đã phát hành | 🔨 | Đo FPS trên máy thật, PO duyệt cảm giác | PO | [UI-02-hieu-ung.md](features/UI-02-hieu-ung.md) |
 
 ## Chờ làm (đã có ý tưởng, chưa có hồ sơ)
