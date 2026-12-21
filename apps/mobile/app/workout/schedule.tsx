@@ -15,7 +15,10 @@ import { useCatalogNames } from '@/features/workout/catalog';
 import { DayEditSheet } from '@/features/workout/calendar/components/DayEditSheet';
 import { MonthSection } from '@/features/workout/calendar/components/MonthSection';
 import { ProgramWeek, SuggestedWeek, SuggestionCard } from '@/features/workout/calendar/components/ScheduleWeekParts';
+import { SessionTimeSheet } from '@/features/workout/calendar/components/SessionTimeSheet';
+import { TimeSection, TimeViewBar, type SessionTimeTarget } from '@/features/workout/calendar/components/TimeSection';
 import { FixedSportsSection } from '@/features/workout/calendar/components/WeekSection';
+import type { TimeSpan } from '@/features/workout/calendar/timeGrid';
 import { useDayLabels } from '@/features/workout/calendar/useDayLabels';
 import { useTrainingCalendar } from '@/features/workout/calendar/useTrainingCalendar';
 import { ErrorCard, PreviewNote, PushedHeader } from '@/features/workout/components/common';
@@ -25,7 +28,10 @@ import { useScheduleSuggestion } from '@/features/workout/suggestion';
 import { PLACE_KINDS } from '@/features/workout/train/components/PlaceSheet';
 import { Button, GroupedList, ListRow, Screen, SegmentedControl, SkeletonCard, Text, dialog, haptics, spacing } from '@/ui';
 
-type View_ = 'week' | 'month';
+type View_ = 'week' | 'month' | 'time';
+
+/** Space under the page for the floating Lịch giờ bar. */
+const TIME_BAR_CLEARANCE = 80;
 
 /**
  * Lịch tập (WRK-30 L1 → WRK-33 L1b / L1c, PO 19/12): "Tuần | Tháng". Week: the schedule suggested
@@ -33,6 +39,7 @@ type View_ = 'week' | 'month';
  * tập" / "Đổi giáo án" and "Dùng lịch này" when it is not the current one; the program's week with
  * dates (tap a day → L1d "Đổi buổi"); the program row; fixed weekly sports; defaults (place, how a
  * missed session is handled). Month: the month calendar (screen 71) with the same day sheet.
+ * Lịch giờ (WRK-34 L1e, `?view=time`): the hour calendar of 1 / 3 / 7 days; a session opens L1f2.
  */
 export default function ScheduleScreen() {
   const labels = useDayLabels();
@@ -40,7 +47,11 @@ export default function ScheduleScreen() {
   const names = useCatalogNames();
   const canSync = useCanSync();
   const params = useLocalSearchParams<{ view?: string }>();
-  const [view, setView] = useState<View_>(params.view === 'month' ? 'month' : 'week');
+  const [view, setView] = useState<View_>(params.view === 'month' || params.view === 'time' ? params.view : 'week');
+  const changeView = (v: View_) => {
+    setView(v);
+    router.setParams({ view: v });
+  };
   const today = todayLocal();
   const program = useActiveProgram();
   const p = program.data ?? null;
@@ -104,6 +115,11 @@ export default function ScheduleScreen() {
   const canNext = !!end && time.addDays(weekStart, 7) <= end;
   const [editDate, setEditDate] = useState<string | null>(null);
 
+  // Lịch giờ (L1e): days shown, first day, and the session whose start time is being set (L1f2).
+  const [span, setSpan] = useState<TimeSpan>(3);
+  const [anchor, setAnchor] = useState(today);
+  const [timeTarget, setTimeTarget] = useState<SessionTimeTarget | null>(null);
+
   const chooseDefaultPlace = async () => {
     const kind = await dialog.choose({
       title: t('schedule.defaults.place'),
@@ -118,7 +134,7 @@ export default function ScheduleScreen() {
 
   return (
     <>
-      <Screen title={t('schedule.title')}>
+      <Screen title={t('schedule.title')} bottomInset={view === 'time' ? TIME_BAR_CLEARANCE : 0}>
         <PushedHeader />
         {!canSync ? <PreviewNote text={t('schedule.preview')} /> : null}
         <SegmentedControl
@@ -126,14 +142,17 @@ export default function ScheduleScreen() {
           options={[
             { value: 'week', label: t('schedule.viewWeek') },
             { value: 'month', label: t('schedule.viewMonth') },
+            { value: 'time', label: t('scheduleTime.view') },
           ]}
           value={view}
-          onChange={setView}
+          onChange={changeView}
         />
 
         {program.isError ? <ErrorCard onRetry={() => void program.refetch()} /> : null}
 
-        {view === 'month' ? (
+        {view === 'time' ? (
+          <TimeSection today={today} span={span} anchor={anchor} onAnchorChange={setAnchor} onOpenTime={setTimeTarget} />
+        ) : view === 'month' ? (
           <MonthSection today={today} onEditDay={setEditDate} />
         ) : program.isLoading || sugg.isLoading ? (
           <SkeletonCard />
@@ -233,7 +252,11 @@ export default function ScheduleScreen() {
           </>
         )}
       </Screen>
+      {view === 'time' ? (
+        <TimeViewBar span={span} onSpanChange={setSpan} onAdd={() => setEditDate(anchor < today ? today : anchor)} />
+      ) : null}
       <DayEditSheet date={editDate} onClose={() => setEditDate(null)} today={today} />
+      <SessionTimeSheet target={timeTarget} onClose={() => setTimeTarget(null)} />
     </>
   );
 }

@@ -4,7 +4,7 @@
  * programs); editing a slot changes its sessions from the current program week on. Pure helpers
  * plus the editor draft (shared with the library picker, L4) – tested in `__tests__/schedule.test.ts`.
  */
-import { workout } from '@aurafit/core';
+import { time, workout } from '@aurafit/core';
 import { create } from 'zustand';
 
 import type { ActiveProgram, PlanSession } from './api';
@@ -150,4 +150,112 @@ export function suggestionState(
   if (!program) return 'new';
   if (program.scheduleMode === 'rotation') return 'rotation';
   return workout.sameWeekdays(programWeekdays(program, today), suggestion.weekdays) ? 'same' : 'differs';
+}
+
+// ---------------------------------------------------------------------------------------------
+// Giờ tập và lưu thứ tự (WRK-34, L1f2 / L2b / L2c)
+
+/** Date of a planned session in a weekday program: its weekday inside its program week; rotation → null. */
+export function sessionDate(
+  program: Pick<ActiveProgram, 'startedOn' | 'scheduleMode'>,
+  s: Pick<PlanSession, 'weekNo' | 'dayOfWeek'>
+): string | null {
+  if (program.scheduleMode === 'rotation' || s.dayOfWeek === null) return null;
+  const weekStart = time.addDays(program.startedOn, (s.weekNo - 1) * 7);
+  for (let i = 0; i < 7; i++) {
+    const d = time.addDays(weekStart, i);
+    if (time.isoWeekday(d) === s.dayOfWeek) return d;
+  }
+  return null;
+}
+
+/** "Áp dụng cho" of the start-time sheet (L1f2): every session of the slot, or only the tapped one. */
+export type TimeScope = 'all' | 'once';
+
+/**
+ * Sessions a start time is saved to: `all` – the slot of `sessionId` from this program week on
+ * (the tapped session included even when it lies in an earlier week); `once` – that session only.
+ */
+export function timeTargets(program: ActiveProgram, sessionId: string, today: string, scope: TimeScope): string[] {
+  if (!program.sessions.some((s) => s.id === sessionId)) return [];
+  if (scope === 'once') return [sessionId];
+  const slot = slotOfSession(program, sessionId, today);
+  const ids = slot ? slotTargets(program, slot, today).map((s) => s.id) : [];
+  return ids.includes(sessionId) ? ids : [sessionId, ...ids];
+}
+
+/**
+ * "Áp dụng cho" of the save sheet (L2c): `all` – the slot from this program week on (default);
+ * `next` – from next week on; `once` – only the opened session (this week's when it is not a target).
+ */
+export type SaveScope = 'all' | 'next' | 'once';
+export const SAVE_SCOPES: readonly SaveScope[] = ['all', 'next', 'once'];
+
+/** Sessions a save in `scope` changes, in program order. */
+export function scopeTargets(
+  program: ActiveProgram,
+  slot: ScheduleSlot,
+  today: string,
+  scope: SaveScope,
+  openedId: string | null = null
+): PlanSession[] {
+  const week = programWeek(program.startedOn, today, program.totalWeeks);
+  const all = [...slotTargets(program, slot, today)].sort((a, b) => a.weekNo - b.weekNo);
+  if (scope === 'all') return all;
+  if (scope === 'next') return all.filter((s) => s.weekNo > week);
+  const opened = openedId ? all.find((s) => s.id === openedId) : undefined;
+  const one = opened ?? all.find((s) => s.weekNo === week) ?? all[0];
+  return one ? [one] : [];
+}
+
+/** Session count of each save scope (the numbers on the L2c options). */
+export function scopeCounts(
+  program: ActiveProgram,
+  slot: ScheduleSlot,
+  today: string,
+  openedId: string | null = null
+): Record<SaveScope, number> {
+  return {
+    all: scopeTargets(program, slot, today, 'all', openedId).length,
+    next: scopeTargets(program, slot, today, 'next', openedId).length,
+    once: scopeTargets(program, slot, today, 'once', openedId).length,
+  };
+}
+
+/**
+ * Where each row of `after` stood in `before` (keys such as exercise slugs; repeated keys are
+ * matched in order), or null for a row that is new. Used for the ↑1 / ↓1 tags and "trước: N".
+ */
+export function previousIndexes(before: readonly string[], after: readonly string[]): (number | null)[] {
+  const used = new Set<number>();
+  return after.map((key) => {
+    const i = before.findIndex((k, j) => k === key && !used.has(j));
+    if (i < 0) return null;
+    used.add(i);
+    return i;
+  });
+}
+
+/** Rows whose place changed (new rows not counted). */
+export function movedCount(before: readonly string[], after: readonly string[]): number {
+  return previousIndexes(before, after).filter((p, i) => p !== null && p !== i).length;
+}
+
+/** Stable keys of list rows: the slug, plus "#2", "#3" … for a repeated slug. */
+export function rowKeys(slugs: readonly string[]): string[] {
+  const seen = new Map<string, number>();
+  return slugs.map((slug) => {
+    const n = (seen.get(slug) ?? 0) + 1;
+    seen.set(slug, n);
+    return n === 1 ? slug : `${slug}#${n}`;
+  });
+}
+
+/** "Hoàn tác" (L2b): the rows back in their `before` order, each keeping its own edits; new rows last. */
+export function restoreOrder<T>(before: readonly string[], list: readonly T[], keyOf: (item: T) => string): T[] {
+  const prev = previousIndexes(before, list.map(keyOf));
+  return list
+    .map((item, i) => ({ item, i, p: prev[i] ?? Number.POSITIVE_INFINITY }))
+    .sort((a, b) => a.p - b.p || a.i - b.i)
+    .map((x) => x.item);
 }

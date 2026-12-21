@@ -8,12 +8,20 @@ import { EXERCISE_NAMES_EN } from '../exerciseNamesEn';
 import { LIBRARY_EQUIPMENT, countBy, exercisesInGroup, filterExercises } from '../library';
 import {
   moveItem,
+  movedCount,
   newPlannedExercise,
+  previousIndexes,
   programWeekdays,
+  restoreOrder,
+  rowKeys,
   scheduleSlots,
+  scopeCounts,
+  scopeTargets,
+  sessionDate,
   slotOfSession,
   slotTargets,
   suggestionState,
+  timeTargets,
   useScheduleDraft,
 } from '../schedule';
 import { displaySessionName, splitTag } from '../split';
@@ -34,6 +42,8 @@ const session = (
   isDeload: false,
   rotationIndex,
   exercises: [ex('barbell_bench_press')],
+  startTime: null,
+  remindBeforeMin: null,
   ...opts,
 });
 
@@ -171,5 +181,73 @@ describe('suggested week vs program (WRK-33)', () => {
     expect(suggestionState(weekday, { weekdays: [1, 2, 3, 5, 6] }, '2026-11-17')).toBe('differs');
     expect(suggestionState({ ...weekday, scheduleMode: 'rotation' }, { weekdays: [1] }, '2026-11-17')).toBe('rotation');
     expect(programWeekdays({ ...weekday, scheduleMode: 'rotation' }, '2026-11-17')).toEqual([]);
+  });
+});
+
+describe('start time and save scope (WRK-34 L1f2 / L2c)', () => {
+  const today = '2026-11-17'; // Tuesday, program week 2
+  const monday = scheduleSlots(weekday, today)[0]!;
+  const ids = (list: readonly PlanSession[]) => list.map((s) => s.id);
+
+  it('dates a weekday session inside its program week', () => {
+    expect(sessionDate(weekday, { weekNo: 2, dayOfWeek: 1 })).toBe('2026-11-16');
+    expect(sessionDate(weekday, { weekNo: 1, dayOfWeek: 4 })).toBe('2026-11-12');
+    // A program that starts on a Wednesday: week 1 runs Wed–Tue, so its Monday is the 16th.
+    expect(sessionDate({ startedOn: '2026-11-11', scheduleMode: 'weekday' }, { weekNo: 1, dayOfWeek: 1 })).toBe('2026-11-16');
+    expect(sessionDate({ startedOn: '2026-11-11', scheduleMode: 'rotation' }, { weekNo: 1, dayOfWeek: null })).toBeNull();
+  });
+
+  it('sets the time for every session of the slot or only the tapped one', () => {
+    expect(timeTargets(weekday, 'w2-thu', today, 'once')).toEqual(['w2-thu']);
+    expect(timeTargets(weekday, 'w2-thu', today, 'all')).toEqual(['w2-thu', 'w3-thu']);
+    // A session of an earlier week is kept in "all" too.
+    expect(timeTargets(weekday, 'w1-thu', today, 'all')).toEqual(['w1-thu', 'w2-thu', 'w3-thu']);
+    expect(timeTargets(weekday, 'missing', today, 'all')).toEqual([]);
+  });
+
+  it('splits the save into all / from next week / only this one', () => {
+    expect(ids(scopeTargets(weekday, monday, today, 'all'))).toEqual(['w2-mon', 'w3-mon']);
+    expect(ids(scopeTargets(weekday, monday, today, 'next'))).toEqual(['w3-mon']);
+    expect(ids(scopeTargets(weekday, monday, today, 'once'))).toEqual(['w2-mon']);
+    expect(ids(scopeTargets(weekday, monday, today, 'once', 'w3-mon'))).toEqual(['w3-mon']);
+    // The opened session lies in a past week: "only this one" falls back to this week's.
+    expect(ids(scopeTargets(weekday, monday, today, 'once', 'w1-mon'))).toEqual(['w2-mon']);
+    expect(scopeCounts(weekday, monday, today)).toEqual({ all: 2, next: 1, once: 1 });
+  });
+
+  it('has nothing left in the last week for "from next week"', () => {
+    expect(scopeCounts(weekday, monday, '2026-11-24')).toEqual({ all: 1, next: 0, once: 1 });
+  });
+});
+
+describe('order changes (WRK-34 L2b)', () => {
+  it('finds where each row stood before, repeated keys in order', () => {
+    expect(previousIndexes(['a', 'b', 'c'], ['a', 'c', 'b'])).toEqual([0, 2, 1]);
+    expect(previousIndexes(['a', 'b'], ['b', 'd', 'a'])).toEqual([1, null, 0]);
+    expect(previousIndexes(['a', 'a', 'b'], ['b', 'a', 'a'])).toEqual([2, 0, 1]);
+  });
+
+  it('counts the moved rows (new rows not counted)', () => {
+    expect(movedCount(['a', 'b', 'c', 'd'], ['a', 'c', 'b', 'd'])).toBe(2);
+    expect(movedCount(['a', 'b'], ['a', 'b', 'c'])).toBe(0);
+  });
+
+  it('keys repeated slugs apart', () => {
+    expect(rowKeys(['a', 'b', 'a', 'a'])).toEqual(['a', 'b', 'a#2', 'a#3']);
+  });
+
+  it('undoes the order but keeps each row’s edits, new rows last', () => {
+    const list = [
+      { slug: 'c', sets: 5 },
+      { slug: 'd', sets: 3 },
+      { slug: 'a', sets: 3 },
+      { slug: 'b', sets: 4 },
+    ];
+    expect(restoreOrder(['a', 'b', 'c'], list, (x) => x.slug)).toEqual([
+      { slug: 'a', sets: 3 },
+      { slug: 'b', sets: 4 },
+      { slug: 'c', sets: 5 },
+      { slug: 'd', sets: 3 },
+    ]);
   });
 });

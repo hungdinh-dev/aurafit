@@ -32,6 +32,7 @@ import { displaySessionName } from '@/features/workout/split';
 import { kindForDay, useWorkoutStore } from '@/features/workout/store';
 import { focusTag, useScheduleSuggestion } from '@/features/workout/suggestion';
 import { PlaceSheet } from '@/features/workout/train/components/PlaceSheet';
+import { SwapTodaySheet } from '@/features/workout/train/components/SwapTodaySheet';
 import { Train30Card } from '@/features/workout/train/components/Train30Card';
 import { NoticeBell, TrainNoticeSheet } from '@/features/workout/train/components/TrainNotices';
 import { MetricTiles, type SheetKind, type TileData } from '@/features/workout/train/components/MetricTiles';
@@ -99,6 +100,7 @@ export default function TrainScreen() {
   const setTodayKind = useWorkoutStore((s) => s.setTodayKind);
   const [placeOpen, setPlaceOpen] = useState(false);
   const [noticesOpen, setNoticesOpen] = useState(false);
+  const [swapOpen, setSwapOpen] = useState(false);
   const lighter = useWorkoutStore((s) => s.lighter);
   const setLighter = useWorkoutStore((s) => s.setLighter);
   const active = useWorkoutStore((s) => s.active);
@@ -130,6 +132,10 @@ export default function TrainScreen() {
   const todayCal = calendar.todayDay;
   const changedToday = !!program.data && !!todayCal?.changed;
   const calendarSession = calendar.todaySession;
+
+  // T1f: today can still change (a program, today not trained yet).
+  const canSwapToday =
+    !!program.data && !!todayCal && todayCal.status !== 'done' && todayCal.status !== 'missed' && !todayCal.doneWorkoutId;
 
   const sample = useMemo(() => sampleSession(profile.equipment), [profile.equipment]);
   const planned = changedToday ? calendarSession : (plan.pick?.session ?? null);
@@ -323,6 +329,7 @@ export default function TrainScreen() {
           programMeta={programMeta}
           onPickTemplate={() => router.push('/workout/templates')}
           onChangePlace={() => setPlaceOpen(true)}
+          onSwapToday={canSwapToday ? () => setSwapOpen(true) : undefined}
           onChangeDay={() => router.push(`/workout/day-change?date=${today}` as Href)}
           onLogPast={() => router.push('/workout/log-past' as Href)}
           onLogCardio={() => router.push('/health/cardio-log')}
@@ -485,6 +492,14 @@ export default function TrainScreen() {
         defaultKind={defaultKind}
         onChange={(k) => setTodayKind(today, k)}
         onOpenGear={() => router.push('/workout/gym')}
+      />
+
+      <SwapTodaySheet
+        visible={swapOpen}
+        onClose={() => setSwapOpen(false)}
+        today={today}
+        calendar={calendar}
+        exercises={planned ? exercises.exercises : []}
       />
 
       <MidnightPrompt

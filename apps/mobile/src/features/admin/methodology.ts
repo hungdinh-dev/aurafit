@@ -993,6 +993,62 @@ export const METHOD_GROUPS: MethodGroup[] = [
         code: [`${CORE}/workout/volume.ts`],
         status: 'sourced',
       },
+      {
+        id: 'session-length',
+        title: L('Độ dài buổi tập và giờ kết thúc', 'Session length and end time'),
+        summary: L(
+          'Ước tính số phút của một buổi từ số hiệp và giờ nghỉ đã đặt. Lịch giờ và bảng đặt giờ dùng nó để vẽ khối buổi và ghi "Kết thúc khoảng …".',
+          'Estimates a session’s minutes from its sets and the rest times set. The hour calendar and the start-time sheet use it to size the session block and show "Ends around …".',
+        ),
+        formula: [
+          `minutes = ${workout.WARMUP_MIN} + Σ (sets × ${workout.SET_WORK_SEC}s + (sets − 1) × rest[s]) / 60`,
+          'end = start + minutes',
+        ],
+        details: [
+          L('Bài "phụ" (isExtra) không được tính. Làm tròn tới phút.', 'Extra exercises (isExtra) are not counted. Rounded to the minute.'),
+        ],
+        usedIn: L('Lịch tập → Lịch giờ, bảng Đặt giờ tập, Sửa buổi.', 'Schedule → Hour view, start-time sheet, day editor.'),
+        sources: [],
+        code: [`${CORE}/workout/generator.ts`],
+        status: 'rule',
+      },
+      {
+        id: 'workout-reminder',
+        title: L('Nhắc giờ tập', 'Workout reminder'),
+        summary: L(
+          'Khi một buổi có giờ bắt đầu và bật nhắc, AuraFit gửi một lời nhắc trong khoảng từ (giờ bắt đầu − thời gian nhắc) tới giờ bắt đầu, mỗi ngày tối đa một lần.',
+          'When a session has a start time and the reminder is on, AuraFit sends one reminder between (start − lead) and the start, at most once a day.',
+        ),
+        formula: ['start − lead ≤ now < start'],
+        details: [
+          L(
+            'Không gửi trong giờ yên lặng, chế độ nghỉ, khi đã tắt chủ đề "Tập luyện" hoặc khi đã đủ số nhắc trong ngày. Máy chủ kiểm tra mỗi 15 phút nên nhắc có thể trễ tới 15 phút.',
+            'Not sent in quiet hours, rest mode, with the "Workout" topic muted, or past the daily cap. The server checks every 15 minutes, so a reminder can be up to 15 minutes late.',
+          ),
+        ],
+        usedIn: L('Thông báo, bảng Đặt giờ tập.', 'Notifications, start-time sheet.'),
+        sources: [],
+        code: [`${CORE}/notifications/reminders.ts`, 'supabase/functions/send-reminders/index.ts'],
+        status: 'rule',
+      },
+      {
+        id: 'swap-today',
+        title: L('Đổi buổi hôm nay', 'Swap today’s session'),
+        summary: L(
+          'Đổi chỗ hai buổi trong tuần, hoặc tập buổi khác thay hôm nay và bỏ buổi theo lịch trong tuần đó. Thẻ hồi phục dùng ước tính hồi phục cơ của AuraFit.',
+          'Trade two sessions of the week, or do another session today and drop the planned one for that week. The recovery tag uses AuraFit’s muscle recovery estimate.',
+        ),
+        details: [
+          L(
+            'Chỉ đổi tuần hiện tại; lịch cố định và các tuần sau giữ nguyên. "Bỏ … tuần này" làm buổi được chọn xuất hiện 2 lần trong tuần.',
+            'Only the current week changes; the fixed schedule and later weeks stay. "Drop … this week" makes the chosen session appear twice that week.',
+          ),
+        ],
+        usedIn: L('Tập → Đổi buổi hôm nay.', 'Train → Swap today’s session.'),
+        sources: [],
+        code: [`${CORE}/workout/calendar.ts`, 'apps/mobile/src/features/workout/calendar/swapToday.ts'],
+        status: 'rule',
+      },
     ],
   },
 

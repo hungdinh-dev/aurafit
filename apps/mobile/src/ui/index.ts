@@ -48,10 +48,23 @@ export {
 } from './motionTokens';
 export { Stepper, type StepperProps } from './Stepper';
 export { RangeSlider, type RangeSliderProps } from './RangeSlider';
+export {
+  WheelPicker,
+  TimeWheel,
+  DurationWheel,
+  type WheelPickerProps,
+  type WheelColumn,
+  type TimeWheelProps,
+  type DurationWheelProps,
+} from './WheelPicker';
+export { RulerPicker, type RulerPickerProps, type RulerMark } from './RulerPicker';
+export { RepStrip, type RepStripProps } from './RepStrip';
+export { formatMinSec } from './pickerMath';
 export { SegmentedControl, type SegmentedControlProps, type SegmentOption } from './SegmentedControl';
 export { Chip, type ChipProps } from './Chip';
 export { TextField, type TextFieldProps } from './TextField';
 export { sheetOptions, SheetContent, type SheetOptionsInput, type SheetContentProps } from './Sheet';
 export { dialog, DialogHost } from './dialog';
 export { GestureRoot, type GestureRootProps } from './GestureRoot';
+export { DragList, type DragListProps, type DragListItemInfo } from './DragList';
 export type { DialogApi, ConfirmOptions, ChooseOptions, ChoiceOption, NotifyOptions } from './dialog.types';

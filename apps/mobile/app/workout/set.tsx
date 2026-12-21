@@ -4,20 +4,38 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
+import { useExerciseHistory, usePersonalBests } from '@/features/workout/api';
 import { useCatalogNames } from '@/features/workout/catalog';
 import { EmptyCard, PushedHeader } from '@/features/workout/components/common';
-import { LoadStepper, stepSize } from '@/features/workout/components/LoadStepper';
+import { stepSize } from '@/features/workout/components/LoadStepper';
 import { formatClock } from '@/features/workout/format';
+import { lastTimeSet, rulerLoads } from '@/features/workout/loadRuler';
 import { REST_MAX_SEC, REST_MIN_SEC, REST_STEP_SEC } from '@/features/workout/restTimer';
 import { loadSpecOf, swapExercise } from '@/features/workout/sessionLogic';
 import { useWorkoutStore } from '@/features/workout/store';
 import { useWorkoutFormat } from '@/features/workout/useFormat';
 import { useSetActions } from '@/features/workout/useWorkoutActions';
-import { Button, Card, Chip, GlassButton, Screen, Stepper, Text, spacing } from '@/ui';
+import {
+  Button,
+  Card,
+  Chip,
+  DurationWheel,
+  GlassButton,
+  RepStrip,
+  RulerPicker,
+  Screen,
+  Text,
+  spacing,
+  type RulerMark,
+} from '@/ui';
 
 const RIR_OPTIONS = [0, 1, 2, 3, 4] as const;
+const MAX_REPS = 100;
 
-/** Ghi set – WorkoutSet mockup: real load steps, reps, RIR 0–4+ (WRK-14), rest ±15 s, machine busy (WRK-17). */
+/**
+ * Ghi set – board 31b (UI-04): load ruler with last time / best markers, rep strip with the target
+ * band, RIR 0–4+ (WRK-14), rest wheel, machine busy (WRK-17).
+ */
 export default function WorkoutSetScreen() {
   const params = useLocalSearchParams<{ exercise: string; set: string }>();
   const exIndex = Number(params.exercise ?? 0);
@@ -30,6 +48,8 @@ export default function WorkoutSetScreen() {
   const ex = active?.exercises[exIndex];
   const draft = ex?.sets[setIndex];
   const actions = useSetActions();
+  const history = useExerciseHistory(ex?.slug);
+  const bests = usePersonalBests(ex?.slug);
 
   const [loadKg, setLoadKg] = useState<number | null>(draft?.loadKg ?? null);
   const [reps, setReps] = useState(draft?.reps ?? ex?.repMax ?? 8);
@@ -86,6 +106,26 @@ export default function WorkoutSetScreen() {
   });
   const defaultRest = workout.defaultRest(info.mechanic, { repMax: ex.repMax }).restSec;
 
+  // Ruler markers: last time (same set number of the previous session) and the personal best load.
+  const lastSet = lastTimeSet(history.data?.entries, active.id, setIndex);
+  const bestKg = bests.data?.max_load ?? null;
+  const marks: RulerMark[] = [];
+  if (lastSet) {
+    marks.push({
+      value: lastSet.loadKg,
+      kind: 'last',
+      label:
+        lastSet.reps != null
+          ? t('workout:picker.last', { kg: fmt.num(lastSet.loadKg), reps: lastSet.reps })
+          : t('workout:picker.lastKg', { kg: fmt.num(lastSet.loadKg) }),
+    });
+  }
+  if (bestKg !== null && bestKg > 0) {
+    marks.push({ value: bestKg, kind: 'best', label: t('workout:picker.best', { kg: fmt.num(bestKg) }) });
+  }
+  const loads = rulerLoads(spec, loadKg, bestKg);
+  const hasRuler = loadKg !== null && spec.kind !== 'bodyweight' && loads.length > 0;
+
   const toggleBusy = () => {
     if (!backup) return;
     updateExercise(exIndex, (e) => swapExercise(e, backup, active.inventory));
@@ -95,6 +135,11 @@ export default function WorkoutSetScreen() {
     actions.complete(exIndex, setIndex, { loadKg, reps, rir }, restSec);
     router.back();
   };
+
+  const cta =
+    loadKg !== null
+      ? t('workout:picker.doneCta', { kg: fmt.num(loadKg), reps, rest: formatClock(restSec) })
+      : t('workout:picker.doneCtaNoLoad', { reps, rest: formatClock(restSec) });
 
   return (
     <Screen
@@ -140,55 +185,66 @@ export default function WorkoutSetScreen() {
         </Card>
       ) : null}
 
-      <Card style={{ gap: spacing.lg }}>
-        <View style={{ gap: spacing.sm }}>
-          <Text variant="footnote" color="secondary">
-            {t('workout:set.load')}
-            {step ? ` · ${t('workout:set.stepNote', { step: fmt.kg(step) })}` : ''}
-          </Text>
-          {loadKg !== null && spec.kind !== 'bodyweight' ? (
-            <LoadStepper
+      <View style={{ gap: spacing.md }}>
+        {hasRuler ? (
+          <Card padding={0} style={{ paddingTop: spacing.lg, paddingBottom: spacing.md }}>
+            <RulerPicker
               value={loadKg}
               onChange={setLoadKg}
-              spec={spec}
-              format={(v) => fmt.kg(v)}
-              accessibilityLabel={t('workout:set.load')}
-              decrementLabel={t('workout:set.decLoad')}
-              incrementLabel={t('workout:set.incLoad')}
+              values={loads}
+              step={step ?? 1}
+              min={loads[0] ?? 0}
+              max={loads[loads.length - 1] ?? 0}
+              marks={marks}
+              format={(v) => fmt.num(v)}
+              label={t('workout:set.load')}
+              unit={t('workout:picker.kgUnit')}
+              hint={step ? t('workout:picker.stepHint', { step: fmt.kg(step) }) : undefined}
             />
-          ) : (
+          </Card>
+        ) : (
+          <Card style={{ gap: spacing.sm }}>
+            <Text variant="footnote" color="secondary">
+              {t('workout:set.load')}
+            </Text>
             <Text variant="metricLarge" align="center">
               {t('workout:set.noLoad')}
             </Text>
-          )}
-        </View>
-        <View style={{ gap: spacing.sm }}>
-          <Text variant="footnote" color="secondary">
-            {t('workout:set.reps')}
-          </Text>
-          <Stepper
+          </Card>
+        )}
+
+        <Card padding={0} style={{ paddingTop: spacing.lg, paddingBottom: spacing.md, gap: 6 }}>
+          <View className="flex-row items-baseline justify-between" style={{ paddingHorizontal: spacing.lg, gap: spacing.sm }}>
+            <Text variant="footnote" color="secondary">
+              {t('workout:set.reps')}
+            </Text>
+            <Text variant="caption" color="tint" style={{ flexShrink: 1, textAlign: 'right' }}>
+              {t('workout:picker.repTarget', { min: ex.repMin, max: ex.repMax })}
+            </Text>
+          </View>
+          <RepStrip
             value={reps}
             onChange={setReps}
             min={0}
-            max={100}
-            format={(v) => String(v)}
+            max={MAX_REPS}
+            targetMin={ex.repMin}
+            targetMax={ex.repMax}
+            last={lastSet?.reps ?? null}
             accessibilityLabel={t('workout:set.reps')}
-            decrementLabel={t('workout:set.decReps')}
-            incrementLabel={t('workout:set.incReps')}
-            style={{ justifyContent: 'space-between' }}
           />
-        </View>
+        </Card>
+
         <Pressable
           accessibilityRole="button"
           onPress={() =>
             router.push({ pathname: '/workout/special-load', params: { exercise: String(exIndex), set: String(setIndex) } })
           }
-          style={{ minHeight: 44, justifyContent: 'center' }}>
+          style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start', paddingHorizontal: spacing.xs }}>
           <Text variant="subheadline" color="tint">
             {t('workout:set.special')} ›
           </Text>
         </Pressable>
-      </Card>
+      </View>
 
       <View style={{ gap: spacing.sm }}>
         <Text variant="footnote" color="secondary">
@@ -217,31 +273,30 @@ export default function WorkoutSetScreen() {
         </Card>
       </View>
 
-      <Card style={{ gap: spacing.sm }}>
-        <View className="flex-row items-center justify-between">
-          <Text variant="headline">{t('workout:set.rest')}</Text>
-          <Text variant="footnote" color="secondary">
-            {t('workout:set.restDefault', {
-              kind: t(`workout:set.kind.${info.mechanic}`),
-              time: formatClock(defaultRest),
-            })}
-          </Text>
+      <Card padding={12} style={{ paddingHorizontal: spacing.lg }}>
+        <View className="flex-row items-center" style={{ gap: spacing.md }}>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text variant="headline">{t('workout:set.rest')}</Text>
+            <Text variant="footnote" color="secondary">
+              {t('workout:set.restDefault', {
+                kind: t(`workout:set.kind.${info.mechanic}`),
+                time: formatClock(defaultRest),
+              })}
+            </Text>
+          </View>
+          <DurationWheel
+            valueSec={restSec}
+            onChange={setRestSec}
+            minSec={REST_MIN_SEC}
+            maxSec={REST_MAX_SEC}
+            secondStep={REST_STEP_SEC}
+            rows={3}
+            accessibilityLabel={t('workout:set.rest')}
+          />
         </View>
-        <Stepper
-          value={restSec}
-          onChange={setRestSec}
-          min={REST_MIN_SEC}
-          max={REST_MAX_SEC}
-          step={REST_STEP_SEC}
-          format={formatClock}
-          accessibilityLabel={t('workout:set.rest')}
-          decrementLabel={t('workout:session.restMinus')}
-          incrementLabel={t('workout:session.restPlus')}
-          style={{ justifyContent: 'space-between' }}
-        />
       </Card>
 
-      <Button title={t('workout:set.done')} symbol="checkmark" onPress={done} />
+      <Button title={cta} symbol="checkmark" onPress={done} />
     </Screen>
   );
 }

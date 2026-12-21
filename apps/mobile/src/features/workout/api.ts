@@ -235,6 +235,10 @@ export interface PlanSession {
   isDeload: boolean;
   rotationIndex: number | null;
   exercises: workout.PlannedExercise[];
+  /** Planned start time ('HH:MM:SS', the user's local time), null = not set (WRK-34 L1f2). */
+  startTime: string | null;
+  /** Reminder this many minutes before `startTime`, null = no reminder. */
+  remindBeforeMin: number | null;
 }
 
 export interface ActiveProgram {
@@ -287,6 +291,8 @@ export function useActiveProgram() {
           name: s.name,
           isDeload: s.is_deload,
           rotationIndex: s.rotation_index,
+          startTime: s.start_time ?? null,
+          remindBeforeMin: s.remind_before_min ?? null,
           exercises: s.planned_exercises.flatMap((e) => {
             const slug = ids.byId.get(e.exercise_id);
             if (!slug) return [];
@@ -431,6 +437,32 @@ export function useSaveSchedule() {
         const { error } = await supabase.from('planned_exercises').insert(rows.slice(i, i + 400));
         if (error) throw error;
       }
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ['workout', 'program'] }),
+  });
+}
+
+export interface SaveSessionTimeInput {
+  sessionIds: readonly string[];
+  /** 'HH:MM:SS' local time, null = clear. */
+  startTime: string | null;
+  remindBeforeMin: number | null;
+}
+
+/** Giờ tập (WRK-34, L1f2): set the start time and reminder of the given planned sessions. */
+export function useSaveSessionTime() {
+  const qc = useQueryClient();
+  const { user } = useAuth();
+  return useMutation({
+    mutationFn: async ({ sessionIds, startTime, remindBeforeMin }: SaveSessionTimeInput): Promise<void> => {
+      if (!user) throw new Error('not_signed_in');
+      assertSupabase();
+      if (sessionIds.length === 0) return;
+      const { error } = await supabase
+        .from('planned_sessions')
+        .update({ start_time: startTime, remind_before_min: startTime === null ? null : remindBeforeMin })
+        .in('id', [...sessionIds]);
+      if (error) throw error;
     },
     onSettled: () => qc.invalidateQueries({ queryKey: ['workout', 'program'] }),
   });

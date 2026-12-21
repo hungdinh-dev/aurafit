@@ -3,34 +3,48 @@ import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { lastLoadBySlug, todayLocal, useActiveProgram, useCanSync, useSaveSchedule, useTrainingSets } from '@/features/workout/api';
+import { lastLoadBySlug, todayLocal, useActiveProgram, useCanSync, useSaveSchedule, useTrainingSets, type PlanSession } from '@/features/workout/api';
 import { useCatalogNames } from '@/features/workout/catalog';
+import { SessionTimeSheet } from '@/features/workout/calendar/components/SessionTimeSheet';
+import type { SessionTimeTarget } from '@/features/workout/calendar/components/TimeSection';
 import { useDayLabels } from '@/features/workout/calendar/useDayLabels';
 import { EmptyCard, ErrorCard, PreviewNote, PushedHeader } from '@/features/workout/components/common';
-import { PlanExerciseList, usePlanExerciseText } from '@/features/workout/components/PlanExerciseList';
+import { LoadSheetBody } from '@/features/workout/components/LoadSheet';
+import { OrderSaveSheet } from '@/features/workout/components/OrderSaveSheet';
+import { usePlanExerciseText } from '@/features/workout/components/PlanExerciseList';
+import { OrderChangedBanner, ScheduleExerciseRow, StartTimePill } from '@/features/workout/components/ScheduleDayParts';
 import { programWeek } from '@/features/workout/plan';
-import { moveItem, slotOfSession, slotTargets, useScheduleDraft } from '@/features/workout/schedule';
+import {
+  movedCount,
+  moveItem,
+  previousIndexes,
+  restoreOrder,
+  rowKeys,
+  sessionDate,
+  slotOfSession,
+  slotTargets,
+  useScheduleDraft,
+} from '@/features/workout/schedule';
 import { displaySessionName, splitTag } from '@/features/workout/split';
 import {
   BottomSheet,
   Button,
   Card,
+  DragList,
   GlassButton,
   Screen,
   SkeletonCard,
-  Stepper,
   Text,
   haptics,
   spacing,
 } from '@/ui';
 
-const MAX_REPS = 50;
-const MAX_LOAD = 500;
-
 /**
- * Sửa buổi trong lịch tập (WRK-30, screens L2 + L3): the day's exercises with sets × reps and
- * load. A row opens the load sheet (sets, reps, load, rest, order, remove); "Thêm bài" opens the
- * library in pick mode (L4). Saving changes this weekday / rotation slot from this week on.
+ * Sửa buổi trong lịch tập (WRK-30, screens L2 + L3 → WRK-34 L2b / L2c): the day's exercises with
+ * their form picture, sets × reps and load, reordered by dragging the ⋮⋮ grip (↑1 / ↓1 tags and
+ * "Hoàn tác" after a move). The start-time pill opens L1f2. A row opens the load sheet (sets, reps,
+ * load, rest, order, remove); "Thêm bài" opens the library in pick mode (L4). "Lưu" opens L2c: the
+ * new order and which sessions of this weekday / rotation slot get it.
  */
 export default function ScheduleDayScreen() {
   const { session: sessionId } = useLocalSearchParams<{ session?: string }>();
@@ -70,14 +84,38 @@ export default function ScheduleDayScreen() {
   const update = (patch: Partial<workout.PlannedExercise>) =>
     draft.set((l) => l.map((e, i) => (i === shown ? { ...e, ...patch } : e)));
 
-  const onSave = async () => {
+  // Order since the last save: ↑1 / ↓1 tags, the banner and "Hoàn tác" (L2b).
+  const baseSlugs = (base?.exercises ?? []).map((e) => e.exerciseSlug);
+  const baseKeys = rowKeys(baseSlugs);
+  const keys = rowKeys(exercises.map((e) => e.exerciseSlug));
+  const prevIndex = previousIndexes(baseKeys, keys);
+  const orderChanged = movedCount(baseKeys, keys) > 0;
+  const undoOrder = () => {
+    haptics.selection();
+    draft.set((l) => restoreOrder(baseKeys, l, (e) => e.exerciseSlug));
+  };
+  const [dragging, setDragging] = useState(false);
+
+  // Start time (L1f2) of the opened session, and the save sheet (L2c).
+  const opened: PlanSession | null = (p && sessionId ? p.sessions.find((s) => s.id === sessionId) : null) ?? base;
+  const [timeTarget, setTimeTarget] = useState<SessionTimeTarget | null>(null);
+  const openTime = () => {
+    if (p && opened) setTimeTarget({ sessionId: opened.id, date: sessionDate(p, opened) });
+  };
+  const [saving, setSaving] = useState(false);
+  // Undo can bring the draft back to the saved plan: nothing to save then.
+  const changed = draft.dirty && JSON.stringify(exercises) !== JSON.stringify(base?.exercises ?? []);
+  const canSave = canSync && changed && exercises.length > 0;
+
+  const onSave = async (sessions: readonly PlanSession[]) => {
     if (!p || !slot) return;
     try {
       await save.mutateAsync({
-        sessions: targets.map((s) => ({ id: s.id, isDeload: s.isDeload })),
+        sessions: sessions.map((s) => ({ id: s.id, isDeload: s.isDeload })),
         exercises: exercises.map((e, i) => ({ ...e, sortOrder: i + 1 })),
       });
       haptics.success();
+      setSaving(false);
       router.back();
     } catch {
       haptics.error();
@@ -88,12 +126,27 @@ export default function ScheduleDayScreen() {
   const title = base ? displaySessionName(base.name) : t('schedule.title');
   const dayName = slot?.dayOfWeek ? weekdayLong(`2024-01-0${slot.dayOfWeek}`) : null;
   const tag = base && p ? t(`calendar.tag.${splitTag(base, p.split)}`) : null;
+  const shortName = tag ?? title;
   const minutes = workout.estimateSessionMinutes(exercises);
 
   return (
     <>
-      <Screen title={title}>
-        <PushedHeader />
+      <Screen title={title} scrollProps={{ scrollEnabled: !dragging }}>
+        <PushedHeader
+          headerRight={
+            p && slot && base
+              ? () => (
+                  <Button
+                    title={t('schedule.order.save')}
+                    variant="plain"
+                    size="medium"
+                    disabled={!canSave}
+                    onPress={() => setSaving(true)}
+                  />
+                )
+              : undefined
+          }
+        />
         {!canSync ? <PreviewNote text={t('schedule.preview')} /> : null}
         {program.isError ? <ErrorCard onRetry={() => void program.refetch()} /> : null}
 
@@ -108,17 +161,44 @@ export default function ScheduleDayScreen() {
             <Text variant="subheadline" color="secondary" style={styles.pad}>
               {[rotation ? null : dayName, tag, t('schedule.dayMeta', { count: exercises.length, minutes })].filter(Boolean).join(' · ')}
             </Text>
+            {opened ? (
+              <View style={styles.timeRow}>
+                <StartTimePill startTime={opened.startTime} minutes={minutes} onPress={openTime} />
+              </View>
+            ) : null}
 
             <Card style={styles.card}>
               <Text variant="footnote" weight="600" color="secondary">
-                {t('schedule.exercises')}
+                {exercises.length > 1 ? t('schedule.order.header') : t('schedule.exercises')}
               </Text>
+              {orderChanged ? <OrderChangedBanner onUndo={undoOrder} /> : null}
               {exercises.length === 0 ? (
                 <Text variant="subheadline" color="secondary">
                   {t('schedule.empty')}
                 </Text>
               ) : (
-                <PlanExerciseList exercises={exercises} onPress={openSheet} />
+                <DragList
+                  data={exercises}
+                  keyExtractor={(_, i) => keys[i] ?? String(i)}
+                  onReorder={(from, to) => draft.set((l) => moveItem(l, from, to - from))}
+                  handleLabel={(e) => t('schedule.order.handle', { name: names.exerciseEn(e.exerciseSlug) })}
+                  moveUpLabel={t('schedule.order.moveUp')}
+                  moveDownLabel={t('schedule.order.moveDown')}
+                  onDragStateChange={setDragging}
+                  renderItem={({ item, index, handle }) => {
+                    const before = prevIndex[index];
+                    return (
+                      <ScheduleExerciseRow
+                        exercise={item}
+                        index={index}
+                        handle={handle}
+                        first={index === 0}
+                        moved={before === null || before === undefined ? 0 : before - index}
+                        onPress={() => openSheet(index)}
+                      />
+                    );
+                  }}
+                />
               )}
               <Button
                 title={t('schedule.add')}
@@ -137,12 +217,7 @@ export default function ScheduleDayScreen() {
                 {t('schedule.saveError')}
               </Text>
             ) : null}
-            <Button
-              title={t('schedule.save')}
-              loading={save.isPending}
-              disabled={!canSync || !draft.dirty || exercises.length === 0}
-              onPress={() => void onSave()}
-            />
+            <Button title={t('schedule.save')} loading={save.isPending} disabled={!canSave} onPress={() => setSaving(true)} />
           </>
         )}
       </Screen>
@@ -174,162 +249,30 @@ export default function ScheduleDayScreen() {
           />
         ) : null}
       </BottomSheet>
-    </>
-  );
-}
 
-/** Mức tạ (L3): sets, reps, load, rest, order and remove for one exercise of the day. */
-function LoadSheetBody({
-  exercise: e,
-  index,
-  count,
-  lastKg,
-  local,
-  enName,
-  text,
-  onChange,
-  onMove,
-  onRemove,
-  onDone,
-}: {
-  exercise: workout.PlannedExercise;
-  index: number;
-  count: number;
-  lastKg: number | null;
-  local: string | null;
-  enName: string;
-  text: ReturnType<typeof usePlanExerciseText>;
-  onChange: (patch: Partial<workout.PlannedExercise>) => void;
-  onMove: (delta: number) => void;
-  onRemove: () => void;
-  onDone: () => void;
-}) {
-  const { t, f } = text;
-  const ex = workout.getExercise(e.exerciseSlug);
-  const loadable = !!ex && ex.equipment !== 'bodyweight' && ex.loadStepKg !== null;
-  const step = ex?.loadStepKg ?? 2.5;
-  const kg = (v: number) => t('schedule.kg', { value: f.num(v, 1) });
-  const name = enName;
-  const row = (label: string, control: React.ReactNode) => (
-    <View style={styles.row}>
-      <Text variant="body" style={styles.flex}>
-        {label}
-      </Text>
-      {control}
-    </View>
-  );
-  const stepper = (label: string, value: number, min: number, max: number, by: number, set: (v: number) => void, format?: (v: number) => string) => (
-    <Stepper
-      value={value}
-      onChange={set}
-      min={min}
-      max={max}
-      step={by}
-      format={format ?? ((v) => String(v))}
-      accessibilityLabel={label}
-      decrementLabel={t('schedule.decrease', { label })}
-      incrementLabel={t('schedule.increase', { label })}
-    />
-  );
-  return (
-    <View style={styles.sheet}>
-      {local ? (
-        <Text variant="subheadline" color="secondary">
-          {local}
-        </Text>
+      {p && slot && base ? (
+        <OrderSaveSheet
+          visible={saving}
+          onClose={() => setSaving(false)}
+          program={p}
+          slot={slot}
+          today={today}
+          openedId={opened?.id ?? null}
+          name={shortName}
+          baseSlugs={baseSlugs}
+          exercises={exercises}
+          saving={save.isPending}
+          error={save.isError}
+          onSave={(sessions) => void onSave(sessions)}
+        />
       ) : null}
-
-      {row(t('schedule.sets'), stepper(t('schedule.sets'), e.sets, 1, 10, 1, (v) => onChange({ sets: v })))}
-      {row(
-        t('schedule.repMin'),
-        stepper(t('schedule.repMin'), e.repMin, 1, e.repMax, 1, (v) => onChange({ repMin: v }))
-      )}
-      {row(
-        t('schedule.repMax'),
-        stepper(t('schedule.repMax'), e.repMax, e.repMin, MAX_REPS, 1, (v) => onChange({ repMax: v }))
-      )}
-
-      {loadable ? (
-        e.targetLoadKg === null ? (
-          <View style={styles.block}>
-            {row(
-              t('schedule.load'),
-              <Button
-                title={t('schedule.setLoad')}
-                variant="gray"
-                size="medium"
-                onPress={() => onChange({ targetLoadKg: lastKg ?? step * 8 })}
-              />
-            )}
-            <Text variant="footnote" color="secondary">
-              {t('schedule.loadHint')}
-            </Text>
-          </View>
-        ) : (
-          <View style={styles.block}>
-            {row(
-              t('schedule.load'),
-              stepper(t('schedule.load'), e.targetLoadKg, 0, MAX_LOAD, step, (v) => onChange({ targetLoadKg: v }), kg)
-            )}
-            <View style={styles.between}>
-              <Text variant="footnote" color="secondary">
-                {lastKg !== null ? t('schedule.lastTime', { value: kg(lastKg) }) : ''}
-              </Text>
-              <Button title={t('schedule.clearLoad')} variant="plain" size="small" onPress={() => onChange({ targetLoadKg: null })} />
-            </View>
-          </View>
-        )
-      ) : (
-        row(t('schedule.load'), <Text variant="body" color="secondary">{t('schedule.bodyweight')}</Text>)
-      )}
-
-      {row(
-        t('schedule.rest'),
-        stepper(t('schedule.rest'), e.restSec, 0, 600, 15, (v) => onChange({ restSec: v }), (v) => `${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}`)
-      )}
-
-      <View style={styles.actions}>
-        <Button
-          title=""
-          symbol="chevron.up"
-          variant="gray"
-          size="medium"
-          disabled={index === 0}
-          accessibilityLabel={t('schedule.moveUp', { name })}
-          onPress={() => onMove(-1)}
-        />
-        <Button
-          title=""
-          symbol="chevron.down"
-          variant="gray"
-          size="medium"
-          disabled={index >= count - 1}
-          accessibilityLabel={t('schedule.moveDown', { name })}
-          onPress={() => onMove(1)}
-        />
-        <View style={styles.flex} />
-        <Button
-          title={t('schedule.removeShort')}
-          symbol="trash"
-          variant="gray"
-          size="medium"
-          destructive
-          accessibilityLabel={t('schedule.remove', { name })}
-          onPress={onRemove}
-        />
-      </View>
-      <Button title={t('schedule.done')} onPress={onDone} />
-    </View>
+      <SessionTimeSheet target={timeTarget} onClose={() => setTimeTarget(null)} showNext={false} />
+    </>
   );
 }
 
 const styles = StyleSheet.create({
   pad: { paddingHorizontal: spacing.xs },
   card: { gap: spacing.sm },
-  sheet: { gap: spacing.md, paddingBottom: spacing.lg },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 44 },
-  flex: { flex: 1 },
-  block: { gap: spacing.xs },
-  between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  timeRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.xs },
 });

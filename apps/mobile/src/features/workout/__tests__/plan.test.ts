@@ -12,6 +12,8 @@ const session = (id: string, weekNo: number, dayOfWeek: number | null, rotationI
   isDeload: false,
   rotationIndex,
   exercises: [],
+  startTime: null,
+  remindBeforeMin: null,
 });
 
 const weekdayProgram: ActiveProgram = {

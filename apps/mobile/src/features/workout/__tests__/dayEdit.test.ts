@@ -77,6 +77,8 @@ describe('every week (Mọi Thứ …)', () => {
     isDeload: false,
     rotationIndex: null,
     exercises: [],
+    startTime: null,
+    remindBeforeMin: null,
   });
   const program: ActiveProgram = {
     id: 'p',

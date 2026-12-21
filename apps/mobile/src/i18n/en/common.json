@@ -53,5 +53,14 @@
     "message": "You've made changes that aren't saved. Leaving this screen will lose them.",
     "discard": "Discard",
     "keep": "Keep editing"
+  },
+  "picker": {
+    "decrease": "Decrease by {{value}}",
+    "increase": "Increase by {{value}}",
+    "typeValue": "Type a value in {{unit}}",
+    "hour": "hours",
+    "minute": "minutes",
+    "second": "seconds",
+    "target": "target {{min}}–{{max}}"
   }
 }

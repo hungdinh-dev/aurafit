@@ -5,7 +5,8 @@
  * Under the start button: "Ghi buổi đã tập" (WRK-26) and "Ghi cardio" (HLT-09).
  * T1c (PO 19/12, inside the week strip's day card): "Bắt đầu tập" comes right under the meta pills
  * and before the exercise list; the place pill changes where you train today only; the small
- * buttons under the list are "Đổi buổi hôm nay", "Ghi buổi đã tập" and "Ghi cardio".
+ * buttons under the list are "Đổi buổi hôm nay" (T1f swap sheet, WRK-36), "Đổi ngày" (screen 69),
+ * "Ghi buổi đã tập" and "Ghi cardio".
  */
 import { workout } from '@aurafit/core';
 import { useTranslation } from 'react-i18next';
@@ -50,7 +51,9 @@ export interface TodayCardProps {
   showTitle?: boolean;
   /** T1c: the place pill opens "where you train today" (today only). */
   onChangePlace?: () => void;
-  /** T1c: "Đổi buổi hôm nay" (day change, screen 69). */
+  /** T1f (WRK-36): "Đổi buổi hôm nay" (swap sheet). Hidden when absent. */
+  onSwapToday?: () => void;
+  /** T1c: "Đổi ngày" (day change with a reason, screen 69). */
   onChangeDay?: () => void;
 }
 
@@ -98,6 +101,7 @@ export function TodayCard(p: TodayCardProps) {
     </>
   );
   const actions = [
+    p.onSwapToday ? { key: 'swap', title: t('swapToday.entry'), onPress: p.onSwapToday } : null,
     p.onChangeDay ? { key: 'day', title: t('train.today.changeDay'), onPress: p.onChangeDay } : null,
     p.onLogPast ? { key: 'past', title: t('pastLog.entry.logPast'), onPress: p.onLogPast } : null,
     p.onLogCardio ? { key: 'cardio', title: t('pastLog.entry.logCardio'), onPress: p.onLogCardio } : null,

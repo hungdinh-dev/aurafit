@@ -53,5 +53,14 @@
     "message": "Bạn đã sửa nhưng chưa lưu. Rời màn này thì các thay đổi sẽ mất.",
     "discard": "Bỏ thay đổi",
     "keep": "Ở lại sửa tiếp"
+  },
+  "picker": {
+    "decrease": "Giảm {{value}}",
+    "increase": "Tăng {{value}}",
+    "typeValue": "Gõ số {{unit}}",
+    "hour": "giờ",
+    "minute": "phút",
+    "second": "giây",
+    "target": "mục tiêu {{min}}–{{max}}"
   }
 }

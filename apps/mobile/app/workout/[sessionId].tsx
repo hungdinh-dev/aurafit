@@ -1,16 +1,20 @@
 import { workout } from '@aurafit/core';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { usePersonalBests } from '@/features/workout/api';
 import { useCatalogNames } from '@/features/workout/catalog';
 import { EmptyCard, PreviewNote, PushedHeader } from '@/features/workout/components/common';
+import { ExerciseMedia, ExerciseThumb } from '@/features/workout/components/ExerciseMedia';
+import { MuscleThumb } from '@/features/workout/components/MuscleThumb';
+import { hasExerciseMedia } from '@/features/workout/exerciseMedia';
 import { RestTimerCard } from '@/features/workout/components/RestTimerCard';
 import { formatClock } from '@/features/workout/format';
 import { useElapsed } from '@/features/workout/restTimer';
 import { addSet, exerciseBest, removeLastSet, swapExercise, type DraftExercise } from '@/features/workout/sessionLogic';
+import { canMoveExercise, movePendingExercise } from '@/features/workout/sessionOrder';
 import { useWorkoutStore } from '@/features/workout/store';
 import { useWorkoutFormat } from '@/features/workout/useFormat';
 import { useKeepScreenAwake } from '@/features/workout/useKeepScreenAwake';
@@ -18,6 +22,7 @@ import { useSetActions } from '@/features/workout/useWorkoutActions';
 import {
   Button,
   Card,
+  DragList,
   FadeIn,
   GlassButton,
   MIN_TOUCH,
@@ -38,6 +43,9 @@ import {
  * detail), the load suggestion, the PR line and "Thêm set / Xoá set cuối / Đổi bài / Bỏ bài"; a
  * finished exercise moves the open card to the next one. Sets, auto loads (WRK-05), PR / 1RM
  * (WRK-07) and the rest timer (WRK-16) are unchanged.
+ * Board 6c (PO 21/12): every exercise shows its form picture; the open card shows it large (188 pt)
+ * with the video when one is licensed; the exercises not started yet carry a ⋮⋮ grip to reorder
+ * them (this session only, `sessionOrder.ts`).
  */
 export default function WorkoutSessionScreen() {
   const { sessionId } = useLocalSearchParams<{ sessionId: string }>();
@@ -48,9 +56,14 @@ export default function WorkoutSessionScreen() {
   const setCurrent = useWorkoutStore((s) => s.setCurrent);
   const elapsed = useElapsed(active?.startedAt);
   const actions = useSetActions();
+  const names = useCatalogNames();
   const index = active ? Math.min(active.currentIndex, Math.max(0, active.exercises.length - 1)) : 0;
-  // The current exercise is open unless its card was tapped closed.
-  const [closed, setClosed] = useState<number | null>(null);
+  const restIndex = useWorkoutStore((s) => s.rest?.exerciseIndex ?? null);
+  const setExercises = useWorkoutStore((s) => s.setExercises);
+  // The current exercise is open unless its card was tapped closed (by key: reordering moves indexes).
+  const [closed, setClosed] = useState<string | null>(null);
+  // A row is held: the page must not scroll under the drag.
+  const [dragging, setDragging] = useState(false);
 
   if (!active) {
     // A saved session (e.g. browser back after "Lưu buổi tập") points to its summary.
@@ -79,6 +92,7 @@ export default function WorkoutSessionScreen() {
   const setsDone = list.reduce((n, e) => n + e.sets.filter((s) => s.done).length, 0);
   const exercisesDone = list.filter((e) => e.sets.length > 0 && e.sets.every((s) => s.done)).length;
   const progressText = t('workout:session.progress', { done: exercisesDone, total: list.length, setsDone, setsTotal });
+  const movable = list.some((_, i) => canMoveExercise(list, i, index, restIndex));
 
   // Screen 65: review the session (sets left, PRs, RPE…) before saving it there.
   const openSummary = () => {
@@ -88,7 +102,8 @@ export default function WorkoutSessionScreen() {
 
   const toggle = (i: number) => {
     haptics.selection();
-    if (i === index) setClosed(closed === i ? null : i);
+    const key = list[i]?.key ?? null;
+    if (i === index) setClosed(closed === key ? null : key);
     else {
       setCurrent(i);
       setClosed(null);
@@ -96,7 +111,10 @@ export default function WorkoutSessionScreen() {
   };
 
   return (
-    <Screen title={active.title} eyebrow={t('workout:session.training', { time: formatClock(elapsed) })}>
+    <Screen
+      title={active.title}
+      eyebrow={t('workout:session.training', { time: formatClock(elapsed) })}
+      scrollProps={{ scrollEnabled: !dragging }}>
       <PushedHeader
         headerRight={() => (
           <GlassButton
@@ -127,16 +145,34 @@ export default function WorkoutSessionScreen() {
       {list.length === 0 ? (
         <EmptyCard symbol="dumbbell" body={t('workout:session.empty')} />
       ) : (
-        <View style={styles.list}>
-          {list.map((ex, i) => (
-            <ExerciseCard
-              key={ex.key}
-              ex={ex}
-              index={i}
-              open={i === index && closed !== i}
-              onToggle={() => toggle(i)}
-            />
-          ))}
+        <View style={styles.listWrap}>
+          <DragList
+            data={list}
+            keyExtractor={(ex) => ex.key}
+            style={styles.list}
+            onReorder={(from, to) => {
+              const next = movePendingExercise(list, from, to, index, restIndex);
+              if (next) setExercises(() => next);
+            }}
+            onDragStateChange={setDragging}
+            handleLabel={(ex) => t('workout:session.dragA11y', { name: names.exerciseEn(ex.slug) })}
+            moveUpLabel={t('workout:session.moveUp')}
+            moveDownLabel={t('workout:session.moveDown')}
+            renderItem={({ item: ex, index: i, handle }) => (
+              <ExerciseCard
+                ex={ex}
+                index={i}
+                open={i === index && closed !== ex.key}
+                onToggle={() => toggle(i)}
+                grip={canMoveExercise(list, i, index, restIndex) ? handle : null}
+              />
+            )}
+          />
+          {movable ? (
+            <Text variant="footnote" color="tertiary" style={styles.hint}>
+              {t('workout:session.reorderHint')}
+            </Text>
+          ) : null}
         </View>
       )}
 
@@ -145,7 +181,20 @@ export default function WorkoutSessionScreen() {
   );
 }
 
-function ExerciseCard({ ex, index, open, onToggle }: { ex: DraftExercise; index: number; open: boolean; onToggle: () => void }) {
+function ExerciseCard({
+  ex,
+  index,
+  open,
+  onToggle,
+  grip,
+}: {
+  ex: DraftExercise;
+  index: number;
+  open: boolean;
+  onToggle: () => void;
+  /** ⋮⋮ reorder grip (exercises not started yet), null otherwise. */
+  grip: ReactNode;
+}) {
   const { t } = useTranslation(['workout', 'common']);
   const { colors } = useTheme();
   const names = useCatalogNames();
@@ -166,28 +215,32 @@ function ExerciseCard({ ex, index, open, onToggle }: { ex: DraftExercise; index:
         styles.card,
         { backgroundColor: colors.surface, borderColor: open ? colors.tint : 'transparent' },
       ]}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ expanded: open }}
-        accessibilityLabel={`${title}, ${sub}, ${t('workout:session.setsDone', { status })}`}
-        onPress={onToggle}
-        style={styles.head}>
-        <View style={styles.texts}>
-          <Text variant="headline" color={complete ? 'secondary' : 'label'} numberOfLines={1}>
-            {title}
-          </Text>
-          <Text variant="footnote" color="secondary" numberOfLines={open ? 2 : 1}>
-            {sub}
-          </Text>
-        </View>
-        <View style={styles.status}>
-          {complete ? <SymbolIcon name="checkmark.circle.fill" size={18} color="tint" /> : null}
-          <Text variant="subheadline" color={complete ? 'tint' : 'secondary'} style={styles.num}>
-            {status}
-          </Text>
-          <SymbolIcon name={open ? 'chevron.up' : 'chevron.down'} size={13} color={colors.tertiaryLabel} />
-        </View>
-      </Pressable>
+      <View style={styles.headRow}>
+        {grip}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: open }}
+          accessibilityLabel={`${title}, ${sub}, ${t('workout:session.setsDone', { status })}`}
+          onPress={onToggle}
+          style={[styles.head, grip ? styles.headWithGrip : null]}>
+          <ExerciseFormThumb slug={ex.slug} dim={complete} />
+          <View style={styles.texts}>
+            <Text variant="headline" color={complete ? 'secondary' : 'label'} numberOfLines={1}>
+              {title}
+            </Text>
+            <Text variant="footnote" color="secondary" numberOfLines={open ? 2 : 1}>
+              {sub}
+            </Text>
+          </View>
+          <View style={styles.status}>
+            {complete ? <SymbolIcon name="checkmark.circle.fill" size={18} color="tint" /> : null}
+            <Text variant="subheadline" color={complete ? 'tint' : 'secondary'} style={styles.num}>
+              {status}
+            </Text>
+            <SymbolIcon name={open ? 'chevron.up' : 'chevron.down'} size={13} color={colors.tertiaryLabel} />
+          </View>
+        </Pressable>
+      </View>
       {open ? <ExerciseBody ex={ex} index={index} /> : null}
     </View>
   );
@@ -226,6 +279,7 @@ function ExerciseBody({ ex, index }: { ex: DraftExercise; index: number }) {
 
   return (
     <View style={styles.body}>
+      <ExerciseFormPicture slug={ex.slug} name={names.exerciseEn(ex.slug)} />
       <View style={[styles.sets, { backgroundColor: colors.surfaceNested }]}>
         {ex.sets.map((s, i) => {
           const label = t('workout:session.toggleSet', {
@@ -334,12 +388,68 @@ function ExerciseBody({ ex, index }: { ex: DraftExercise; index: number }) {
   );
 }
 
+/** Small form picture at the head of a card (the target muscles when no picture is licensed). */
+function ExerciseFormThumb({ slug, dim }: { slug: string; dim: boolean }) {
+  const { colors } = useTheme();
+  const ex = workout.getExercise(slug);
+  return (
+    <View style={[styles.thumb, { backgroundColor: colors.surfaceNested, opacity: dim ? 0.55 : 1 }]}>
+      {hasExerciseMedia(slug) ? (
+        <ExerciseThumb slug={slug} size={48} />
+      ) : ex ? (
+        <MuscleThumb primary={[ex.primaryMuscle]} secondary={ex.secondaryMuscles} height={44} />
+      ) : null}
+    </View>
+  );
+}
+
+/** The open card's large form picture (188 pt) with the video when licensed; the main muscles on it. */
+function ExerciseFormPicture({ slug, name }: { slug: string; name: string }) {
+  const { t } = useTranslation('workout');
+  const { colors } = useTheme();
+  const names = useCatalogNames();
+  if (!hasExerciseMedia(slug)) return null;
+  const ex = workout.getExercise(slug);
+  const muscles = ex ? [ex.primaryMuscle, ...ex.secondaryMuscles].slice(0, 3).map((m) => names.muscle(m)) : [];
+  return (
+    <View>
+      <ExerciseMedia slug={slug} height={PICTURE_HEIGHT} accessibilityLabel={t('session.formA11y', { name })} />
+      {muscles.length > 0 ? (
+        <View pointerEvents="none" style={[styles.muscles, { backgroundColor: colors.surface }]}>
+          <Text variant="caption" color="secondary" numberOfLines={1}>
+            {muscles.join(' · ')}
+          </Text>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+/** Board 6c: the open card's picture. */
+const PICTURE_HEIGHT = 188;
+
 const styles = StyleSheet.create({
   progress: { gap: spacing.xs },
   num: { fontVariant: ['tabular-nums'] },
+  listWrap: { gap: spacing.sm },
   list: { gap: spacing.sm },
+  hint: { paddingHorizontal: spacing.xs },
+  headRow: { flexDirection: 'row', alignItems: 'stretch' },
+  headWithGrip: { paddingLeft: spacing.xxs },
+  thumb: { width: 48, height: 52, borderRadius: 12, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  muscles: {
+    position: 'absolute',
+    left: spacing.sm,
+    top: PICTURE_HEIGHT - spacing.sm - 22,
+    maxWidth: '70%',
+    height: 22,
+    borderRadius: 11,
+    paddingHorizontal: spacing.sm,
+    justifyContent: 'center',
+    opacity: 0.92,
+  },
   card: { borderRadius: 22, borderWidth: 1.5, overflow: 'hidden' },
-  head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.lg, minHeight: MIN_TOUCH + 20, paddingVertical: spacing.sm },
+  head: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, minHeight: MIN_TOUCH + 20, paddingVertical: spacing.sm },
   texts: { flex: 1, minWidth: 0, gap: 2 },
   status: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   body: { gap: spacing.md, paddingHorizontal: spacing.md, paddingBottom: spacing.md },

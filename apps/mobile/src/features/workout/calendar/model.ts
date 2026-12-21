@@ -10,7 +10,7 @@ import type { ActiveProgram, PlanSession } from '../api';
 export type DayReason = 'sport' | 'busy' | 'sick' | 'swap';
 export const DAY_REASONS: readonly DayReason[] = ['sport', 'busy', 'sick', 'swap'];
 
-const ACTIONS: readonly workout.OverrideAction[] = ['replace', 'shift', 'lighter', 'keep', 'move', 'swap'];
+const ACTIONS: readonly workout.OverrideAction[] = ['replace', 'shift', 'lighter', 'keep', 'move', 'swap', 'instead'];
 const KINDS: readonly workout.OverrideKind[] = ['moved', 'skipped', 'sport', 'rest', 'swap'];
 const HANDLINGS: readonly workout.SessionHandling[] = ['replace', 'shift', 'lighter', 'keep'];
 
@@ -27,6 +27,7 @@ export function toOverride(row: Tables<'training_day_overrides'>): workout.Calen
     kind: pick(KINDS, row.kind, 'skipped'),
     action: pick(ACTIONS, row.action, 'keep'),
     toDate: row.to_date,
+    replacementSessionId: row.replacement_session_id,
     sport: row.sport,
     minutes: row.minutes,
     intensity: intensityOf(row.intensity),
@@ -182,6 +183,8 @@ export interface OverrideDraft {
   sport: string | null;
   minutes: number | null;
   intensity: workout.SportIntensity | null;
+  /** `instead` (WRK-36): the program session trained on `localDate` in place of the planned one. */
+  replacementSessionId?: string | null;
 }
 
 /**
@@ -235,7 +238,7 @@ export function previewOverrides(
   const dates = new Set(drafts.map((d) => d.localDate));
   return [
     ...existing.filter((o) => !dates.has(o.localDate)),
-    ...drafts.map((d, i) => ({ ...d, id: `draft-${i}`, batchId: null, note: null })),
+    ...drafts.map((d, i) => ({ ...d, replacementSessionId: d.replacementSessionId ?? null, id: `draft-${i}`, batchId: null, note: null })),
   ];
 }
 
@@ -251,6 +254,7 @@ export function overrideRows(
     kind: d.kind,
     action: d.action,
     to_date: d.toDate,
+    replacement_session_id: d.replacementSessionId ?? null,
     sport: d.sport,
     minutes: d.minutes,
     intensity: d.intensity,

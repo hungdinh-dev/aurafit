@@ -103,6 +103,7 @@ describe('rows', () => {
       action: 'shift',
       planned_session_id: null,
       to_date: null,
+      replacement_session_id: null,
       sport: 'football',
       minutes: 90,
       intensity: 'extreme',
@@ -130,6 +131,32 @@ describe('rows', () => {
     expect(rows[0]).toMatchObject({ user_id: 'u', program_id: 'p', planned_session_id: 's1', batch_id: 'batch' });
     expect(rows[1]!.planned_session_id).toBeNull();
     expect(overrideRows(drafts.slice(0, 1), { userId: 'u', programId: null, plannedSessionIds: {}, batchId: 'x' })[0]!.batch_id).toBeNull();
+    expect(rows[0]!.replacement_session_id).toBeNull();
+  });
+
+  it('maps the WRK-36 "instead" replacement session both ways', () => {
+    const o = toOverride({
+      id: 'i',
+      user_id: 'u',
+      program_id: null,
+      local_date: '2026-12-21',
+      kind: 'swap',
+      action: 'instead',
+      planned_session_id: 'push',
+      to_date: null,
+      replacement_session_id: 'pull',
+      sport: null,
+      minutes: null,
+      intensity: null,
+      batch_id: null,
+      note: null,
+      created_at: '',
+    });
+    expect(o).toMatchObject({ action: 'instead', replacementSessionId: 'pull' });
+    const draft = { localDate: '2026-12-21', kind: 'swap' as const, action: 'instead' as const, toDate: null, sport: null, minutes: null, intensity: null, replacementSessionId: 'pull' };
+    const [row] = overrideRows([draft], { userId: 'u', programId: 'p', plannedSessionIds: {}, batchId: null });
+    expect(row).toMatchObject({ action: 'instead', replacement_session_id: 'pull' });
+    expect(previewOverrides([], [{ ...draft, replacementSessionId: undefined }])[0]!.replacementSessionId).toBeNull();
   });
 
   it('preview replaces existing overrides on the same dates', () => {
@@ -142,6 +169,7 @@ describe('rows', () => {
       action: 'shift',
       planned_session_id: null,
       to_date: null,
+      replacement_session_id: null,
       sport: null,
       minutes: null,
       intensity: null,
