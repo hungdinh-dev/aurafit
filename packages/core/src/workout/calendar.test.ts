@@ -51,6 +51,7 @@ const ov = (localDate: string, action: CalendarOverride['action'], extra: Partia
   intensity: 'hard',
   batchId: null,
   note: null,
+  replacementSessionId: null,
   ...extra,
 });
 
@@ -162,6 +163,92 @@ describe('resolveCalendar – changes', () => {
 
   it('undo = without the override, the plan is back', () => {
     expect(names(base())).toEqual(names(base({ overrides: [] })));
+  });
+});
+
+describe('resolveCalendar – instead (WRK-36, skip it this week)', () => {
+  // Thursday 2026-11-26 plans Upper (w1-4); the user does Lower instead.
+  const instead = (date: string, replacementSessionId: string | null, extra: Partial<CalendarOverride> = {}) =>
+    ov(date, 'instead', { kind: 'swap', sport: null, minutes: null, intensity: null, replacementSessionId, ...extra });
+
+  it('does a copy of the other session and drops the planned one this week', () => {
+    const input = base({ overrides: [instead('2026-11-26', 'w1-5')] });
+    const n = names(input);
+    expect(n['2026-11-26']).toBe('Lower1');
+    // Lower keeps its own day, Upper is not pushed on: the rest of the plan is unchanged.
+    expect(n['2026-11-27']).toBe('Lower1');
+    expect(n['2026-11-30']).toBe('Upper2');
+    expect(n['2026-12-01']).toBe('Lower2');
+    expect(n['2026-12-07']).toBe('-');
+    const day = resolveCalendar(input).find((d) => d.date === '2026-11-26')!;
+    expect(day.session?.id).toBe('w1-5');
+    expect(day.baseSession?.id).toBe('w1-4');
+    expect(day.changed).toBe(true);
+    expect(day.marked).toBe(true);
+    expect(day.status).toBe('upcoming');
+    expect(resolveCalendar(input).find((d) => d.date === '2026-11-27')!.marked).toBe(false);
+  });
+
+  it('takes the replacement from the week of the date (deload copy in week 2)', () => {
+    const days = resolveCalendar(base({ overrides: [instead('2026-12-03', 'w1-5')] }));
+    const d = days.find((x) => x.date === '2026-12-03')!;
+    expect(d.session?.id).toBe('w2-5');
+    expect(d.session?.isDeload).toBe(true);
+  });
+
+  it('works on a rest day too: the copy is added, nothing else moves', () => {
+    const n = names(base({ overrides: [instead('2026-11-28', 'w1-1')] }));
+    expect(n['2026-11-28']).toBe('Upper1');
+    expect(n['2026-11-26']).toBe('Upper1');
+    expect(n['2026-11-27']).toBe('Lower1');
+  });
+
+  it('keeps the plan when the replacement is missing or unknown', () => {
+    for (const id of [null, 'gone']) {
+      const days = resolveCalendar(base({ overrides: [instead('2026-11-26', id)] }));
+      const d = days.find((x) => x.date === '2026-11-26')!;
+      expect(d.session?.id).toBe('w1-4');
+      expect(d.marked).toBe(true);
+    }
+  });
+
+  it('composes with a shift earlier in the week', () => {
+    // Tue shifted: Lower1 → Thu, Upper1 → Fri, Lower1(Fri) → Mon … then Thu does Upper instead.
+    const n = names(base({ overrides: [ov('2026-11-24', 'shift'), instead('2026-11-26', 'w1-1')] }));
+    expect(n['2026-11-24']).toBe('-');
+    expect(n['2026-11-26']).toBe('Upper1');
+    // The Lower that had flowed onto Thursday is the one dropped; Friday keeps the flowed Upper.
+    expect(n['2026-11-27']).toBe('Upper1');
+    expect(n['2026-11-30']).toBe('Lower1');
+  });
+
+  it('replaces a session that had been moved onto the date', () => {
+    const n = names(
+      base({ overrides: [ov('2026-11-24', 'move', { toDate: '2026-11-25' }), instead('2026-11-25', 'w1-1')] })
+    );
+    expect(n['2026-11-24']).toBe('-');
+    expect(n['2026-11-25']).toBe('Upper1');
+    expect(n['2026-11-26']).toBe('Upper1');
+  });
+
+  it('a later swap does not touch the date done instead', () => {
+    const n = names(
+      base({
+        overrides: [instead('2026-11-26', 'w1-5'), ov('2026-11-30', 'swap', { kind: 'swap', toDate: '2026-12-01', sport: null })],
+      })
+    );
+    expect(n['2026-11-26']).toBe('Lower1');
+    expect(n['2026-11-30']).toBe('Lower2');
+    expect(n['2026-12-01']).toBe('Upper2');
+  });
+
+  it('rotation: today does the other session, the A/B order after it stays', () => {
+    const rotation: CalendarProgram = { ...PROGRAM, scheduleMode: 'rotation', daysPerWeek: 3, nextRotationIndex: 1 };
+    const n = names(base({ program: rotation, rotationTodayDue: true, overrides: [instead('2026-11-25', 'w1-1')] }));
+    // Planned B today; A instead. Fri → A, Mon (week 2) → B as before.
+    expect(n['2026-11-25']).toBe('Upper1');
+    expect(n['2026-11-27']).toBe('Upper1');
+    expect(n['2026-11-30']).toBe('Lower2');
   });
 });
 

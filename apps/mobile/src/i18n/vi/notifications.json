@@ -52,6 +52,13 @@
       "body_other": "Đã {{count}} ngày chưa cân. Cân ngay sau khi thức dậy để xu hướng chính xác hơn.",
       "action": "Ghi cân nặng"
     },
+    "workout_reminder": {
+      "title": "Sắp đến giờ tập {{name}}",
+      "titleNoName": "Sắp đến giờ tập",
+      "body": "Buổi tập bắt đầu lúc {{time}}. Khởi động nhẹ rồi vào thôi.",
+      "bodyNoTime": "Khởi động nhẹ rồi vào buổi tập thôi.",
+      "action": "Mở Tập luyện"
+    },
     "streak_milestone": {
       "title_other": "Streak {{count}} ngày!",
       "titleHidden": "Mốc streak mới!",
@@ -208,6 +215,10 @@
       "weigh": {
         "label": "Nhắc cân",
         "sub": "Buổi sáng, khi đã 3 ngày chưa cân"
+      },
+      "workout": {
+        "label": "Nhắc giờ tập",
+        "sub": "Trước giờ bắt đầu buổi tập bạn đã đặt"
       },
       "friends": {
         "label": "Lời mời kết bạn",

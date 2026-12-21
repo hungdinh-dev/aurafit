@@ -14,8 +14,12 @@
  * - shift   – the slot is removed, the session and all later ones flow one slot later;
  * - move    – the session is pinned to `toDate`; if that date had a session it flows on;
  * - swap    – the sessions on the two dates trade places;
- * - lighter – the session stays, flagged lighter; keep – nothing changes.
- * Nothing is lost except with `replace`.
+ * - lighter – the session stays, flagged lighter; keep – nothing changes;
+ * - instead – WRK-36 "skip it this week": the session planned on the date is dropped (not shifted,
+ *   not queued), and a copy of the program session `replacementSessionId` is done that day. The
+ *   replacement keeps its own day too (Push today → Pull today, Pull still on its day, no Push this
+ *   week). Rotation programs: the same, on the projected slot (the later A → B → C order stays).
+ * Nothing is lost except with `replace` and `instead`. These are our own scheduling rules.
  */
 import { addDays, diffDays, isoWeekday } from '../coach/localDate';
 import { defaultWeekdays } from './schedule';
@@ -23,7 +27,7 @@ import type { BodyFocus, SessionHandling, SportIntensity } from './sports';
 import type { ScheduleMode } from './types';
 
 export type OverrideKind = 'moved' | 'skipped' | 'sport' | 'rest' | 'swap';
-export type OverrideAction = SessionHandling | 'move' | 'swap';
+export type OverrideAction = SessionHandling | 'move' | 'swap' | 'instead';
 
 export interface CalendarSession {
   id: string;
@@ -56,6 +60,8 @@ export interface CalendarOverride {
   intensity: SportIntensity | null;
   batchId: string | null;
   note: string | null;
+  /** `instead`: the program session done on this date in place of the planned one. */
+  replacementSessionId: string | null;
 }
 
 export interface RecurringActivity {
@@ -158,17 +164,23 @@ interface Op {
   date: string;
   action: OverrideAction;
   toDate: string | null;
+  replacementSessionId: string | null;
 }
 
 /** Effective per-date operations: own overrides, else the recurring rule of that weekday. */
 function effectiveOps(input: CalendarInput, from: string, horizon: string): Op[] {
   const byDate = new Map(input.overrides.map((o) => [o.localDate, o] as const));
-  const ops: Op[] = input.overrides.map((o) => ({ date: o.localDate, action: o.action, toDate: o.toDate }));
+  const ops: Op[] = input.overrides.map((o) => ({
+    date: o.localDate,
+    action: o.action,
+    toDate: o.toDate,
+    replacementSessionId: o.replacementSessionId ?? null,
+  }));
   if (input.recurring.length > 0) {
     for (const date of datesFrom(from, horizon)) {
       if (byDate.has(date)) continue;
       const r = recurringOn(input.recurring, date);
-      if (r && r.action !== 'keep') ops.push({ date, action: r.action, toDate: null });
+      if (r && r.action !== 'keep') ops.push({ date, action: r.action, toDate: null, replacementSessionId: null });
     }
   }
   return ops.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
@@ -184,7 +196,10 @@ interface Laid {
 
 const emptyLaid = (): Laid => ({ sessions: new Map(), base: new Map(), lighter: new Set(), movedHere: new Set() });
 
-function lay(slotDates: string[], seq: CalendarSession[], ops: readonly Op[]): Laid {
+/** The program session to do on `date` for an `instead` change; null = unknown id. */
+type Replacement = (sessionId: string, date: string) => CalendarSession | null;
+
+function lay(slotDates: string[], seq: CalendarSession[], ops: readonly Op[], replacement: Replacement): Laid {
   const base = new Map<string, CalendarSession>();
   slotDates.forEach((d, i) => {
     const s = seq[i];
@@ -218,6 +233,23 @@ function lay(slotDates: string[], seq: CalendarSession[], ops: readonly Op[]): L
         queue[b] = qa;
         movedHere.add(op.date).add(op.toDate);
       }
+      continue;
+    }
+    if (op.action === 'instead') {
+      const copy = op.replacementSessionId ? replacement(op.replacementSessionId, op.date) : null;
+      // An unknown session (deleted, other program): keep the plan rather than lose the day.
+      if (!copy) continue;
+      if (pinned.has(op.date)) {
+        pinned.delete(op.date);
+      } else {
+        const k = slots.indexOf(op.date);
+        if (k >= 0) {
+          slots.splice(k, 1);
+          queue.splice(k, 1);
+        }
+      }
+      // A copy: the queue is untouched, so the replacement session still has its own day.
+      placePinned(op.date, copy);
       continue;
     }
     const pin = pinned.get(op.date);
@@ -279,7 +311,14 @@ function weekdayLayout(program: CalendarProgram, horizon: string, ops: readonly 
       if (tailDays.has(isoWeekday(date))) slotDates.push(date);
     }
   }
-  return lay(slotDates, seq, ops);
+  // The replacement of the same weekday in the date's week (deload weeks keep their own copy).
+  const replacement: Replacement = (id, date) => {
+    const s = program.sessions.find((x) => x.id === id);
+    if (!s) return null;
+    const week = clampWeek(program, date);
+    return program.sessions.find((x) => x.weekNo === week && x.dayOfWeek !== null && x.dayOfWeek === s.dayOfWeek) ?? s;
+  };
+  return lay(slotDates, seq, ops, replacement);
 }
 
 function rotationLayout(program: CalendarProgram, input: CalendarInput, horizon: string, ops: readonly Op[]): Laid {
@@ -301,7 +340,8 @@ function rotationLayout(program: CalendarProgram, input: CalendarInput, horizon:
     return program.sessions.find((s) => s.rotationIndex === idx)!;
   });
   const futureOps = ops.filter((o) => o.date >= input.today);
-  const laid = lay(slotDates, seq, futureOps);
+  // The remap below picks the week's own session for the replacement's rotation index.
+  const laid = lay(slotDates, seq, futureOps, (id) => program.sessions.find((x) => x.id === id) ?? null);
   const forDate = (date: string, s: CalendarSession) => {
     const week = clampWeek(program, date);
     return program.sessions.find((x) => x.rotationIndex === s.rotationIndex && x.weekNo === week) ?? s;

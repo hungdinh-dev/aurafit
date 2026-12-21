@@ -11,6 +11,7 @@ export type ServerNotificationKind =
   | 'meal_reminder'
   | 'water_reminder'
   | 'weigh_reminder'
+  | 'workout_reminder'
   | 'streak_milestone'
   | 'streak_protected'
   | 'level_up'
@@ -25,6 +26,7 @@ const TOPIC: Record<ServerNotificationKind, string> = {
   meal_reminder: 'meal',
   water_reminder: 'water',
   weigh_reminder: 'weigh',
+  workout_reminder: 'workout',
   streak_milestone: 'achievements',
   streak_protected: 'achievements',
   level_up: 'achievements',

@@ -55,6 +55,13 @@
       "body_other": "{{count}} days without a weigh-in. Weigh right after waking up for a more accurate trend.",
       "action": "Log weight"
     },
+    "workout_reminder": {
+      "title": "{{name}} starts soon",
+      "titleNoName": "Your workout starts soon",
+      "body": "Your session starts at {{time}}. Warm up and get going.",
+      "bodyNoTime": "Warm up and get going.",
+      "action": "Open Train"
+    },
     "streak_milestone": {
       "title_one": "{{count}}-day streak!",
       "title_other": "{{count}}-day streak!",
@@ -215,6 +222,10 @@
       "weigh": {
         "label": "Weigh-in reminders",
         "sub": "In the morning, after 3 days without a weigh-in"
+      },
+      "workout": {
+        "label": "Workout reminders",
+        "sub": "Before the start time you set for a session"
       },
       "friends": {
         "label": "Friend requests",

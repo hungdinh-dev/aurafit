@@ -1,12 +1,14 @@
 /**
  * Notification kinds and topics (NTF-01, NTF-02). The single list for the app, the Edge Functions
  * and the push text. Must match the `notifications.kind` check and `private.notification_topic`
- * in supabase/migrations/20261216000000_notifications_rest_mode.sql.
+ * in supabase/migrations/20261216000000_notifications_rest_mode.sql (`workout_reminder` and the
+ * `workout` topic: WRK-35, added by a later migration).
  */
 export const NOTIFICATION_KINDS = [
   'meal_reminder',
   'water_reminder',
   'weigh_reminder',
+  'workout_reminder',
   'streak_milestone',
   'streak_protected',
   'level_up',
@@ -22,17 +24,18 @@ export const NOTIFICATION_KINDS = [
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
 /** Kinds the app itself may insert (RLS); the server creates them too when the app is closed. */
-export const REMINDER_KINDS = ['meal_reminder', 'water_reminder', 'weigh_reminder'] as const;
+export const REMINDER_KINDS = ['meal_reminder', 'water_reminder', 'weigh_reminder', 'workout_reminder'] as const;
 export type ReminderKind = (typeof REMINDER_KINDS)[number];
 
 /** One switch per topic in the notification settings (NTF-02). */
-export const NOTIFICATION_TOPICS = ['meal', 'water', 'weigh', 'achievements', 'boss', 'weekly', 'friends'] as const;
+export const NOTIFICATION_TOPICS = ['meal', 'water', 'weigh', 'workout', 'achievements', 'boss', 'weekly', 'friends'] as const;
 export type NotificationTopic = (typeof NOTIFICATION_TOPICS)[number];
 
 const TOPIC: Record<NotificationKind, NotificationTopic> = {
   meal_reminder: 'meal',
   water_reminder: 'water',
   weigh_reminder: 'weigh',
+  workout_reminder: 'workout',
   streak_milestone: 'achievements',
   streak_protected: 'achievements',
   level_up: 'achievements',

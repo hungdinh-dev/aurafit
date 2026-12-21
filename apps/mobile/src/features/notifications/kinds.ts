@@ -24,7 +24,7 @@ export type NotificationCategory = (typeof NOTIFICATION_CATEGORIES)[number];
 export function categoryOf(kind: NotificationKind): NotificationCategory {
   const topic = topicOf(kind);
   if (topic === 'friends') return 'friends';
-  if (topic === 'meal' || topic === 'water' || topic === 'weigh') return 'reminders';
+  if (topic === 'meal' || topic === 'water' || topic === 'weigh' || topic === 'workout') return 'reminders';
   return 'coach';
 }
 
@@ -34,6 +34,7 @@ export const KIND_ICON: Record<NotificationKind, { symbol: SFSymbol; tone: IconT
   meal_reminder: { symbol: 'fork.knife', tone: 'orange' },
   water_reminder: { symbol: 'drop.fill', tone: 'blue' },
   weigh_reminder: { symbol: 'scalemass.fill', tone: 'teal' },
+  workout_reminder: { symbol: 'dumbbell.fill', tone: 'green' },
   streak_milestone: { symbol: 'flame.fill', tone: 'orange' },
   streak_protected: { symbol: 'shield.fill', tone: 'indigo' },
   level_up: { symbol: 'star.fill', tone: 'mint' },
@@ -48,7 +49,7 @@ export const KIND_ICON: Record<NotificationKind, { symbol: SFSymbol; tone: IconT
 };
 
 /** In-app routes a notification may open (the stored `link` must be one of these). */
-const SAFE_LINKS = new Set(['/me', '/coach/quests', '/plan', '/friends', '/food/add', '/today', '/progress/weight']);
+const SAFE_LINKS = new Set(['/me', '/coach/quests', '/plan', '/friends', '/food/add', '/today', '/progress/weight', '/train']);
 
 export function safeLink(link: string | null | undefined): string | null {
   return link && SAFE_LINKS.has(link) ? link : null;

@@ -32,6 +32,11 @@ function cleanName(v: unknown): string | null {
   return name === '' ? null : name.slice(0, 40);
 }
 
+/** "HH:MM" from `params` (workout reminder), else null. */
+function clock(v: unknown): string | null {
+  return typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : null;
+}
+
 type Params = Record<string, unknown>;
 type Render = (p: Params, hideScores: boolean) => PushText;
 
@@ -43,6 +48,14 @@ const VI: Record<NotificationKind, Render> = {
     return {
       title: 'Cân sáng nay?',
       body: days ? `Đã ${days} ngày chưa cân. Cân ngay sau khi thức dậy để xu hướng chính xác hơn.` : 'Cân ngay sau khi thức dậy để xu hướng chính xác hơn.',
+    };
+  },
+  workout_reminder: (p) => {
+    const name = cleanName(p.name);
+    const time = clock(p.time);
+    return {
+      title: name ? `Sắp đến giờ tập ${name}` : 'Sắp đến giờ tập',
+      body: time ? `Buổi tập bắt đầu lúc ${time}. Khởi động nhẹ rồi vào thôi.` : 'Khởi động nhẹ rồi vào buổi tập thôi.',
     };
   },
   streak_milestone: (p, hide) => {
@@ -84,6 +97,14 @@ const EN: Record<NotificationKind, Render> = {
     return {
       title: 'Weigh in this morning?',
       body: days ? `${days} ${days === 1 ? 'day' : 'days'} without a weigh-in. Weigh right after waking for a steadier trend.` : 'Weigh right after waking for a steadier trend.',
+    };
+  },
+  workout_reminder: (p) => {
+    const name = cleanName(p.name);
+    const time = clock(p.time);
+    return {
+      title: name ? `${name} starts soon` : 'Your workout starts soon',
+      body: time ? `Your session starts at ${time}. Warm up and get going.` : 'Warm up and get going.',
     };
   },
   streak_milestone: (p, hide) => {

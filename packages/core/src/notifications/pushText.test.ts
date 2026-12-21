@@ -51,6 +51,18 @@ describe('pushText', () => {
     expect(odd.length).toBeLessThanOrEqual(40 + ' accepted your request'.length);
   });
 
+  it('names the workout and its start time', () => {
+    expect(pushText('workout_reminder', { name: 'Pull', time: '18:00' }, { locale: 'vi', hideScores: false })).toEqual({
+      title: 'Sắp đến giờ tập Pull',
+      body: 'Buổi tập bắt đầu lúc 18:00. Khởi động nhẹ rồi vào thôi.',
+    });
+    expect(pushText('workout_reminder', { name: 'Upper A', time: '06:30' }, { locale: 'en', hideScores: false }).title).toBe(
+      'Upper A starts soon'
+    );
+    const bad = pushText('workout_reminder', { name: ' ', time: '25:00' }, { locale: 'en', hideScores: false });
+    expect(bad).toEqual({ title: 'Your workout starts soon', body: 'Warm up and get going.' });
+  });
+
   it('pluralises English counts', () => {
     expect(pushText('weigh_reminder', { days: 1 }, { locale: 'en', hideScores: false }).body).toMatch(/^1 day without/);
     expect(pushText('weigh_reminder', { days: 4 }, { locale: 'en', hideScores: false }).body).toMatch(/^4 days without/);

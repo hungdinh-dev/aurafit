@@ -6,6 +6,8 @@ import { localNowMin, localToday, timeToMin } from '@/features/coach/lib/clock';
 import { useWaterToday, useWeighIns } from '@/features/health/api';
 import { useMealsForDay } from '@/features/nutrition/api';
 import { useActiveRest, useHideNumbers } from '@/features/rest/api';
+import { useTrainingCalendar } from '@/features/workout/calendar/useTrainingCalendar';
+import { displaySessionName } from '@/features/workout/split';
 import { useAuth } from '@/lib/auth';
 
 import { useInsertReminders, useNotificationPrefs, useNotifications, useUnreadNotificationCount } from './api';
@@ -15,8 +17,8 @@ import { dueReminders } from './reminders';
 const REMINDER_SET = new Set<string>(REMINDER_KINDS);
 
 /**
- * NTF-04 (light): while the app is open, adds today's due reminders (lunch, water, weigh-in) to
- * the in-app inbox. Mount it once on a screen that is open often (the Today bell). When the app is closed the
+ * NTF-04 (light): while the app is open, adds today's due reminders (lunch, water, weigh-in,
+ * WRK-35 workout start) to the in-app inbox. Mount it once on a screen that is open often (the Today bell). When the app is closed the
  * server writes the same reminders (send-reminders, same `dueReminders` rules, same dedupe keys)
  * and pushes them to devices with push on.
  */
@@ -31,6 +33,8 @@ export function useReminderSync(): void {
   const meals = useMealsForDay(today);
   const water = useWaterToday(today);
   const weighIns = useWeighIns(30);
+  // WRK-35: today's session after the user's day changes (WRK-24 / WRK-36), as on the Train tab.
+  const calendar = useTrainingCalendar(today, today, today);
   const insert = useInsertReminders();
   const sent = useRef(new Set<string>());
 
@@ -43,6 +47,14 @@ export function useReminderSync(): void {
     const existing = new Set(todays.map((n) => n.dedupe_key));
     const last = weighIns.data?.at(-1);
     const weightKg = last?.weightKg;
+    // Unchanged days: the calendar's session is the plan's own (same weekday / rotation rules as
+    // the Train tab's pick). A day already trained needs no reminder.
+    const session = calendar.todayDay?.status === 'done' ? null : calendar.todaySession;
+    const startMin = session?.startTime ? timeToMin(session.startTime, -1) : -1;
+    const workout =
+      session && startMin >= 0 && session.remindBeforeMin
+        ? { startMin, remindBeforeMin: session.remindBeforeMin, name: displaySessionName(session.name) }
+        : null;
     return dueReminders({
       today,
       nowMin: localNowMin(),
@@ -58,8 +70,22 @@ export function useReminderSync(): void {
       // Same target as the settings water reminders (HLT-01: ≈ 35 ml/kg).
       waterTargetMl: weightKg ? health.waterTargetMl({ weightKg }) : null,
       daysSinceWeighIn: last ? time.diffDays(last.date, today) : null,
+      workout,
     }).filter((r) => !existing.has(r.dedupeKey));
-  }, [ready, list.data, prefs.data, settings.data, rest.period, hideNumbers, meals.data, water.data, weighIns.data, today]);
+  }, [
+    ready,
+    list.data,
+    prefs.data,
+    settings.data,
+    rest.period,
+    hideNumbers,
+    meals.data,
+    water.data,
+    weighIns.data,
+    calendar.todayDay,
+    calendar.todaySession,
+    today,
+  ]);
 
   const { mutate } = insert;
   useEffect(() => {

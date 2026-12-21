@@ -57,7 +57,7 @@ const stepperSkeleton = <Skeleton width={176} height={MIN_TOUCH} radius={radii.p
 
 const GROUPS: { key: 'coach' | 'health' | 'friends'; topics: NotificationTopic[] }[] = [
   { key: 'coach', topics: ['meal', 'achievements', 'boss', 'weekly'] },
-  { key: 'health', topics: ['water', 'weigh'] },
+  { key: 'health', topics: ['water', 'weigh', 'workout'] },
   { key: 'friends', topics: ['friends'] },
 ];
 
@@ -68,6 +68,7 @@ const TOPIC_ICON: Record<NotificationTopic, SFSymbol> = {
   weekly: 'chart.line.uptrend.xyaxis',
   water: 'drop.fill',
   weigh: 'scalemass.fill',
+  workout: 'dumbbell.fill',
   friends: 'person.2.fill',
 };
 

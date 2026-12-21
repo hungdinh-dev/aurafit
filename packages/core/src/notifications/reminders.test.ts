@@ -1,4 +1,4 @@
-import { dueReminders, inQuietHours, wakingDayShare, type ReminderFacts } from './reminders';
+import { dueReminders, inQuietHours, wakingDayShare, workoutReminderDue, type ReminderFacts } from './reminders';
 
 const base: ReminderFacts = {
   today: '2026-12-15',
@@ -81,6 +81,61 @@ describe('dueReminders', () => {
     expect(kinds({ ...behind, mutedTopics: ['meal'] })).toEqual(['water_reminder']);
     expect(kinds({ ...behind, maxPerDay: 3, remindersToday: 2 })).toEqual(['meal_reminder']);
     expect(kinds({ ...behind, maxPerDay: 1, remindersToday: 1 })).toEqual([]);
+  });
+});
+
+describe('workout reminder (WRK-35)', () => {
+  // Pull at 18:00, remind 30 minutes before.
+  const workout = { startMin: 18 * 60, remindBeforeMin: 30, name: 'Pull' };
+
+  it('fires from start − lead up to the start, not after', () => {
+    expect(workoutReminderDue(workout, 17 * 60 + 29)).toBe(false);
+    expect(workoutReminderDue(workout, 17 * 60 + 30)).toBe(true);
+    expect(workoutReminderDue(workout, 17 * 60 + 59)).toBe(true);
+    expect(workoutReminderDue(workout, 18 * 60)).toBe(false);
+  });
+
+  it('ignores a missing session, a zero or invalid lead and an invalid start', () => {
+    expect(workoutReminderDue(null, 17 * 60 + 45)).toBe(false);
+    expect(workoutReminderDue(undefined, 17 * 60 + 45)).toBe(false);
+    expect(workoutReminderDue({ ...workout, remindBeforeMin: 0 }, 17 * 60 + 59)).toBe(false);
+    expect(workoutReminderDue({ ...workout, remindBeforeMin: Number.NaN }, 17 * 60 + 59)).toBe(false);
+    expect(workoutReminderDue({ ...workout, startMin: 1440 }, 1439)).toBe(false);
+  });
+
+  it('a start just after midnight reminds from midnight (no carry into the evening before)', () => {
+    const early = { startMin: 10, remindBeforeMin: 30, name: 'Legs' };
+    expect(workoutReminderDue(early, 0)).toBe(true);
+    expect(workoutReminderDue(early, 23 * 60 + 50)).toBe(false);
+  });
+
+  it('pushes the name, the HH:MM start, the Train link and one key per day', () => {
+    expect(dueReminders({ ...base, nowMin: 17 * 60 + 45, workout })).toEqual([
+      { kind: 'workout_reminder', params: { name: 'Pull', time: '18:00' }, link: '/train', dedupeKey: 'workout_reminder:2026-12-15' },
+    ]);
+    expect(dueReminders({ ...base, nowMin: 6 * 60 + 40, workout: { startMin: 7 * 60 + 5, remindBeforeMin: 60, name: '  Upper\nA ' } })[0]!.params).toEqual({
+      name: 'Upper A',
+      time: '07:05',
+    });
+  });
+
+  it('stays silent when muted, in quiet hours, in rest mode and without a session', () => {
+    const at = { nowMin: 17 * 60 + 45, workout };
+    expect(kinds({ ...at, mutedTopics: ['workout'] })).toEqual([]);
+    expect(kinds({ ...at, resting: true })).toEqual([]);
+    expect(kinds({ ...at, workout: null })).toEqual([]);
+    expect(kinds({ ...at, quietStartMin: 17 * 60, quietEndMin: 6 * 60 })).toEqual([]);
+  });
+
+  it('counts against the daily cap and goes first, since it is tied to a clock time', () => {
+    const busy = { nowMin: 17 * 60 + 45, workout, lunchLogged: false, waterMl: 0 };
+    expect(kinds(busy)).toEqual(['workout_reminder', 'meal_reminder', 'water_reminder']);
+    expect(kinds({ ...busy, maxPerDay: 3, remindersToday: 2 })).toEqual(['workout_reminder']);
+    expect(kinds({ ...busy, maxPerDay: 3, remindersToday: 3 })).toEqual([]);
+  });
+
+  it('is pushed by the server in the same window', () => {
+    expect(kinds({ nowMin: 17 * 60 + 45, workout, unattended: true })).toEqual(['workout_reminder']);
   });
 });
 

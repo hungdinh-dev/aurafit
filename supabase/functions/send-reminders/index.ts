@@ -4,15 +4,25 @@
 // migrations/20261219000000_web_push.sql). For every user with a push subscription it applies the
 // same rules as the app (`notifications.dueReminders` in @aurafit/core, `unattended: true`):
 // lunch not logged by 14:00, water clearly behind the day's pace from 15:00, no weigh-in for
-// 3 days in the morning – never in quiet hours or rest mode, within the daily cap, muted topics
-// respected. Due reminders are inserted into `notifications` (same dedupe keys as the app, so a
-// reminder exists once whoever creates it); send-push delivers them within a minute.
+// 3 days in the morning, and (WRK-35) today's planned session about to start – never in quiet
+// hours or rest mode, within the daily cap, muted topics respected.
+//
+// Workout reminder: today's session is resolved like the app's calendar (`workout.resolveCalendar`
+// over the active program, `training_day_overrides` incl. WRK-36 'instead', recurring sports).
+// When it has `start_time` + `remind_before_min` and is not done or under way, it is passed to
+// `dueReminders` as the `workout` fact. To keep queries low, the active programs and their sessions
+// with a reminder are read once for all users; the calendar inputs are read only for a user with a
+// reminder window open now.
+//
+// Due reminders are inserted into `notifications` (same dedupe keys as the app, so a reminder
+// exists once whoever creates it); send-push delivers them within a minute.
 //
 // People without a subscription are skipped: their reminders are created by the app when it opens.
 //
 // Body (all optional): { now?: ISO timestamp, user_id?: uuid, dry_run?: boolean }
 import { z } from 'zod';
-import { health, notifications, time } from '@aurafit/core';
+import type { Tables } from '@aurafit/db';
+import { health, notifications, time, workout } from '@aurafit/core';
 import { json, readJson, serve } from '../_shared/http.ts';
 import { insertNotifications } from '../_shared/notify.ts';
 import { chunk } from '../_shared/push.ts';
@@ -48,6 +58,27 @@ const DEFAULTS: Settings = {
 };
 
 type Outcome = { user_id: string; created: string[] } | { user_id: string; error: string };
+
+type ProgramRow = Pick<
+  Tables<'programs'>,
+  'id' | 'user_id' | 'started_on' | 'total_weeks' | 'schedule_mode' | 'days_per_week' | 'next_rotation_index'
+>;
+
+/** A planned session with a start time and a reminder lead (WRK-35). */
+type SessionReminder = notifications.WorkoutReminderFact & { id: string };
+
+/** The user's active program and its sessions that carry a reminder. */
+type WorkoutPlan = { program: ProgramRow; reminders: Map<string, SessionReminder> };
+
+const OVERRIDE_KINDS: readonly workout.OverrideKind[] = ['moved', 'skipped', 'sport', 'rest', 'swap'];
+const OVERRIDE_ACTIONS: readonly workout.OverrideAction[] = ['replace', 'shift', 'lighter', 'keep', 'move', 'swap', 'instead'];
+const HANDLINGS: readonly workout.SessionHandling[] = ['replace', 'shift', 'lighter', 'keep'];
+
+const pick = <T extends string>(list: readonly T[], value: string | null | undefined, fallback: T): T =>
+  value && (list as readonly string[]).includes(value) ? (value as T) : fallback;
+
+const intensityOf = (v: string | null | undefined): workout.SportIntensity | null =>
+  v && (workout.SPORT_INTENSITIES as readonly string[]).includes(v) ? (v as workout.SportIntensity) : null;
 
 async function subscribedUserIds(admin: Db, only: string | undefined): Promise<string[]> {
   let query = admin.from('push_subscriptions').select('user_id').limit(10_000);
@@ -90,23 +121,172 @@ async function loadSettings(admin: Db, userIds: readonly string[]): Promise<Map<
   return out;
 }
 
+/**
+ * Active program of each user (latest when several) and its planned sessions that have both a
+ * start time and a reminder lead. Two queries per chunk of users, whatever the user count.
+ */
+async function loadWorkoutPlans(admin: Db, userIds: readonly string[]): Promise<Map<string, WorkoutPlan>> {
+  const out = new Map<string, WorkoutPlan>();
+  for (const ids of chunk(userIds)) {
+    const { data: programs, error } = await admin.from('programs')
+      .select('id, user_id, started_on, total_weeks, schedule_mode, days_per_week, next_rotation_index')
+      .in('user_id', ids).eq('status', 'active').order('created_at', { ascending: false });
+    if (error) throw error;
+    const byProgram = new Map<string, WorkoutPlan>();
+    for (const p of programs ?? []) {
+      if (out.has(p.user_id)) continue;
+      const plan: WorkoutPlan = { program: p, reminders: new Map() };
+      out.set(p.user_id, plan);
+      byProgram.set(p.id, plan);
+    }
+    if (byProgram.size === 0) continue;
+    const { data: sessions, error: sErr } = await admin.from('planned_sessions')
+      .select('id, program_id, name, start_time, remind_before_min')
+      .in('program_id', [...byProgram.keys()])
+      .not('start_time', 'is', null).not('remind_before_min', 'is', null);
+    if (sErr) throw sErr;
+    for (const s of sessions ?? []) {
+      const plan = byProgram.get(s.program_id);
+      if (!plan || s.start_time === null || s.remind_before_min === null) continue;
+      plan.reminders.set(s.id, { id: s.id, name: s.name, startMin: minutesOfDay(s.start_time), remindBeforeMin: s.remind_before_min });
+    }
+  }
+  for (const [userId, plan] of out) if (plan.reminders.size === 0) out.delete(userId);
+  return out;
+}
+
 /** Which checks can produce a push right now – saves the per-user queries when none can. */
-function openChecks(s: Settings, nowMin: number): { meal: boolean; water: boolean; weigh: boolean } {
+function openChecks(
+  s: Settings,
+  nowMin: number,
+  plan: WorkoutPlan | undefined,
+): { meal: boolean; water: boolean; weigh: boolean; workout: boolean } {
   const muted = new Set(s.mutedTopics);
   const toBed = (((s.quietStartMin - nowMin) % DAY_MIN) + DAY_MIN) % DAY_MIN;
   return {
     meal: !muted.has('meal') && nowMin >= notifications.LUNCH_CHECK_MIN && nowMin < notifications.LUNCH_PUSH_UNTIL_MIN,
     water: !muted.has('water') && nowMin >= notifications.WATER_CHECK_MIN && toBed > notifications.WATER_PUSH_STOP_BEFORE_BED_MIN,
     weigh: !muted.has('weigh') && !s.hideNumbers && nowMin < notifications.WEIGH_BEFORE_MIN,
+    // Some session of the program has its reminder window open now (which one is today's is
+    // resolved only then).
+    workout: !muted.has('workout') && !!plan &&
+      [...plan.reminders.values()].some((r) => notifications.workoutReminderDue(r, nowMin)),
   };
 }
 
-async function remindUser(admin: Db, userId: string, s: Settings, now: Date, dryRun: boolean): Promise<string[]> {
+/**
+ * Today's planned session after the user's changes, as the reminder fact; null when there is none,
+ * it has no reminder, or a workout is already done or under way today. Four queries in parallel,
+ * run only when a reminder window is open.
+ */
+async function todayWorkout(
+  admin: Db,
+  userId: string,
+  plan: WorkoutPlan,
+  today: string,
+): Promise<notifications.WorkoutReminderFact | null> {
+  const p = plan.program;
+  const startedOn = p.started_on < today ? p.started_on : today;
+  const [sessions, overrides, recurring, done] = await Promise.all([
+    admin.from('planned_sessions').select('id, name, week_no, day_of_week, rotation_index, is_deload')
+      .eq('program_id', p.id),
+    admin.from('training_day_overrides')
+      .select('id, local_date, kind, action, to_date, sport, minutes, intensity, batch_id, note, replacement_session_id')
+      .eq('user_id', userId).gte('local_date', startedOn).order('local_date'),
+    admin.from('recurring_activities').select('id, weekday, sport, minutes, intensity, action, starts_on, ends_on')
+      .eq('user_id', userId),
+    admin.from('workout_sessions').select('id, local_date, planned_session_id, status')
+      .eq('user_id', userId).gte('local_date', startedOn).in('status', ['completed', 'in_progress']),
+  ]);
+  if (sessions.error) throw sessions.error;
+  if (overrides.error) throw overrides.error;
+  if (recurring.error) throw recurring.error;
+  if (done.error) throw done.error;
+
+  // Done or started today: no reminder (the app's calendar shows the day as done too).
+  if ((done.data ?? []).some((d) => d.local_date === today)) return null;
+  const completed = (done.data ?? []).filter((d) => d.status === 'completed');
+
+  const program: workout.CalendarProgram = {
+    startedOn: p.started_on,
+    totalWeeks: p.total_weeks ?? 8,
+    scheduleMode: p.schedule_mode === 'rotation' ? 'rotation' : 'weekday',
+    daysPerWeek: p.days_per_week,
+    nextRotationIndex: p.next_rotation_index,
+    // `focus` only labels the calendar cards; the layout does not read it.
+    sessions: (sessions.data ?? []).map((s) => ({
+      id: s.id,
+      name: s.name,
+      weekNo: s.week_no,
+      dayOfWeek: s.day_of_week,
+      rotationIndex: s.rotation_index,
+      isDeload: s.is_deload,
+      focus: 'full',
+    })),
+  };
+
+  let rotationTodayDue: boolean | undefined;
+  if (program.scheduleMode === 'rotation') {
+    const doneDates = completed.map((d) => d.local_date).sort();
+    rotationTodayDue = workout.planToday({
+      mode: 'rotation',
+      today,
+      nextRotationIndex: program.nextRotationIndex,
+      daysPerWeek: program.daysPerWeek,
+      lastCompletedDate: doneDates[doneDates.length - 1] ?? null,
+      completedThisWeek: workout.completedInWeek(doneDates, today),
+    }).sessionIndex !== null;
+  }
+
+  const [day] = workout.resolveCalendar({
+    program,
+    from: today,
+    to: today,
+    today,
+    done: completed.map((d) => ({ id: d.id, localDate: d.local_date, plannedSessionId: d.planned_session_id })),
+    overrides: (overrides.data ?? []).map((o) => ({
+      id: o.id,
+      localDate: o.local_date,
+      kind: pick(OVERRIDE_KINDS, o.kind, 'skipped'),
+      action: pick(OVERRIDE_ACTIONS, o.action, 'keep'),
+      toDate: o.to_date,
+      sport: o.sport,
+      minutes: o.minutes,
+      intensity: intensityOf(o.intensity),
+      batchId: o.batch_id,
+      note: o.note,
+      replacementSessionId: o.replacement_session_id,
+    })),
+    recurring: (recurring.data ?? []).map((r) => ({
+      id: r.id,
+      weekday: r.weekday,
+      sport: r.sport,
+      minutes: r.minutes,
+      intensity: intensityOf(r.intensity) ?? 'moderate',
+      action: pick(HANDLINGS, r.action, 'keep'),
+      startsOn: r.starts_on,
+      endsOn: r.ends_on,
+    })),
+    rotationTodayDue,
+  });
+  if (!day?.session || day.status === 'done') return null;
+  const reminder = plan.reminders.get(day.session.id);
+  return reminder ? { startMin: reminder.startMin, remindBeforeMin: reminder.remindBeforeMin, name: reminder.name } : null;
+}
+
+async function remindUser(
+  admin: Db,
+  userId: string,
+  s: Settings,
+  plan: WorkoutPlan | undefined,
+  now: Date,
+  dryRun: boolean,
+): Promise<string[]> {
   const today = time.localDate(now, s.timezone);
   const nowMin = time.localMinutesOfDay(now, s.timezone);
   if (notifications.inQuietHours(nowMin, s.quietStartMin, s.quietEndMin)) return [];
-  const checks = openChecks(s, nowMin);
-  if (!checks.meal && !checks.water && !checks.weigh) return [];
+  const checks = openChecks(s, nowMin, plan);
+  if (!checks.meal && !checks.water && !checks.weigh && !checks.workout) return [];
 
   const [existing, rest] = await Promise.all([
     admin.from('notifications').select('dedupe_key').eq('user_id', userId)
@@ -118,6 +298,15 @@ async function remindUser(admin: Db, userId: string, s: Settings, now: Date, dry
   if ((rest.data ?? []).length > 0) return [];
   const existingKeys = new Set((existing.data ?? []).map((r) => r.dedupe_key));
   if (existingKeys.size >= s.maxPerDay) return [];
+
+  // Started now so it runs alongside the meal / weight queries below.
+  const workoutFact: Promise<notifications.WorkoutReminderFact | null> =
+    checks.workout && plan && !existingKeys.has(`workout_reminder:${today}`)
+      ? todayWorkout(admin, userId, plan, today)
+      : Promise.resolve(null);
+  // Mark as handled: if a query above throws first, this must not become an unhandled rejection.
+  // A failure of its own is still thrown where it is awaited.
+  workoutFact.catch(() => {});
 
   let lunchLogged: boolean | null = null;
   if (checks.meal) {
@@ -163,6 +352,7 @@ async function remindUser(admin: Db, userId: string, s: Settings, now: Date, dry
       waterMl,
       waterTargetMl,
       daysSinceWeighIn: checks.weigh && lastWeighIn ? time.diffDays(lastWeighIn.local_date, today) : null,
+      workout: await workoutFact,
       unattended: true,
     })
     .filter((r) => !existingKeys.has(r.dedupeKey));
@@ -178,14 +368,14 @@ serve(async (req) => {
   const now = body.now ? new Date(body.now) : new Date();
 
   const userIds = await subscribedUserIds(admin, body.user_id);
-  const settings = await loadSettings(admin, userIds);
+  const [settings, plans] = await Promise.all([loadSettings(admin, userIds), loadWorkoutPlans(admin, userIds)]);
 
   const outcomes: Outcome[] = [];
   const queue = [...userIds];
   const worker = async () => {
     for (let userId = queue.shift(); userId; userId = queue.shift()) {
       try {
-        const created = await remindUser(admin, userId, settings.get(userId) ?? DEFAULTS, now, body.dry_run);
+        const created = await remindUser(admin, userId, settings.get(userId) ?? DEFAULTS, plans.get(userId), now, body.dry_run);
         if (created.length > 0) outcomes.push({ user_id: userId, created });
       } catch (err) {
         const message = err instanceof Error ? err.message : JSON.stringify(err);

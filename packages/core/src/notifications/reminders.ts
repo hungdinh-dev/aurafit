@@ -1,7 +1,8 @@
+import { formatTimeOfDay } from '../time/dates';
 import type { NotificationTopic, ReminderKind } from './kinds';
 
 /**
- * NTF-04: the three reminders (lunch, water, weigh-in). The app creates them while it is open
+ * NTF-04: the reminders (lunch, water, weigh-in; WRK-35 workout start). The app creates them while it is open
  * (useReminderSync); the `send-reminders` Edge Function creates them for people with a push
  * subscription while the app is closed. Each one fires only when the thing is still not done, at
  * most once a day, never in quiet hours or rest mode (COA-09), and within the user's daily cap
@@ -17,7 +18,7 @@ export type ReminderFacts = {
   quietEndMin: number;
   mutedTopics: readonly NotificationTopic[];
   maxPerDay: number;
-  /** Reminder notifications already created today (any of the three kinds). */
+  /** Reminder notifications already created today (any reminder kind). */
   remindersToday: number;
   resting: boolean;
   /** COA-10 hide numbers: no weigh-in nudges for someone who chose not to see their weight. */
@@ -29,11 +30,26 @@ export type ReminderFacts = {
   /** Days since the last weigh-in (0 = today); null = no weigh-in in the window or unknown. */
   daysSinceWeighIn: number | null;
   /**
+   * WRK-35: today's planned session (after the user's day changes) with a start time and a
+   * reminder lead, both in minutes; null / absent = no session today, no start time set, or the
+   * session is already done.
+   */
+  workout?: WorkoutReminderFact | null;
+  /**
    * True when nobody is looking at the app (server push). A reminder that is no longer timely is
    * dropped instead of arriving hours late: lunch after `LUNCH_PUSH_UNTIL_MIN`, water in the last
    * `WATER_PUSH_STOP_BEFORE_BED_MIN` before bedtime.
    */
   unattended?: boolean;
+};
+
+export type WorkoutReminderFact = {
+  /** Planned start, minutes after local midnight (0–1439). */
+  startMin: number;
+  /** How long before the start to remind, in minutes (> 0). */
+  remindBeforeMin: number;
+  /** Session name shown in the reminder ("Push", "Upper A"). */
+  name: string;
 };
 
 export type DueReminder = {
@@ -58,6 +74,18 @@ export const WEIGH_BEFORE_MIN = 12 * 60;
 /** ≥ 3 weigh-ins a week (lifestyle.md §2): remind after 3 days without one. */
 export const WEIGH_GAP_DAYS = 3;
 
+/**
+ * WRK-35 workout reminder: fires in [start − lead, start). Our own rule; the lead is the user's
+ * choice (planned_sessions), nothing here is a published number.
+ */
+export function workoutReminderDue(w: WorkoutReminderFact | null | undefined, nowMin: number): boolean {
+  if (!w) return false;
+  const { startMin, remindBeforeMin } = w;
+  if (!Number.isFinite(startMin) || !Number.isFinite(remindBeforeMin) || remindBeforeMin <= 0) return false;
+  if (startMin < 0 || startMin >= 1440) return false;
+  return startMin - remindBeforeMin <= nowMin && nowMin < startMin;
+}
+
 const DAY = 1440;
 const mod = (n: number) => ((n % DAY) + DAY) % DAY;
 
@@ -80,6 +108,18 @@ export function dueReminders(f: ReminderFacts): DueReminder[] {
   if (room <= 0) return [];
   const muted = new Set(f.mutedTopics);
   const out: DueReminder[] = [];
+
+  // First: it is the only reminder tied to a clock time, the others stay due for hours, so it
+  // takes the daily cap's room before them.
+  if (!muted.has('workout') && f.workout && workoutReminderDue(f.workout, f.nowMin)) {
+    const name = f.workout.name.replace(/\s+/g, ' ').trim().slice(0, 40);
+    out.push({
+      kind: 'workout_reminder',
+      params: { name, time: formatTimeOfDay(f.workout.startMin) },
+      link: '/train',
+      dedupeKey: `workout_reminder:${f.today}`,
+    });
+  }
 
   const lunchTimely = !f.unattended || f.nowMin < LUNCH_PUSH_UNTIL_MIN;
   if (!muted.has('meal') && f.nowMin >= LUNCH_CHECK_MIN && lunchTimely && f.lunchLogged === false) {

@@ -1996,7 +1996,9 @@ export type Database = {
           is_deload: boolean
           name: string
           program_id: string
+          remind_before_min: number | null
           rotation_index: number | null
+          start_time: string | null
           user_id: string
           week_no: number
         }
@@ -2008,7 +2010,9 @@ export type Database = {
           is_deload?: boolean
           name: string
           program_id: string
+          remind_before_min?: number | null
           rotation_index?: number | null
+          start_time?: string | null
           user_id: string
           week_no?: number
         }
@@ -2019,7 +2023,9 @@ export type Database = {
           is_deload?: boolean
           name?: string
           program_id?: string
+          remind_before_min?: number | null
           rotation_index?: number | null
+          start_time?: string | null
           user_id?: string
           week_no?: number
         }
@@ -3003,6 +3009,7 @@ export type Database = {
           note: string | null
           planned_session_id: string | null
           program_id: string | null
+          replacement_session_id: string | null
           sport: string | null
           to_date: string | null
           user_id: string
@@ -3020,6 +3027,7 @@ export type Database = {
           note?: string | null
           planned_session_id?: string | null
           program_id?: string | null
+          replacement_session_id?: string | null
           sport?: string | null
           to_date?: string | null
           user_id?: string
@@ -3036,6 +3044,7 @@ export type Database = {
           note?: string | null
           planned_session_id?: string | null
           program_id?: string | null
+          replacement_session_id?: string | null
           sport?: string | null
           to_date?: string | null
           user_id?: string
@@ -3053,6 +3062,13 @@ export type Database = {
             columns: ["program_id"]
             isOneToOne: false
             referencedRelation: "programs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "training_day_overrides_replacement_session_id_fkey"
+            columns: ["replacement_session_id"]
+            isOneToOne: false
+            referencedRelation: "planned_sessions"
             referencedColumns: ["id"]
           },
         ]

@@ -8,6 +8,7 @@
 
 | Phiên bản | Ngày | Migration | Thay đổi |
 |---|---|---|---|
+| v1.8 | 2026-12-21 | `20261221090000_session_start_time.sql` | Thông báo: thêm loại `workout_reminder` (chủ đề `workout`), xem §Thông báo |
 | v1 | 2026-11-13 | `…_coach_init.sql` (M4) | Thiết kế đầu tiên |
 
 ## Bảng
@@ -68,6 +69,22 @@ PK (`user_id`, `local_date`, `stat`). `stat` ∈ `diet_discipline`, `protein`, `
 
 - `badges`: `code` PK, `name_key`, `description_key` (khoá i18n), `icon`, `rarity`.
 - `user_badges`: PK (`user_id`, `badge_code`), `earned_at`.
+
+### Thông báo (`notifications`, `notification_preferences`) – v1.5 → v1.8
+
+Chi tiết từng lần đổi: `CHANGELOG.md` (migration `20261216000000`, `20261219000000`, `20261219100000`, `20261221090000`). Chữ hiển thị do app dịch từ `kind` + `params`.
+
+| `kind` | Chủ đề (`private.notification_topic`) | Ai tạo |
+|---|---|---|
+| `meal_reminder`, `water_reminder`, `weigh_reminder` | `meal`, `water`, `weigh` | App (RLS) hoặc `send-reminders` |
+| `workout_reminder` (v1.8, WRK-35) | `workout` | App (RLS) hoặc `send-reminders`: trước giờ bắt đầu của buổi hôm nay (`planned_sessions.start_time` − `remind_before_min`) |
+| `streak_milestone`, `streak_protected`, `level_up`, `badge_earned`, `aura_tier_up`, `perfect_week` | `achievements` | `close-day` |
+| `boss_spawned`, `boss_defeated` | `boss` | `close-day` |
+| `target_adjusted` | `weekly` | `weekly-review` |
+| `friend_request`, `friend_accepted` | `friends` | Trigger kết bạn |
+
+- Bốn loại nhắc (`*_reminder`) cùng tính vào giới hạn `notification_preferences.max_reminders_per_day` (mặc định 3).
+- `muted_topics` (tắt hẳn) và `push_muted_topics` (chỉ để trong hộp thư) nhận thêm chủ đề `workout` từ v1.8.
 
 ## RLS
 

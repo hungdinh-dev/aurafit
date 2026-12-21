@@ -65,6 +65,19 @@ export function useNotificationText(): (n: AppNotification) => NotificationText 
           body: t('notifications:kinds.weigh_reminder.body', { count: num(p.days) ?? 3 }),
           action: t('notifications:kinds.weigh_reminder.action'),
         };
+      case 'workout_reminder': {
+        const name = str(p.name);
+        const at = str(p.time);
+        return {
+          title: name
+            ? t('notifications:kinds.workout_reminder.title', { name })
+            : t('notifications:kinds.workout_reminder.titleNoName'),
+          body: at
+            ? t('notifications:kinds.workout_reminder.body', { time: at })
+            : t('notifications:kinds.workout_reminder.bodyNoTime'),
+          action: t('notifications:kinds.workout_reminder.action'),
+        };
+      }
       case 'streak_milestone': {
         const streak = num(p.streak);
         return {

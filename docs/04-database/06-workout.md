@@ -6,6 +6,7 @@
 
 | Phiên bản | Ngày | Migration | Thay đổi |
 |---|---|---|---|
+| v1.6 | 2026-12-21 | `20261221090000_session_start_time.sql` | `planned_sessions` thêm `start_time` (giờ bắt đầu, phút chẵn) và `remind_before_min` (nhắc trước 5–240 phút). `training_day_overrides` thêm action `instead` và cột `replacement_session_id` (WRK-35, WRK-36). Xem §2 |
 | v1.3 | 2026-11-13 | `…_workout_beta_extras.sql`, `…_workout_seed_templates.sql` (M5) | Bổ sung cho WRK-13 → WRK-20 (D-048): ngưỡng khối lượng, RIR, lịch xoay vòng, thời gian nghỉ mặc định, bài dự phòng, kho dụng cụ phòng gym, tải đặc biệt, giáo án mẫu. Xem §6 |
 | v1.2 | 2026-11-13 | `…_workout_muscle_heads.sql` (M5) | Thêm cấp **phần cơ**: bảng `muscle_heads` (37 phần) và `exercise_muscle_heads`. `muscle_recovery` chuyển khoá sang `head_code`. `exercise_muscles` thành **view** tổng hợp từ cấp phần cơ |
 | v1.1 | 2026-11-13 | `…_workout_library.sql`, `…_workout_seed_library.sql`, `…_workout_recovery.sql` (M5) | Thêm nhóm cơ, cơ chi tiết, dụng cụ, bảng nối bài tập – cơ / dụng cụ, media có giấy phép, cache hồi phục cơ. Bỏ cột `primary_muscle`, `secondary_muscles`, `equipment` dạng text trong `exercises` (thay bằng bảng nối) |
@@ -137,6 +138,33 @@ PK (`exercise_id`, `equipment_code`). Một bài có thể có nhiều dụng c�
 ### `planned_sessions`
 
 `id`, `program_id` FK cascade, `user_id`, `week_no`, `day_of_week`, `name`, `is_deload`, `equipment_profile_id` FK null.
+
+v1.6 (WRK-35):
+
+| Cột | Kiểu | Ghi chú |
+|---|---|---|
+| `start_time` | time null | Giờ định bắt đầu buổi, theo giờ địa phương của người dùng (`profiles.timezone`), phút chẵn (không có giây). Null = chưa đặt giờ |
+| `remind_before_min` | smallint null | Nhắc trước bao nhiêu phút, 5–240. Null = không nhắc. Edge Function `send-reminders` đọc hai cột này cho buổi của hôm nay và tạo thông báo `workout_reminder` trong khoảng [giờ bắt đầu − số phút nhắc, giờ bắt đầu). **Giới hạn:** cron chạy 15 phút một lần, nên khoảng nhắc ngắn hơn 15 phút có thể rơi giữa hai lần chạy và bị bỏ lỡ khi app đang đóng. DB vẫn cho 5–240; app chỉ đưa lựa chọn từ 30 phút |
+
+App sửa hai cột này bằng quyền chủ dữ liệu sẵn có (policy `planned_sessions_owner_all`, giống khi đổi `day_of_week`).
+
+### `training_day_overrides` – thay đổi theo từng ngày (v1.5, WRK-24)
+
+Một dòng cho mỗi ngày đã đổi; hoàn tác = xoá dòng. `action` là cách xử lý buổi đã lên lịch ngày đó:
+
+| `action` | Ý nghĩa |
+|---|---|
+| `replace` | Bỏ buổi (môn thể thao tính thay buổi tập) |
+| `shift` | Buổi này và mọi buổi sau lùi một ngày tập |
+| `lighter` | Giữ buổi, bớt 1 set mỗi bài |
+| `keep` | Giữ nguyên (chỉ ghi nhận hoạt động) |
+| `move` | Dời buổi sang `to_date` |
+| `swap` | Đổi chỗ với buổi của `to_date` |
+| `instead` | (v1.6, WRK-36) Hôm nay tập buổi `replacement_session_id` thay cho buổi đã lên lịch. Không có `to_date` |
+
+- `replacement_session_id` uuid null, FK `planned_sessions` **on delete cascade** (xoá buổi thay thế thì xoá luôn dòng đổi). Ràng buộc: có giá trị **khi và chỉ khi** `action = 'instead'`; buổi thay thế phải là buổi của chính người dùng (kiểm trong policy `training_day_overrides_owner_all`).
+- `to_date` vẫn chỉ có với `move` / `swap` (ràng buộc `training_day_overrides_target_check` giữ nguyên).
+- Index `training_day_overrides_replacement_idx` cho khoá ngoại mới.
 
 ### `planned_exercises`
 
