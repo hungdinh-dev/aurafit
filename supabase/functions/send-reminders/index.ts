@@ -22,7 +22,19 @@
 // Body (all optional): { now?: ISO timestamp, user_id?: uuid, dry_run?: boolean }
 import { z } from 'zod';
 import type { Tables } from '@aurafit/db';
-import { health, notifications, time, workout } from '@aurafit/core';
+import { notifications, time } from '@aurafit/core';
+// Workout and water helpers come from their own files, not the `workout` / `health` namespaces: a
+// namespace import keeps every export (the ~900-exercise catalog, the program templates) in the bundle,
+// which then grows past what the MCP deploy tool can upload in one call (237 KB instead of ~60 KB).
+import { waterTargetMl as computeWaterTargetMl } from '../../../packages/core/src/health/water.ts';
+import {
+  type CalendarProgram,
+  type OverrideAction,
+  type OverrideKind,
+  resolveCalendar,
+} from '../../../packages/core/src/workout/calendar.ts';
+import { completedInWeek, planToday } from '../../../packages/core/src/workout/schedule.ts';
+import { SPORT_INTENSITIES, type SessionHandling, type SportIntensity } from '../../../packages/core/src/workout/sports.ts';
 import { json, readJson, serve } from '../_shared/http.ts';
 import { insertNotifications } from '../_shared/notify.ts';
 import { chunk } from '../_shared/push.ts';
@@ -70,15 +82,15 @@ type SessionReminder = notifications.WorkoutReminderFact & { id: string };
 /** The user's active program and its sessions that carry a reminder. */
 type WorkoutPlan = { program: ProgramRow; reminders: Map<string, SessionReminder> };
 
-const OVERRIDE_KINDS: readonly workout.OverrideKind[] = ['moved', 'skipped', 'sport', 'rest', 'swap'];
-const OVERRIDE_ACTIONS: readonly workout.OverrideAction[] = ['replace', 'shift', 'lighter', 'keep', 'move', 'swap', 'instead'];
-const HANDLINGS: readonly workout.SessionHandling[] = ['replace', 'shift', 'lighter', 'keep'];
+const OVERRIDE_KINDS: readonly OverrideKind[] = ['moved', 'skipped', 'sport', 'rest', 'swap'];
+const OVERRIDE_ACTIONS: readonly OverrideAction[] = ['replace', 'shift', 'lighter', 'keep', 'move', 'swap', 'instead'];
+const HANDLINGS: readonly SessionHandling[] = ['replace', 'shift', 'lighter', 'keep'];
 
 const pick = <T extends string>(list: readonly T[], value: string | null | undefined, fallback: T): T =>
   value && (list as readonly string[]).includes(value) ? (value as T) : fallback;
 
-const intensityOf = (v: string | null | undefined): workout.SportIntensity | null =>
-  v && (workout.SPORT_INTENSITIES as readonly string[]).includes(v) ? (v as workout.SportIntensity) : null;
+const intensityOf = (v: string | null | undefined): SportIntensity | null =>
+  v && (SPORT_INTENSITIES as readonly string[]).includes(v) ? (v as SportIntensity) : null;
 
 async function subscribedUserIds(admin: Db, only: string | undefined): Promise<string[]> {
   let query = admin.from('push_subscriptions').select('user_id').limit(10_000);
@@ -207,7 +219,7 @@ async function todayWorkout(
   if ((done.data ?? []).some((d) => d.local_date === today)) return null;
   const completed = (done.data ?? []).filter((d) => d.status === 'completed');
 
-  const program: workout.CalendarProgram = {
+  const program: CalendarProgram = {
     startedOn: p.started_on,
     totalWeeks: p.total_weeks ?? 8,
     scheduleMode: p.schedule_mode === 'rotation' ? 'rotation' : 'weekday',
@@ -228,17 +240,17 @@ async function todayWorkout(
   let rotationTodayDue: boolean | undefined;
   if (program.scheduleMode === 'rotation') {
     const doneDates = completed.map((d) => d.local_date).sort();
-    rotationTodayDue = workout.planToday({
+    rotationTodayDue = planToday({
       mode: 'rotation',
       today,
       nextRotationIndex: program.nextRotationIndex,
       daysPerWeek: program.daysPerWeek,
       lastCompletedDate: doneDates[doneDates.length - 1] ?? null,
-      completedThisWeek: workout.completedInWeek(doneDates, today),
+      completedThisWeek: completedInWeek(doneDates, today),
     }).sessionIndex !== null;
   }
 
-  const [day] = workout.resolveCalendar({
+  const [day] = resolveCalendar({
     program,
     from: today,
     to: today,
@@ -334,7 +346,7 @@ async function remindUser(
     if (error) throw error;
     waterMl = (data ?? []).reduce((sum, r) => sum + Number(r.value), 0);
     // Same target as the app's reminder (HLT-01: ≈ 35 ml/kg from the latest weigh-in).
-    waterTargetMl = health.waterTargetMl({ weightKg: lastWeighIn.value });
+    waterTargetMl = computeWaterTargetMl({ weightKg: lastWeighIn.value });
   }
 
   const due = notifications
