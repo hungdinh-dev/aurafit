@@ -1,6 +1,6 @@
 # Kế hoạch 22/12/2026: theo dõi thay đổi cơ thể
 
-Nguồn: yêu cầu của PO ngày 22/12/2026, kèm một phiếu InBody 270 (ảnh) và một phiếu VISBODY (PDF). Trạng thái: **giai đoạn 1 code xong 22/12, chưa phát hành** (trước đó: 2 Thiết kế). PO duyệt plan 22/12; đã vẽ giai đoạn 1 trên canvas ([trang 9 · Chưa triển khai](https://claude.ai/artifact/HAnTsEbBdyLQEkmMmydz6v#page-todo), màn CT0 → CT4), sửa hình cơ thể theo góp ý (CT1.2: hình cơ của trang Tập, có mặt trước / sau), chờ PO duyệt màn. Chưa code.
+Nguồn: yêu cầu của PO ngày 22/12/2026, kèm một phiếu InBody 270 (ảnh) và một phiếu VISBODY (PDF). Trạng thái: **giai đoạn 1 đã phát hành 22/12** (trước đó: 2 Thiết kế). PO duyệt plan 22/12; đã vẽ giai đoạn 1 trên canvas ([trang 9 · Chưa triển khai](https://claude.ai/artifact/HAnTsEbBdyLQEkmMmydz6v#page-todo), màn CT0 → CT4), sửa hình cơ thể theo góp ý (CT1.2: hình cơ của trang Tập, có mặt trước / sau), chờ PO duyệt màn. Chưa code.
 Nghiên cứu và nguồn: [07-thanh-phan-co-the.md](../../01-discovery/research/07-thanh-phan-co-the.md).
 
 | Giai đoạn | Mã (đề xuất) | Việc | Cỡ |

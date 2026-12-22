@@ -56,7 +56,7 @@ File tổng hợp **mọi chức năng** của AuraFit. Mỗi chức năng có m
 | HLT-12 | (đề xuất) **Đo cơ thể & xét nghiệm**: huyết áp, vòng eo, mỡ máu, đường huyết (`/health/measures`) | Should | 12/2026 | `health_samples` | ✅ chưa có màn vẽ |
 | HLT-13 | (đề xuất) **Tâm trạng + bài thở** (`/health/mood`) | Should | 12/2026 | `health_samples` (`mood`) | ✅ chưa có màn vẽ |
 | HLT-14 | (đề xuất) **Báo cáo cardio**: vùng nhịp tim, so với 150 phút/tuần của WHO (`/health/cardio`) | Should | 12/2026 | `health_samples` | ✅ chưa có màn vẽ |
-| HLT-15 | (đề xuất) **Phiếu đo cơ thể**: nhập tay phiếu InBody / VISBODY, sửa, xoá, kiểm tra số (`/progress/body/scan`, `/progress/body/[id]`) | Must | 12/2026 | `body_scans` | 🟡 code xong 22/12, **chưa phát hành** (cần áp migration `20261222100000_body_scans.sql`) |
+| HLT-15 | (đề xuất) **Phiếu đo cơ thể**: nhập tay phiếu InBody / VISBODY, sửa, xoá, kiểm tra số (`/progress/body/scan`, `/progress/body/[id]`) | Must | 12/2026 | `body_scans` | 🟡 phát hành 22/12; đã mở trên web thật. Còn: lưu phiếu thật đầu tiên bằng tài khoản thật |
 | HLT-16 | (đề xuất) **Chụp phiếu hoặc chọn PDF**, AI điền sẵn, người dùng xác nhận | Must | ngay sau HLT-15 | `body_scans` | 🟡 nút "Điền từ ảnh phiếu" đọc ngay trên máy cân nặng, % mỡ, cơ xương (chỉ bản web); chưa thử với ảnh phiếu thật. Chưa có: đủ mọi số, PDF. Không gửi phiếu cho Gemini miễn phí |
 | HLT-17 | (đề xuất) **Số đo vòng**: eo, hông, ngực, tay, đùi | Should | 2027 | `health_samples` | ⬜ giai đoạn 2, chưa vẽ |
 
@@ -119,7 +119,7 @@ File tổng hợp **mọi chức năng** của AuraFit. Mỗi chức năng có m
 | WRK-34 | (đề xuất 19/12) **Buổi tập dạng danh sách**: cả buổi trên một trang, bài xong thu gọn có ✓, bài đang tập mở sẵn các hiệp, chạm bài khác để mở; thay lật từng bài bằng mũi tên (màn 6b) | Must | 12/2026 | `workout_sessions`, `set_logs` | 🟡 phát hành 20/12 (T1c, T1d, L1b, L1c, L1d, 6b), chờ PO thử bằng tài khoản; vẽ 6c 21/12: hình tư thế từng bài, kéo ⋮⋮ bài chưa tập |
 | WRK-35 | (đề xuất 21/12) **Lịch giờ kiểu lịch Notion**: xem 1 ngày / 3 ngày / Tuần theo giờ, đặt giờ bắt đầu từng buổi (mọi tuần hoặc một ngày), nhắc trước giờ tập, rồi vào danh sách bài có hình (màn L1e, L1f2, L2b) | Should | 12/2026 | `planned_sessions` (+ giờ bắt đầu), `training_day_overrides` (+ giờ riêng một ngày), thông báo `workout_reminder` | 🟡 phát hành 21/12: lịch giờ 3 ngày (L1e), đặt giờ bằng bánh xe + nhắc trước (L1f2), danh sách bài có hình (L2b); nhắc đẩy khi app đóng qua `send-reminders`. Còn: chế độ 1 ngày / Tuần của lịch giờ |
 | WRK-36 | (đề xuất 21/12) **Đổi buổi hôm nay**: chọn buổi khác của giáo án (Push → Pull), đổi chỗ với ngày của buổi đó hoặc bỏ buổi hôm nay trong tuần, xem trước tuần mới; chỉ tuần này (màn T1f) | Must | 12/2026 | `training_day_overrides` (+ `instead`, `replacement_session_id`) | ✅ phát hành 21/12, đã thử bằng tài khoản thật (đổi, lưu, hoàn tác) |
-| WRK-37 | (đề xuất 22/12) **Lịch giờ đủ tuần, tháng và lịch sử tập**: mặc định 7 ngày, thêm chế độ Tháng, hiện buổi đã tập ở giờ thật; xanh = đã tập, tím = chưa tập, đỏ = đã lỡ; buổi chưa đặt giờ nằm ở giờ hay tập, viền nét đứt | Must | 12/2026 | `workout_sessions`, `health_samples` (chỉ đọc) | 🟡 code xong 22/12, **chưa phát hành** |
+| WRK-37 | (đề xuất 22/12) **Lịch giờ đủ tuần, tháng và lịch sử tập**: mặc định 7 ngày, thêm chế độ Tháng, hiện buổi đã tập ở giờ thật; xanh = đã tập, tím = chưa tập, đỏ = đã lỡ; buổi chưa đặt giờ nằm ở giờ hay tập, viền nét đứt | Must | 12/2026 | `workout_sessions`, `health_samples` (chỉ đọc) | ✅ phát hành 22/12, đã kiểm tra trên web thật (tuần, tuần trước, tháng) |
 
 ## 7. Hôm nay & Tiến độ – [đặc tả](02-features/progress-insights.md)
 
@@ -133,7 +133,7 @@ File tổng hợp **mọi chức năng** của AuraFit. Mỗi chức năng có m
 | PRG-06 | **Thống kê** có bộ lọc kỳ Ngày / Tuần / Tháng / Năm | Must | 12/2026 | `daily_summaries` | ✅ |
 | PRG-07 | **Kế hoạch chi tiết** (`/plan`) | Must | 12/2026 | `goals`, `nutrition_targets` | ✅ |
 | PRG-08 | **Xu hướng cân nặng** (`/progress/weight`) | Must | 12/2026 | `health_samples` | ✅ còn: sửa / xoá số cân đã ghi |
-| PRG-09 | (đề xuất) **Cơ thể**: trạng thái, xu hướng mỡ và cơ, so sánh hai lần đo (`/progress/body`, `/progress/body/compare`) | Must | 12/2026 | `body_scans`, `health_samples` | 🟡 code xong 22/12, **chưa phát hành**, cùng HLT-15 |
+| PRG-09 | (đề xuất) **Cơ thể**: trạng thái, xu hướng mỡ và cơ, so sánh hai lần đo (`/progress/body`, `/progress/body/compare`) | Must | 12/2026 | `body_scans`, `health_samples` | 🟡 phát hành 22/12 cùng HLT-15; màn trống đã mở trên web thật. Còn: xem biểu đồ và so sánh với phiếu thật |
 | PRG-10 | (đề xuất) **Vì sao cơ thể thay đổi**: nối với ăn, tập, ngủ; nhắc đo lại | Should | 2027 | – | ⬜ giai đoạn 2, chưa vẽ |
 
 ## 8. Bạn bè – [đặc tả](02-features/social.md) · [DB](04-database/07-friends.md)

@@ -7,7 +7,7 @@
 | Phiên bản | Ngày | Migration | Thay đổi |
 |---|---|---|---|
 | v1 | 2026-11-13 | `…_health_init.sql` (M3) | Thiết kế đầu tiên |
-| v1.9 | 2026-12-22 | `20261222100000_body_scans.sql` (**chưa áp**) | Thêm `body_scans` (HLT-15) |
+| v1.9 | 2026-12-22 | `20261222100000_body_scans.sql` | Thêm `body_scans` (HLT-15) |
 
 ## Bảng
 
