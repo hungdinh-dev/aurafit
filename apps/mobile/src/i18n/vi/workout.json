@@ -2611,17 +2611,25 @@
     "span": {
       "1": "1 ngày",
       "3": "3 ngày",
-      "7": "Tuần"
+      "7": "Tuần",
+      "month": "Tháng"
     },
-    "spanMenu": "Đổi số ngày hiển thị",
-    "spanMenuTitle": "Số ngày hiển thị",
-    "tapHint": "Chạm một buổi để đặt giờ bắt đầu",
+    "spanMenu": "Đổi khoảng thời gian hiển thị",
+    "spanMenuTitle": "Khoảng thời gian",
+    "tapHint": "Chạm buổi đã tập để xem lại, buổi đã lỡ để ghi bù, buổi chưa tập để đặt giờ",
+    "monthHint": "Chạm một ngày để xem cả tuần đó",
+    "state": {
+      "done": "Đã tập",
+      "planned": "Chưa tập",
+      "missed": "Đã lỡ",
+      "estimated": "Giờ dự kiến theo giờ bạn hay tập"
+    },
     "today": "Về hôm nay, {{date}}",
     "prev": "Những ngày trước",
     "next": "Những ngày sau",
     "add": "Thêm buổi hoặc môn thể thao",
     "noProgram": "Chưa có giáo án. Chọn giáo án để xếp giờ tập.",
-    "blockA11y": "{{day}}, {{name}}, {{from}} đến {{to}}. Chạm để đặt giờ",
+    "blockA11y": "{{day}}, {{name}}, {{from}} đến {{to}}",
     "untimedA11y": "{{day}}, {{name}}, chưa đặt giờ. Chạm để đặt giờ",
     "detail_other": "{{muscles}} · {{count}} bài · {{sets}} hiệp",
     "sheet": {

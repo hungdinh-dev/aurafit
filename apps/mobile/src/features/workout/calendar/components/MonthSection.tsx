@@ -40,8 +40,10 @@ export function MonthSection({
   const program = calendar.program;
   const end = program ? workout.programEnd(program) : null;
 
-  // Months from the program start (or 3 months back) to one month after the end (or today).
-  const minMonth = workout.addMonths(program ? program.startedOn : time.addDays(today, -90), 0);
+  // Months from the program start or 3 months back, whichever is earlier (workouts done before the
+  // program stay reachable), to one month after the end (or today).
+  const back = time.addDays(today, -90);
+  const minMonth = workout.addMonths(program && program.startedOn < back ? program.startedOn : back, 0);
   const lastDay = end && end > today ? end : today;
   const maxMonth = workout.addMonths(lastDay, 1);
   const canPrev = month > minMonth;

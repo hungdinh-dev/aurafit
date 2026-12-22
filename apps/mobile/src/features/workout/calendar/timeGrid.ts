@@ -1,11 +1,11 @@
 /**
- * Lịch giờ (WRK-34, screen L1e): pure helpers of the hour grid – which dates a 1 / 3 / 7-day view
- * shows, the hours it spans and where a session block sits. Tested in `__tests__/timeGrid.test.ts`.
+ * Lịch giờ (WRK-34, screen L1e): pure helpers of the hour grid – which dates a 1 / 3 / 7-day or
+ * month view shows, the hours it spans and where a session block sits. Tested in `__tests__/timeGrid.test.ts`.
  */
-import { time } from '@aurafit/core';
+import { time, workout } from '@aurafit/core';
 
-export type TimeSpan = 1 | 3 | 7;
-export const TIME_SPANS: readonly TimeSpan[] = [1, 3, 7];
+export type TimeSpan = 1 | 3 | 7 | 'month';
+export const TIME_SPANS: readonly TimeSpan[] = [1, 3, 7, 'month'];
 
 /** Hours shown when no session lies outside them. */
 export const DEFAULT_FROM_HOUR = 6;
@@ -28,19 +28,22 @@ export function minToClock(minutes: number): string {
   return `${time.formatTimeOfDay(minutes)}:00`;
 }
 
-/** First date of a view: the week's Monday for 7 days, else the anchor itself. */
+/** First date of a view: the 1st of the month, the week's Monday for 7 days, else the anchor itself. */
 export function viewStart(anchor: string, span: TimeSpan): string {
+  if (span === 'month') return workout.addMonths(anchor, 0);
   return span === 7 ? time.startOfWeek(anchor) : anchor;
 }
 
-/** Dates of a view. */
+/** Dates of a view; a month is whole weeks (it includes a few days of the months around it). */
 export function viewDates(anchor: string, span: TimeSpan): string[] {
+  if (span === 'month') return workout.monthGrid(anchor);
   const from = viewStart(anchor, span);
   return Array.from({ length: span }, (_, i) => time.addDays(from, i));
 }
 
 /** Anchor after moving one view back (-1) or forward (+1). */
 export function shiftAnchor(anchor: string, span: TimeSpan, direction: -1 | 1): string {
+  if (span === 'month') return workout.addMonths(anchor, direction);
   return time.addDays(viewStart(anchor, span), direction * span);
 }
 

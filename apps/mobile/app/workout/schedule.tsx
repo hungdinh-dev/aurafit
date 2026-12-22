@@ -39,7 +39,8 @@ const TIME_BAR_CLEARANCE = 80;
  * tập" / "Đổi giáo án" and "Dùng lịch này" when it is not the current one; the program's week with
  * dates (tap a day → L1d "Đổi buổi"); the program row; fixed weekly sports; defaults (place, how a
  * missed session is handled). Month: the month calendar (screen 71) with the same day sheet.
- * Lịch giờ (WRK-34 L1e, `?view=time`): the hour calendar of 1 / 3 / 7 days; a session opens L1f2.
+ * Lịch giờ (WRK-34 L1e, `?view=time`): the hour calendar of 1 / 3 / 7 days or a month (WRK-37),
+ * the week first, with past workouts; a session still to come opens L1f2.
  */
 export default function ScheduleScreen() {
   const labels = useDayLabels();
@@ -116,7 +117,7 @@ export default function ScheduleScreen() {
   const [editDate, setEditDate] = useState<string | null>(null);
 
   // Lịch giờ (L1e): days shown, first day, and the session whose start time is being set (L1f2).
-  const [span, setSpan] = useState<TimeSpan>(3);
+  const [span, setSpan] = useState<TimeSpan>(7);
   const [anchor, setAnchor] = useState(today);
   const [timeTarget, setTimeTarget] = useState<SessionTimeTarget | null>(null);
 
@@ -151,7 +152,7 @@ export default function ScheduleScreen() {
         {program.isError ? <ErrorCard onRetry={() => void program.refetch()} /> : null}
 
         {view === 'time' ? (
-          <TimeSection today={today} span={span} anchor={anchor} onAnchorChange={setAnchor} onOpenTime={setTimeTarget} />
+          <TimeSection today={today} span={span} anchor={anchor} onAnchorChange={setAnchor} onSpanChange={setSpan} onOpenTime={setTimeTarget} />
         ) : view === 'month' ? (
           <MonthSection today={today} onEditDay={setEditDate} />
         ) : program.isLoading || sugg.isLoading ? (

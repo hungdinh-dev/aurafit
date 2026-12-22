@@ -2644,17 +2644,25 @@
     "span": {
       "1": "1 day",
       "3": "3 days",
-      "7": "Week"
+      "7": "Week",
+      "month": "Month"
     },
-    "spanMenu": "Change the days shown",
-    "spanMenuTitle": "Days shown",
-    "tapHint": "Tap a session to set its start time",
+    "spanMenu": "Change the period shown",
+    "spanMenuTitle": "Period shown",
+    "tapHint": "Tap a finished session to review it, a missed one to log it, one to come to set its time",
+    "monthHint": "Tap a day to see its week",
+    "state": {
+      "done": "Done",
+      "planned": "Not done yet",
+      "missed": "Missed",
+      "estimated": "Expected time, from when you usually train"
+    },
     "today": "Back to today, {{date}}",
     "prev": "Earlier days",
     "next": "Later days",
     "add": "Add a session or sport",
     "noProgram": "No program yet. Pick one to plan your training times.",
-    "blockA11y": "{{day}}, {{name}}, {{from}} to {{to}}. Tap to set the time",
+    "blockA11y": "{{day}}, {{name}}, {{from}} to {{to}}",
     "untimedA11y": "{{day}}, {{name}}, no time set. Tap to set the time",
     "detail_one": "{{muscles}} · {{count}} exercise · {{sets}} sets",
     "detail_other": "{{muscles}} · {{count}} exercises · {{sets}} sets",

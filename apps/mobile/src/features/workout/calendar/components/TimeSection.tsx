@@ -1,37 +1,47 @@
 /**
- * Lịch giờ (WRK-34, screen L1e): a Notion-style hour calendar of 1, 3 or 7 days. Each training
- * session sits at its start time with its length from `workout.estimateSessionMinutes`; rest days,
- * sports and sessions without a start time go in the top row. Today is marked with a red line at
- * the current time. Tapping a session opens the start-time sheet (L1f2). The program week is the
- * one Tuần / Tháng use (overrides included, `useTrainingCalendar`). Grid maths in `../timeGrid.ts`.
+ * Lịch giờ (WRK-34, screen L1e; WRK-37): a Notion-style hour calendar of 1 day, 3 days, a week or a
+ * month. Past workouts and cardio sit at the time they happened (green); planned sessions at their
+ * start time, or at the user's usual time with a dashed edge until one is set (purple; red once
+ * missed). Rest days and sports go in the top row. Today is marked with a red line at the current
+ * time. Tapping a finished session opens its summary, a missed one logs it, one still to come opens
+ * the start-time sheet (L1f2). Which blocks: `../timeBlocks.ts`; grid maths: `../timeGrid.ts`.
  */
 import { time, workout } from '@aurafit/core';
-import { useEffect, useRef, useState } from 'react';
+import { router, type Href } from 'expo-router';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useCardioSessions } from '@/features/health/cardio';
 import { deviceTimeZone } from '@/lib/locale';
 import { FadeIn, GlassSurface, MIN_TOUCH, PressScale, SkeletonCard, SymbolIcon, Text, haptics, radii, spacing, useTheme } from '@/ui';
 
-import { displaySessionName } from '../../split';
+import { splitTag } from '../../split';
+import { ErrorCard } from '../../components/common';
+import { usePastWorkouts } from '../api';
+import { buildTimeBlocks, usualStartOf, type TimeBlock } from '../timeBlocks';
 import {
   TIME_SPANS,
   blockFrame,
-  clockToMin,
   gmtLabel,
   gridHours,
   shiftAnchor,
   viewDates,
   type TimeSpan,
 } from '../timeGrid';
+import { useCalendarActions } from '../useCalendarActions';
 import { useDayLabels } from '../useDayLabels';
 import { useTrainingCalendar } from '../useTrainingCalendar';
+import { TimeLegend, TimeMonth, blockTime, useBlockColors, useBlockName } from './TimeBlockParts';
 
 const HOUR_PX = 56;
 const GUTTER = 44;
+const SHORT_BLOCK_PX = 38;
 /** Height of the scrolling hour grid; it starts scrolled to the first session. */
 const GRID_VIEW_PX = 480;
 const MAX_MUSCLES = 3;
+/** Workouts read back to find the usual training time. */
+const USUAL_DAYS = 60;
 
 export interface SessionTimeTarget {
   sessionId: string;
@@ -39,75 +49,90 @@ export interface SessionTimeTarget {
   date: string | null;
 }
 
-interface Block {
-  date: string;
-  sessionId: string;
-  name: string;
-  startMin: number;
-  minutes: number;
-  detail: string;
-  status: workout.CalendarStatus;
-  a11y: string;
-}
-
 export function TimeSection({
   today,
   span,
   anchor,
   onAnchorChange,
+  onSpanChange,
   onOpenTime,
 }: {
   today: string;
   span: TimeSpan;
   anchor: string;
   onAnchorChange: (date: string) => void;
+  onSpanChange: (span: TimeSpan) => void;
   onOpenTime: (target: SessionTimeTarget) => void;
 }) {
   const labels = useDayLabels();
   const { t, f, names, sportTag } = labels;
   const { colors } = useTheme();
   const dates = viewDates(anchor, span);
-  const calendar = useTrainingCalendar(dates[0]!, dates[dates.length - 1]!, today);
+  const first = dates[0]!;
+  const last = dates[dates.length - 1]!;
+  const calendar = useTrainingCalendar(first, last, today);
+  const usualFrom = time.addDays(today, -USUAL_DAYS);
+  const past = usePastWorkouts(first < usualFrom ? first : usualFrom);
+  const cardio = useCardioSessions(first, last);
+  const actions = useCalendarActions(labels);
+  const tones = useBlockColors();
+  const blockName = useBlockName(labels);
   const nowMin = useNowMinutes();
   const narrow = span === 7;
 
-  const muscles = (exercises: readonly workout.PlannedExercise[]) =>
-    [...new Set(exercises.flatMap((e) => workout.getExercise(e.exerciseSlug)?.primaryMuscle ?? []))]
+  const { blocks, untimed } = useMemo(() => {
+    const timeZone = deviceTimeZone();
+    return buildTimeBlocks({
+      dates: viewDates(anchor, span),
+      byDate: calendar.byDate,
+      sessionById: calendar.sessionById,
+      tagBySession: calendar.tagBySession,
+      split: calendar.program?.split ?? null,
+      workouts: past.data ?? [],
+      cardio: (cardio.data ?? []).map((c, i) => ({
+        id: c.id ?? String(i),
+        localDate: c.localDate,
+        startedAt: c.startAt ?? null,
+        minutes: Math.round(c.durationMin),
+        activity: c.activity,
+      })),
+      usualMin: usualStartOf(past.data ?? [], timeZone),
+      timeZone,
+    });
+  }, [anchor, span, calendar.byDate, calendar.sessionById, calendar.tagBySession, calendar.program, past.data, cardio.data]);
+
+  const muscles = (slugs: readonly string[]) =>
+    workout
+      .sessionMuscles(slugs)
       .slice(0, MAX_MUSCLES)
       .map((m) => names.muscle(m))
       .join(' · ');
-
-  const nameOf = (sessionId: string, fallback: string) => {
-    const tag = calendar.tagBySession.get(sessionId);
-    return tag ? t(`calendar.tag.${tag}`) : displaySessionName(fallback);
-  };
-
-  // Timed blocks per date, and the top row (rest / sport / session without a time).
-  const blocks: Block[] = [];
-  for (const date of dates) {
-    const day = calendar.byDate.get(date);
-    const planned = day?.session ? (calendar.sessionById.get(day.session.id) ?? null) : null;
-    const startMin = clockToMin(planned?.startTime);
-    if (!day?.session || !planned || startMin === null) continue;
-    const minutes = workout.estimateSessionMinutes(planned.exercises);
-    const name = nameOf(planned.id, planned.name);
-    const sets = planned.exercises.reduce((a, e) => a + e.sets, 0);
-    blocks.push({
-      date,
-      sessionId: planned.id,
-      name,
-      startMin,
-      minutes,
-      detail: t('scheduleTime.detail', { muscles: muscles(planned.exercises), count: planned.exercises.length, sets }),
-      status: day.status,
-      a11y: t('scheduleTime.blockA11y', {
-        day: labels.dayLabel(date),
-        name,
-        from: time.formatTimeOfDay(startMin),
-        to: time.formatTimeOfDay(startMin + minutes),
+  const detailOf = (b: TimeBlock) =>
+    b.exerciseSlugs.length > 0
+      ? t('scheduleTime.detail', { muscles: muscles(b.exerciseSlugs), count: b.exerciseSlugs.length, sets: b.sets })
+      : '';
+  const a11yOf = (b: TimeBlock) =>
+    [
+      t('scheduleTime.blockA11y', {
+        day: labels.dayLabel(b.date),
+        name: blockName(b),
+        from: time.formatTimeOfDay(b.startMin),
+        to: time.formatTimeOfDay(b.startMin + b.minutes),
       }),
-    });
-  }
+      t(`scheduleTime.state.${b.state}`),
+      ...(b.estimated ? [t('scheduleTime.state.estimated')] : []),
+    ].join(', ');
+  const openBlock = (b: TimeBlock) => {
+    haptics.selection();
+    if (b.workoutId) actions.onSummary(b.workoutId);
+    else if (b.activity) router.push('/health/cardio' as Href);
+    else if (b.state === 'missed') actions.onLogPast(b.date);
+    else if (b.sessionId) onOpenTime({ sessionId: b.sessionId, date: b.date });
+  };
+  const hasEstimated = blocks.some((b) => b.estimated);
+  const isLoading = calendar.isLoading || past.isLoading || cardio.isLoading;
+  const isError = calendar.isError || past.isError || cardio.isError;
+
   const hours = gridHours(blocks);
   const gridPx = (hours.to - hours.from) * HOUR_PX;
   const firstMin = blocks.length > 0 ? Math.min(...blocks.map((b) => b.startMin)) : dates.includes(today) ? nowMin : 17 * 60;
@@ -115,15 +140,17 @@ export function TimeSection({
   // Start scrolled to the first session (or now / 17:00), half an hour above it.
   const scroller = useRef<ScrollViewInstance>(null);
   const scrollY = Math.max(0, ((firstMin - hours.from * 60) / 60 - 0.5) * HOUR_PX);
-  const viewKey = `${dates[0]}|${span}|${calendar.isLoading ? 0 : 1}`;
+  const viewKey = `${first}|${span}|${isLoading ? 0 : 1}`;
   useEffect(() => {
     scroller.current?.scrollTo({ y: scrollY, animated: false });
     // Only when the days shown or the data change, not on every minute tick.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewKey]);
 
-  const y = Number(dates[0]!.slice(0, 4));
-  const m = Number(dates[0]!.slice(5, 7));
+  // The month of the anchor: a month grid starts in the month before.
+  const titleDate = span === 'month' ? anchor : first;
+  const y = Number(titleDate.slice(0, 4));
+  const m = Number(titleDate.slice(5, 7));
   const monthName = new Intl.DateTimeFormat(f.locale, { month: 'long' }).format(new Date(y, m - 1, 15));
   const title = t('calendar.month.label', { month: m, monthName, year: y });
   const gmt = gmtLabel(time.timeZoneOffsetMinutes(new Date(), deviceTimeZone()));
@@ -159,7 +186,7 @@ export function TimeSection({
     </View>
   );
 
-  if (calendar.isLoading) {
+  if (isLoading) {
     return (
       <View style={styles.block}>
         {header}
@@ -171,12 +198,36 @@ export function TimeSection({
   return (
     <View style={styles.block}>
       {header}
-      {!calendar.program ? (
+      {isError ? (
+        <ErrorCard
+          onRetry={() => {
+            calendar.refetch();
+            void past.refetch();
+            void cardio.refetch();
+          }}
+        />
+      ) : null}
+      {!calendar.program && !isError ? (
         <Text variant="footnote" color="secondary" style={styles.pad}>
           {t('scheduleTime.noProgram')}
         </Text>
       ) : null}
 
+      {span === 'month' ? (
+        <FadeIn>
+          <TimeMonth
+            dates={dates}
+            month={anchor}
+            today={today}
+            blocks={blocks}
+            labels={labels}
+            onOpenDate={(date) => {
+              onAnchorChange(date);
+              onSpanChange(7);
+            }}
+          />
+        </FadeIn>
+      ) : (
       <FadeIn style={[styles.board, { backgroundColor: colors.surface }]}>
         {/* Day heads */}
         <View style={styles.row}>
@@ -207,30 +258,28 @@ export function TimeSection({
           <View style={styles.gutter} />
           {dates.map((date) => {
             const day = calendar.byDate.get(date);
-            const planned = day?.session ? (calendar.sessionById.get(day.session.id) ?? null) : null;
-            const untimed = planned && clockToMin(planned.startTime) === null ? planned : null;
+            const noTime = untimed.get(date) ?? null;
+            const noTimeName = noTime ? t(`calendar.tag.${calendar.tagBySession.get(noTime.id) ?? splitTag(noTime, calendar.program?.split ?? null)}`) : '';
+            const tone = tones[day?.status === 'missed' ? 'missed' : 'planned'];
+            const trained = blocks.some((b) => b.date === date);
             const sport = day?.activities[0] ?? null;
             return (
               <View key={date} style={styles.allDayCell}>
-                {untimed && day ? (
+                {noTime ? (
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel={t('scheduleTime.untimedA11y', {
-                      day: labels.dayLabel(date),
-                      name: nameOf(untimed.id, untimed.name),
-                    })}
-                    disabled={day.status === 'done'}
+                    accessibilityLabel={t('scheduleTime.untimedA11y', { day: labels.dayLabel(date), name: noTimeName })}
                     onPress={() => {
                       haptics.selection();
-                      onOpenTime({ sessionId: untimed.id, date });
+                      onOpenTime({ sessionId: noTime.id, date });
                     }}
                     style={({ pressed }) => [
                       styles.tag,
                       styles.tagPress,
-                      { backgroundColor: colors.tintSoft, borderColor: colors.tint, opacity: pressed ? 0.6 : 1 },
+                      { backgroundColor: tone.bg, borderColor: tone.edge, opacity: pressed ? 0.6 : 1 },
                     ]}>
-                    <Text variant="caption" weight="600" color={colors.tintText} numberOfLines={1}>
-                      {nameOf(untimed.id, untimed.name)}
+                    <Text variant="caption" weight="600" color={tone.fg} numberOfLines={1}>
+                      {noTimeName}
                     </Text>
                   </Pressable>
                 ) : null}
@@ -241,7 +290,7 @@ export function TimeSection({
                     </Text>
                   </View>
                 ) : null}
-                {!day?.session && !sport && day?.inProgram ? (
+                {!day?.session && !sport && !trained && day?.inProgram ? (
                   <View style={[styles.tag, { backgroundColor: colors.fill }]}>
                     <Text variant="caption" color="secondary" numberOfLines={1}>
                       {t('calendar.tag.rest')}
@@ -277,33 +326,41 @@ export function TimeSection({
                   .filter((b) => b.date === date)
                   .map((b) => {
                     const frame = blockFrame(b, hours.from, HOUR_PX);
-                    const done = b.status === 'done';
-                    const missed = b.status === 'missed';
-                    const bg = done ? colors.tint : missed ? colors.destructiveSoft : colors.tintSoft;
-                    const fg = done ? colors.onTint : missed ? colors.destructive : colors.tintText;
+                    const { bg, fg, edge } = tones[b.state];
+                    const faint = b.state === 'done' ? fg : 'secondary';
                     const timeText = narrow
-                      ? time.formatTimeOfDay(b.startMin)
-                      : `${time.formatTimeOfDay(b.startMin)} – ${time.formatTimeOfDay(b.startMin + b.minutes)}`;
+                      ? blockTime(b)
+                      : `${blockTime(b)} – ${time.formatTimeOfDay(Math.min(b.startMin + b.minutes, 24 * 60 - 1))}`;
+                    const lane = 100 / b.lanes;
+                    // Under about 40 minutes two normal lines do not fit: both get smaller.
+                    const short = frame.height < SHORT_BLOCK_PX;
                     return (
                       <PressScale
-                        key={b.sessionId}
+                        key={b.key}
                         accessibilityRole="button"
-                        accessibilityLabel={b.a11y}
-                        disabled={done}
-                        onPress={() => {
-                          haptics.selection();
-                          onOpenTime({ sessionId: b.sessionId, date: b.date });
-                        }}
-                        style={[styles.event, { top: frame.top, height: frame.height, backgroundColor: bg }]}>
-                        <Text variant={narrow ? 'caption' : 'subheadline'} weight="700" color={fg} numberOfLines={1}>
-                          {b.name}
+                        accessibilityLabel={a11yOf(b)}
+                        onPress={() => openBlock(b)}
+                        style={[
+                          styles.event,
+                          narrow ? styles.eventNarrow : null,
+                          short ? styles.eventShort : null,
+                          { top: frame.top, height: frame.height, left: `${b.lane * lane}%`, width: `${lane}%`, backgroundColor: bg },
+                          b.estimated ? { borderColor: edge, borderStyle: 'dashed' } : null,
+                        ]}>
+                        <Text
+                          variant={narrow || short ? 'caption' : 'subheadline'}
+                          weight="700"
+                          color={fg}
+                          numberOfLines={1}
+                          style={short ? styles.nameShort : undefined}>
+                          {blockName(b)}
                         </Text>
-                        <Text variant="caption" color={done ? fg : 'secondary'} numberOfLines={1} style={styles.num}>
+                        <Text variant="caption" color={faint} numberOfLines={1} style={[styles.num, narrow ? styles.timeNarrow : null, short ? styles.timeShort : null]}>
                           {timeText}
                         </Text>
-                        {span === 1 ? (
-                          <Text variant="caption" color={done ? fg : 'secondary'} numberOfLines={2}>
-                            {b.detail}
+                        {span === 1 && !short && detailOf(b) ? (
+                          <Text variant="caption" color={faint} numberOfLines={2}>
+                            {detailOf(b)}
                           </Text>
                         ) : null}
                       </PressScale>
@@ -323,8 +380,10 @@ export function TimeSection({
           </View>
         </ScrollView>
       </FadeIn>
+      )}
+      <TimeLegend labels={labels} estimated={hasEstimated} />
       <Text variant="footnote" color="secondary" style={styles.pad}>
-        {t('scheduleTime.tapHint')}
+        {t(span === 'month' ? 'scheduleTime.monthHint' : 'scheduleTime.tapHint')}
       </Text>
     </View>
   );
@@ -443,14 +502,20 @@ const styles = StyleSheet.create({
   dayCol: { flex: 1, minWidth: 0, position: 'relative', borderLeftWidth: StyleSheet.hairlineWidth },
   event: {
     position: 'absolute',
-    left: 3,
-    right: 3,
     borderRadius: 10,
+    borderWidth: 1,
+    borderColor: 'transparent',
     paddingHorizontal: 6,
     paddingVertical: 5,
     gap: 1,
     overflow: 'hidden',
   },
+  // Seven columns on a phone are about 42 px wide: "Upper" and "~18:00" must still fit.
+  eventNarrow: { paddingHorizontal: 1, borderRadius: 7, alignItems: 'center' },
+  timeNarrow: { fontSize: 11 },
+  eventShort: { paddingVertical: 0, justifyContent: 'center' },
+  nameShort: { fontSize: 11, lineHeight: 13 },
+  timeShort: { fontSize: 10, lineHeight: 12 },
   now: { position: 'absolute', left: -4, right: 0, height: 2 },
   nowDot: { position: 'absolute', left: 0, top: -3, width: 8, height: 8, borderRadius: 4 },
   bar: {

@@ -11,11 +11,13 @@ import { useAuth } from '@/lib/auth';
 import { assertSupabase, isSupabaseConfigured, supabase } from '@/lib/supabase';
 
 import { overrideRows, toOverride, toRecurring, type OverrideDraft } from './model';
+import type { PastWorkout } from './timeBlocks';
 
 export const calendarKeys = {
   all: ['workout', 'calendar'] as const,
   overrides: (userId: string, from: string) => ['workout', 'calendar', 'overrides', userId, from] as const,
   recurring: (userId: string) => ['workout', 'calendar', 'recurring', userId] as const,
+  past: (userId: string, from: string) => ['workout', 'calendar', 'past', userId, from] as const,
 };
 
 /** Overrides with `local_date` ≥ `fromDate` (the program start), oldest first. */
@@ -33,6 +35,40 @@ export function useDayOverrides(fromDate: string) {
         .order('local_date');
       if (error) throw error;
       return data.map(toOverride);
+    },
+  });
+}
+
+/**
+ * Completed workouts with `local_date` ≥ `fromDate` (WRK-37), with the time they really happened and
+ * what was trained, so Lịch giờ can draw them even when they do not belong to the active program.
+ */
+export function usePastWorkouts(fromDate: string) {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: calendarKeys.past(user?.id ?? 'anonymous', fromDate),
+    enabled: !!user && isSupabaseConfigured,
+    // Paging back a week changes the key: keep the blocks on screen until the older ones arrive.
+    placeholderData: (prev) => prev,
+    queryFn: async (): Promise<PastWorkout[]> => {
+      assertSupabase();
+      const { data, error } = await supabase
+        .from('workout_sessions')
+        .select('id, local_date, started_at, ended_at, planned_sessions(name), set_logs(is_warmup, exercises(slug))')
+        .eq('user_id', user!.id)
+        .eq('status', 'completed')
+        .gte('local_date', fromDate)
+        .order('started_at');
+      if (error) throw error;
+      return data.map((r) => ({
+        id: r.id,
+        localDate: r.local_date,
+        startedAt: r.started_at,
+        endedAt: r.ended_at,
+        plannedName: r.planned_sessions?.name ?? null,
+        exerciseSlugs: [...new Set(r.set_logs.flatMap((l) => (l.exercises ? [l.exercises.slug] : [])))],
+        sets: r.set_logs.filter((l) => !l.is_warmup).length,
+      }));
     },
   });
 }
