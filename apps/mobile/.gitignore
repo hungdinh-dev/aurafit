@@ -48,3 +48,4 @@ yarn-error.*
 
 # Self-hosted ZXing decoder (copied by `npm run zxing:copy`, part of build:web)
 public/zxing/
+public/device-ai/runtime/
