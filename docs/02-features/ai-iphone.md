@@ -1,6 +1,6 @@
 # Trợ lý AuraFit trên iPhone
 
-Vào Thêm món hôm nay khi khay trống hoặc Tiến độ → Cân nặng → Ghi cân nặng. Mở mục AI, chọn nguồn xử lý. Mặc định chạy trên thiết bị. Không tự chuyển dịch vụ khi lỗi. Đường dẫn cũ ngoài bảng AI vẫn dùng analyze-meal / analyze-text với cấu hình độc lập.
+Vào Thêm món hôm nay khi khay trống hoặc Tiến độ → Cân nặng → Ghi cân nặng. Mở mục AI, chọn nguồn xử lý. Mặc định chạy trên thiết bị. Không tự chuyển dịch vụ khi lỗi. Chụp từ nút chính trên web với quyền Owner sẽ mở bước xác nhận gửi Gemini. Kết quả là bản nháp, ảnh không được tải lên kho lưu trữ. Luồng mô tả bằng chữ riêng vẫn dùng analyze-text.
 
 | Nguồn | Quét món | Hỏi về ăn uống | InBody |
 | --- | --- | --- | --- |
@@ -18,6 +18,6 @@ Vào Thêm món hôm nay khi khay trống hoặc Tiến độ → Cân nặng �
 
 ## Thành phần chạy trực tiếp
 
-- [MobileNet V2 Food101](https://huggingface.co/AlexKoff88/mobilenet_v2_food101) của AlexKoff88, bản 7d05d3878ee7f2aad7ad159018a8e5fdb4953d41, Apache 2.0. File ONNX giữ nguyên, SHA-256 af237923fd4636f5c6156059e372871a2b63e4a851f377f1b92ae8c71d018890. Nhận diện 101 nhãn, hạn chế với món Việt, không đo khối lượng. Dùng ONNX Runtime Web trên một luồng.
+- [MobileNet V2 Food101](https://huggingface.co/AlexKoff88/mobilenet_v2_food101) của AlexKoff88, bản 7d05d3878ee7f2aad7ad159018a8e5fdb4953d41, Apache 2.0. Bản ONNX v2 xuất lại từ state_dict của pytorch_model.bin (bỏ tiền tố module., torchvision MobileNet V2, 101 lớp, eval, opset 17), SHA-256 14e5aab33b86c361b218887d284e3cf75432ccf1892d24677679d6d5ce7cdf6f. Nhận diện 101 nhãn, hạn chế với món Việt, không đo khối lượng. Dùng ONNX Runtime Web trên một luồng.
 - Tesseract.js với dữ liệu tiếng Anh. Chụp gần phần Weight, SMM, PBF có nhãn và số cùng dòng, đơn vị kg và %. Không tự động chọn giữa các cột lịch sử hoặc chuyển pound. Xem lại trước khi lưu.
 - npm run build:web sao chép tài nguyên nội bộ, không cần CDN khi xử lý ảnh. Khi chạy Expo dev, chạy node apps/mobile/scripts/device-assets.mjs trước.

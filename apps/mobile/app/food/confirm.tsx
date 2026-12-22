@@ -3,9 +3,11 @@ import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
 
 import { BackHeader } from '@/features/coach/components/BackHeader';
+import { useAdminRole } from '@/features/admin/api';
+import { analyzeGeminiMeal } from '@/features/ai/LocalAI';
 import { draftFromAnalysis, type MealDraft, type MealSlot } from '@/features/nutrition/analysis';
 import { QuotaExceededError, uploadMealPhoto, useAnalyzePhoto, useSaveMeal } from '@/features/nutrition/api';
 import { DraftEditor, DraftEditorSkeleton, useDraftEditing } from '@/features/nutrition/components/DraftEditor';
@@ -14,7 +16,19 @@ import { compressMealPhoto, useMealDraft } from '@/features/nutrition/draft';
 import { useLogDate, useLogDayLabel } from '@/features/nutrition/useLogDate';
 import { useAuth } from '@/lib/auth';
 import { useUnsavedChangesGuard } from '@/lib/useUnsavedChangesGuard';
-import { Button, Card, Chip, Screen, SkeletonGroup, SkeletonText, Text, haptics, radii, spacing, useTheme } from '@/ui';
+import {
+  Button,
+  Card,
+  Chip,
+  Screen,
+  SkeletonGroup,
+  SkeletonText,
+  Text,
+  haptics,
+  radii,
+  spacing,
+  useTheme,
+} from '@/ui';
 import { sfx } from '@/lib/sfx';
 
 type Stage = 'idle' | 'uploading' | 'analyzing';
@@ -25,6 +39,8 @@ export default function ConfirmMealScreen() {
   const router = useRouter();
   const { colors } = useTheme();
   const { user } = useAuth();
+  const role = useAdminRole();
+  const ownerWeb = Platform.OS === 'web' && role.data === 'owner';
   // Past day from "Ghi bù" (null = today), passed on by the add sheet: saved with the meal.
   const params = useLocalSearchParams<{ date?: string }>();
   const logDate = useLogDate(params.date);
@@ -40,8 +56,18 @@ export default function ConfirmMealScreen() {
   const started = useRef(false);
 
   const pipeline = useMutation({
+    retry: false,
     mutationFn: async (input: { uri: string; slot: MealSlot; photoPath?: string | null; reanalyze?: boolean }) => {
       if (!user) throw new Error('not_signed_in');
+      if (ownerWeb) {
+        setStage('analyzing');
+        const result = await analyzeGeminiMeal(input.uri, user.id, input.slot);
+        const notes = [
+          t(result.cached ? 'common:localAI.cached' : 'common:localAI.live'),
+          t('common:localAI.estimate'),
+        ].join(' · ');
+        return { ...result.draft, notes };
+      }
       let path = input.photoPath ?? null;
       if (!path) {
         setStage('uploading');
@@ -61,11 +87,11 @@ export default function ConfirmMealScreen() {
   });
 
   useEffect(() => {
-    if (pending && !draft && !started.current && user) {
+    if (pending && !draft && !started.current && user && !ownerWeb && (Platform.OS !== 'web' || role.isSuccess)) {
       started.current = true;
       pipeline.mutate({ uri: pending.uri, slot: pending.slot });
     }
-  }, [pending, draft, user, pipeline]);
+  }, [pending, draft, user, pipeline, ownerWeb, role.isSuccess]);
 
   const slot = draft?.slot ?? pending?.slot ?? 'snack';
   const meal = t(`nutrition:mealsLower.${slot}`);
@@ -114,7 +140,12 @@ export default function ConfirmMealScreen() {
         ) : null}
         {pending ? (
           <View style={[styles.photo, { backgroundColor: colors.surfaceNested }]}>
-            <Image source={{ uri: pending.uri }} style={StyleSheet.absoluteFill} contentFit="cover" accessible={false} />
+            <Image
+              source={{ uri: pending.uri }}
+              style={StyleSheet.absoluteFill}
+              contentFit="cover"
+              accessible={false}
+            />
             {confidencePct != null ? (
               <View style={styles.chip}>
                 <Chip
@@ -137,6 +168,21 @@ export default function ConfirmMealScreen() {
           </Text>
         ) : null}
 
+        {pending && !draft && !busy && Platform.OS === 'web' && role.isError ? (
+          <Button title={t('common:actions.retry')} onPress={() => void role.refetch()} />
+        ) : null}
+        {pending && !draft && !busy && ownerWeb ? (
+          <Card style={{ gap: spacing.md }}>
+            <Text variant="footnote" color="secondary">
+              {t('common:localAI.gemini')}
+            </Text>
+            <Button
+              title={t('common:localAI.analyze')}
+              disabled={error?.message === 'document'}
+              onPress={() => pipeline.mutate({ uri: pending.uri, slot: pending.slot })}
+            />
+          </Card>
+        ) : null}
         {busy ? (
           <Card style={styles.row}>
             <ActivityIndicator color={colors.tint} />
@@ -156,9 +202,21 @@ export default function ConfirmMealScreen() {
         {error ? (
           <Card style={{ gap: spacing.md }}>
             <Text variant="subheadline" color="destructive">
-              {error instanceof QuotaExceededError ? t('nutrition:confirm.quotaExceeded') : t('nutrition:confirm.error')}
+              {ownerWeb
+                ? t(
+                    error.message === 'document'
+                      ? 'common:localAI.document'
+                      : error.message === '429'
+                        ? 'common:localAI.quota'
+                        : ['401', '403'].includes(error.message)
+                          ? 'common:localAI.access'
+                          : 'common:localAI.unavailable',
+                  )
+                : error instanceof QuotaExceededError
+                  ? t('nutrition:confirm.quotaExceeded')
+                  : t('nutrition:confirm.error')}
             </Text>
-            {pending && !(error instanceof QuotaExceededError) ? (
+            {pending && !ownerWeb && !(error instanceof QuotaExceededError) ? (
               <Button
                 title={t('common:actions.retry')}
                 variant="tinted"
@@ -186,19 +244,21 @@ export default function ConfirmMealScreen() {
                   </Text>
                 ) : null}
                 <DraftEditor draft={draft} editing={editing} />
-                <View style={styles.buttons}>
-                  <Button
-                    title={t('nutrition:confirm.reanalyze')}
-                    variant="gray"
-                    size="medium"
-                    symbol="arrow.clockwise"
-                    disabled={busy || save.isPending}
-                    onPress={() =>
-                      pending &&
-                      pipeline.mutate({ uri: pending.uri, slot, photoPath: draft.photoPath, reanalyze: true })
-                    }
-                  />
-                </View>
+                {pending && !ownerWeb ? (
+                  <View style={styles.buttons}>
+                    <Button
+                      title={t('nutrition:confirm.reanalyze')}
+                      variant="gray"
+                      size="medium"
+                      symbol="arrow.clockwise"
+                      disabled={busy || save.isPending}
+                      onPress={() =>
+                        pending &&
+                        pipeline.mutate({ uri: pending.uri, slot, photoPath: draft.photoPath, reanalyze: true })
+                      }
+                    />
+                  </View>
+                ) : null}
                 {save.isError ? (
                   <Text variant="footnote" color="destructive">
                     {t('nutrition:confirm.saveError')}
@@ -221,7 +281,7 @@ export default function ConfirmMealScreen() {
 
 const styles = StyleSheet.create({
   stack: { gap: SCREEN_GAP },
-  photo:{ height: 180, borderRadius: radii.inner + 6, overflow: 'hidden' },
+  photo: { height: 180, borderRadius: radii.inner + 6, overflow: 'hidden' },
   chip: { position: 'absolute', left: spacing.md, bottom: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   buttons: { flexDirection: 'row', justifyContent: 'center' },

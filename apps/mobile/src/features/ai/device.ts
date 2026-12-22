@@ -68,14 +68,41 @@ export const labels =
     ' ',
   );
 
+// Food-101 always chooses a food class, even for a scanned form. Reject
+// near-white monochrome pages before local inference or remote upload.
+export function looksLikePage(pixels: Uint8ClampedArray) {
+  let white = 0;
+  let colorful = 0;
+  for (let i = 0; i < pixels.length; i += 4) {
+    const r = pixels[i]!,
+      g = pixels[i + 1]!,
+      b = pixels[i + 2]!;
+    const low = Math.min(r, g, b);
+    if (low >= 224) white++;
+    if (Math.max(r, g, b) - low > 28) colorful++;
+  }
+  const count = pixels.length / 4;
+  return white > count * 0.72 && colorful < count * 0.025;
+}
+
+export async function checkFoodPhoto(uri: string) {
+  const image = new Image();
+  image.src = uri;
+  await image.decode();
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 112;
+  const ctx = canvas.getContext('2d')!;
+  ctx.drawImage(image, 0, 0, 112, 112);
+  if (looksLikePage(ctx.getImageData(0, 0, 112, 112).data)) throw Error('document');
+  return image;
+}
+
 export async function identify(uri: string) {
+  const image = await checkFoodPhoto(uri);
   await load('ort.wasm.min.js');
   const ort = (window as unknown as { ort: typeof import('onnxruntime-web') }).ort;
   ort.env.wasm.numThreads = 1;
   ort.env.wasm.wasmPaths = location.origin + base;
-  const image = new Image();
-  image.src = uri;
-  await image.decode();
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 224;
   const ctx = canvas.getContext('2d')!;
@@ -89,7 +116,7 @@ export async function identify(uri: string) {
     const sd = [0.229, 0.224, 0.225][c]!;
     for (let i = 0; i < n; i++) data[c * n + i] = (pixels[i * 4 + c]! / 255 - mean) / sd;
   }
-  const session = await ort.InferenceSession.create('/device-ai/food.onnx', { executionProviders: ['wasm'] });
+  const session = await ort.InferenceSession.create('/device-ai/food.onnx?v=2', { executionProviders: ['wasm'] });
   try {
     const output = await session.run({ input: new ort.Tensor('float32', data, [1, 3, 224, 224]) });
     const logits = output.output1!.data as Float32Array;

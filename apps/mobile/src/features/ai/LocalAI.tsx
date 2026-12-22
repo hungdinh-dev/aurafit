@@ -16,7 +16,7 @@ import {
 import { compressMealPhoto, pickMealPhoto } from '@/features/nutrition/draft';
 import { type DayNutrition } from '@/features/nutrition/useDayNutrition';
 import { Button, Text, TextField, spacing, SegmentedControl } from '@/ui';
-import { identify, readReport, suggestions, topicOf } from './device';
+import { checkFoodPhoto, identify, readReport, suggestions, topicOf } from './device';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
 import { askRemote } from './relay.mjs';
@@ -44,9 +44,10 @@ function macros({
   return { kcal, protein_g, carb_g, fat_g };
 }
 
-async function encode(uri: string) {
+async function encode(uri: string, food: boolean) {
   const small = await compressMealPhoto(uri, 1280);
   try {
+    if (food) await checkFoodPhoto(small);
     const blob = await (await fetch(small)).blob();
     if (blob.size > 1575000) throw Error('size');
     return await new Promise<string>((resolve, reject) => {
@@ -79,11 +80,24 @@ async function cloud(input: object, user: string) {
   const key = Array.from(new Uint8Array(digest)).join('.');
   for (const [id, item] of cache) if (item.until < Date.now()) cache.delete(id);
   const hit = cache.get(key);
-  if (hit) return Response.json(hit.value);
+  if (hit) return Response.json(hit.value, { headers: { 'X-AuraFit-Cache': 'hit' } });
   const { data, error } = await supabase.functions.invoke('aurafit-free', { body: input });
   if (error) return new Response(null, { status: error.context?.status ?? 502 });
   cache.set(key, { value: data, until: Date.now() + 300000 });
   return Response.json(data);
+}
+
+export async function analyzeGeminiMeal(uri: string, userId: string, slot: MealSlot) {
+  const photo = await encode(uri, true);
+  const response = await cloud({ task: 'food', photo, publicFoodOnly: true }, 'af-pair-' + userId);
+  if (!response.ok) throw Error(String(response.status));
+  const result = await response.json();
+  const parsed = AnalyzeResponseSchema.parse({ analysis: { is_food: true, items: result.items } });
+  for (const item of parsed.analysis.items) item.portion_text = '≈ ' + item.grams + ' g';
+  return {
+    draft: draftFromAnalysis(parsed, { source: 'photo', slot }),
+    cached: response.headers.get('X-AuraFit-Cache') === 'hit',
+  };
 }
 
 function Panel(props: Props & { storageKey: string }) {
@@ -205,7 +219,7 @@ function Panel(props: Props & { storageKey: string }) {
         }
         payload = {
           task,
-          photo: await encode(picked.uri),
+          photo: await encode(picked.uri, task === 'food'),
           ...(mode === 'gemini' ? { publicFoodOnly: true } : {}),
         };
       }
@@ -226,7 +240,16 @@ function Panel(props: Props & { storageKey: string }) {
           summary +
             '\n' +
             (mode === 'gemini'
-              ? t(res.status === 429 ? 'localAI.quota' : 'localAI.unavailable')
+              ? t(
+                  res.status === 429
+                    ? 'localAI.quota'
+                    : res.status === 401 || res.status === 403
+                      ? 'localAI.access'
+                      : 'localAI.unavailable',
+                ) +
+                ' (' +
+                res.status +
+                ')'
               : t(
                   res.status === 429 ? 'localAI.limit' : res.status === 403 ? 'localAI.pinError' : 'localAI.error',
                 )),
@@ -236,19 +259,29 @@ function Panel(props: Props & { storageKey: string }) {
       const result = await res.json();
       if (controller.signal.aborted) return;
       if (mode === 'chatgpt') window.sessionStorage.setItem(props.storageKey, pin);
+      const sourceLabel =
+        mode === 'gemini'
+          ? t(res.headers.get('X-AuraFit-Cache') === 'hit' ? 'localAI.cached' : 'localAI.live')
+          : '';
       if (body) setScan(bodySchema.parse(result));
       else if (task === 'coach')
-        setMessage([summary, z.string().parse(result.answer)].filter(Boolean).join('\n\n'));
-      else review(result.items, t('localAI.estimate'));
+        setMessage([summary, sourceLabel, z.string().parse(result.answer)].filter(Boolean).join('\n\n'));
+      else review(result.items, [sourceLabel, t('localAI.estimate')].filter(Boolean).join(' · '));
     } catch (err) {
+      if (err instanceof Error && err.message === 'document') {
+        setMessage(t('localAI.document'));
+        return;
+      }
       if (!controller.signal.aborted)
         setMessage(
           t(
-            mode === 'device'
-              ? 'localAI.unclear'
-              : err instanceof Error && err.message === 'offline'
-                ? 'localAI.offline'
-                : 'localAI.error',
+            mode === 'gemini'
+              ? 'localAI.unavailable'
+              : mode === 'device'
+                ? 'localAI.unclear'
+                : err instanceof Error && err.message === 'offline'
+                  ? 'localAI.offline'
+                  : 'localAI.error',
           ),
         );
     } finally {

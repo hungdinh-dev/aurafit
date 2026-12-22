@@ -1,5 +1,10 @@
 {
   "localAI": {
+    "analyze": "Send photo to Gemini for analysis",
+    "access": "Sign in again with your AuraFit owner account.",
+    "live": "New Gemini result",
+    "cached": "Gemini · Cached result",
+    "document": "This looks like a document. No image sent. Move closer to the food or choose Scan InBody under Weight.",
     "body": "Scan InBody · AI",
     "food": "Meal scan & coaching · AI",
     "close": "Close assistant",

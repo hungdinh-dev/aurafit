@@ -1,5 +1,13 @@
-import { labels, parseReport, topicOf, suggestions } from '../device';
+import { labels, looksLikePage, parseReport, topicOf, suggestions } from '../device';
 import { nutrition } from '@aurafit/core';
+
+test('rejects mostly white report pages but keeps color photos on a white plate', () => {
+  const pixels = new Uint8ClampedArray(400).fill(255);
+  pixels.fill(0, 0, 40);
+  expect(looksLikePage(pixels)).toBe(true);
+  for (let i = 0; i < 40; i += 4) pixels.set([185, 95, 22, 255], i);
+  expect(looksLikePage(pixels)).toBe(false);
+});
 
 test('matches classifier output index and reads common report labels', () => {
   expect(labels).toHaveLength(101);

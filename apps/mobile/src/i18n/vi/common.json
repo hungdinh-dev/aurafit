@@ -1,5 +1,10 @@
 {
   "localAI": {
+    "analyze": "Gửi ảnh để Gemini phân tích",
+    "access": "Hãy đăng nhập lại bằng tài khoản Owner của AuraFit.",
+    "live": "Gemini vừa trả kết quả",
+    "cached": "Gemini · Kết quả đã lưu tạm",
+    "document": "Ảnh có vẻ là tài liệu. Chưa gửi ảnh. Hãy chụp gần món ăn hoặc chọn Quét InBody trong mục Cân nặng.",
     "body": "Quét InBody · AI",
     "food": "Quét món & tư vấn · AI",
     "close": "Đóng trợ lý",
