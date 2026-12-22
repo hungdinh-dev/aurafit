@@ -355,6 +355,26 @@ await as(B, async () => {
   await db.exec(`delete from public.notifications where dedupe_key like 'push-check-%'`);
 }
 
+// ----------------------------------------------------------------- body scans (HLT-15)
+{
+  const sheet = (cols, vals) => `insert into public.body_scans (measured_at, local_date, device_brand, device_model, weight_kg${cols}) values ('2026-10-04T00:10:00Z', '2026-10-04', 'InBody', '270', 77.2${vals})`;
+  await as(A, async () => {
+    await expectOk('A saves a body report of a past date', () => db.exec(sheet(', body_fat_mass_kg, body_fat_pct', ', 19.6, 25.4')));
+    await expectErr('A saves the same report twice', () => db.exec(sheet('', '')), /body_scans_sheet_unique/);
+    await expectErr('A saves an impossible body fat', () => db.exec(`insert into public.body_scans (measured_at, local_date, device_brand, weight_kg, body_fat_pct) values (now(), current_date, 'InBody', 77, 95)`), /check constraint/);
+    await expectErr('A saves a report for B', () => db.exec(`insert into public.body_scans (user_id, measured_at, local_date, device_brand, weight_kg) values ('${B}', now(), current_date, 'InBody', 77)`), /row-level security/);
+    const exported = await one(`select public.export_my_data()::text as t`);
+    exported.t.includes('body_scans') ? ok('the data export includes body reports') : bad('export_my_data misses body_scans');
+  });
+  await as(B, async () => {
+    (await count(`select count(*) from public.body_scans`)) === 0 ? ok('B cannot read the body reports of A') : bad('B reads body reports of A');
+    await db.exec(`delete from public.body_scans`);
+  });
+  await as(null, () => expectErr('anon cannot read body reports', () => db.exec(`select * from public.body_scans`), /permission denied/));
+  (await count(`select count(*) from public.body_scans`)) === 1 ? ok('B cannot delete the body reports of A') : bad('B deleted a body report of A');
+  await as(A, () => expectOk('A deletes the report', () => db.exec(`delete from public.body_scans`)));
+}
+
 // ----------------------------------------------------------------- types
 if (typesOut) {
   const { generateTypes } = await import('./gen-types.mjs');

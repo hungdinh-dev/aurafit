@@ -40,7 +40,7 @@ const CHART_HEIGHT = 120;
 
 /** Tiến độ – Progress mockup: day/week/month/year bars, daily score heatmap, weekly review (PRG-02/03/04). */
 export default function ProgressScreen() {
-  const { t } = useTranslation(['progress', 'health']);
+  const { t } = useTranslation(['progress', 'health', 'body']);
   const { colors } = useTheme();
   const [language] = useLanguage();
   const canSync = useCanSync();
@@ -97,6 +97,12 @@ export default function ProgressScreen() {
           title={t('health:weightTrend.entry.row')}
           subtitle={t('health:weightTrend.entry.rowHint')}
           onPress={() => router.push('/progress/weight' as Href)}
+        />
+        <ListRow
+          icon="figure.arms.open"
+          title={t('body:entry.row')}
+          subtitle={t('body:entry.hint')}
+          onPress={() => router.push('/progress/body' as Href)}
         />
       </GroupedList>
       <SegmentedControl

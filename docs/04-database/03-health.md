@@ -7,6 +7,7 @@
 | Phiên bản | Ngày | Migration | Thay đổi |
 |---|---|---|---|
 | v1 | 2026-11-13 | `…_health_init.sql` (M3) | Thiết kế đầu tiên |
+| v1.9 | 2026-12-22 | `20261222100000_body_scans.sql` (**chưa áp**) | Thêm `body_scans` (HLT-15) |
 
 ## Bảng
 
@@ -49,7 +50,28 @@
 - Cập nhật khi có dữ liệu mới (trigger gọi hàng đợi) và chốt lại trong `close-day`.
 - Biểu đồ tuần / tháng / năm đọc từ bảng này (D-018). Tuần / tháng / năm là **view** tính từ đây, không lưu riêng.
 
+### `body_scans` – phiếu đo cơ thể (HLT-15)
+
+Một dòng cho mỗi phiếu InBody / VISBODY / máy khác. Không lưu tên, số điện thoại, email in trên phiếu. Chưa có cột cho tệp ảnh / PDF.
+
+| Cột | Kiểu | Ghi chú |
+|---|---|---|
+| `id`, `user_id` | uuid | Xoá tài khoản thì xoá theo |
+| `measured_at`, `local_date` | timestamptz, date | Duy nhất theo (`user_id`, `device_brand`, `measured_at`) |
+| `device_brand`, `device_model` | text | Chỉ so các phiếu cùng máy |
+| `input_method` | text | `manual` \| `photo` \| `pdf` |
+| `weight_kg` | numeric(5,2) | Bắt buộc |
+| `body_fat_mass_kg`, `body_fat_pct`, `fat_free_mass_kg`, `skeletal_muscle_mass_kg` | numeric null | Cơ xương (SMM) khác `soft_lean_mass_kg` |
+| `soft_lean_mass_kg`, `total_body_water_kg`, `protein_kg`, `mineral_kg`, `bmr_kcal`, `visceral_fat_level`, `waist_hip_ratio`, `device_score`, `height_cm` | null | Số phụ trên phiếu |
+| `segments` | jsonb | Cơ và mỡ của 5 vùng |
+| `extras` | jsonb | `calculated`: các số app tự tính vì ô để trống |
+| `conditions` | jsonb | Bữa ăn, buổi tập, creatine lúc đo |
+
+Cân nặng của phiếu, khi người dùng đồng ý, nằm ở `health_samples` với `source_id = 'body_scan:<id>'`; xoá phiếu thì xoá theo.
+
 ## RLS
+
+- `body_scans`: chủ dữ liệu toàn quyền, `anon` không đọc được.
 
 - `health_samples`: chủ dữ liệu toàn quyền.
 - `daily_summaries`: chủ dữ liệu chỉ đọc.
@@ -57,4 +79,5 @@
 ## Index
 
 - `health_samples(user_id, type, local_date)`.
+- `body_scans(user_id, measured_at desc)`.
 - `daily_summaries` dùng khoá chính.

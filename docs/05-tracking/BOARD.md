@@ -27,6 +27,9 @@ Cập nhật lần cuối ngày 16/12/2026 · NUT-15
 | WRK-29 · WRK-26 · WRK-33 · WRK-34 | Tập T1c (chuông, Bắt đầu tập trên danh sách bài, nơi tập từng ngày), T1d (chuông: Kết thúc / Huỷ buổi), Lịch tập gợi ý từ ngày khảo sát Tuần / Tháng (L1b, L1c), đổi buổi một ngày (L1d), buổi tập dạng danh sách (6b) | 8 Đã phát hành | 🔨 phát hành 20/12 | PO thử bằng tài khoản (Dùng lịch này, Đổi buổi); sau đó cập nhật seed `program-templates.mjs` cho giáo án 5 buổi | PO | canvas trang 5 · Tập |
 | WRK-35 · WRK-36 · UI-04 · WRK-30 | Lịch giờ (L1e), đặt giờ + nhắc (L1f2), danh sách bài có hình và kéo đổi thứ tự (L2b, L2c), mức tạ bằng thước / dải rep (L3b, 31b), buổi tập có hình (6c), đổi buổi hôm nay (T1f) | 8 Đã phát hành | 🔨 phát hành 21/12 | PO thử trên iPhone: nhắc trước giờ tập khi app đóng, kéo thả bằng tay. Còn: lịch giờ 1 ngày / Tuần, tạ từng hiệp, bài dự phòng | PO | canvas trang 5 · Tập |
 | UI-02 | Hiệu ứng chuyển động cho mọi trang | 8 Đã phát hành | 🔨 | Đo FPS trên máy thật, PO duyệt cảm giác | PO | [UI-02-hieu-ung.md](features/UI-02-hieu-ung.md) |
+| HLT-15 · PRG-09 | (đề xuất) Cơ thể: nhập phiếu InBody / VISBODY, xu hướng mỡ và cơ, so sánh hai lần đo | 6 Kiểm thử | 🔨 code xong 22/12 | Đã thử trên trình duyệt 375 px với dữ liệu mẫu. PO cho phép phát hành; khi phát hành phải áp migration `20261222100000_body_scans.sql` trước | PO | [plans/2026-12-22-theo-doi-co-the.md](plans/2026-12-22-theo-doi-co-the.md) |
+| WRK-37 | Lịch giờ đủ tuần và tháng, lịch sử tập, màu theo trạng thái | 6 Kiểm thử | 🔨 code xong 22/12 | PO cho phép phát hành (không cần migration) | PO | [FEATURES](../FEATURES.md) |
+| NUT-02 · NUT-03 · NUT-04 · HLT-16 · ADM-12 | Phần AI. PO nối xong Gemini miễn phí (Owner) và đọc trên máy ngày 22/12 | 8 Đã phát hành (một phần) | 🔨 | Còn: mô tả bữa ăn bằng chữ, câu hỏi làm rõ, mở cho người dùng khác, trang theo dõi AI | PO | [ai-iphone.md](../02-features/ai-iphone.md) |
 
 ## Chờ làm (đã có ý tưởng, chưa có hồ sơ)
 

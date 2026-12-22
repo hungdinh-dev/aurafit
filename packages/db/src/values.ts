@@ -24,6 +24,9 @@ export const DbValues = {
   barcode_products: {
     source: ['openfoodfacts', 'user'],
   },
+  body_scans: {
+    input_method: ['manual', 'photo', 'pdf'],
+  },
   coach_settings: {
     free_day_mode: ['compensate', 'no_compensate'],
     strictness: ['gentle', 'standard', 'hardcore'],

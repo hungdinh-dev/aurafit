@@ -1,0 +1,409 @@
+{
+  "title": "Cơ thể",
+  "add": "Thêm phiếu đo",
+  "preview": "Đăng nhập để lưu và xem phiếu đo của bạn.",
+  "loadError": "Không tải được số đo cơ thể. Các phiếu của bạn vẫn còn. Kiểm tra mạng rồi thử lại.",
+  "dash": "–",
+  "kg": "kg",
+  "kcal": "kcal",
+  "withUnit": "{{n}} {{unit}}",
+  "level": "cấp {{n}}",
+  "dayDate": "{{wd}} {{date}}",
+  "oneReport": "1 phiếu",
+  "clear": "Rõ",
+  "unclear": "Chưa rõ",
+  "firstMark": "Mốc đầu",
+  "fromValue": "từ {{n}} {{unit}} · {{date}}",
+  "fromTape": "Đo bằng thước dây",
+  "noWaistNear": "Chưa đo gần ngày này",
+  "notOnSheet": "Phiếu không ghi",
+  "days_other": "{{count}} ngày",
+  "weeks_other": "{{count}} tuần",
+  "span": "{{from}} → {{to}} · {{gap}} · {{device}}",
+  "list_other": "Phiếu đo · {{count}}",
+  "listFat": "mỡ {{n}}",
+  "listMuscle": "cơ {{n}}",
+  "compareTwo": "So sánh hai lần đo",
+  "disclaimer": "Số của máy là ước tính, không dùng để chẩn đoán. Chỉ bạn xem được trang này.",
+  "entry": {
+    "row": "Cơ thể",
+    "hint": "Mỡ và cơ qua từng phiếu InBody, VISBODY"
+  },
+  "empty": {
+    "title": "Chưa có phiếu đo nào",
+    "body": "Nhập phiếu InBody, VISBODY hoặc máy khác. App giữ lịch sử và cho biết thay đổi nào rõ, thay đổi nào chỉ là sai số của máy.",
+    "add": "Thêm phiếu đầu tiên",
+    "old": "Phiếu cũ cũng nhập được, theo đúng ngày đo.",
+    "tracking": "Đang theo dõi"
+  },
+  "base": {
+    "a11y": "So với phiếu nào",
+    "first": "So với lần đầu",
+    "last": "So với lần trước"
+  },
+  "metric": {
+    "weightKg": "Cân nặng",
+    "fatKg": "Khối mỡ",
+    "fatPct": "Tỷ lệ mỡ",
+    "leanKg": "Khối nạc",
+    "muscleKg": "Cơ xương",
+    "visceralLevel": "Mỡ nội tạng",
+    "waistCm": "Vòng eo"
+  },
+  "unit": {
+    "weightKg": "kg",
+    "fatKg": "kg",
+    "fatPct": "%",
+    "leanKg": "kg",
+    "muscleKg": "kg",
+    "visceralLevel": "cấp",
+    "waistCm": "cm"
+  },
+  "diffUnit": {
+    "weightKg": "kg",
+    "fatKg": "kg",
+    "fatPct": "điểm",
+    "leanKg": "kg",
+    "muscleKg": "kg",
+    "visceralLevel": "cấp",
+    "waistCm": "cm"
+  },
+  "state": {
+    "fat_down_muscle_kept": "Giảm mỡ, giữ được cơ",
+    "fat_down_muscle_up": "Giảm mỡ, tăng cơ",
+    "fat_down_muscle_down": "Đang mất cả cơ",
+    "muscle_up": "Tăng cơ",
+    "both_up": "Tăng cả cơ lẫn mỡ",
+    "fat_up": "Tăng mỡ",
+    "unclear": "Chưa rõ",
+    "muscle_down": "Có dấu hiệu mất cơ",
+    "missing": "Chưa đủ số để kết luận",
+    "first": "Đã có mốc đầu",
+    "newDevice": "Máy mới, mốc mới"
+  },
+  "confidence": {
+    "likely": "Khá chắc",
+    "early": "Mới có dấu hiệu",
+    "none": "Chờ đo thêm"
+  },
+  "line": {
+    "fatKg": {
+      "down": "Mỡ giảm {{n}} kg.",
+      "up": "Mỡ tăng {{n}} kg.",
+      "noise": "Mỡ thay đổi ít hơn sai số của máy."
+    },
+    "muscleKg": {
+      "down": "Cơ xương giảm {{n}} kg.",
+      "up": "Cơ xương tăng {{n}} kg.",
+      "noise": "Cơ xương thay đổi ít hơn sai số của máy."
+    },
+    "unclear": "Mỡ và cơ đều thay đổi ít hơn sai số của máy.",
+    "missing": "Một trong hai phiếu thiếu khối mỡ hoặc cơ xương.",
+    "againFrom": "Đo lại từ {{date}} sẽ dễ kết luận hơn.",
+    "againNow": "Đo thêm một phiếu sẽ dễ kết luận hơn.",
+    "first": "Cần thêm một phiếu trên máy {{device}} để biết cơ thể đang đổi theo hướng nào. {{again}}",
+    "newDevice": "Mỗi hãng dùng công thức riêng, nên số của {{device}} không so được với máy trước. App vẽ đường riêng cho từng máy và không trừ số của hai máy cho nhau."
+  },
+  "signal": {
+    "title": "Tín hiệu đang có",
+    "agree_other": "{{count}} tín hiệu cùng hướng",
+    "noDevice": "Tín hiệu không phụ thuộc máy",
+    "fat": "Mỡ trên phiếu",
+    "muscle": "Cơ xương trên phiếu",
+    "weight": "Cân nặng trung bình",
+    "waist": "Vòng eo",
+    "strength": "Sức mạnh (1RM)",
+    "perWeek": "{{n}} kg/tuần",
+    "noWeight": "Chưa đủ lần cân",
+    "noWaist": "Chưa đo",
+    "noStrength": "Chưa đủ buổi tập",
+    "noNumber": "Thiếu số",
+    "stronger": "Mạnh lên",
+    "weaker": "Yếu đi",
+    "sameStrength": "Giữ được"
+  },
+  "tips": {
+    "title": "Để hai lần đo so được với nhau",
+    "device": "Cùng một máy",
+    "time": "Cùng giờ, trước khi ăn",
+    "training": "Trước khi tập",
+    "water": "Không uống nhiều nước trước khi đo"
+  },
+  "why": {
+    "title": "Vì sao có chữ “Chưa rõ”?",
+    "body": "Đo hai lần liền nhau, số của máy vẫn lệch. App chỉ ghi “Rõ” khi thay đổi từ mức này trở lên: mỡ {{fat}} kg, tỷ lệ mỡ {{pct}} điểm, cơ xương {{muscle}} kg, vòng eo {{waist}} cm. Các mức này là quy ước của AuraFit, đặt theo nghiên cứu đo lặp lại."
+  },
+  "chart": {
+    "title": "Theo thời gian",
+    "pointA11y": "{{date}}: {{name}} {{value}}",
+    "band": "Vùng xám: sai số khi đo lại, tính từ {{date}}. Điểm nằm trong vùng xám là chưa rõ.",
+    "bandFirst": "Vùng xám: sai số khi đo lại, tính từ {{date}}. Phiếu sau ra khỏi vùng xám mới là thay đổi rõ.",
+    "bandDevice": "Vùng xám: sai số tính từ mốc {{date}} của máy này. Đường mờ là máy khác, giữ để xem lại."
+  },
+  "region": {
+    "right_arm": "Tay phải",
+    "left_arm": "Tay trái",
+    "trunk": "Thân",
+    "right_leg": "Chân phải",
+    "left_leg": "Chân trái"
+  },
+  "regions": {
+    "title": "Từng vùng",
+    "kindA11y": "Xem cơ hay mỡ",
+    "muscleKg": "Cơ",
+    "fatKg": "Mỡ",
+    "muscleKgLower": "cơ",
+    "fatKgLower": "mỡ",
+    "front": "Trước",
+    "back": "Sau",
+    "sideA11y": "Mặt trước hay mặt sau",
+    "frontA11y": "Hình cơ thể mặt trước, chia năm vùng",
+    "backA11y": "Hình cơ thể mặt sau, chia năm vùng",
+    "none": "Phiếu này chưa có số của tay, thân, chân.",
+    "add": "Nhập số từng vùng",
+    "line": "{{region}}: {{value}} {{kind}}.",
+    "before": "Phiếu {{date}}: {{value}}.",
+    "arms": "Hai tay",
+    "legs": "Hai chân",
+    "pairSame": "{{pair}} bằng nhau.",
+    "pairDiff": "{{pair}} lệch nhau {{n}} kg.",
+    "note": "Máy đo theo 5 vùng, không đo riêng từng cơ. Số từng vùng kém chính xác hơn số tổng, nên app không kết luận Rõ hay Chưa rõ."
+  },
+  "photo": {
+    "button": "Điền từ ảnh phiếu",
+    "title": "Ảnh phiếu đo",
+    "camera": "Chụp ảnh",
+    "library": "Chọn từ thư viện",
+    "busy": "Đang đọc phiếu…",
+    "hint": "Đọc được cân nặng, tỷ lệ mỡ và cơ xương. Ảnh chỉ xử lý trên máy của bạn, không gửi đi đâu.",
+    "done": "Đã điền các số đọc được. So lại với phiếu trước khi lưu.",
+    "unclear": "Không đọc được số trong ảnh. Chụp thẳng, đủ sáng, hoặc nhập tay bên dưới.",
+    "failed": "Không mở được ảnh. Thử lại hoặc nhập tay bên dưới."
+  },
+  "form": {
+    "title": "Thêm phiếu đo",
+    "editTitle": "Sửa phiếu đo",
+    "device": "Máy đo",
+    "other": "Máy khác",
+    "brand": "Hãng máy",
+    "brandHint": "Hãng, ví dụ Tanita",
+    "model": "Mẫu máy",
+    "modelHint": "Mẫu máy",
+    "when": "Đo lúc nào",
+    "whenHint": "Nhập được cả phiếu cũ. Phiếu sẽ nằm đúng ngày trên biểu đồ.",
+    "date": "Ngày đo",
+    "time": "Giờ đo",
+    "day": "Ngày",
+    "month": "Tháng",
+    "year": "Năm",
+    "monthShort": "Thg {{n}}",
+    "done": "Xong",
+    "cancel": "Hủy",
+    "main": "Số chính",
+    "calculated": "Để trống, app tính ra",
+    "full": "Nhập đủ phiếu",
+    "fullHint": "Không bắt buộc: nước, mỡ nội tạng, từng vùng",
+    "regionMuscle": "Cơ (kg)",
+    "regionFat": "Mỡ (kg)",
+    "save": "Lưu phiếu {{date}}",
+    "problem": {
+      "invalid": "Có ô chưa đúng. Xem lại các ô viền đỏ.",
+      "brand": "Nhập hãng máy để so đúng các phiếu cùng máy.",
+      "numbers": "Cần cân nặng và ít nhất một số về mỡ hoặc cơ.",
+      "future": "Giờ đo đang ở tương lai. Xem lại ngày giờ.",
+      "duplicate": "Đã có phiếu của hãng máy này đúng ngày giờ đó.",
+      "failed": "Chưa lưu được phiếu. Các số vẫn còn đây, kiểm tra mạng rồi bấm Lưu lại."
+    }
+  },
+  "paper": {
+    "inbody": {
+      "weightKg": "Trên phiếu: Weight",
+      "fatKg": "Trên phiếu: Body Fat Mass",
+      "fatPct": "Trên phiếu: PBF",
+      "leanKg": "Trên phiếu: Fat Free Mass",
+      "muscleKg": "Trên phiếu: SMM"
+    },
+    "visbody": {
+      "weightKg": "Trên phiếu: Cân nặng",
+      "fatKg": "Trên phiếu: Khối lượng mỡ",
+      "fatPct": "Trên phiếu: Tỷ lệ mỡ",
+      "leanKg": "Trên phiếu: Khối lượng nạc",
+      "muscleKg": "Lấy “Cơ xương”, không phải “Khối lượng cơ”"
+    },
+    "other": {
+      "weightKg": "Bắt buộc",
+      "fatKg": "Mỡ tính bằng kg",
+      "fatPct": "Mỡ tính bằng %",
+      "leanKg": "Cân nặng trừ mỡ",
+      "muscleKg": "Cơ bám xương (SMM)"
+    }
+  },
+  "check": {
+    "invalid": "Số này chưa đúng hoặc nằm ngoài khoảng có thể.",
+    "weightKg": "Mỡ + nạc = {{n}} kg, khác cân nặng vừa nhập.",
+    "fatKg": "Cân nặng trừ nạc ra {{n}} kg, khác khối mỡ vừa nhập.",
+    "leanKg": "Cân nặng trừ mỡ ra {{n}} kg, khác khối nạc vừa nhập.",
+    "fatPct": "Mỡ chia cân nặng ra {{n}} %, khác tỷ lệ vừa nhập.",
+    "odd": "Lệch {{n}} kg so với phiếu {{date}} ({{old}} kg). Bạn gõ đúng chưa?",
+    "use": "Dùng {{n}} {{unit}}",
+    "printed": "Phiếu in như vậy",
+    "retype": "Nhập lại",
+    "right": "Đúng số này",
+    "many": "Các số chưa khớp nhau. Xem lại cân nặng, mỡ, tỷ lệ mỡ và nạc.",
+    "open_other": "Còn {{count}} ô cần xem lại. Vẫn lưu được nếu phiếu in đúng như vậy.",
+    "kept": "Giữ đúng số in trên phiếu.",
+    "okCalculated_other": "Khớp. App tính giúp {{count}} ô còn trống.",
+    "ok": "Các số khớp nhau: mỡ + nạc bằng cân nặng, tỷ lệ mỡ đúng.",
+    "muscle_over_soft_lean": "Cơ xương phải nhỏ hơn Khối lượng cơ. Có thể hai số bị đổi chỗ.",
+    "soft_lean_over_lean": "Khối lượng cơ phải nhỏ hơn khối nạc.",
+    "muscle_over_lean": "Cơ xương phải nhỏ hơn khối nạc.",
+    "parts_not_lean": "Nước + protein + khoáng chưa bằng khối nạc."
+  },
+  "more": {
+    "waterKg": "Nước",
+    "softLeanKg": "Khối lượng cơ",
+    "visceralLevel": "Mỡ nội tạng",
+    "bmrKcal": "BMR",
+    "waistHipRatio": "Tỷ lệ eo – hông",
+    "proteinKg": "Protein",
+    "mineralKg": "Khoáng",
+    "score": "Điểm của máy"
+  },
+  "morePaper": {
+    "waterKg": "Total Body Water",
+    "softLeanKg": "Soft Lean Mass",
+    "softLeanInbody": "InBody 270 không in số này",
+    "visceralLevel": "Visceral Fat Level",
+    "bmrKcal": "Basal Metabolic Rate",
+    "waistHipRatio": "Waist-Hip Ratio",
+    "proteinKg": "Chỉ lưu để tra lại",
+    "mineralKg": "Chỉ lưu để tra lại",
+    "score": "Chỉ lưu để tra lại"
+  },
+  "moreUnit": {
+    "softLeanKg": "kg",
+    "visceralLevel": "cấp",
+    "bmrKcal": "kcal",
+    "proteinKg": "kg",
+    "mineralKg": "kg"
+  },
+  "moreNote": {
+    "visceralLevel": "Máy ước tính. Chỉ nên xem hướng tăng hay giảm.",
+    "bmrKcal": "Tính từ khối nạc, không phải đo. App không dùng để đặt calo.",
+    "waistHipRatio": "Máy ước tính, không phải đo bằng thước.",
+    "score": "Thang điểm riêng của hãng. App không vẽ xu hướng.",
+    "softLeanKg": "Nước + protein trong cơ thể, khác với cơ xương."
+  },
+  "conditions": {
+    "title": "Điều kiện lúc đo",
+    "hint": "Ăn, uống nước hay tập trước khi đo đều làm số lệch. Đo cùng điều kiện thì so mới đúng.",
+    "meal": "Lần ăn gần nhất",
+    "meals": {
+      "over_4h": "Trên 4 giờ",
+      "2_4h": "2–4 giờ",
+      "under_2h": "Dưới 2 giờ"
+    },
+    "mealLine": {
+      "over_4h": "Trên 4 giờ chưa ăn",
+      "2_4h": "Ăn trước đó 2–4 giờ",
+      "under_2h": "Ăn trong 2 giờ trước đó"
+    },
+    "training": "So với buổi tập",
+    "trainings": {
+      "before": "Trước tập",
+      "after": "Sau tập",
+      "none": "Không tập"
+    },
+    "creatine": "Đang dùng creatine",
+    "creatineShort": "Creatine",
+    "yes": "Đang dùng",
+    "no": "Không dùng",
+    "unknown": "Chưa ghi",
+    "mealUnknown": "Chưa ghi bữa ăn",
+    "trainingUnknown": "Chưa ghi buổi tập"
+  },
+  "weight": {
+    "title": "Ghi vào Xu hướng cân nặng",
+    "short": "Xu hướng cân nặng",
+    "on": "Sẽ ghi {{n}} kg vào ngày {{date}}.",
+    "onEmpty": "Sẽ ghi cân nặng của phiếu vào đúng ngày đo.",
+    "offNear": "Đang tắt vì gần ngày này bạn đã cân ở nhà. Cân ở phòng tập thường nặng hơn cân buổi sáng.",
+    "off": "Cân nặng chỉ nằm trên phiếu này.",
+    "written": "Đã ghi vào",
+    "notWritten": "Không ghi vào"
+  },
+  "saved": {
+    "title": "Đã lưu phiếu {{date}}",
+    "clear": "rõ",
+    "unclear": "chưa rõ",
+    "sinceFirst": {
+      "down": "So với lần đầu {{date}}, mỡ giảm {{n}} kg: {{verdict}}.",
+      "up": "So với lần đầu {{date}}, mỡ tăng {{n}} kg: {{verdict}}.",
+      "same": "So với lần đầu {{date}}, mỡ không đổi."
+    },
+    "sincePrevious": {
+      "down": "So với phiếu {{date}}, mỡ giảm {{n}} kg: {{verdict}}.",
+      "up": "So với phiếu {{date}}, mỡ tăng {{n}} kg: {{verdict}}.",
+      "same": "So với phiếu {{date}}, mỡ không đổi."
+    },
+    "first": "Đã lưu mốc này. Phiếu sau nên đo từ {{date}}, cùng máy và cùng điều kiện.",
+    "weightFailed": "Phiếu đã lưu, nhưng chưa cập nhật được Xu hướng cân nặng. Mở Sửa phiếu và lưu lại để thử lần nữa.",
+    "view": "Xong"
+  },
+  "offer": {
+    "title": "Cập nhật % mỡ trong hồ sơ?",
+    "body": "Kế hoạch ăn dùng % mỡ này để chọn công thức và tốc độ.",
+    "pct": "% mỡ trong hồ sơ",
+    "empty": "trống",
+    "kcal": "Calo nếu tính lại kế hoạch",
+    "keep": "Giữ như cũ",
+    "update": "Cập nhật",
+    "note": "Bấm Cập nhật chỉ đổi % mỡ. Mục tiêu calo chưa đổi cho đến khi bạn áp dụng kế hoạch mới.",
+    "error": "Chưa cập nhật được hồ sơ. Thử lại.",
+    "updated": "Đã cập nhật % mỡ trong hồ sơ. Mục tiêu calo chưa đổi.",
+    "kept": "Giữ nguyên hồ sơ và mục tiêu calo.",
+    "openPlan": "Xem kế hoạch mới"
+  },
+  "detail": {
+    "title": "Phiếu {{date}}",
+    "eyebrow": "{{date}} · {{time}} · {{device}}",
+    "edit": "Sửa",
+    "gone": "Không tìm thấy phiếu này. Có thể phiếu đã bị xóa.",
+    "calculated": "App tính ra, phiếu không ghi",
+    "secondary": "Chỉ số phụ",
+    "bmi": "BMI",
+    "bmiNote": "Tính từ chiều cao trong hồ sơ. App dùng thang châu Á: từ 23 là thừa cân.",
+    "region": "Vùng",
+    "kept": "Lưu để tra lại",
+    "compare": "So với phiếu khác",
+    "remove": "Xóa phiếu",
+    "keep": "Giữ lại",
+    "removeTitle": "Xóa phiếu {{date}}?",
+    "removeBody_other": "Biểu đồ và so sánh sẽ tính lại từ {{count}} phiếu còn lại. Phiếu đã xóa không lấy lại được.",
+    "removeBodyWeight_other": "Biểu đồ và so sánh sẽ tính lại từ {{count}} phiếu còn lại. Lần cân mà phiếu đã ghi vào Xu hướng cân nặng cũng bị xóa. Phiếu đã xóa không lấy lại được.",
+    "removeFailed": "Chưa xóa được phiếu. Kiểm tra mạng rồi thử lại."
+  },
+  "compare": {
+    "title": "So sánh",
+    "before": "Trước",
+    "after": "Sau",
+    "pickHint": "Chọn phiếu khác",
+    "needTwo": "Cần ít nhất hai phiếu",
+    "needTwoBody": "Thêm một phiếu nữa để so sánh.",
+    "span": "Cách {{gap}} · cùng máy {{device}}",
+    "conditions": "Hai lần đo khác điều kiện",
+    "conditionsNote": "Một nghiên cứu cho thấy uống 2 lít nước trước khi đo làm % mỡ tăng khoảng 2 điểm.",
+    "changes": "Thay đổi",
+    "bandNote": "Vùng xám là sai số khi đo lại. Chấm nằm ngoài vùng xám là thay đổi rõ. Mức này là quy ước của AuraFit.",
+    "fromTo": "{{from}} → {{to}} {{unit}}",
+    "limit": "Rõ khi lệch từ {{n}} {{unit}}",
+    "regionsHint": "Cơ của tay, thân, chân. Chỉ để xem",
+    "otherDevice": "Khác máy, không tính chênh lệch",
+    "otherDeviceBody": "Mỗi hãng dùng công thức riêng. Lấy số máy này trừ số máy kia sẽ ra thay đổi không có thật.",
+    "sameDevice": "So hai phiếu {{device}} gần nhất",
+    "side": "Xem cạnh nhau",
+    "number": "Chỉ số",
+    "independent": "Cân nặng không phụ thuộc máy, nên vẫn so được: {{weight}} kg.",
+    "independentWaist": "Cân nặng và vòng eo không phụ thuộc máy, nên vẫn so được: cân nặng {{weight}} kg, vòng eo {{waist}} cm."
+  }
+}

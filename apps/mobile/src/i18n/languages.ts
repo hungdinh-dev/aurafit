@@ -9,6 +9,7 @@ import viHelp from "./vi/help.json";
 import viTools from "./vi/tools.json";
 import viPwa from "./vi/pwa.json";
 import viAuth from "./vi/auth.json";
+import viBody from "./vi/body.json";
 import viCoach from "./vi/coach.json";
 import viCommon from "./vi/common.json";
 import viFriends from "./vi/friends.json";
@@ -51,6 +52,7 @@ export const vi = {
   handbook: viHandbook,
   notifications: viNotifications,
   mealplan: viMealplan,
+  body: viBody,
 } as const;
 
 export type Namespace = keyof typeof vi;

@@ -10,6 +10,7 @@ import enHelp from "./en/help.json";
 import enTools from "./en/tools.json";
 import enPwa from "./en/pwa.json";
 import enAuth from "./en/auth.json";
+import enBody from "./en/body.json";
 import enCoach from "./en/coach.json";
 import enCommon from "./en/common.json";
 import enFriends from "./en/friends.json";
@@ -60,6 +61,7 @@ export const en = {
   handbook: enHandbook,
   notifications: enNotifications,
   mealplan: enMealplan,
+  body: enBody,
 } satisfies Record<keyof typeof vi, object>;
 
 export const resources = { vi, en } as const;

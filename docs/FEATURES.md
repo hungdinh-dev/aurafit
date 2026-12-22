@@ -25,9 +25,9 @@ File tổng hợp **mọi chức năng** của AuraFit. Mỗi chức năng có m
 | Mã | Chức năng | Ưu tiên | Mốc | Bảng DB | Trạng thái |
 |---|---|---|---|---|---|
 | NUT-01 | Mục tiêu kcal/macro từ TDEE, sàn an toàn, lưu lịch sử mục tiêu | Must | M1 | `nutrition_targets` | ✅ |
-| NUT-02 | Ghi món bằng **ảnh + AI** (Gemini rẻ, có hạn mức) | Must | M2 | `meal_entries`, `meal_items`, `ai_requests` | ✅ |
-| NUT-03 | Câu hỏi làm rõ ≤ 3, trả lời tính trên máy (không gọi AI lần 2) | Must | M2 | `meal_items` | ✅ |
-| NUT-04 | Ghi món bằng **mô tả chữ / giọng nói** | Must | M2 | `meal_entries`, `ai_requests` | ✅ |
+| NUT-02 | Ghi món bằng **ảnh + AI** (model rẻ, có hạn mức) | Must | M2 | `meal_entries`, `meal_items`, `ai_requests` | 🟡 PO nối xong 22/12: đọc ảnh trên máy, hoặc Gemini miễn phí cho tài khoản Owner – [tài liệu](02-features/ai-iphone.md). Chưa mở Gemini cho mọi người dùng |
+| NUT-03 | Câu hỏi làm rõ ≤ 3, trả lời tính trên máy (không gọi AI lần 2) | Must | M2 | `meal_items` | 🟡 có code theo luồng AI cũ; chưa thử với luồng Gemini mới |
+| NUT-04 | Ghi món bằng **mô tả chữ / giọng nói** | Must | M2 | `meal_entries`, `ai_requests` | 🟡 có màn gõ chữ; luồng Gemini mới chỉ nhận ảnh món, chưa nhận mô tả chữ |
 | NUT-05 | **Món của tôi**: lưu món / combo, chọn lại 1 chạm | Must | M2 | `saved_foods`, `saved_food_items` | ✅ |
 | NUT-06 | Gần đây / Lặp lại bữa hôm qua | Must | M2 | `meal_entries` | ✅ |
 | NUT-07 | Quét **mã vạch** | Must | M2 | `barcode_products` | ✅ |
@@ -56,6 +56,9 @@ File tổng hợp **mọi chức năng** của AuraFit. Mỗi chức năng có m
 | HLT-12 | (đề xuất) **Đo cơ thể & xét nghiệm**: huyết áp, vòng eo, mỡ máu, đường huyết (`/health/measures`) | Should | 12/2026 | `health_samples` | ✅ chưa có màn vẽ |
 | HLT-13 | (đề xuất) **Tâm trạng + bài thở** (`/health/mood`) | Should | 12/2026 | `health_samples` (`mood`) | ✅ chưa có màn vẽ |
 | HLT-14 | (đề xuất) **Báo cáo cardio**: vùng nhịp tim, so với 150 phút/tuần của WHO (`/health/cardio`) | Should | 12/2026 | `health_samples` | ✅ chưa có màn vẽ |
+| HLT-15 | (đề xuất) **Phiếu đo cơ thể**: nhập tay phiếu InBody / VISBODY, sửa, xoá, kiểm tra số (`/progress/body/scan`, `/progress/body/[id]`) | Must | 12/2026 | `body_scans` | 🟡 code xong 22/12, **chưa phát hành** (cần áp migration `20261222100000_body_scans.sql`) |
+| HLT-16 | (đề xuất) **Chụp phiếu hoặc chọn PDF**, AI điền sẵn, người dùng xác nhận | Must | ngay sau HLT-15 | `body_scans` | 🟡 nút "Điền từ ảnh phiếu" đọc ngay trên máy cân nặng, % mỡ, cơ xương (chỉ bản web); chưa thử với ảnh phiếu thật. Chưa có: đủ mọi số, PDF. Không gửi phiếu cho Gemini miễn phí |
+| HLT-17 | (đề xuất) **Số đo vòng**: eo, hông, ngực, tay, đùi | Should | 2027 | `health_samples` | ⬜ giai đoạn 2, chưa vẽ |
 
 ## 4. Daily Tasks – [đặc tả](02-features/daily-tasks.md) · [DB](04-database/04-tasks.md)
 
@@ -116,6 +119,7 @@ File tổng hợp **mọi chức năng** của AuraFit. Mỗi chức năng có m
 | WRK-34 | (đề xuất 19/12) **Buổi tập dạng danh sách**: cả buổi trên một trang, bài xong thu gọn có ✓, bài đang tập mở sẵn các hiệp, chạm bài khác để mở; thay lật từng bài bằng mũi tên (màn 6b) | Must | 12/2026 | `workout_sessions`, `set_logs` | 🟡 phát hành 20/12 (T1c, T1d, L1b, L1c, L1d, 6b), chờ PO thử bằng tài khoản; vẽ 6c 21/12: hình tư thế từng bài, kéo ⋮⋮ bài chưa tập |
 | WRK-35 | (đề xuất 21/12) **Lịch giờ kiểu lịch Notion**: xem 1 ngày / 3 ngày / Tuần theo giờ, đặt giờ bắt đầu từng buổi (mọi tuần hoặc một ngày), nhắc trước giờ tập, rồi vào danh sách bài có hình (màn L1e, L1f2, L2b) | Should | 12/2026 | `planned_sessions` (+ giờ bắt đầu), `training_day_overrides` (+ giờ riêng một ngày), thông báo `workout_reminder` | 🟡 phát hành 21/12: lịch giờ 3 ngày (L1e), đặt giờ bằng bánh xe + nhắc trước (L1f2), danh sách bài có hình (L2b); nhắc đẩy khi app đóng qua `send-reminders`. Còn: chế độ 1 ngày / Tuần của lịch giờ |
 | WRK-36 | (đề xuất 21/12) **Đổi buổi hôm nay**: chọn buổi khác của giáo án (Push → Pull), đổi chỗ với ngày của buổi đó hoặc bỏ buổi hôm nay trong tuần, xem trước tuần mới; chỉ tuần này (màn T1f) | Must | 12/2026 | `training_day_overrides` (+ `instead`, `replacement_session_id`) | ✅ phát hành 21/12, đã thử bằng tài khoản thật (đổi, lưu, hoàn tác) |
+| WRK-37 | (đề xuất 22/12) **Lịch giờ đủ tuần, tháng và lịch sử tập**: mặc định 7 ngày, thêm chế độ Tháng, hiện buổi đã tập ở giờ thật; xanh = đã tập, tím = chưa tập, đỏ = đã lỡ; buổi chưa đặt giờ nằm ở giờ hay tập, viền nét đứt | Must | 12/2026 | `workout_sessions`, `health_samples` (chỉ đọc) | 🟡 code xong 22/12, **chưa phát hành** |
 
 ## 7. Hôm nay & Tiến độ – [đặc tả](02-features/progress-insights.md)
 
@@ -129,6 +133,8 @@ File tổng hợp **mọi chức năng** của AuraFit. Mỗi chức năng có m
 | PRG-06 | **Thống kê** có bộ lọc kỳ Ngày / Tuần / Tháng / Năm | Must | 12/2026 | `daily_summaries` | ✅ |
 | PRG-07 | **Kế hoạch chi tiết** (`/plan`) | Must | 12/2026 | `goals`, `nutrition_targets` | ✅ |
 | PRG-08 | **Xu hướng cân nặng** (`/progress/weight`) | Must | 12/2026 | `health_samples` | ✅ còn: sửa / xoá số cân đã ghi |
+| PRG-09 | (đề xuất) **Cơ thể**: trạng thái, xu hướng mỡ và cơ, so sánh hai lần đo (`/progress/body`, `/progress/body/compare`) | Must | 12/2026 | `body_scans`, `health_samples` | 🟡 code xong 22/12, **chưa phát hành**, cùng HLT-15 |
+| PRG-10 | (đề xuất) **Vì sao cơ thể thay đổi**: nối với ăn, tập, ngủ; nhắc đo lại | Should | 2027 | – | ⬜ giai đoạn 2, chưa vẽ |
 
 ## 8. Bạn bè – [đặc tả](02-features/social.md) · [DB](04-database/07-friends.md)
 
@@ -167,7 +173,7 @@ Nguồn và lý do: [03-design/expansion-2026-12.md](03-design/expansion-2026-12
 | NUT-14 | **Đĩa chung / mâm chung**: thêm nhiều món một lượt, phần của mình trong mâm gia đình | Should | Beta mở rộng | `meal_items` | 💡 |
 | NUT-15 | [Thư viện món Việt](viendinhduong/README.md) theo phần và theo 100 g, tìm không dấu và phân biệt vùng. Kế hoạch tiếp: [NUT-15-21](05-tracking/features/NUT-15-21-kho-thuc-pham-vi-chat.md) | Must | Beta mở rộng | `food_catalog`, `food_admin.food_sources` | 🟡 Supabase có 2.145 mục. App đã kiểm thử, chưa phát hành. Còn 38 mục cần xác minh. |
 | NUT-21 | **Bảng thành phần đầy đủ**: nước, vitamin, khoáng chất, chất béo chi tiết, purin, axit amin; % nhu cầu ngày; mỗi chỉ số có nguồn (đề xuất 16/12; 🟡 16/12: vi chất của món và nguyên liệu Viện Dinh dưỡng đã hiện ở màn 90; 90b: danh sách cố định cho mọi món, "—" khi chưa có số, xem được khi chưa đăng nhập, món đơn như trứng gà luộc lấy vi chất theo thực phẩm gốc của Viện; chưa có purin, chưa có món nhiều nguyên liệu) – [hồ sơ](05-tracking/features/NUT-15-21-kho-thuc-pham-vi-chat.md) | Should | Beta mở rộng | `nutrients`, `food_values` (mới), `meal_items.micros` | 💡 |
-| NUT-16 | **Hỏi cách chế biến / dầu mỡ ẩn** trong câu hỏi làm rõ (AI hay ước thiếu chất béo) | Must | Beta mở rộng | `meal_items` | ✅ |
+| NUT-16 | **Hỏi cách chế biến / dầu mỡ ẩn** trong câu hỏi làm rõ (AI hay ước thiếu chất béo) | Must | Beta mở rộng | `meal_items` | ✅ tự chọn bằng tay; câu hỏi từ AI theo NUT-03 |
 | NUT-19 | **Ảnh món của bạn**: thêm, đổi, xoá ảnh cho bữa ghi tay / mã vạch, Món của tôi và món trong kho; không gọi AI (đề xuất 16/12) – [hồ sơ](05-tracking/features/NUT-19-20-anh-mon-diem-mon.md) | Should | Beta mở rộng | `meal_entries.photo_path`, `saved_foods.photo_path` (mới), `food_photos` (mới) | 💡 |
 | NUT-20 | **Điểm món / điểm bữa** 0–100 tính trên máy: dinh dưỡng (ngưỡng WHO), mức chế biến (NOVA), cách nấu, độ no; thẻ riêng Hợp mục tiêu theo kế hoạch; màn Vì sao; màn Chi tiết món có bảng thành phần, khẩu phần, nguồn số liệu (đề xuất 16/12) – [hồ sơ](05-tracking/features/NUT-19-20-anh-mon-diem-mon.md) | Must | Beta mở rộng | – (tính trên máy) | 💡 |
 | NUT-22 | **Chuyển món sang bữa khác** ở thẻ Bữa ăn (Hôm nay): kéo tay nắm ⋮⋮ thả vào bữa khác hoặc chạm tay nắm để chọn bữa, hỏi xác nhận trước khi chuyển, Hoàn tác 10 giây; bữa bị rỗng thì tự xoá (giữ nếu có ảnh). Số cả ngày không đổi (đề xuất 17/12, canvas H6b · H6c) | Must | Beta mở rộng | `meal_items.meal_entry_id`, `meal_entries` | ✅ code xong 17/12, chờ phát hành |
@@ -185,11 +191,11 @@ Nguồn và lý do: [03-design/expansion-2026-12.md](03-design/expansion-2026-12
 | Mã | Chức năng | Ưu tiên | Giai đoạn | Bảng DB | Trạng thái |
 |---|---|---|---|---|---|
 | PWA-01 | **Cài app vào màn hình chính**: hướng dẫn iOS / Android, banner, gợi ý cài trước khi đăng nhập, phát hiện trình duyệt nhúng (Zalo, Messenger) | Must | Beta kín | – | ✅ |
-| PWA-02 | **Offline & đồng bộ**: hàng chờ ghi bữa, ảnh lưu tạm chờ AI, xử lý xung đột | Should | Beta mở rộng | – | 🟡 hàng chờ ghi bữa, banner mất mạng; chưa kiểm tra xung đột trên máy |
+| PWA-02 | **Offline & đồng bộ**: hàng chờ ghi bữa, ảnh lưu tạm chờ AI, xử lý xung đột | Should | Beta mở rộng | – | 🟡 hàng chờ ghi bữa, banner mất mạng; chưa kiểm tra xung đột trên máy; ảnh chờ AI chưa làm |
 | PWA-03 | **Xin quyền đúng lúc** (thông báo, camera) + đường thay thế khi bị từ chối | Must | Beta mở rộng | – | 🟡 thông báo: màn mồi xin quyền từ một lần chạm, hướng dẫn cài lên màn hình chính trên iPhone, hướng dẫn bật lại khi bị chặn; camera chưa có màn mồi riêng |
 | PWA-04 | **Có bản cập nhật**: toast tải lại, không tự tải lại giữa buổi tập | Must | Beta kín | – | ✅ |
 | PWA-05 | **Giao diện**: hệ thống / sáng / tối, cỡ chữ, giảm trong suốt, tăng tương phản, giảm chuyển động, đơn vị | Must | Beta kín | `profiles.preferences` | ✅ |
-| PWA-06 | **Trạng thái dùng chung**: rỗng, skeleton, AI đang phân tích, lỗi, hết hạn mức | Must | Beta mở rộng | – | ✅ |
+| PWA-06 | **Trạng thái dùng chung**: rỗng, skeleton, AI đang phân tích, lỗi, hết hạn mức | Must | Beta mở rộng | – | ✅ các trạng thái AI của luồng mới do PO thử |
 
 ### 10.3 Công cụ tính
 
@@ -260,7 +266,7 @@ Nguyên tắc: admin không đọc trực tiếp bảng sức khoẻ; mọi thao
 | ADM-09 | Món ăn & mã vạch người dùng gửi, món Việt chuẩn | Should | v1.0 | `food_submissions`, `barcode_products` | 💡 |
 | ADM-10 | Bài tập, media (có giấy phép), giáo án mẫu, nhiệm vụ, huy hiệu, lời thoại coach | Should | v1.0 | `exercises`, `exercise_media`, `coach_lines` | 💡 |
 | ADM-11 | Kiểm duyệt báo cáo (story, ảnh bị báo cáo) | Must | Beta mở rộng | `reports`, `moderation_actions` | 💡 |
-| ADM-12 | Theo dõi AI: lượt gọi, chi phí, độ trễ, lỗi, tỉ lệ người dùng sửa, hạn mức | Must | Beta mở rộng | `ai_requests`, `meal_items.ai_original` | 💡 |
+| ADM-12 | Theo dõi AI: lượt gọi, chi phí, độ trễ, lỗi, tỉ lệ người dùng sửa, hạn mức | Must | Beta mở rộng | `ai_requests`, `meal_items.ai_original` | 💡 đã có lượt gọi thật từ 22/12, chưa có trang theo dõi |
 | ADM-13 | Feature flag & cấu hình từ xa | Should | v1.0 | `feature_flags`, `remote_config` | 💡 |
 | ADM-14 | Gói & thanh toán | Later | v1.x | `subscriptions`, `billing_events` | 💡 |
 | ADM-15 | Yêu cầu quyền riêng tư (đếm hạn theo luật), đồng ý, sổ sự cố 72 giờ | Must | Beta mở rộng | `privacy_requests`, `consent_records`, `data_incidents` | 💡 |

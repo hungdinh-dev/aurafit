@@ -364,6 +364,97 @@ export type Database = {
         }
         Relationships: []
       }
+      body_scans: {
+        Row: {
+          bmr_kcal: number | null
+          body_fat_mass_kg: number | null
+          body_fat_pct: number | null
+          conditions: NonNullable<Json>
+          created_at: string
+          device_brand: string
+          device_model: string
+          device_score: number | null
+          extras: NonNullable<Json>
+          fat_free_mass_kg: number | null
+          height_cm: number | null
+          id: string
+          input_method: string
+          local_date: string
+          measured_at: string
+          mineral_kg: number | null
+          note: string | null
+          protein_kg: number | null
+          segments: NonNullable<Json>
+          skeletal_muscle_mass_kg: number | null
+          soft_lean_mass_kg: number | null
+          total_body_water_kg: number | null
+          updated_at: string
+          user_id: string
+          visceral_fat_level: number | null
+          waist_hip_ratio: number | null
+          weight_kg: number
+        }
+        ComputedFields: never
+        Insert: {
+          bmr_kcal?: number | null
+          body_fat_mass_kg?: number | null
+          body_fat_pct?: number | null
+          conditions?: NonNullable<Json>
+          created_at?: string
+          device_brand: string
+          device_model?: string
+          device_score?: number | null
+          extras?: NonNullable<Json>
+          fat_free_mass_kg?: number | null
+          height_cm?: number | null
+          id?: string
+          input_method?: string
+          local_date: string
+          measured_at: string
+          mineral_kg?: number | null
+          note?: string | null
+          protein_kg?: number | null
+          segments?: NonNullable<Json>
+          skeletal_muscle_mass_kg?: number | null
+          soft_lean_mass_kg?: number | null
+          total_body_water_kg?: number | null
+          updated_at?: string
+          user_id?: string
+          visceral_fat_level?: number | null
+          waist_hip_ratio?: number | null
+          weight_kg: number
+        }
+        Update: {
+          bmr_kcal?: number | null
+          body_fat_mass_kg?: number | null
+          body_fat_pct?: number | null
+          conditions?: NonNullable<Json>
+          created_at?: string
+          device_brand?: string
+          device_model?: string
+          device_score?: number | null
+          extras?: NonNullable<Json>
+          fat_free_mass_kg?: number | null
+          height_cm?: number | null
+          id?: string
+          input_method?: string
+          local_date?: string
+          measured_at?: string
+          mineral_kg?: number | null
+          note?: string | null
+          protein_kg?: number | null
+          segments?: NonNullable<Json>
+          skeletal_muscle_mass_kg?: number | null
+          soft_lean_mass_kg?: number | null
+          total_body_water_kg?: number | null
+          updated_at?: string
+          user_id?: string
+          visceral_fat_level?: number | null
+          waist_hip_ratio?: number | null
+          weight_kg?: number
+        }
+        Relationships: []
+      }
       coach_settings: {
         Row: {
           activity_bonus_enabled: boolean

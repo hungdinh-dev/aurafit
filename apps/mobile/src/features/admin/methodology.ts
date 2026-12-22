@@ -73,6 +73,7 @@ const TEMPLATE_COUNT = workout.PROGRAM_TEMPLATES.length;
 const ERR = health.SESSION_ERROR_SHARE;
 const GYM = health.GYM_MET;
 const CM = health.CARDIO_MET;
+const BN = health.BODY_NOISE;
 const fmtKcal = (n: number, sep: string) =>
   `${n < 0 ? '−' : ''}${String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, sep)}`;
 const kcalVi = (n: number) => fmtKcal(n, '.');
@@ -638,6 +639,54 @@ export const METHOD_GROUPS: MethodGroup[] = [
         code: [`${CORE}/health/weightTrend.ts`, `${SB}/functions/close-day/load.ts`],
         status: 'sourced',
       },
+      {
+        id: 'body-noise',
+        title: L('Cơ thể: khi nào ghi “Rõ”', 'Body: when a change is “Clear”'),
+        summary: L(
+          'Đo hai lần liền nhau số của máy vẫn lệch. Thay đổi giữa hai phiếu cùng máy chỉ được ghi “Rõ” khi đạt các mức dưới đây. Mức là quy ước AuraFit, đặt theo nghiên cứu đo lặp lại.',
+          'Two scans in a row still differ. A change between two reports of one device is called “Clear” only from the limits below. The limits are AuraFit’s own rule, set from repeat-measurement studies.',
+        ),
+        formula: [
+          `fat ≥ ${BN.fatKg} kg · body fat ≥ ${BN.fatPct} points · fat-free ≥ ${BN.leanKg} kg`,
+          `skeletal muscle ≥ ${BN.muscleKg} kg · visceral ≥ ${BN.visceralLevel} levels · waist ≥ ${BN.waistCm} cm`,
+        ],
+        details: [
+          L(
+            'Công bố trên InBody 230 / 720 / 770: mỡ 1,49–2,39 kg, tỷ lệ mỡ 2,12–2,73 điểm, khối nạc 1,60–2,32 kg. Mức cho cơ xương dựa trên một nghiên cứu nhỏ (14 người) nên cơ sở yếu. Chưa có nghiên cứu lặp lại riêng cho InBody 270 hay VISBODY.',
+            'Published for InBody 230 / 720 / 770: fat 1.49–2.39 kg, body fat 2.12–2.73 points, fat-free mass 1.60–2.32 kg. The skeletal muscle limit rests on one small study (14 people), so its basis is weak. No repeat study was found for InBody 270 or VISBODY.',
+          ),
+          L('Phiếu của hai hãng khác nhau không bao giờ được trừ cho nhau.', 'Reports of two brands are never subtracted from each other.'),
+        ],
+        usedIn: L('Tiến độ → Cơ thể, So sánh.', 'Progress → Body, Compare.'),
+        sources: [
+          { label: 'McLester 2018, InBody 230 / 720 / 770, n = 67', url: 'https://pubmed.ncbi.nlm.nih.gov/30472111/' },
+          { label: 'Frontiers in Nutrition 2024 (cơ xương, n = 14)', url: 'https://www.frontiersin.org/articles/10.3389/fnut.2024.1491931/full' },
+        ],
+        code: [`${CORE}/health/bodyComposition.ts`],
+        status: 'rule',
+      },
+      {
+        id: 'body-state',
+        title: L('Cơ thể: kết luận và độ chắc', 'Body: conclusion and confidence'),
+        summary: L(
+          'Kết luận (ví dụ “Giảm mỡ, giữ được cơ”) đọc từ thay đổi mỡ và cơ xương so với các mức “Rõ”. “Khá chắc” khi có thêm tín hiệu khác cùng hướng: cân nặng, vòng eo hoặc sức mạnh.',
+          'The conclusion (e.g. “Losing fat, keeping muscle”) comes from the fat and skeletal muscle change against the “Clear” limits. It is “Likely” when another signal agrees: weight, waist or strength.',
+        ),
+        formula: [
+          `weight moves ≥ ${health.WEIGHT_MOVING_PCT_PER_WEEK}% / week · strength moves ≥ ${health.STRENGTH_CHANGE_PCT}% (1RM)`,
+          `fat + fat-free = weight ± ${health.SHEET_TOLERANCE.kg} kg · next report after ${health.REMEASURE_DAYS} days`,
+        ],
+        details: [
+          L(
+            `Cân nặng là trung bình các lần cân trong 7 ngày quanh ngày đo, cần ít nhất 2 lần. Cân nặng của phiếu chỉ tự ghi vào xu hướng khi ${health.WEIGHT_LINK_DAYS} ngày quanh đó chưa có lần cân nào. Cơ xương lệch từ ${health.ODD_MUSCLE_KG} kg so với phiếu trước thì app hỏi lại.`,
+            `Weight is the mean of the weigh-ins within 7 days of a report, at least 2 of them. A report’s weight joins the trend by default only when there is no weigh-in within ${health.WEIGHT_LINK_DAYS} days. A skeletal muscle number ${health.ODD_MUSCLE_KG} kg or more away from the last report is questioned.`,
+          ),
+        ],
+        usedIn: L('Tiến độ → Cơ thể, Thêm phiếu, So sánh.', 'Progress → Body, Add a report, Compare.'),
+        sources: [],
+        code: [`${CORE}/health/bodyComposition.ts`, `${APP}/src/features/body/view.ts`],
+        status: 'rule',
+      },
     ],
   },
 
@@ -1029,6 +1078,19 @@ export const METHOD_GROUPS: MethodGroup[] = [
         usedIn: L('Thông báo, bảng Đặt giờ tập.', 'Notifications, start-time sheet.'),
         sources: [],
         code: [`${CORE}/notifications/reminders.ts`, 'supabase/functions/send-reminders/index.ts'],
+        status: 'rule',
+      },
+      {
+        id: 'usual-start',
+        title: L('Giờ hay tập', 'Usual training time'),
+        summary: L(
+          'Buổi chưa đặt giờ được vẽ trên Lịch giờ ở giờ bạn hay tập, với viền nét đứt.',
+          'A session without a start time is drawn on the time grid at the time you usually train, with a dashed edge.',
+        ),
+        formula: [`median start of the last ${workout.USUAL_START_WORKOUTS} workouts, rounded to 5 min`],
+        usedIn: L('Lịch tập → Lịch giờ.', 'Training Schedule → Times.'),
+        sources: [],
+        code: [`${CORE}/workout/usualStart.ts`],
         status: 'rule',
       },
       {

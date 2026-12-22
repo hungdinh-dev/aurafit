@@ -16,3 +16,4 @@ export * from './labs';
 export * from './measures';
 export * from './mood';
 export * from './supplements';
+export * from './bodyComposition';

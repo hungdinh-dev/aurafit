@@ -1,0 +1,417 @@
+{
+  "title": "Body",
+  "add": "Add a report",
+  "preview": "Sign in to save and see your body reports.",
+  "loadError": "Could not load your body reports. They are still saved. Check your connection and try again.",
+  "dash": "–",
+  "kg": "kg",
+  "kcal": "kcal",
+  "withUnit": "{{n}} {{unit}}",
+  "level": "level {{n}}",
+  "dayDate": "{{wd}} {{date}}",
+  "oneReport": "1 report",
+  "clear": "Clear",
+  "unclear": "Unclear",
+  "firstMark": "First mark",
+  "fromValue": "from {{n}} {{unit}} · {{date}}",
+  "fromTape": "Measured with a tape",
+  "noWaistNear": "No measurement near this date",
+  "notOnSheet": "Not on the report",
+  "days_one": "{{count}} day",
+  "days_other": "{{count}} days",
+  "weeks_one": "{{count}} week",
+  "weeks_other": "{{count}} weeks",
+  "span": "{{from}} → {{to}} · {{gap}} · {{device}}",
+  "list_one": "Reports · {{count}}",
+  "list_other": "Reports · {{count}}",
+  "listFat": "fat {{n}}",
+  "listMuscle": "muscle {{n}}",
+  "compareTwo": "Compare two reports",
+  "disclaimer": "Device numbers are estimates, not a diagnosis. Only you can see this page.",
+  "entry": {
+    "row": "Body",
+    "hint": "Fat and muscle from each InBody or VISBODY report"
+  },
+  "empty": {
+    "title": "No reports yet",
+    "body": "Enter a report from InBody, VISBODY or another device. The app keeps the history and tells real changes from device error.",
+    "add": "Add the first report",
+    "old": "Old reports work too, on the day they were taken.",
+    "tracking": "Already tracked"
+  },
+  "base": {
+    "a11y": "Compare with which report",
+    "first": "Since the first",
+    "last": "Since the last"
+  },
+  "metric": {
+    "weightKg": "Weight",
+    "fatKg": "Fat mass",
+    "fatPct": "Body fat",
+    "leanKg": "Fat-free mass",
+    "muscleKg": "Skeletal muscle",
+    "visceralLevel": "Visceral fat",
+    "waistCm": "Waist"
+  },
+  "unit": {
+    "weightKg": "kg",
+    "fatKg": "kg",
+    "fatPct": "%",
+    "leanKg": "kg",
+    "muscleKg": "kg",
+    "visceralLevel": "level",
+    "waistCm": "cm"
+  },
+  "diffUnit": {
+    "weightKg": "kg",
+    "fatKg": "kg",
+    "fatPct": "pts",
+    "leanKg": "kg",
+    "muscleKg": "kg",
+    "visceralLevel": "levels",
+    "waistCm": "cm"
+  },
+  "state": {
+    "fat_down_muscle_kept": "Losing fat, keeping muscle",
+    "fat_down_muscle_up": "Losing fat, gaining muscle",
+    "fat_down_muscle_down": "Losing muscle too",
+    "muscle_up": "Gaining muscle",
+    "both_up": "Gaining muscle and fat",
+    "fat_up": "Gaining fat",
+    "unclear": "Unclear",
+    "muscle_down": "Signs of muscle loss",
+    "missing": "Not enough numbers",
+    "first": "First mark set",
+    "newDevice": "New device, new mark"
+  },
+  "confidence": {
+    "likely": "Likely",
+    "early": "Early sign",
+    "none": "Needs another report"
+  },
+  "line": {
+    "fatKg": {
+      "down": "Fat went down {{n}} kg.",
+      "up": "Fat went up {{n}} kg.",
+      "noise": "Fat changed less than the device error."
+    },
+    "muscleKg": {
+      "down": "Skeletal muscle went down {{n}} kg.",
+      "up": "Skeletal muscle went up {{n}} kg.",
+      "noise": "Skeletal muscle changed less than the device error."
+    },
+    "unclear": "Fat and muscle both changed less than the device error.",
+    "missing": "One of the two reports has no fat mass or skeletal muscle.",
+    "againFrom": "A report from {{date}} on will tell more.",
+    "againNow": "One more report will tell more.",
+    "first": "One more report on {{device}} is needed to see which way your body is moving. {{again}}",
+    "newDevice": "Each brand uses its own formula, so {{device}} cannot be compared with the earlier device. The app draws one line per device and never subtracts across them."
+  },
+  "signal": {
+    "title": "Signals so far",
+    "agree_one": "{{count}} signal agrees",
+    "agree_other": "{{count}} signals agree",
+    "noDevice": "Signals that need no device",
+    "fat": "Fat on the report",
+    "muscle": "Muscle on the report",
+    "weight": "Average weight",
+    "waist": "Waist",
+    "strength": "Strength (1RM)",
+    "perWeek": "{{n}} kg/week",
+    "noWeight": "Too few weigh-ins",
+    "noWaist": "Not measured",
+    "noStrength": "Too few workouts",
+    "noNumber": "Missing",
+    "stronger": "Stronger",
+    "weaker": "Weaker",
+    "sameStrength": "Kept"
+  },
+  "tips": {
+    "title": "To make two reports comparable",
+    "device": "Same device",
+    "time": "Same time, before eating",
+    "training": "Before training",
+    "water": "No large drinks before measuring"
+  },
+  "why": {
+    "title": "Why does it say “Unclear”?",
+    "body": "Two scans in a row still give different numbers. The app says “Clear” only from these changes up: fat {{fat}} kg, body fat {{pct}} points, skeletal muscle {{muscle}} kg, waist {{waist}} cm. These limits are AuraFit’s own rule, set from repeat-measurement studies."
+  },
+  "chart": {
+    "title": "Over time",
+    "pointA11y": "{{date}}: {{name}} {{value}}",
+    "band": "Grey band: repeat-measurement error, from {{date}}. A point inside it is unclear.",
+    "bandFirst": "Grey band: repeat-measurement error, from {{date}}. The next report is a clear change only outside it.",
+    "bandDevice": "Grey band: error from this device’s mark on {{date}}. Faded lines are other devices, kept for reference."
+  },
+  "region": {
+    "right_arm": "Right arm",
+    "left_arm": "Left arm",
+    "trunk": "Trunk",
+    "right_leg": "Right leg",
+    "left_leg": "Left leg"
+  },
+  "regions": {
+    "title": "By region",
+    "kindA11y": "Show muscle or fat",
+    "muscleKg": "Muscle",
+    "fatKg": "Fat",
+    "muscleKgLower": "muscle",
+    "fatKgLower": "fat",
+    "front": "Front",
+    "back": "Back",
+    "sideA11y": "Front or back",
+    "frontA11y": "Front of the body in five regions",
+    "backA11y": "Back of the body in five regions",
+    "none": "This report has no numbers for arms, trunk and legs.",
+    "add": "Enter region numbers",
+    "line": "{{region}}: {{value}} {{kind}}.",
+    "before": "On {{date}}: {{value}}.",
+    "arms": "The arms",
+    "legs": "The legs",
+    "pairSame": "{{pair}} are equal.",
+    "pairDiff": "{{pair}} differ by {{n}} kg.",
+    "note": "The device measures 5 regions, not single muscles. Region numbers are less accurate than totals, so the app does not call them clear or unclear."
+  },
+  "photo": {
+    "button": "Fill in from a photo",
+    "title": "Photo of the report",
+    "camera": "Take a photo",
+    "library": "Choose from library",
+    "busy": "Reading the report…",
+    "hint": "Reads weight, body fat and skeletal muscle. The photo stays on your device.",
+    "done": "Filled in what could be read. Check it against the report before saving.",
+    "unclear": "No numbers could be read. Take a straight, well-lit photo or type them below.",
+    "failed": "Could not open the photo. Try again or type the numbers below."
+  },
+  "form": {
+    "title": "Add a report",
+    "editTitle": "Edit report",
+    "device": "Device",
+    "other": "Other",
+    "brand": "Device brand",
+    "brandHint": "Brand, e.g. Tanita",
+    "model": "Device model",
+    "modelHint": "Model",
+    "when": "When",
+    "whenHint": "Old reports work too. Each one sits on its own date in the chart.",
+    "date": "Date",
+    "time": "Time",
+    "day": "Day",
+    "month": "Month",
+    "year": "Year",
+    "monthShort": "M{{n}}",
+    "done": "Done",
+    "cancel": "Cancel",
+    "main": "Main numbers",
+    "calculated": "Left empty, worked out by the app",
+    "full": "Enter the full report",
+    "fullHint": "Optional: water, visceral fat, regions",
+    "regionMuscle": "Muscle (kg)",
+    "regionFat": "Fat (kg)",
+    "save": "Save report {{date}}",
+    "problem": {
+      "invalid": "Some fields are not valid. Check the ones outlined in red.",
+      "brand": "Enter the device brand so reports of one device can be compared.",
+      "numbers": "Enter the weight and at least one fat or muscle number.",
+      "future": "The time is in the future. Check the date and time.",
+      "duplicate": "There is already a report from this brand at that date and time.",
+      "failed": "The report was not saved. Your numbers are still here; check your connection and save again."
+    }
+  },
+  "paper": {
+    "inbody": {
+      "weightKg": "On the report: Weight",
+      "fatKg": "On the report: Body Fat Mass",
+      "fatPct": "On the report: PBF",
+      "leanKg": "On the report: Fat Free Mass",
+      "muscleKg": "On the report: SMM"
+    },
+    "visbody": {
+      "weightKg": "On the report: Weight",
+      "fatKg": "On the report: Fat mass",
+      "fatPct": "On the report: Body fat %",
+      "leanKg": "On the report: Fat-free mass",
+      "muscleKg": "Use skeletal muscle, not “muscle mass”"
+    },
+    "other": {
+      "weightKg": "Required",
+      "fatKg": "Fat in kg",
+      "fatPct": "Fat in %",
+      "leanKg": "Weight minus fat",
+      "muscleKg": "Skeletal muscle (SMM)"
+    }
+  },
+  "check": {
+    "invalid": "This is not a valid number or is out of range.",
+    "weightKg": "Fat + fat-free = {{n}} kg, not the weight you typed.",
+    "fatKg": "Weight minus fat-free gives {{n}} kg, not the fat mass you typed.",
+    "leanKg": "Weight minus fat gives {{n}} kg, not the fat-free mass you typed.",
+    "fatPct": "Fat divided by weight gives {{n}} %, not the share you typed.",
+    "odd": "{{n}} kg away from the report of {{date}} ({{old}} kg). Is this right?",
+    "use": "Use {{n}} {{unit}}",
+    "printed": "Printed like this",
+    "retype": "Type again",
+    "right": "It is right",
+    "many": "The numbers do not match. Check weight, fat, body fat % and fat-free mass.",
+    "open_one": "{{count}} field to check. You can still save if the report says so.",
+    "open_other": "{{count}} fields to check. You can still save if the report says so.",
+    "kept": "Kept as printed on the report.",
+    "okCalculated_one": "They match. The app worked out {{count}} empty field.",
+    "okCalculated_other": "They match. The app worked out {{count}} empty fields.",
+    "ok": "The numbers match: fat + fat-free equals weight, and the share is right.",
+    "muscle_over_soft_lean": "Skeletal muscle must be below soft lean mass. They may be swapped.",
+    "soft_lean_over_lean": "Soft lean mass must be below fat-free mass.",
+    "muscle_over_lean": "Skeletal muscle must be below fat-free mass.",
+    "parts_not_lean": "Water + protein + mineral does not add up to fat-free mass."
+  },
+  "more": {
+    "waterKg": "Water",
+    "softLeanKg": "Soft lean mass",
+    "visceralLevel": "Visceral fat",
+    "bmrKcal": "BMR",
+    "waistHipRatio": "Waist-hip ratio",
+    "proteinKg": "Protein",
+    "mineralKg": "Mineral",
+    "score": "Device score"
+  },
+  "morePaper": {
+    "waterKg": "Total Body Water",
+    "softLeanKg": "Soft Lean Mass",
+    "softLeanInbody": "InBody 270 does not print it",
+    "visceralLevel": "Visceral Fat Level",
+    "bmrKcal": "Basal Metabolic Rate",
+    "waistHipRatio": "Waist-Hip Ratio",
+    "proteinKg": "Kept for reference",
+    "mineralKg": "Kept for reference",
+    "score": "Kept for reference"
+  },
+  "moreUnit": {
+    "softLeanKg": "kg",
+    "visceralLevel": "lvl",
+    "bmrKcal": "kcal",
+    "proteinKg": "kg",
+    "mineralKg": "kg"
+  },
+  "moreNote": {
+    "visceralLevel": "A device estimate. Only the direction is useful.",
+    "bmrKcal": "Worked out from fat-free mass, not measured. The app does not use it for calories.",
+    "waistHipRatio": "A device estimate, not a tape measurement.",
+    "score": "The brand’s own scale. The app draws no trend from it.",
+    "softLeanKg": "Water and protein of the body, not the same as skeletal muscle."
+  },
+  "conditions": {
+    "title": "Conditions",
+    "hint": "Eating, drinking or training before a scan shifts the numbers. Reports compare best under the same conditions.",
+    "meal": "Last meal",
+    "meals": {
+      "over_4h": "Over 4 h",
+      "2_4h": "2–4 h",
+      "under_2h": "Under 2 h"
+    },
+    "mealLine": {
+      "over_4h": "No food for over 4 h",
+      "2_4h": "Ate 2–4 h before",
+      "under_2h": "Ate within 2 h"
+    },
+    "training": "Training",
+    "trainings": {
+      "before": "Before",
+      "after": "After",
+      "none": "None"
+    },
+    "creatine": "Taking creatine",
+    "creatineShort": "Creatine",
+    "yes": "Yes",
+    "no": "No",
+    "unknown": "Not noted",
+    "mealUnknown": "Meal not noted",
+    "trainingUnknown": "Training not noted"
+  },
+  "weight": {
+    "title": "Add to the weight trend",
+    "short": "Weight trend",
+    "on": "Adds {{n}} kg on {{date}}.",
+    "onEmpty": "Adds the weight of the report on its date.",
+    "offNear": "Off because you weighed yourself near this date. A gym scale often reads higher than a morning weigh-in.",
+    "off": "The weight stays on this report only.",
+    "written": "Added",
+    "notWritten": "Not added"
+  },
+  "saved": {
+    "title": "Report {{date}} saved",
+    "clear": "clear",
+    "unclear": "unclear",
+    "sinceFirst": {
+      "down": "Since the first report on {{date}}, fat is down {{n}} kg: {{verdict}}.",
+      "up": "Since the first report on {{date}}, fat is up {{n}} kg: {{verdict}}.",
+      "same": "Fat is the same as on the first report of {{date}}."
+    },
+    "sincePrevious": {
+      "down": "Since {{date}}, fat is down {{n}} kg: {{verdict}}.",
+      "up": "Since {{date}}, fat is up {{n}} kg: {{verdict}}.",
+      "same": "Fat is the same as on {{date}}."
+    },
+    "first": "This mark is saved. Take the next report from {{date}} on, same device, same conditions.",
+    "weightFailed": "The report is saved, but the weight trend was not updated. Edit the report and save again to retry.",
+    "view": "Done"
+  },
+  "offer": {
+    "title": "Update body fat in your profile?",
+    "body": "Your eating plan uses it to choose the formula and the pace.",
+    "pct": "Body fat in profile",
+    "empty": "empty",
+    "kcal": "Calories if the plan is redone",
+    "keep": "Keep",
+    "update": "Update",
+    "note": "Update changes the body fat only. Your calorie target does not change until you apply a new plan.",
+    "error": "Could not update the profile. Try again.",
+    "updated": "Body fat updated in your profile. Your calorie target has not changed.",
+    "kept": "Profile and calorie target stay as they are.",
+    "openPlan": "See the new plan"
+  },
+  "detail": {
+    "title": "Report {{date}}",
+    "eyebrow": "{{date}} · {{time}} · {{device}}",
+    "edit": "Edit",
+    "gone": "This report was not found. It may have been deleted.",
+    "calculated": "Worked out by the app, not on the report",
+    "secondary": "Other numbers",
+    "bmi": "BMI",
+    "bmiNote": "From the height in your profile. The app uses the Asian scale: 23 and over is overweight.",
+    "region": "Region",
+    "kept": "Kept for reference",
+    "compare": "Compare with another report",
+    "remove": "Delete report",
+    "keep": "Keep",
+    "removeTitle": "Delete report {{date}}?",
+    "removeBody_one": "The chart and comparison will use the {{count}} report left. A deleted report cannot be restored.",
+    "removeBody_other": "The chart and comparison will use the {{count}} reports left. A deleted report cannot be restored.",
+    "removeBodyWeight_one": "The chart and comparison will use the {{count}} report left. The weigh-in it added to the weight trend is deleted too. A deleted report cannot be restored.",
+    "removeBodyWeight_other": "The chart and comparison will use the {{count}} reports left. The weigh-in it added to the weight trend is deleted too. A deleted report cannot be restored.",
+    "removeFailed": "The report was not deleted. Check your connection and try again."
+  },
+  "compare": {
+    "title": "Compare",
+    "before": "Before",
+    "after": "After",
+    "pickHint": "Choose another report",
+    "needTwo": "Two reports are needed",
+    "needTwoBody": "Add one more report to compare.",
+    "span": "{{gap}} apart · same device {{device}}",
+    "conditions": "Different conditions",
+    "conditionsNote": "In one study, drinking 2 litres of water before a scan raised body fat by about 2 points.",
+    "changes": "Changes",
+    "bandNote": "The grey band is repeat-measurement error. A dot outside it is a clear change. The limits are AuraFit’s own rule.",
+    "fromTo": "{{from}} → {{to}} {{unit}}",
+    "limit": "Clear from {{n}} {{unit}}",
+    "regionsHint": "Muscle of arms, trunk and legs. For viewing only",
+    "otherDevice": "Different devices, no difference shown",
+    "otherDeviceBody": "Each brand uses its own formula. Subtracting one from the other gives a change that is not real.",
+    "sameDevice": "Compare the last two {{device}} reports",
+    "side": "Side by side",
+    "number": "Number",
+    "independent": "Weight does not depend on the device: {{weight}} kg.",
+    "independentWaist": "Weight and waist do not depend on the device: weight {{weight}} kg, waist {{waist}} cm."
+  }
+}
