@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { AccessibilityInfo, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { LocalAI } from '@/features/ai/LocalAI';
 import { localNowMin, localToday } from '@/features/coach/lib/clock';
 import { useFormat } from '@/features/coach/lib/format';
 import { MEAL_SLOTS, asMealSlot } from '@/features/nutrition/analysis';
@@ -610,6 +611,14 @@ export default function AddFoodSheet() {
         // shorter as you type, closed the keyboard after one character (search, grams, quick add).
         keyboardDismissMode={Platform.OS === 'web' ? 'none' : 'on-drag'}
         automaticallyAdjustKeyboardInsets>
+        {!view && user && !logDate && !tray.items.length ? (
+          <LocalAI key={user.id} day={day} goal={goal.data?.goal_type ?? null} slot={slot}
+            onFood={(draft) => {
+              useMealDraft.getState().clear();
+              useMealDraft.getState().setDraft(draft);
+              router.replace({ pathname: '/food/confirm', params: withLogDate({}, logDate) });
+            }} />
+        ) : null}
         {message ? (
           <Text variant="footnote" color="secondary" accessibilityLiveRegion="polite">
             {message}

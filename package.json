@@ -6,6 +6,10 @@
     "packages/*"
   ],
   "scripts": {
+    "ai:iphone": "node --env-file=apps/mobile/.env apps/mobile/scripts/iphone-ai.mjs",
+    "ai:code": "node apps/mobile/scripts/iphone-ai.mjs --code",
+    "ai:local": "node apps/mobile/scripts/local-ai.mjs",
+    "ai:preview": "node apps/mobile/scripts/local-ai.mjs --preview",
     "test": "npm run test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",

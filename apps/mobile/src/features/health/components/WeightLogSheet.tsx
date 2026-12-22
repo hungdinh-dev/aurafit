@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
+import { LocalAI } from '@/features/ai/LocalAI';
 import { PreviewNote } from '@/features/workout/components/common';
 import { BottomSheet, Button, GlassButton, MIN_TOUCH, SegmentedControl, Text, haptics, radii, spacing, typography, useTheme } from '@/ui';
 
@@ -139,6 +140,7 @@ export function WeightLogSheet({ visible, onClose, weighIns, today, canSave }: W
         </View>
       ) : (
         <View style={styles.body}>
+            {canSave ? <LocalAI onWeight={(kg) => { setDraft(null); setValue(kg); }} /> : null}
           {!canSave ? <PreviewNote text={t('health:weightTrend.sheet.preview')} /> : null}
           <View style={{ gap: spacing.sm }}>
             <SegmentedControl

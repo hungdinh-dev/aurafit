@@ -94,11 +94,11 @@ async function fetchPlan(userId: string, weekStart: string): Promise<MealPlanDat
 }
 
 /** The plan of the week starting `weekStart` (null = none yet). */
-export function useMealPlan(weekStart: string) {
+export function useMealPlan(weekStart: string, enabled = true) {
   const { user } = useAuth();
   return useQuery({
     queryKey: mealPlanKeys.week(user?.id ?? 'anonymous', weekStart),
-    enabled: !!user && isSupabaseConfigured,
+    enabled: enabled && !!user && isSupabaseConfigured,
     queryFn: () => fetchPlan(user!.id, weekStart),
   });
 }
