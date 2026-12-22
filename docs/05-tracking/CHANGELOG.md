@@ -8,6 +8,7 @@ Mới nhất ở trên. Mỗi lần phát hành hoặc chuyển giai đoạn qua
 
 | Ngày | Loại | Mã | Nội dung | Commit / link |
 |---|---|---|---|---|
+| 2026-12-22 | ✨ | PRG-09 (đề xuất) | Tab Tôi có hàng **Cơ thể**, ngay dưới Kế hoạch, đúng bản vẽ CT0 | – |
 | 2026-12-22 | ✨ | HLT-15 · PRG-09 · HLT-16 (đề xuất) | **Cơ thể, giai đoạn 1: đã phát hành** (`854f6d7`, build `51e48a09ef521bfd`). Tiến độ → Cơ thể: kết luận một câu kèm độ chắc, 4 ô số, biểu đồ mỡ và cơ có vùng sai số, hình cơ theo 5 vùng, danh sách phiếu. Thêm / sửa / xoá phiếu InBody, VISBODY, máy khác; kiểm tra số khi gõ; nhập được phiếu cũ; hỏi trước khi ghi cân nặng vào xu hướng và cập nhật % mỡ hồ sơ. So sánh hai phiếu; khác hãng thì không trừ số. Điền từ ảnh đọc ngay trên máy, mới thử với ảnh giả, chưa thử với ảnh phiếu thật | [plan](plans/2026-12-22-theo-doi-co-the.md) |
 | 2026-12-22 | 🛠️ | WRK-37 (đề xuất) | **Lịch giờ: đủ tuần, có tháng, có lịch sử tập; đã phát hành** (`0a264b2`), đã kiểm tra trên web thật. Nguyên nhân cũ: mở ra chỉ 3 ngày, không có chế độ tháng, buổi không đặt giờ thì không vẽ, buổi đã tập được lưu nhưng không vẽ | – |
 | 2026-12-22 | 📄 | NUT-02 · HLT-16 | PO nối xong AI (đọc trên máy, Gemini miễn phí cho Owner). Dòng "tạm hoãn toàn bộ phần AI" bên dưới hết hiệu lực | [ai-iphone.md](../02-features/ai-iphone.md) |

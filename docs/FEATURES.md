@@ -56,7 +56,7 @@ File tổng hợp **mọi chức năng** của AuraFit. Mỗi chức năng có m
 | HLT-12 | (đề xuất) **Đo cơ thể & xét nghiệm**: huyết áp, vòng eo, mỡ máu, đường huyết (`/health/measures`) | Should | 12/2026 | `health_samples` | ✅ chưa có màn vẽ |
 | HLT-13 | (đề xuất) **Tâm trạng + bài thở** (`/health/mood`) | Should | 12/2026 | `health_samples` (`mood`) | ✅ chưa có màn vẽ |
 | HLT-14 | (đề xuất) **Báo cáo cardio**: vùng nhịp tim, so với 150 phút/tuần của WHO (`/health/cardio`) | Should | 12/2026 | `health_samples` | ✅ chưa có màn vẽ |
-| HLT-15 | (đề xuất) **Phiếu đo cơ thể**: nhập tay phiếu InBody / VISBODY, sửa, xoá, kiểm tra số (`/progress/body/scan`, `/progress/body/[id]`) | Must | 12/2026 | `body_scans` | 🟡 phát hành 22/12; đã mở trên web thật. Còn: lưu phiếu thật đầu tiên bằng tài khoản thật; lối vào "Tab Tôi → Cơ thể" trong bản vẽ chưa làm |
+| HLT-15 | (đề xuất) **Phiếu đo cơ thể**: nhập tay phiếu InBody / VISBODY, sửa, xoá, kiểm tra số (`/progress/body/scan`, `/progress/body/[id]`) | Must | 12/2026 | `body_scans` | 🟡 phát hành 22/12; đã mở trên web thật. Còn: lưu phiếu thật đầu tiên bằng tài khoản thật; vào từ Tiến độ hoặc tab Tôi |
 | HLT-16 | (đề xuất) **Chụp phiếu hoặc chọn PDF**, AI điền sẵn, người dùng xác nhận | Must | ngay sau HLT-15 | `body_scans` | 🟡 nút "Điền từ ảnh phiếu" đọc ngay trên máy cân nặng, % mỡ, cơ xương (chỉ bản web); chưa thử với ảnh phiếu thật. Chưa có: đủ mọi số, PDF. Không gửi phiếu cho Gemini miễn phí |
 | HLT-17 | (đề xuất) **Số đo vòng**: eo, hông, ngực, tay, đùi | Should | 2027 | `health_samples` | ⬜ giai đoạn 2, chưa vẽ |
 
