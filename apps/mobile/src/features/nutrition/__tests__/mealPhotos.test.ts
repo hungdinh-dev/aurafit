@@ -1,7 +1,6 @@
 import {
   MAX_MEAL_PHOTOS,
   addMealPhotoPatch,
-  canAddMealPhoto,
   coverMealPhotoPatch,
   mealPhotoPaths,
   mealThumbPathOf,
@@ -23,7 +22,6 @@ describe('meal photos (NUT-24)', () => {
   it('adds up to three photos; the first one becomes the cover', () => {
     expect(addMealPhotoPatch(none, 'u/a.jpg')).toEqual({ photo_path: 'u/a.jpg', extra_photo_paths: [] });
     expect(addMealPhotoPatch(one, 'u/b.jpg')).toEqual({ photo_path: 'u/a.jpg', extra_photo_paths: ['u/b.jpg'] });
-    expect(canAddMealPhoto(full)).toBe(false);
     expect(addMealPhotoPatch(full, 'u/d.jpg')).toBeNull();
     expect(addMealPhotoPatch(one, 'u/a.jpg')).toBeNull();
   });

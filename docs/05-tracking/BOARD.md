@@ -9,6 +9,7 @@ Cập nhật lần cuối ngày 16/12/2026 · NUT-15
 | Mã | Chức năng | Giai đoạn | Trạng thái | Bước tiếp theo | Chờ ai | Hồ sơ |
 |---|---|---|---|---|---|---|
 | NUT-15 | Kho thực phẩm AuraFit và VDD | 7 Kiểm thử | 🟡 Supabase đã cập nhật, app chưa phát hành | Thử trên thiết bị, kiểm tra 38 nguồn còn lại | PO | [Hồ sơ](../viendinhduong/README.md) |
+| NUT-25 | (đề xuất) Trang cả buổi: gom mọi món của buổi, sửa / thêm / vuốt trái để xoá | 7 Kiểm thử | 🔨 | Code xong, đã thử trên web chạy tại máy với dữ liệu giả; chờ PO cho phát hành, rồi thử vuốt trên iPhone | PO | canvas 61d · H6d |
 | PRG-05 · PRG-06 | Hôm nay v2: xem ngày trước, bộ lọc ngày, thâm hụt calo, ghi bù đúng ngày; 15/12 thêm thẻ Vận động (H1b), đầu trang gọn, nước −/+ | 6 Kiểm thử | 🔨 | PO duyệt H1b trên canvas rồi phát hành lên `main`, `dev`; thử trên máy; trả lời Q-3 | PO | [PRG-05-hom-nay-v2.md](features/PRG-05-hom-nay-v2.md) |
 | KNW-01 → 03 · NUT-08 | Cẩm nang thay tab Nhật ký; Nhật ký mở từ thẻ Bữa ăn (K1–K3, H1c, 2b) | 6 Review | 🔨 | PO thử; chốt ai viết và duyệt bài, ảnh cho thẻ chủ đề | PO | canvas K1–K3 |
 | CAL-03 · CAL-04 · CAL-05 | Máy tính macro, chỉ số cơ thể, nước – đạm – chất xơ | 6 Review | 🔨 | PO thử; chốt có nút "lưu làm mục tiêu" không | PO | canvas 44–46 |

@@ -33,7 +33,7 @@ import { DayStrip } from '@/features/today/components/DayStrip';
 import { DeficitCard } from '@/features/today/components/DeficitCard';
 import { MealsCard } from '@/features/today/components/MealsCard';
 import { UndoToast } from '@/features/nutrition/components/UndoToast';
-import { useMoveMealItemWithUndo } from '@/features/nutrition/useMealActions';
+import { useDeleteItemWithUndo, useMoveMealItemWithUndo } from '@/features/nutrition/useMealActions';
 import { TodayHeaderActions, ViewingBar } from '@/features/today/components/TodayHeader';
 import { NOTIFICATIONS_ROUTE } from '@/features/notifications/routes';
 import { useNotificationBell } from '@/features/notifications/useReminderSync';
@@ -100,6 +100,7 @@ export default function TodayScreen() {
   const readinessToday = useTodayReadiness(today);
   const day = live.nutrition;
   const moveItem = useMoveMealItemWithUndo();
+  const deleteItem = useDeleteItemWithUndo();
   const water = live.water;
   const sleep = live.sleep;
   const addWater = useAddWater(selected);
@@ -445,10 +446,11 @@ export default function TodayScreen() {
           loading={day.isLoading}
           isToday={isToday}
           canWrite={canWrite}
-          onOpenMeal={(id) => router.push({ pathname: '/diary/meal/[id]', params: { id } })}
-          onAdd={() => router.push({ pathname: '/food/add', params: { date: selected } })}
+          onOpenSlot={(slot) => router.push({ pathname: '/diary/slot', params: { date: selected, slot } })}
+          onAdd={(slot) => router.push({ pathname: '/food/add', params: { date: selected, slot } })}
           onOpenDiary={() => router.push({ pathname: '/diary', params: { date: selected } })}
           onMoveItem={(itemId, toSlot) => void moveItem.run(day.meals ?? [], itemId, toSlot)}
+          onDeleteItem={(itemId) => deleteItem.run(day.meals ?? [], itemId, { hideNumbers: hide.hideNumbers })}
           hideNumbers={hide.hideNumbers}
         />
 

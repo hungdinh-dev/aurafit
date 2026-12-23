@@ -186,7 +186,7 @@ export default function DiaryScreen() {
                         source: t(`nutrition:sources.${sourceKey(meal.source)}`),
                       })}
                       value={hide.hideNumbers ? '•••' : t('nutrition:kcalValue', { kcal: f.num(kcal) })}
-                      onPress={() => router.push({ pathname: '/diary/meal/[id]', params: { id: meal.id } })}
+                      onPress={() => router.push({ pathname: '/diary/slot', params: { date: meal.local_date, slot: asMealSlot(meal.meal_slot) } })}
                       openHint={t('nutrition:diary.openHint')}
                       onDelete={
                         user

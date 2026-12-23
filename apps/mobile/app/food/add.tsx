@@ -125,15 +125,15 @@ export default function AddFoodSheet() {
   const today = localToday();
   // "Ghi bù bữa ăn" (Today, PRG-05 FR-6) opens the sheet for a past day: `logDate` (null = today) is
   // saved with every meal and carried to the other add screens; `logDay` is the day the sheet is for.
-  const params = useLocalSearchParams<{ date?: string }>();
+  const params = useLocalSearchParams<{ date?: string; slot?: string }>();
   const logDate = useLogDate(params.date);
   const logDay = logDate ?? today;
   const dayLabel = useLogDayLabel(logDate);
 
   const tray = useFoodTray();
-  // Today: the slot of the clock when the sheet opened; a past day: the first slot.
+  // Opened from a slot's "+" (NUT-25): that slot. Else today the slot of the clock, a past day the first.
   const [nowMin] = useState(localNowMin);
-  const fallbackSlot = defaultLogSlot(null, logDate, nowMin);
+  const fallbackSlot = defaultLogSlot(params.slot, logDate, nowMin);
   const slot = tray.slot ?? fallbackSlot;
   const [stack, setStack] = useState<SheetView[]>([]);
   // The review closes by itself once its last food is removed.
@@ -173,6 +173,10 @@ export default function AddFoodSheet() {
     const state = useFoodTray.getState();
     if (state.day && state.day !== logDay) state.clear();
   }, [logDay]);
+  // A tray left open for another slot follows the slot whose "+" was tapped.
+  useEffect(() => {
+    if (params.slot) useFoodTray.getState().setSlot(asMealSlot(params.slot));
+  }, [params.slot]);
   useEffect(
     () => () => {
       const state = useFoodTray.getState();

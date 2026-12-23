@@ -1,5 +1,13 @@
 import { Children, Fragment, isValidElement } from 'react';
-import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  Pressable,
+  StyleSheet,
+  View,
+  type AccessibilityActionEvent,
+  type AccessibilityActionInfo,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 
 import { haptics } from './haptics';
 import { LineIcon } from './icons/LineIcon';
@@ -94,6 +102,8 @@ export function listIconColor(colors: ThemeColors, tone?: ListIconTone): string 
 export type ListRowProps = {
   title: string;
   subtitle?: string;
+  /** Most lines the subtitle may take (default 2). */
+  subtitleLines?: number;
   /** Right-aligned secondary value, e.g. "1,2 / 2,6 L". */
   value?: string;
   /**
@@ -122,6 +132,9 @@ export type ListRowProps = {
   disabled?: boolean;
   accessibilityLabel?: string;
   accessibilityHint?: string;
+  /** VoiceOver / TalkBack actions of a pressable row, e.g. the delete behind a `SwipeRow`. */
+  accessibilityActions?: readonly AccessibilityActionInfo[];
+  onAccessibilityAction?: (event: AccessibilityActionEvent) => void;
   testID?: string;
 };
 
@@ -129,6 +142,7 @@ export type ListRowProps = {
 export function ListRow({
   title,
   subtitle,
+  subtitleLines = 2,
   value,
   icon,
   iconTone,
@@ -140,6 +154,8 @@ export function ListRow({
   disabled,
   accessibilityLabel,
   accessibilityHint,
+  accessibilityActions,
+  onAccessibilityAction,
   testID,
 }: ListRowProps) {
   const { colors } = useTheme();
@@ -160,7 +176,7 @@ export function ListRow({
           {title}
         </Text>
         {subtitle ? (
-          <Text variant="footnote" color="secondary" numberOfLines={2}>
+          <Text variant="footnote" color="secondary" numberOfLines={subtitleLines}>
             {subtitle}
           </Text>
         ) : null}
@@ -188,6 +204,8 @@ export function ListRow({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? [title, value].filter(Boolean).join(', ')}
       accessibilityHint={accessibilityHint}
+      accessibilityActions={accessibilityActions}
+      onAccessibilityAction={onAccessibilityAction}
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       onPress={() => {

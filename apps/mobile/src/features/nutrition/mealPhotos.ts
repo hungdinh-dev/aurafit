@@ -21,11 +21,6 @@ export function mealPhotoPaths(meal: MealPhotoFields): string[] {
   return meal.photo_path ? [meal.photo_path, ...extras] : [...extras];
 }
 
-/** Room for one more photo? */
-export function canAddMealPhoto(meal: MealPhotoFields): boolean {
-  return mealPhotoPaths(meal).length < MAX_MEAL_PHOTOS;
-}
-
 const patchOf = (paths: readonly string[]): MealPhotoPatch => ({
   photo_path: paths[0] ?? null,
   extra_photo_paths: paths.slice(1, MAX_MEAL_PHOTOS),

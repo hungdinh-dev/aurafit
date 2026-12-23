@@ -13,9 +13,9 @@ import {
   useDeleteMealItem,
   useDeleteSavedFood,
   useMeal,
-  useRestoreMealItem,
   useRestoreSavedFood,
   useSavedFoods,
+  useUndoDeleteItem,
   useUpdateMealItem,
   useUpdateSavedFood,
 } from '@/features/nutrition/api';
@@ -32,6 +32,7 @@ import {
   type ItemPatch,
   type ItemRowLike,
 } from '@/features/nutrition/itemEdit';
+import type { DeleteItemResult } from '@/features/nutrition/mealOps';
 import { gramsFor } from '@/features/nutrition/portion';
 import { useUndoToast } from '@/features/nutrition/undo';
 import { savedFoodRow, useFoodCandidates } from '@/features/nutrition/useFoodCandidates';
@@ -127,13 +128,14 @@ function MealItemEdit({ mealId, itemId }: { mealId?: string; itemId?: string }) 
   const meal = useMeal(mealId);
   const update = useUpdateMealItem();
   const remove = useDeleteMealItem();
-  const restore = useRestoreMealItem();
+  const undo = useUndoDeleteItem();
   const show = useUndoToast((s) => s.show);
   const item = meal.data?.meal_items.find((i) => i.id === itemId);
   const fade = useWasLoading(meal.isLoading);
 
   if (meal.isLoading) return <EditorSkeleton mode="meal" title={t('edit.title')} deleteLabel={t('edit.delete')} />;
-  if (!item) return <Missing message={meal.isError ? t('detail.loadError') : t('edit.notFound')} />;
+  if (!item || !meal.data) return <Missing message={meal.isError ? t('detail.loadError') : t('edit.notFound')} />;
+  const entry = meal.data;
 
   return (
     <EditorScaffold
@@ -167,14 +169,15 @@ function MealItemEdit({ mealId, itemId }: { mealId?: string; itemId?: string }) 
           destructive: true,
         });
         if (!ok) return;
+        let res: DeleteItemResult;
         try {
-          await remove.mutateAsync(item.id);
+          res = await remove.mutateAsync({ meal: entry, itemId: item.id });
         } catch {
           haptics.error();
           return;
         }
         haptics.warning();
-        show({ message: t('edit.deleted', { name: item.name }), onUndo: () => restore.mutateAsync(item) });
+        show({ message: t('edit.deleted', { name: item.name }), onUndo: () => undo.mutateAsync(res) });
         close();
       }}
     />

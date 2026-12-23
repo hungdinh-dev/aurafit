@@ -9,6 +9,7 @@ import type { Tables, TablesInsert } from '@aurafit/db';
 import type { supabase } from '@/lib/supabase';
 
 import type { MealSlot } from './analysis';
+import { mealPhotoPaths } from './mealPhotos';
 import { foldText } from './portion';
 
 /** The app's typed Supabase client (tests pass a fake with the same calls). */
@@ -20,7 +21,7 @@ type SavedFoodRow = Tables<'saved_foods'> & { saved_food_items: Tables<'saved_fo
 const nutrientsOf = (n: nutrition.NutrientLike): nutrition.Nutrients => nutrition.roundNutrients(n);
 
 // ---------------------------------------------------------------------------------------------
-// Undo: re-create deleted rows with the same ids (links such as /diary/meal/<id> keep working)
+// Undo: re-create deleted rows with the same ids (old links such as /diary/meal/<id> keep working)
 
 export function mealRestoreRows(meal: MealRowWithItems): {
   entry: TablesInsert<'meal_entries'>;
@@ -46,8 +47,52 @@ export async function restoreMeal(client: Client, meal: MealRowWithItems): Promi
   }
 }
 
-export async function restoreMealItem(client: Client, item: MealItemRow): Promise<void> {
-  const { error } = await client.from('meal_items').insert({ ...item });
+/** Undo of "Xoá cả buổi": every entry, then every item, so a failure leaves nothing half restored. */
+export async function restoreMeals(client: Client, meals: readonly MealRowWithItems[]): Promise<void> {
+  const rows = meals.map(mealRestoreRows);
+  if (rows.length === 0) return;
+  const { error } = await client.from('meal_entries').insert(rows.map((r) => r.entry));
+  if (error) throw error;
+  const items = rows.flatMap((r) => r.items);
+  if (items.length === 0) return;
+  const { error: itemsError } = await client.from('meal_items').insert(items);
+  if (itemsError) {
+    await client.from('meal_entries').delete().in('id', meals.map((m) => m.id));
+    throw itemsError;
+  }
+}
+
+/** What deleting one item did, so it can be undone exactly. */
+export interface DeleteItemResult {
+  item: MealItemRow;
+  meal: MealRowWithItems;
+  /** It was the entry's last item, so the empty entry went with it. */
+  mealDeleted: boolean;
+}
+
+/** An entry with no dish and no photo is only noise in the diary: remove it. Best effort. */
+export async function deleteMealIfEmpty(client: Client, meal: MealRowWithItems): Promise<boolean> {
+  if (mealPhotoPaths(meal).length > 0) return false;
+  // Ask the server: a dish added elsewhere since must not go with it (items cascade).
+  const { data, error } = await client.from('meal_items').select('id').eq('meal_entry_id', meal.id).limit(1);
+  if (error || !data || data.length > 0) return false;
+  const { error: delError } = await client.from('meal_entries').delete().eq('id', meal.id);
+  return !delError;
+}
+
+/** Deletes one item of `meal`, and the entry too when nothing is left in it (NUT-25). */
+export async function deleteMealItem(client: Client, meal: MealRowWithItems, itemId: string): Promise<DeleteItemResult> {
+  const item = meal.meal_items.find((i) => i.id === itemId);
+  if (!item) throw new Error('item_not_found');
+  const { error } = await client.from('meal_items').delete().eq('id', itemId);
+  if (error) throw error;
+  const last = meal.meal_items.every((i) => i.id === itemId);
+  return { item, meal, mealDeleted: last && (await deleteMealIfEmpty(client, meal)) };
+}
+
+export async function undoDeleteItem(client: Client, res: DeleteItemResult): Promise<void> {
+  if (res.mealDeleted) return restoreMeal(client, { ...res.meal, meal_items: [res.item] });
+  const { error } = await client.from('meal_items').insert({ ...res.item });
   if (error) throw error;
 }
 

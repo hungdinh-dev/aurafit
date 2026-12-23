@@ -23,17 +23,21 @@ import {
 import { mealTimeFields, pastEatenAt } from './logDate';
 import {
   addPartsToMeal,
+  deleteMealIfEmpty,
+  deleteMealItem,
   insertSavedFood,
   moveMealItem,
   movedMealEatenAt,
   restoreMeal,
-  restoreMealItem,
+  restoreMeals,
   restoreSavedFood,
   savedFoodFromMeal,
   undoAdd,
+  undoDeleteItem,
   undoMove,
   type AddPart,
   type AddResult,
+  type DeleteItemResult,
   type MoveResult,
 } from './mealOps';
 
@@ -529,7 +533,31 @@ export function useRestoreMeal() {
   });
 }
 
-/** One meal with its items (Meal detail, screen 61). `null` once deleted / not visible. */
+/** Deletes every entry of a slot at once (items cascade). Undo with `useRestoreMeals`. */
+export function useDeleteMeals() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (meals: readonly MealWithItems[]) => {
+      assertSupabase();
+      const { error } = await supabase.from('meal_entries').delete().in('id', meals.map((m) => m.id));
+      if (error) throw error;
+    },
+    onSettled: () => invalidateMealQueries(qc),
+  });
+}
+
+export function useRestoreMeals() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (meals: readonly MealWithItems[]) => {
+      assertSupabase();
+      await restoreMeals(supabase, meals);
+    },
+    onSettled: () => invalidateMealQueries(qc),
+  });
+}
+
+/** One meal with its items (edit item, old meal links). `null` once deleted / not visible. */
 export function useMeal(id: string | undefined) {
   const { user } = useAuth();
   const qc = useQueryClient();
@@ -576,27 +604,51 @@ export function useMealPhotoUrl(path: string | null | undefined) {
 
 type MealPatch = Pick<TablesUpdate<'meal_entries'>, 'meal_slot' | 'eaten_at' | 'is_shared'>;
 
-/** Slot / time / share of a meal – saved at once, shown optimistically ("Thay đổi được lưu ngay"). */
-export function useUpdateMeal() {
+/**
+ * The day list every meal screen reads: change it at once, before the server answers. Returns the
+ * list to put back when the save fails.
+ */
+function usePatchDay() {
   const qc = useQueryClient();
   const { user } = useAuth();
+  const keyOf = (day: string) => nutritionKeys.meals(user?.id ?? 'anonymous', day);
+  const patch = async (day: string, change: (meals: MealWithItems[]) => MealWithItems[]) => {
+    const key = keyOf(day);
+    await qc.cancelQueries({ queryKey: key });
+    const previous = qc.getQueryData<MealWithItems[]>(key);
+    if (previous) qc.setQueryData<MealWithItems[]>(key, change(previous));
+    return { key, previous };
+  };
+  const rollback = (ctx: Awaited<ReturnType<typeof patch>> | undefined) => {
+    if (ctx?.previous) qc.setQueryData(ctx.key, ctx.previous);
+  };
+  /** The entry as the screen shows it now (a previous change may still be saving). */
+  const latest = (meal: MealWithItems) =>
+    qc.getQueryData<MealWithItems[]>(keyOf(meal.local_date))?.find((m) => m.id === meal.id) ?? meal;
+  return { patch, rollback, latest };
+}
+
+/**
+ * Slot / time / share of one or more entries of a day – saved at once, shown optimistically
+ * ("Thay đổi được lưu ngay"). `onShown` runs with the optimistic change (the slot page follows its
+ * dishes to the new slot in the same frame).
+ */
+export function useUpdateMeals() {
+  const qc = useQueryClient();
+  const day = usePatchDay();
   return useMutation({
-    mutationFn: async ({ id, patch }: { id: string; patch: MealPatch }) => {
+    mutationFn: async ({ ids, patch }: { ids: readonly string[]; date: string; patch: MealPatch; onShown?: () => void }) => {
       assertSupabase();
-      const { error } = await supabase.from('meal_entries').update(patch).eq('id', id);
+      const { error } = await supabase.from('meal_entries').update(patch).in('id', [...ids]);
       if (error) throw error;
     },
-    onMutate: async ({ id, patch }) => {
-      const key = nutritionKeys.meal(user?.id ?? 'anonymous', id);
-      await qc.cancelQueries({ queryKey: key });
-      const previous = qc.getQueryData<MealWithItems | null>(key);
-      if (previous) qc.setQueryData<MealWithItems | null>(key, { ...previous, ...patch } as MealWithItems);
-      return { key, previous };
+    onMutate: async ({ ids, date, patch, onShown }) => {
+      const ctx = await day.patch(date, (meals) => meals.map((m) => (ids.includes(m.id) ? ({ ...m, ...patch } as MealWithItems) : m)));
+      onShown?.();
+      return ctx;
     },
-    onError: (_e, _v, ctx) => {
-      if (ctx?.previous) qc.setQueryData(ctx.key, ctx.previous);
-    },
-    onSettled: () => qc.invalidateQueries({ queryKey: nutritionKeys.all }),
+    onError: (_e, _v, ctx) => day.rollback(ctx),
+    onSettled: () => invalidateMealQueries(qc),
   });
 }
 
@@ -607,25 +659,21 @@ export function useUpdateMeal() {
 function useMealPhotoPatch() {
   const qc = useQueryClient();
   const { user } = useAuth();
-  const keyOf = (id: string) => nutritionKeys.meal(user?.id ?? 'anonymous', id);
-  /** The meal as the screen shows it now (a previous change may still be saving). */
-  const latest = (meal: MealWithItems) => qc.getQueryData<MealWithItems | null>(keyOf(meal.id)) ?? meal;
+  const day = usePatchDay();
   const save = async (meal: MealWithItems, patch: MealPhotoPatch) => {
     assertSupabase();
-    const key = keyOf(meal.id);
-    const previous = qc.getQueryData<MealWithItems | null>(key);
-    if (previous) qc.setQueryData<MealWithItems | null>(key, { ...previous, ...patch });
     // A server without the NUT-24 column still takes the cover alone.
-    const legacy = (previous ?? meal).extra_photo_paths === undefined && patch.extra_photo_paths.length === 0;
+    const legacy = day.latest(meal).extra_photo_paths === undefined && patch.extra_photo_paths.length === 0;
     const body = legacy ? { photo_path: patch.photo_path } : patch;
+    const ctx = await day.patch(meal.local_date, (meals) => meals.map((m) => (m.id === meal.id ? { ...m, ...patch } : m)));
     const { error } = await supabase.from('meal_entries').update(body).eq('id', meal.id);
     if (error) {
-      if (previous) qc.setQueryData(key, previous);
+      day.rollback(ctx);
       throw error;
     }
   };
   const settle = () => invalidateMealQueries(qc);
-  return { user, latest, save, settle };
+  return { user, latest: day.latest, save, settle };
 }
 
 /**
@@ -669,6 +717,8 @@ export function useRemoveMealPhoto() {
       if (!patch) return;
       await save(meal, patch);
       await supabase.storage.from(StorageBuckets.mealPhotos).remove([path, mealThumbPathOf(path)]);
+      // The last photo of an entry whose dishes were all deleted: nothing left to show.
+      if (meal.meal_items.length === 0) await deleteMealIfEmpty(supabase, { ...meal, ...patch });
     },
     onSettled: settle,
   });
@@ -719,27 +769,36 @@ export function useUpdateMealItem() {
   });
 }
 
-/** Removes one item; keep the row to undo with `useRestoreMealItem`. */
+/**
+ * Removes one dish, and its entry when nothing is left in it (NUT-25). Gone from the screen at once,
+ * back when the save fails. Keep the result to undo with `useUndoDeleteItem`.
+ */
 export function useDeleteMealItem() {
   const qc = useQueryClient();
+  const day = usePatchDay();
   return useMutation({
-    mutationFn: async (itemId: string) => {
+    mutationFn: async ({ meal, itemId }: { meal: MealWithItems; itemId: string }): Promise<DeleteItemResult> => {
       assertSupabase();
-      const { error } = await supabase.from('meal_items').delete().eq('id', itemId);
-      if (error) throw error;
+      return deleteMealItem(supabase, meal, itemId);
     },
-    onSettled: () => qc.invalidateQueries({ queryKey: nutritionKeys.all }),
+    onMutate: ({ meal, itemId }) =>
+      day.patch(meal.local_date, (meals) =>
+        meals.map((m) => (m.id === meal.id ? { ...m, meal_items: m.meal_items.filter((i) => i.id !== itemId) } : m)),
+      ),
+    onError: (_e, _v, ctx) => day.rollback(ctx),
+    // Not awaited: the undo toast should not wait for the lists to reload.
+    onSettled: () => void invalidateMealQueries(qc),
   });
 }
 
-export function useRestoreMealItem() {
+export function useUndoDeleteItem() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (item: MealItem) => {
+    mutationFn: async (res: DeleteItemResult) => {
       assertSupabase();
-      await restoreMealItem(supabase, item);
+      await undoDeleteItem(supabase, res);
     },
-    onSettled: () => qc.invalidateQueries({ queryKey: nutritionKeys.all }),
+    onSettled: () => invalidateMealQueries(qc),
   });
 }
 

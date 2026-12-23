@@ -3,6 +3,7 @@ import type { Tables } from '@aurafit/db';
 import {
   addPartsToMeal,
   defaultFoodName,
+  deleteMealItem,
   findSavedByName,
   lastMealInSlot,
   mealRestoreRows,
@@ -13,8 +14,10 @@ import {
   rankSavedFoods,
   recentItems,
   restoreMeal,
+  restoreMeals,
   savedFoodFromMeal,
   undoAdd,
+  undoDeleteItem,
   undoMove,
   type Client,
 } from '../mealOps';
@@ -175,6 +178,47 @@ describe('undo a deleted meal', () => {
     const { client, calls } = fakeClient({ failItems: true });
     await expect(restoreMeal(client, m)).rejects.toThrow('items failed');
     expect(calls.at(-1)).toMatchObject({ op: 'delete', table: 'meal_entries', filter: { id: 'm1' } });
+  });
+});
+
+describe('delete a dish of a slot', () => {
+  const two = meal('m1', [item('i1', 'Xôi ngô', 376), item('i2', 'Trứng', 57)], { photo_path: null });
+  const single = meal('m2', [item('i3', 'Chuối', 92)], { photo_path: null });
+
+  it('keeps an entry that still has dishes; undo puts the dish back', async () => {
+    const { client, calls } = fakeClient();
+    const res = await deleteMealItem(client, two, 'i1');
+    expect(res.mealDeleted).toBe(false);
+    expect(calls).toEqual([{ table: 'meal_items', op: 'delete', payload: undefined, filter: { id: 'i1' } }]);
+    await undoDeleteItem(client, res);
+    expect(calls.at(-1)).toMatchObject({ table: 'meal_items', op: 'insert', payload: { id: 'i1', meal_entry_id: 'm1' } });
+  });
+
+  it('removes the entry with its last dish; undo brings both back', async () => {
+    const { client, calls } = fakeClient();
+    const res = await deleteMealItem(client, single, 'i3');
+    expect(res.mealDeleted).toBe(true);
+    expect(calls.at(-1)).toMatchObject({ table: 'meal_entries', op: 'delete', filter: { id: 'm2' } });
+    calls.length = 0;
+    await undoDeleteItem(client, res);
+    expect(calls.map((c) => `${c.op} ${c.table}`)).toEqual(['insert meal_entries', 'insert meal_items']);
+    expect(calls[0]!.payload).toMatchObject({ id: 'm2' });
+  });
+
+  it('keeps an entry that has a photo', async () => {
+    const { client, calls } = fakeClient();
+    const res = await deleteMealItem(client, meal('m3', [item('i4', 'Phở bò', 450)]), 'i4');
+    expect(res.mealDeleted).toBe(false);
+    expect(calls.some((c) => c.table === 'meal_entries')).toBe(false);
+  });
+
+  it('restores a whole slot in one go, or nothing', async () => {
+    const ok = fakeClient();
+    await restoreMeals(ok.client, [two, single]);
+    expect(ok.calls.map((c) => (c.payload as unknown[]).length)).toEqual([2, 3]);
+    const bad = fakeClient({ failItems: true });
+    await expect(restoreMeals(bad.client, [two, single])).rejects.toThrow('items failed');
+    expect(bad.calls.at(-1)).toMatchObject({ op: 'delete', table: 'meal_entries', filter: { id: ['m1', 'm2'] } });
   });
 });
 

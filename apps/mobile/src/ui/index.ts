@@ -66,5 +66,6 @@ export { TextField, type TextFieldProps } from './TextField';
 export { sheetOptions, SheetContent, type SheetOptionsInput, type SheetContentProps } from './Sheet';
 export { dialog, DialogHost } from './dialog';
 export { GestureRoot, type GestureRootProps } from './GestureRoot';
+export { SwipeRow, type SwipeRowProps } from './SwipeRow';
 export { DragList, type DragListProps, type DragListItemInfo } from './DragList';
 export type { DialogApi, ConfirmOptions, ChooseOptions, ChoiceOption, NotifyOptions } from './dialog.types';

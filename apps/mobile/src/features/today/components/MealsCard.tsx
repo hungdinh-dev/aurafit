@@ -13,6 +13,7 @@ import {
   Skeleton,
   SkeletonText,
   SymbolIcon,
+  SwipeRow,
   Text,
   haptics,
   spacing,
@@ -38,7 +39,8 @@ const SLOT_ICON: Record<MealSlot, SFSymbol> = {
 /**
  * "Bữa ăn" card on Today (PRG-05, canvas H1/H6): the selected day's meals at a glance – kcal share
  * bar and four slot tiles (kcal + the first dishes) – and a "Chi tiết" button that unfolds every
- * slot with its time, dishes, protein and kcal; dishes open the meal, "+" adds to that day.
+ * slot with its time, dishes, protein and kcal. The slot name and every dish open the whole slot
+ * (NUT-25), "+" adds to that slot, a swipe to the left uncovers "Xoá" (`onDeleteItem` asks first).
  * Unfolded, each dish has a grip: drag it onto another slot (or tap it and pick one) to move it
  * there – `onMoveItem` asks to confirm first (NUT-22, canvas H6b / H6c).
  */
@@ -47,10 +49,11 @@ export function MealsCard({
   loading,
   isToday,
   canWrite,
-  onOpenMeal,
+  onOpenSlot,
   onAdd,
   onOpenDiary,
   onMoveItem,
+  onDeleteItem,
   hideNumbers = false,
 }: {
   meals: readonly MealLike[] | null | undefined;
@@ -58,12 +61,15 @@ export function MealsCard({
   /** Empty slots read "Chưa ăn" today, "Không ghi" on past days. */
   isToday: boolean;
   canWrite: boolean;
-  onOpenMeal: (mealId: string) => void;
-  onAdd: () => void;
+  /** Opens the page with everything logged in the slot. */
+  onOpenSlot: (slot: MealSlot) => void;
+  onAdd: (slot: MealSlot) => void;
   /** Opens Nhật ký on this day (canvas H1c): the diary left the tab bar for Cẩm nang. */
   onOpenDiary?: () => void;
   /** Moves a dish to another slot of the day (confirms first). No grips without it. */
   onMoveItem?: (itemId: string, toSlot: MealSlot) => void;
+  /** Deletes a dish (confirms first); settles once the question is answered. No swipe without it. */
+  onDeleteItem?: (itemId: string) => Promise<unknown>;
   /** COA-10 "Ẩn số": kcal and grams show as dots; dishes and slots stay. */
   hideNumbers?: boolean;
 }) {
@@ -73,6 +79,12 @@ export function MealsCard({
   const [open, setOpen] = useState(false);
   const day = groupDayMeals(meals);
   const canMove = canWrite && !!onMoveItem;
+  /** The dish whose "Xoá" is uncovered – one at a time. */
+  const [swipedId, setSwipedId] = useState<string | null>(null);
+  const askDelete = async (itemId: string) => {
+    await onDeleteItem?.(itemId);
+    setSwipedId(null);
+  };
 
   // ---------------------------------------------------------------- drag (unfolded list only)
   // Positions are in the list's own coordinates (slot onLayout + item onLayout inside it) and the
@@ -137,6 +149,7 @@ export function MealsCard({
     s.items.length ? s.items.map((i) => i.name).join(', ') : isToday ? t('today:meals.notYet') : t('today:meals.notLogged');
   const toggle = () => {
     haptics.selection();
+    setSwipedId(null);
     setOpen((o) => !o);
   };
 
@@ -257,8 +270,16 @@ export function MealsCard({
                     ]}>
                     <View style={styles.slotHead}>
                       <LineIcon name={SLOT_ICON[s.slot]} size={20} color={slotColor[s.slot]} />
-                      <View style={styles.flex}>
-                        <Text variant="headline">{t(`nutrition:meals.${s.slot}`)}</Text>
+                      <Pressable
+                        accessibilityRole="link"
+                        accessibilityLabel={t('today:meals.openSlotA11y', { slot: t(`nutrition:mealsLower.${s.slot}`) })}
+                        disabled={!canWrite}
+                        onPress={() => onOpenSlot(s.slot)}
+                        style={({ pressed }) => [styles.slotName, { opacity: pressed ? 0.6 : 1 }]}>
+                        <View style={styles.slotTitle}>
+                          <Text variant="headline">{t(`nutrition:meals.${s.slot}`)}</Text>
+                          {canWrite ? <SymbolIcon name="chevron.right" size={12} color="secondary" weight="semibold" /> : null}
+                        </View>
                         <Text variant="caption" color="secondary">
                           {s.items.length
                             ? t('today:meals.slotMeta', {
@@ -268,7 +289,7 @@ export function MealsCard({
                               })
                             : peek(s)}
                         </Text>
-                      </View>
+                      </Pressable>
                       <Text variant="headline" color={s.items.length ? 'label' : 'tertiary'} style={styles.tabular}>
                         {s.items.length ? kcal(s.kcal) : '–'}
                       </Text>
@@ -276,7 +297,7 @@ export function MealsCard({
                         <Pressable
                           accessibilityRole="button"
                           accessibilityLabel={t('today:meals.addA11y', { slot: t(`nutrition:mealsLower.${s.slot}`) })}
-                          onPress={onAdd}
+                          onPress={() => onAdd(s.slot)}
                           hitSlop={4}
                           style={({ pressed }) => [styles.add, { opacity: pressed ? 0.5 : 1 }]}>
                           <SymbolIcon name="plus" size={18} color="tint" weight="semibold" />
@@ -284,11 +305,20 @@ export function MealsCard({
                       ) : null}
                     </View>
                     {s.items.map((it) => (
-                      <View
+                      <SwipeRow
                         key={it.id}
                         onLayout={(e) => {
                           itemBoxes.current[it.id] = { y: e.nativeEvent.layout.y, h: e.nativeEvent.layout.height };
                         }}
+                        open={swipedId === it.id}
+                        onOpenChange={(o) => setSwipedId(o ? it.id : null)}
+                        actionLabel={t('nutrition:slot.deleteItem')}
+                        actionA11yLabel={t('nutrition:slot.deleteItemA11y', { name: it.name })}
+                        onAction={() => void askDelete(it.id)}
+                        actionWidth={72}
+                        background={colors.surfaceNested}
+                        disabled={!canWrite || !onDeleteItem || drag != null}>
+                      <View
                         style={[
                           styles.itemRow,
                           { borderTopColor: colors.separator, opacity: drag?.item.id === it.id ? 0.35 : 1 },
@@ -308,7 +338,15 @@ export function MealsCard({
                       <Pressable
                         accessibilityRole="link"
                         accessibilityLabel={t('today:meals.itemA11y', { name: it.name, kcal: kcal(it.kcal), protein: kcal(it.proteinG) })}
-                        onPress={() => onOpenMeal(it.mealId)}
+                        accessibilityActions={
+                          canWrite && onDeleteItem
+                            ? [{ name: 'delete', label: t('nutrition:slot.deleteItemA11y', { name: it.name }) }]
+                            : undefined
+                        }
+                        onAccessibilityAction={(e) => {
+                          if (e.nativeEvent.actionName === 'delete') void askDelete(it.id);
+                        }}
+                        onPress={() => onOpenSlot(s.slot)}
                         style={({ pressed }) => [styles.item, { opacity: pressed ? 0.6 : 1 }]}>
                         <View style={styles.flex}>
                           <Text variant="subheadline" numberOfLines={1}>
@@ -325,11 +363,12 @@ export function MealsCard({
                         </Text>
                       </Pressable>
                       </View>
+                      </SwipeRow>
                     ))}
                     {!s.items.length && canWrite ? (
                       <Pressable
                         accessibilityRole="button"
-                        onPress={onAdd}
+                        onPress={() => onAdd(s.slot)}
                         style={({ pressed }) => [styles.item, styles.itemIndent, styles.itemLine, { borderTopColor: colors.separator, opacity: pressed ? 0.6 : 1 }]}>
                         <Text variant="subheadline" color={target ? 'label' : 'tint'} weight="600">
                           {target
@@ -395,6 +434,8 @@ const styles = StyleSheet.create({
   list: { gap: spacing.sm },
   slot: { borderRadius: 16, borderWidth: 2, paddingLeft: spacing.md - 2, paddingRight: spacing.xs - 2, paddingVertical: spacing.xs - 2 },
   slotHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 52 },
+  slotName: { flex: 1, minWidth: 0, minHeight: MIN_TOUCH, justifyContent: 'center' },
+  slotTitle: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   add: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
   itemRow: { flexDirection: 'row', alignItems: 'stretch', borderTopWidth: StyleSheet.hairlineWidth },
   // Without grips the dish names still line up under the slot name (icon 20 + gap 8).
