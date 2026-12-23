@@ -76,6 +76,8 @@ supabase functions deploy close-day
 supabase functions deploy weekly-review
 supabase functions deploy send-push
 supabase functions deploy send-reminders
+supabase functions deploy export-data
+supabase functions deploy delete-account
 ```
 
 - Each function has a `deno.json` import map (`@supabase/supabase-js`, `zod`, `@aurafit/db`, and for
@@ -89,7 +91,8 @@ supabase functions deploy send-reminders
   the notification rows they write, and the only change in their bundle is three reminder kinds in a
   lookup table of `_shared/notify.ts` that they never write. Their next regular redeploy picks it up.
 - **What is deployed** (project `aurafit`; close-day and weekly-review redeployed 15/12/2026, send-push and
-  send-reminders first deployed 19/12/2026): the bundle from
+  send-reminders first deployed 19/12/2026, export-data and
+  delete-account 23/12/2026; the daily purge cron of delete-account is not scheduled yet): the bundle from
   `node supabase/scripts/bundle-functions.mjs` – one minified `index.js` per function (packages/core and
   packages/db inlined, only `zod` / `@supabase/supabase-js` stay external) plus a `deno.json` with those two
   imports. It was uploaded through the Supabase MCP `deploy_edge_function` (entrypoint `index.js`,
