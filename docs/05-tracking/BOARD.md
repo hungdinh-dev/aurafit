@@ -8,7 +8,7 @@ Cập nhật lần cuối ngày 23/12/2026 · ACC-05 · ACC-06
 
 | Mã | Chức năng | Giai đoạn | Trạng thái | Bước tiếp theo | Chờ ai | Hồ sơ |
 |---|---|---|---|---|---|---|
-| ACC-05 · ACC-06 | Tải dữ liệu của tôi, Xoá tài khoản | 8 Phát hành | 🟡 hai hàm máy chủ đã lên 23/12 | Bật lịch tự xoá khi hết 30 ngày; thử Tải dữ liệu bằng tài khoản thật | PO | [FEATURES](../FEATURES.md) |
+| ACC-05 · ACC-06 | Tải dữ liệu của tôi, Xoá tài khoản | 8 Phát hành | 🟡 hai hàm máy chủ và lịch tự xoá đã bật 23/12 | Thử Tải dữ liệu bằng tài khoản thật; thử Xoá tài khoản bằng tài khoản thử nghiệm | PO | [FEATURES](../FEATURES.md) |
 | NUT-15 | Kho thực phẩm AuraFit và VDD | 7 Kiểm thử | 🟡 Supabase đã cập nhật, app chưa phát hành | Thử trên thiết bị, kiểm tra 38 nguồn còn lại | PO | [Hồ sơ](../viendinhduong/README.md) |
 | NUT-25 | (đề xuất) Trang cả buổi: gom mọi món của buổi, sửa / thêm / vuốt trái để xoá | 8 Phát hành | 🟡 | Đã phát hành 23/12 (`7885f2c`); PO thử với tài khoản thật, nhất là vuốt trên iPhone | PO | canvas 61d · H6d |
 | PRG-05 · PRG-06 | Hôm nay v2: xem ngày trước, bộ lọc ngày, thâm hụt calo, ghi bù đúng ngày; 15/12 thêm thẻ Vận động (H1b), đầu trang gọn, nước −/+ | 6 Kiểm thử | 🔨 | PO duyệt H1b trên canvas rồi phát hành lên `main`, `dev`; thử trên máy; trả lời Q-3 | PO | [PRG-05-hom-nay-v2.md](features/PRG-05-hom-nay-v2.md) |

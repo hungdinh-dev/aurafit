@@ -92,7 +92,7 @@ supabase functions deploy delete-account
   lookup table of `_shared/notify.ts` that they never write. Their next regular redeploy picks it up.
 - **What is deployed** (project `aurafit`; close-day and weekly-review redeployed 15/12/2026, send-push and
   send-reminders first deployed 19/12/2026, export-data and
-  delete-account 23/12/2026; the daily purge cron of delete-account is not scheduled yet): the bundle from
+  delete-account 23/12/2026; its daily purge cron `delete-account-purge-daily` runs at 20:40 UTC since 23/12/2026): the bundle from
   `node supabase/scripts/bundle-functions.mjs` – one minified `index.js` per function (packages/core and
   packages/db inlined, only `zod` / `@supabase/supabase-js` stay external) plus a `deno.json` with those two
   imports. It was uploaded through the Supabase MCP `deploy_edge_function` (entrypoint `index.js`,

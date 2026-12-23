@@ -236,7 +236,7 @@ Nguồn và lý do: [03-design/expansion-2026-12.md](03-design/expansion-2026-12
 | ACC-03 | **Lịch sử đăng nhập của tôi**, "Không phải tôi" | Should | v1.0 | `auth_events` | ✅ |
 | ACC-04 | **Passkey + xác minh 2 bước** (TOTP, mã dự phòng) | Later | v1.x | `auth.mfa_factors` | 💡 |
 | ACC-05 | **Tải dữ liệu của tôi** (JSON kèm link ảnh 7 ngày; chưa có CSV). Hàm máy chủ `export-data` mới được đưa lên 23/12, trước đó bấm vào sẽ báo lỗi | Must | v1.0 | `export_my_data()` | 🟡 chờ thử với tài khoản thật |
-| ACC-06 | **Xoá tài khoản** với ân hạn 30 ngày. Hàm máy chủ `delete-account` mới được đưa lên 23/12, trước đó bấm vào sẽ báo lỗi. Chưa bật lịch tự xoá hằng ngày khi hết 30 ngày | Must | Beta kín | `account_deletions` | 🟡 chờ bật lịch xoá |
+| ACC-06 | **Xoá tài khoản** với ân hạn 30 ngày. Hàm máy chủ `delete-account` mới được đưa lên 23/12, trước đó bấm vào sẽ báo lỗi. Lịch tự xoá khi hết 30 ngày chạy 3:40 sáng mỗi ngày, bật 23/12 | Must | Beta kín | `account_deletions` | 🟡 chờ thử với tài khoản thử nghiệm |
 | ACC-07 | **Đồng ý xử lý dữ liệu** (dữ liệu sức khoẻ là dữ liệu nhạy cảm) + nhật ký đồng ý + quyền chia sẻ | Must | Beta kín | `consent_records` | ✅ |
 | PRM-01 | **Paywall minh bạch** + dùng thử 7 ngày có nhắc trước | Later | v1.x | `subscriptions` | 💡 |
 | PRM-02 | **Quản lý gói**: gia hạn, đổi, huỷ, lịch sử thanh toán | Later | v1.x | `subscriptions`, `billing_events` | 💡 |
