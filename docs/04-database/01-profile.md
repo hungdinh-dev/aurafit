@@ -6,7 +6,7 @@
 
 | Phiên bản | Ngày | Migration | Thay đổi |
 |---|---|---|---|
-| v1.5 | 2026-12-24 | `20261224090000_profile_accent.sql` | Thêm `profiles.accent` (UI-05); chưa áp lên Supabase |
+| v1.5 | 2026-12-24 | `20261224090000_profile_accent.sql` | Thêm `profiles.accent` (UI-05); đã áp lên Supabase 24/12 |
 | v1 | 2026-11-13 | `…_profile_init.sql` (M0), `…_profile_onboarding.sql` (M1) | Thiết kế đầu tiên |
 
 ## Bảng
