@@ -355,6 +355,26 @@ await as(B, async () => {
   await db.exec(`delete from public.notifications where dedupe_key like 'push-check-%'`);
 }
 
+// ----------------------------------------------------------------- own accent colour (UI-05)
+{
+  const accentOf = (uid) => one(`select accent from public.profiles where user_id = '${uid}'`);
+  (await accentOf(A)).accent === null ? ok('a new account has no colour of its own') : bad('accent is not null by default');
+  await as(A, async () => {
+    await expectOk('A picks a palette', () => db.exec(`update public.profiles set accent = 'violet' where user_id = '${A}'`));
+    await db.exec(`update public.profiles set accent = 'pink' where user_id = '${B}'`);
+    await expectErr('A saves a colour in a wrong format', () => db.exec(`update public.profiles set accent = '#12G' where user_id = '${A}'`), /profiles_accent_format/);
+  });
+  (await accentOf(B)).accent === null ? ok('A cannot change the colour of B') : bad('A changed the colour of B');
+  await as(B, async () => {
+    await expectOk('B picks a colour by hand', () => db.exec(`update public.profiles set accent = '#B146C2' where user_id = '${B}'`));
+    (await count(`select count(*) from public.profiles where user_id = '${A}'`)) === 0 ? ok('B cannot read the colour of A') : bad('B reads the profile of A');
+  });
+  (await accentOf(A)).accent === 'violet' && (await accentOf(B)).accent === '#B146C2' ? ok('A and B keep their own colours') : bad('colours of A and B are mixed up');
+  await as(A, () => expectOk('A goes back to the default', () => db.exec(`update public.profiles set accent = null where user_id = '${A}'`)));
+  await as(null, () => expectErr('anon cannot change a colour', () => db.exec(`update public.profiles set accent = 'blue'`), /permission denied/));
+  await db.exec(`update public.profiles set accent = null`);
+}
+
 // ----------------------------------------------------------------- body scans (HLT-15)
 {
   const sheet = (cols, vals) => `insert into public.body_scans (measured_at, local_date, device_brand, device_model, weight_kg${cols}) values ('2026-10-04T00:10:00Z', '2026-10-04', 'InBody', '270', 77.2${vals})`;

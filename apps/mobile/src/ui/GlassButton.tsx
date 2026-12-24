@@ -173,7 +173,7 @@ export function GlassButton({
         interactive
         // Web and the solid/contrast styles carry their own glow (boxShadow); the RN shadow props
         // are only for native glass.
-        style={[shape, styles.center, prominent && glass && !IS_WEB ? styles.prominentShadow : null]}>
+        style={[shape, styles.center, prominent && glass && !IS_WEB ? [styles.prominentShadow, { shadowColor: colors.tint }] : null]}>
         <View style={styles.content}>
           {symbol ? <SymbolIcon name={symbol} size={Math.round(size * 0.42)} color={fg} weight="semibold" /> : null}
           {label ? (
@@ -192,7 +192,6 @@ const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
   content: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   prominentShadow: {
-    shadowColor: '#4BE3A7',
     shadowOpacity: 0.28,
     shadowRadius: 13,
     shadowOffset: { width: 0, height: 10 },

@@ -5,6 +5,7 @@
 import {
   THEME_PRESETS,
   defaultThemeConfig,
+  matchPreset,
   themeConfigSchema,
   type ThemeConfig,
   type ThemePresetKey,
@@ -29,10 +30,7 @@ export function presetByKey(key: string) {
 
 /** The preset whose two colors match, else `custom` (the stored `preset` may be stale). */
 export function choiceOf(config: Pick<ThemeConfig, 'dark' | 'light'>): ThemeChoice {
-  const p = THEME_PRESETS.find(
-    (x) => x.dark.toUpperCase() === config.dark.tint.toUpperCase() && x.light.toUpperCase() === config.light.tint.toUpperCase()
-  );
-  return p ? p.key : 'custom';
+  return matchPreset(config)?.key ?? 'custom';
 }
 
 export function presetConfig(key: ThemePresetKey): ThemeConfig {

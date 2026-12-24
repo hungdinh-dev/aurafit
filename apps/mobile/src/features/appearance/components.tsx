@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
+import { useAccentLayers } from '@/features/appConfig/accentLayers';
+import { accentSourceOf, accentTokens } from '@/features/appConfig/theme';
 import { decorativeSvgProps } from '@/features/auth/icons';
 import { GlassSurface, Text, colors as palettes, haptics, radii, spacing, useTheme, type ThemeColors } from '@/ui';
 import { useFocusRing, useGlassMode, webGlassStyle } from '@/ui/glass';
@@ -76,14 +78,18 @@ function MiniScreen({ c }: { c: ThemeColors }) {
 
 function PhonePreview({ preference }: { preference: ThemePreference }) {
   const { colors } = useTheme();
+  // Both schemes in the accent on screen, whichever theme the app is in now.
+  const { choice, published } = useAccentLayers();
+  const accent = accentSourceOf(choice) ?? published;
+  const paletteOf = (scheme: 'light' | 'dark') => ({ ...palettes[scheme], ...accentTokens(accent, scheme) });
   return (
     <View style={[styles.phone, { borderColor: colors.separator }]}>
-      <MiniScreen c={palettes[preference === 'dark' ? 'dark' : 'light']} />
+      <MiniScreen c={paletteOf(preference === 'dark' ? 'dark' : 'light')} />
       {preference === 'system' ? (
         // Right half in dark: "follows the device".
         <View style={styles.splitHalf}>
           <View style={styles.splitInner}>
-            <MiniScreen c={palettes.dark} />
+            <MiniScreen c={paletteOf('dark')} />
           </View>
         </View>
       ) : null}

@@ -1,7 +1,8 @@
 import type { ColorSchemeName, ThemeColors } from './theme';
 
 /**
- * Brand accent published by an admin (AdminTheme · A24, `features/appConfig`). The UI kit only
+ * Brand accent other than the built-in mint: the account's own colour or the default published by
+ * an admin (`features/appConfig/accentLayers.ts`). The UI kit only
  * holds the value; `useTheme()` lays it over the built-in tokens. `null` = built-in mint.
  */
 export type AccentOverride = Record<ColorSchemeName, Pick<ThemeColors, 'tint' | 'onTint' | 'tintText' | 'tintSoft'>>;

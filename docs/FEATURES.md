@@ -195,7 +195,7 @@ Nguồn và lý do: [03-design/expansion-2026-12.md](03-design/expansion-2026-12
 | PWA-02 | **Offline & đồng bộ**: hàng chờ ghi bữa, ảnh lưu tạm chờ AI, xử lý xung đột | Should | Beta mở rộng | – | 🟡 hàng chờ ghi bữa, banner mất mạng; chưa kiểm tra xung đột trên máy; ảnh chờ AI chưa làm |
 | PWA-03 | **Xin quyền đúng lúc** (thông báo, camera) + đường thay thế khi bị từ chối | Must | Beta mở rộng | – | 🟡 thông báo: màn mồi xin quyền từ một lần chạm, hướng dẫn cài lên màn hình chính trên iPhone, hướng dẫn bật lại khi bị chặn; camera chưa có màn mồi riêng |
 | PWA-04 | **Có bản cập nhật**: toast tải lại, không tự tải lại giữa buổi tập | Must | Beta kín | – | ✅ |
-| PWA-05 | **Giao diện**: hệ thống / sáng / tối, cỡ chữ, giảm trong suốt, tăng tương phản, giảm chuyển động, đơn vị | Must | Beta kín | `profiles.preferences` | ✅ |
+| PWA-05 | **Giao diện**: hệ thống / sáng / tối, cỡ chữ, giảm trong suốt, tăng tương phản, giảm chuyển động, đơn vị | Must | Beta kín | – (lưu trên máy) | ✅ |
 | PWA-06 | **Trạng thái dùng chung**: rỗng, skeleton, AI đang phân tích, lỗi, hết hạn mức | Must | Beta mở rộng | – | ✅ các trạng thái AI của luồng mới do PO thử |
 
 ### 10.3 Công cụ tính
@@ -288,6 +288,7 @@ Admin hiện có trong app dùng RPC `admin_*` kiểm vai trò trong database (c
 | UI-02 | **Hiệu ứng chuyển động** cho mọi trang – [hồ sơ](05-tracking/features/UI-02-hieu-ung.md) | Should | 12/2026 | – | ✅ chưa đo FPS máy thật |
 | UI-03 | (đề xuất) **Âm thanh hiệu ứng** (xong set, hết giờ nghỉ, xong buổi), bật / tắt ở Giao diện | Should | 12/2026 | – | ✅ |
 | UI-04 | (đề xuất 21/12) **Bộ chọn cuộn**: bánh xe giờ / phút kiểu đồng hồ iPhone (nấc 5 phút), thước kéo ngang cho kg (nấc theo kho dụng cụ, chấm lần trước và kỷ lục), dải rep kéo ngang có vùng mục tiêu, bánh xe nghỉ phút : giây; rung nhẹ mỗi nấc, vẫn có −/+ và chạm số để gõ (màn L1f2, 31b, L3b) | Should | 12/2026 | – | 🟡 phát hành 21/12: bánh xe giờ, thước kg, dải rep, bánh xe nghỉ trên web. Còn: rung (chỉ có trên máy thật), chạm số để gõ |
+| UI-05 | (đề xuất 23/12) **Màu riêng cho từng tài khoản**: chọn trong 8 màu có sẵn hoặc tự chọn màu (app tự chỉnh độ sáng để chữ đạt 4,5 : 1) ở Giao diện, lưu theo tài khoản; màu admin (ADM-20) là mặc định cho người chưa chọn (màn 40b, 40c, 40d, A24b) | Should | 12/2026 | `profiles.accent` | 🟡 đã code 24/12, chưa phát hành (migration chưa áp) |
 | OPS-01 | **Tác vụ chốt ngày** chạy mỗi giờ (pg_cron → `close-day`) | Must | 12/2026 | `daily_summaries`, `daily_scores` | ✅ bật lại 13/12 |
 | OPS-02 | (đề xuất) **Nút báo lỗi cho bản dev**: chỉ hiện khi chạy bản phát triển; chụp màn hình, trạng thái app, log console và các thao tác gần nhất; che thông tin nhạy cảm; tạo báo cáo lỗi có các bước tái hiện. Khác HLP-01 (form góp ý của người dùng) | Should | – | – | 💡 |
 

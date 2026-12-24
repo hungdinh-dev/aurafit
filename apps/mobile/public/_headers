@@ -19,7 +19,7 @@
 # - media-src https://wger.de: exercise videos (CC BY-SA) play from wger on demand (WRK-32).
 
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-AILIv+ahb+aGgDek+F12LVhedTT+m/uTOMg2WGYk6jo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://benfpcvucjkcfsjvuflv.supabase.co; media-src 'self' blob: https://benfpcvucjkcfsjvuflv.supabase.co https://wger.de; font-src 'self' data:; connect-src 'self' data: blob: https://benfpcvucjkcfsjvuflv.supabase.co wss://benfpcvucjkcfsjvuflv.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-BLlihh3Jl3uhgiruYbdVKsHQaY5zVeLskdyFNRIrl5s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://benfpcvucjkcfsjvuflv.supabase.co; media-src 'self' blob: https://benfpcvucjkcfsjvuflv.supabase.co https://wger.de; font-src 'self' data:; connect-src 'self' data: blob: https://benfpcvucjkcfsjvuflv.supabase.co wss://benfpcvucjkcfsjvuflv.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY

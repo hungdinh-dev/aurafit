@@ -3,10 +3,10 @@ import { useQuery } from '@tanstack/react-query';
 import { kv } from '@/lib/storage';
 import { queryClient } from '@/lib/queryClient';
 import { assertSupabase, isSupabaseConfigured, supabase } from '@/lib/supabase';
-import { setAccentOverride } from '@/ui/accent';
 
+import { paintCachedAccent, setPublishedAccent } from './accentLayers';
 import { resolveSurvey, surveyConfigSchema, type ResolvedQuestion, type SurveyConfig } from './survey';
-import { accentTokens, isDefaultTheme, themeConfigSchema, type ThemeConfig } from './theme';
+import { isDefaultTheme, themeConfigSchema, type ThemeConfig } from './theme';
 
 /**
  * Live survey + theme for every client, signed in or not (`get_client_config()`, see
@@ -76,12 +76,6 @@ export function useSurveyQuestions(): { questions: ResolvedQuestion[]; version: 
 
 // --- Theme: cached so the next start paints the published accent immediately ---------------
 
-function applyTheme(config: ThemeConfig | null) {
-  setAccentOverride(
-    config && !isDefaultTheme(config) ? { dark: accentTokens(config, 'dark'), light: accentTokens(config, 'light') } : null,
-  );
-}
-
 function cacheTheme(config: ThemeConfig | null) {
   if (config && !isDefaultTheme(config)) kv.setString(THEME_CACHE_KEY, JSON.stringify(config));
   else kv.remove(THEME_CACHE_KEY);
@@ -101,20 +95,24 @@ function cachedTheme(): ThemeConfig | null {
 let started = false;
 
 /**
- * Call once at startup (app/_layout.tsx): paints the cached accent, then fetches the live
+ * Call once at startup (app/_layout.tsx): paints the cached accents (default + own), then fetches the live
  * config in the background. A newly published accent shows from the next start ("áp dụng ở lần
- * mở app sau", A24); `previewTheme` applies one immediately (admin preview / after publishing).
+ * mở app sau", A24b); `applyThemeNow` applies one immediately (after publishing).
  */
 export function startClientConfig() {
   if (started) return;
   started = true;
-  applyTheme(cachedTheme());
+  setPublishedAccent(cachedTheme());
+  paintCachedAccent();
   if (!isSupabaseConfigured) return;
   void queryClient.prefetchQuery({ queryKey: clientConfigQueryKey, queryFn: fetchClientConfig, staleTime: 5 * 60 * 1000 });
 }
 
-/** Apply an accent right now for this device (admin "apply here" after publishing). */
+/**
+ * Apply a default right now for this device (admin "apply here" after publishing). An account with
+ * its own colour keeps it.
+ */
 export function applyThemeNow(config: ThemeConfig | null) {
   cacheTheme(config);
-  applyTheme(config);
+  setPublishedAccent(config);
 }

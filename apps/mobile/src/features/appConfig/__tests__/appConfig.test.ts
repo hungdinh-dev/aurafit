@@ -126,16 +126,18 @@ describe('theme config', () => {
     expect(themePasses(defaultThemeConfig())).toBe(true);
   });
 
-  it('a readable preset passes, a pale light accent does not', () => {
-    expect(themePasses(preset('blue'))).toBe(true);
-    const lime = contrastChecks(preset('lime'));
-    expect(lime.find((c) => c.id === 'lightText')?.pass).toBe(false);
-    expect(themePasses(preset('lime'))).toBe(false);
+  it('every preset passes, a pale light accent does not', () => {
+    expect(THEME_PRESETS.filter((p) => !themePasses(preset(p.key))).map((p) => p.key)).toEqual([]);
+    const pale: ThemeConfig = { schema: 1, preset: 'custom', dark: { tint: '#D4E157' }, light: { tint: '#9EA700' } };
+    expect(contrastChecks(pale).find((c) => c.id === 'lightText')?.pass).toBe(false);
+    expect(themePasses(pale)).toBe(false);
   });
 
-  it('picks black or white text for the button fill', () => {
-    expect(accentTokens(preset('orange'), 'dark').onTint).toBe('#000000');
+  it('button text: the app tokens on a preset, black or white on a hand-picked pair', () => {
+    expect(accentTokens(preset('orange'), 'dark').onTint).toBe(colors.dark.onTint);
     expect(accentTokens(preset('violet'), 'light').onTint).toBe('#FFFFFF');
+    const custom: ThemeConfig = { schema: 1, preset: 'custom', dark: { tint: '#FFFF00' }, light: { tint: '#9EA700' } };
+    expect(accentTokens(custom, 'dark').onTint).toBe('#000000');
   });
 });
 

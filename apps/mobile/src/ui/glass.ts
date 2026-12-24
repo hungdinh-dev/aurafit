@@ -52,7 +52,9 @@ const GLASS_SHADOW = {
   light: 'inset 0 1px 0 rgba(255,255,255,0.9), 0 8px 24px rgba(0,0,0,0.10)',
 } as const;
 /** Brand-tinted glass (`.glass-accent` in the mockups) – the capture button. */
-const TINTED_SHADOW = 'inset 0 1px 0 rgba(255,255,255,0.5), 0 10px 26px rgba(75,227,167,0.28)';
+/** Glow in the button's own colour, 28 % (`47` = alpha of a `#RRGGBB` tint). */
+const tintedShadow = (tint: string) =>
+  `inset 0 1px 0 rgba(255,255,255,0.5), 0 10px 26px ${/^#[0-9A-Fa-f]{6}$/.test(tint) ? `${tint}47` : 'rgba(0,0,0,0.2)'}`;
 const TINTED_BORDER = 'rgba(255,255,255,0.45)';
 
 /**
@@ -69,7 +71,7 @@ export function webGlassStyle(
     // Opaque tint: nothing to blur. Increase Contrast swaps the soft glow for a solid edge.
     return mode === 'contrast'
       ? { backgroundColor: tintColor, borderWidth: 1, borderColor: colors.label }
-      : { backgroundColor: tintColor, borderWidth: 0.5, borderColor: TINTED_BORDER, boxShadow: TINTED_SHADOW };
+      : { backgroundColor: tintColor, borderWidth: 0.5, borderColor: TINTED_BORDER, boxShadow: tintedShadow(tintColor) };
   }
   if (mode === 'contrast') {
     return { backgroundColor: colors.glassSolid, borderWidth: 1, borderColor: colors.tertiaryLabel };

@@ -2139,6 +2139,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          accent: string | null
           cholesterol_limit_mg: number | null
           activity_level: string | null
           birth_date: string | null
@@ -2159,6 +2160,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          accent?: string | null
           cholesterol_limit_mg?: number | null
           activity_level?: string | null
           birth_date?: string | null
@@ -2178,6 +2180,7 @@ export type Database = {
           username?: string | null
         }
         Update: {
+          accent?: string | null
           cholesterol_limit_mg?: number | null
           activity_level?: string | null
           birth_date?: string | null

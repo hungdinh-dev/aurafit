@@ -50,10 +50,12 @@ import { useUnsavedChangesGuard } from '@/lib/useUnsavedChangesGuard';
 import { Button, GroupedList, ListRow, Screen, SkeletonRows, TextField, dialog, haptics, radii, spacing, useTheme } from '@/ui';
 
 /**
- * Màu & giao diện – the app accent (AdminTheme.dc.html · A24). Presets or two hand-picked
+ * Màu mặc định của app – the accent of the sign-in screen and of accounts without their own colour
+ * (AdminThemeDefault.dc.html · A24b, UI-05). Presets or two hand-picked
  * colours, the four WCAG checks, a light + dark preview of the candidate (the app keeps its
  * colours meanwhile), publish / roll back. Only the accent changes; nutrition, warning and
- * recovery colours are fixed. Other devices pick it up at their next start; this one right away.
+ * recovery colours are fixed. Other devices pick it up at their next start; this one right away,
+ * unless the admin's own account has a colour of its own.
  */
 export default function AdminThemeScreen() {
   const { t } = useTranslation(['admin', 'common']);
@@ -213,7 +215,7 @@ export default function AdminThemeScreen() {
   );
 
   const presets = (
-    <AdminSection title={t('theme.presets')}>
+    <AdminSection title={t('theme.presets')} note={t('theme.presetsNote')}>
       <View accessibilityRole="radiogroup" style={[styles.group, { backgroundColor: colors.surface }]}>
         {THEME_PRESETS.map((p, i) => (
           <View key={p.key}>

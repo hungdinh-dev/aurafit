@@ -33,6 +33,9 @@
          written by src/features/appearance/store.ts): "light" / "dark" sets data-theme +
          color-scheme on <html> and both theme-color metas, so the page never flashes the system
          theme. Same logic as src/features/appearance/platform.web.ts.
+      2b. Accent for the boot screen: the account's own colour ("aurafit.accent.v1"), else the
+         published default ("aurafit.theme.v1"); both written by src/features/appConfig. Checked
+         as #RRGGBB, then handed to the .boot CSS as --accent-dark / --accent-light.
       3. Chrome / Edge install prompt (`beforeinstallprompt`) can fire before the app's JS runs:
          keep it on window.__afBip (no mini-infobar); src/features/pwa/installPrompt.web.ts
          shows it from the install banner / guide (screen 37).
@@ -45,7 +48,7 @@
          the page reloads – at most 3 times in 2 minutes (sessionStorage "aurafit.bootRetry"), so
          a file that is real but still fails cannot loop. The static "Tải lại trang" link stays.
     -->
-    <script>(function(w,d,n){if(/iPhone|iPad|iPod/.test(n.userAgent)||(/Macintosh/.test(n.userAgent)&&n.maxTouchPoints>1)){var v=d.querySelector('meta[name=viewport]');if(v)v.content+=', maximum-scale=1';}try{var t=JSON.parse(localStorage.getItem('aurafit.appearance')||'{}').theme;if(t==='light'||t==='dark'){var r=d.documentElement,m=d.querySelectorAll('meta[name=theme-color]');r.setAttribute('data-theme',t);r.style.colorScheme=t;for(var i=0;i<m.length;i++)m[i].content=t==='dark'?'#000000':'#F2F2F7';}}catch(e){}w.addEventListener('beforeinstallprompt',function(e){e.preventDefault();w.__afBip=e;});w.addEventListener('error',function(e){var s=e.target;if(w.__afStarted||!s||s.tagName!=='SCRIPT'||!/\/_expo\/static\//.test(s.src))return;(function f(n){var later=function(){if(n<24)setTimeout(function(){f(n+1);},5e3);};fetch(s.src,{cache:'reload',credentials:'same-origin'}).then(function(r){if(!r.ok||/text\/html/.test(r.headers.get('content-type')||''))return later();var k='aurafit.bootRetry',N=Date.now(),l;try{l=JSON.parse(sessionStorage.getItem(k)||'[]').filter(function(t){return N-t<12e4;});if(l.length>=3)return;l.push(N);sessionStorage.setItem(k,JSON.stringify(l));}catch(x){return;}w.location.reload();},later);})(0);},true);})(window,document,navigator);</script>
+    <script>(function(w,d,n){if(/iPhone|iPad|iPod/.test(n.userAgent)||(/Macintosh/.test(n.userAgent)&&n.maxTouchPoints>1)){var v=d.querySelector('meta[name=viewport]');if(v)v.content+=', maximum-scale=1';}try{var t=JSON.parse(localStorage.getItem('aurafit.appearance')||'{}').theme;if(t==='light'||t==='dark'){var r=d.documentElement,m=d.querySelectorAll('meta[name=theme-color]');r.setAttribute('data-theme',t);r.style.colorScheme=t;for(var i=0;i<m.length;i++)m[i].content=t==='dark'?'#000000':'#F2F2F7';}}catch(e){}try{var g=function(k){return JSON.parse(localStorage.getItem(k)||'null');},a=g('aurafit.accent.v1')||g('aurafit.theme.v1'),h=/^#[0-9A-Fa-f]{6}$/;if(a&&h.test(a.dark.tint)&&h.test(a.light.tint)){d.documentElement.style.setProperty('--accent-dark',a.dark.tint);d.documentElement.style.setProperty('--accent-light',a.light.tint);}}catch(e){}w.addEventListener('beforeinstallprompt',function(e){e.preventDefault();w.__afBip=e;});w.addEventListener('error',function(e){var s=e.target;if(w.__afStarted||!s||s.tagName!=='SCRIPT'||!/\/_expo\/static\//.test(s.src))return;(function f(n){var later=function(){if(n<24)setTimeout(function(){f(n+1);},5e3);};fetch(s.src,{cache:'reload',credentials:'same-origin'}).then(function(r){if(!r.ok||/text\/html/.test(r.headers.get('content-type')||''))return later();var k='aurafit.bootRetry',N=Date.now(),l;try{l=JSON.parse(sessionStorage.getItem(k)||'[]').filter(function(t){return N-t<12e4;});if(l.length>=3)return;l.push(N);sessionStorage.setItem(k,JSON.stringify(l));}catch(x){return;}w.location.reload();},later);})(0);},true);})(window,document,navigator);</script>
     <style id="expo-reset">
       /* react-native-web root reset: full-height page, scrolling happens inside <ScrollView>. */
       html,
@@ -92,7 +95,7 @@
       /* Placeholder until React mounts (React replaces the children of #root on first render; the
          root layout then draws the same name + spinner, src/features/pwa/components/BootScreen.tsx,
          until the session and language are ready). Pure CSS: the reload link appears after 12 s in
-         case the scripts never arrive. Colours = tint light #0B7A53 / dark #4BE3A7. */
+         case the scripts never arrive. Colours = the accent (step 2b), else tint light #0B7A53 / dark #4BE3A7. */
       .boot {
         flex: 1;
         display: flex;
@@ -100,8 +103,8 @@
         align-items: center;
         justify-content: center;
         gap: 16px;
-        --boot-tint: #0b7a53;
-        --boot-glow: rgba(11, 122, 83, 0.35);
+        --boot-tint: var(--accent-light, #0b7a53);
+        --boot-glow: color-mix(in srgb, var(--boot-tint) 35%, transparent);
       }
       .boot-name {
         font: 700 30px/1 ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
@@ -142,8 +145,8 @@
       }
       @media (prefers-color-scheme: dark) {
         .boot {
-          --boot-tint: #4be3a7;
-          --boot-glow: rgba(75, 227, 167, 0.55);
+          --boot-tint: var(--accent-dark, #4be3a7);
+          --boot-glow: color-mix(in srgb, var(--boot-tint) 55%, transparent);
         }
       }
 
@@ -196,12 +199,12 @@
         color: #fff;
       }
       html[data-theme='light'] .boot {
-        --boot-tint: #0b7a53;
-        --boot-glow: rgba(11, 122, 83, 0.35);
+        --boot-tint: var(--accent-light, #0b7a53);
+        --boot-glow: color-mix(in srgb, var(--boot-tint) 35%, transparent);
       }
       html[data-theme='dark'] .boot {
-        --boot-tint: #4be3a7;
-        --boot-glow: rgba(75, 227, 167, 0.55);
+        --boot-tint: var(--accent-dark, #4be3a7);
+        --boot-glow: color-mix(in srgb, var(--boot-tint) 55%, transparent);
       }
       @media (min-width: 520px) {
         html[data-theme='light'],

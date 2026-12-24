@@ -6,6 +6,7 @@
 
 | Phiên bản | Ngày | Migration | Thay đổi |
 |---|---|---|---|
+| v1.5 | 2026-12-24 | `20261224090000_profile_accent.sql` | Thêm `profiles.accent` (UI-05); chưa áp lên Supabase |
 | v1 | 2026-11-13 | `…_profile_init.sql` (M0), `…_profile_onboarding.sql` (M1) | Thiết kế đầu tiên |
 
 ## Bảng
@@ -27,6 +28,7 @@
 | `body_fat_pct` | numeric(4,1) | null được | Không bắt buộc |
 | `character` | text | `kai` \| `mira` | D-032 |
 | `character_name` | text | mặc định theo nhân vật | |
+| `accent` | text | null được; khoá bảng màu (`violet`…) hoặc `#RRGGBB` viết hoa | Màu riêng của tài khoản (UI-05). Null = theo màu mặc định của app. Quyền UPDATE riêng; không có trong `public_profiles` |
 | `onboarding_completed_at` | timestamptz | | null = chưa xong |
 | `created_at`, `updated_at` | timestamptz | | |
 

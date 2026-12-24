@@ -106,8 +106,8 @@ describe('theme editor helpers', () => {
 
   it('builds a config only from valid fields', () => {
     expect(configFromDraft({ dark: '#FF9F45', light: '#zzz' })).toBeNull();
-    const c = configFromDraft({ dark: 'ff9f45', light: '#b4530a' });
-    expect(c).toEqual({ schema: 1, preset: 'orange', dark: { tint: '#FF9F45' }, light: { tint: '#B4530A' } });
+    const c = configFromDraft({ dark: 'ff9f45', light: '#b0500a' });
+    expect(c).toEqual({ schema: 1, preset: 'orange', dark: { tint: '#FF9F45' }, light: { tint: '#B0500A' } });
     expect(sameTheme(c, presetConfig('orange'))).toBe(true);
     expect(sameTheme(null, defaultThemeConfig())).toBe(true);
     expect(sameTheme(c, null)).toBe(false);

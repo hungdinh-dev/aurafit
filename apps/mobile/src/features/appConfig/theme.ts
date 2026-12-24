@@ -2,18 +2,27 @@ import { z } from 'zod';
 
 import { colors as baseColors, contrastRatio, readableTextOn, type ThemeColors } from '@/ui/theme';
 
+import { TINT_SOFT_ALPHA, deriveAccent, withAlpha } from './color';
+
 /**
- * App accent published from AdminTheme.dc.html (A24) through `get_client_config()`.
+ * App accent. The default for everyone is published from AdminThemeDefault.dc.html (A24b) through
+ * `get_client_config()`; each account can pick its own (Settings → Appearance, UI-05), which wins.
  * Only the brand accent changes: nutrition, warning and recovery-map colors stay fixed so
- * charts keep their meaning between versions. Applied at the next app start (cached in kv).
+ * charts keep their meaning.
+ *
+ * `lightText` = the accent as text on the light theme (also on nested cards and soft chips).
+ * Every palette passes the checks of appConfig.test.ts; keys are stored in `profiles.accent`.
  */
 
 export const THEME_PRESETS = [
-  { key: 'aurafit', name: { vi: 'AuraFit xanh (mặc định)', en: 'AuraFit mint (default)' }, dark: '#4BE3A7', light: '#0B7A53' },
-  { key: 'orange', name: { vi: 'Cam năng lượng', en: 'Energy orange' }, dark: '#FF9F45', light: '#B4530A' },
-  { key: 'violet', name: { vi: 'Tím bình tĩnh', en: 'Calm violet' }, dark: '#A79FFF', light: '#5E52E0' },
-  { key: 'blue', name: { vi: 'Xanh trời', en: 'Sky blue' }, dark: '#5AB0FF', light: '#0062CC' },
-  { key: 'lime', name: { vi: 'Vàng chanh', en: 'Lime' }, dark: '#D4E157', light: '#9EA700' },
+  { key: 'aurafit', name: { vi: 'Xanh AuraFit', en: 'AuraFit mint' }, dark: '#4BE3A7', light: '#0B7A53', lightText: '#096B49' },
+  { key: 'orange', name: { vi: 'Cam', en: 'Orange' }, dark: '#FF9F45', light: '#B0500A', lightText: '#994608' },
+  { key: 'violet', name: { vi: 'Tím', en: 'Violet' }, dark: '#A79FFF', light: '#5E52E0', lightText: '#5146CC' },
+  { key: 'blue', name: { vi: 'Xanh trời', en: 'Sky blue' }, dark: '#5AB0FF', light: '#0062CC', lightText: '#0056B3' },
+  { key: 'lime', name: { vi: 'Vàng chanh', en: 'Lime' }, dark: '#D4E157', light: '#66700A', lightText: '#586108' },
+  { key: 'pink', name: { vi: 'Hồng', en: 'Pink' }, dark: '#FF8FB8', light: '#C2255C', lightText: '#A81E4E' },
+  { key: 'teal', name: { vi: 'Xanh ngọc', en: 'Teal' }, dark: '#4FD1E0', light: '#08758C', lightText: '#06667A' },
+  { key: 'graphite', name: { vi: 'Than chì', en: 'Graphite' }, dark: '#D1D1D6', light: '#48484A', lightText: '#3A3A3C' },
 ] as const;
 export type ThemePresetKey = (typeof THEME_PRESETS)[number]['key'];
 
@@ -33,33 +42,65 @@ export function defaultThemeConfig(): ThemeConfig {
 }
 
 /** True when the config is exactly the built-in accent (nothing to override). */
-export function isDefaultTheme(c: ThemeConfig): boolean {
+export function isDefaultTheme(c: AccentSource): boolean {
   return (
     c.dark.tint.toUpperCase() === baseColors.dark.tint.toUpperCase() &&
     c.light.tint.toUpperCase() === baseColors.light.tint.toUpperCase()
   );
 }
 
-function soft(color: string, alpha: number): string {
-  const n = (i: number) => parseInt(color.slice(i, i + 2), 16);
-  return `rgba(${n(1)},${n(3)},${n(5)},${alpha})`;
+/** What the accent tokens are built from: a published config, or an account's own choice. */
+export type AccentSource = { dark: { tint: string }; light: { tint: string; text?: string } };
+
+/** The preset with exactly these two colors (the stored `preset` name may be stale). */
+export function matchPreset(c: AccentSource) {
+  return (
+    THEME_PRESETS.find((p) => p.dark === c.dark.tint.toUpperCase() && p.light === c.light.tint.toUpperCase()) ?? null
+  );
 }
 
 export type AccentTokens = Pick<ThemeColors, 'tint' | 'onTint' | 'tintText' | 'tintSoft'>;
 
-/** Accent tokens of one scheme for a published config (`null` config → built-in tokens). */
-export function accentTokens(config: ThemeConfig | null, scheme: 'light' | 'dark'): AccentTokens {
+/** Accent tokens of one scheme (`null` → built-in tokens). */
+export function accentTokens(config: AccentSource | null, scheme: 'light' | 'dark'): AccentTokens {
   const base = baseColors[scheme];
   if (!config || isDefaultTheme(config)) {
     return { tint: base.tint, onTint: base.onTint, tintText: base.tintText, tintSoft: base.tintSoft };
   }
   const tint = config[scheme].tint.toUpperCase();
+  // Presets and derived colors have a separate text shade and are checked with the app's own
+  // button text. An admin's hand-picked pair is used as typed; its checks gate publishing.
+  const lightText = matchPreset(config)?.lightText ?? config.light.text;
   return {
     tint,
-    onTint: readableTextOn(tint),
-    tintText: tint,
-    tintSoft: soft(tint, scheme === 'dark' ? 0.16 : 0.1),
+    onTint: lightText ? base.onTint : readableTextOn(tint),
+    tintText: scheme === 'light' && lightText ? lightText : tint,
+    tintSoft: withAlpha(tint, TINT_SOFT_ALPHA[scheme]),
   };
+}
+
+// --- An account's own accent (`profiles.accent`, UI-05) ----------------------------------------
+
+/** A preset key or `#RRGGBB`; null = follow the app default. */
+export type AccentChoice = string | null;
+
+export const isHexChoice = (choice: AccentChoice): choice is string => !!choice && /^#[0-9A-F]{6}$/.test(choice);
+
+/** Stored value → a choice this app version can draw (an unknown key follows the default). */
+export function parseAccentChoice(raw: unknown): AccentChoice {
+  if (typeof raw !== 'string') return null;
+  return isHexChoice(raw) || THEME_PRESETS.some((p) => p.key === raw) ? raw : null;
+}
+
+/** Colors of a choice; null for "follow the default". */
+export function accentSourceOf(choice: AccentChoice): AccentSource | null {
+  if (!choice) return null;
+  if (isHexChoice(choice)) {
+    const d = deriveAccent(choice);
+    return { dark: { tint: d.dark }, light: { tint: d.light, text: d.lightText } };
+  }
+  const p = THEME_PRESETS.find((x) => x.key === choice);
+  return p ? { dark: { tint: p.dark }, light: { tint: p.light, text: p.lightText } } : null;
 }
 
 export type ContrastCheck = {

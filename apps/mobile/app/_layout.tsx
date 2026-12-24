@@ -7,6 +7,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
 
 import { startClientConfig } from '@/features/appConfig/api';
+import { useAccountAccentSync } from '@/features/appearance/accountAccent';
 import { SigningOutOverlay } from '@/features/auth/SigningOutOverlay';
 import { PushBridge } from '@/features/notifications/PushBridge';
 import { useOnboardingStatus } from '@/features/profile/api';
@@ -68,6 +69,8 @@ function useLeaveOnSignOut(isSignedIn: boolean) {
 
 /** React Navigation theme derived from our tokens (native headers, sheets, backgrounds). */
 function AppTheme({ children }: { children: React.ReactNode }) {
+  // The signed-in account's own colour (UI-05); the default again after signing out.
+  useAccountAccentSync();
   const { isDark, colors } = useTheme();
   const base = isDark ? DarkTheme : DefaultTheme;
   const theme: NavigationTheme = {

@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { Platform, StyleSheet, View } from 'react-native';
 
+import { AccentPicker } from '@/features/appearance/AccentPicker';
+import { useAccountAccent } from '@/features/appearance/accountAccent';
 import {
   GlassPreview,
   Group,
@@ -13,15 +15,21 @@ import {
 import { TEXT_SIZE_BODY, useAppearance } from '@/features/appearance/store';
 import { useSystemAccessibility } from '@/features/appearance/useSystemAccessibility';
 import { BackHeader } from '@/features/coach/components/BackHeader';
+import { useUser } from '@/lib/auth';
 import { sfx } from '@/lib/sfx';
 import { Button, Screen, Text, spacing, useTheme } from '@/ui';
 
-/** Giao diện – Appearance.dc.html (screen 40 · PWA-05): theme, text size, transparency, contrast. */
+/**
+ * Giao diện – AppearanceColor.dc.html (screen 40b · PWA-05, UI-05): theme, the account's own colour,
+ * text size, transparency, contrast. The colour belongs to the account, everything else to the device.
+ */
 export default function AppearanceScreen() {
   const { t } = useTranslation('settings');
   const { scheme } = useTheme();
   const prefs = useAppearance();
   const os = useSystemAccessibility();
+  const signedIn = !!useUser();
+  const { choice } = useAccountAccent();
 
   const themeNote =
     prefs.theme === 'system'
@@ -41,6 +49,14 @@ export default function AppearanceScreen() {
         <Section title={t('appearance.theme')} note={themeNote}>
           <ThemePicker />
         </Section>
+
+        {signedIn ? (
+          <Section
+            title={t('appearance.color.title')}
+            note={choice === null ? t('appearance.color.noteDefault') : t('appearance.color.noteOwn')}>
+            <AccentPicker />
+          </Section>
+        ) : null}
 
         <Section title={t('appearance.textSize')} note={sizeNote}>
           <Group>
