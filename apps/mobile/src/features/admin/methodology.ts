@@ -980,6 +980,24 @@ export const METHOD_GROUPS: MethodGroup[] = [
         status: 'rule',
       },
       {
+        id: 'personal-program',
+        title: L('Giáo án của bạn (Thiết lập lịch tập)', 'Your program (schedule setup)'),
+        summary: L(
+          'Quy tắc của AuraFit, không lấy từ nghiên cứu: thứ tự buổi gợi ý theo số ngày tập, chia tuần giảm tải, cách chép một buổi đã tập thành buổi của giáo án, số bài mỗi nhóm cơ của từng loại buổi và thứ tự bài gợi ý. Người dùng đổi được buổi của từng ngày.',
+          'AuraFit rules, not from research: the suggested order of sessions per number of days, the deload weeks, how a past workout becomes a planned session, the exercises per muscle of each session type and the order of suggested exercises. Users can change the session of any day.',
+        ),
+        formula: [
+          ...Object.entries(workout.PERSONAL_LAYOUTS).map(([n, week]) => `${n}/week: ${week.join(', ')}`),
+          `${workout.PERSONAL_WEEKS} weeks, deload every ${workout.PERSONAL_DELOAD_EVERY}th week`,
+          'past workout → sets done, most used load (heavier on a tie)',
+          ...Object.entries(workout.SESSION_SLOTS).map(([split, slots]) => `${split}: ${slots.map((s) => `${s.count} ${s.muscles.join('/')}`).join(', ')}`),
+        ],
+        usedIn: L('Thiết lập lịch tập, Lịch tập.', 'Schedule setup, Training schedule.'),
+        sources: [{ label: 'Quy tắc AuraFit' }],
+        code: [`${CORE}/workout/personal.ts`, `${CORE}/workout/sessionSuggest.ts`, `${APP}/src/features/workout/setup/model.ts`],
+        status: 'rule',
+      },
+      {
         id: 'exercises',
         title: L(`Thư viện bài tập (${EXERCISE_COUNT} bài)`, `Exercise library (${EXERCISE_COUNT} exercises)`),
         summary: L(
@@ -1097,8 +1115,8 @@ export const METHOD_GROUPS: MethodGroup[] = [
         id: 'swap-today',
         title: L('Đổi buổi hôm nay', 'Swap today’s session'),
         summary: L(
-          'Đổi chỗ hai buổi trong tuần, hoặc tập buổi khác thay hôm nay và bỏ buổi theo lịch trong tuần đó. Thẻ hồi phục dùng ước tính hồi phục cơ của AuraFit.',
-          'Trade two sessions of the week, or do another session today and drop the planned one for that week. The recovery tag uses AuraFit’s muscle recovery estimate.',
+          'Đổi chỗ hai buổi trong tuần, hoặc tập một buổi bất kỳ của giáo án thay hôm nay và bỏ buổi theo lịch trong tuần đó. Thẻ hồi phục dùng ước tính hồi phục cơ của AuraFit.',
+          'Trade two sessions of the week, or do any session of the program today and drop the planned one for that week. The recovery tag uses AuraFit’s muscle recovery estimate.',
         ),
         details: [
           L(

@@ -13,7 +13,7 @@ import { LoadSheetBody } from '@/features/workout/components/LoadSheet';
 import { OrderSaveSheet } from '@/features/workout/components/OrderSaveSheet';
 import { usePlanExerciseText } from '@/features/workout/components/PlanExerciseList';
 import { OrderChangedBanner, ScheduleExerciseRow, StartTimePill } from '@/features/workout/components/ScheduleDayParts';
-import { programWeek } from '@/features/workout/plan';
+import { programProgress } from '@/features/workout/plan';
 import {
   movedCount,
   moveItem,
@@ -25,7 +25,7 @@ import {
   slotTargets,
   useScheduleDraft,
 } from '@/features/workout/schedule';
-import { displaySessionName, splitTag } from '@/features/workout/split';
+import { SPLIT_NAME, displaySessionName, splitTag } from '@/features/workout/split';
 import {
   BottomSheet,
   Button,
@@ -125,7 +125,7 @@ export default function ScheduleDayScreen() {
   const rotation = p?.scheduleMode === 'rotation';
   const title = base ? displaySessionName(base.name) : t('schedule.title');
   const dayName = slot?.dayOfWeek ? weekdayLong(`2024-01-0${slot.dayOfWeek}`) : null;
-  const tag = base && p ? t(`calendar.tag.${splitTag(base, p.split)}`) : null;
+  const tag = base && p ? SPLIT_NAME[splitTag(base, p.split)] : null;
   const shortName = tag ?? title;
   const minutes = workout.estimateSessionMinutes(exercises);
 
@@ -210,7 +210,7 @@ export default function ScheduleDayScreen() {
             </Card>
 
             <Text variant="footnote" color="secondary" style={styles.pad}>
-              {t('schedule.applyNote', { count: targets.length, week: programWeek(p.startedOn, today, p.totalWeeks) })}
+              {t('schedule.applyNote', { count: targets.length, week: Math.max(1, programProgress(p, today).week) })}
             </Text>
             {save.isError ? (
               <Text variant="footnote" color="destructive" style={styles.pad}>

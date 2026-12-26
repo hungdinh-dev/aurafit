@@ -12,7 +12,7 @@ import { useCalendarActions } from '../useCalendarActions';
 import { useDayLabels } from '../useDayLabels';
 import { DayCell } from './DayCell';
 import { DayDetailCard } from './DayDetailCard';
-import { RecurringSportsList } from './RecurringSportsList';
+import { DayEditSheet } from './DayEditSheet';
 
 /**
  * Train tab week strip (WRK-23 / WRK-29, T1b): first on the tab. Every day is tappable and shows
@@ -32,8 +32,8 @@ export function WeekSection({
   today: string;
   /** "Tuần 3/10 · Upper / Lower", null without a program. */
   meta: string | null;
-  /** Today's session block inside today's card. */
-  renderToday?: () => ReactNode;
+  /** Today's session block inside today's card; `onEdit` opens its exercises and loads. */
+  renderToday?: (actions: { onEdit?: () => void }) => ReactNode;
   /** Selected day when the screen owns it (the Train move card follows it); else kept here. */
   selected?: string;
   onSelect?: (date: string) => void;
@@ -42,6 +42,7 @@ export function WeekSection({
   const { t, f } = labels;
   const { t: th } = useTranslation('health');
   const actions = useCalendarActions(labels);
+  const [editDate, setEditDate] = useState<string | null>(null);
   const [ownSelected, setOwnSelected] = useState(today);
   const selected = selectedProp ?? ownSelected;
   const setSelected = (date: string) => (onSelect ? onSelect(date) : setOwnSelected(date));
@@ -65,6 +66,9 @@ export function WeekSection({
   const end = calendar.program ? workout.programEnd(calendar.program) : null;
   const isToday = (day?.date ?? today) === today;
   const editable = !!day?.session && day.status !== 'done' && day.status !== 'missed' && day.date >= today;
+
+  const onEdit =
+    editable && day.session ? () => router.push(`/workout/schedule-day?session=${day.session!.id}` as Href) : undefined;
 
   return (
     <View style={styles.section}>
@@ -112,32 +116,19 @@ export function WeekSection({
           range={calendar.program && end ? { from: calendar.program.startedOn, to: end } : null}
           logged={loggedByDate.get(day.date) ?? null}
           undoing={actions.undoing}
-          onChange={actions.onChange}
+          onChange={(date) => (date === today ? actions.onChange(date) : setEditDate(date))}
           onUndo={actions.onUndo}
           onSummary={actions.onSummary}
           onLogPast={actions.onLogPast}
           onEditRecurring={actions.onEditRecurring}
-          onEditSchedule={
-            editable && day.session
-              ? () => router.push(`/workout/schedule-day?session=${day.session!.id}` as Href)
-              : undefined
-          }>
-          {isToday && renderToday ? renderToday() : null}
+          onEditSchedule={onEdit}>
+          {isToday && renderToday ? renderToday({ onEdit }) : null}
         </DayDetailCard>
       ) : isToday && renderToday ? (
-        renderToday()
+        renderToday({})
       ) : null}
+      <DayEditSheet date={editDate} onClose={() => setEditDate(null)} today={today} />
     </View>
-  );
-}
-
-/** "Thể thao cố định" on the Train tab (WRK-23), below the move card in T1b. */
-export function FixedSportsSection({ calendar, today }: { calendar: TrainingCalendar; today: string }) {
-  const labels = useDayLabels();
-  const actions = useCalendarActions(labels);
-  const active = calendar.recurring.filter((r) => r.endsOn === null || r.endsOn >= today);
-  return (
-    <RecurringSportsList items={active} labels={labels} onOpen={actions.onEditRecurring} onAdd={actions.onAddRecurring} />
   );
 }
 

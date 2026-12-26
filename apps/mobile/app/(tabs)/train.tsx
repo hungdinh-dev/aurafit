@@ -26,11 +26,10 @@ import { ErrorCard, PreviewNote } from '@/features/workout/components/common';
 import { MidnightPrompt, shouldAskAtMidnight } from '@/features/workout/components/MidnightPrompt';
 import { dayLabel } from '@/features/workout/components/PastLogParts';
 import { isStaleInProgress } from '@/features/workout/pastLog';
-import { formatWeekday } from '@/features/workout/format';
-import { adaptSession, pickTodaySession, sampleSession } from '@/features/workout/plan';
-import { displaySessionName } from '@/features/workout/split';
+import { adaptSession, leadWeeks, pickTodaySession, programProgress, sampleSession } from '@/features/workout/plan';
+import { displaySessionName, focusTag, programNameKey } from '@/features/workout/split';
 import { kindForDay, useWorkoutStore } from '@/features/workout/store';
-import { focusTag, useScheduleSuggestion } from '@/features/workout/suggestion';
+import { useScheduleSuggestion } from '@/features/workout/suggestion';
 import { PlaceSheet } from '@/features/workout/train/components/PlaceSheet';
 import { SwapTodaySheet } from '@/features/workout/train/components/SwapTodaySheet';
 import { Train30Card } from '@/features/workout/train/components/Train30Card';
@@ -63,7 +62,7 @@ import {
 /**
  * Tập (WRK-25 / WRK-29, T1b – PO 17/12; T1c – PO 19/12): the week strip with each day's split comes
  * first and today's card under it holds the session: "Bắt đầu tập" on top, then the exercises with
- * sets × reps and load, then "Đổi buổi hôm nay" and the log buttons. Gym is the default place; the
+ * sets × reps and load, then "Đổi buổi", "Sửa bài" and "Khác" (move the day, log a workout or cardio). Gym is the default place; the
  * place pill changes it for today only. A bell in the header holds the notices (a session left open
  * on an earlier day, the week suggested from the survey) instead of a card on the page. Then the
  * compact move card, muscle recovery, the 30-day tiles and calendar, the small cards and links. The
@@ -168,18 +167,22 @@ export default function TrainScreen() {
   const planLoading = weekLoading || gym.isLoading;
 
   const title = target ? displaySessionName(target.name) : names.templateSession(sample.templateSlug, sample.rotationIndex);
-  const dateLabel = t('plan.today', { weekday: formatWeekday(new Date(), language) });
   const program_ = program.data;
   const weekNo = plan.pick?.weekNo ?? 1;
-  const weekMeta = program_
-    ? t('calendar.weekMeta', { week: weekNo, total: program_.totalWeeks, split: t(`split.${program_.split}`) })
-    : null;
+  const progress = program_ ? programProgress(program_, today) : null;
+  // This week still follows the previous program (a new schedule starts on Monday).
+  const soon =
+    program_ && progress && progress.week < 1
+      ? t('calendar.weekSoon', { split: t(programNameKey(program_)), date: fmt.dm(progress.startsOn) })
+      : null;
   const nextDeload = program_?.sessions.find((s) => s.isDeload && s.weekNo >= weekNo)?.weekNo ?? null;
-  const programMeta = program_
-    ? `${t('plan.programMeta', { weeks: program_.totalWeeks, split: t(`split.${program_.split}`), week: weekNo })}${
-        nextDeload ? ` · ${t('plan.deloadAt', { week: nextDeload })}` : ''
-      }`
-    : null;
+  const weekMeta =
+    soon ??
+    (program_ && progress
+      ? `${t('calendar.weekMeta', { week: progress.week, total: progress.total, split: t(programNameKey(program_)) })}${
+          nextDeload ? ` · ${t('plan.deloadAt', { week: nextDeload - leadWeeks(program_) })}` : ''
+        }`
+      : null);
 
   const startSession = () =>
     void starter.start({
@@ -301,7 +304,7 @@ export default function TrainScreen() {
   ];
 
   // Today's session block inside today's day card (T1b).
-  const renderToday = () =>
+  const renderToday = ({ onEdit }: { onEdit?: () => void }) =>
     planLoading ? (
       <View style={{ gap: spacing.md }}>
         <SkeletonText variant="subheadline" width="60%" />
@@ -310,10 +313,8 @@ export default function TrainScreen() {
     ) : (
       <FadeIn>
         <TodayCard
-          bare
-          showTitle={isRestDay || !program_ || changedToday}
-          dateLabel={dateLabel}
-          title={title}
+          title={isRestDay || !program_ ? title : null}
+          startTime={planned?.startTime ?? null}
           kindLabel={t(`equipmentKind.${kind}`)}
           exercises={exercises.exercises}
           replacedCount={exercises.replaced.length}
@@ -326,10 +327,11 @@ export default function TrainScreen() {
           starting={starter.isPending}
           startDisabled={!!active || exercises.exercises.length === 0}
           onStart={startNow}
-          programMeta={programMeta}
+          hasProgram={!!program_}
           onPickTemplate={() => router.push('/workout/templates')}
           onChangePlace={() => setPlaceOpen(true)}
           onSwapToday={canSwapToday ? () => setSwapOpen(true) : undefined}
+          onEdit={onEdit}
           onChangeDay={() => router.push(`/workout/day-change?date=${today}` as Href)}
           onLogPast={() => router.push('/workout/log-past' as Href)}
           onLogCardio={() => router.push('/health/cardio-log')}
@@ -482,7 +484,7 @@ export default function TrainScreen() {
         onClose={() => setNoticesOpen(false)}
         stale={stale}
         schedule={scheduleNotice}
-        onOpenSchedule={() => router.push('/workout/schedule' as Href)}
+        onOpenSchedule={() => router.push('/workout/setup?step=2' as Href)}
       />
 
       <PlaceSheet
@@ -499,7 +501,7 @@ export default function TrainScreen() {
         onClose={() => setSwapOpen(false)}
         today={today}
         calendar={calendar}
-        exercises={planned ? exercises.exercises : []}
+        equipment={profile.equipment}
       />
 
       <MidnightPrompt

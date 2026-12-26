@@ -4,7 +4,7 @@
  * start time, or at the user's usual time with a dashed edge until one is set (purple; red once
  * missed). Rest days and sports go in the top row. Today is marked with a red line at the current
  * time. Tapping a finished session opens its summary, a missed one logs it, one still to come opens
- * the start-time sheet (L1f2). Which blocks: `../timeBlocks.ts`; grid maths: `../timeGrid.ts`.
+ * the day's details (WRK-40: this page is for viewing; times are set in Thiết lập lịch). Which blocks: `../timeBlocks.ts`; grid maths: `../timeGrid.ts`.
  */
 import { time, workout } from '@aurafit/core';
 import { router, type Href } from 'expo-router';
@@ -55,14 +55,15 @@ export function TimeSection({
   anchor,
   onAnchorChange,
   onSpanChange,
-  onOpenTime,
+  onOpenDay,
 }: {
   today: string;
   span: TimeSpan;
   anchor: string;
   onAnchorChange: (date: string) => void;
   onSpanChange: (span: TimeSpan) => void;
-  onOpenTime: (target: SessionTimeTarget) => void;
+  /** A session still to come: the day's details (view only, WRK-40). */
+  onOpenDay: (date: string) => void;
 }) {
   const labels = useDayLabels();
   const { t, f, names, sportTag } = labels;
@@ -127,7 +128,7 @@ export function TimeSection({
     if (b.workoutId) actions.onSummary(b.workoutId);
     else if (b.activity) router.push('/health/cardio' as Href);
     else if (b.state === 'missed') actions.onLogPast(b.date);
-    else if (b.sessionId) onOpenTime({ sessionId: b.sessionId, date: b.date });
+    else if (b.sessionId) onOpenDay(b.date);
   };
   const hasEstimated = blocks.some((b) => b.estimated);
   const isLoading = calendar.isLoading || past.isLoading || cardio.isLoading;
@@ -271,7 +272,7 @@ export function TimeSection({
                     accessibilityLabel={t('scheduleTime.untimedA11y', { day: labels.dayLabel(date), name: noTimeName })}
                     onPress={() => {
                       haptics.selection();
-                      onOpenTime({ sessionId: noTime.id, date });
+                      onOpenDay(date);
                     }}
                     style={({ pressed }) => [
                       styles.tag,
@@ -401,17 +402,15 @@ function useNowMinutes(): number {
 }
 
 /**
- * Floating glass bar of Lịch giờ (L1e): the 1 ngày / 3 ngày / Tuần menu and "+" (change a day:
- * session, rest or sport – L1d). Render it outside the scroll view so it floats over the page.
+ * Floating glass bar of Lịch giờ (L1e): the 1 ngày / 3 ngày / Tuần / Tháng menu. Render it outside
+ * the scroll view so it floats over the page.
  */
 export function TimeViewBar({
   span,
   onSpanChange,
-  onAdd,
 }: {
   span: TimeSpan;
   onSpanChange: (span: TimeSpan) => void;
-  onAdd: () => void;
 }) {
   const { t } = useDayLabels();
   const { colors } = useTheme();
@@ -469,9 +468,6 @@ export function TimeViewBar({
           }}
           style={styles.barBtn}>
           <SymbolIcon name="calendar" size={22} color="label" />
-        </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('scheduleTime.add')} onPress={onAdd} style={styles.barBtn}>
-          <SymbolIcon name="plus" size={22} color="label" />
         </Pressable>
       </GlassSurface>
     </>

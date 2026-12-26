@@ -196,6 +196,12 @@ describe('resolveCalendar – instead (WRK-36, skip it this week)', () => {
     expect(d.session?.isDeload).toBe(true);
   });
 
+  it('keeps the picked session when the first week still follows the previous program (WRK-40)', () => {
+    const lead = { ...PROGRAM, sessions: PROGRAM.sessions.map((s) => (s.weekNo === 1 ? { ...s, rotationIndex: null } : { ...s, rotationIndex: 0 })) };
+    const days = resolveCalendar(base({ program: lead, overrides: [instead('2026-11-26', 'w2-5')] }));
+    expect(days.find((x) => x.date === '2026-11-26')!.session?.id).toBe('w2-5');
+  });
+
   it('works on a rest day too: the copy is added, nothing else moves', () => {
     const n = names(base({ overrides: [instead('2026-11-28', 'w1-1')] }));
     expect(n['2026-11-28']).toBe('Upper1');

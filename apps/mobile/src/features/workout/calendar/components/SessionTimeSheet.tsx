@@ -15,13 +15,13 @@ import { BottomSheet, Button, Chip, GlassButton, SegmentedControl, SymbolIcon, T
 
 import { todayLocal, useActiveProgram, useCanSync, useSaveSessionTime, type ActiveProgram, type PlanSession } from '../../api';
 import { sessionDate, slotOfSession, timeTargets, type TimeScope } from '../../schedule';
-import { displaySessionName, splitTag } from '../../split';
+import { SPLIT_NAME, displaySessionName, splitTag } from '../../split';
 import { clockToMin, minToClock } from '../timeGrid';
 import { useDayLabels } from '../useDayLabels';
 import type { SessionTimeTarget } from './TimeSection';
 
 /** Common start times (board L1f2): 06:00, 17:00, 17:30, 18:00, 18:30, 19:00. */
-const COMMON_TIMES = [360, 1020, 1050, 1080, 1110, 1140] as const;
+export const COMMON_TIMES = [360, 1020, 1050, 1080, 1110, 1140] as const;
 const DEFAULT_START = 18 * 60;
 export const REMIND_BEFORE_MIN = 30;
 const MAX_MUSCLES = 3;
@@ -69,7 +69,7 @@ export function SessionTimeSheet({
 
 function sessionTitle(t: ReturnType<typeof useDayLabels>['t'], p: ActiveProgram, s: PlanSession) {
   const tag = splitTag(s, p.split);
-  return tag ? t(`calendar.tag.${tag}`) : displaySessionName(s.name);
+  return tag ? SPLIT_NAME[tag] : displaySessionName(s.name);
 }
 
 function SheetBody({

@@ -385,7 +385,6 @@
   "plan": {
     "where": "Hôm nay bạn tập ở đâu?",
     "gear": "Kho dụng cụ",
-    "today": "Hôm nay · {{weekday}}",
     "readiness": "Readiness",
     "readinessA11y": "Mức sẵn sàng {{score}} trên 100",
     "readinessNone": "Readiness –",
@@ -403,7 +402,6 @@
     "noProgramBody": "Chọn một giáo án mẫu để app lên lịch và tự gợi ý tạ cho từng set.",
     "pickTemplate": "Chọn giáo án",
     "quickStart": "Tập nhanh buổi mẫu",
-    "programMeta": "Lộ trình {{weeks}} tuần · {{split}} · tuần {{week}}",
     "deloadAt": "giảm tải tuần {{week}}",
     "deloadNow": "Tuần giảm tải",
     "week": "Tuần này",
@@ -1979,7 +1977,10 @@
       "minutes": "~{{value}} phút",
       "exercises_other": "{{count}} bài",
       "placeA11y": "Nơi tập hôm nay: {{place}}. Chạm để đổi riêng hôm nay",
-      "changeDay": "Đổi ngày"
+      "moreDay": "Dời buổi, nghỉ hoặc tập môn khác",
+      "swap": "Đổi buổi",
+      "edit": "Sửa bài",
+      "more": "Khác"
     },
     "tile": {
       "workouts": "ngày có tập",
@@ -2194,7 +2195,13 @@
       "done": "Xong",
       "push": "Push",
       "pull": "Pull",
-      "legs": "Legs"
+      "legs": "Legs",
+      "chest": "Chest",
+      "back": "Back",
+      "shoulders": "Delts",
+      "arms": "Arms",
+      "glutes": "Glutes",
+      "core": "Core"
     },
     "sport": {
       "football": "Bóng đá",
@@ -2232,7 +2239,6 @@
     },
     "badge": {
       "today": "Hôm nay",
-      "upcoming": "Sắp tới",
       "done": "Đã xong",
       "missed": "Lỡ",
       "changed": "Đã đổi",
@@ -2259,7 +2265,6 @@
       "restPast": "Đi bộ nhẹ 20–30 phút nếu muốn."
     },
     "actions": {
-      "change": "Đổi lịch",
       "changeDay": "Đổi lịch ngày này",
       "edit": "Sửa",
       "undo": "Hoàn tác",
@@ -2302,7 +2307,8 @@
       "missed": "Buổi lỡ",
       "a11y": "{{month}}: đã tập {{done}} trên {{total}} buổi tạ, {{sport}} buổi thể thao, lỡ {{missed}} buổi"
     },
-    "scheduleButton": "Lịch tập"
+    "scheduleButton": "Lịch tập",
+    "weekSoon": "Tuần này theo lịch cũ · {{split}} từ {{date}}"
   },
   "dayChange": {
     "title": "Đổi lịch {{day}}",
@@ -2420,9 +2426,7 @@
   "schedule": {
     "title": "Lịch tập",
     "intro": "Bài cố định cho từng buổi. Hôm có buổi, trang Tập lấy đúng các bài này.",
-    "program": "Giáo án",
     "programRow": "{{total}} tuần · đang ở tuần {{week}}",
-    "changeProgram": "Đổi giáo án",
     "week": "Trong tuần",
     "weekFooter": "Sửa một ngày sẽ áp dụng cho ngày đó ở các tuần tới. Tuần giảm tải tự giảm số hiệp.",
     "rotation": "Các buổi xoay vòng",
@@ -2472,7 +2476,7 @@
     "weekRange": "Tuần {{from}} – {{to}}",
     "prevWeek": "Tuần trước",
     "nextWeek": "Tuần sau",
-    "weekHint": "Chạm một ngày để đổi buổi (ví dụ Legs thành Upper), cho nghỉ, dời sang ngày khác hoặc sửa bài và mức tạ.",
+    "weekHint": "Chạm một ngày để xem bài, số hiệp và mức tạ.",
     "sportSub": "{{minutes}} phút",
     "programSpan": "Giáo án từ {{from}} đến {{to}}.",
     "defaults": {
@@ -2481,27 +2485,15 @@
       "missed": "Cách xếp khi lỡ buổi"
     },
     "suggest": {
-      "title": "Gợi ý theo ngày bạn chọn khi khảo sát",
-      "titleEdited": "Gợi ý theo ngày bạn chọn",
-      "body_other": "Bạn tập {{days}} ({{count}} buổi/tuần). AuraFit xếp {{plan}}, nghỉ {{rest}}, để mỗi nhóm cơ được tập 2 lần mỗi tuần.",
-      "noDays": "Chưa có ngày tập từ khảo sát: đang gợi ý 3 buổi T2, T4, T6.",
       "dropped": "Cần ít nhất một ngày nghỉ: {{days}} để nghỉ.",
       "added": "Một buổi một tuần thì mỗi nhóm cơ chỉ tập 1 lần: AuraFit thêm {{days}}.",
       "pickDays": "Chọn ngày tập",
-      "changeDays": "Đổi ngày tập",
-      "doneDays": "Xong",
-      "suggested": "Lịch gợi ý",
-      "yourWeek": "Lịch tuần của bạn",
-      "current": "Lịch hiện tại",
-      "restSub": "Ngày hồi phục",
       "meta_other": "{{count}} bài\n~{{minutes}} phút",
       "use": "Dùng lịch này",
-      "useNote": "Lịch gợi ý, chưa lưu. Sau khi dùng vẫn sửa được bất cứ lúc nào.",
       "replaceTitle": "Thay lịch hiện tại?",
       "replaceBody": "Giáo án mới bắt đầu lại từ tuần 1 trên các ngày đã chọn. Các buổi đã tập vẫn được giữ.",
       "replace": "Dùng lịch mới",
-      "keep": "Giữ lịch cũ",
-      "titleDefault": "Lịch gợi ý để bắt đầu"
+      "keep": "Giữ lịch cũ"
     },
     "edit": {
       "title": "Đổi buổi",
@@ -2515,7 +2507,13 @@
         "lower": "Thân dưới",
         "full": "Toàn thân",
         "cardio": "Chạy, đạp xe, môn khác",
-        "rest": "Hồi phục"
+        "rest": "Hồi phục",
+        "chest": "Ngực · tay sau",
+        "back": "Xô · lưng giữa · vai sau",
+        "shoulders": "Vai trước · giữa · sau",
+        "arms": "Tay trước · tay sau · cẳng tay",
+        "glutes": "Mông · đùi",
+        "core": "Bụng · lưng dưới"
       },
       "noteSame": "Buổi gốc của ngày này.",
       "noteRestDay": "Ngày nghỉ theo lịch.",
@@ -2569,10 +2567,11 @@
       "doneNote": "Buổi đã tập giữ nguyên thứ tự đã ghi.",
       "cta_other": "Lưu cho {{count}} buổi {{name}}",
       "keepEditing": "Tiếp tục sửa"
-    }
+    },
+    "dayView": "Chi tiết buổi",
+    "programSoon": "{{total}} tuần · bắt đầu {{date}}"
   },
   "swapToday": {
-    "entry": "Đổi buổi hôm nay",
     "title": "Đổi buổi hôm nay",
     "planned": "{{day}} · theo lịch: {{session}}",
     "targets": "Hôm nay tập",
@@ -2604,7 +2603,8 @@
     "keep": "Giữ {{session}}",
     "keepRest": "Giữ ngày nghỉ",
     "saved": "Đã đổi buổi hôm nay. Bấm Hoàn tác ở thẻ hôm nay để trả lại.",
-    "error": "Chưa đổi được. Thử lại sau."
+    "error": "Chưa đổi được. Thử lại sau.",
+    "noteInstead": "Tập {{target}} thay cho {{session}}."
   },
   "scheduleTime": {
     "view": "Lịch giờ",
@@ -2616,7 +2616,7 @@
     },
     "spanMenu": "Đổi khoảng thời gian hiển thị",
     "spanMenuTitle": "Khoảng thời gian",
-    "tapHint": "Chạm buổi đã tập để xem lại, buổi đã lỡ để ghi bù, buổi chưa tập để đặt giờ",
+    "tapHint": "Chạm buổi đã tập để xem lại, buổi đã lỡ để ghi bù, buổi chưa tập để xem bài",
     "monthHint": "Chạm một ngày để xem cả tuần đó",
     "state": {
       "done": "Đã tập",
@@ -2627,7 +2627,6 @@
     "today": "Về hôm nay, {{date}}",
     "prev": "Những ngày trước",
     "next": "Những ngày sau",
-    "add": "Thêm buổi hoặc môn thể thao",
     "noProgram": "Chưa có giáo án. Chọn giáo án để xếp giờ tập.",
     "blockA11y": "{{day}}, {{name}}, {{from}} đến {{to}}",
     "untimedA11y": "{{day}}, {{name}}, chưa đặt giờ. Chạm để đặt giờ",
@@ -2667,5 +2666,148 @@
     "rangeNote": "Khoảng rep {{min}}–{{max}}",
     "restHint": "{{time}} · cuộn phút và giây",
     "loadPerTick": "Mỗi nấc {{step}}."
+  },
+  "setup": {
+    "title": "Thiết lập lịch tập",
+    "open": "Thiết lập",
+    "empty": {
+      "title": "Chưa có lịch tập",
+      "body": "Soạn bài và mức tạ cho từng buổi, chọn ngày và giờ tập, rồi xem lịch hoàn chỉnh trước khi dùng."
+    },
+    "steps": {
+      "1": "Buổi tập",
+      "2": "Xếp lịch",
+      "3": "Kết quả"
+    },
+    "stepA11y": "Bước {{n}} trên 3: {{name}}",
+    "next": {
+      "1": "Tiếp: xếp lịch",
+      "2": "Tiếp: xem kết quả"
+    },
+    "back": "Quay lại",
+    "draftNote": "Bản nháp tự lưu trên máy này. Lịch đang dùng chưa đổi.",
+    "useNote": "Lịch đang dùng chỉ đổi khi bạn bấm Dùng lịch này.",
+    "sessions": {
+      "intro": "Chọn bài và mức tạ cố định cho từng buổi. Hôm tập, app lấy đúng các bài và mức tạ này.",
+      "meta_other": "{{count}} bài · ~{{minutes}} phút",
+      "empty": "Chưa có bài",
+      "loadsDone": "Đã đặt đủ tạ",
+      "loadsMissing_other": "{{count}} bài chưa đặt tạ",
+      "openHint": "Mở để sửa bài và mức tạ",
+      "origin": {
+        "edited": "Bạn vừa sửa",
+        "program": "Đang dùng",
+        "suggested": "AuraFit gợi ý"
+      },
+      "fill": "Điền mức tạ lần tập gần nhất",
+      "fillNote_other": "Điền được {{count}} bài bạn đã tập trong {{days}} ngày qua. Mức tạ đã đặt được giữ nguyên.",
+      "gaps": "Nên thêm: {{muscles}}"
+    },
+    "session": {
+      "loadNote_other": "{{count}} bài chưa đặt tạ. Chạm một bài để đặt số hiệp, số lần và mức tạ.",
+      "loadDone": "Mức tạ này tự điền vào mọi hiệp khi bạn tập.",
+      "reset": "Bỏ các thay đổi",
+      "resetSub": "Về lại danh sách trước khi sửa"
+    },
+    "past": {
+      "title": "Lấy bài từ buổi đã tập",
+      "note": "Lấy các bài, số hiệp và mức tạ bạn dùng nhiều nhất trong buổi đó cho {{name}}.",
+      "similar": "Cùng nhóm cơ",
+      "others": "Buổi khác",
+      "count_other": "{{count}} bài",
+      "empty": "Chưa có buổi nào trong 35 ngày qua.",
+      "replaceTitle": "Thay danh sách {{name}}?",
+      "replaceBody_other": "{{count}} bài đang có sẽ được thay bằng các bài của buổi đã chọn.",
+      "replace": "Thay"
+    },
+    "week": {
+      "title": "Lịch tuần của bạn",
+      "hint": "Chạm một ngày để đổi buổi, cho nghỉ hoặc đặt giờ riêng.",
+      "dayHint": "Mở để đổi buổi hoặc giờ",
+      "unplaced": "{{names}} chưa có trong tuần. Chạm một ngày rồi chọn buổi này."
+    },
+    "clash": {
+      "replace": "{{weekday}} có {{sport}}: buổi {{name}} hôm đó được thay bằng môn này.",
+      "shift": "{{weekday}} có {{sport}}: buổi {{name}} lùi sang ngày tập kế tiếp.",
+      "lighter": "{{weekday}} có {{sport}}: buổi {{name}} tập nhẹ hơn.",
+      "keep": "{{weekday}} vừa có {{sport}} vừa tập {{name}}."
+    },
+    "days": {
+      "title": "1. Ngày tập",
+      "fromSurvey": "Theo ngày bạn chọn khi khảo sát.",
+      "survey": "Khi khảo sát bạn chọn {{days}}.",
+      "noSurvey": "Chưa có ngày tập từ khảo sát. Chọn các ngày bạn tập được.",
+      "useSurvey": "Dùng ngày khảo sát"
+    },
+    "program": {
+      "title": "2. Giáo án",
+      "own": "Giáo án của bạn",
+      "ownSub": "Bài và mức tạ ở bước 1: {{sessions}}",
+      "ownEmpty": "Soạn bài ở bước 1 trước",
+      "suggested": "AuraFit gợi ý",
+      "suggestedSub": "{{name}}: {{sessions}}. Bài do AuraFit chọn, giữ mức tạ bạn đã đặt cho bài trùng.",
+      "templates": "Xem các giáo án khác"
+    },
+    "time": {
+      "section": "3. Giờ tập và lịch cố định",
+      "title": "Khung giờ tập",
+      "range": "{{from}} – {{to}}",
+      "length": "Thời lượng tối đa",
+      "minutes": "{{minutes}}'",
+      "longest": "Buổi dài nhất: {{name}}, khoảng {{minutes}} phút.",
+      "noRemind": "Không nhắc",
+      "apply": "Áp dụng cho mọi ngày tập",
+      "applyNote": "Đặt giờ riêng cho một ngày bằng cách chạm ngày đó trên lịch tuần."
+    },
+    "day": {
+      "session": "Buổi của ngày này",
+      "lastDay": "Cần ít nhất một ngày tập",
+      "train": "Ngày tập",
+      "suggested": "AuraFit xếp {{name}}",
+      "suggestedNote": "AuraFit tự xếp buổi theo số ngày tập. Muốn tự chọn buổi, dùng Giáo án của bạn.",
+      "ownTime": "Giờ riêng cho ngày này",
+      "commonTime": "Theo giờ chung {{time}}"
+    },
+    "result": {
+      "span_other": "{{count}} buổi mỗi tuần · {{weeks}} tuần · {{from}} – {{to}}",
+      "deload": "Tuần {{weeks}} giảm tải",
+      "checks": "Nên xem lại",
+      "empty": "{{names}} chưa có bài",
+      "emptySub": "Thêm bài ở bước 1 để dùng được lịch",
+      "noLoadSub": "Vẫn dùng được. Khi tập, app gợi ý mức tạ.",
+      "long": "{{names}} dài khoảng {{minutes}} phút",
+      "longSub": "Quá khung {{minutes}} phút: bớt bài hoặc nới khung giờ",
+      "all": "Cả lịch",
+      "gridHint": "Ô viền đứt là tuần giảm tải. Chạm một ngày để xem bài."
+    },
+    "add": {
+      "title": "Thêm loại buổi",
+      "sub": "Full Body, Chest, Back, Shoulders…",
+      "note": "AuraFit soạn sẵn bài theo dụng cụ ở nơi bạn tập. Bạn đổi bài và đặt mức tạ sau.",
+      "remove": "Bỏ buổi {{name}}",
+      "removeTitle": "Bỏ buổi {{name}}?",
+      "removeBody": "Bài và mức tạ bạn soạn cho buổi này sẽ mất. Ngày đang xếp buổi này về buổi mặc định.",
+      "removeConfirm": "Bỏ buổi"
+    },
+    "suggest": {
+      "title": "Gợi ý thêm",
+      "missing": "{{name}} còn thiếu: {{muscles}}",
+      "complete": "{{name}} đã đủ các nhóm cơ chính. Thêm nếu bạn muốn tập kỹ hơn.",
+      "add": "Thêm {{name}}",
+      "addGaps_other": "Thêm cả {{count}} bài còn thiếu"
+    },
+    "start": {
+      "title": "4. Bắt đầu từ",
+      "from": "Áp dụng từ {{date}}",
+      "todayShort": "hôm nay",
+      "nextWeek": "Tuần sau, {{date}}",
+      "nextWeekSub": "Tuần này vẫn tập theo lịch đang dùng.",
+      "nextWeekEmpty": "Tuần này chưa có buổi nào.",
+      "today": "Hôm nay, {{date}}",
+      "todaySub": "Các buổi còn lại của lịch cũ trong tuần này được thay ngay.",
+      "todayEmpty": "Tuần 1 tính từ hôm nay.",
+      "keep": "Tuần này vẫn tập theo lịch đang dùng.",
+      "replaceBody": "Tuần này vẫn theo lịch cũ. Lịch mới bắt đầu từ tuần 1 vào {{date}}. Các buổi đã tập vẫn được giữ."
+    }
   }
 }

@@ -390,7 +390,6 @@
   "plan": {
     "where": "Where are you training today?",
     "gear": "Equipment",
-    "today": "Today · {{weekday}}",
     "readiness": "Readiness",
     "readinessA11y": "Readiness {{score}} out of 100",
     "readinessNone": "Readiness –",
@@ -408,7 +407,6 @@
     "noProgramBody": "Pick a template so the app can schedule sessions and suggest loads for every set.",
     "pickTemplate": "Choose a program",
     "quickStart": "Quick sample session",
-    "programMeta": "{{weeks}}-week plan · {{split}} · week {{week}}",
     "deloadAt": "deload in week {{week}}",
     "deloadNow": "Deload week",
     "week": "This week",
@@ -1995,7 +1993,10 @@
       "exercises_one": "{{count}} exercise",
       "exercises_other": "{{count}} exercises",
       "placeA11y": "Training place today: {{place}}. Tap to change it for today only",
-      "changeDay": "Change day"
+      "moreDay": "Move, rest or another sport",
+      "swap": "Change session",
+      "edit": "Edit exercises",
+      "more": "More"
     },
     "tile": {
       "workouts": "days trained",
@@ -2218,7 +2219,13 @@
       "done": "Done",
       "push": "Push",
       "pull": "Pull",
-      "legs": "Legs"
+      "legs": "Legs",
+      "chest": "Chest",
+      "back": "Back",
+      "shoulders": "Delts",
+      "arms": "Arms",
+      "glutes": "Glutes",
+      "core": "Core"
     },
     "sport": {
       "football": "Football",
@@ -2256,7 +2263,6 @@
     },
     "badge": {
       "today": "Today",
-      "upcoming": "Upcoming",
       "done": "Done",
       "missed": "Missed",
       "changed": "Changed",
@@ -2283,7 +2289,6 @@
       "restPast": "A light 20–30 minute walk if you like."
     },
     "actions": {
-      "change": "Change",
       "changeDay": "Change this day",
       "edit": "Edit",
       "undo": "Undo",
@@ -2326,7 +2331,8 @@
       "missed": "Missed",
       "a11y": "{{month}}: {{done}} of {{total}} lifting sessions done, {{sport}} sport sessions, {{missed}} missed"
     },
-    "scheduleButton": "Schedule"
+    "scheduleButton": "Schedule",
+    "weekSoon": "Old schedule this week · {{split}} from {{date}}"
   },
   "dayChange": {
     "title": "Change {{day}}",
@@ -2447,9 +2453,7 @@
   "schedule": {
     "title": "Training schedule",
     "intro": "Fixed exercises for each session. On a training day the Train tab uses exactly these.",
-    "program": "Program",
     "programRow": "{{total}} weeks · now in week {{week}}",
-    "changeProgram": "Change program",
     "week": "This week",
     "weekFooter": "Editing a day changes that day in the coming weeks. Deload weeks halve the sets.",
     "rotation": "Rotation sessions",
@@ -2499,7 +2503,7 @@
     "weekRange": "Week {{from}} – {{to}}",
     "prevWeek": "Previous week",
     "nextWeek": "Next week",
-    "weekHint": "Tap a day to change its session (e.g. Legs to Upper), rest, move it to another day or edit exercises and loads.",
+    "weekHint": "Tap a day to see its exercises, sets and loads.",
     "sportSub": "{{minutes}} min",
     "programSpan": "Program from {{from}} to {{to}}.",
     "defaults": {
@@ -2508,29 +2512,16 @@
       "missed": "When a session is missed"
     },
     "suggest": {
-      "title": "Suggested from the days you chose in the survey",
-      "titleEdited": "Suggested from the days you chose",
-      "body_one": "You train {{days}} ({{count}} day a week). AuraFit lays {{plan}}, rest {{rest}}.",
-      "body_other": "You train {{days}} ({{count}} days a week). AuraFit lays {{plan}}, rest {{rest}}, so every muscle is trained twice a week.",
-      "noDays": "No training days from the survey yet: suggesting 3 days, Mon, Wed, Fri.",
       "dropped": "You need at least one rest day: {{days}} is a rest day.",
       "added": "With one session a week each muscle is trained once: AuraFit adds {{days}}.",
       "pickDays": "Pick training days",
-      "changeDays": "Change days",
-      "doneDays": "Done",
-      "suggested": "Suggested schedule",
-      "yourWeek": "Your week",
-      "current": "Current schedule",
-      "restSub": "Recovery day",
       "meta_one": "{{count}} exercise\n~{{minutes}} min",
       "meta_other": "{{count}} exercises\n~{{minutes}} min",
       "use": "Use this schedule",
-      "useNote": "Suggested, not saved yet. You can change it any time after.",
       "replaceTitle": "Replace your current schedule?",
       "replaceBody": "The new program starts again at week 1 on the chosen days. Sessions you trained are kept.",
       "replace": "Use the new one",
-      "keep": "Keep the old one",
-      "titleDefault": "A schedule to start with"
+      "keep": "Keep the old one"
     },
     "edit": {
       "title": "Change session",
@@ -2544,7 +2535,13 @@
         "lower": "Lower body",
         "full": "Full body",
         "cardio": "Run, ride, another sport",
-        "rest": "Recovery"
+        "rest": "Recovery",
+        "chest": "Chest · triceps",
+        "back": "Lats · mid back · rear delts",
+        "shoulders": "Front · side · rear delts",
+        "arms": "Biceps · triceps · forearms",
+        "glutes": "Glutes · thighs",
+        "core": "Abs · lower back"
       },
       "noteSame": "This day's planned session.",
       "noteRestDay": "A rest day in the plan.",
@@ -2602,10 +2599,11 @@
       "cta_one": "Save for {{count}} {{name}} session",
       "cta_other": "Save for {{count}} {{name}} sessions",
       "keepEditing": "Keep editing"
-    }
+    },
+    "dayView": "Day details",
+    "programSoon": "{{total}} weeks · starts {{date}}"
   },
   "swapToday": {
-    "entry": "Change today's session",
     "title": "Change today's session",
     "planned": "{{day}} · planned: {{session}}",
     "targets": "Train today",
@@ -2637,7 +2635,8 @@
     "keep": "Keep {{session}}",
     "keepRest": "Keep the rest day",
     "saved": "Today's session changed. Tap Undo on today's card to change it back.",
-    "error": "Couldn't change it. Try again later."
+    "error": "Couldn't change it. Try again later.",
+    "noteInstead": "{{target}} in place of {{session}}."
   },
   "scheduleTime": {
     "view": "Times",
@@ -2649,7 +2648,7 @@
     },
     "spanMenu": "Change the period shown",
     "spanMenuTitle": "Period shown",
-    "tapHint": "Tap a finished session to review it, a missed one to log it, one to come to set its time",
+    "tapHint": "Tap a finished workout to review it, a missed one to log it, an upcoming one to see its exercises",
     "monthHint": "Tap a day to see its week",
     "state": {
       "done": "Done",
@@ -2660,7 +2659,6 @@
     "today": "Back to today, {{date}}",
     "prev": "Earlier days",
     "next": "Later days",
-    "add": "Add a session or sport",
     "noProgram": "No program yet. Pick one to plan your training times.",
     "blockA11y": "{{day}}, {{name}}, {{from}} to {{to}}",
     "untimedA11y": "{{day}}, {{name}}, no time set. Tap to set the time",
@@ -2702,5 +2700,156 @@
     "rangeNote": "Rep range {{min}}–{{max}}",
     "restHint": "{{time}} · scroll minutes and seconds",
     "loadPerTick": "Each tick {{step}}."
+  },
+  "setup": {
+    "title": "Set up schedule",
+    "open": "Set up",
+    "empty": {
+      "title": "No schedule yet",
+      "body": "Choose the exercises and loads of each session, pick your days and time, then see the full schedule before you use it."
+    },
+    "steps": {
+      "1": "Sessions",
+      "2": "Schedule",
+      "3": "Result"
+    },
+    "stepA11y": "Step {{n}} of 3: {{name}}",
+    "next": {
+      "1": "Next: schedule",
+      "2": "Next: result"
+    },
+    "back": "Back",
+    "draftNote": "The draft is saved on this device. Your current schedule has not changed.",
+    "useNote": "Your current schedule changes only when you tap Use this schedule.",
+    "sessions": {
+      "intro": "Choose the exercises and fixed loads of each session. On the day, the app uses exactly these.",
+      "meta_one": "{{count}} exercise · ~{{minutes}} min",
+      "meta_other": "{{count}} exercises · ~{{minutes}} min",
+      "empty": "No exercises yet",
+      "loadsDone": "All loads set",
+      "loadsMissing_one": "{{count}} exercise without a load",
+      "loadsMissing_other": "{{count}} exercises without a load",
+      "openHint": "Opens the exercises and loads",
+      "origin": {
+        "edited": "Edited",
+        "program": "In use",
+        "suggested": "AuraFit suggestion"
+      },
+      "fill": "Fill in your last loads",
+      "fillNote_one": "Fills {{count}} exercise you trained in the last {{days}} days. Loads already set are kept.",
+      "fillNote_other": "Fills {{count}} exercises you trained in the last {{days}} days. Loads already set are kept.",
+      "gaps": "Worth adding: {{muscles}}"
+    },
+    "session": {
+      "loadNote_one": "{{count}} exercise has no load. Tap an exercise to set its sets, reps and load.",
+      "loadNote_other": "{{count}} exercises have no load. Tap an exercise to set its sets, reps and load.",
+      "loadDone": "These loads fill in every set when you train.",
+      "reset": "Discard changes",
+      "resetSub": "Back to the list before your edits"
+    },
+    "past": {
+      "title": "Copy from a past workout",
+      "note": "Copies the exercises, sets and most used loads of that workout into {{name}}.",
+      "similar": "Same muscles",
+      "others": "Other workouts",
+      "count_one": "{{count}} exercise",
+      "count_other": "{{count}} exercises",
+      "empty": "No workouts in the last 35 days.",
+      "replaceTitle": "Replace the {{name}} list?",
+      "replaceBody_one": "Its {{count}} exercise is replaced by the workout you picked.",
+      "replaceBody_other": "Its {{count}} exercises are replaced by the workout you picked.",
+      "replace": "Replace"
+    },
+    "week": {
+      "title": "Your week",
+      "hint": "Tap a day to change its session, rest or set its own time.",
+      "dayHint": "Opens the session and time of this day",
+      "unplaced": "{{names}}: not in the week yet. Tap a day and pick it."
+    },
+    "clash": {
+      "replace": "{{weekday}} has {{sport}}: it replaces the {{name}} session.",
+      "shift": "{{weekday}} has {{sport}}: {{name}} moves to the next training day.",
+      "lighter": "{{weekday}} has {{sport}}: {{name}} is lighter.",
+      "keep": "{{weekday}} has both {{sport}} and {{name}}."
+    },
+    "days": {
+      "title": "1. Training days",
+      "fromSurvey": "The days you chose in the survey.",
+      "survey": "In the survey you chose {{days}}.",
+      "noSurvey": "No training days from the survey. Pick the days you can train.",
+      "useSurvey": "Use survey days"
+    },
+    "program": {
+      "title": "2. Program",
+      "own": "Your program",
+      "ownSub": "Exercises and loads from step 1: {{sessions}}",
+      "ownEmpty": "Add exercises in step 1 first",
+      "suggested": "AuraFit suggestion",
+      "suggestedSub": "{{name}}: {{sessions}}. AuraFit picks the exercises and keeps your loads where they match.",
+      "templates": "See other programs"
+    },
+    "time": {
+      "section": "3. Time and fixed activities",
+      "title": "Training window",
+      "range": "{{from}} – {{to}}",
+      "length": "Longest session",
+      "minutes": "{{minutes}}'",
+      "longest": "Longest session: {{name}}, about {{minutes}} min.",
+      "noRemind": "No reminder",
+      "apply": "Use for every training day",
+      "applyNote": "To set another time for one day, tap that day in the week."
+    },
+    "day": {
+      "session": "Session of this day",
+      "lastDay": "At least one training day is needed",
+      "train": "Training day",
+      "suggested": "AuraFit plans {{name}}",
+      "suggestedNote": "AuraFit lays out the sessions by the number of days. To choose them yourself, use Your program.",
+      "ownTime": "Own time for this day",
+      "commonTime": "Common time {{time}}"
+    },
+    "result": {
+      "span_one": "{{count}} session a week · {{weeks}} weeks · {{from}} – {{to}}",
+      "span_other": "{{count}} sessions a week · {{weeks}} weeks · {{from}} – {{to}}",
+      "deload": "Week {{weeks}} is a deload",
+      "checks": "Worth a look",
+      "empty": "{{names}} has no exercises",
+      "emptySub": "Add exercises in step 1 to use the schedule",
+      "noLoadSub": "You can still use it. The app suggests a load when you train.",
+      "long": "{{names}} takes about {{minutes}} min",
+      "longSub": "Over the {{minutes}} min window: remove exercises or widen it",
+      "all": "Whole block",
+      "gridHint": "Dashed days are deload weeks. Tap a day to see its exercises."
+    },
+    "add": {
+      "title": "Add a session type",
+      "sub": "Full Body, Chest, Back, Shoulders…",
+      "note": "AuraFit fills it with exercises for the equipment where you train. Change them and set loads after.",
+      "remove": "Remove {{name}}",
+      "removeTitle": "Remove {{name}}?",
+      "removeBody": "The exercises and loads you set for this session will be lost. Days that use it go back to the default session.",
+      "removeConfirm": "Remove"
+    },
+    "suggest": {
+      "title": "Suggestions",
+      "missing": "{{name}} still needs: {{muscles}}",
+      "complete": "{{name}} covers its main muscles. Add more if you want extra work.",
+      "add": "Add {{name}}",
+      "addGaps_one": "Add the {{count}} missing exercise",
+      "addGaps_other": "Add the {{count}} missing exercises"
+    },
+    "start": {
+      "title": "4. Start",
+      "from": "Applies from {{date}}",
+      "todayShort": "today",
+      "nextWeek": "Next week, {{date}}",
+      "nextWeekSub": "This week keeps your current schedule.",
+      "nextWeekEmpty": "This week has no sessions.",
+      "today": "Today, {{date}}",
+      "todaySub": "The rest of this week's old sessions are replaced right away.",
+      "todayEmpty": "Week 1 counts from today.",
+      "keep": "This week keeps your current schedule.",
+      "replaceBody": "This week keeps the old schedule. The new one starts from week 1 on {{date}}. Finished workouts are kept."
+    }
   }
 }

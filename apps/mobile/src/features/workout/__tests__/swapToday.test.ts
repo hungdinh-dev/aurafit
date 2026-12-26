@@ -82,6 +82,46 @@ describe('swapTargets (T1f)', () => {
   });
 });
 
+describe('sessions taken from the program (WRK-36)', () => {
+  const s = (id: string, name: string, weekNo: number, dayOfWeek: number, rotationIndex: number | null): workout.CalendarSession => ({
+    id, name, weekNo, dayOfWeek, rotationIndex, isDeload: false, focus: 'upper',
+  });
+  const own = (weekNo: number) =>
+    ['Push', 'Pull', 'Legs', 'Upper', 'Lower'].map((n, i) => s(`${n}${weekNo}`, n, weekNo, [1, 2, 3, 5, 6][i]!, i));
+  const SATURDAY = '2026-12-26';
+  const keys = (sessions: workout.CalendarSession[], weekNo: number, rotation = false) =>
+    swapTargets({ today: SATURDAY, week: week(), rotation, program: { sessions, weekNo } }).map((t) => t.key);
+
+  it('on the last session of the week every other session can still be picked', () => {
+    expect(keys([...own(1), ...own(2)], 1)).toEqual(['program:Push1', 'program:Pull1', 'program:Legs1', 'program:Upper1', 'cardio', 'rest']);
+  });
+
+  it('a first week of the previous program is left out: the exercises set by the user count', () => {
+    const lead = [s('old-lower', 'Lower', 1, 6, null), s('old-upper', 'Upper', 1, 5, null)];
+    expect(keys([...lead, ...own(2), ...own(3)], 1)).toEqual(['program:Push2', 'program:Pull2', 'program:Legs2', 'program:Upper2', 'cardio', 'rest']);
+  });
+
+  it('takes the nearest copy, and lists no session twice', () => {
+    expect(keys([...own(1), ...own(2).slice(0, 1), ...own(3)], 2)).toContain('program:Upper3');
+    const monday = swapTargets({ today: TODAY, week: week(), rotation: false, program: { sessions: own(1), weekNo: 1 } });
+    expect(monday.filter((t) => t.date === null && t.pick === 'session')).toEqual([]);
+  });
+
+  it('rotation programs keep the sessions of the week only', () => {
+    expect(keys(own(1), 1, true)).toEqual(['cardio', 'rest']);
+  });
+
+  it('is trained in place of today’s session, or added on a rest day', () => {
+    const upper = swapTargets({ today: SATURDAY, week: week(), rotation: false, program: { sessions: own(2), weekNo: 1 } }).find(
+      (t) => t.key === 'program:Upper2'
+    )!;
+    expect(swapModes({ hasSession: true, pick: 'session', freeDay: null, offWeek: true }).map((m) => m.mode)).toEqual(['instead']);
+    const row = expect.objectContaining({ localDate: SATURDAY, kind: 'swap', action: 'instead', toDate: null, replacementSessionId: 'Upper2' });
+    expect(swapDrafts({ today: SATURDAY, hasSession: true, target: upper, mode: 'instead', freeDay: null })).toEqual([row]);
+    expect(swapDrafts({ today: SATURDAY, hasSession: false, target: upper, mode: null, freeDay: null })).toEqual([row]);
+  });
+});
+
 describe('nextFreeDay', () => {
   it('is the first empty rest day after today', () => {
     expect(nextFreeDay(week(), TODAY)).toBe('2026-12-24');

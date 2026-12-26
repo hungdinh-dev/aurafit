@@ -24,7 +24,7 @@ export interface DayEditOption {
 }
 
 /** Order of the split choices (only those the program has are offered). */
-const SPLIT_ORDER: readonly SplitTag[] = ['push', 'pull', 'legs', 'upper', 'lower', 'full'];
+const SPLIT_ORDER: readonly SplitTag[] = workout.PERSONAL_SPLITS;
 
 /** A session on this day can still be changed (not trained, not missed, not in the past). */
 function open(day: workout.CalendarDay, today: string): boolean {

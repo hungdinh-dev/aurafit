@@ -8,10 +8,10 @@ import { time, workout } from '@aurafit/core';
 import { create } from 'zustand';
 
 import type { ActiveProgram, PlanSession } from './api';
-import { programWeek } from './plan';
+import { leadWeeks, programWeek } from './plan';
 
 export interface ScheduleSlot {
-  /** "dow:1" … "dow:7" or "rot:0" …. */
+  /** "dow:1" … "dow:7", "rot:0" …, or "lead:1" … (this week, still the previous program). */
   key: string;
   /** ISO weekday (weekday programs), else null. */
   dayOfWeek: number | null;
@@ -22,7 +22,8 @@ export interface ScheduleSlot {
 
 function slotKeyOf(program: ActiveProgram, s: PlanSession): string | null {
   if (program.scheduleMode === 'rotation') return s.rotationIndex === null ? null : `rot:${s.rotationIndex}`;
-  return s.dayOfWeek === null ? null : `dow:${s.dayOfWeek}`;
+  if (s.dayOfWeek === null) return null;
+  return `${s.weekNo <= leadWeeks(program) ? 'lead' : 'dow'}:${s.dayOfWeek}`;
 }
 
 /** The session that stands for a slot: this week's, else the next normal week's, else any. */
@@ -69,6 +70,7 @@ export function scheduleSlots(program: ActiveProgram, today: string): ScheduleSl
 export function slotOfSession(program: ActiveProgram, sessionId: string, today: string): ScheduleSlot | null {
   const s = program.sessions.find((x) => x.id === sessionId);
   const key = s ? slotKeyOf(program, s) : null;
+  if (s && key?.startsWith('lead:')) return { key, dayOfWeek: s.dayOfWeek, rotationIndex: null, session: s };
   return key ? (scheduleSlots(program, today).find((x) => x.key === key) ?? null) : null;
 }
 
@@ -148,6 +150,8 @@ export function suggestionState(
   today: string
 ): SuggestionState {
   if (!program) return 'new';
+  // Composed by the user (WRK-40): their days are a choice, not something to correct.
+  if (program.generatorVersion === workout.PERSONAL_VERSION) return 'same';
   if (program.scheduleMode === 'rotation') return 'rotation';
   return workout.sameWeekdays(programWeekdays(program, today), suggestion.weekdays) ? 'same' : 'differs';
 }

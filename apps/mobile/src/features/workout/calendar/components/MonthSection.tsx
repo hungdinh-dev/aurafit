@@ -2,16 +2,17 @@
  * Lịch tập – month (WRK-23 screen 71, shown under "Tháng" on Lịch tập since L1c, PO 19/12): every
  * day of the month coloured by session type (upper / lower / full body / sport), solid when done,
  * light when upcoming, red when missed, dashed in a deload week, an orange dot where the plan was
- * changed (undo on the day card). Tapping a day shows its card; "Đổi" opens the L1d sheet.
- * Moved from `app/workout/calendar.tsx` unchanged in behaviour, plus a "Hôm nay" chip.
+ * changed. Tapping a day shows its card, for viewing only (WRK-40): changes to one day are made on
+ * the Train tab, the plan itself in Thiết lập lịch.
  */
 import { time, workout } from '@aurafit/core';
-import { router, type Href } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Card, Chip, FadeIn, MIN_TOUCH, PressScale, SkeletonCard, SymbolIcon, Text, radii, spacing, useTheme, type SFSymbol } from '@/ui';
 
+import { programProgress } from '../../plan';
+import { programNameKey } from '../../split';
 import { useCalendarActions } from '../useCalendarActions';
 import { useDayLabels } from '../useDayLabels';
 import { useTrainingCalendar } from '../useTrainingCalendar';
@@ -20,14 +21,7 @@ import { DayDetailCard } from './DayDetailCard';
 
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const;
 
-export function MonthSection({
-  today,
-  onEditDay,
-}: {
-  today: string;
-  /** "Đổi" on a day (L1d sheet); without it, the day change screen (69). */
-  onEditDay?: (date: string) => void;
-}) {
+export function MonthSection({ today }: { today: string }) {
   const labels = useDayLabels();
   const { t, f, palette } = labels;
   const { colors } = useTheme();
@@ -57,13 +51,15 @@ export function MonthSection({
 
   const day = calendar.byDate.get(selected) ?? null;
   const summary = workout.summarizeMonth(calendar.days, month);
-  const week = program ? workout.programWeekOf(program, today) : null;
+  const progress = program ? programProgress(program, today) : null;
+  // Null before the start and after the end; 0 while this week still follows the previous program.
+  const week = program && workout.programWeekOf(program, today) !== null ? progress!.week : null;
   const meta = program
     ? t('calendar.month.meta', {
-        split: t(`split.${program.split}`),
-        from: f.dayMonth(program.startedOn),
+        split: t(programNameKey(program)),
+        from: f.dayMonth(progress!.startsOn),
         to: f.dayMonth(end!),
-      }) + (week ? ` · ${t('calendar.month.atWeek', { week, total: program.totalWeeks })}` : '')
+      }) + (week ? ` · ${t('calendar.month.atWeek', { week, total: progress!.total })}` : '')
     : t('plan.noProgram');
 
   const goToday = () => {
@@ -81,7 +77,6 @@ export function MonthSection({
     { key: 'missed', label: t('calendar.badge.missed'), swatch: { borderWidth: 1, borderColor: palette.missed } },
     { key: 'changed', label: t('calendar.badge.changed'), swatch: { width: 7, height: 7, borderRadius: 4, backgroundColor: palette.changed } },
   ];
-  const editable = !!day?.session && day.status !== 'done' && day.status !== 'missed' && day.date >= today;
 
   return (
     <View style={styles.section}>
@@ -171,13 +166,8 @@ export function MonthSection({
           baseName={day.baseSession?.name ?? null}
           labels={labels}
           range={program && end ? { from: program.startedOn, to: end } : null}
-          undoing={actions.undoing}
-          onChange={onEditDay ?? actions.onChange}
-          onUndo={actions.onUndo}
           onSummary={actions.onSummary}
           onLogPast={actions.onLogPast}
-          onEditRecurring={actions.onEditRecurring}
-          onEditSchedule={editable && day.session ? () => router.push(`/workout/schedule-day?session=${day.session!.id}` as Href) : undefined}
         />
       ) : null}
 

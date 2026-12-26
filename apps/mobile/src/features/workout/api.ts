@@ -249,6 +249,10 @@ export interface ActiveProgram {
   startedOn: string;
   scheduleMode: workout.ScheduleMode;
   nextRotationIndex: number;
+  /** `programs.generator_version`: `workout.PERSONAL_VERSION` = composed by the user (WRK-40). */
+  generatorVersion?: string | null;
+  /** Length of the training window in minutes. */
+  sessionMinutes?: number | null;
   sessions: PlanSession[];
 }
 
@@ -284,6 +288,8 @@ export function useActiveProgram() {
         startedOn: program.started_on,
         scheduleMode: program.schedule_mode === 'rotation' ? 'rotation' : 'weekday',
         nextRotationIndex: program.next_rotation_index,
+        generatorVersion: program.generator_version,
+        sessionMinutes: program.session_minutes,
         sessions: sessions.map((s) => ({
           id: s.id,
           weekNo: s.week_no,
@@ -317,22 +323,33 @@ export function useActiveProgram() {
   });
 }
 
+/** A session of the current week carried over from the previous program (WRK-40). */
+export type LeadSession = Pick<PlanSession, 'name' | 'isDeload' | 'exercises' | 'startTime' | 'remindBeforeMin'> & { dayOfWeek: number };
+
 export interface CreateProgramInput {
-  program: workout.GeneratedProgram;
+  program: workout.ProgramDraft;
   sessionName: (rotationIndex: number) => string;
   equipmentProfileId?: string | null;
+  /** Start time and reminder by weekday (WRK-40); without it the times are set later. */
+  startTimes?: Readonly<Record<number, { startTime: string; remindBeforeMin: number | null }>>;
+  /**
+   * Start next Monday: this week's sessions of the old program (may be empty). They become week 1,
+   * counted from this Monday, and the new block follows from week 2, so the active program always
+   * covers today and the reminders and the daily scoring need no second program. Saved without a
+   * rotation index, which is how they are told apart (`leadWeeks`).
+   */
+  lead?: readonly LeadSession[] | null;
 }
 
 export function useCreateProgram() {
   const qc = useQueryClient();
   const { user } = useAuth();
   return useMutation({
-    mutationFn: async ({ program, sessionName, equipmentProfileId }: CreateProgramInput): Promise<string> => {
+    mutationFn: async ({ program, sessionName, equipmentProfileId, startTimes, lead }: CreateProgramInput): Promise<string> => {
       if (!user) throw new Error('not_signed_in');
       assertSupabase();
       const ids = await exerciseIds(qc);
-      const archived = await supabase.from('programs').update({ status: 'archived' }).eq('status', 'active');
-      if (archived.error) throw archived.error;
+      // The current program stays active until the new one is complete: a failed save changes nothing.
       const { data: created, error } = await supabase
         .from('programs')
         .insert({
@@ -341,50 +358,81 @@ export function useCreateProgram() {
           split: program.split,
           days_per_week: program.daysPerWeek,
           session_minutes: program.sessionMinutes,
-          total_weeks: program.totalWeeks,
+          total_weeks: program.totalWeeks + (lead ? 1 : 0),
           generator_version: program.generatorVersion,
           schedule_mode: program.scheduleMode,
           next_rotation_index: 0,
-          started_on: todayLocal(),
+          started_on: lead ? time.startOfWeek(todayLocal()) : todayLocal(),
+          status: 'archived',
         })
         .select('id')
         .single();
       if (error) throw error;
-      const sessions = program.weeks.flatMap((w) => w.sessions);
-      const sessionRows: TablesInsert<'planned_sessions'>[] = sessions.map((s) => ({
-        program_id: created.id,
-        user_id: user.id,
-        week_no: s.weekNo,
-        day_of_week: s.dayOfWeek,
-        name: sessionName(s.rotationIndex),
-        is_deload: s.isDeload,
-        rotation_index: s.rotationIndex,
-        equipment_profile_id: equipmentProfileId ?? null,
-      }));
-      const { data: inserted, error: sErr } = await supabase.from('planned_sessions').insert(sessionRows).select('id');
-      if (sErr) throw sErr;
-      const exerciseRows: TablesInsert<'planned_exercises'>[] = sessions.flatMap((s, i) =>
-        s.exercises.map((e) => ({
-          planned_session_id: inserted[i]!.id,
-          exercise_id: requireId(ids, e.exerciseSlug),
-          sort_order: e.sortOrder,
-          sets: e.sets,
-          rep_min: e.repMin,
-          rep_max: e.repMax,
-          target_rir: e.targetRir,
-          rest_sec: e.restSec,
-          target_load_kg: e.targetLoadKg,
-          is_extra: e.isExtra,
-          backup_exercise_id: e.backupExerciseSlug ? (ids.bySlug.get(e.backupExerciseSlug) ?? null) : null,
-        }))
-      );
-      for (let i = 0; i < exerciseRows.length; i += 400) {
-        const { error: eErr } = await supabase.from('planned_exercises').insert(exerciseRows.slice(i, i + 400));
-        if (eErr) throw eErr;
+      try {
+        const sessions = program.weeks.flatMap((w) => w.sessions);
+        const leadRows = (lead ?? []).map((s) => ({
+          program_id: created.id,
+          user_id: user.id,
+          week_no: 1,
+          day_of_week: s.dayOfWeek,
+          name: s.name,
+          is_deload: s.isDeload,
+          rotation_index: null,
+          equipment_profile_id: equipmentProfileId ?? null,
+          start_time: s.startTime,
+          remind_before_min: s.remindBeforeMin,
+        }));
+        const newRows = sessions.map((s) => ({
+          program_id: created.id,
+          user_id: user.id,
+          week_no: s.weekNo + (lead ? 1 : 0),
+          day_of_week: s.dayOfWeek,
+          name: sessionName(s.rotationIndex),
+          is_deload: s.isDeload,
+          rotation_index: s.rotationIndex,
+          equipment_profile_id: equipmentProfileId ?? null,
+          start_time: s.dayOfWeek === null ? null : (startTimes?.[s.dayOfWeek]?.startTime ?? null),
+          remind_before_min: s.dayOfWeek === null ? null : (startTimes?.[s.dayOfWeek]?.remindBeforeMin ?? null),
+        }));
+        const sessionRows: TablesInsert<'planned_sessions'>[] = [...leadRows, ...newRows];
+        const { data: inserted, error: sErr } = await supabase.from('planned_sessions').insert(sessionRows).select('id');
+        if (sErr) throw sErr;
+        const exerciseRows: TablesInsert<'planned_exercises'>[] = [...(lead ?? []), ...sessions].flatMap((s, i) =>
+          s.exercises.map((e) => ({
+            planned_session_id: inserted[i]!.id,
+            exercise_id: requireId(ids, e.exerciseSlug),
+            sort_order: e.sortOrder,
+            sets: e.sets,
+            rep_min: e.repMin,
+            rep_max: e.repMax,
+            target_rir: e.targetRir,
+            rest_sec: e.restSec,
+            target_load_kg: e.targetLoadKg,
+            is_extra: e.isExtra,
+            backup_exercise_id: e.backupExerciseSlug ? (ids.bySlug.get(e.backupExerciseSlug) ?? null) : null,
+          }))
+        );
+        for (let i = 0; i < exerciseRows.length; i += 400) {
+          const { error: eErr } = await supabase.from('planned_exercises').insert(exerciseRows.slice(i, i + 400));
+          if (eErr) throw eErr;
+        }
+        const activated = await supabase.from('programs').update({ status: 'active' }).eq('id', created.id);
+        if (activated.error) throw activated.error;
+        const archived = await supabase.from('programs').update({ status: 'archived' }).eq('status', 'active').neq('id', created.id);
+        if (archived.error) throw archived.error;
+      } catch (e) {
+        // Best effort: the half-written program goes away with its sessions.
+        await supabase.from('programs').delete().eq('id', created.id);
+        throw e;
       }
       return created.id;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['workout', 'program'] }),
+    onSuccess: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: ['workout', 'program'] }),
+        // The energy target counts the days and minutes of the active program.
+        qc.invalidateQueries({ queryKey: ['workout', 'energy-plan'] }),
+      ]),
   });
 }
 

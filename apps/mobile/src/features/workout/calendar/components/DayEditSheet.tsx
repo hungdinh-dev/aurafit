@@ -26,7 +26,7 @@ import {
 } from '@/ui';
 
 import { useUpdateSessionDays } from '../../api';
-import type { SplitTag } from '../../split';
+import { SPLIT_NAME, type SplitTag } from '../../split';
 import { useSaveDayChange } from '../api';
 import {
   canApplyAlways,
@@ -100,7 +100,7 @@ function DayEditBody({ date, today, onDone }: { date: string; today: string; onD
   const effectiveScope: DayEditScope = always ? scope : 'once';
   const pending = save.isPending || updateDays.isPending;
 
-  const name = (p: DayEditPick) => (p === 'cardio' ? t('schedule.edit.cardio') : t(`calendar.tag.${p}`));
+  const name = (p: DayEditPick) => (p === 'cardio' ? t('schedule.edit.cardio') : p === 'rest' ? t('calendar.tag.rest') : SPLIT_NAME[p]);
   const note = (() => {
     if (pick === current) return current === 'rest' ? t('schedule.edit.noteRestDay') : t('schedule.edit.noteSame');
     if (pick === 'cardio') return t('schedule.edit.noteCardio');

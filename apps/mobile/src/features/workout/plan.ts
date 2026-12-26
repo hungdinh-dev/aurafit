@@ -13,6 +13,26 @@ export function programWeek(startedOn: string, today: string, totalWeeks: number
   return Math.min(Math.max(1, totalWeeks), week);
 }
 
+/**
+ * Weeks at the start that still follow the previous program: 1 when the schedule was saved to start
+ * next Monday (WRK-40), else 0. Their sessions have no rotation index.
+ */
+export function leadWeeks(program: Pick<ActiveProgram, 'scheduleMode' | 'sessions'>): number {
+  if (program.scheduleMode === 'rotation') return 0;
+  const own = program.sessions.filter((s) => s.rotationIndex !== null);
+  return own.length === 0 ? 0 : Math.min(...own.map((s) => s.weekNo)) - 1;
+}
+
+/** Week to show (0 = the new block has not started), its length and its first day. */
+export function programProgress(program: ActiveProgram, today: string): { week: number; total: number; startsOn: string } {
+  const lead = leadWeeks(program);
+  return {
+    week: programWeek(program.startedOn, today, program.totalWeeks) - lead,
+    total: program.totalWeeks - lead,
+    startsOn: time.addDays(program.startedOn, lead * 7),
+  };
+}
+
 export interface TodayPick {
   session: PlanSession | null;
   isScheduledDay: boolean;
@@ -51,7 +71,9 @@ export function pickTodaySession(program: ActiveProgram, today: string, done: re
     today,
     sessions: indexed.map((s, index) => ({ index, dayOfWeek: s.dayOfWeek as number })),
   });
-  const doneIds = new Set(completed.map((d) => d.plannedSessionId));
+  // This week's workouts only: next week's Upper trained early still has its own day next week.
+  const monday = time.startOfWeek(today);
+  const doneIds = new Set(completed.filter((d) => d.localDate >= monday).map((d) => d.plannedSessionId));
   const dow = time.isoWeekday(today);
   const next =
     indexed.find((s) => (s.dayOfWeek as number) > dow && !doneIds.has(s.id)) ??

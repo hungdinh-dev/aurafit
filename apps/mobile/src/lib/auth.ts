@@ -7,6 +7,7 @@ import { create } from 'zustand';
 
 // store.ts only imports lib/storage + types, so this adds no import cycle.
 import { disablePush } from '@/features/notifications/push';
+import { useSetupStore } from '@/features/workout/setup/store';
 import { useWorkoutStore } from '@/features/workout/store';
 
 import { env } from './env';
@@ -278,6 +279,9 @@ function clearLocalUserData(): void {
   // The in-progress workout is persisted (zustand `persist`, key `aurafit.workout`).
   useWorkoutStore.getState().end();
   void useWorkoutStore.persist.clearStorage();
+  // The schedule setup draft (`aurafit.scheduleSetup`).
+  useSetupStore.getState().clear();
+  void useSetupStore.persist.clearStorage();
 }
 
 /**

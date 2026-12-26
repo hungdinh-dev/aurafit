@@ -311,12 +311,17 @@ function weekdayLayout(program: CalendarProgram, horizon: string, ops: readonly 
       if (tailDays.has(isoWeekday(date))) slotDates.push(date);
     }
   }
-  // The replacement of the same weekday in the date's week (deload weeks keep their own copy).
+  // The same session in the date's week (deload weeks keep their own copy). A first week that still
+  // follows the previous program (WRK-40) has other sessions on those weekdays: keep the picked one.
   const replacement: Replacement = (id, date) => {
     const s = program.sessions.find((x) => x.id === id);
     if (!s) return null;
     const week = clampWeek(program, date);
-    return program.sessions.find((x) => x.weekNo === week && x.dayOfWeek !== null && x.dayOfWeek === s.dayOfWeek) ?? s;
+    return (
+      program.sessions.find(
+        (x) => x.weekNo === week && x.dayOfWeek !== null && x.dayOfWeek === s.dayOfWeek && x.rotationIndex === s.rotationIndex
+      ) ?? s
+    );
   };
   return lay(slotDates, seq, ops, replacement);
 }

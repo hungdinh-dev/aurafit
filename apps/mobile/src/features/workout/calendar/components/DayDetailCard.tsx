@@ -1,4 +1,4 @@
-import { workout } from '@aurafit/core';
+import { time, workout } from '@aurafit/core';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -8,6 +8,7 @@ import type { PlanSession } from '../../api';
 import { PlanExerciseList } from '../../components/PlanExerciseList';
 import { displaySessionName } from '../../split';
 import { sessionTotals } from '../model';
+import { clockToMin } from '../timeGrid';
 import type { DayLabels } from '../useDayLabels';
 
 export interface DayDetailCardProps {
@@ -25,12 +26,16 @@ export interface DayDetailCardProps {
   /** Train tab: today's exercises are on the today card below, so the list is left out. */
   compactToday?: boolean;
   undoing?: boolean;
-  onChange: (date: string) => void;
-  onUndo: (override: workout.CalendarOverride) => void;
+  /** Without `onChange` the card is for viewing only (Lịch tập, WRK-40): no change, undo or sport edit. */
+  onChange?: (date: string) => void;
+  onUndo?: (override: workout.CalendarOverride) => void;
   onSummary: (workoutId: string) => void;
   onLogPast: (date: string) => void;
-  onEditRecurring: (id: string) => void;
-  /** Train tab, today: the session block (exercises, start, log buttons) inside this card. */
+  onEditRecurring?: (id: string) => void;
+  /**
+   * Train tab, today: the session block (time, exercises, start, its own actions) inside this card.
+   * The card then leaves out what the block shows and keeps undo in its head.
+   */
   children?: ReactNode;
   /** "Sửa bài và mức tạ" (WRK-29) under a planned session. */
   onEditSchedule?: () => void;
@@ -57,7 +62,11 @@ export function DayDetailCard(p: DayDetailCardProps) {
     const totals = p.session ? sessionTotals(p.session) : null;
     if (day.status === 'done') subs.push(totals ? t('calendar.sub.done', { exercises: totals.exercises, sets: totals.sets }) : t('calendar.badge.done'));
     else if (day.status === 'missed') subs.push(t('calendar.sub.missed'));
-    else if (totals && !p.children) subs.push(t('calendar.sub.planned', { exercises: totals.exercises, sets: totals.sets, minutes: totals.minutes }));
+    else if (totals && !p.children) {
+      const start = clockToMin(p.session?.startTime);
+      const planned = t('calendar.sub.planned', { exercises: totals.exercises, sets: totals.sets, minutes: totals.minutes });
+      subs.push(start === null ? planned : `${time.formatTimeOfDay(start)} · ${planned}`);
+    }
     if (day.lighter && day.status !== 'done') subs.push(t('calendar.sub.lighter'));
   } else if (activity) {
     title = sportName(activity.sport);
@@ -99,37 +108,37 @@ export function DayDetailCard(p: DayDetailCardProps) {
       ? p.session.exercises
       : null;
 
-  // Badge.
+  // Badge: only what the date and the title do not say already.
   let badge: Badge | null = null;
   if (day.marked) badge = { label: t('calendar.badge.changed'), tone: 'warning' };
   else if (day.status === 'done' || cardioOnly) badge = { label: t('calendar.badge.done'), tone: 'tint' };
   else if (day.status === 'missed') badge = { label: t('calendar.badge.missed'), tone: 'danger' };
-  else if (isToday && day.session) badge = { label: t('calendar.badge.today'), tone: 'tint' };
   else if (day.session?.isDeload) badge = { label: t('calendar.badge.deload'), tone: 'plain' };
-  else if (day.status === 'upcoming') badge = { label: t('calendar.badge.upcoming'), tone: 'plain' };
   else if (day.recurring) badge = { label: t('calendar.badge.fixed'), tone: 'plain' };
 
   // Actions.
   const actions: { key: string; title: string; onPress: () => void; loading?: boolean }[] = [];
-  if (day.override) {
-    const o = day.override;
-    actions.push({ key: 'undo', title: t('calendar.actions.undo'), onPress: () => p.onUndo(o), loading: p.undoing });
-    actions.push({ key: 'edit', title: t('calendar.actions.edit'), onPress: () => p.onChange(day.date) });
+  const { onChange, onUndo, onEditRecurring } = p;
+  const inBlock = !!p.children;
+  const undo = day.override && onChange && onUndo ? day.override : null;
+  if (undo && onUndo && onChange && !inBlock) {
+    actions.push({ key: 'undo', title: t('calendar.actions.undo'), onPress: () => onUndo(undo), loading: p.undoing });
+    actions.push({ key: 'edit', title: t('calendar.actions.edit'), onPress: () => onChange(day.date) });
   } else {
     if (day.status === 'done' && day.doneWorkoutId) {
       const id = day.doneWorkoutId;
       actions.push({ key: 'summary', title: t('calendar.actions.summary'), onPress: () => p.onSummary(id) });
     }
     if (day.status === 'missed') actions.push({ key: 'log', title: t('calendar.actions.logPast'), onPress: () => p.onLogPast(day.date) });
-    if (day.recurring) {
+    if (day.recurring && onEditRecurring) {
       const id = day.recurring.id;
-      actions.push({ key: 'recurring', title: t('calendar.actions.editSport'), onPress: () => p.onEditRecurring(id) });
+      actions.push({ key: 'recurring', title: t('calendar.actions.editSport'), onPress: () => onEditRecurring(id) });
     }
-    if (future && day.status !== 'none' && day.status !== 'done') {
+    if (!inBlock && onChange && future && day.status !== 'none' && day.status !== 'done') {
       actions.push({
         key: 'change',
-        title: day.session ? (isToday ? t('calendar.actions.change') : t('calendar.actions.changeDay')) : t('calendar.actions.addOrMove'),
-        onPress: () => p.onChange(day.date),
+        title: day.session ? t('calendar.actions.changeDay') : t('calendar.actions.addOrMove'),
+        onPress: () => onChange(day.date),
       });
     }
   }
@@ -140,7 +149,11 @@ export function DayDetailCard(p: DayDetailCardProps) {
         <Text variant="footnote" color="secondary" style={styles.flex}>
           {isToday ? `${dayLabel(day.date)} · ${t('calendar.badge.today')}` : dayLabel(day.date)}
         </Text>
-        {badge ? <BadgeView badge={badge} /> : null}
+        {inBlock && undo && onUndo ? (
+          <Button title={t('calendar.actions.undo')} variant="plain" size="small" loading={p.undoing} onPress={() => onUndo(undo)} />
+        ) : badge ? (
+          <BadgeView badge={badge} />
+        ) : null}
       </View>
       <View style={styles.titles} accessible accessibilityLiveRegion="polite">
         <Text variant="title">{title}</Text>
@@ -157,14 +170,14 @@ export function DayDetailCard(p: DayDetailCardProps) {
       ) : null}
       {list && list.length > 0 ? <PlanExerciseList exercises={list} /> : null}
       {p.children}
-      {p.onEditSchedule && day.session ? <EditLink label={t('schedule.editDay')} onPress={p.onEditSchedule} /> : null}
+      {p.onEditSchedule && day.session && !inBlock ? <EditLink label={t('schedule.editDay')} onPress={p.onEditSchedule} /> : null}
       {actions.length > 0 ? (
         <View style={styles.actions}>
           {actions.map((a) => (
             <Button
               key={a.key}
               title={a.title}
-              variant="gray"
+              variant="plain"
               size="medium"
               loading={a.loading}
               onPress={a.onPress}

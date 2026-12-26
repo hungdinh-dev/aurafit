@@ -35,8 +35,3 @@ export function useScheduleSuggestion(days: readonly number[] | null = null): Sc
   const state = suggestionState(program.data ?? null, suggestion, today);
   return { suggestion, surveyDays, state, isLoading: planned.isLoading || program.isLoading || gym.isLoading };
 }
-
-/** Split tag of a suggested day's session focus (pill / label key `calendar.tag.<tag>`). */
-export function focusTag(focus: workout.SessionFocus): 'push' | 'pull' | 'legs' | 'upper' | 'lower' | 'full' {
-  return focus === 'full_body' ? 'full' : focus;
-}

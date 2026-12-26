@@ -22,6 +22,7 @@ import {
   type GroupFilter,
 } from '@/features/workout/library';
 import { useScheduleDraft } from '@/features/workout/schedule';
+import { useSetupStore } from '@/features/workout/setup/store';
 import { draftForExercise } from '@/features/workout/sessionLogic';
 import { useWorkoutStore } from '@/features/workout/store';
 import { GroupedList, ListRow, SymbolIcon, Screen, Text, TextField, haptics, radii, spacing, useTheme } from '@/ui';
@@ -32,19 +33,36 @@ const GROUP_MUSCLES = Object.fromEntries(MUSCLE_GROUPS.map((g) => [g, musclesOfG
   workout.MuscleCode[]
 >;
 
+/** First muscle group shown per session of Thiết lập lịch (WRK-40). */
+const SETUP_GROUP: Readonly<Record<string, GroupFilter>> = {
+  push: 'chest',
+  pull: 'back',
+  upper: 'chest',
+  legs: 'legs',
+  lower: 'legs',
+  full: 'legs',
+  chest: 'chest',
+  back: 'back',
+  shoulders: 'shoulders',
+  arms: 'biceps',
+  glutes: 'glutes',
+  core: 'abs',
+};
+
 /**
  * Thư viện bài tập (library v2): one page – muscle group tiles with a body icon (plus Favourites and
  * All), then the equipment chips of that group, then the list. Each account keeps favourites, so a
  * workout starts from the user's own list instead of a new search (WRK-01 / WRK-09).
  */
 export default function LibraryScreen() {
-  const { pick } = useLocalSearchParams<{ pick?: string }>();
+  const { pick, split } = useLocalSearchParams<{ pick?: string; split?: string }>();
   const { t } = useTranslation('workout');
   const { colors } = useTheme();
   const names = useCatalogNames();
   const canSync = useCanSync();
   const fav = useFavoriteExercises();
-  const [groupPick, setGroupPick] = useState<GroupFilter | null>(null);
+  // From Thiết lập lịch the list opens on the muscles of the session being composed.
+  const [groupPick, setGroupPick] = useState<GroupFilter | null>(() => (pick === 'setup' && split ? (SETUP_GROUP[split] ?? null) : null));
   const [equipment, setEquipment] = useState<EquipmentFilter>('all');
   const [query, setQuery] = useState('');
   const active = useWorkoutStore((s) => s.active);
@@ -99,6 +117,14 @@ export default function LibraryScreen() {
     if (pick === 'schedule') {
       haptics.success();
       useScheduleDraft.getState().add(slug);
+      router.back();
+      return;
+    }
+    // Thiết lập lịch (WRK-40): add to the session being composed.
+    const personal = workout.PERSONAL_SPLITS.find((s) => s === split);
+    if (pick === 'setup' && personal) {
+      haptics.success();
+      useSetupStore.getState().addExercise(personal, slug);
       router.back();
       return;
     }
