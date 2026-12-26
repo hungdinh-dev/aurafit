@@ -2,7 +2,7 @@
 
 Một dòng cho mỗi chức năng **đang được làm** (đã có hồ sơ). Sửa cột Giai đoạn mỗi khi chuyển giai đoạn ([WORKFLOW.md](WORKFLOW.md)). Danh mục đầy đủ mọi chức năng ở [../FEATURES.md](../FEATURES.md).
 
-Cập nhật lần cuối ngày 24/12/2026 · ACC-05 · ACC-06 · UI-05
+Cập nhật lần cuối ngày 26/12/2026 · WRK-38 → WRK-41
 
 ## Đang làm
 
@@ -32,6 +32,8 @@ Cập nhật lần cuối ngày 24/12/2026 · ACC-05 · ACC-06 · UI-05
 | UI-02 | Hiệu ứng chuyển động cho mọi trang | 8 Đã phát hành | 🔨 | Đo FPS trên máy thật, PO duyệt cảm giác | PO | [UI-02-hieu-ung.md](features/UI-02-hieu-ung.md) |
 | HLT-15 · PRG-09 | (đề xuất) Cơ thể: nhập phiếu InBody / VISBODY, xu hướng mỡ và cơ, so sánh hai lần đo | 8 Đã phát hành | 🔨 phát hành 22/12 (`854f6d7`) | PO nhập phiếu InBody thật đầu tiên trên điện thoại, thử "Điền từ ảnh phiếu" với ảnh thật | PO | [plans/2026-12-22-theo-doi-co-the.md](plans/2026-12-22-theo-doi-co-the.md) |
 | WRK-37 | Lịch giờ đủ tuần và tháng, lịch sử tập, màu theo trạng thái | 8 Đã phát hành | ✅ phát hành 22/12 (`0a264b2`) | PO xem trên điện thoại | PO | [FEATURES](../FEATURES.md) |
+| WRK-40 | Thiết lập lịch tập 3 bước, Lịch tập chỉ để xem | 7 Kiểm thử | 🟡 code 26/12, đã thêm gợi ý bài và loại buổi mới theo góp ý lần 1, chọn ngày bắt đầu theo góp ý lần 2, đổi hôm nay sang buổi bất kỳ (WRK-36) và thẻ buổi tập gọn (WRK-29) theo góp ý lần 3, kéo bài lên đầu trong buổi tập (WRK-34) theo góp ý lần 4, chưa commit | PO thử tiếp trên máy rồi cho phát hành | PO | `/workout/setup`, `/workout/schedule` |
+| WRK-38 · WRK-39 · WRK-41 · WRK-30 | (đề xuất) Ngày mang tên buổi đã tập, sửa buổi đã lưu, mức tạ điền sẵn và đặt từng hiệp | 3 Duyệt | 🎨 vẽ 26/12, chưa code | PO duyệt bản vẽ và chọn đợt làm trước (đợt 1: WRK-38, WRK-39, phần điền sẵn của WRK-41; không cần migration) | PO | canvas trang 9 (kế hoạch, C1, H1, P1, S1) và trang 5 (T1g, L1g, L2d, 6d, 65b) |
 | NUT-02 · NUT-03 · NUT-04 · HLT-16 · ADM-12 | Phần AI. PO nối xong Gemini miễn phí (Owner) và đọc trên máy ngày 22/12 | 8 Đã phát hành (một phần) | 🔨 | Còn: mô tả bữa ăn bằng chữ, câu hỏi làm rõ, mở cho người dùng khác, trang theo dõi AI | PO | [ai-iphone.md](../02-features/ai-iphone.md) |
 
 ## Chờ làm (đã có ý tưởng, chưa có hồ sơ)
