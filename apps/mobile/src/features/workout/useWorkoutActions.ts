@@ -18,6 +18,7 @@ import {
 } from './api';
 import { skipRest, startRest } from './restTimer';
 import {
+  attachLogId,
   completeSet,
   draftFromPlanned,
   nextOpenSet,
@@ -112,31 +113,35 @@ export function useSetActions() {
     if (active.local) {
       state.pushLocalHistory(toSetLogs({ ...result.exercise, sets: [done] }, active.id).map((s) => ({ ...s, setNo: setIndex + 1 })));
     } else {
-      logSet.mutate(
-        {
+      const completedAt = done.completedAt ?? new Date().toISOString();
+      const { key } = result.exercise;
+      // The promise, not `mutate` callbacks: those are dropped when the card or the set screen closes
+      // (the last set of an exercise), and the set then never learned the id of its saved row.
+      logSet
+        .mutateAsync({
           sessionId: active.id,
           slug: result.exercise.slug,
           setNo: setIndex + 1,
           loadKg: done.loadKg,
           reps: done.reps,
           rir: done.rir,
-          completedAt: done.completedAt ?? new Date().toISOString(),
+          completedAt,
           addedLoadKg: done.addedLoadKg,
           side: done.side,
           bands: done.bands,
-        },
-        {
-          onSuccess: (logId) => {
+        })
+        .then(
+          (logId) => {
             setSyncError(false);
-            useWorkoutStore.getState().updateExercise(exerciseIndex, (e) =>
-              e.key === result.exercise.key
-                ? { ...e, sets: e.sets.map((s, i) => (i === setIndex ? { ...s, logId } : s)) }
-                : e
-            );
+            const current = useWorkoutStore.getState();
+            // The session may be over by now: its saved sets stay.
+            if (current.active?.id !== active.id) return;
+            const next = attachLogId(current.active.exercises, key, completedAt, logId);
+            if (next) current.setExercises(() => next);
+            else deleteSet.mutate(logId);
           },
-          onError: () => setSyncError(true),
-        }
-      );
+          () => setSyncError(true)
+        );
     }
     // Rest leads to the next open set of this exercise, else the next exercise.
     const nextSet = nextOpenSet(result.exercise);

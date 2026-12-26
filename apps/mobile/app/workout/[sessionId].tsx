@@ -44,8 +44,8 @@ import {
  * finished exercise moves the open card to the next one. Sets, auto loads (WRK-05), PR / 1RM
  * (WRK-07) and the rest timer (WRK-16) are unchanged.
  * Board 6c (PO 21/12): every exercise shows its form picture; the open card shows it large (188 pt)
- * with the video when one is licensed; the exercises not started yet carry a ⋮⋮ grip to reorder
- * them (this session only, `sessionOrder.ts`).
+ * with the video when one is licensed; every exercise without a logged set carries a ⋮⋮ grip to
+ * reorder them, the open one included (this session only, `sessionOrder.ts`).
  */
 export default function WorkoutSessionScreen() {
   const { sessionId } = useLocalSearchParams<{ sessionId: string }>();
@@ -59,7 +59,7 @@ export default function WorkoutSessionScreen() {
   const names = useCatalogNames();
   const index = active ? Math.min(active.currentIndex, Math.max(0, active.exercises.length - 1)) : 0;
   const restIndex = useWorkoutStore((s) => s.rest?.exerciseIndex ?? null);
-  const setExercises = useWorkoutStore((s) => s.setExercises);
+  const reorder = useWorkoutStore((s) => s.reorder);
   // The current exercise is open unless its card was tapped closed (by key: reordering moves indexes).
   const [closed, setClosed] = useState<string | null>(null);
   // A row is held: the page must not scroll under the drag.
@@ -92,7 +92,7 @@ export default function WorkoutSessionScreen() {
   const setsDone = list.reduce((n, e) => n + e.sets.filter((s) => s.done).length, 0);
   const exercisesDone = list.filter((e) => e.sets.length > 0 && e.sets.every((s) => s.done)).length;
   const progressText = t('workout:session.progress', { done: exercisesDone, total: list.length, setsDone, setsTotal });
-  const movable = list.some((_, i) => canMoveExercise(list, i, index, restIndex));
+  const movable = list.filter((_, i) => canMoveExercise(list, i)).length > 1;
 
   // Screen 65: review the session (sets left, PRs, RPE…) before saving it there.
   const openSummary = () => {
@@ -152,7 +152,10 @@ export default function WorkoutSessionScreen() {
             style={styles.list}
             onReorder={(from, to) => {
               const next = movePendingExercise(list, from, to, index, restIndex);
-              if (next) setExercises(() => next);
+              if (!next) return;
+              // All cards closed: the exercise now first in line stays closed too.
+              if (closed !== null && closed === list[index]?.key) setClosed(next.exercises[next.currentIndex]?.key ?? null);
+              reorder(next);
             }}
             onDragStateChange={setDragging}
             handleLabel={(ex) => t('workout:session.dragA11y', { name: names.exerciseEn(ex.slug) })}
@@ -164,7 +167,7 @@ export default function WorkoutSessionScreen() {
                 index={i}
                 open={i === index && closed !== ex.key}
                 onToggle={() => toggle(i)}
-                grip={canMoveExercise(list, i, index, restIndex) ? handle : null}
+                grip={movable && canMoveExercise(list, i) ? handle : null}
               />
             )}
           />

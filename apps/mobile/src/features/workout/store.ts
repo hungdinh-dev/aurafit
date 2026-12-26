@@ -5,6 +5,7 @@ import { createJSONStorage, persist, type StateStorage } from 'zustand/middlewar
 import { kv } from '@/lib/storage';
 
 import type { DraftExercise } from './sessionLogic';
+import type { SessionOrder } from './sessionOrder';
 
 /** The workout being trained right now (one at a time). Server data stays in TanStack Query. */
 export interface ActiveSession {
@@ -90,6 +91,8 @@ export interface WorkoutState {
   updateExercise: (index: number, fn: (ex: DraftExercise) => DraftExercise) => void;
   setExercises: (fn: (list: DraftExercise[]) => DraftExercise[]) => void;
   setCurrent: (index: number) => void;
+  /** Another order (sessionOrder.ts): the open exercise and the rest target move with it. */
+  reorder: (order: SessionOrder<DraftExercise>) => void;
   /** RPE / note of the running session (summary review, before saving). */
   setReflection: (patch: { rpe?: number | null; note?: string }) => void;
   end: () => void;
@@ -278,6 +281,17 @@ export function createWorkoutStore(storage: StateStorage = kvStateStorage) {
           ),
         setExercises: (fn) => set((s) => (s.active ? { active: { ...s.active, exercises: fn(s.active.exercises) } } : s)),
         setCurrent: (index) => set((s) => (s.active ? { active: { ...s.active, currentIndex: index } } : s)),
+        reorder: ({ exercises, currentIndex, restIndex }) =>
+          set((s) => {
+            if (!s.active) return s;
+            const was = s.rest ? s.active.exercises[s.rest.exerciseIndex]?.key : undefined;
+            const rest =
+              s.rest && restIndex !== null
+                ? // Another exercise is next: the rest leads to its first set.
+                  { ...s.rest, exerciseIndex: restIndex, setIndex: exercises[restIndex]?.key === was ? s.rest.setIndex : 0 }
+                : s.rest;
+            return { active: { ...s.active, exercises, currentIndex }, rest };
+          }),
         setReflection: (patch) => set((s) => (s.active ? { active: { ...s.active, ...patch } } : s)),
         end: () => set({ active: null, rest: null, lighter: false }),
         recordFinished: (session) =>

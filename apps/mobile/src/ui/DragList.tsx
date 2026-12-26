@@ -6,7 +6,7 @@
  * down" actions (VoiceOver / TalkBack), and on web it is focusable and moves with ↑ / ↓.
  * The parent ScrollView should stop scrolling while a row is dragged: use `onDragStateChange`.
  */
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentRef } from 'react';
 import {
   Animated,
   Easing,
@@ -20,6 +20,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
+import { dropIndex } from './dragOrder';
 import { haptics } from './haptics';
 import { EASE_OUT } from './motionTokens';
 import { useReducedMotion } from './reducedMotion';
@@ -66,6 +67,19 @@ interface RowEntry {
   h: number;
 }
 
+/** A row's element on web. */
+type RowNode = { offsetTop?: number; offsetHeight?: number } | null;
+
+/**
+ * Web: `onLayout` reports size changes only, so a row that moved (a card above it closed, an earlier
+ * reorder) keeps an old `y`. Read the real place (transforms excluded) before using it.
+ */
+function measureRow(r: RowEntry, node: RowNode | undefined) {
+  if (!IS_WEB || node?.offsetTop === undefined || node.offsetHeight === undefined) return;
+  r.y = node.offsetTop;
+  r.h = node.offsetHeight;
+}
+
 interface DragState {
   key: string;
   from: number;
@@ -90,6 +104,7 @@ export function DragList<T>({
   const keys = data.map((item, i) => keyExtractor(item, i));
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const rows = useRef(new Map<string, RowEntry>());
+  const nodes = useRef(new Map<string, RowNode>());
   const order = useRef<string[]>([]);
   const drag = useRef<DragState | null>(null);
   const resetAfterReorder = useRef(false);
@@ -117,10 +132,13 @@ export function DragList<T>({
   };
 
   const [controller] = useState(() => ({
-    register: (key: string, entry: RowEntry) => {
+    register: (key: string, entry: RowEntry, node: RowNode) => {
       rows.current.set(key, entry);
+      nodes.current.set(key, node);
       return () => {
-        if (rows.current.get(key) === entry) rows.current.delete(key);
+        if (rows.current.get(key) !== entry) return;
+        rows.current.delete(key);
+        nodes.current.delete(key);
       };
     },
     layout: (key: string, y: number, h: number) => {
@@ -134,6 +152,7 @@ export function DragList<T>({
     start: (key: string) => {
       const from = order.current.indexOf(key);
       if (from < 0 || drag.current || latest.current.disabled) return;
+      rows.current.forEach((r, k) => measureRow(r, nodes.current.get(k)));
       drag.current = { key, from, to: from };
       setActiveKey(key);
       haptics.light();
@@ -144,15 +163,7 @@ export function DragList<T>({
       const me = s ? rows.current.get(s.key) : undefined;
       if (!s || !me) return;
       me.shift.setValue(dy);
-      const center = me.y + me.h / 2 + dy;
-      let to = s.from;
-      order.current.forEach((k, i) => {
-        const r = rows.current.get(k);
-        if (i === s.from || !r) return;
-        const mid = r.y + r.h / 2;
-        if (i > s.from && center > mid) to = Math.max(to, i);
-        if (i < s.from && center < mid) to = Math.min(to, i);
-      });
+      const to = dropIndex(order.current.map((k) => rows.current.get(k)), s.from, dy);
       if (to === s.to) return;
       s.to = to;
       haptics.selection();
@@ -221,7 +232,7 @@ export function DragList<T>({
 
 type Controller = {
   canDrag: () => boolean;
-  register: (key: string, entry: RowEntry) => () => void;
+  register: (key: string, entry: RowEntry, node: RowNode) => () => void;
   layout: (key: string, y: number, h: number) => void;
   start: (key: string) => void;
   move: (dy: number) => void;
@@ -259,7 +270,8 @@ function DragRow({
   const [shift] = useState(() => new Animated.Value(0));
   const [lift] = useState(() => new Animated.Value(0));
   const [entry] = useState<RowEntry>(() => ({ shift, y: 0, h: 0 }));
-  useEffect(() => controller.register(itemKey, entry), [controller, itemKey, entry]);
+  const view = useRef<ComponentRef<typeof View>>(null);
+  useEffect(() => controller.register(itemKey, entry, view.current as RowNode), [controller, itemKey, entry]);
   useEffect(() => {
     Animated.timing(lift, { toValue: active ? 1 : 0, duration: SHIFT_MS, useNativeDriver: !IS_WEB }).start();
   }, [active, lift]);
@@ -326,6 +338,7 @@ function DragRow({
   const scale = lift.interpolate({ inputRange: [0, 1], outputRange: [1, LIFT_SCALE] });
   return (
     <Animated.View
+      ref={view}
       onLayout={onLayout}
       style={[
         styles.row,

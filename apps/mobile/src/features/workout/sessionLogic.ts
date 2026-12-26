@@ -215,6 +215,22 @@ export function uncompleteSet(ex: DraftExercise, index: number): DraftExercise {
   return patchSet(ex, index, { done: false, completedAt: null, logId: null });
 }
 
+/**
+ * Notes the saved row's id on its set. The set is found by exercise key and completion time: it may
+ * have moved in the list, or been unticked while it was being saved – then `null`, and the caller
+ * deletes the row.
+ */
+export function attachLogId(
+  list: readonly DraftExercise[],
+  key: string,
+  completedAt: string,
+  logId: string
+): DraftExercise[] | null {
+  const hit = list.find((e) => e.key === key)?.sets.findIndex((s) => s.done && s.completedAt === completedAt) ?? -1;
+  if (hit < 0) return null;
+  return list.map((e) => (e.key === key ? patchSet(e, hit, { logId }) : e));
+}
+
 /** Done sets of one exercise as core `SetLog`s. */
 export function toSetLogs(ex: DraftExercise, sessionId?: string): workout.SetLog[] {
   return ex.sets.flatMap((s, i) =>

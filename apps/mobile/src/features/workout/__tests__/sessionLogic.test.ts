@@ -1,6 +1,7 @@
 import { workout } from '@aurafit/core';
 
 import {
+  attachLogId,
   addSet,
   completeSet,
   draftForExercise,
@@ -88,6 +89,18 @@ describe('set editing', () => {
     expect(sessionProgress([ex])).toEqual({ done: 1, total: 4 });
     ex = uncompleteSet(ex, 0);
     expect(sessionProgress([ex])).toEqual({ done: 0, total: 4 });
+  });
+
+  it('keeps the saved id of a set, or tells that the set was unticked meanwhile', () => {
+    const [ex] = draftFromPlanned([bench]);
+    const saving = completeSet(ex!, 3, {}, undefined, '2026-12-26T10:00:00.000Z').exercise;
+    const saved = attachLogId([saving], saving.key, '2026-12-26T10:00:00.000Z', 'log-4');
+    expect(saved?.[0]!.sets.map((s) => s.logId ?? null)).toEqual([null, null, null, 'log-4']);
+    // Unticked while saving, and ticked again later: the first row belongs to no set.
+    expect(attachLogId([uncompleteSet(saving, 3)], saving.key, '2026-12-26T10:00:00.000Z', 'log-4')).toBeNull();
+    const again = completeSet(uncompleteSet(saving, 3), 3, {}, undefined, '2026-12-26T10:00:05.000Z').exercise;
+    expect(attachLogId([again], again.key, '2026-12-26T10:00:00.000Z', 'log-4')).toBeNull();
+    expect(attachLogId([saving], 'gone', '2026-12-26T10:00:00.000Z', 'log-4')).toBeNull();
   });
 
   it('swaps to the backup keeping sets and reps (WRK-17)', () => {

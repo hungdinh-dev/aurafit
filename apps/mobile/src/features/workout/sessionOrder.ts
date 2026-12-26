@@ -1,40 +1,48 @@
 /**
- * Reorder the live session (WRK-34, board 6c): the exercises not started yet can be dragged into
- * another order. Only today's running session changes; the program and the schedule stay.
- * Exercises up to the open one (and the one the rest timer leads to) keep their place, so logged
- * sets, pending set saves and the rest timer keep pointing at the right exercise.
+ * Reorder the live session (WRK-34, board 6c): every exercise without a logged set can be dragged
+ * into another order, the open one included (PO 26/12: "Incline Bench" could not go first because
+ * the open exercise kept its place). Only today's running session changes; the program and the
+ * schedule stay. Exercises already done at the top of the list stay on top.
+ * The open exercise and the rest timer's target are stored as indexes, so a move remaps them.
  * Pure – unit tested in `__tests__/sessionOrder.test.ts`.
  */
 
 /** What the order rules read of an exercise (a `DraftExercise` fits). */
-type Ordered = { sets: readonly { done: boolean }[] };
+type Ordered = { key: string; sets: readonly { done: boolean }[] };
 
-/** First index that may move: after the last started exercise, the open one and the rest target. */
-export function firstMovableIndex(
-  list: readonly Ordered[],
-  currentIndex: number,
-  restIndex: number | null = null
-): number {
-  let last = Math.max(currentIndex, restIndex ?? -1);
-  list.forEach((e, i) => {
-    if (e.sets.some((s) => s.done)) last = Math.max(last, i);
-  });
-  return Math.max(0, last + 1);
+const started = (e: Ordered | undefined) => !!e && e.sets.some((s) => s.done);
+
+/** First place a pending exercise can take: right after the started ones that open the list. */
+export function firstMovableIndex(list: readonly Ordered[]): number {
+  const i = list.findIndex((e) => !started(e));
+  return i < 0 ? list.length : i;
 }
 
-/** The exercise at `i` shows the ⋮⋮ grip. */
-export function canMoveExercise(
-  list: readonly Ordered[],
-  i: number,
-  currentIndex: number,
-  restIndex: number | null = null
-): boolean {
-  return i >= firstMovableIndex(list, currentIndex, restIndex) && i < list.length;
+/** The exercise at `i` shows the ⋮⋮ grip: nothing logged yet. */
+export function canMoveExercise(list: readonly Ordered[], i: number): boolean {
+  return i >= 0 && i < list.length && !started(list[i]);
 }
 
 /**
- * `list` with the exercise at `from` moved to `to`, kept inside the movable part; `null` when
- * nothing changes (a locked exercise, or the same place after clamping).
+ * Where an index into `before` points after the move. It follows its exercise, except when that
+ * was the next one to do (first pending): then the exercise now first in line takes over.
+ */
+function remap(before: readonly Ordered[], after: readonly Ordered[], index: number): number {
+  const ex = before[index];
+  if (!ex) return index;
+  if (index === firstMovableIndex(before)) return firstMovableIndex(after);
+  return after.findIndex((e) => e.key === ex.key);
+}
+
+export interface SessionOrder<T> {
+  exercises: T[];
+  currentIndex: number;
+  restIndex: number | null;
+}
+
+/**
+ * The session with the exercise at `from` moved to `to` (not above the started ones on top);
+ * `null` when nothing changes (a started exercise, or the same place after clamping).
  */
 export function movePendingExercise<T extends Ordered>(
   list: readonly T[],
@@ -42,13 +50,16 @@ export function movePendingExercise<T extends Ordered>(
   to: number,
   currentIndex: number,
   restIndex: number | null = null
-): T[] | null {
-  const first = firstMovableIndex(list, currentIndex, restIndex);
-  if (from < first || from >= list.length) return null;
-  const target = Math.min(list.length - 1, Math.max(first, to));
+): SessionOrder<T> | null {
+  if (!canMoveExercise(list, from)) return null;
+  const target = Math.min(list.length - 1, Math.max(firstMovableIndex(list), to));
   if (target === from) return null;
-  const next = [...list];
-  const [moved] = next.splice(from, 1);
-  next.splice(target, 0, moved!);
-  return next;
+  const exercises = [...list];
+  const [moved] = exercises.splice(from, 1);
+  exercises.splice(target, 0, moved!);
+  return {
+    exercises,
+    currentIndex: remap(list, exercises, currentIndex),
+    restIndex: restIndex === null ? null : remap(list, exercises, restIndex),
+  };
 }
