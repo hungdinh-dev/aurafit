@@ -32,6 +32,8 @@ export interface MuscleMapValue {
   /** 0–100. */
   percent: number;
   color: string;
+  /** Outline of the zone, e.g. for "not trained" where a fill alone would not show. */
+  outline?: string;
 }
 
 export interface MuscleMapProps {
@@ -120,10 +122,11 @@ export function viewForHead(head: workout.MuscleHeadCode, current: MuscleMapView
 /**
  * Tap handler props for a zone. On web react-native-svg turns `onPress` into responder props that
  * React DOM rejects (console errors), so the DOM `onClick` (+ pointer cursor) is used there.
+ * `onPress: null` is needed: when it is undefined the library overwrites `onClick` with undefined.
  */
-function pressProps(fn: (() => void) | undefined): object {
+export function pressProps(fn: (() => void) | undefined): object {
   if (!fn) return {};
-  return Platform.OS === 'web' ? { onClick: fn, style: { cursor: 'pointer' } } : { onPress: fn };
+  return Platform.OS === 'web' ? { onPress: null, onClick: fn, style: { cursor: 'pointer' } } : { onPress: fn };
 }
 
 /** Aspect ratio (width / height) of the figure's viewBox. */
@@ -186,6 +189,24 @@ export const MuscleMap = memo(function MuscleMap({
     );
   });
 
+  // Outlined zones again on top (neighbours would cover half the stroke), then the selected ones.
+  const outlined = fig.paths.flatMap(([zone, d], i) => {
+    const head = zone ? zoneHead(zone) : null;
+    const value = head ? values[head] : undefined;
+    if (!head || !value?.outline) return [];
+    return [
+      <Path
+        key={`out-${i}`}
+        d={d}
+        fill={value.color}
+        stroke={value.outline}
+        strokeWidth={1.6}
+        strokeLinejoin="round"
+        {...pressProps(press ? press(head) : undefined)}
+      />,
+    ];
+  });
+
   // Selected zones again on top, with the outline (neighbours would cover half the stroke).
   const outlines = fig.paths.flatMap(([zone, d], i) => {
     if (!isSelectedZone(zone) || !zone) return [];
@@ -212,6 +233,7 @@ export const MuscleMap = memo(function MuscleMap({
       accessibilityLabel={accessibilityLabel}>
       <Svg width={width} height={height} viewBox={fig.viewBox}>
         {shapes}
+        {outlined}
         {outlines}
       </Svg>
     </View>

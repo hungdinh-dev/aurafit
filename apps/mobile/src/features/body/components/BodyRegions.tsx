@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { FIGURES, FIGURE_ASPECT, type MuscleMapView } from '@/features/recovery/components/MuscleMap';
+import { FIGURES, FIGURE_ASPECT, pressProps, type MuscleMapView } from '@/features/recovery/components/MuscleMap';
 import { Button, Card, SegmentedControl, Text, haptics, radii, spacing, useTheme } from '@/ui';
 
 import { REGIONS, type BodyScan, type Region } from '../model';
@@ -17,10 +17,6 @@ const PAIR: Partial<Record<Region, readonly [Region, Region]>> = {
   right_leg: ['right_leg', 'left_leg'],
   left_leg: ['right_leg', 'left_leg'],
 };
-
-// react-native-svg turns onPress into responder props React DOM rejects; use onClick on web (see MuscleMap).
-const pressProps = (fn: () => void): object =>
-  Platform.OS === 'web' ? { onClick: fn, style: { cursor: 'pointer' } } : { onPress: fn };
 
 /** The muscle figure split into the five regions of the sheet. */
 export function RegionFigure({
