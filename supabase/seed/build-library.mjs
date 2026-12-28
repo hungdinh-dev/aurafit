@@ -16,7 +16,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { equipment, muscleHeads, muscles } from './data/catalog.mjs';
+import { equipment, headOverrides, muscleHeads, muscles } from './data/catalog.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '..', '..');
@@ -65,7 +65,7 @@ const exRows = lib.map((e) => [
 const equipRows = lib.map((e) => [e.slug, e.equipment]);
 const headRows = [];
 for (const e of lib) {
-  for (const head of headsByMuscle.get(e.primary)) headRows.push([e.slug, head, 1, 'primary']);
+  for (const head of headsByMuscle.get(e.primary)) headRows.push([e.slug, head, headOverrides[e.slug]?.[head] ?? 1, 'primary']);
   for (const m of e.secondary) for (const head of headsByMuscle.get(m)) headRows.push([e.slug, head, 0.5, 'secondary']);
 }
 

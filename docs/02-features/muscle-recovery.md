@@ -78,7 +78,7 @@ Cho người dùng biết **nhóm cơ nào đã sẵn sàng tập lại và còn
 | Hít đất | 0,4 | 1,0 | 0,5 |
 
 - Các hệ số này là **ước lượng** theo kinh nghiệm huấn luyện và các nghiên cứu đo hoạt động cơ (EMG). Chúng cho biết bài nào **nhấn** vào phần nào, không phải số đo chính xác.
-- Bài chưa có hệ số theo phần thì chia đều mức kích thích của vùng cho các phần trong vùng.
+- Bài chưa có hệ số theo phần thì chia đều mức kích thích của vùng cho các phần trong vùng. **Trừ nhóm ngực** (12/2026): bài chưa có hệ số riêng lấy theo độ dốc ghế (dốc lên, ngang, dốc xuống) như ba dòng đầu bảng trên. Đây là quy tắc của app; hướng khác biệt dựa trên Rodríguez-Ridao và cs. 2020 (EMG, PMC7579505).
 
 ## 1c. Bản đồ cơ chi tiết 2.5D + chế độ khối lượng tuần (D-045, WRK-12)
 
