@@ -45,7 +45,7 @@ export function ResultStep({ setup, preview, onStep }: { setup: Setup; preview: 
     today,
     done: (done.data ?? [])
       .filter((s) => s.status === 'completed')
-      .map((s) => ({ id: s.id, localDate: s.localDate, plannedSessionId: s.plannedSessionId })),
+      .map((s) => ({ id: s.id, localDate: s.localDate, plannedSessionId: s.plannedSessionId, sets: s.setCount })),
     // "Instead" changes name a session of the old program: they no longer apply.
     overrides: (overrides.data ?? []).filter((o) => o.action !== 'instead'),
     recurring: recurring.data ?? [],

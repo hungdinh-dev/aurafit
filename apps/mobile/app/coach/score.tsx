@@ -128,7 +128,7 @@ export default function ScoreScreen() {
               icon="chart.bar.fill"
               iconColor={colors.icon.green}
               title={t('coach:scoreInfo.history')}
-              onPress={() => router.push('/progress')}
+              onPress={() => router.dismissTo({ pathname: '/progress', params: { seg: 'score' } })}
             />
           </GroupedList>
         </Screen>
@@ -356,7 +356,7 @@ export default function ScoreScreen() {
               icon="chart.bar.fill"
               iconColor={colors.icon.green}
               title={t('coach:scoreInfo.history')}
-              onPress={() => router.push('/progress')}
+              onPress={() => router.dismissTo({ pathname: '/progress', params: { seg: 'score' } })}
             />
           </GroupedList>
 

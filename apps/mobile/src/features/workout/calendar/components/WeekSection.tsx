@@ -2,10 +2,10 @@ import { time, workout } from '@aurafit/core';
 import { router, type Href } from 'expo-router';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useCardioSessions } from '@/features/health/cardio';
-import { Chip, FadeIn, SkeletonCard, Text, spacing } from '@/ui';
+import { FadeIn, MIN_TOUCH, SkeletonCard, Text, spacing } from '@/ui';
 
 import type { TrainingCalendar } from '../useTrainingCalendar';
 import { useCalendarActions } from '../useCalendarActions';
@@ -15,15 +15,17 @@ import { DayDetailCard } from './DayDetailCard';
 import { DayEditSheet } from './DayEditSheet';
 
 /**
- * Train tab week strip (WRK-23 / WRK-29, T1b): first on the tab. Every day is tappable and shows
+ * Train tab week strip (WRK-23 / WRK-29, T1b; T1h – WRK-42): first on the tab, under one line with
+ * the program week and the link to Lịch tập (its week, month and hour views). Every day is tappable and shows
  * its split (Push / Pull / Legs, Upper / Lower); the card under it lists that day's exercises with
  * sets × reps and load. Today's card holds the session block (start, log buttons) given by
- * `renderToday`. "Lịch tháng" opens the month calendar, "Lịch tập" the weekly schedule (L1).
+ * `renderToday`; `below` sits between the strip and that card (the recovery line).
  */
 export function WeekSection({
   calendar,
   today,
   meta,
+  below,
   renderToday,
   selected: selectedProp,
   onSelect,
@@ -32,6 +34,7 @@ export function WeekSection({
   today: string;
   /** "Tuần 3/10 · Upper / Lower", null without a program. */
   meta: string | null;
+  below?: ReactNode;
   /** Today's session block inside today's card; `onEdit` opens its exercises and loads. */
   renderToday?: (actions: { onEdit?: () => void }) => ReactNode;
   /** Selected day when the screen owns it (the Train move card follows it); else kept here. */
@@ -73,17 +76,19 @@ export function WeekSection({
   return (
     <View style={styles.section}>
       <View style={styles.head}>
-        <Text variant="title" accessibilityRole="header" style={styles.flex} numberOfLines={1}>
-          {t('plan.week')}
+        <Text variant="footnote" color="secondary" accessibilityRole="header" style={styles.flex} numberOfLines={2}>
+          {meta ?? t('plan.week')}
         </Text>
-        <Chip symbol="calendar" label={t('calendar.monthButton')} onPress={() => router.push('/workout/schedule?view=month' as Href)} />
-        <Chip symbol="list.bullet.rectangle" label={t('calendar.scheduleButton')} onPress={() => router.push('/workout/schedule' as Href)} />
+        <Pressable
+          accessibilityRole="button"
+          hitSlop={8}
+          onPress={() => router.push('/workout/schedule' as Href)}
+          style={({ pressed }) => [styles.link, { opacity: pressed ? 0.6 : 1 }]}>
+          <Text variant="subheadline" weight="600" color="tint">
+            {t('calendar.scheduleButton')}
+          </Text>
+        </Pressable>
       </View>
-      {meta ? (
-        <Text variant="footnote" color="secondary" style={styles.meta} numberOfLines={1}>
-          {meta}
-        </Text>
-      ) : null}
       {calendar.isLoading && days.length === 0 ? (
         <SkeletonCard />
       ) : (
@@ -106,6 +111,7 @@ export function WeekSection({
           </View>
         </FadeIn>
       )}
+      {below}
       {day ? (
         <DayDetailCard
           day={day}
@@ -133,9 +139,9 @@ export function WeekSection({
 }
 
 const styles = StyleSheet.create({
-  section: { gap: spacing.md },
+  section: { gap: spacing.sm },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   flex: { flex: 1 },
-  meta: { paddingLeft: spacing.xs, marginTop: -spacing.sm },
+  link: { minHeight: MIN_TOUCH, justifyContent: 'center' },
   strip: { flexDirection: 'row', gap: 6 },
 });

@@ -16,9 +16,10 @@ export const CAPTURE_BUTTON_CLEARANCE = SIZE + spacing.lg;
 
 /**
  * Web tab bar geometry (app/(tabs)/_layout.web.tsx): a floating glass pill with the capture button
- * beside it in the same row, as in the Main mockup. `gap` = space between pill and button.
+ * beside it in the same row (UI-06). `gap` = space between bar and button, `edge` = to the screen
+ * edges: a little under the page gutter, so five tabs keep their width on small phones.
  */
-export const WEB_TAB_BAR = { height: CAPTURE_BUTTON_SIZE, gap: 10 } as const;
+export const WEB_TAB_BAR = { height: CAPTURE_BUTTON_SIZE, gap: 8, edge: 12 } as const;
 
 /**
  * Distance from the bottom edge to the web tab bar row. Like the iOS 26 floating bar it rests a
@@ -29,7 +30,8 @@ export function webTabBarBottom(safeAreaBottom: number): number {
 }
 
 /**
- * Floating mint glass button that opens the Add-food sheet (design-language §4).
+ * Floating neutral glass button that opens the Add-food sheet (design-language §4). No accent
+ * colour: in the bar only the open tab has it (UI-06, PO 26/12).
  * Rendered by app/(tabs)/_layout.tsx above the native tabs; on web by _layout.web.tsx, in the
  * tab bar row to the right of the glass pill.
  */
@@ -39,13 +41,13 @@ export function CaptureButton() {
   const insets = useSafeAreaInsets();
   const position: ViewStyle =
     Platform.OS === 'web'
-      ? { position: 'absolute', right: spacing.gutter + insets.right, bottom: webTabBarBottom(insets.bottom) }
+      ? { position: 'absolute', right: WEB_TAB_BAR.edge + insets.right, bottom: webTabBarBottom(insets.bottom) }
       : { position: 'absolute', right: spacing.gutter, bottom: insets.bottom + TAB_BAR + spacing.sm };
   return (
     <View style={[StyleSheet.absoluteFill, styles.passThrough]}>
       <GlassButton
         testID="capture-button"
-        prominent
+        overMedia
         size={SIZE}
         symbol="camera.fill"
         accessibilityLabel={t('capture.label')}

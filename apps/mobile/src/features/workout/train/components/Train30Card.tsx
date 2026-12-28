@@ -1,9 +1,9 @@
 /**
- * "30 ngày qua" card of the Train tab (WRK-27): Lịch (the heat calendar, WRK-25) or Khối lượng –
- * metric chips Set / Bài tập / Phút / kcal, the 30-day total against the 30 days before, sessions
+ * "30 ngày qua" card of the Tiến độ tab, part Tập (WRK-27, PRG-11): Lịch (the
+ * heat calendar, WRK-25) or Khối lượng – metric chips Set / Bài tập / Phút / kcal, the 30-day total against the 30 days before, sessions
  * and average per session, a day readout with ‹ › session stepping, 30 daily bars (weights light,
- * cardio mint, rest ticks, dashed average per session) and weekly sets per muscle group.
- * The chosen view is remembered on the device. "Ghi cardio" opens the cardio log (HLT-09).
+ * cardio mint, rest ticks, dashed average per session) and weekly sets per muscle group. The
+ * chosen view is remembered on the device. The title and the day count stand above the card.
  */
 import { time } from '@aurafit/core';
 import { useState, type ReactNode } from 'react';
@@ -47,22 +47,17 @@ export function Train30Card({
   cells,
   loading,
   kcalLoading,
-  summary,
   calendarA11y,
   onOpenCalendar,
-  onLogCardio,
   fmt,
 }: {
   volume: Volume30;
   cells: readonly CalendarCell[];
   loading: boolean;
   kcalLoading: boolean;
-  /** "17/30 ngày · lịch 4 buổi/tuần". */
-  summary: string;
   calendarA11y: string;
   /** Lịch view: opens the "days trained" sheet. */
   onOpenCalendar: () => void;
-  onLogCardio: () => void;
   fmt: TrainFormat;
 }) {
   const { t } = useTranslation('workout');
@@ -75,35 +70,6 @@ export function Train30Card({
 
   return (
     <View style={[styles.card, { backgroundColor: colors.surface }]}>
-      <View style={styles.head}>
-        <View style={styles.headText}>
-          <Text variant="headline" accessibilityRole="header">
-            {t('train.calendar.title')}
-          </Text>
-          {loading ? (
-            <Skeleton width={110} height={14} />
-          ) : (
-            <Text variant="footnote" color="secondary" numberOfLines={1}>
-              {summary}
-            </Text>
-          )}
-        </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('train30.logCardioA11y')}
-          onPress={() => {
-            haptics.selection();
-            onLogCardio();
-          }}
-          hitSlop={4}
-          style={({ pressed }) => [styles.logCardio, { backgroundColor: colors.fill, opacity: pressed ? 0.7 : 1 }]}>
-          <LineIcon name="plus" size={18} color={colors.tint} />
-          <Text variant="subheadline" weight="600">
-            {t('train30.logCardio')}
-          </Text>
-        </Pressable>
-      </View>
-
       <SegmentedControl
         options={[
           { value: 'calendar', label: t('train30.view.calendar') },
@@ -568,17 +534,6 @@ function MuscleGroups({ groups, groupedSets, weeks, fmt }: { groups: readonly Mu
 
 const styles = StyleSheet.create({
   card: { borderRadius: radii.group, padding: spacing.lg, gap: spacing.md },
-  head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  headText: { flex: 1, gap: 2 },
-  logCardio: {
-    minHeight: 44,
-    borderRadius: 22,
-    paddingLeft: 10,
-    paddingRight: 14,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
   volume: { gap: spacing.md },
   chips: { flexDirection: 'row', gap: 6, marginVertical: -4 },
   chipHit: { flex: 1, minWidth: 0, height: 44, paddingVertical: 5 },

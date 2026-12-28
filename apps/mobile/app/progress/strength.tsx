@@ -6,7 +6,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { buildBars } from '@/features/progress/chart';
 import { BarChart } from '@/features/progress/components/BarChart';
-import { Sparkline } from '@/features/progress/components/LineChart';
+import { Sparkline } from '@/features/progress/components/Sparkline';
 import { REPORT_RANGES, RANGE_DAYS, rangeWindow, useMetricFormat, type ReportRange } from '@/features/progress/strength';
 import { BODY_ORDER } from '@/features/recovery/useRecovery';
 import { useSetsCovering, useTimeZone } from '@/features/recovery/useTrainingReport';
@@ -55,7 +55,10 @@ export default function StrengthReportScreen() {
 
   const deltaColor = (v: number | null) => (v === null || v === 0 ? colors.secondaryLabel : v > 0 ? colors.success : colors.destructive);
   const openExercise = (slug: string) =>
-    router.push({ pathname: '/progress/exercise/[slug]', params: { slug, range } });
+    router.push({
+      pathname: '/exercises/[slug]',
+      params: { slug, tab: 'history', by: range === '1y' ? 'month' : range === '6m' ? 'week' : 'day' },
+    });
 
   return (
     <Screen title={t('report.title')} eyebrow={t('report.eyebrow')}>

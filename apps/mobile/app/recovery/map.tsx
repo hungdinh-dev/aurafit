@@ -279,7 +279,7 @@ export default function MuscleMapScreen() {
               .join(' · ')}
             value={e.tonnageKg > 0 ? tonnage(e.tonnageKg) : undefined}
             chevron
-            onPress={() => router.push({ pathname: '/progress/exercise/[slug]', params: { slug: e.slug } })}
+            onPress={() => router.push({ pathname: '/exercises/[slug]', params: { slug: e.slug, tab: 'history' } })}
           />
         ))}
       </GroupedList>

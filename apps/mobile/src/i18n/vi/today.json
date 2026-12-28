@@ -284,5 +284,12 @@
     "body": "Cứ ghi bữa như thường, app vẫn tính giúp bạn. Bật lại trong Chế độ nghỉ & ẩn số.",
     "open": "Mở cài đặt",
     "hiddenValue": "Đang ẩn"
+  },
+  "moveBar": {
+    "sum": "{{done}} / {{target}} kcal",
+    "steps": "{{steps}} bước",
+    "open": "Xem gợi ý vận động",
+    "close": "Thu gọn",
+    "closeA11y": "Thu gọn phần vận động"
   }
 }

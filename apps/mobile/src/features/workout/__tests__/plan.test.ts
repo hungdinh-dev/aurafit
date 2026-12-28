@@ -58,7 +58,7 @@ describe('pickTodaySession', () => {
 describe('weekStrip', () => {
   it('marks done days and today', () => {
     const strip = weekStrip(weekdayProgram, '2026-11-13', [
-      { id: 'w', localDate: '2026-11-09', status: 'completed', plannedSessionId: 'a' },
+      { id: 'w', localDate: '2026-11-09', status: 'completed', plannedSessionId: 'a', setCount: 3 },
     ]);
     expect(strip).toHaveLength(7);
     expect(strip[0]).toMatchObject({ status: 'done', name: 'S0' });

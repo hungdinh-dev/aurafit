@@ -1,7 +1,7 @@
 /**
  * Today's session block of the Train tab (WRK-02 / WRK-06 / WRK-25 FR-1), inside the week strip's
  * day card, which shows the date and the session name. Kept short (PO 26/12): one line with the
- * time, length, exercises and the place (tap to change it for today only), the muscles, "Bắt đầu
+ * time, exercises, length and the place (tap to change it for today only), "Bắt đầu
  * buổi tập", the exercises, then three text actions: "Đổi buổi" (swap sheet, WRK-36), "Sửa bài" and
  * "Khác" (move the day – screen 69, log a past workout – WRK-26, log cardio – HLT-09). Readiness
  * advice shows only when it asks for something other than training as planned.
@@ -10,14 +10,10 @@ import { time, workout } from '@aurafit/core';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { useCatalogNames } from '@/features/workout/catalog';
 import { PlanExerciseList } from '@/features/workout/components/PlanExerciseList';
-import { Button, Chip, FadeIn, PressScale, SymbolIcon, Text, dialog, spacing } from '@/ui';
+import { Button, Chip, FadeIn, PressScale, SymbolIcon, Text, dialog, spacing, useTheme } from '@/ui';
 
 import { clockToMin } from '../../calendar/timeGrid';
-
-/** Muscles named under the session title ("Ngực · Vai · Tay sau"). */
-const MAX_MUSCLES = 4;
 
 export interface TodayCardProps {
   /** Name of the session offered when the day card does not show it (rest day, no program). */
@@ -53,15 +49,12 @@ export interface TodayCardProps {
 
 export function TodayCard(p: TodayCardProps) {
   const { t } = useTranslation('workout');
-  const names = useCatalogNames();
-  const muscles = [...new Set(p.exercises.flatMap((e) => workout.getExercise(e.exerciseSlug)?.primaryMuscle ?? []))]
-    .slice(0, MAX_MUSCLES)
-    .map((m) => names.muscle(m));
+  const { colors } = useTheme();
   const start = clockToMin(p.startTime);
   const facts = [
     start === null ? null : time.formatTimeOfDay(start),
-    t('train.today.minutes', { value: workout.estimateSessionMinutes(p.exercises) }),
     t('train.today.exercises', { count: p.exercises.length }),
+    t('train.today.minutes', { value: workout.estimateSessionMinutes(p.exercises) }),
   ].filter(Boolean);
   const advice = p.recommendation === 'as_planned' ? null : p.recommendation;
 
@@ -86,7 +79,7 @@ export function TodayCard(p: TodayCardProps) {
           {p.title ? <Text variant="headline">{p.title}</Text> : null}
           <View style={styles.facts}>
             <Text variant="subheadline" color="secondary" style={styles.num}>
-              {facts.join(' · ')}
+              {facts.join(' · ')} ·
             </Text>
             <PressScale
               accessibilityRole="button"
@@ -94,17 +87,12 @@ export function TodayCard(p: TodayCardProps) {
               hitSlop={12}
               onPress={p.onChangePlace}
               style={styles.place}>
-              <Text variant="subheadline" color="tint" numberOfLines={1}>
+              <Text variant="subheadline" numberOfLines={1}>
                 {p.kindLabel}
               </Text>
-              <SymbolIcon name="chevron.down" size={12} color="tint" />
+              <SymbolIcon name="chevron.down" size={12} color="label" />
             </PressScale>
           </View>
-          {muscles.length ? (
-            <Text variant="subheadline" color="secondary">
-              {muscles.join(' · ')}
-            </Text>
-          ) : null}
         </View>
       ) : null}
 
@@ -154,7 +142,7 @@ export function TodayCard(p: TodayCardProps) {
         </View>
       )}
 
-      <View style={styles.actions}>
+      <View style={[styles.actions, { borderTopColor: colors.separator }]}>
         {p.onSwapToday ? <Button title={t('train.today.swap')} variant="plain" size="medium" style={styles.action} onPress={p.onSwapToday} /> : null}
         {p.onEdit ? <Button title={t('train.today.edit')} variant="plain" size="medium" style={styles.action} onPress={p.onEdit} /> : null}
         <Button title={t('train.today.more')} variant="plain" size="medium" style={styles.action} onPress={() => void openMore()} />
@@ -166,10 +154,10 @@ export function TodayCard(p: TodayCardProps) {
 const styles = StyleSheet.create({
   card: { gap: spacing.md },
   block: { gap: 2 },
-  facts: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  facts: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   place: { flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 1 },
   num: { fontVariant: ['tabular-nums'] },
   advice: { gap: spacing.sm },
-  actions: { flexDirection: 'row', marginBottom: -spacing.sm },
+  actions: { flexDirection: 'row', marginBottom: -spacing.sm, paddingTop: spacing.xs, borderTopWidth: StyleSheet.hairlineWidth },
   action: { flex: 1, paddingHorizontal: spacing.xs },
 });

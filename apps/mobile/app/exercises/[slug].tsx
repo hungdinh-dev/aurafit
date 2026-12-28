@@ -4,12 +4,13 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { useExerciseContent, useExerciseHistory, useGymProfile, usePersonalBests } from '@/features/workout/api';
+import { useExerciseContent, useExerciseLogs, useGymProfile } from '@/features/workout/api';
 import { useCatalogNames } from '@/features/workout/catalog';
 import { EmptyCard, PushedHeader } from '@/features/workout/components/common';
+import { ExerciseHistory, asTrendKind } from '@/features/workout/components/ExerciseHistory';
 import { ExerciseMedia } from '@/features/workout/components/ExerciseMedia';
 import { useFavoriteExercises } from '@/features/workout/favorites';
-import { formatClock, formatShortDate } from '@/features/workout/format';
+import { formatClock } from '@/features/workout/format';
 import { draftForExercise } from '@/features/workout/sessionLogic';
 import { useWorkoutStore } from '@/features/workout/store';
 import { useWorkoutFormat } from '@/features/workout/useFormat';
@@ -19,19 +20,16 @@ import {
   Card,
   Chip,
   FadeIn,
-  GroupedList,
-  ListRow,
   Screen,
   SegmentedControl,
   Skeleton,
+  SkeletonCard,
   SkeletonGroup,
-  SkeletonRows,
   SkeletonText,
   Text,
   haptics,
   radii,
   spacing,
-  useTheme,
 } from '@/ui';
 
 type Tab = 'guide' | 'history';
@@ -39,18 +37,23 @@ const GENERIC_STEPS = ['setup', 'brace', 'move', 'finish'] as const;
 /** Line widths of the loading guide steps. */
 const STEP_SKELETON = ['90%', '75%', '85%', '60%'] as const;
 
-/** Chi tiết bài tập – ExerciseDetail mockup: media placeholder, muscles, guide, history / PR (WRK-07). */
+/**
+ * Chi tiết bài tập: guide (media, muscles, steps) and the user's history with its progress chart
+ * (WRK-07, WRK-43). Opens on the history once the exercise was trained; `?tab=` and `?by=` choose
+ * the tab and the day / week / month view.
+ */
 export default function ExerciseDetailScreen() {
-  const { slug } = useLocalSearchParams<{ slug: string }>();
+  const params = useLocalSearchParams<{ slug: string; tab?: string; by?: string }>();
+  const { slug } = params;
   const { t } = useTranslation('workout');
   const names = useCatalogNames();
-  const { colors } = useTheme();
   const fmt = useWorkoutFormat();
-  const [tab, setTab] = useState<Tab>('guide');
+  const [picked, setTab] = useState<Tab | null>(params.tab === 'history' || params.tab === 'guide' ? params.tab : null);
   const exercise = slug ? workout.getExercise(slug) : undefined;
   const content = useExerciseContent(exercise?.slug);
-  const history = useExerciseHistory(exercise?.slug);
-  const bests = usePersonalBests(exercise?.slug);
+  const history = useExerciseLogs(exercise?.slug);
+  // Null while it is not known yet whether the exercise was ever trained.
+  const tab = picked ?? (history.isLoading ? null : history.logs.length > 0 ? 'history' : 'guide');
   const active = useWorkoutStore((s) => s.active);
   const kind = useWorkoutStore((s) => s.profileKind);
   const { profile } = useGymProfile(kind);
@@ -72,10 +75,6 @@ export default function ExerciseDetailScreen() {
   const englishOnly = localSteps.length === 0 && fmt.language !== 'en' && (content.data?.stepsEn.length ?? 0) > 0;
   const steps = englishOnly ? (content.data?.stepsEn ?? []) : localSteps;
   const tips = (fmt.language === 'vi' ? content.data?.tipsVi : content.data?.tipsEn) ?? [];
-  const best = history.data ? workout.bestEstimatedOneRm(history.data.logs) : null;
-  const maxLoad = bests.data?.max_load;
-  /** PR / 1RM fall back to the history when there is no record row, so both must be loaded. */
-  const recordsLoading = bests.isLoading || history.isLoading;
   const defaultsKey =
     exercise.measure === 'time' ? 'exercise.defaultsTime' : exercise.measure === 'distance' ? 'exercise.defaultsDistance' : 'exercise.defaults';
 
@@ -119,138 +118,105 @@ export default function ExerciseDetailScreen() {
   return (
     <Screen title={name} eyebrow={`${names.equipment(exercise.equipment)} · ${t(`level.${exercise.level}`)}`}>
       <PushedHeader />
-      {content.isLoading ? (
-        <SkeletonGroup>
-          <Skeleton height={200} radius={radii.inner} />
-        </SkeletonGroup>
-      ) : (
-        <FadeIn>
-          <ExerciseMedia slug={exercise.slug} mediaUrl={content.data?.mediaUrl} accessibilityLabel={name} />
-        </FadeIn>
-      )}
-
-      <Button
-        title={isFav ? t('library.favOn') : t('library.favOff')}
-        symbol={isFav ? 'star.fill' : 'star'}
-        variant={isFav ? 'tinted' : 'gray'}
-        size="small"
-        accessibilityLabel={t(isFav ? 'library.removeFavorite' : 'library.addFavorite', { name })}
-        onPress={() => {
-          haptics.selection();
-          fav.toggle(exercise.slug);
-        }}
-        style={{ alignSelf: 'flex-start' }}
-      />
-
-      <View className="flex-row flex-wrap" style={{ gap: spacing.sm }}>
-        <Chip label={`${t('exercise.primary')}: ${names.muscle(exercise.primaryMuscle)}`} selected />
-        {exercise.secondaryMuscles.map((m) => (
-          <Chip key={m} label={names.muscle(m)} />
-        ))}
-      </View>
-      <Text variant="footnote" color="secondary">
-        {t(`exercise.mechanic.${exercise.mechanic}`)} ·{' '}
-        {t(defaultsKey as 'exercise.defaults', {
-          min: exercise.defaultRepMin,
-          max: exercise.defaultRepMax,
-          rest: formatClock(exercise.defaultRestSec),
-        })}
-      </Text>
-
-      <SegmentedControl
-        options={[
-          { value: 'guide', label: t('exercise.guide') },
-          { value: 'history', label: t('exercise.history') },
-        ]}
-        value={tab}
-        onChange={setTab}
-      />
-
-      {tab === 'guide' ? (
-        <Card style={{ gap: spacing.md }}>
-          {content.isLoading ? (
-            <SkeletonGroup style={{ gap: spacing.md }}>
-              {STEP_SKELETON.map((w, i) => (
-                <View key={i} className="flex-row" style={{ gap: spacing.md }}>
-                  <SkeletonText variant="headline" width={14} style={{ width: 20 }} />
-                  <SkeletonText variant="subheadline" width={w} style={{ flex: 1 }} />
-                </View>
-              ))}
-            </SkeletonGroup>
-          ) : (
-            <FadeIn style={{ gap: spacing.md }}>
-              {englishOnly ? (
-                <Text variant="footnote" color="secondary">
-                  {t('exercise.stepsEnglish')}
-                </Text>
-              ) : null}
-              {(steps.length ? steps : GENERIC_STEPS.map((k) => t(`exercise.steps.${k}`))).map((s, i) => (
-                <View key={i} className="flex-row" style={{ gap: spacing.md }}>
-                  <Text variant="headline" color="tint" style={{ width: 20 }}>
-                    {i + 1}
-                  </Text>
-                  <Text variant="subheadline" style={{ flex: 1 }}>
-                    {s}
-                  </Text>
-                </View>
-              ))}
-              {tips.map((tip, i) => (
-                <Text key={`tip-${i}`} variant="footnote" color="secondary">
-                  • {tip}
-                </Text>
-              ))}
-            </FadeIn>
-          )}
-        </Card>
+      {tab === null ? (
+        <SkeletonCard lines={6} />
       ) : (
         <>
-          <GroupedList>
-            <ListRow
-              icon="trophy.fill"
-              iconColor={colors.icon.orange}
-              title={t('exercise.pr')}
-              value={
-                recordsLoading
-                  ? undefined
-                  : maxLoad != null
-                    ? fmt.kg(maxLoad)
-                    : best
-                      ? `${fmt.kg(best.set.loadKg)} × ${best.set.reps ?? 0}`
-                      : '—'
-              }
-              trailing={recordsLoading ? <SkeletonText variant="subheadline" width={56} /> : undefined}
-            />
-            <ListRow
-              icon="chart.line.uptrend.xyaxis"
-              iconColor={colors.icon.green}
-              title={t('exercise.oneRm')}
-              value={
-                recordsLoading
-                  ? undefined
-                  : bests.data?.est_1rm != null
-                    ? fmt.kg(bests.data.est_1rm)
-                    : best
-                      ? fmt.kg(best.oneRmKg)
-                      : '—'
-              }
-              trailing={recordsLoading ? <SkeletonText variant="subheadline" width={56} /> : undefined}
-            />
-          </GroupedList>
-          {history.isLoading ? (
-            <SkeletonRows rows={3} subtitle />
-          ) : (
-            <FadeIn>
-              <GroupedList footer={history.data?.entries.length ? undefined : t('exercise.noHistory')}>
-                {(history.data?.entries ?? []).map((h) => (
-                  <ListRow
-                    key={h.sessionId}
-                    title={formatShortDate(h.date, fmt.language)}
-                    subtitle={h.sets.map((s) => `${s.loadKg === null ? '—' : fmt.num(s.loadKg)} × ${s.reps ?? 0}`).join(' · ')}
-                    onPress={() => router.push({ pathname: '/workout/summary/[sessionId]', params: { sessionId: h.sessionId } })}
-                  />
+          <SegmentedControl
+            options={[
+              { value: 'guide', label: t('exercise.guide') },
+              { value: 'history', label: t('exercise.history') },
+            ]}
+            value={tab}
+            onChange={setTab}
+          />
+
+          {tab === 'guide' ? (
+            <>
+              {content.isLoading ? (
+                <SkeletonGroup>
+                  <Skeleton height={200} radius={radii.inner} />
+                </SkeletonGroup>
+              ) : (
+                <FadeIn>
+                  <ExerciseMedia slug={exercise.slug} mediaUrl={content.data?.mediaUrl} accessibilityLabel={name} />
+                </FadeIn>
+              )}
+
+              <Button
+                title={isFav ? t('library.favOn') : t('library.favOff')}
+                symbol={isFav ? 'star.fill' : 'star'}
+                variant={isFav ? 'tinted' : 'gray'}
+                size="small"
+                accessibilityLabel={t(isFav ? 'library.removeFavorite' : 'library.addFavorite', { name })}
+                onPress={() => {
+                  haptics.selection();
+                  fav.toggle(exercise.slug);
+                }}
+                style={{ alignSelf: 'flex-start' }}
+              />
+
+              <View className="flex-row flex-wrap" style={{ gap: spacing.sm }}>
+                <Chip label={`${t('exercise.primary')}: ${names.muscle(exercise.primaryMuscle)}`} selected />
+                {exercise.secondaryMuscles.map((m) => (
+                  <Chip key={m} label={names.muscle(m)} />
                 ))}
-              </GroupedList>
-            </FadeIn>
+              </View>
+              <Text variant="footnote" color="secondary">
+                {t(`exercise.mechanic.${exercise.mechanic}`)} ·{' '}
+                {t(defaultsKey as 'exercise.defaults', {
+                  min: exercise.defaultRepMin,
+                  max: exercise.defaultRepMax,
+                  rest: formatClock(exercise.defaultRestSec),
+                })}
+              </Text>
+
+              <Card style={{ gap: spacing.md }}>
+                {content.isLoading ? (
+                  <SkeletonGroup style={{ gap: spacing.md }}>
+                    {STEP_SKELETON.map((w, i) => (
+                      <View key={i} className="flex-row" style={{ gap: spacing.md }}>
+                        <SkeletonText variant="headline" width={14} style={{ width: 20 }} />
+                        <SkeletonText variant="subheadline" width={w} style={{ flex: 1 }} />
+                      </View>
+                    ))}
+                  </SkeletonGroup>
+                ) : (
+                  <FadeIn style={{ gap: spacing.md }}>
+                    {englishOnly ? (
+                      <Text variant="footnote" color="secondary">
+                        {t('exercise.stepsEnglish')}
+                      </Text>
+                    ) : null}
+                    {(steps.length ? steps : GENERIC_STEPS.map((k) => t(`exercise.steps.${k}`))).map((s, i) => (
+                      <View key={i} className="flex-row" style={{ gap: spacing.md }}>
+                        <Text variant="headline" color="tint" style={{ width: 20 }}>
+                          {i + 1}
+                        </Text>
+                        <Text variant="subheadline" style={{ flex: 1 }}>
+                          {s}
+                        </Text>
+                      </View>
+                    ))}
+                    {tips.map((tip, i) => (
+                      <Text key={`tip-${i}`} variant="footnote" color="secondary">
+                        • {tip}
+                      </Text>
+                    ))}
+                  </FadeIn>
+                )}
+              </Card>
+            </>
+          ) : (
+            <ExerciseHistory
+              slug={exercise.slug}
+              name={name}
+              logs={history.logs}
+              isLoading={history.isLoading}
+              isError={history.isError}
+              onRetry={history.refetch}
+              initialKind={asTrendKind(params.by)}
+            />
           )}
         </>
       )}

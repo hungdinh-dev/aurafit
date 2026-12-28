@@ -21,6 +21,8 @@ export type GroupedListProps = {
   header?: string;
   /** Section footer / explanation (already translated). */
   footer?: string;
+  /** Rows straight on the page, without the card: text lines up with the 16-pt screen gutter. */
+  plain?: boolean;
   children: React.ReactNode;
   style?: StyleProp<ViewStyle>;
 };
@@ -33,7 +35,7 @@ export const LIST_ICON_GAP = 14;
 export const LIST_ICON_INSET = spacing.lg + LIST_ICON_SIZE + LIST_ICON_GAP;
 
 /** iOS inset-grouped list section. Children are usually `<ListRow>`; hairline separators are inserted. */
-export function GroupedList({ header, footer, children, style }: GroupedListProps) {
+export function GroupedList({ header, footer, plain, children, style }: GroupedListProps) {
   const { colors } = useTheme();
   const rows = Children.toArray(children).filter(isValidElement);
   return (
@@ -43,7 +45,7 @@ export function GroupedList({ header, footer, children, style }: GroupedListProp
           {header}
         </Text>
       ) : null}
-      <View style={[styles.group, { backgroundColor: colors.surface }]}>
+      <View style={plain ? styles.plain : [styles.group, { backgroundColor: colors.surface }]}>
         {rows.map((row, i) => {
           const hasIcon = !!(row.props as Partial<ListRowProps>).icon;
           return (
@@ -54,6 +56,7 @@ export function GroupedList({ header, footer, children, style }: GroupedListProp
                     height: StyleSheet.hairlineWidth,
                     backgroundColor: colors.separator,
                     marginLeft: hasIcon ? LIST_ICON_INSET : spacing.lg,
+                    marginRight: plain ? spacing.lg : 0,
                   }}
                 />
               ) : null}
@@ -225,6 +228,7 @@ const styles = StyleSheet.create({
   section: { gap: 6 },
   caption: { paddingHorizontal: spacing.lg },
   group: { borderRadius: radii.group, overflow: 'hidden' },
+  plain: { marginHorizontal: -spacing.gutter },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -288,5 +288,12 @@
     "body": "Keep logging meals as usual; the app still does the maths. Turn numbers back on in Rest mode & hide numbers.",
     "open": "Open settings",
     "hiddenValue": "Hidden"
+  },
+  "moveBar": {
+    "sum": "{{done}} / {{target}} kcal",
+    "steps": "{{steps}} steps",
+    "open": "Show movement suggestions",
+    "close": "Show less",
+    "closeA11y": "Collapse movement"
   }
 }

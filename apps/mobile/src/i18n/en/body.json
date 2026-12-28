@@ -29,7 +29,6 @@
   "compareTwo": "Compare two reports",
   "disclaimer": "Device numbers are estimates, not a diagnosis. Only you can see this page.",
   "entry": {
-    "row": "Body",
     "hint": "Fat and muscle from each InBody or VISBODY report"
   },
   "empty": {

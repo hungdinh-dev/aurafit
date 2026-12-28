@@ -42,6 +42,7 @@ export function MoveCard({
   isToday,
   dateLabel,
   loading,
+  expanded = false,
   onDetails,
   onLogCardio,
 }: {
@@ -56,6 +57,8 @@ export function MoveCard({
   /** Train tab, another day picked in the week strip: "Thứ 3, 15/12" in the subtitle. */
   dateLabel?: string | null;
   loading: boolean;
+  /** Train tab: the plan is open under the card and the link closes it. */
+  expanded?: boolean;
   onDetails: () => void;
   /** "+" on the cardio bar (hidden when absent, e.g. signed-out preview or a past day). */
   onLogCardio?: () => void;
@@ -80,8 +83,8 @@ export function MoveCard({
         ) : null}
       </View>
       <Pressable
-        accessibilityRole="link"
-        accessibilityLabel={t('moveCard.detailsA11y')}
+        accessibilityRole={expanded ? 'button' : 'link'}
+        accessibilityLabel={t(expanded ? 'moveBar.closeA11y' : 'moveCard.detailsA11y')}
         hitSlop={6}
         onPress={() => {
           haptics.selection();
@@ -89,9 +92,9 @@ export function MoveCard({
         }}
         style={({ pressed }) => [styles.link, { opacity: pressed ? 0.5 : 1 }]}>
         <Text variant="subheadline" color="tint" weight="600">
-          {t('moveCard.details')}
+          {t(expanded ? 'moveBar.close' : 'moveCard.details')}
         </Text>
-        <SymbolIcon name="chevron.right" size={13} color="tint" weight="semibold" />
+        <SymbolIcon name={expanded ? 'chevron.up' : 'chevron.right'} size={13} color="tint" weight="semibold" />
       </Pressable>
     </View>
   );

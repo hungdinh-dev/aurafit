@@ -17,6 +17,8 @@ export interface StaleNotice {
   localDate: time.LocalDate;
   title: string | null;
   canResume: boolean;
+  /** At least one set was logged. */
+  hasSets: boolean;
 }
 
 export interface ScheduleNotice {
@@ -75,6 +77,7 @@ export function TrainNoticeSheet({
             localDate={stale.localDate}
             title={stale.title}
             canResume={stale.canResume}
+            hasSets={stale.hasSets}
             level="nested"
             onClosed={onClose}
           />

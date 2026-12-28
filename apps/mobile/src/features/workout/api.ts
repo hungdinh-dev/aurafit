@@ -578,6 +578,8 @@ export interface SessionRow {
   localDate: string;
   status: string;
   plannedSessionId: string | null;
+  /** Logged sets; 0 = nothing was logged. */
+  setCount: number;
 }
 
 export function useWorkoutSessions(fromDate: string) {
@@ -589,11 +591,18 @@ export function useWorkoutSessions(fromDate: string) {
       assertSupabase();
       const { data, error } = await supabase
         .from('workout_sessions')
-        .select('id, local_date, status, planned_session_id')
+        .select('id, local_date, status, planned_session_id, set_logs(count)')
         .gte('local_date', fromDate)
-        .order('local_date');
+        .order('local_date')
+        .order('started_at');
       if (error) throw error;
-      return data.map((r) => ({ id: r.id, localDate: r.local_date, status: r.status, plannedSessionId: r.planned_session_id }));
+      return data.map((r) => ({
+        id: r.id,
+        localDate: r.local_date,
+        status: r.status,
+        plannedSessionId: r.planned_session_id,
+        setCount: r.set_logs[0]?.count ?? 0,
+      }));
     },
   });
 }
@@ -1102,7 +1111,7 @@ export interface HistoryEntry {
   sets: { loadKg: number | null; reps: number | null }[];
 }
 
-/** Last sessions of one exercise (newest first) + all their sets as core logs. */
+/** Last sessions of one exercise (newest first) + its latest sets (over a year of them) as core logs. */
 export function useExerciseHistory(slug: string | undefined) {
   const qc = useQueryClient();
   const { user } = useAuth();
@@ -1116,10 +1125,12 @@ export function useExerciseHistory(slug: string | undefined) {
       if (!id) return { entries: [], logs: [] };
       const { data, error } = await supabase
         .from('set_logs')
-        .select(SET_COLUMNS)
+        .select(`${SET_COLUMNS}, workout_sessions!inner(status)`)
         .eq('exercise_id', id)
+        // A cancelled workout does not count in the history.
+        .neq('workout_sessions.status', 'cancelled')
         .order('completed_at', { ascending: false })
-        .limit(60);
+        .limit(SET_PAGE);
       if (error) throw error;
       const logs = data.flatMap((r) => toSetLog(r, ids) ?? []);
       const bySession = new Map<string, HistoryEntry>();
@@ -1132,6 +1143,17 @@ export function useExerciseHistory(slug: string | undefined) {
     },
   });
 }
+
+/** Sets of one exercise for its history: server sets when signed in, else the ones on this device. */
+export function useExerciseLogs(slug: string | undefined): { logs: readonly workout.SetLog[]; isLoading: boolean; isError: boolean; refetch: () => void } {
+  const canSync = useCanSync();
+  const remote = useExerciseHistory(slug);
+  const local = useWorkoutStore((s) => s.localHistory);
+  if (!canSync) return { logs: local.filter((s) => s.exerciseSlug === slug), isLoading: false, isError: false, refetch: () => undefined };
+  return { logs: remote.data?.logs ?? NO_SETS, isLoading: remote.isLoading, isError: remote.isError, refetch: () => void remote.refetch() };
+}
+
+const NO_SETS: readonly workout.SetLog[] = [];
 
 /** Last used load per exercise (from recent sets) – seeds the first set of a new session. */
 export function lastLoadBySlug(sets: readonly workout.SetLog[]): Record<string, number> {
@@ -1369,7 +1391,8 @@ export function usePreviousServerSession(current: ComparableRef | null) {
         .order('started_at', { ascending: false })
         .limit(12);
       if (error) throw error;
-      const refs = data.map((r) => ({
+      // An empty session is nothing to compare with.
+      const refs = data.filter((r) => r.set_logs.length > 0).map((r) => ({
         id: r.id,
         startedAt: r.started_at,
         plannedSessionId: r.planned_session_id,

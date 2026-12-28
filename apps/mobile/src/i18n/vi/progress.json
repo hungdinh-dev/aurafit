@@ -1,5 +1,4 @@
 {
-  "title": "Tiến độ & biểu đồ",
   "screenTitle": "Tiến độ",
   "range": {
     "day": "Ngày",
@@ -17,28 +16,18 @@
     "weight": "Cân nặng"
   },
   "avgLabel": {
-    "kcal": "kcal trung bình / ngày",
-    "protein": "g protein trung bình / ngày",
-    "water": "ml nước trung bình / ngày",
-    "sleep": "phút ngủ trung bình / đêm",
-    "weight": "kg trung bình"
+    "sleepNight": "trung bình mỗi đêm đã ghi"
   },
-  "targetNote": "Đường gạch: mục tiêu {{target}} · cam: vượt hơn 10 %",
   "chartA11y": "Biểu đồ {{metric}} theo {{range}}, trung bình {{avg}}",
-  "heatmap": "Điểm ngày · {{weeks}} tuần",
-  "heatmapAvg": "TB {{value}}",
   "heatmapA11y": "Lịch điểm ngày {{weeks}} tuần gần nhất, trung bình {{value}}",
   "heatmapLess": "Thấp",
   "heatmapMore": "Cao",
-  "heatmapHow": "Cách tính điểm ngày",
-  "review": "Tổng kết tuần {{range}}",
-  "reviewBody": "Điểm TB {{avg}} · {{passed}}/{{days}} ngày đạt · ngày tốt nhất {{best}} ({{bestScore}}).",
+  "heatmapHow": "Điểm được tính thế nào?",
   "reviewDelta": "So với tuần trước: {{delta}} điểm.",
   "reviewEmpty": "Chưa có ngày nào được chấm điểm trong tuần này.",
   "empty": "Chưa có dữ liệu cho khoảng này.",
   "signInNeeded": "Đăng nhập để xem biểu đồ của bạn. Đang hiện khung trống.",
   "error": "Không tải được dữ liệu.",
-  "retry": "Thử lại",
   "me": {
     "title": "Tôi",
     "guest": "Bạn",
@@ -83,7 +72,6 @@
     "bossHint": "Mỗi ngày đạt là một đòn đánh.",
     "noBoss": "Boss tuần mới xuất hiện vào thứ Hai.",
     "links": {
-      "progress": "Tiến độ & biểu đồ",
       "friends": "Bạn bè",
       "tasks": "Sống chất lượng",
       "health": "Ghi sức khoẻ",
@@ -187,5 +175,68 @@
     "macroNone": "Chưa có bữa nào trong kỳ này.",
     "macroA11y": "Tỉ lệ năng lượng: carb {{carb}}%, protein {{protein}}%, fat {{fat}}%",
     "openToday": "Mở Hôm nay ngày này"
+  },
+  "tab": {
+    "partsA11y": "Phần tiến độ",
+    "part": {
+      "train": "Tập",
+      "body": "Cơ thể",
+      "food": "Ăn uống",
+      "score": "Điểm"
+    },
+    "range": {
+      "thisWeek": "Tuần này",
+      "day": "14 ngày",
+      "week": "8 tuần",
+      "month": "12 tháng",
+      "year": "5 năm"
+    },
+    "rangePill": "Khoảng thời gian: {{range}}. Chạm để đổi",
+    "details": "Chi tiết",
+    "closedNote": "Ngày hôm nay hiện sau khi được chốt điểm.",
+    "weight": {
+      "trend": "kg xu hướng",
+      "scale": "kg, lần cân gần nhất",
+      "goal": "đích {{target}} · còn {{left}} kg",
+      "empty": "Chưa có lần cân nào. Ghi cân nặng để xem xu hướng."
+    },
+    "sleep": {
+      "value": "{{h}} giờ {{m}}",
+      "empty": "Chưa ghi giấc ngủ trong khoảng này."
+    },
+    "scan": {
+      "title": "Thành phần cơ thể",
+      "empty": "Chưa có phiếu đo. Thêm phiếu InBody để theo dõi mỡ và cơ.",
+      "last": "Phiếu {{date}}",
+      "fat": "Mỡ {{value}} %",
+      "muscle": "Cơ {{value}} kg",
+      "add": "Thêm phiếu đo"
+    },
+    "food": {
+      "unit": {
+        "kcal": "kcal mỗi ngày đã ghi",
+        "protein": "g mỗi ngày đã ghi",
+        "water": "lít mỗi ngày đã ghi"
+      },
+      "target": {
+        "kcal": "Mục tiêu {{value}}",
+        "protein": "Mục tiêu {{value}} g",
+        "water": "Mục tiêu {{value}} lít"
+      },
+      "logged": "ghi {{count}} trên {{total}} ngày",
+      "targetLine": "mục tiêu",
+      "plan": "Kế hoạch và mục tiêu",
+      "planSub": "{{kcal}} kcal · {{protein}} g protein"
+    },
+    "score": {
+      "title": "Điểm ngày",
+      "avg_other": "trung bình {{count}} ngày đã chấm",
+      "empty": "chưa có ngày nào được chấm",
+      "weeks": "{{weeks}} tuần gần nhất",
+      "review": "Tổng kết tuần",
+      "factAvg": "điểm trung bình",
+      "factPassed": "ngày đạt",
+      "factBest": "tốt nhất, {{day}}"
+    }
   }
 }

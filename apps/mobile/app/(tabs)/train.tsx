@@ -6,10 +6,9 @@ import { View } from 'react-native';
 
 import { CAPTURE_BUTTON_CLEARANCE } from '@/features/capture/CaptureButton';
 import { useTodayReadiness } from '@/features/coach/useTodayReadiness';
-import { MoveCard } from '@/features/energy/components/MoveCard';
-import { MoveTargetCard } from '@/features/energy/components/MoveTargetCard';
+import { MoveSection } from '@/features/energy/components/MoveSection';
 import { useMoveTarget } from '@/features/energy/useMoveTarget';
-import { RecoveryHero } from '@/features/recovery/components/RecoveryHero';
+import { RecoveryLine } from '@/features/recovery/components/RecoveryLine';
 import {
   lastLoadBySlug,
   todayLocal,
@@ -32,23 +31,15 @@ import { kindForDay, useWorkoutStore } from '@/features/workout/store';
 import { useScheduleSuggestion } from '@/features/workout/suggestion';
 import { PlaceSheet } from '@/features/workout/train/components/PlaceSheet';
 import { SwapTodaySheet } from '@/features/workout/train/components/SwapTodaySheet';
-import { Train30Card } from '@/features/workout/train/components/Train30Card';
 import { NoticeBell, TrainNoticeSheet } from '@/features/workout/train/components/TrainNotices';
-import { MetricTiles, type SheetKind, type TileData } from '@/features/workout/train/components/MetricTiles';
-import { SetsWeekMini, VolumeMini, WeightCard } from '@/features/workout/train/components/MiniCards';
 import { TodayCard } from '@/features/workout/train/components/TodayCard';
-import { TrainSheetBody, useSheetTitle } from '@/features/workout/train/components/TrainSheet';
 import { useTrainFormat } from '@/features/workout/train/format';
-import { calendarGrid, pctChange } from '@/features/workout/train/stats';
-import { useTrainStats } from '@/features/workout/train/useTrainStats';
 import { useStartWorkout } from '@/features/workout/useWorkoutActions';
 import { useLanguage } from '@/i18n';
 import {
-  BottomSheet,
   Button,
   Card,
   FadeIn,
-  GlassButton,
   GroupedList,
   ListRow,
   Screen,
@@ -64,9 +55,11 @@ import {
  * first and today's card under it holds the session: "Bắt đầu tập" on top, then the exercises with
  * sets × reps and load, then "Đổi buổi", "Sửa bài" and "Khác" (move the day, log a workout or cardio). Gym is the default place; the
  * place pill changes it for today only. A bell in the header holds the notices (a session left open
- * on an earlier day, the week suggested from the survey) instead of a card on the page. Then the
- * compact move card, muscle recovery, the 30-day tiles and calendar, the small cards and links. The
- * fixed weekly sports moved to Lịch tập (L1b).
+ * on an earlier day, the week suggested from the survey) instead of a card on the page.
+ *
+ * T1h (WRK-42, PO 26/12): this tab only plans and starts the session. Recovery is one line, movement
+ * one slim bar that opens in place; the figure, the 30-day numbers and the reports are in the Tiến độ
+ * tab. The fixed weekly sports are in Lịch tập (L1b).
  */
 export default function TrainScreen() {
   const { t } = useTranslation(['workout', 'coach']);
@@ -83,12 +76,21 @@ export default function TrainScreen() {
   const params = useLocalSearchParams<{ date?: string }>();
   const paramDate = typeof params.date === 'string' && time.isValidLocalDate(params.date) ? params.date : null;
   const [selectedDay, setSelectedDay] = useState<string>(paramDate ?? today);
+  const [moveOpen, setMoveOpen] = useState(paramDate !== null);
   // A new `date` from Today replaces the pick (state adjusted during render, not in an effect).
   const [seenParam, setSeenParam] = useState(paramDate);
   if (paramDate !== seenParam) {
     setSeenParam(paramDate);
-    if (paramDate) setSelectedDay(paramDate);
+    if (paramDate) {
+      setSelectedDay(paramDate);
+      setMoveOpen(true);
+    }
   }
+  const toggleMove = () => {
+    // Closing forgets the link's date, so the same link from Today opens the section again.
+    if (moveOpen && paramDate) router.setParams({ date: undefined });
+    setMoveOpen(!moveOpen);
+  };
   // Past and today only: a future day has no movement yet.
   const moveDay = time.compareDates(selectedDay, today) <= 0 ? selectedDay : today;
   const moveIsToday = moveDay === today;
@@ -110,16 +112,6 @@ export default function TrainScreen() {
   const sessions = useWorkoutSessions(time.addDays(weekFrom, -14));
   const training = useTrainingSets(14);
   const starter = useStartWorkout();
-  const train = useTrainStats(program.data);
-  const [sheet, setSheetState] = useState<SheetKind | null>(null);
-  // The last opened sheet stays rendered while it slides out after closing.
-  const [shownSheet, setShownSheet] = useState<SheetKind>('workouts');
-  const setSheet = (kind: SheetKind | null) => {
-    if (kind) setShownSheet(kind);
-    setSheetState(kind);
-  };
-  const sheetTitle = useSheetTitle(shownSheet);
-
   const plan = useMemo(
     () => ({ pick: program.data ? pickTodaySession(program.data, today, sessions.data ?? []) : null }),
     [program.data, sessions.data, today]
@@ -208,9 +200,9 @@ export default function TrainScreen() {
   const staleServer = sessions.data?.find((x) => x.id !== active?.id && isStaleInProgress(x, today));
   const stale =
     active && activeDate && activeDate < today
-      ? { id: active.id, localDate: activeDate, title: active.title, canResume: true }
+      ? { id: active.id, localDate: activeDate, title: active.title, canResume: true, hasSets: active.exercises.some((e) => e.sets.some((s) => s.done)) }
       : staleServer
-        ? { id: staleServer.id, localDate: staleServer.localDate, title: null, canResume: false }
+        ? { id: staleServer.id, localDate: staleServer.localDate, title: null, canResume: false, hasSets: staleServer.setCount > 0 }
         : null;
   // WRK-33: the week suggested from the survey's days, when there is no program or it differs.
   const suggestion = useScheduleSuggestion();
@@ -229,79 +221,6 @@ export default function TrainScreen() {
       }
     : null;
   const noticeCount = (stale ? 1 : 0) + (scheduleNotice ? 1 : 0);
-
-  // 30-day tiles (WRK-25 FR-2): value, change vs the 30 days before (BR-4), detail sheet.
-  const { stats, weight } = train;
-  const cur = stats.current;
-  const prev = stats.previous;
-  const tile = (
-    key: SheetKind,
-    symbol: TileData['symbol'],
-    value: string | null,
-    label: string,
-    change: number | null,
-    deltaText?: string | null
-  ): TileData => {
-    const delta = deltaText !== undefined ? deltaText : change === null ? null : fmt.pct(change);
-    const shown = value ?? '';
-    return {
-      key,
-      symbol,
-      value,
-      label,
-      delta,
-      up: (change ?? 0) > 0,
-      a11y: delta ? t('train.tile.a11y', { value: shown, label, delta }) : t('train.tile.a11yNoDelta', { value: shown, label }),
-    };
-  };
-  const loadingOr = (loading: boolean, v: string) => (loading ? null : v);
-  const minutes = cur.gymMinutes + cur.cardioMinutes;
-  const top = stats.lifts.top;
-  const pages: TileData[][] = [
-    [
-      tile('workouts', 'checkmark.circle.fill', loadingOr(train.isLoading, fmt.int(cur.trainingDays)), t('train.tile.workouts'), pctChange(cur.trainingDays, prev.trainingDays)),
-      tile('sets', 'checklist', loadingOr(train.isLoading, fmt.int(cur.workingSets)), t('train.tile.sets'), pctChange(cur.workingSets, prev.workingSets)),
-      tile('volume', 'dumbbell', loadingOr(train.isLoading, fmt.tonnes(cur.tonnageKg)), t('train.tile.volume'), pctChange(cur.tonnageKg, prev.tonnageKg)),
-    ],
-    [
-      tile('hours', 'clock', loadingOr(train.isLoading, fmt.hours(minutes)), t('train.tile.hours'), pctChange(minutes, prev.gymMinutes + prev.cardioMinutes)),
-      tile(
-        'kcal',
-        'flame.fill',
-        loadingOr(train.kcalLoading, cur.kcal === null ? '–' : fmt.int(cur.kcal)),
-        t('train.tile.kcal'),
-        pctChange(cur.kcal, prev.kcal)
-      ),
-      tile(
-        'top',
-        'trophy.fill',
-        loadingOr(train.isLoading, top ? `~${fmt.int(top.oneRmKg)}` : '–'),
-        top ? t('train.tile.top', { exercise: names.exercise(top.slug) }) : t('train.tile.topNone'),
-        top?.deltaKg ?? null,
-        top && top.deltaKg !== null ? fmt.kgDelta(top.deltaKg) : null
-      ),
-    ],
-  ];
-
-  const cells = useMemo(() => calendarGrid(stats.days, today), [stats.days, today]);
-  const scheduleText = train.schedule.daysPerWeek ? ` · ${t('train.calendar.schedule', { count: train.schedule.daysPerWeek })}` : '';
-  const setsWeekChange = pctChange(stats.thisWeek.workingSets, stats.thisWeek.sameDaysLastWeek);
-
-  const navigateFromSheet = (href: Href) => {
-    setSheet(null);
-    router.push(href);
-  };
-
-  const [moveOpen, setMoveOpen] = useState(false);
-
-  const links = [
-    { key: 'schedule', label: t('plan.links.schedule'), href: '/workout/schedule' as const, symbol: 'calendar' as const },
-    { key: 'recovery', label: t('plan.links.recovery'), href: '/recovery' as const, symbol: 'bolt.heart.fill' as const },
-    { key: 'map', label: t('plan.links.map'), href: '/recovery/map' as const, symbol: 'figure.arms.open' as const },
-    { key: 'report', label: t('plan.links.report'), href: '/progress/strength' as const, symbol: 'chart.line.uptrend.xyaxis' as const },
-    { key: 'library', label: t('plan.links.library'), href: '/exercises' as const, symbol: 'books.vertical.fill' as const },
-    { key: 'templates', label: t('plan.links.templates'), href: '/workout/templates' as const, symbol: 'list.bullet.rectangle' as const },
-  ];
 
   // Today's session block inside today's day card (T1b).
   const renderToday = ({ onEdit }: { onEdit?: () => void }) =>
@@ -345,14 +264,7 @@ export default function TrainScreen() {
         title={t('title')}
         bottomInset={CAPTURE_BUTTON_CLEARANCE}
         headerRight={
-          <View style={{ flexDirection: 'row', gap: spacing.xs }}>
-            <NoticeBell count={noticeCount} onPress={() => setNoticesOpen(true)} />
-            <GlassButton
-              symbol="chart.line.uptrend.xyaxis"
-              accessibilityLabel={t('plan.links.report')}
-              onPress={() => router.push('/progress/strength')}
-            />
-          </View>
+          <NoticeBell count={noticeCount} onPress={() => setNoticesOpen(true)} />
         }>
         {!canSync ? <PreviewNote /> : null}
 
@@ -374,110 +286,29 @@ export default function TrainScreen() {
           calendar={calendar}
           today={today}
           meta={weekMeta}
+          below={<RecoveryLine />}
           renderToday={renderToday}
           selected={selectedDay}
           onSelect={setSelectedDay}
         />
 
-        <MoveCard
-          target={move.target}
-          trainingDay={move.trainingDay}
-          steps={move.steps}
-          gymKcal={move.gymKcal}
-          cardioKcal={move.cardioKcal}
-          walk={move.walk}
+        <MoveSection
+          move={move}
           isToday={moveIsToday}
           dateLabel={moveIsToday ? null : dayLabel(moveDay, language)}
-          loading={move.isLoading}
-          onDetails={() => setMoveOpen((v) => !v)}
-          onLogCardio={canSync && moveIsToday ? () => router.push('/health/cardio-log') : undefined}
+          open={moveOpen}
+          onToggle={toggleMove}
+          onLogCardio={() => router.push('/health/cardio-log')}
+          canLog={canSync}
         />
-        {moveOpen ? (
-          <FadeIn>
-            <MoveTargetCard
-              target={move.target}
-              trainingDay={move.trainingDay}
-              steps={move.steps}
-              walk={move.walk}
-              onWalkChange={move.setWalk}
-              isToday={moveIsToday}
-              loading={move.isLoading}
-              onLogCardio={() => router.push('/health/cardio-log')}
-            />
-          </FadeIn>
-        ) : null}
 
         {program.isError ? <ErrorCard onRetry={() => void program.refetch()} /> : null}
 
-        <RecoveryHero readiness={{ loading: readinessToday.isLoading, score: readiness.score, band: readiness.band }} />
-
-        {train.isError ? <ErrorCard onRetry={train.refetch} /> : null}
-
-        <View style={{ gap: spacing.sm }}>
-          <Text variant="title" accessibilityRole="header">
-            {t('train.period')}
-          </Text>
-          <MetricTiles pages={pages} onOpen={setSheet} />
-          {!train.isLoading && !stats.hasData ? (
-            <Text variant="footnote" color="secondary">
-              {t('train.empty')}
-            </Text>
-          ) : null}
-        </View>
-
-        <Train30Card
-          volume={train.volume}
-          cells={cells}
-          loading={train.isLoading}
-          kcalLoading={train.kcalLoading}
-          summary={`${t('train.calendar.days', { days: fmt.int(cur.trainingDays) })}${scheduleText}`}
-          calendarA11y={t('train.calendar.a11y', { days: cur.trainingDays, missed: stats.missed.count })}
-          onOpenCalendar={() => setSheet('workouts')}
-          onLogCardio={() => router.push('/health/cardio-log')}
-          fmt={fmt}
-        />
-
-        <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-          <VolumeMini weeks={stats.weeks} loading={train.isLoading} fmt={fmt} onPress={() => setSheet('volume')} />
-          <SetsWeekMini
-            week={stats.thisWeek}
-            delta={setsWeekChange === null ? null : fmt.pct(setsWeekChange)}
-            loading={train.isLoading}
-            fmt={fmt}
-            onPress={() => setSheet('sets')}
-          />
-        </View>
-
-        <WeightCard
-          weight={weight}
-          loading={train.weightLoading}
-          fmt={fmt}
-          onPress={() => router.push('/progress/weight' as Href)}
-          onLog={() => router.push('/health/log')}
-        />
-
-        <GroupedList header={t('train.links')}>
-          {links.map((l) => (
-            <ListRow key={l.key} icon={l.symbol} title={l.label} onPress={() => router.push(l.href)} />
-          ))}
+        <GroupedList plain>
+          <ListRow title={t('plan.links.library')} onPress={() => router.push('/exercises')} />
+          <ListRow title={t('plan.links.templates')} onPress={() => router.push('/workout/templates')} />
         </GroupedList>
       </Screen>
-
-      <BottomSheet
-        visible={sheet !== null}
-        onClose={() => setSheet(null)}
-        title={sheetTitle}
-        maxHeight={0.86}
-        headerRight={<GlassButton symbol="xmark" size={36} accessibilityLabel={t('state.close')} onPress={() => setSheet(null)} />}>
-        <TrainSheetBody
-          kind={shownSheet}
-          stats={stats}
-          weight={weight}
-          schedule={train.schedule}
-          fmt={fmt}
-          onNavigate={navigateFromSheet}
-        />
-      </BottomSheet>
 
       <TrainNoticeSheet
         visible={noticesOpen}

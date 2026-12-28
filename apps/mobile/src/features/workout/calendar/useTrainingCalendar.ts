@@ -48,7 +48,7 @@ export function useTrainingCalendar(from: string, to: string, today: string): Tr
       from,
       to,
       today,
-      done: done.map((d) => ({ id: d.id, localDate: d.localDate, plannedSessionId: d.plannedSessionId })),
+      done: done.map((d) => ({ id: d.id, localDate: d.localDate, plannedSessionId: d.plannedSessionId, sets: d.setCount })),
       rotationTodayDue,
     };
     const resolveWith = (

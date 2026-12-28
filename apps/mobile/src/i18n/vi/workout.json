@@ -1,7 +1,5 @@
 {
   "train30": {
-    "logCardio": "Ghi cardio",
-    "logCardioA11y": "Ghi buổi cardio",
     "viewsA11y": "Cách xem",
     "view": {
       "calendar": "Lịch",
@@ -240,6 +238,7 @@
     "stale": {
       "title": "Buổi từ {{date}} chưa kết thúc",
       "body": "Kết thúc tại set cuối cùng đã ghi, hoặc huỷ nếu không tập.",
+      "bodyEmpty": "Buổi này chưa ghi set nào nên không lưu được. Huỷ buổi để lịch tập không bị nhầm.",
       "finish": "Kết thúc",
       "cancel": "Huỷ buổi",
       "cancelTitle": "Huỷ buổi tập này?",
@@ -385,9 +384,7 @@
   "plan": {
     "where": "Hôm nay bạn tập ở đâu?",
     "gear": "Kho dụng cụ",
-    "readiness": "Readiness",
     "readinessA11y": "Mức sẵn sàng {{score}} trên 100",
-    "readinessNone": "Readiness –",
     "advice": {
       "lighter_session": "Cơ thể hơi mệt – nên bớt 1 set mỗi bài.",
       "as_planned": "Tập như kế hoạch.",
@@ -415,12 +412,10 @@
     "inProgress": "Đang có buổi tập dở",
     "resume": "Tiếp tục buổi tập",
     "links": {
-      "recovery": "Phục hồi",
-      "library": "Thư viện",
+      "library": "Thư viện bài tập",
       "templates": "Giáo án",
       "map": "Bản đồ cơ",
-      "report": "Báo cáo sức mạnh",
-      "schedule": "Lịch tập"
+      "report": "Báo cáo sức mạnh"
     }
   },
   "session": {
@@ -734,6 +729,38 @@
       "brace": "Siết bụng, giữ lưng trung tính và thở đều.",
       "move": "Thực hiện động tác có kiểm soát trong biên độ thoải mái, không giật.",
       "finish": "Dừng khi còn 1–3 rep dự trữ (RIR) và ghi lại set."
+    },
+    "trend": {
+      "kindLabel": "Xem tiến bộ theo",
+      "metric": {
+        "load": "Tạ nặng nhất",
+        "one_rm": "1RM ước tính",
+        "reps": "Rep tốt nhất",
+        "time": "Giữ lâu nhất",
+        "tonnage": "Tổng khối lượng"
+      },
+      "window": {
+        "day": "3 tháng gần nhất",
+        "week": "6 tháng gần nhất",
+        "month": "1 năm gần nhất"
+      },
+      "days_other": "{{count}} ngày tập",
+      "open": "Xem buổi tập",
+      "bestOn": "Tốt nhất {{date}}",
+      "needOne": {
+        "day": "Tập thêm một buổi để thấy đường tiến bộ.",
+        "week": "Tập thêm một tuần để thấy đường tiến bộ.",
+        "month": "Tập thêm một tháng để thấy đường tiến bộ."
+      },
+      "noOneRm": "Chưa ước tính được 1RM: cần ít nhất một set từ 1 đến 10 rep.",
+      "emptyWindow": "Không có buổi nào trong khoảng này. Chọn Tuần hoặc Tháng để xem xa hơn.",
+      "chip": {
+        "load": "Tạ nặng nhất",
+        "one_rm": "1RM",
+        "reps": "Rep",
+        "time": "Thời gian",
+        "tonnage": "Khối lượng"
+      }
     }
   },
   "map": {
@@ -1899,7 +1926,6 @@
     "title": "Báo cáo sức mạnh",
     "eyebrow": "Tạ tăng theo bài tập và nhóm cơ",
     "entrySubtitle": "Bài nào, nhóm cơ nào tăng bao nhiêu kg",
-    "exerciseEyebrow": "Tiến bộ theo thời gian",
     "rangeLabel": "Khoảng thời gian báo cáo",
     "range": {
       "4w": "4 tuần",
@@ -1913,7 +1939,6 @@
     "tileTonnage": "Tổng khối lượng",
     "tileImproved": "Bài tăng tạ",
     "empty": "Chưa có set nào trong khoảng này. Ghi set khi tập để xem bài nào, nhóm cơ nào đang tăng.",
-    "exerciseEmpty": "Chưa có set nào của bài này trong khoảng đã chọn. Thử khoảng dài hơn.",
     "topHeader": "Tăng nhiều nhất",
     "topSub": "{{from}} → {{to}}",
     "tabLabel": "Xem theo",
@@ -1930,12 +1955,6 @@
       "reps": "Rep tốt nhất",
       "time": "Giữ lâu nhất",
       "tonnage": "Khối lượng buổi"
-    },
-    "metricLong": {
-      "one_rm": "1RM ước tính hiện tại",
-      "load": "Tạ nặng nhất gần đây",
-      "reps": "Số rep tốt nhất gần đây",
-      "time": "Thời gian giữ tốt nhất gần đây"
     },
     "needTwo": "Cần ≥ 2 buổi",
     "loadDelta": "tạ {{value}}",
@@ -1954,24 +1973,19 @@
     "statBest": "Tốt nhất",
     "statFirst": "Đầu kỳ",
     "sessionsHeader": "Các buổi tập",
-    "oneRmNote": "1RM ước tính = tạ × (1 + rep / 30), chỉ tính set ≤ 10 rep.",
-    "rowTop": "nặng nhất {{load}}",
-    "rowOneRm": "1RM {{value}}",
-    "rowReps": "tốt nhất {{value}}",
-    "howTo": "Hướng dẫn bài tập"
+    "oneRmNote": "1RM ước tính = tạ × (1 + rep / 30), chỉ tính set ≤ 10 rep."
   },
   "train": {
     "period": "30 ngày qua",
     "empty": "Chưa có buổi tập nào trong 60 ngày qua. Bắt đầu buổi đầu tiên – các con số sẽ hiện ở đây.",
-    "pagesA11y": "Trang chỉ số",
-    "pageA11y": "Trang {{page}} trên {{total}}",
-    "links": "Công cụ tập",
     "hero": {
       "title": "Phục hồi cơ bắp",
       "detail": "Chi tiết",
       "detailA11y": "Mở màn Phục hồi chi tiết",
       "mostTired": "Mỏi nhất",
-      "empty": "7 ngày qua chưa có set nào, mọi nhóm cơ đang sẵn sàng. Ghi set khi tập để hình đổi màu theo độ mỏi."
+      "empty": "7 ngày qua chưa có set nào, mọi nhóm cơ đang sẵn sàng. Ghi set khi tập để hình đổi màu theo độ mỏi.",
+      "readiness": "Mức sẵn sàng hôm nay",
+      "readinessNone": "Mức sẵn sàng hôm nay: chưa đủ dữ liệu"
     },
     "today": {
       "minutes": "~{{value}} phút",
@@ -1980,7 +1994,9 @@
       "moreDay": "Dời buổi, nghỉ hoặc tập môn khác",
       "swap": "Đổi buổi",
       "edit": "Sửa bài",
-      "more": "Khác"
+      "more": "Khác",
+      "moreExercises_other": "Xem {{count}} bài nữa",
+      "lessExercises": "Thu gọn"
     },
     "tile": {
       "workouts": "ngày có tập",
@@ -2004,20 +2020,6 @@
       "missed": "Bỏ lỡ",
       "today": "Hôm nay",
       "a11y": "Lịch 30 ngày qua: {{days}} ngày có tập, {{missed}} buổi tạ bỏ lỡ"
-    },
-    "mini": {
-      "volume": "Khối lượng",
-      "volumeSub": "tuần này, chưa hết",
-      "tonnes": "tấn",
-      "volumeA11y": "Khối lượng tuần này {{value}} tấn",
-      "sets": "Hiệp tuần này",
-      "setsUnit": "hiệp",
-      "setsA11y": "{{value}} hiệp tuần này",
-      "weight": "Cân nặng xu hướng",
-      "weightGoal": "kg · đích {{target}} · còn {{left}} kg",
-      "weightNoGoal": "kg",
-      "weightA11y": "Cân nặng xu hướng {{value}} kg",
-      "weightEmpty": "Ghi cân nặng để xem xu hướng"
     },
     "sheet": {
       "eyebrow": "30 ngày qua",
@@ -2138,7 +2140,8 @@
         "rateSub": "4 tuần gần nhất",
         "rateValue": "{{value}} kg/tuần",
         "note": "Cân xu hướng làm mượt dao động nước, muối trong ngày.",
-        "link": "Ghi cân nặng"
+        "link": "Ghi cân nặng",
+        "empty": "Ghi cân nặng để xem xu hướng"
       }
     },
     "notices": {
@@ -2153,6 +2156,20 @@
     "place": {
       "default": "Mặc định",
       "note": "Chỉ đổi cho hôm nay; các ngày khác vẫn là {{place}}. Đổi mặc định trong Lịch tập."
+    },
+    "week": {
+      "volume": "Khối lượng tuần này",
+      "volumeLast": "Tuần trước {{value}} tấn",
+      "tonnes": "{{value}} tấn",
+      "sets": "Hiệp tuần này",
+      "setsLast": "Cùng số ngày tuần trước: {{value}}",
+      "topLift": "{{exercise}}: {{load}} kg × {{reps}}"
+    },
+    "recoveryLine": {
+      "a11yHint": "Mở phần phục hồi trong tab Tiến độ",
+      "one": "{{name}} đã hồi {{pct}}% · còn lại sẵn sàng",
+      "many_other": "{{name}} đã hồi {{pct}}% · {{count}} nhóm khác còn mỏi",
+      "ready": "Mọi nhóm cơ đã sẵn sàng"
     }
   },
   "calendar": {

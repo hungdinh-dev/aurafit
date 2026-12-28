@@ -1,4 +1,4 @@
-import { buildBars, heatLevel, heatmapWeeks, weeklyReview } from '../chart';
+import { buildBars, heatLevel, heatmapWeeks, loggedCount, thisWeekPoints, weeklyReview } from '../chart';
 
 describe('buildBars', () => {
   it('averages non-empty values and flags bars > 10 % over target', () => {
@@ -22,6 +22,28 @@ describe('buildBars', () => {
     const chart = buildBars([]);
     expect(chart.avg).toBeNull();
     expect(chart.targetRatio).toBeNull();
+  });
+});
+
+describe('this week', () => {
+  const points = [
+    { key: '2026-11-08', value: 1900 }, // Sunday of last week
+    { key: '2026-11-09', value: 2000 },
+    { key: '2026-11-10', value: 0 },
+    { key: '2026-11-12', value: 2100 },
+  ];
+
+  it('gives Monday to Sunday, empty where nothing is closed yet', () => {
+    const week = thisWeekPoints(points, '2026-11-12');
+    expect(week.map((p) => p.key)).toEqual([
+      '2026-11-09', '2026-11-10', '2026-11-11', '2026-11-12', '2026-11-13', '2026-11-14', '2026-11-15',
+    ]);
+    expect(week.map((p) => p.value)).toEqual([2000, 0, null, 2100, null, null, null]);
+  });
+
+  it('counts only days with something logged', () => {
+    expect(loggedCount(thisWeekPoints(points, '2026-11-12'))).toBe(2);
+    expect(loggedCount([])).toBe(0);
   });
 });
 

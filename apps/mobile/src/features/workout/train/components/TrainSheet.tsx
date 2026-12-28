@@ -13,7 +13,7 @@ import { FadeIn, RollingNumber, Text, radii, spacing, useTheme } from '@/ui';
 import type { TrainFormat } from '../format';
 import { BAR_WEEKS, pctChange, type TrainStats, type WeightStats } from '../stats';
 import { SheetBars, SheetLine } from './Charts';
-import type { SheetKind } from './MetricTiles';
+import type { SheetKind } from './StatGrid';
 
 interface Row {
   k: string;
@@ -196,7 +196,7 @@ export function TrainSheetBody({
         cur.gymSessions > 0 ? t('train.sheet.volume.text', { perSession: fmt.tonnes(cur.tonnageKg / cur.gymSessions) }) : null,
         h
           ? t('train.sheet.volume.heaviest', {
-              exercise: names.exercise(h.slug),
+              exercise: names.exerciseEn(h.slug),
               load: fmt.kg(h.loadKg),
               reps: fmt.int(h.reps),
               date: fmt.dm(h.date),
@@ -364,9 +364,9 @@ export function TrainSheetBody({
       if (!top) {
         return <SheetLayout big="–" unit={t('train.tile.topNone')} text={t('train.sheet.top.empty')} rows={[]} note={t('train.sheet.top.note')} />;
       }
-      const exercise = names.exercise(top.slug);
+      const exercise = names.exerciseEn(top.slug);
       const rows: Row[] = stats.lifts.others.map((l) => ({
-        k: names.exercise(l.slug),
+        k: names.exerciseEn(l.slug),
         sub: `${fmt.kg(l.loadKg)} × ${fmt.int(l.reps)}`,
         v: `~${fmt.kg(l.oneRmKg, 0)}${l.deltaKg !== null ? ` · ${fmt.signed(l.deltaKg, 1)}` : ''}`,
       }));
@@ -394,7 +394,7 @@ export function TrainSheetBody({
           note={t('train.sheet.top.note')}
           link={{
             label: t('train.sheet.top.link'),
-            onPress: () => onNavigate({ pathname: '/progress/exercise/[slug]', params: { slug: top.slug } }),
+            onPress: () => onNavigate({ pathname: '/exercises/[slug]', params: { slug: top.slug, tab: 'history' } }),
           }}
         />
       );
@@ -403,7 +403,7 @@ export function TrainSheetBody({
     case 'weight': {
       const link = { label: t('train.sheet.weight.link'), onPress: () => onNavigate('/health/log') };
       if (!weight) {
-        return <SheetLayout big="–" unit={t('train.sheet.weight.unit')} text={t('train.mini.weightEmpty')} rows={[]} link={link} />;
+        return <SheetLayout big="–" unit={t('train.sheet.weight.unit')} text={t('train.sheet.weight.empty')} rows={[]} link={link} />;
       }
       const towardGoal =
         weight.deltaKg !== null && weight.targetKg !== null && Math.sign(weight.deltaKg) === Math.sign(weight.targetKg - weight.trendKg);

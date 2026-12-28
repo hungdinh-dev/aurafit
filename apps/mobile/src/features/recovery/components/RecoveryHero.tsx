@@ -1,8 +1,8 @@
 /**
- * Recovery hero of the Train tab (WRK-25, PO 12/12: "vào trang tập là phải xem được cơ bắp phục
- * hồi"): the 9c front / back figure of the recovery screen at a compact size with the same overlay
+ * Recovery hero of the Tiến độ tab, part Tập (WRK-25, moved from the Train tab with PRG-11): the 9c front / back figure of the recovery screen at a compact size with the same overlay
  * numbers (days since the last workout, recovered parts x/37), the flip button, the most fatigued
- * part (opens its detail), the legend, readiness and today's suggested focus. A tap on a muscle
+ * part (opens its detail), the legend, and a row with readiness and today's suggested focus. The
+ * figure stands on the page itself, no card (board TD1). A tap on a muscle
  * opens `/recovery/[muscle]`; "Chi tiết" opens the full recovery screen, which lists every part as
  * rows (the accessible way to reach each muscle).
  */
@@ -15,8 +15,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { ErrorCard } from '@/features/workout/components/common';
 import { useCatalogNames } from '@/features/workout/catalog';
 import { useWorkoutFormat } from '@/features/workout/useFormat';
-import { Card, FadeIn, GlassButton, RollingNumber, SkeletonText, Text, radii, spacing, useTheme } from '@/ui';
-import { useFocusRing } from '@/ui/glass';
+import { FadeIn, GlassButton, GroupedList, ListRow, RollingNumber, SkeletonText, Text, spacing } from '@/ui';
 
 import { RECOVERY_BANDS, daysSinceLastSet, useRecovery, useRecoveryColors } from '../useRecovery';
 import { MuscleMap, viewForHead, type MuscleMapValue, type MuscleMapView } from './MuscleMap';
@@ -35,12 +34,10 @@ export interface HeroReadiness {
 
 export function RecoveryHero({ readiness }: { readiness: HeroReadiness }) {
   const { t } = useTranslation(['workout', 'coach']);
-  const { colors } = useTheme();
   const rc = useRecoveryColors();
   const names = useCatalogNames();
   const fmt = useWorkoutFormat();
   const recovery = useRecovery();
-  const readinessRing = useFocusRing(colors.tint);
   const [view, setView] = useState<MuscleMapView>('front');
 
   const heads = recovery.heads;
@@ -96,7 +93,7 @@ export function RecoveryHero({ readiness }: { readiness: HeroReadiness }) {
 
       {recovery.isError ? <ErrorCard onRetry={recovery.refetch} /> : null}
 
-      <Card padding={0} style={[styles.stage, { backgroundColor: colors.surface }]}>
+      <View style={styles.stage}>
         <View style={styles.figure}>
           {recovery.isLoading ? (
             <MuscleMapSkeleton view={view} height={FIGURE_HEIGHT} />
@@ -148,10 +145,7 @@ export function RecoveryHero({ readiness }: { readiness: HeroReadiness }) {
             accessibilityRole="button"
             accessibilityLabel={t('recovery.openDetail', { name: names.headFull(worst), level: levelText(heads[worst]) })}
             onPress={() => openDetail(worst)}
-            style={({ pressed }) => [
-              styles.chip,
-              { backgroundColor: colors.surfaceNested, borderColor: colors.separator, opacity: pressed ? 0.7 : 1 },
-            ]}>
+            style={({ pressed }) => [styles.chip, { opacity: pressed ? 0.6 : 1 }]}>
             <Text variant="caption" color="secondary" align="right">
               {t('train.hero.mostTired')}
             </Text>
@@ -166,43 +160,35 @@ export function RecoveryHero({ readiness }: { readiness: HeroReadiness }) {
             </View>
           </Pressable>
         ) : null}
-      </Card>
+      </View>
 
       <SwatchLegend items={RECOVERY_BANDS.map((b) => ({ key: b, color: rc[b], label: t(`recovery.band.${b}`) }))} />
 
-      <View style={styles.foot}>
-        <Pressable
-          accessibilityRole="button"
+      <GroupedList plain>
+        <ListRow
+          title={t('train.hero.readiness')}
+          subtitle={ready.length ? ready.join(' · ') : t('recovery.noneReady')}
           accessibilityLabel={
             readiness.loading
-              ? t('state.loading')
+              ? t('train.hero.readiness')
               : readiness.score === null
-                ? t('plan.readinessNone')
+                ? t('train.hero.readinessNone')
                 : t('plan.readinessA11y', { score: readiness.score })
           }
           accessibilityHint={t('coach:readinessInfo.hint')}
-          accessibilityState={{ busy: readiness.loading }}
-          hitSlop={8}
-          onFocus={readinessRing.onFocus}
-          onBlur={readinessRing.onBlur}
+          trailing={
+            readiness.loading ? (
+              <SkeletonText variant="headline" width={28} />
+            ) : (
+              <Text variant="headline" color={readiness.score === null ? 'secondary' : readiness.band === 'low' ? 'warning' : 'tint'}>
+                {readiness.score ?? '–'}
+              </Text>
+            )
+          }
+          chevron
           onPress={() => router.push('/coach/readiness')}
-          style={({ pressed }) => [
-            styles.pill,
-            { backgroundColor: readiness.band === 'low' ? colors.warningSoft : colors.tintSoft, opacity: pressed ? 0.6 : 1 },
-            readinessRing.style,
-          ]}>
-          {readiness.loading ? (
-            <SkeletonText variant="footnote" width={88} />
-          ) : (
-            <Text variant="footnote" weight="600" color={readiness.band === 'low' ? 'warning' : 'tint'}>
-              {readiness.score === null ? t('plan.readinessNone') : `${t('plan.readiness')} ${readiness.score}`} ›
-            </Text>
-          )}
-        </Pressable>
-        <Text variant="footnote" color="secondary" style={styles.flex}>
-          {ready.length ? t('recovery.readyToday', { groups: ready.join(' · ') }) : t('recovery.noneReady')}
-        </Text>
-      </View>
+        />
+      </GroupedList>
 
       {recovery.sets.length === 0 && !recovery.isLoading ? (
         <Text variant="footnote" color="secondary">
@@ -218,29 +204,24 @@ const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   headLink: { minHeight: 44, justifyContent: 'center' },
-  stage: { height: FIGURE_HEIGHT + 44, borderRadius: radii.group, overflow: 'hidden' },
-  figure: { position: 'absolute', top: 10, left: 0, right: 0, alignItems: 'center' },
-  stat: { position: 'absolute', top: 16, gap: 2, maxWidth: 104 },
-  statLeft: { left: 16 },
-  statRight: { right: 16, alignItems: 'flex-end' },
+  stage: { height: FIGURE_HEIGHT + 16 },
+  figure: { position: 'absolute', top: 8, left: 0, right: 0, alignItems: 'center' },
+  stat: { position: 'absolute', top: 8, gap: 2, maxWidth: 104 },
+  statLeft: { left: 0 },
+  statRight: { right: 0, alignItems: 'flex-end' },
   statLabel: { textTransform: 'uppercase', letterSpacing: 0.4 },
-  flip: { position: 'absolute', left: 14, bottom: 14, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  // The bare 44-pt button keeps its icon on the page edge.
+  flip: { position: 'absolute', left: -10, bottom: 0, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   chip: {
     position: 'absolute',
-    right: 14,
-    bottom: 14,
-    maxWidth: 150,
+    right: 0,
+    bottom: 0,
+    maxWidth: 120,
     minHeight: 44,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 12,
-    borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'flex-end',
     justifyContent: 'center',
     gap: 1,
   },
   chipLevel: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   dot: { width: 8, height: 8, borderRadius: 4 },
-  foot: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, flexWrap: 'wrap' },
-  pill: { minHeight: 32, borderRadius: radii.pill, paddingHorizontal: spacing.md, justifyContent: 'center' },
 });

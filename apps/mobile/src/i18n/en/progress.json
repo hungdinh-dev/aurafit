@@ -1,5 +1,4 @@
 {
-  "title": "Progress & charts",
   "screenTitle": "Progress",
   "range": {
     "day": "Day",
@@ -17,28 +16,18 @@
     "weight": "Weight"
   },
   "avgLabel": {
-    "kcal": "average kcal / day",
-    "protein": "average g protein / day",
-    "water": "average ml water / day",
-    "sleep": "average minutes of sleep / night",
-    "weight": "average kg"
+    "sleepNight": "average per logged night"
   },
-  "targetNote": "Dashed line: target {{target}} · orange: more than 10 % over",
   "chartA11y": "{{metric}} chart by {{range}}, average {{avg}}",
-  "heatmap": "Daily score · {{weeks}} weeks",
-  "heatmapAvg": "Avg {{value}}",
   "heatmapA11y": "Daily score calendar for the last {{weeks}} weeks, average {{value}}",
   "heatmapLess": "Low",
   "heatmapMore": "High",
-  "heatmapHow": "How the daily score works",
-  "review": "Week in review {{range}}",
-  "reviewBody": "Avg score {{avg}} · {{passed}}/{{days}} days passed · best day {{best}} ({{bestScore}}).",
+  "heatmapHow": "How is the score worked out?",
   "reviewDelta": "Versus last week: {{delta}} points.",
   "reviewEmpty": "No day has been scored this week yet.",
   "empty": "No data for this range yet.",
   "signInNeeded": "Sign in to see your charts. Showing an empty frame.",
   "error": "Couldn't load data.",
-  "retry": "Retry",
   "me": {
     "title": "Me",
     "guest": "You",
@@ -85,7 +74,6 @@
     "bossHint": "Every passed day is a hit.",
     "noBoss": "A new weekly boss appears on Monday.",
     "links": {
-      "progress": "Progress & charts",
       "friends": "Friends",
       "tasks": "Healthy living",
       "health": "Log health",
@@ -190,5 +178,69 @@
     "macroNone": "No meals in this period yet.",
     "macroA11y": "Energy split: carbs {{carb}}%, protein {{protein}}%, fat {{fat}}%",
     "openToday": "Open this day on Today"
+  },
+  "tab": {
+    "partsA11y": "Progress parts",
+    "part": {
+      "train": "Training",
+      "body": "Body",
+      "food": "Food",
+      "score": "Score"
+    },
+    "range": {
+      "thisWeek": "This week",
+      "day": "14 days",
+      "week": "8 weeks",
+      "month": "12 months",
+      "year": "5 years"
+    },
+    "rangePill": "Time range: {{range}}. Tap to change",
+    "details": "Details",
+    "closedNote": "Today shows once its score is closed.",
+    "weight": {
+      "trend": "kg trend",
+      "scale": "kg, last weigh-in",
+      "goal": "goal {{target}} · {{left}} kg to go",
+      "empty": "No weigh-ins yet. Log your weight to see the trend."
+    },
+    "sleep": {
+      "value": "{{h}} h {{m}}",
+      "empty": "No sleep logged in this range."
+    },
+    "scan": {
+      "title": "Body composition",
+      "empty": "No report yet. Add an InBody sheet to track fat and muscle.",
+      "last": "Report {{date}}",
+      "fat": "Fat {{value}} %",
+      "muscle": "Muscle {{value}} kg",
+      "add": "Add a report"
+    },
+    "food": {
+      "unit": {
+        "kcal": "kcal per logged day",
+        "protein": "g per logged day",
+        "water": "liters per logged day"
+      },
+      "target": {
+        "kcal": "Target {{value}}",
+        "protein": "Target {{value}} g",
+        "water": "Target {{value}} L"
+      },
+      "logged": "{{count}} of {{total}} days logged",
+      "targetLine": "target",
+      "plan": "Plan and targets",
+      "planSub": "{{kcal}} kcal · {{protein}} g protein"
+    },
+    "score": {
+      "title": "Daily score",
+      "avg_one": "average of {{count}} scored day",
+      "avg_other": "average of {{count}} scored days",
+      "empty": "no scored day yet",
+      "weeks": "Last {{weeks}} weeks",
+      "review": "Week in review",
+      "factAvg": "average score",
+      "factPassed": "days passed",
+      "factBest": "best, {{day}}"
+    }
   }
 }

@@ -20,6 +20,7 @@ export function StaleSessionCard({
   localDate,
   title,
   canResume,
+  hasSets,
   level = 'surface',
   onClosed,
 }: {
@@ -28,6 +29,8 @@ export function StaleSessionCard({
   /** Name of the session when known (running session on this device). */
   title: string | null;
   canResume: boolean;
+  /** Something was logged. Without a set the session can only be cancelled, never saved as done. */
+  hasSets: boolean;
   /** `nested` inside a sheet. */
   level?: 'surface' | 'nested';
   /** After the session was ended or cancelled, or before resuming (closes the sheet). */
@@ -49,8 +52,15 @@ export function StaleSessionCard({
         onError: () => haptics.error(),
       }
     );
-  const confirmCancel = async () => {
+  const cancel = async () => {
+    // Nothing was logged, so there is nothing to lose: no question, and progress shows on the button.
+    if (!hasSets) {
+      run('cancelled');
+      return;
+    }
     haptics.warning();
+    // On web a dialog opens behind an open sheet, where nobody can answer it: close the sheet first.
+    onClosed?.();
     const ok = await dialog.confirm({
       title: t('pastLog.stale.cancelTitle'),
       message: t('pastLog.stale.cancelBody'),
@@ -58,7 +68,14 @@ export function StaleSessionCard({
       cancelLabel: t('pastLog.stale.keep'),
       destructive: true,
     });
-    if (ok) run('cancelled');
+    if (!ok) return;
+    try {
+      // The card is gone with its sheet: the promise, not `mutate` callbacks.
+      await close.mutateAsync({ sessionId, status: 'cancelled' });
+    } catch {
+      haptics.error();
+      await dialog.notify({ title: t('pastLog.stale.error') });
+    }
   };
 
   return (
@@ -75,7 +92,7 @@ export function StaleSessionCard({
         </View>
       </View>
       <Text variant="footnote" color="secondary">
-        {t('pastLog.stale.body')}
+        {t(hasSets ? 'pastLog.stale.body' : 'pastLog.stale.bodyEmpty')}
       </Text>
       {close.isError ? (
         <Text variant="footnote" color="destructive" accessibilityLiveRegion="polite">
@@ -83,16 +100,18 @@ export function StaleSessionCard({
         </Text>
       ) : null}
       <View style={styles.row}>
-        <Button
-          title={t('pastLog.stale.finish')}
-          symbol="checkmark"
-          size="medium"
-          block
-          style={styles.flex}
-          loading={close.isPending && close.variables?.status === 'completed'}
-          disabled={close.isPending}
-          onPress={() => run('completed')}
-        />
+        {hasSets ? (
+          <Button
+            title={t('pastLog.stale.finish')}
+            symbol="checkmark"
+            size="medium"
+            block
+            style={styles.flex}
+            loading={close.isPending && close.variables?.status === 'completed'}
+            disabled={close.isPending}
+            onPress={() => run('completed')}
+          />
+        ) : null}
         <Button
           title={t('pastLog.stale.cancel')}
           variant="tinted"
@@ -100,8 +119,9 @@ export function StaleSessionCard({
           block
           destructive
           style={styles.flex}
+          loading={close.isPending && close.variables?.status === 'cancelled'}
           disabled={close.isPending}
-          onPress={() => void confirmCancel()}
+          onPress={() => void cancel()}
         />
       </View>
       {canResume ? (

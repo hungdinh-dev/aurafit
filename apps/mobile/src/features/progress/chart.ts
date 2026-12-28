@@ -6,6 +6,9 @@ import { time } from '@aurafit/core';
 
 export type Metric = 'kcal' | 'protein' | 'water' | 'sleep' | 'weight';
 export type Range = 'day' | 'week' | 'month' | 'year';
+/** Ranges of the Tiến độ tab: this Monday–Sunday week, then the bars of each `Range`. */
+export type TabRange = 'thisWeek' | Range;
+export const TAB_RANGES: readonly TabRange[] = ['thisWeek', 'day', 'week', 'month', 'year'];
 
 export interface BarInput {
   key: string;
@@ -44,6 +47,20 @@ export function buildBars(input: readonly BarInput[], target: number | null = nu
     max,
     targetRatio: target ? target / max : null,
   };
+}
+
+/**
+ * Monday → Sunday of the week of `today`, taken from the last 14 daily points: days without a point
+ * (still to come, not closed yet) stay empty.
+ */
+export function thisWeekPoints<P extends { key: string; value: number | null }>(points: readonly P[], today: string): { key: string; value: number | null }[] {
+  const byDate = new Map(points.map((p) => [p.key, p.value]));
+  return time.weekDates(today).map((d) => ({ key: d, value: d > today ? null : (byDate.get(d) ?? null) }));
+}
+
+/** Bars with a value above 0 (days / weeks that were logged). */
+export function loggedCount(points: readonly { value: number | null }[]): number {
+  return points.filter((p) => p.value !== null && p.value > 0).length;
 }
 
 export interface HeatCell {
