@@ -159,15 +159,21 @@ describe('consents', () => {
 
 describe('security', () => {
   it('scores the account', () => {
-    const checks = securityChecks({ emailVerified: true, methodCount: 2, passkey: false, twoFactor: false });
+    const checks = securityChecks({ emailVerified: true, methodsOffered: 2, methodCount: 2, passkey: false, twoFactor: false });
     expect(checks.map((c) => c.done)).toEqual([true, true, false, false]);
     expect(securityLevel(checks)).toEqual({ score: 2, max: 4, level: 'medium' });
-    expect(securityLevel(securityChecks({ emailVerified: true, methodCount: 1, passkey: false, twoFactor: false })).level).toBe(
+    expect(securityLevel(securityChecks({ emailVerified: true, methodsOffered: 2, methodCount: 1, passkey: false, twoFactor: false })).level).toBe(
       'low'
     );
-    expect(securityLevel(securityChecks({ emailVerified: true, methodCount: 2, passkey: true, twoFactor: true })).level).toBe(
+    expect(securityLevel(securityChecks({ emailVerified: true, methodsOffered: 2, methodCount: 2, passkey: true, twoFactor: true })).level).toBe(
       'strong'
     );
+  });
+
+  it('does not ask for a second way to sign in when Google is the only one', () => {
+    const checks = securityChecks({ emailVerified: true, methodsOffered: 1, methodCount: 1, passkey: false, twoFactor: false });
+    expect(checks.map((c) => c.key)).toEqual(['emailVerified', 'passkey', 'twoFactor']);
+    expect(securityLevel(checks)).toEqual({ score: 1, max: 3, level: 'medium' });
   });
 
   it('accepts the delete confirmation word in both spellings', () => {

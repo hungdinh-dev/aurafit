@@ -12,7 +12,7 @@ File tổng hợp **mọi chức năng** của AuraFit. Mỗi chức năng có m
 
 | Mã | Chức năng | Ưu tiên | Mốc | Bảng DB | Trạng thái |
 |---|---|---|---|---|---|
-| ONB-01 | Đăng nhập Google + email OTP, giữ phiên | Must | M0 | `profiles` | ✅ |
+| ONB-01 | Đăng nhập bằng Google, giữ phiên. Mã email tắt từ 28/12 (D-029) | Must | M0 | `profiles` | ✅ |
 | ONB-02 | Ngôn ngữ Việt / Anh, đổi trong Cài đặt | Must | M0 | `profiles.locale` | ✅ |
 | ONB-03 | Onboarding ngắn: thông số cơ thể, mức vận động, mục tiêu + tốc độ (hoặc "để app quyết") | Must | M1 | `profiles`, `goals` | ✅ |
 | ONB-04 | Chọn huấn luyện viên: mức khắt khe + giọng văn | Must | M1 | `coach_settings` | ✅ |

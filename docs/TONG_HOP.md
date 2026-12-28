@@ -87,7 +87,7 @@ Ký hiệu: **Mốc** = mốc triển khai · **DB** = bảng dữ liệu chính
 ### 4.1 Onboarding & Hồ sơ
 
 **ONB-01 · Đăng nhập** – M0 · DB `profiles`
-- Đăng nhập bằng Google hoặc email nhận mã OTP.
+- Đăng nhập bằng Google.
 - Phiên đăng nhập lưu an toàn (SecureStore), không phải đăng nhập lại.
 - Sign in with Apple thêm trước khi lên App Store.
 

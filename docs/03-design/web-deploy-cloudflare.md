@@ -18,7 +18,7 @@ Khác brain-rizz: AuraFit **không có game server**, nên không cần Render, 
 |---|---|---|
 | Web | `https://aurafit-cxp.pages.dev` (deploy đầu 10/12/2026) | Cloudflare Pages Free, project tên `aurafit`. `aurafit.pages.dev` đã có người khác dùng nên Cloudflare thêm hậu tố `-cxp`. Đổi tên project **không** đổi được địa chỉ này. Tự build khi push `main`; các nhánh khác có bản preview riêng |
 | Dữ liệu, API | Supabase `benfpcvucjkcfsjvuflv` (Singapore, gói Free) | Edge Function `analyze-meal`, `analyze-text`, `close-day`, `weekly-review`, `export-data`, `delete-account`. Cron `close-day` chạy mỗi giờ, `weekly-review` chạy tối Chủ nhật |
-| Đăng nhập | Google (Testing) + mã OTP qua email | Máy gửi mail mặc định của Supabase chỉ gửi tới email thành viên team project, nên người beta khác đăng nhập bằng Google (xem bước 6) |
+| Đăng nhập | Chỉ Google (Testing) từ 28/12/2026. Trước đó có thêm mã OTP qua email | Máy gửi mail mặc định của Supabase chỉ gửi tới email thành viên team project, nên người beta khác đăng nhập bằng Google (xem bước 6) |
 | AI | Gemini, key đặt trong Edge Function secrets | Hạn mức 15 ảnh và 50 lần mô tả mỗi ngày cho mỗi tài khoản |
 | Chi phí | 0 USD (Cloudflare Free, Supabase Free) + tiền gọi Gemini nếu dùng key trả phí | |
 
@@ -31,7 +31,7 @@ Khác brain-rizz: AuraFit **không có game server**, nên không cần Render, 
 | 3 | ✅ Tạo project Cloudflare Pages và nhập biến môi trường. Build đầu tiên ra `https://aurafit-cxp.pages.dev` | Bạn | §2 |
 | 4 | Supabase → Authentication → URL Configuration: Site URL và Redirect URLs theo địa chỉ ở bước 3 | Bạn | §7 |
 | 5 | Google: bật provider trong Supabase. Thêm địa chỉ Pages vào **Authorized JavaScript origins** của client Web. Bật **Manual linking** để nút "Liên kết Google" chạy | Bạn | `m0-checklist.md` §1 |
-| 6 | Email: mẫu Magic Link có `{{ .Token }}`. Muốn người ngoài team nhận được mã OTP thì cần Custom SMTP (Resend, Brevo…), mà SMTP lại cần tên miền | Bạn | `m0-checklist.md` §2, `backend-config-plan.md` §1.5 |
+| 6 | (Chỉ khi bật lại mã email) Email: mẫu Magic Link có `{{ .Token }}`. Muốn người ngoài team nhận được mã OTP thì cần Custom SMTP (Resend, Brevo…), mà SMTP lại cần tên miền | Bạn | `m0-checklist.md` §2, `backend-config-plan.md` §1.5 |
 | 7 | Kiểm tra sau deploy | Claude + bạn | §8 |
 
 Ghi chú:

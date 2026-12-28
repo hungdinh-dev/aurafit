@@ -106,7 +106,7 @@
       "signInToggle": "Installed – show how to sign in",
       "signInTitle": "Sign in to the installed app",
       "signInStep1": "Close Safari and open AuraFit from your Home Screen.",
-      "signInStep2": "Enter your email and get a 6-digit code.",
+      "signInStep2": "Tap “Already have an account? Sign in”, then sign in with Google.",
       "signInStep3": "Your diary, streak and goals load automatically."
     },
     "android": {

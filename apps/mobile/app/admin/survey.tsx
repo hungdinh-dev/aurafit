@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, StyleSheet, View, useWindowDimensions } from 'react-native';
 
@@ -24,10 +24,11 @@ import {
 } from '@/features/admin/components/common';
 import { AdminFrame, useAdminWide } from '@/features/admin/components/frame';
 import { QuestionEditor } from '@/features/admin/components/QuestionEditor';
-import { ReauthStep } from '@/features/admin/components/ReauthStep';
+import { ConfirmedNotice, ReauthStep } from '@/features/admin/components/ReauthStep';
 import { QuestionPreview, QuestionRow, QuestionTable, issueText } from '@/features/admin/components/survey';
 import { AdminWidePage, HistoryTable, WideCard, WideColumns } from '@/features/admin/components/wide';
 import { MAX_QUESTIONS, newCustomKey, resolvedQuestion, surveyRows } from '@/features/admin/surveyEditor';
+import { loadReturnedWork, surveyReturnSchema } from '@/features/admin/reauth';
 import { useReauthGate } from '@/features/admin/useReauthGate';
 import { useSurveyEditor } from '@/features/admin/useSurveyEditor';
 import {
@@ -53,7 +54,8 @@ const ROOMY_TABLE_MIN = 1320;
  * a question opens /admin/survey-question. Wide window: menu, table of questions on the left,
  * the selected question's editor and preview on the right. Edits stay on this device until
  * "Lưu nháp" (admin_save_draft) or "Xuất bản" (new version for new users; existing plans are
- * kept). Publishing / rolling back may ask for an email code first.
+ * kept). Publishing / rolling back may ask to confirm with
+ * Google first.
  */
 export default function AdminSurveyScreen() {
   const { t } = useTranslation(['admin', 'common']);
@@ -67,13 +69,14 @@ export default function AdminSurveyScreen() {
   const allowed = access.state === 'ok' && canEditConfig(access.role);
   const publisher = access.state === 'ok' && canPublishConfig(access.role);
   const ed = useSurveyEditor(allowed);
-  useUnsavedChangesGuard(ed.unsavedCount > 0);
   const save = useSaveDraft('survey');
   const discard = useDiscardDraft('survey');
   const publish = usePublishConfig('survey');
   const rollback = useRollbackConfig('survey');
   const [reorder, setReorder] = useState(false);
-  const [note, setNote] = useState('');
+  /** Back from confirming with Google: the questions and note that were being published. */
+  const [returned] = useState(() => loadReturnedWork('/admin/survey', user?.id ?? null, surveyReturnSchema));
+  const [note, setNote] = useState(returned?.data.note ?? '');
   /** Wide layout: question in the editor column, and the language of its texts. */
   const [selected, setSelected] = useState<string | null>(typeof params.key === 'string' ? params.key : null);
   const [editLang, setEditLang] = useState<Lang>(language);
@@ -82,7 +85,13 @@ export default function AdminSurveyScreen() {
     haptics.error();
     void dialog.notify({ title: t(adminErrorKey(error)) });
   };
-  const gate = useReauthGate(fail);
+  const gate = useReauthGate(fail, returned);
+  useUnsavedChangesGuard(ed.unsavedCount > 0 && !gate.leaving);
+  useEffect(() => {
+    if (returned?.data.edits) ed.restore(returned.data.edits);
+    // Once, with what the screen opened with.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const title = t('survey.title');
 
@@ -98,11 +107,10 @@ export default function AdminSurveyScreen() {
     return (
       <AdminFrame>
         <ReauthStep
-          email={user?.email ?? null}
-          purpose={gate.pending.purpose}
+          gate={gate}
           title={title}
-          onCancel={gate.cancel}
-          onVerified={gate.retry}
+          path="/admin/survey"
+          work={{ purpose: gate.pending.purpose, edits: ed.unsavedCount > 0 ? ed.body : null, note }}
         />
       </AdminFrame>
     );
@@ -166,7 +174,7 @@ export default function AdminSurveyScreen() {
       cancelLabel: t('common:actions.cancel'),
     });
     if (!ok) return;
-    // What the admin confirmed – also what is retried after the email code.
+    // What the admin confirmed – also what is retried after confirming with Google (native).
     const body = ed.body;
     const publishNote = note;
     await gate.run('publish', async () => {
@@ -200,6 +208,7 @@ export default function AdminSurveyScreen() {
 
   const status = (
     <>
+      <ConfirmedNotice gate={gate} />
       <LiveStatus live={data?.live ?? null} draft={data?.draft} unsavedCount={ed.unsavedCount} extra={t('survey.audience')} />
       {ed.unreadable ? <Notice tone="warning" text={t('survey.unreadable')} /> : null}
       <Notice text={t('survey.lockedNote', { count: LOCKED_COUNT })} symbol="lock.fill" />

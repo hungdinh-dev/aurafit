@@ -17,7 +17,7 @@ import { formatDate } from '@/features/account/format';
 import { securityChecks, securityLevel } from '@/features/account/security';
 import { BackHeader } from '@/features/coach/components/BackHeader';
 import { useMyProfile } from '@/features/profile/api';
-import { useAuth, useGoogleAvailable, useSignOut } from '@/lib/auth';
+import { EMAIL_CODE_SIGN_IN, useAuth, useGoogleAvailable, useSignOut } from '@/lib/auth';
 import { useUnsavedChangesGuard } from '@/lib/useUnsavedChangesGuard';
 import {
   Button,
@@ -77,10 +77,11 @@ export default function AccountScreen() {
   const identities = user?.identities ?? [];
   const google = identities.find((i) => i.provider === 'google');
   const googleEmail = typeof google?.identity_data?.email === 'string' ? google.identity_data.email : null;
-  const methodCount = (email ? 1 : 0) + (google ? 1 : 0);
+  const methodCount = (EMAIL_CODE_SIGN_IN && email ? 1 : 0) + (google ? 1 : 0);
   const checks = securityChecks({
     emailVerified: !!user?.email_confirmed_at,
     methodCount,
+    methodsOffered: EMAIL_CODE_SIGN_IN ? 2 : 1,
     passkey: false,
     twoFactor: false,
   });
@@ -184,7 +185,8 @@ export default function AccountScreen() {
   };
 
   let googleTrailing: React.ReactNode = null;
-  if (google && identities.length >= 2) {
+  // With Google as the only way in, unlinking it would lock the account out.
+  if (EMAIL_CODE_SIGN_IN && google && identities.length >= 2) {
     googleTrailing = (
       <Button
         title={t('methods.unlink')}
@@ -303,53 +305,57 @@ export default function AccountScreen() {
           ) : null}
         </Section>
 
-        {/* Email */}
-        <GroupedList
-          header={t('email.label')}
-          footer={user?.new_email ? t('email.pending', { email: user.new_email }) : undefined}>
-          <ListRow
-            icon="envelope.fill"
-            iconColor={colors.icon.blue}
-            title={t('email.change')}
-            subtitle={email ?? undefined}
-            chevron={false}
-            trailing={
-              <SymbolIcon name={emailOpen ? 'chevron.up' : 'chevron.down'} size={13} color="tertiary" weight="semibold" />
-            }
-            disabled={!signedIn}
-            accessibilityHint={t('email.help')}
-            onPress={() => setEmailOpen((open) => !open)}
-          />
-        </GroupedList>
-        {emailOpen ? (
-          <View style={styles.form}>
-            <TextField
-              label={t('email.newEmail')}
-              value={newEmail}
-              onChangeText={setNewEmail}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoCorrect={false}
-              autoComplete="email"
-              textContentType="emailAddress"
-              inputMode="email"
-              returnKeyType="send"
-              onSubmitEditing={sendEmailChange}
-              message={t('email.help')}
-            />
-            <Button
-              title={t('email.send')}
-              size="medium"
-              variant="filled"
-              loading={changeEmail.isPending}
-              disabled={newEmail.trim().length < 3}
-              onPress={sendEmailChange}
-            />
-          </View>
+        {/* Email: changing it needs a confirmation email, off together with the email codes. */}
+        {EMAIL_CODE_SIGN_IN ? (
+          <>
+            <GroupedList
+              header={t('email.label')}
+              footer={user?.new_email ? t('email.pending', { email: user.new_email }) : undefined}>
+              <ListRow
+                icon="envelope.fill"
+                iconColor={colors.icon.blue}
+                title={t('email.change')}
+                subtitle={email ?? undefined}
+                chevron={false}
+                trailing={
+                  <SymbolIcon name={emailOpen ? 'chevron.up' : 'chevron.down'} size={13} color="tertiary" weight="semibold" />
+                }
+                disabled={!signedIn}
+                accessibilityHint={t('email.help')}
+                onPress={() => setEmailOpen((open) => !open)}
+              />
+            </GroupedList>
+            {emailOpen ? (
+              <View style={styles.form}>
+                <TextField
+                  label={t('email.newEmail')}
+                  value={newEmail}
+                  onChangeText={setNewEmail}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  autoComplete="email"
+                  textContentType="emailAddress"
+                  inputMode="email"
+                  returnKeyType="send"
+                  onSubmitEditing={sendEmailChange}
+                  message={t('email.help')}
+                />
+                <Button
+                  title={t('email.send')}
+                  size="medium"
+                  variant="filled"
+                  loading={changeEmail.isPending}
+                  disabled={newEmail.trim().length < 3}
+                  onPress={sendEmailChange}
+                />
+              </View>
+            ) : null}
+          </>
         ) : null}
 
         {/* Sign-in methods */}
-        <GroupedList header={t('methods.header')} footer={t('methods.footer')}>
+        <GroupedList header={t('methods.header')} footer={EMAIL_CODE_SIGN_IN ? t('methods.footer') : t('methods.footerGoogleOnly')}>
           <ListRow
             icon="g.circle.fill"
             iconColor={colors.icon.blue}
@@ -357,13 +363,15 @@ export default function AccountScreen() {
             subtitle={google ? (googleEmail ?? t('methods.linked')) : t('methods.googleNotLinked')}
             trailing={googleTrailing}
           />
-          <ListRow
-            icon="envelope.fill"
-            iconColor={colors.icon.indigo}
-            title={t('methods.emailCode')}
-            subtitle={t('methods.emailCodeDetail')}
-            value={email ? t('methods.on') : undefined}
-          />
+          {EMAIL_CODE_SIGN_IN ? (
+            <ListRow
+              icon="envelope.fill"
+              iconColor={colors.icon.indigo}
+              title={t('methods.emailCode')}
+              subtitle={t('methods.emailCodeDetail')}
+              value={email ? t('methods.on') : undefined}
+            />
+          ) : null}
           <ListRow
             icon="key.fill"
             iconColor={colors.icon.gray}

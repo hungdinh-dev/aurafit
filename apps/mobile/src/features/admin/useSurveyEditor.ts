@@ -59,6 +59,8 @@ export function useSurveyEditor(enabled = true) {
     /** The live (or draft) body failed its schema: the editor started from the defaults. */
     unreadable: !!data && ((!!data.live && !data.live.body) || (!!data.draft && !data.draft.body)),
     dispatch,
+    /** Puts back edits carried across the Google confirmation (web). */
+    restore: (config: SurveyConfig) => useEdits.setState({ userId, edits: normalizeSurveyConfig(config) }),
     /** Forget local edits (after saving, publishing or discarding). */
     reset: () => useEdits.setState({ userId, edits: null }),
   };

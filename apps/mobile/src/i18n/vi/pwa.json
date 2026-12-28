@@ -100,7 +100,7 @@
       "signInToggle": "Đã cài – mở hướng dẫn đăng nhập",
       "signInTitle": "Đăng nhập trong app vừa cài",
       "signInStep1": "Đóng Safari, mở AuraFit từ màn hình chính.",
-      "signInStep2": "Nhập email, nhận mã 6 số qua thư.",
+      "signInStep2": "Chạm “Đã có tài khoản? Đăng nhập”, rồi đăng nhập bằng Google.",
       "signInStep3": "Nhật ký, streak và mục tiêu tự tải về."
     },
     "android": {

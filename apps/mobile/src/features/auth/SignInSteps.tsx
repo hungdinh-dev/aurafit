@@ -24,6 +24,38 @@ function Spacer() {
 }
 
 /**
+ * Google only (the sign-in while `EMAIL_CODE_SIGN_IN` is off). The button never waits for the
+ * provider check: with nothing else on the screen, hiding it would leave the page empty.
+ */
+export function GoogleStep({ google }: { google: GoogleState }) {
+  const { t } = useTranslation(['auth', 'common']);
+  return (
+    <>
+      <View style={styles.titleBlock}>
+        <Text variant="largeTitle" accessibilityRole="header">
+          {t('auth:signIn.title')}
+        </Text>
+        <Text variant="body" color="secondary">
+          {t('auth:signIn.subtitleGoogleOnly')}
+        </Text>
+      </View>
+      <View style={styles.group}>
+        <GoogleButton loading={google.loading} onPress={google.start} />
+        {google.error ? (
+          <Text variant="footnote" color="destructive" accessibilityRole="alert" style={styles.caption}>
+            {authErrorMessage(google.error, t)}
+          </Text>
+        ) : null}
+      </View>
+      <Spacer />
+      <Text variant="footnote" color="secondary" align="center">
+        {t('auth:welcome.legal')}
+      </Text>
+    </>
+  );
+}
+
+/**
  * Email form, with Google above it when available (users land here from Welcome's "Already have an
  * account? Sign in" and from the survey's save screen, so it is the only sign-in screen on every platform).
  */

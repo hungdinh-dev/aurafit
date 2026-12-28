@@ -10,6 +10,7 @@ import { disablePush } from '@/features/notifications/push';
 import { useSetupStore } from '@/features/workout/setup/store';
 import { useWorkoutStore } from '@/features/workout/store';
 
+import { clearAuthReturn, saveAuthReturn, type AuthReturnRequest } from './authReturn';
 import { env } from './env';
 import { queryClient } from './queryClient';
 import { AUTH_CALLBACK_PATH, assertSupabase, isSupabaseConfigured, supabase } from './supabase';
@@ -111,6 +112,13 @@ export function useAuth() {
 
 // ---------------------------------------------------------------------------------------------
 // Actions
+
+/**
+ * Email codes are off: Google is the only way in (ONB-01, 28/12/2026). The code flow below stays so it
+ * can come back, but the hosted project must then send codes: Supabase Free locks the email templates
+ * (link only) until a custom SMTP is set, and a link can never sign in an installed iPhone web app.
+ */
+export const EMAIL_CODE_SIGN_IN: boolean = false;
 
 export const emailSchema = z.email();
 export const otpSchema = z.string().regex(/^\d{6}$/);
@@ -223,18 +231,29 @@ export type GoogleSignInResult = 'success' | 'cancelled' | 'redirecting';
  */
 export const GOOGLE_QUERY_PARAMS = { prompt: 'select_account' } as const;
 
+export type GoogleSignInOptions = {
+  /** Address Google should preselect (confirming the account already signed in). */
+  loginHint?: string;
+  /** Web: screen to open again afterwards, with its unsaved work (lib/authReturn). */
+  returnTicket?: AuthReturnRequest;
+};
+
 /**
  * Google sign-in through Supabase OAuth.
  * Native: ASWebAuthenticationSession (expo-web-browser) + aurafit:// deep link.
  * Web: full-page redirect to Google and back to `<origin>/auth/callback` – no popup, popups don't
  * work in installed iPhone web apps.
  */
-export async function signInWithGoogle(): Promise<GoogleSignInResult> {
+export async function signInWithGoogle({ loginHint, returnTicket }: GoogleSignInOptions = {}): Promise<GoogleSignInResult> {
   assertSupabase();
+  const queryParams = loginHint ? { ...GOOGLE_QUERY_PARAMS, login_hint: loginHint } : GOOGLE_QUERY_PARAMS;
+  // A ticket left by an abandoned confirmation must not steer this sign-in.
+  clearAuthReturn();
   if (isWeb) {
+    if (returnTicket) saveAuthReturn(returnTicket);
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: authRedirectUri(), queryParams: GOOGLE_QUERY_PARAMS },
+      options: { redirectTo: authRedirectUri(), queryParams },
     });
     if (error) throw error;
     return 'redirecting';
@@ -242,7 +261,7 @@ export async function signInWithGoogle(): Promise<GoogleSignInResult> {
   const redirectTo = authRedirectUri();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
-    options: { redirectTo, skipBrowserRedirect: true, queryParams: GOOGLE_QUERY_PARAMS },
+    options: { redirectTo, skipBrowserRedirect: true, queryParams },
   });
   if (error) throw error;
   const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
@@ -276,6 +295,7 @@ export async function verifyEmailOtp(email: string, token: string): Promise<void
 
 /** Device-local data of the signed-in user that must not carry over to the next account. */
 function clearLocalUserData(): void {
+  clearAuthReturn();
   // The in-progress workout is persisted (zustand `persist`, key `aurafit.workout`).
   useWorkoutStore.getState().end();
   void useWorkoutStore.persist.clearStorage();
@@ -320,6 +340,7 @@ export async function signOutOtherDevices(): Promise<void> {
  */
 export async function linkGoogle(): Promise<GoogleSignInResult> {
   assertSupabase();
+  clearAuthReturn();
   if (isWeb) {
     const { error } = await supabase.auth.linkIdentity({
       provider: 'google',
@@ -398,7 +419,15 @@ export function setDevPreview(enabled: boolean): void {
 
 // Mutation hooks (loading/error state for buttons) ------------------------------------------
 
-export const useSignInWithGoogle = () => useMutation({ mutationFn: signInWithGoogle });
+/**
+ * Mutation `meta` for a call that itself takes the page to Google (web). It is still pending when the
+ * page unloads, so without this it counts as an unsent change and Chrome asks "Leave site?"
+ * (features/pwa/busy.ts).
+ */
+export const LEAVES_PAGE = { leavesPage: true } as const;
+
+export const useSignInWithGoogle = () =>
+  useMutation({ mutationFn: (options: GoogleSignInOptions) => signInWithGoogle(options), meta: LEAVES_PAGE });
 export const useSendEmailOtp = () => useMutation({ mutationFn: (email: string) => sendEmailOtp(email) });
 export const useVerifyEmailOtp = () =>
   useMutation({ mutationFn: ({ email, token }: { email: string; token: string }) => verifyEmailOtp(email, token) });

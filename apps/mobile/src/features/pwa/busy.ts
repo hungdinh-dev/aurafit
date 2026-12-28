@@ -3,12 +3,15 @@ import { queryClient } from '@/lib/queryClient';
 
 import type { BusyState } from './updateLogic';
 
-/** Mutations not settled yet – paused offline or in flight. A page reload drops them. */
+/**
+ * Mutations not settled yet – paused offline or in flight. A page reload drops them.
+ * Going to Google (`LEAVES_PAGE` in lib/auth.ts) is not a change to lose: leaving is what it does.
+ */
 export function unsentChangeCount(): number {
   return queryClient
     .getMutationCache()
     .getAll()
-    .filter((m) => m.state.status === 'pending').length;
+    .filter((m) => m.state.status === 'pending' && m.meta?.leavesPage !== true).length;
 }
 
 function isTyping(): boolean {

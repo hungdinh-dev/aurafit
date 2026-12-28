@@ -8,7 +8,7 @@ Thu đủ thông tin ban đầu để app gợi ý giáo án, mức tạ và m�
 
 ## Định hướng đã chốt
 
-- **Đăng nhập**: Google + email OTP cho beta; **Sign in with Apple** thêm trước khi lên App Store (D-029).
+- **Đăng nhập**: chỉ Google cho beta (mã email tắt từ 28/12/2026); **Sign in with Apple** thêm trước khi lên App Store (D-029).
 - **Mục tiêu**: giảm mỡ / giữ cân / tăng cơ; tốc độ do người dùng chọn hoặc "Để app quyết định" (D-013, D-024).
 - **Tuỳ chọn "Cải thiện chất lượng sống"**: chọn 2–3 daily task mẫu (D-024).
 - **Huấn luyện viên**: chọn mức khắt khe, giọng văn, số ngày tự do/tuần (D-026, D-027).

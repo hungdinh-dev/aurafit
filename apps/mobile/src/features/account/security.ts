@@ -9,6 +9,8 @@ export type SecurityInput = {
   emailVerified: boolean;
   /** Ways to sign in: email code (any account with an email) + linked OAuth providers. */
   methodCount: number;
+  /** Ways to sign in the app offers at all (1 = Google only: having two is not something to ask for). */
+  methodsOffered: number;
   /** Passkey on the device in use (ACC-04, not built yet). */
   passkey: boolean;
   /** Two-step verification (ACC-04, not built yet). */
@@ -18,7 +20,7 @@ export type SecurityInput = {
 export function securityChecks(input: SecurityInput): SecurityCheck[] {
   return [
     { key: 'emailVerified', done: input.emailVerified },
-    { key: 'twoMethods', done: input.methodCount >= 2 },
+    ...(input.methodsOffered >= 2 ? [{ key: 'twoMethods' as const, done: input.methodCount >= 2 }] : []),
     { key: 'passkey', done: input.passkey },
     { key: 'twoFactor', done: input.twoFactor },
   ];
@@ -26,7 +28,9 @@ export function securityChecks(input: SecurityInput): SecurityCheck[] {
 
 export function securityLevel(checks: readonly SecurityCheck[]): { score: number; max: number; level: SecurityLevel } {
   const score = checks.filter((c) => c.done).length;
-  const level: SecurityLevel = score <= 1 ? 'low' : score === 2 ? 'medium' : score === 3 ? 'good' : 'strong';
+  // By what is missing, so the level stays the same whether or not "two ways to sign in" is offered.
+  const missing = checks.length - score;
+  const level: SecurityLevel = missing >= 3 ? 'low' : missing === 2 ? 'medium' : missing === 1 ? 'good' : 'strong';
   return { score, max: checks.length, level };
 }
 

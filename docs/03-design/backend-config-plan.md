@@ -28,7 +28,7 @@ Kết luận: phần phân quyền dữ liệu đã chắc. Việc cần làm ch
 
 | Cách | Trên web | Ghi chú |
 |---|---|---|
-| **Email OTP** (mã 6 số) | **Cách chính** | Gõ mã ngay trong app, không phải bấm link trong email → chạy ổn cả trong PWA đã cài trên iPhone |
+| **Email OTP** (mã 6 số) | **Đang tắt từ 28/12/2026** (D-029), trước đó là cách chính | Gõ mã ngay trong app, không phải bấm link trong email → chạy ổn cả trong PWA đã cài trên iPhone |
 | **Google** | Cách phụ | Chuyển trang sang Google rồi quay về `/auth/callback` (luồng PKCE). Trong PWA đã cài trên iOS có thể lỗi quay về → thử sớm |
 | Sign in with Apple | Chưa cần | Chỉ bắt buộc khi lên App Store |
 

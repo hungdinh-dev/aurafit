@@ -470,7 +470,7 @@
     "coachPart": "{{level}} coach",
     "kcalPerDay": "kcal per day",
     "title": "Save your plan to keep going",
-    "body": "Create an account with Google or a 6-digit code sent by email. No password.",
+    "body": "Create an account with Google. No password.",
     "bullets": {
       "keep": "Keep your {{kcal}} kcal plan and the answers you just gave",
       "devices": "Change phones and keep your diary and training schedule",
@@ -478,7 +478,7 @@
     },
     "google": "Continue with Google",
     "email": "Get a code by email",
-    "existingHint": "Already have an account? Use that Google account or email; AuraFit asks before changing your plan.",
+    "existingHint": "Already have an account? Use that Google account; AuraFit asks before changing your plan.",
     "legal": "By continuing you agree to the Terms and the Privacy Policy.",
     "backToPlan": "Back to the plan",
     "backToOptions": "Back, choose another way",

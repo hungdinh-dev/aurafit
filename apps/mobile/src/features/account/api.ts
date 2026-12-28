@@ -6,7 +6,7 @@
 import type { SupabaseClient, User, UserIdentity } from '@supabase/supabase-js';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { linkGoogle, requestEmailChange, signOutOtherDevices, unlinkIdentity, useAuth } from '@/lib/auth';
+import { LEAVES_PAGE, linkGoogle, requestEmailChange, signOutOtherDevices, unlinkIdentity, useAuth } from '@/lib/auth';
 import { assertSupabase, isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { z } from '@/lib/zod';
 
@@ -81,6 +81,7 @@ export function useLinkGoogle() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: linkGoogle,
+    meta: LEAVES_PAGE,
     onSuccess: (result) => {
       if (result === 'success') void qc.invalidateQueries({ queryKey: ['account', 'user'] });
     },

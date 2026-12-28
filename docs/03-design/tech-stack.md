@@ -20,7 +20,7 @@ Tiêu chí chọn: **iOS trước qua TestFlight**, **làm từ máy Windows**, 
 | Kiểm tra dữ liệu | **Zod** | Dùng chung cho form, API và Edge Function |
 | Đa ngôn ngữ | **i18next + react-i18next + expo-localization** | Chuẩn phổ biến, file dịch JSON theo namespace, dễ thêm ngôn ngữ (D-009) |
 | Backend | **Supabase**: Postgres + RLS, Auth, Storage, Edge Functions, pg_cron | Một dịch vụ đủ mọi thứ; bạn đã dùng |
-| Đăng nhập | **Google + email OTP** cho beta; **Sign in with Apple** thêm trước khi lên App Store (D-029) | Supabase hỗ trợ sẵn cả ba. App Store yêu cầu Sign in with Apple (hoặc lựa chọn tương đương) khi app có đăng nhập Google |
+| Đăng nhập | **Chỉ Google** cho beta (mã email tắt từ 28/12/2026); **Sign in with Apple** thêm trước khi lên App Store (D-029) | Supabase hỗ trợ sẵn cả ba. App Store yêu cầu Sign in with Apple (hoặc lựa chọn tương đương) khi app có đăng nhập Google |
 | AI phân tích ảnh | **Edge Function** gọi mô hình AI có thị giác, trả về JSON có cấu trúc. **Mặc định: mô hình rẻ dòng Gemini Flash**; mô hình mạnh hơn chỉ dùng khi cần (D-022) | Khoá API nằm ở server; đổi nhà cung cấp không phải sửa app |
 | Ảnh bữa ăn | **expo-camera / expo-image-picker** + **expo-image-manipulator** (nén trước khi gửi) → Supabase Storage (bucket riêng tư) | Ảnh nhỏ thì phân tích rẻ và nhanh hơn; ảnh là dữ liệu riêng tư |
 | Thông báo | **expo-notifications** (thông báo cục bộ đặt lịch) | Rest timer, nhắc ăn/uống nước, vẫn báo khi app chạy nền |

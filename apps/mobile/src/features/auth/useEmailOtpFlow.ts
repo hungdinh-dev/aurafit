@@ -1,7 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { OTP_RESEND_SECONDS, OTP_TTL_SECONDS, emailSchema, useSendEmailOtp, useVerifyEmailOtp } from '@/lib/auth';
+import {
+  EMAIL_CODE_SIGN_IN,
+  OTP_RESEND_SECONDS,
+  OTP_TTL_SECONDS,
+  emailSchema,
+  useSendEmailOtp,
+  useVerifyEmailOtp,
+} from '@/lib/auth';
 import { haptics } from '@/ui';
 
 import { classifyAuthError } from './errors';
@@ -32,7 +39,7 @@ export function useEmailOtpFlow() {
   const verify = useVerifyEmailOtp();
 
   const [initial] = useState(() => {
-    const pending = loadPendingOtp();
+    const pending = EMAIL_CODE_SIGN_IN ? loadPendingOtp() : null;
     const step: SignInStep = pending ? 'code' : shouldSuggestInstallFirst() ? 'install' : 'email';
     return { pending, step };
   });
