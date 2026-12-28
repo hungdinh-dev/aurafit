@@ -103,6 +103,12 @@ export function accentSourceOf(choice: AccentChoice): AccentSource | null {
   return p ? { dark: { tint: p.dark }, light: { tint: p.light, text: p.lightText } } : null;
 }
 
+/** The palette on screen for a choice: its own, or the published default's. Null for a hand-picked colour. */
+export function presetOnScreen(choice: AccentChoice, published: AccentSource | null) {
+  if (choice) return THEME_PRESETS.find((p) => p.key === choice) ?? null;
+  return published ? matchPreset(published) : THEME_PRESETS[0];
+}
+
 export type ContrastCheck = {
   id: 'darkText' | 'darkOnButton' | 'lightText' | 'lightOnButton';
   scheme: 'light' | 'dark';

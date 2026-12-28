@@ -149,6 +149,14 @@
     "soundEffectsNote": "Tiếng khi xong một hiệp, hết giờ nghỉ, xong buổi tập, tick việc cần làm, ghi món ăn.",
     "soundTry": "Nghe thử"
   },
+  "quick": {
+    "title": "Tuỳ chỉnh nhanh",
+    "soundOn": "Phát chung với nhạc của bạn",
+    "soundOff": "Đang tắt",
+    "colorFailed": "Đã trả về màu trước đó.",
+    "colorGuest": "Đăng nhập để chọn màu riêng.",
+    "more": "Tất cả tuỳ chọn giao diện"
+  },
   "entries": {
     "notifications": "Thông báo",
     "notificationsSub": "Hộp thư, loại nào được đẩy, giờ yên lặng",

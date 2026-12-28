@@ -1,11 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { QuickSettingsButton } from '@/features/appearance/QuickSettings';
 import { GlassButton, LineIcon, MIN_TOUCH, Text, haptics, radii, spacing, useTheme } from '@/ui';
 
 /**
- * Header icons of Today v2 (PRG-05 §5, FR-9, FR-14): Thống kê · Lịch · Thông báo, bare 24-pt line
- * icons in 44-pt targets (UI-01). The streak and shields moved next to the day score.
+ * Header icons of Today v2 (PRG-05 §5, FR-9, FR-14): Thống kê · Lịch · Tuỳ chỉnh nhanh (UI-08) ·
+ * Thông báo, bare 24-pt line icons in 44-pt targets (UI-01). The streak and shields moved next to the day score.
  */
 export function TodayHeaderActions({
   onStats,
@@ -22,9 +23,10 @@ export function TodayHeaderActions({
   const { t } = useTranslation('today');
   const { colors } = useTheme();
   return (
-    <>
+    <View style={styles.actions}>
       <GlassButton symbol="chart.xyaxis.line" accessibilityLabel={t('header.stats')} onPress={onStats} />
       <GlassButton symbol="calendar" accessibilityLabel={t('header.calendar')} onPress={onCalendar} />
+      <QuickSettingsButton />
       <View>
         <GlassButton
           symbol="bell.fill"
@@ -35,7 +37,7 @@ export function TodayHeaderActions({
           <View pointerEvents="none" style={[styles.dot, { backgroundColor: colors.destructive, borderColor: colors.background }]} />
         ) : null}
       </View>
-    </>
+    </View>
   );
 }
 
@@ -65,6 +67,8 @@ export function ViewingBar({ dayLabel, onToday }: { dayLabel: string; onToday: (
 }
 
 const styles = StyleSheet.create({
+  // Four 44-pt targets side by side: their own padding is the gap, so "Hôm qua" fits beside them at 375 pt.
+  actions: { flexDirection: 'row', marginLeft: -spacing.sm, marginRight: -10 },
   dot: { position: 'absolute', top: 9, right: 9, width: 10, height: 10, borderRadius: 5, borderWidth: 2 },
   bar: {
     flexDirection: 'row',

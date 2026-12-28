@@ -173,17 +173,20 @@ function OptionRow({
   );
 }
 
-function Swatch({
+/** One palette in a 4-column grid. `showName={false}`: the name is only announced (quick settings). */
+export function Swatch({
   name,
   color,
   selected,
   disabled,
+  showName = true,
   onPress,
 }: {
   name: string;
   color: string;
   selected: boolean;
   disabled: boolean;
+  showName?: boolean;
   onPress: () => void;
 }) {
   const { colors } = useTheme();
@@ -209,9 +212,11 @@ function Swatch({
           {selected ? <SymbolIcon name="checkmark" size={18} color={colors.onTint} weight="bold" /> : null}
         </View>
       </View>
-      <Text variant="caption" weight={selected ? '600' : '400'} align="center" numberOfLines={2}>
-        {name}
-      </Text>
+      {showName ? (
+        <Text variant="caption" weight={selected ? '600' : '400'} align="center" numberOfLines={2}>
+          {name}
+        </Text>
+      ) : null}
     </Pressable>
   );
 }

@@ -122,6 +122,13 @@ const G = {
   laptop: { d: 'M5.5 5h13A1.5 1.5 0 0 1 20 6.5V16H4V6.5A1.5 1.5 0 0 1 5.5 5zM2.5 19h19' },
   desktop: { d: 'M4.5 4h15A1.5 1.5 0 0 1 21 5.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 14.5v-9A1.5 1.5 0 0 1 4.5 4zM12 16v4M8.5 20h7' },
   devices: { d: 'M3 5.5h14v9H3zM1.5 17.5h17M18.5 9h3.5v10h-3.5z' },
+  // Quick settings (UI-08): sound on / off, language, colour.
+  speaker: { d: 'M4 9.5v5h3.5l4.5 4v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11' },
+  speakerOff: { d: 'M4 9.5v5h3.5l4.5 4v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5' },
+  globe: { d: CIRCLE + 'M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z' },
+  palette: {
+    d: 'M12 3a9 9 0 0 0 0 18c1.4 0 2-.9 2-1.8 0-1.3-1-1.5-1-2.6 0-.9.7-1.6 1.7-1.6H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3zM7.5 12h.01M9.5 8h.01M14.5 8h.01',
+  },
   // Account row "Google": a G inside a circle, in the line style (no brand colours).
   google: { d: CIRCLE + 'M16 11.5h-4M16 11.5a4 4 0 1 1-1.2-2.8' },
 } satisfies Record<string, LineGlyph>;
@@ -215,6 +222,10 @@ export const LINE_GLYPHS = {
   'gearshape.fill': G.sliders,
   // Filter button of Thêm món (nutrient filter sheet).
   'slider.horizontal.3': G.sliders,
+  'speaker.wave.2.fill': G.speaker,
+  'speaker.slash.fill': G.speakerOff,
+  globe: G.globe,
+  paintpalette: G.palette,
   magnifyingglass: G.search,
   'plus.forwardslash.minus': G.calc,
   'doc.text.fill': G.doc,

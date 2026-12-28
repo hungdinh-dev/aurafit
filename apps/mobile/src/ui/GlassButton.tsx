@@ -92,6 +92,8 @@ export type GlassButtonProps = {
    */
   overMedia?: boolean;
   accessibilityHint?: string;
+  /** Icon-only button that opens a popover: whether it is open (announced, and drawn pressed). */
+  expanded?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 };
@@ -111,6 +113,7 @@ export function GlassButton({
   color,
   overMedia = false,
   accessibilityHint,
+  expanded,
   style,
   testID,
 }: GlassButtonProps) {
@@ -133,6 +136,7 @@ export function GlassButton({
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
         accessibilityHint={accessibilityHint}
+        aria-expanded={expanded}
         onPress={() => {
           haptics.light();
           onPress?.();
@@ -143,6 +147,7 @@ export function GlassButton({
           shape,
           styles.center,
           { opacity: pressed ? 0.5 : 1 },
+          expanded ? { backgroundColor: colors.fill } : null,
           ring.style ? [ring.style, { borderRadius: radius }] : null,
           style,
         ]}>

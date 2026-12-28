@@ -4,7 +4,7 @@ import { colors, composite, contrastRatio } from '@/ui/theme';
 
 import { ACCENT_CACHE_KEY, followAccount, paintCachedAccent, setPublishedAccent } from '../accentLayers';
 import { deriveAccent, hexToHsl, hslToHex, isNearDanger } from '../color';
-import { THEME_PRESETS, accentSourceOf, accentTokens, parseAccentChoice, type ThemeConfig } from '../theme';
+import { THEME_PRESETS, accentSourceOf, accentTokens, parseAccentChoice, presetOnScreen, type ThemeConfig } from '../theme';
 
 const mockStore = new Map<string, string>();
 jest.mock('@/lib/storage', () => ({
@@ -118,5 +118,21 @@ describe('whose colour is painted', () => {
     mockStore.set(ACCENT_CACHE_KEY, '{oops');
     paintCachedAccent();
     expect(getAccentOverride().value).toBeNull();
+  });
+});
+
+describe('palette shown as selected in quick settings (UI-08)', () => {
+  it('is the account palette when one is chosen', () => {
+    expect(presetOnScreen('violet', published)?.key).toBe('violet');
+  });
+
+  it('is the default palette while the account follows the default', () => {
+    expect(presetOnScreen(null, null)?.key).toBe('aurafit');
+    expect(presetOnScreen(null, published)?.key).toBe('blue');
+  });
+
+  it('is none for a hand-picked colour, of the account or of the default', () => {
+    expect(presetOnScreen('#B146C2', published)).toBeNull();
+    expect(presetOnScreen(null, { dark: { tint: '#123456' }, light: { tint: '#123456' } })).toBeNull();
   });
 });

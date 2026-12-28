@@ -98,6 +98,7 @@ export const WEB_SYMBOLS = {
   'fork.knife': outline('restaurant', 0xe56c),
   // Google sign-in button: Material has no "G" mark; a neutral account glyph instead.
   'g.circle.fill': filled('account_circle', 0xe853),
+  globe: outline('language', 0xe894),
   'gearshape.fill': filled('settings', 0xe8b8),
   'hand.raised.fill': filled('front_hand', 0xe769),
   // No clapping hands in Material Symbols; closest two-hands glyph.
@@ -130,6 +131,7 @@ export const WEB_SYMBOLS = {
   'person.2.fill': filled('group', 0xe7ef, 1.09),
   'person.crop.circle.fill': filled('account_circle', 0xe853),
   'person.fill': filled('person', 0xe7fd, 1.5),
+  paintpalette: outline('palette', 0xe40a),
   'photo.on.rectangle': outline('photo_library', 0xe413),
   // Supplements (UI-01 line set draws a pill; this is the SymbolIcon fallback on web).
   'pills.fill': filled('pill', 0xe11f),
@@ -150,6 +152,8 @@ export const WEB_SYMBOLS = {
   'shield.fill': filled('shield', 0xe9e0),
   'shield.lefthalf.filled': outline('security', 0xe32a),
   'slider.horizontal.3': outline('tune', 0xe429, 1.33),
+  'speaker.slash.fill': filled('volume_off', 0xe04f, 1.33),
+  'speaker.wave.2.fill': filled('volume_up', 0xe050, 1.33),
   sparkles: filled('auto_awesome', 0xe65f, 1.09),
   'square.and.arrow.down': outline('download', 0xf090, 1.5),
   'square.and.arrow.up': outline('ios_share', 0xe6b8, 1.14),

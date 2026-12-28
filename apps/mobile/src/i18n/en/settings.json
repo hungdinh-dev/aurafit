@@ -149,6 +149,14 @@
     "soundEffectsNote": "A sound when you finish a set, rest is over, a workout ends, you tick a task or log a meal.",
     "soundTry": "Play a sample"
   },
+  "quick": {
+    "title": "Quick settings",
+    "soundOn": "Plays along with your music",
+    "soundOff": "Off",
+    "colorFailed": "Back to your previous color.",
+    "colorGuest": "Sign in to pick your own color.",
+    "more": "All appearance settings"
+  },
   "entries": {
     "notifications": "Notifications",
     "notificationsSub": "Inbox, which types are pushed, quiet hours",

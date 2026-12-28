@@ -37,6 +37,7 @@ export { DrawLine, type DrawLineProps } from './DrawLine';
 export { type DrawPoint, polylineLength, polylinePoints } from './drawPath';
 export { PressScale, type PressScaleProps } from './PressScale';
 export { BottomSheet, type BottomSheetProps } from './BottomSheet';
+export { Popover, type PopoverProps } from './Popover';
 export {
   staggerDelay,
   STAGGER_STEP_MS,

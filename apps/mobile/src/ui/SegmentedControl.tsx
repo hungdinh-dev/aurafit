@@ -19,6 +19,8 @@ export type SegmentedControlProps<T extends string> = {
   accessibilityLabel?: string;
   /** Segment width in pt; omit to stretch evenly. */
   segmentWidth?: number;
+  /** Segment height in pt (default 32; use `MIN_TOUCH` where there is room for a full target). */
+  segmentHeight?: number;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -29,6 +31,7 @@ export function SegmentedControl<T extends string>({
   onChange,
   accessibilityLabel,
   segmentWidth,
+  segmentHeight = 32,
   style,
 }: SegmentedControlProps<T>) {
   const { colors, isDark } = useTheme();
@@ -45,6 +48,7 @@ export function SegmentedControl<T extends string>({
             accessibilityRole="tab"
             accessibilityLabel={opt.accessibilityLabel ?? opt.label}
             accessibilityState={{ selected }}
+            aria-selected={selected}
             onPress={() => {
               if (!selected) {
                 haptics.selection();
@@ -53,6 +57,7 @@ export function SegmentedControl<T extends string>({
             }}
             style={[
               styles.segment,
+              { height: segmentHeight },
               segmentWidth ? { width: segmentWidth } : styles.flex,
               selected
                 ? [
@@ -76,7 +81,6 @@ const styles = StyleSheet.create({
   inline: { alignSelf: 'flex-start' },
   flex: { flex: 1 },
   segment: {
-    height: 32,
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',

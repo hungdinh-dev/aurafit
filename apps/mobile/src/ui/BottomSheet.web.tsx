@@ -282,9 +282,9 @@ function asElement(ref: unknown): HTMLElement | null {
 /**
  * Makes everything outside `node` inert (no focus, no clicks, hidden from screen readers):
  * every sibling of `node` and of each of its ancestors up to <body>. Returns the undo.
- * (Same rule as the web dialog.)
+ * (Same rule as the web dialog; also used by `Popover`.)
  */
-function makeOutsideInert(node: HTMLElement): () => void {
+export function makeOutsideInert(node: HTMLElement): () => void {
   const changed: Element[] = [];
   for (let el: HTMLElement = node; el.parentElement && el !== document.body; el = el.parentElement) {
     for (const sibling of Array.from(el.parentElement.children)) {
