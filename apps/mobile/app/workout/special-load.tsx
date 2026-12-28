@@ -1,5 +1,5 @@
 import { workout } from '@aurafit/core';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, type Href } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -10,6 +10,7 @@ import { EmptyCard, PushedHeader } from '@/features/workout/components/common';
 import { patchSet } from '@/features/workout/sessionLogic';
 import { useWorkoutStore } from '@/features/workout/store';
 import { useWorkoutFormat } from '@/features/workout/useFormat';
+import { useGoBack } from '@/lib/useGoBack';
 import {
   Button,
   Card,
@@ -42,6 +43,9 @@ export default function SpecialLoadScreen() {
   const names = useCatalogNames();
   const fmt = useWorkoutFormat();
   const active = useWorkoutStore((s) => s.active);
+  // Reloaded here: back means the set these loads belong to.
+  const setPage = active ? (`/workout/set?exercise=${exIndex}&set=${setIndex}` as Href) : undefined;
+  const goBack = useGoBack(setPage);
   const updateExercise = useWorkoutStore((s) => s.updateExercise);
   const ex = active?.exercises[exIndex];
   const draft = ex?.sets[setIndex];
@@ -63,7 +67,7 @@ export default function SpecialLoadScreen() {
   if (!active || !ex || !draft) {
     return (
       <Screen title={t('workout:special.title')}>
-        <PushedHeader />
+        <PushedHeader parent={setPage} />
         <EmptyCard symbol="scalemass" body={t('workout:session.notFound')} />
       </Screen>
     );
@@ -108,12 +112,12 @@ export default function SpecialLoadScreen() {
             : { bands: bandUses.length ? bandUses : null }
       )
     );
-    router.back();
+    goBack();
   };
 
   return (
-    <Screen title={t('workout:special.title')} eyebrow={names.exercise(ex.slug)}>
-      <PushedHeader />
+    <Screen title={t('workout:special.title')} eyebrow={names.exerciseEn(ex.slug)}>
+      <PushedHeader parent={setPage} />
       <SegmentedControl
         options={(['belt', 'side', 'band'] as const).map((k) => ({ value: k, label: t(`workout:special.tabs.${k}`) }))}
         value={tab}

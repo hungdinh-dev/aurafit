@@ -150,8 +150,13 @@ export default function RecoveryDetailScreen() {
               return (
                 <ListRow
                   key={`${r.sessionId ?? r.firstSetAt}-${r.exerciseSlug}`}
-                  title={names.exercise(r.exerciseSlug)}
-                  subtitle={`${formatDateTime(r.firstSetAt, fmt.language)} · ${t('recovery.whyRow', { sets: r.sets, load: load + reps })}`}
+                  title={names.exerciseEn(r.exerciseSlug)}
+                  subtitleLines={3}
+                  subtitle={names.exerciseSub(
+                    r.exerciseSlug,
+                    formatDateTime(r.firstSetAt, fmt.language),
+                    t('recovery.whyRow', { sets: r.sets, load: load + reps }),
+                  )}
                   value={t('recovery.added', { value: r.addedFatigue })}
                 />
               );

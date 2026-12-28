@@ -1,16 +1,19 @@
-import { Stack } from 'expo-router';
+import { Stack, type Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { Button, Card, SkeletonCard, SkeletonRows, SymbolIcon, Text, spacing, type SFSymbol } from '@/ui';
+import { useFirstScreenBack } from '@/ui/headerBack';
 import { useWebHeaderOptions } from '@/ui/webHeader';
 
 /**
  * Native header for pushed screens (transparent bar with the iOS back button). The large title
- * stays in `<Screen title>`; pass `headerRight` for glass actions.
+ * stays in `<Screen title>`; pass `headerRight` for glass actions. Opened by a reload or a link, the
+ * back button goes to the parent page (`lib/parentRoute.ts`, or `parent` when only the screen knows it).
  */
-export function PushedHeader({ headerRight }: { headerRight?: () => React.ReactNode }) {
+export function PushedHeader({ headerRight, parent }: { headerRight?: () => React.ReactNode; parent?: Href }) {
   const web = useWebHeaderOptions();
+  const back = useFirstScreenBack(parent);
   return (
     <Stack.Screen
       options={{
@@ -22,6 +25,7 @@ export function PushedHeader({ headerRight }: { headerRight?: () => React.ReactN
         headerRight,
         // Web: opaque 44-pt bar, the content starts below it (ui/webHeader).
         ...web,
+        ...back,
       }}
     />
   );

@@ -178,14 +178,19 @@ export default function HeartScreen() {
         <Card style={styles.stack}>
           <TextField
             label={t('nutrition:heart.limit')}
-            message={t('nutrition:heart.limitHint')}
+            // The error takes the hint's place, at the field.
+            message={limitMsg?.error ? limitMsg.text : t('nutrition:heart.limitHint')}
+            error={limitMsg?.error}
             value={limitText}
-            onChangeText={setLimitDraft}
+            onChangeText={(v) => {
+              setLimitMsg(null);
+              setLimitDraft(v);
+            }}
             keyboardType="number-pad"
             maxLength={4}
           />
-          {limitMsg ? (
-            <Text variant="footnote" color={limitMsg.error ? 'destructive' : 'tint'} accessibilityLiveRegion="polite">
+          {limitMsg && !limitMsg.error ? (
+            <Text variant="footnote" color="tint" accessibilityLiveRegion="polite">
               {limitMsg.text}
             </Text>
           ) : null}

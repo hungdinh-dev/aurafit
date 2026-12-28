@@ -1,8 +1,8 @@
 import { health } from '@aurafit/core';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useLocalSearchParams } from 'expo-router';
+import { useRef, useState, type ComponentRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type TextInput } from 'react-native';
 
 import { ThemedSwitch } from '@/features/appearance/components';
 import { BackHeader } from '@/features/coach/components/BackHeader';
@@ -11,6 +11,7 @@ import { unitLabel } from '@/features/health/supplementFormat';
 import { useArchiveSupplement, useSaveSupplement, useSupplements, type SupplementRow } from '@/features/health/tracking';
 import { toJson } from '@/features/coach/lib/json';
 import { useAuth } from '@/lib/auth';
+import { useGoBack } from '@/lib/useGoBack';
 import { useUnsavedChangesGuard } from '@/lib/useUnsavedChangesGuard';
 import {
   Button,
@@ -65,7 +66,7 @@ export default function SupplementEditScreen() {
 
 function SupplementForm({ existing }: { existing?: SupplementRow }) {
   const { t } = useTranslation(['health', 'common', 'nutrition']);
-  const router = useRouter();
+  const goBack = useGoBack();
   const { user } = useAuth();
   const save = useSaveSupplement();
   const archive = useArchiveSupplement();
@@ -97,6 +98,8 @@ function SupplementForm({ existing }: { existing?: SupplementRow }) {
   const [remind, setRemind] = useState(existing?.remind ?? true);
   const [note, setNote] = useState(existing?.note ?? '');
   const [error, setError] = useState<string | null>(null);
+  const [nameMissing, setNameMissing] = useState(false);
+  const nameInput = useRef<ComponentRef<typeof TextInput>>(null);
 
   // Unsaved changes: compare with the values the form opened with.
   const snapshot = JSON.stringify([name, kind, doseAmount, doseUnit, anchors, times, weekdays, ingredients, stock, remind, note]);
@@ -117,7 +120,13 @@ function SupplementForm({ existing }: { existing?: SupplementRow }) {
 
   const onSave = () => {
     const amount = parseNum(doseAmount);
-    if (!name.trim()) return setError(t('health:supp.form.nameRequired'));
+    if (!name.trim()) {
+      setError(null);
+      setNameMissing(true);
+      haptics.error();
+      nameInput.current?.focus();
+      return;
+    }
     if (anchors.length === 0) return setError(t('health:supp.form.doseRequired'));
     if (badTime) return setError(t('health:supp.form.timeInvalid'));
     const stockNum = parseNum(stock);
@@ -144,7 +153,7 @@ function SupplementForm({ existing }: { existing?: SupplementRow }) {
         onSuccess: () => {
           haptics.success();
           allowLeave();
-          router.back();
+          goBack();
         },
         onError: () => {
           haptics.error();
@@ -168,7 +177,7 @@ function SupplementForm({ existing }: { existing?: SupplementRow }) {
       onSuccess: () => {
         haptics.success();
         allowLeave();
-        router.back();
+        goBack();
       },
       onError: () => haptics.error(),
     });
@@ -186,8 +195,14 @@ function SupplementForm({ existing }: { existing?: SupplementRow }) {
               label={t('health:supp.form.name')}
               placeholder={t('health:supp.form.namePlaceholder')}
               value={name}
-              onChangeText={setName}
+              onChangeText={(v) => {
+                setNameMissing(false);
+                setName(v);
+              }}
               maxLength={80}
+              ref={nameInput}
+              error={nameMissing}
+              message={nameMissing ? t('health:supp.form.nameRequired') : undefined}
             />
             <Text variant="footnote" color="secondary">
               {t('health:supp.form.kind')}

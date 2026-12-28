@@ -445,6 +445,8 @@
     "cancelTitle": "Huỷ buổi tập này?",
     "cancelBody": "Các set đã ghi vẫn được giữ lại.",
     "swap": "Đổi bài",
+    "removedSet": "Đã xoá set {{n}}",
+    "removedExercise": "Đã bỏ {{name}}",
     "swapTitle": "Đổi sang bài tương đương",
     "addExercise": "Thêm bài",
     "removeExercise": "Bỏ bài này",

@@ -72,6 +72,7 @@ import { useLogDate, useLogDayLabel } from '@/features/nutrition/useLogDate';
 import { useIsOnline } from '@/features/pwa/useIsOnline';
 import { useAuth } from '@/lib/auth';
 import { sfx } from '@/lib/sfx';
+import { useGoBack } from '@/lib/useGoBack';
 import {
   Button,
   Chip,
@@ -115,6 +116,7 @@ const EXPLORE_PAGE = 30;
 export default function AddFoodSheet() {
   const { t } = useTranslation(['nutrition', 'common', 'today', 'pwa']);
   const router = useRouter();
+  const goBack = useGoBack();
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const f = useFormat();
@@ -322,7 +324,7 @@ export default function AddFoodSheet() {
       tray.clear();
       setSaveCombo(false);
       setComboName('');
-      router.back();
+      goBack();
     };
     if (!online) {
       // Web offline: the mutation waits in the sync queue (banner) and runs when back online.
@@ -365,7 +367,7 @@ export default function AddFoodSheet() {
               await deleteMeal.mutateAsync(mealId);
             },
           });
-          router.back();
+          goBack();
         },
         onError: () => {
           haptics.error();
@@ -553,7 +555,7 @@ export default function AddFoodSheet() {
           pop();
         }}
         onBack={pop}
-        onClose={() => router.back()}
+        onClose={goBack}
         onWhy={(item) => push({ kind: 'score', item })}
         onMessage={(text) => showToast({ message: text })}
       />
@@ -572,7 +574,7 @@ export default function AddFoodSheet() {
           <Text variant="title" accessibilityRole="header" numberOfLines={1} style={styles.title}>
             {title}
           </Text>
-          <GlassButton symbol="xmark" size={36} accessibilityLabel={t('common:actions.close')} onPress={() => router.back()} />
+          <GlassButton symbol="xmark" size={36} accessibilityLabel={t('common:actions.close')} onPress={goBack} />
         </View>
         {dayLabel ? (
           <Text variant="footnote" color="secondary" style={styles.dayLabel}>

@@ -17,6 +17,8 @@ export type ConfirmOptions = {
 
 export type ChoiceOption<T> = {
   label: string;
+  /** Second line under the label (web; the native system buttons have one line). */
+  detail?: string;
   value: T;
   destructive?: boolean;
 };

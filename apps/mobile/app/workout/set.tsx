@@ -1,5 +1,5 @@
 import { workout } from '@aurafit/core';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
@@ -15,6 +15,7 @@ import { loadSpecOf, swapExercise } from '@/features/workout/sessionLogic';
 import { useWorkoutStore } from '@/features/workout/store';
 import { useWorkoutFormat } from '@/features/workout/useFormat';
 import { useSetActions } from '@/features/workout/useWorkoutActions';
+import { useGoBack } from '@/lib/useGoBack';
 import {
   Button,
   Card,
@@ -44,6 +45,9 @@ export default function WorkoutSetScreen() {
   const names = useCatalogNames();
   const fmt = useWorkoutFormat();
   const active = useWorkoutStore((s) => s.active);
+  // Reloaded here: back means the running session, which only the store knows.
+  const sessionPage = active ? (`/workout/${encodeURIComponent(active.id)}` as Href) : undefined;
+  const goBack = useGoBack(sessionPage);
   const updateExercise = useWorkoutStore((s) => s.updateExercise);
   const ex = active?.exercises[exIndex];
   const draft = ex?.sets[setIndex];
@@ -66,13 +70,14 @@ export default function WorkoutSetScreen() {
   if (!active || !ex || !draft) {
     return (
       <Screen title={t('workout:set.title')}>
-        <PushedHeader />
+        <PushedHeader parent={sessionPage} />
         <EmptyCard symbol="figure.strengthtraining.traditional" body={t('workout:session.notFound')} />
       </Screen>
     );
   }
 
   const info = workout.requireExercise(ex.slug);
+  const local = names.exerciseLocal(ex.slug);
   const spec = loadSpecOf(ex.slug, active.inventory);
   const isBackup = ex.slug !== ex.mainSlug;
   const backup = isBackup
@@ -133,7 +138,7 @@ export default function WorkoutSetScreen() {
 
   const done = () => {
     actions.complete(exIndex, setIndex, { loadKg, reps, rir }, restSec);
-    router.back();
+    goBack();
   };
 
   const cta =
@@ -143,7 +148,7 @@ export default function WorkoutSetScreen() {
 
   return (
     <Screen
-      title={names.exercise(ex.slug)}
+      title={names.exerciseEn(ex.slug)}
       eyebrow={t('workout:set.position', {
         exercise: exIndex + 1,
         exercises: active.exercises.length,
@@ -151,6 +156,7 @@ export default function WorkoutSetScreen() {
         sets: ex.sets.length,
       })}>
       <PushedHeader
+        parent={sessionPage}
         headerRight={
           backup
             ? () => (
@@ -165,6 +171,7 @@ export default function WorkoutSetScreen() {
         }
       />
       <Text variant="subheadline" color="secondary">
+        {local ? `${local}\n` : ''}
         {t('workout:set.target', {
           equipment: names.equipment(info.equipment),
           min: ex.repMin,

@@ -15,6 +15,7 @@ import { Reveal, SCREEN_GAP, useWasLoading } from '@/features/nutrition/componen
 import { defaultLogSlot, withLogDate } from '@/features/nutrition/logDate';
 import { useLogDate, useLogDayLabel } from '@/features/nutrition/useLogDate';
 import { useAuth } from '@/lib/auth';
+import { useGoBack } from '@/lib/useGoBack';
 import {
   Button,
   Card,
@@ -86,6 +87,7 @@ function ManualBarcodeEntry({ noCamera, onSubmit }: { noCamera: boolean; onSubmi
 export default function BarcodeScreen() {
   const { t } = useTranslation(['nutrition', 'common', 'today']);
   const router = useRouter();
+  const goBack = useGoBack();
   const { colors } = useTheme();
   const f = useFormat();
   const { user } = useAuth();
@@ -141,7 +143,7 @@ export default function BarcodeScreen() {
       {
         onSuccess: () => {
           haptics.success();
-          router.back();
+          goBack();
         },
         onError: () => haptics.error(),
       },

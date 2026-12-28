@@ -1,5 +1,4 @@
 import { time } from '@aurafit/core';
-import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Share, StyleSheet, View } from 'react-native';
@@ -12,11 +11,12 @@ import { localToday } from '@/features/coach/lib/clock';
 import { useMyProfile } from '@/features/profile/api';
 import { Button, Card, FadeIn, Screen, Skeleton, SkeletonGroup, SkeletonText, Text, haptics, radii, spacing } from '@/ui';
 import { sfx } from '@/lib/sfx';
+import { useGoBack } from '@/lib/useGoBack';
 
 /** Tuyên dương (COA-08, COA-02): yesterday's closed score, shields, streak – all server values. */
 export default function CelebrateScreen() {
   const { t } = useTranslation(['coach', 'common']);
-  const router = useRouter();
+  const goBack = useGoBack();
   const yesterday = time.addDays(localToday(), -1);
   const score = useDailyScore(yesterday);
   const state = useCoachState();
@@ -111,7 +111,7 @@ export default function CelebrateScreen() {
             />
           </FadeIn>
         )}
-        <Button title={t('common:actions.continue')} onPress={() => router.back()} />
+        <Button title={t('common:actions.continue')} onPress={goBack} />
       </Screen>
     </>
   );

@@ -168,7 +168,8 @@ function GymEditor({ profile, loading }: { profile: GymProfile; loading: boolean
         {MACHINES.map((slug) => (
           <ListRow
             key={slug}
-            title={names.exercise(slug)}
+            title={names.exerciseEn(slug)}
+            subtitle={names.exerciseLocal(slug) ?? undefined}
             trailing={
               loading ? (
                 <Skeleton width={STEPPER_WIDTH} height={MIN_TOUCH} radius={radii.pill} />
@@ -181,7 +182,7 @@ function GymEditor({ profile, loading }: { profile: GymProfile; loading: boolean
                     max={20}
                     step={0.5}
                     format={(v) => t('gym.machineStep', { kg: fmt.kg(v) })}
-                    accessibilityLabel={names.exercise(slug)}
+                    accessibilityLabel={names.exerciseEn(slug)}
                     decrementLabel={t('set.decLoad')}
                     incrementLabel={t('set.incLoad')}
                   />

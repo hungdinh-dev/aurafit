@@ -6,6 +6,8 @@ import type { ChooseOptions, ConfirmOptions, NotifyOptions } from './dialog.type
 
 export type DialogAction = {
   label: string;
+  /** Second, smaller line. */
+  detail?: string;
   destructive?: boolean;
   /** Semibold label (the confirm action of `confirm`). */
   emphasized?: boolean;
@@ -48,7 +50,7 @@ export function chooseSpec<T>({ title, message, options, cancelLabel, presentati
     role: presentation === 'alert' ? 'alertdialog' : 'dialog',
     title,
     message,
-    actions: options.map((o) => ({ label: o.label, destructive: !!o.destructive })),
+    actions: options.map((o) => ({ label: o.label, detail: o.detail, destructive: !!o.destructive })),
     cancelLabel,
     initialFocus: anyDestructive || options.length === 0 ? 'cancel' : 'firstAction',
   };

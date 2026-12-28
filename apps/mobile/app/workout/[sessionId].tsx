@@ -1,9 +1,11 @@
 import { workout } from '@aurafit/core';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { UndoToast } from '@/features/nutrition/components/UndoToast';
+import { useUndoToast } from '@/features/nutrition/undo';
 import { usePersonalBests } from '@/features/workout/api';
 import { useCatalogNames } from '@/features/workout/catalog';
 import { EmptyCard, PreviewNote, PushedHeader } from '@/features/workout/components/common';
@@ -15,10 +17,12 @@ import { formatClock } from '@/features/workout/format';
 import { useElapsed } from '@/features/workout/restTimer';
 import { addSet, exerciseBest, removeLastSet, swapExercise, type DraftExercise } from '@/features/workout/sessionLogic';
 import { canMoveExercise, movePendingExercise } from '@/features/workout/sessionOrder';
+import { withExerciseBack, withSetBack, withoutExercise } from '@/features/workout/sessionUndo';
 import { useWorkoutStore } from '@/features/workout/store';
 import { useWorkoutFormat } from '@/features/workout/useFormat';
 import { useKeepScreenAwake } from '@/features/workout/useKeepScreenAwake';
 import { useSetActions } from '@/features/workout/useWorkoutActions';
+import { useGoBack } from '@/lib/useGoBack';
 import {
   Button,
   Card,
@@ -49,6 +53,7 @@ import {
  */
 export default function WorkoutSessionScreen() {
   const { sessionId } = useLocalSearchParams<{ sessionId: string }>();
+  const goBack = useGoBack();
   const { t } = useTranslation(['workout', 'common']);
   const active = useWorkoutStore((s) => (s.active?.id === sessionId ? s.active : null));
   const ended = useWorkoutStore((s) => !!sessionId && s.finished.some((f) => f.id === sessionId));
@@ -64,6 +69,17 @@ export default function WorkoutSessionScreen() {
   const [closed, setClosed] = useState<string | null>(null);
   // A row is held: the page must not scroll under the drag.
   const [dragging, setDragging] = useState(false);
+  // The undo bar belongs to this session: it goes away with the screen.
+  const undoId = useRef<number | null>(null);
+  const offerUndo = (message: string, onUndo: () => void) => {
+    undoId.current = useUndoToast.getState().show({ message, onUndo });
+  };
+  useEffect(
+    () => () => {
+      if (undoId.current !== null) useUndoToast.getState().dismiss(undoId.current);
+    },
+    [],
+  );
 
   if (!active) {
     // A saved session (e.g. browser back after "Lưu buổi tập") points to its summary.
@@ -80,7 +96,7 @@ export default function WorkoutSessionScreen() {
               onPress={() => router.replace({ pathname: '/workout/summary/[sessionId]', params: { sessionId } })}
             />
           ) : (
-            <Button title={t('common:actions.back')} variant="gray" onPress={() => router.back()} />
+            <Button title={t('common:actions.back')} variant="gray" onPress={goBack} />
           )}
         </EmptyCard>
       </Screen>
@@ -111,90 +127,99 @@ export default function WorkoutSessionScreen() {
   };
 
   return (
-    <Screen
-      title={active.title}
-      eyebrow={t('workout:session.training', { time: formatClock(elapsed) })}
-      scrollProps={{ scrollEnabled: !dragging }}>
-      <PushedHeader
-        headerRight={() => (
-          <GlassButton
-            symbol="plus"
-            accessibilityLabel={t('workout:session.addExercise')}
-            onPress={() => router.push({ pathname: '/exercises', params: { pick: '1' } })}
-          />
-        )}
-      />
-      {active.local ? <PreviewNote /> : null}
-      {actions.syncError ? (
-        <Text variant="footnote" color="destructive">
-          {t('workout:session.saveError')}
-        </Text>
-      ) : null}
-
-      {list.length > 0 ? (
-        <View style={styles.progress}>
-          <ProgressBar progress={setsTotal ? setsDone / setsTotal : 0} height={6} accessibilityLabel={progressText} />
-          <Text variant="footnote" color="secondary" style={styles.num}>
-            {progressText}
+    <>
+      <Screen
+        title={active.title}
+        eyebrow={t('workout:session.training', { time: formatClock(elapsed) })}
+        scrollProps={{ scrollEnabled: !dragging }}>
+        <PushedHeader
+          headerRight={() => (
+            <GlassButton
+              symbol="plus"
+              accessibilityLabel={t('workout:session.addExercise')}
+              onPress={() => router.push({ pathname: '/exercises', params: { pick: '1' } })}
+            />
+          )}
+        />
+        {active.local ? <PreviewNote /> : null}
+        {actions.syncError ? (
+          <Text variant="footnote" color="destructive">
+            {t('workout:session.saveError')}
           </Text>
-        </View>
-      ) : null}
+        ) : null}
 
-      <RestTimerCard />
-
-      {list.length === 0 ? (
-        <EmptyCard symbol="dumbbell" body={t('workout:session.empty')} />
-      ) : (
-        <View style={styles.listWrap}>
-          <DragList
-            data={list}
-            keyExtractor={(ex) => ex.key}
-            style={styles.list}
-            onReorder={(from, to) => {
-              const next = movePendingExercise(list, from, to, index, restIndex);
-              if (!next) return;
-              // All cards closed: the exercise now first in line stays closed too.
-              if (closed !== null && closed === list[index]?.key) setClosed(next.exercises[next.currentIndex]?.key ?? null);
-              reorder(next);
-            }}
-            onDragStateChange={setDragging}
-            handleLabel={(ex) => t('workout:session.dragA11y', { name: names.exerciseEn(ex.slug) })}
-            moveUpLabel={t('workout:session.moveUp')}
-            moveDownLabel={t('workout:session.moveDown')}
-            renderItem={({ item: ex, index: i, handle }) => (
-              <ExerciseCard
-                ex={ex}
-                index={i}
-                open={i === index && closed !== ex.key}
-                onToggle={() => toggle(i)}
-                grip={movable && canMoveExercise(list, i) ? handle : null}
-              />
-            )}
-          />
-          {movable ? (
-            <Text variant="footnote" color="tertiary" style={styles.hint}>
-              {t('workout:session.reorderHint')}
+        {list.length > 0 ? (
+          <View style={styles.progress}>
+            <ProgressBar progress={setsTotal ? setsDone / setsTotal : 0} height={6} accessibilityLabel={progressText} />
+            <Text variant="footnote" color="secondary" style={styles.num}>
+              {progressText}
             </Text>
-          ) : null}
-        </View>
-      )}
+          </View>
+        ) : null}
 
-      <Button title={t('workout:session.finish')} symbol="flag.checkered" onPress={openSummary} />
-    </Screen>
+        <RestTimerCard />
+
+        {list.length === 0 ? (
+          <EmptyCard symbol="dumbbell" body={t('workout:session.empty')} />
+        ) : (
+          <View style={styles.listWrap}>
+            <DragList
+              data={list}
+              keyExtractor={(ex) => ex.key}
+              style={styles.list}
+              onReorder={(from, to) => {
+                const next = movePendingExercise(list, from, to, index, restIndex);
+                if (!next) return;
+                // All cards closed: the exercise now first in line stays closed too.
+                if (closed !== null && closed === list[index]?.key) setClosed(next.exercises[next.currentIndex]?.key ?? null);
+                reorder(next);
+              }}
+              onDragStateChange={setDragging}
+              handleLabel={(ex) => t('workout:session.dragA11y', { name: names.exerciseEn(ex.slug) })}
+              moveUpLabel={t('workout:session.moveUp')}
+              moveDownLabel={t('workout:session.moveDown')}
+              renderItem={({ item: ex, index: i, handle }) => (
+                <ExerciseCard
+                  ex={ex}
+                  index={i}
+                  open={i === index && closed !== ex.key}
+                  onToggle={() => toggle(i)}
+                  onRemoved={offerUndo}
+                  grip={movable && canMoveExercise(list, i) ? handle : null}
+                />
+              )}
+            />
+            {movable ? (
+              <Text variant="footnote" color="tertiary" style={styles.hint}>
+                {t('workout:session.reorderHint')}
+              </Text>
+            ) : null}
+          </View>
+        )}
+
+        <Button title={t('workout:session.finish')} symbol="flag.checkered" onPress={openSummary} />
+      </Screen>
+      <UndoToast />
+    </>
   );
 }
+
+/** Shows the undo bar after a set or an exercise was removed. */
+type OfferUndo = (message: string, onUndo: () => void) => void;
 
 function ExerciseCard({
   ex,
   index,
   open,
   onToggle,
+  onRemoved,
   grip,
 }: {
   ex: DraftExercise;
   index: number;
   open: boolean;
   onToggle: () => void;
+  onRemoved: OfferUndo;
   /** ⋮⋮ reorder grip (exercises not started yet), null otherwise. */
   grip: ReactNode;
 }) {
@@ -244,27 +269,51 @@ function ExerciseCard({
           </View>
         </Pressable>
       </View>
-      {open ? <ExerciseBody ex={ex} index={index} /> : null}
+      {open ? <ExerciseBody ex={ex} index={index} onRemoved={onRemoved} /> : null}
     </View>
   );
 }
 
 /** The open exercise: sets, load suggestion, PR line and the exercise actions (same as before WRK-34). */
-function ExerciseBody({ ex, index }: { ex: DraftExercise; index: number }) {
+function ExerciseBody({ ex, index, onRemoved }: { ex: DraftExercise; index: number; onRemoved: OfferUndo }) {
   const { t } = useTranslation(['workout', 'common']);
   const { colors } = useTheme();
   const names = useCatalogNames();
   const fmt = useWorkoutFormat();
   const active = useWorkoutStore((s) => s.active);
   const updateExercise = useWorkoutStore((s) => s.updateExercise);
-  const setExercises = useWorkoutStore((s) => s.setExercises);
-  const setCurrent = useWorkoutStore((s) => s.setCurrent);
+  const reorder = useWorkoutStore((s) => s.reorder);
   const actions = useSetActions();
   const bests = usePersonalBests(ex.slug);
   const best = exerciseBest(ex, bests.data ?? {});
 
   const openSet = (setIndex: number) =>
     router.push({ pathname: '/workout/set', params: { exercise: String(index), set: String(setIndex) } });
+
+  // Both act at once and can be taken back. The undo looks the exercise up by key: the list may have
+  // been reordered since.
+  const removeSet = () => {
+    const last = ex.sets[ex.sets.length - 1];
+    if (!last) return;
+    haptics.light();
+    updateExercise(index, removeLastSet);
+    onRemoved(t('workout:session.removedSet', { n: ex.sets.length }), () => {
+      const now = useWorkoutStore.getState();
+      const at = now.active?.exercises.findIndex((e) => e.key === ex.key) ?? -1;
+      if (at >= 0) now.updateExercise(at, (e) => withSetBack(e, last));
+    });
+  };
+  const removeExercise = () => {
+    const before = useWorkoutStore.getState();
+    if (!before.active) return;
+    haptics.light();
+    reorder(withoutExercise(before.active.exercises, index, before.rest?.exerciseIndex ?? null));
+    onRemoved(t('workout:session.removedExercise', { name: names.exerciseEn(ex.slug) }), () => {
+      const now = useWorkoutStore.getState();
+      const back = now.active ? withExerciseBack(now.active.exercises, ex, index, now.rest?.exerciseIndex ?? null) : null;
+      if (back) now.reorder(back);
+    });
+  };
 
   const swapOptions = async () => {
     const candidates = workout.findSimilarExercises(ex.mainSlug, { limit: 4, excludeSlugs: [ex.slug] });
@@ -274,7 +323,7 @@ function ExerciseBody({ ex, index }: { ex: DraftExercise; index: number }) {
     const slug = await dialog.choose({
       presentation: 'alert',
       title: t('workout:session.swapTitle'),
-      options: slugs.map((s) => ({ label: names.exercise(s), value: s })),
+      options: slugs.map((s) => ({ label: names.exerciseEn(s), detail: names.exerciseLocal(s) ?? undefined, value: s })),
       cancelLabel: t('common:actions.cancel'),
     });
     if (slug) updateExercise(index, (e) => swapExercise(e, slug, active?.inventory));
@@ -365,7 +414,7 @@ function ExerciseBody({ ex, index }: { ex: DraftExercise; index: number }) {
           variant="gray"
           size="small"
           disabled={ex.sets.length <= 1 || !!ex.sets[ex.sets.length - 1]?.done}
-          onPress={() => updateExercise(index, removeLastSet)}
+          onPress={removeSet}
         />
         <Button
           title={t('workout:session.swap')}
@@ -381,10 +430,7 @@ function ExerciseBody({ ex, index }: { ex: DraftExercise; index: number }) {
           size="small"
           destructive
           disabled={ex.sets.some((s) => s.done)}
-          onPress={() => {
-            setExercises((l) => l.filter((_, i) => i !== index));
-            setCurrent(Math.max(0, index - 1));
-          }}
+          onPress={removeExercise}
         />
       </View>
     </View>

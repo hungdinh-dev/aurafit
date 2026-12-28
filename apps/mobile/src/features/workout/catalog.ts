@@ -42,6 +42,11 @@ export function catalogNames(language: Language) {
       const local = pick(c.exercise, slug) as string | undefined;
       return local && local !== EXERCISE_NAMES_EN[slug] ? local : null;
     },
+    /** Second line under the English name: the local name, then `detail` ("Kéo xô · 3 set"). */
+    exerciseSub: (slug: string, ...detail: (string | null | undefined)[]): string => {
+      const local = pick(c.exercise, slug) as string | undefined;
+      return [local !== EXERCISE_NAMES_EN[slug] ? local : null, ...detail].filter(Boolean).join(' · ');
+    },
     group: (code: workout.MuscleGroupCode): string => c.group[code],
     muscle: (code: workout.MuscleCode): string => c.muscle[code],
     head: (code: workout.MuscleHeadCode): string => c.head[code],

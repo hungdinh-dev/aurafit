@@ -43,7 +43,7 @@ export default function FriendsScreen() {
   const startDuo = useStartDuo();
   const [username, setUsername] = useState('');
   const [code, setCode] = useState('');
-  const [addMsg, setAddMsg] = useState<string | null>(null);
+  const [addMsg, setAddMsg] = useState<{ text: string; error: boolean } | null>(null);
 
   if (!canSync) {
     return (
@@ -68,15 +68,15 @@ export default function FriendsScreen() {
         if (found) {
           haptics.success();
           setUsername('');
-          setAddMsg(t('friends:add.sent', { username: found }));
+          setAddMsg({ text: t('friends:add.sent', { username: found }), error: false });
         } else {
           haptics.warning();
-          setAddMsg(t('friends:add.notFound', { username: username.replace(/^@/, '') }));
+          setAddMsg({ text: t('friends:add.notFound', { username: username.replace(/^@/, '') }), error: true });
         }
       },
       onError: () => {
         haptics.error();
-        setAddMsg(t('friends:add.error'));
+        setAddMsg({ text: t('friends:add.error'), error: true });
       },
     });
   };
@@ -139,7 +139,12 @@ export default function FriendsScreen() {
         <TextField
           label={t('friends:add.label')}
           value={username}
-          onChangeText={setUsername}
+          onChangeText={(v) => {
+            setAddMsg(null);
+            setUsername(v);
+          }}
+          error={addMsg?.error}
+          message={addMsg?.error ? addMsg.text : undefined}
           placeholder={t('friends:add.placeholder')}
           autoCapitalize="none"
           autoCorrect={false}
@@ -154,9 +159,9 @@ export default function FriendsScreen() {
           disabled={username.trim().length < 3}
           onPress={submitAdd}
         />
-        {addMsg ? (
+        {addMsg && !addMsg.error ? (
           <Text variant="footnote" color="secondary">
-            {addMsg}
+            {addMsg.text}
           </Text>
         ) : null}
         <TextField

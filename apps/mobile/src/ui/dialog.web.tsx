@@ -208,6 +208,7 @@ function DialogView({ dialog: d }: { dialog: PendingDialog }) {
                   <DialogButton
                     ref={i === 0 && d.initialFocus === 'firstAction' ? initialRef : undefined}
                     label={action.label}
+                    detail={action.detail}
                     destructive={action.destructive}
                     emphasized={action.emphasized}
                     onPress={() => d.settle(i)}
@@ -232,12 +233,14 @@ function DialogView({ dialog: d }: { dialog: PendingDialog }) {
 
 function DialogButton({
   label,
+  detail,
   destructive,
   emphasized,
   onPress,
   ref,
 }: {
   label: string;
+  detail?: string;
   destructive?: boolean;
   emphasized?: boolean;
   onPress: () => void;
@@ -268,6 +271,11 @@ function DialogButton({
         numberOfLines={2}>
         {label}
       </Text>
+      {detail ? (
+        <Text variant="footnote" color="secondary" align="center" numberOfLines={2}>
+          {detail}
+        </Text>
+      ) : null}
     </Pressable>
   );
 }
