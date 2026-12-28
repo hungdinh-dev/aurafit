@@ -1,9 +1,10 @@
 /**
  * Exercise → muscle / head stimulus (the `exercise_muscle_heads` model, v1.2).
  * Primary muscle 1.0, secondary 0.5 (muscle-recovery.md §2). Heads use the explicit
- * coefficients when known; otherwise every head of the muscle receives the muscle's stimulus
+ * coefficients when known (chest: by bench angle, `chest.ts`); otherwise every head of the muscle receives the muscle's stimulus
  * (uniform split – "chia đều", so the region value = its most stimulated head).
  */
+import { chestHeadStimulus } from './chest';
 import { EXERCISE_HEAD_STIMULUS, requireExercise } from './catalog/exercises';
 import { MUSCLE_HEADS_BY_MUSCLE, muscleOfHead } from './catalog/muscles';
 import type { MuscleCode, MuscleHeadCode } from './types';
@@ -22,7 +23,8 @@ export function muscleStimulus(slug: string): Map<MuscleCode, number> {
 
 /** Stimulus per head (37-head level). */
 export function headStimulus(slug: string): Map<MuscleHeadCode, number> {
-  const explicit = EXERCISE_HEAD_STIMULUS[slug] ?? {};
+  const explicit =
+    EXERCISE_HEAD_STIMULUS[slug] ?? (requireExercise(slug).primaryMuscle === 'chest' ? chestHeadStimulus(slug) : {});
   const explicitMuscles = new Set(
     (Object.keys(explicit) as MuscleHeadCode[]).map((h) => muscleOfHead(h)),
   );

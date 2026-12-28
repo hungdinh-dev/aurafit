@@ -3,6 +3,7 @@ import { LIBRARY_EXERCISES } from './catalog/library';
 import { MUSCLE_CODES, MUSCLE_HEAD_CODES, muscleOfHead } from './catalog/muscles';
 import { defaultRest } from './restDefaults';
 import { analyzeSides, analyzeUnilateralSets, effectiveLoad } from './specialLoad';
+import { chestAngle } from './chest';
 import { headStimulus, muscleStimulus } from './stimulus';
 
 describe('catalog', () => {
@@ -58,6 +59,22 @@ describe('stimulus', () => {
     expect(h.get('chest_lower')).toBe(0.2);
     expect(h.get('triceps_long')).toBe(0.5);
     expect(headStimulus('dumbbell_curl').get('brachialis')).toBe(1);
+  });
+
+  it('splits every chest exercise by bench angle', () => {
+    const chest = (slug: string) => ['chest_upper', 'chest_middle', 'chest_lower'].map((h) => headStimulus(slug).get(h as 'chest_upper'));
+    expect(chest('smith_machine_incline_bench_press')).toEqual(chest('incline_barbell_bench_press'));
+    expect(chest('smith_machine_decline_press')).toEqual([0.2, 0.6, 1]);
+    expect(chest('pec_deck_fly')).toEqual([0.5, 1, 0.5]);
+    expect(chest('push_up')).toEqual([0.4, 1, 0.5]);
+    // Push-ups: raised hands are not an incline press, raised feet are close to one.
+    expect(chestAngle('incline_push_up')).toBe('flat');
+    expect(chestAngle('decline_push_up')).toBe('incline');
+    for (const e of EXERCISES.filter((x) => x.primaryMuscle === 'chest')) {
+      // No exercise loads the three parts equally any more, and the main part always counts as a full set.
+      expect(new Set(chest(e.slug)).size).toBeGreaterThan(1);
+      expect(Math.max(...(chest(e.slug) as number[]))).toBeGreaterThanOrEqual(0.8);
+    }
   });
 });
 

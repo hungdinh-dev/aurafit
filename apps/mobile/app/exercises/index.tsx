@@ -22,6 +22,7 @@ import {
   type GroupFilter,
 } from '@/features/workout/library';
 import { useScheduleDraft } from '@/features/workout/schedule';
+import { useSwapPick } from '@/features/workout/sessionSwap';
 import { useSetupStore } from '@/features/workout/setup/store';
 import { draftForExercise } from '@/features/workout/sessionLogic';
 import { useWorkoutStore } from '@/features/workout/store';
@@ -117,6 +118,13 @@ export default function LibraryScreen() {
     if (pick === 'schedule') {
       haptics.success();
       useScheduleDraft.getState().add(slug);
+      router.back();
+      return;
+    }
+    // Đổi bài of a saved workout (WRK-39): the summary asks to confirm.
+    if (pick === 'replace') {
+      haptics.selection();
+      useSwapPick.getState().choose(slug);
       router.back();
       return;
     }

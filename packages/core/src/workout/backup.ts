@@ -4,7 +4,8 @@
  * movement pattern, then the same mechanic / group / secondary muscles and a similar level.
  * Swapping keeps sets × reps and target RIR (the load is reset because the implement differs).
  */
-import { CURATED_EXERCISES, requireExercise } from './catalog/exercises';
+import { chestAngle } from './chest';
+import { CURATED_EXERCISES, EXERCISES, requireExercise } from './catalog/exercises';
 import type { EquipmentCode, Exercise, ExperienceLevel } from './types';
 
 export interface BackupOptions {
@@ -61,6 +62,60 @@ export function findBackupExercises(slug: string, opts: BackupOptions = {}): Bac
     .map((c) => ({ slug: c.slug, score: similarity(source, c) }))
     .sort((a, b) => b.score - a.score || a.slug.localeCompare(b.slug))
     .slice(0, opts.limit ?? 5);
+}
+
+/** Same bench angle: an incline press is best replaced by another incline press. Our own weights. */
+const ANGLE_BONUS = 3;
+/** The curated list goes before an equally close exercise of the imported library. */
+const LIBRARY_PENALTY = 1;
+
+/** Gym loads in kg; bands, balls and bodyweight are a different kind of set. */
+const GYM_LOADS: ReadonlySet<EquipmentCode> = new Set(['barbell', 'dumbbell', 'cable', 'machine', 'smith_machine']);
+const KIND_PENALTY = 2;
+/** A Smith machine moves a bar on the same path as the barbell. */
+const BAR_BONUS = 1;
+const isBar = (e: Exercise): boolean => e.equipment === 'barbell' || e.equipment === 'smith_machine';
+
+/** Chest: the angle that loads the chest (a hands-raised push-up is not an incline press). */
+const angleOf = (e: Exercise): string | null => {
+  if (e.primaryMuscle === 'chest') return chestAngle(e.slug);
+  return /(^|_)incline(_|$)/.test(e.slug) ? 'incline' : /(^|_)decline(_|$)/.test(e.slug) ? 'decline' : null;
+};
+
+/**
+ * Closest exercises of the whole library for the "swap exercise" lists (WRK-17, WRK-39), e.g. the
+ * Smith machine incline press for the barbell one. `findBackupExercises` stays on the curated list:
+ * programs are built from it. The best exercise of each equipment comes first, so five dumbbell
+ * variations do not hide the machine that is free.
+ */
+export function findSimilarExercises(slug: string, opts: Omit<BackupOptions, 'catalog'> = {}): BackupCandidate[] {
+  const source = requireExercise(slug);
+  const angle = angleOf(source);
+  const curated = new Set(CURATED_EXERCISES.map((e) => e.slug));
+  const exclude = new Set(opts.excludeSlugs ?? []);
+  const ranked = EXERCISES.filter(
+    (c) =>
+      c.category === source.category &&
+      c.primaryMuscle === source.primaryMuscle &&
+      !exclude.has(c.slug) &&
+      isEquivalent(source, c) &&
+      isAvailable(c, opts.availableEquipment),
+  )
+    .map((c) => {
+      const other = angleOf(c);
+      const byAngle = angle === other ? (angle ? ANGLE_BONUS : 0) : -ANGLE_BONUS;
+      const byKind = GYM_LOADS.has(source.equipment) === GYM_LOADS.has(c.equipment) ? 0 : -KIND_PENALTY;
+      const byBar = isBar(source) && isBar(c) && source.equipment !== c.equipment ? BAR_BONUS : 0;
+      return { slug: c.slug, equipment: c.equipment, score: similarity(source, c) + byAngle + byKind + byBar - (curated.has(c.slug) ? 0 : LIBRARY_PENALTY) };
+    })
+    .sort((a, b) => b.score - a.score || a.slug.localeCompare(b.slug));
+  const seen = new Set<EquipmentCode>();
+  const first = ranked.filter((c) => !seen.has(c.equipment) && !!seen.add(c.equipment));
+  // Only equipment whose best exercise is really close; the rest follows by score.
+  const close = first.filter((c) => c.score >= (ranked[0]?.score ?? 0) - ANGLE_BONUS);
+  return [...close, ...ranked.filter((c) => !close.includes(c))]
+    .slice(0, opts.limit ?? 5)
+    .map(({ slug: s, score }) => ({ slug: s, score }));
 }
 
 /** Best single backup, or `null`. */

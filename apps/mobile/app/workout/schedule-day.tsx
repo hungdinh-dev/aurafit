@@ -1,6 +1,6 @@
 import { workout } from '@aurafit/core';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { lastLoadBySlug, todayLocal, useActiveProgram, useCanSync, useSaveSchedule, useTrainingSets, type PlanSession } from '@/features/workout/api';
@@ -44,10 +44,11 @@ import {
  * their form picture, sets × reps and load, reordered by dragging the ⋮⋮ grip (↑1 / ↓1 tags and
  * "Hoàn tác" after a move). The start-time pill opens L1f2. A row opens the load sheet (sets, reps,
  * load, rest, order, remove); "Thêm bài" opens the library in pick mode (L4). "Lưu" opens L2c: the
- * new order and which sessions of this weekday / rotation slot get it.
+ * new order and which sessions of this weekday / rotation slot get it. `?add=` opens the day with one
+ * more exercise in the unsaved draft (hint of the weekly report, WRK-44).
  */
 export default function ScheduleDayScreen() {
-  const { session: sessionId } = useLocalSearchParams<{ session?: string }>();
+  const { session: sessionId, add } = useLocalSearchParams<{ session?: string; add?: string }>();
   const labels = useDayLabels();
   const { t, weekdayLong } = labels;
   const names = useCatalogNames();
@@ -64,12 +65,18 @@ export default function ScheduleDayScreen() {
 
   const draft = useScheduleDraft();
   const { start, clear } = draft;
+  const added = useRef(false);
   const slotKey = slot?.key ?? null;
   const base = slot?.session ?? null;
   useEffect(() => {
     const s = useScheduleDraft.getState();
     if (slotKey && base && (s.slotKey !== slotKey || !s.dirty)) start(slotKey, base.exercises);
-  }, [slotKey, base, start]);
+    // From a hint of the weekly report: the exercise is added to the draft once, "Lưu" still decides.
+    if (slotKey && base && add && !added.current && workout.getExercise(add)) {
+      added.current = true;
+      if (!base.exercises.some((e) => e.exerciseSlug === add)) s.add(add);
+    }
+  }, [slotKey, base, start, add]);
   // Leaving the editor drops unsaved changes (the library picker keeps it mounted).
   useEffect(() => clear, [clear]);
 

@@ -267,7 +267,7 @@ function ExerciseBody({ ex, index }: { ex: DraftExercise; index: number }) {
     router.push({ pathname: '/workout/set', params: { exercise: String(index), set: String(setIndex) } });
 
   const swapOptions = async () => {
-    const candidates = workout.findBackupExercises(ex.mainSlug, { limit: 4, excludeSlugs: [ex.slug] });
+    const candidates = workout.findSimilarExercises(ex.mainSlug, { limit: 4, excludeSlugs: [ex.slug] });
     const slugs = [...new Set([ex.backupSlug, ex.slug !== ex.mainSlug ? ex.mainSlug : null, ...candidates.map((c) => c.slug)])]
       .filter((s): s is string => !!s && s !== ex.slug)
       .slice(0, 5);

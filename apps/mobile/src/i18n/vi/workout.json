@@ -471,6 +471,24 @@
     "moveDown": "Đưa xuống"
   },
   "summary": {
+    "swap": {
+      "row": "Đổi bài",
+      "rowSub": "Khi đã ghi nhầm sang bài khác",
+      "title": "Đổi bài",
+      "which": "Bài nào ghi nhầm?",
+      "into_other": "{{count}} set của {{name}} thật ra là bài nào?",
+      "similar": "Bài gần giống",
+      "library": "Tìm trong thư viện",
+      "note_other": "{{count}} set giữ nguyên kg và số rep. Lịch sử, kỷ lục và nhóm cơ sẽ tính theo bài mới.",
+      "cta_other": "Đổi {{count}} set",
+      "back": "Chọn lại",
+      "error": "Chưa đổi được. Kiểm tra mạng rồi thử lại.",
+      "problem": {
+        "same": "Đây chính là bài đang ghi.",
+        "inSession": "Bài này đã có trong buổi tập. Hãy chọn bài khác.",
+        "measure": "Hai bài tính theo cách khác nhau (rep, thời gian hoặc quãng đường) nên không đổi được."
+      }
+    },
     "title": "Xong buổi {{name}}",
     "titleQuick": "Xong buổi tập nhanh",
     "when": "{{date}} · {{from}} – {{to}}",
@@ -761,6 +779,11 @@
         "time": "Thời gian",
         "tonnage": "Khối lượng"
       }
+    },
+    "similar": {
+      "title": "Bài tương tự",
+      "last": "Gần nhất {{date}}",
+      "never": "Chưa tập gần đây"
     }
   },
   "map": {
@@ -1958,13 +1981,8 @@
     },
     "needTwo": "Cần ≥ 2 buổi",
     "loadDelta": "tạ {{value}}",
-    "musclesHeader": "Nhóm cơ đã tập",
-    "musclesFooter": "Đường nhỏ là số set mỗi tuần. % = thay đổi 1RM (hoặc tạ) trung bình của các bài chính cho nhóm cơ. Chạm để xem chi tiết.",
-    "muscleSub": "{{sets}} set · TB {{perWeek}} set/tuần",
-    "strength": "sức mạnh",
-    "weeklyChart": "Số set mỗi tuần · tổng khối lượng {{total}}",
-    "targetLine": "Vạch đứt: mốc tối thiểu 10 set/tuần.",
-    "noPrimary": "Chưa có bài chính cho nhóm cơ này trong khoảng đã chọn (chỉ có bài phụ).",
+    "musclesHeader": "Sức mạnh theo nhóm cơ",
+    "musclesFooter": "Mỗi bài so với lần đầu của chính nó trong khoảng này, rồi lấy trung bình (quy tắc của app). Bài không tạ không tính.",
     "disclaimer": "Số liệu tính từ các set bạn đã ghi; 1RM là ước tính, không phải lần thử tối đa thật.",
     "seconds": "{{value}} s",
     "tonnes": "{{value}} tấn",
@@ -1973,7 +1991,12 @@
     "statBest": "Tốt nhất",
     "statFirst": "Đầu kỳ",
     "sessionsHeader": "Các buổi tập",
-    "oneRmNote": "1RM ước tính = tạ × (1 + rep / 30), chỉ tính set ≤ 10 rep."
+    "oneRmNote": "1RM ước tính = tạ × (1 + rep / 30), chỉ tính set ≤ 10 rep.",
+    "comparable_other": "{{count}} bài so được",
+    "waitingHeader": "Chưa đủ để so, cần 2 buổi cùng một bài",
+    "waitingExercises_other": "{{count}} bài, mỗi bài 1 buổi",
+    "waitingReps": "Cần hiệp ≤ 10 rep",
+    "waitingUnloaded": "Bài không tạ"
   },
   "train": {
     "period": "30 ngày qua",
@@ -2826,5 +2849,172 @@
       "keep": "Tuần này vẫn tập theo lịch đang dùng.",
       "replaceBody": "Tuần này vẫn theo lịch cũ. Lịch mới bắt đầu từ tuần 1 vào {{date}}. Các buổi đã tập vẫn được giữ."
     }
+  },
+  "weekReport": {
+    "title": "Báo cáo tuần",
+    "now": "Tuần này, đang diễn ra",
+    "last": "Tuần vừa xong",
+    "ago_other": "{{count}} tuần trước",
+    "and": " và ",
+    "andMore_other": "{{names}} và {{count}} nhóm khác",
+    "hours": "{{h}} giờ {{m}}",
+    "sets_other": "{{formattedCount}} hiệp",
+    "setsWord": "Hiệp",
+    "exercises_other": "{{count}} bài khác nhau.",
+    "exercisesWith_other": "{{count}} bài khác nhau: {{parts}}.",
+    "shortOn": "Thiếu nhiều nhất ở {{days}}.",
+    "compare": "Số màu so với tuần trước.",
+    "compareRunning": "Số màu so với cùng số ngày của tuần trước.",
+    "tile": {
+      "sessions": "buổi",
+      "sessionsPlan_other": "buổi, giáo án {{count}}",
+      "sets": "hiệp",
+      "setsPlan_other": "hiệp, giáo án {{count}}",
+      "tonnage": "tổng khối lượng",
+      "time": "thời gian tập",
+      "average_other": "trung bình {{count}} phút"
+    },
+    "card": {
+      "planned": "{{sessions}} buổi · {{sets}} / {{planned}} hiệp",
+      "free": "{{sessions}} buổi · {{sets}} hiệp",
+      "untrained": "{{muscles}} chưa tập",
+      "low_other": "{{count}} nhóm cơ dưới 10 hiệp",
+      "allIn": "Mọi nhóm cơ đạt 10 hiệp",
+      "open": "Xem các tuần trước"
+    },
+    "body": {
+      "title": "Hiệp theo nhóm cơ",
+      "none_other": "{{count}} nhóm chưa tập",
+      "low_other": "{{count}} nhóm dưới 10 hiệp",
+      "allIn": "Mọi nhóm cơ đạt 10 hiệp",
+      "front": "Mặt trước",
+      "back": "Mặt sau"
+    },
+    "loads": {
+      "title": "Mức tạ",
+      "note": "Hiệp nặng nhất trong tuần so với lần tập trước đó",
+      "up_other": "{{count}} bài tăng tạ",
+      "noBefore": "Chưa có mức cũ để so"
+    },
+    "fresh": {
+      "title": "Bài mới",
+      "note_other": "{{count}} bài lần đầu ghi trong app, kèm hiệp nặng nhất",
+      "count_other": "{{count}} bài mới",
+      "all_other": "Xem cả {{count}} bài",
+      "less": "Thu gọn"
+    },
+    "days": {
+      "title": "Từng buổi",
+      "note": "Đã tập / giáo án, tính bằng hiệp",
+      "free": "Buổi tự do",
+      "one": "mới tập 1 bài",
+      "missed": "Chưa tập"
+    },
+    "muscles": {
+      "title": "Nhóm cơ",
+      "note": "Hiệp trong tuần. Chạm để xem sự phát triển.",
+      "legend": {
+        "direct": "Trực tiếp",
+        "assisting": "Cơ phụ, tính ½",
+        "target": "Mức 10–20"
+      },
+      "count_other": "{{count}} nhóm",
+      "nothing": "Chưa có hiệp nào",
+      "direct": "{{direct}} trực tiếp",
+      "split": "{{direct}} trực tiếp + {{assisting}} từ cơ phụ",
+      "plan": "giáo án {{sets}}",
+      "minorNone": "{{muscles}}: 0 hiệp.",
+      "minorNote": "Các nhóm này chỉ liệt kê, không cảnh báo."
+    },
+    "level": {
+      "none": "Chưa tập",
+      "low": "Dưới 10 hiệp",
+      "in": "10–20 hiệp",
+      "high": "Trên 20 hiệp"
+    },
+    "gap": {
+      "not_done": "Chưa tập đủ",
+      "plan_low": "Giáo án ít",
+      "plan_none": "Giáo án chưa có"
+    },
+    "gapNote": {
+      "not_done": "Chưa tập đủ: tập hết giáo án là đạt 10 hiệp.",
+      "plan_low": "Giáo án ít: tập hết vẫn dưới 10, nên thêm bài.",
+      "plan_none": "Giáo án chưa có: không có bài nào cho nhóm này."
+    },
+    "mechanics": {
+      "title": "Compound và isolation",
+      "note": "Chỉ đếm hiệp trực tiếp, không chấm điểm",
+      "compound": "{{count}} compound",
+      "isolation": "{{count}} isolation",
+      "missing": "{{muscle}}: {{done}} compound, 0 isolation. Giáo án có {{count}} hiệp isolation, tuần này chưa tập.",
+      "compoundHead": "Compound",
+      "isolationHead": "Isolation"
+    },
+    "tips": {
+      "title": "Gợi ý cho tuần tới",
+      "note": "App không tự đổi giáo án",
+      "muscle": "{{muscle}} mới {{sets}} trong {{planned}} hiệp",
+      "finish": "Tập đủ {{days}}",
+      "finishBody": "Giáo án đã đủ, không cần thêm bài.",
+      "finishAction": "Xem lịch tập",
+      "add": "{{muscle}}: thêm một bài",
+      "addBody": "Giáo án chỉ có {{sets}} hiệp một tuần.",
+      "addNone": "Giáo án chưa có bài nào cho nhóm này.",
+      "addAction": "Thêm {{exercise}} vào {{day}}"
+    },
+    "empty": {
+      "running": "Tuần này chưa có buổi tập",
+      "past": "Tuần này không có buổi tập",
+      "runningBody": "Giáo án có {{sessions}} buổi, {{sets}} hiệp. Báo cáo hiện ngay sau buổi đầu tiên.",
+      "pastBody": "Giáo án có {{sessions}} buổi, {{sets}} hiệp.",
+      "noPlan": "Báo cáo hiện khi tuần có ít nhất một buổi đã lưu.",
+      "train": "Mở trang Tập",
+      "previous": "Xem tuần {{week}}"
+    },
+    "source": "Mức 10–20 hiệp một tuần dựa trên nghiên cứu về số hiệp mỗi tuần (Schoenfeld 2017; Pelland 2026). Cách xếp nhóm và gợi ý là quy tắc của app. Hiệp còn từ 5 rep dự trữ trở lên không tính cho nhóm cơ."
+  },
+  "muscleReport": {
+    "whole": "Cả {{muscle}}",
+    "strength": "Sức mạnh",
+    "range": {
+      "4w": "4 tuần gần nhất",
+      "3m": "3 tháng gần nhất",
+      "6m": "6 tháng gần nhất",
+      "1y": "1 năm gần nhất"
+    },
+    "start": "{{date}}, mốc đầu",
+    "until": "đến {{date}}",
+    "used": "bài so được",
+    "early_other": "Mới {{count}} buổi nên số còn dao động.",
+    "none": {
+      "exercise": "Chưa có bài nhấn {{muscle}}",
+      "exerciseBody": "Phần này vẫn nhận hiệp phụ từ các bài khác. Muốn theo dõi sức mạnh, thêm một bài tập chính cho nó.",
+      "library": "Tìm trong thư viện",
+      "compare": "Chưa đủ để so sức mạnh {{muscle}}",
+      "compareBody": "Cần 2 buổi cùng một bài có tạ, với hiệp từ 1 đến 10 rep.",
+      "untrained": "Chưa tập {{muscle}} trong khoảng này",
+      "untrainedBody": "Thêm một bài cho nhóm này vào lịch tập để bắt đầu theo dõi."
+    },
+    "weeks": {
+      "title": "Hiệp mỗi tuần",
+      "latest": "Tuần {{week}}: {{sets}} hiệp",
+      "current": "Tuần này: {{sets}} hiệp",
+      "inTarget": "trong mức 10–20",
+      "note": "Nền xám là mức 10–20 hiệp. Bài chính tính 1, cơ phụ tính ½. Tổng khối lượng {{total}}."
+    },
+    "exercises": {
+      "title": "Từng bài",
+      "note": "Số thật, mỗi bài chỉ so với chính nó",
+      "assisting": "Bài có nhấn phụ",
+      "assistingNote": "Các bài này chỉ cộng hiệp phụ, không tính vào sức mạnh"
+    },
+    "status": {
+      "oneRm": "{{pct}} theo 1RM",
+      "one_day": "cần 2 buổi",
+      "high_reps": "cần hiệp ≤ 10 rep",
+      "unloaded": "theo rep, không tính %"
+    },
+    "rule": "Mỗi bài so với lần đầu của chính nó, rồi lấy trung bình; bài mới vào ở mức hiện tại nên đổi bài không làm số nhảy. Bài không tạ không trộn vào %. Đây là quy tắc của app, không phải chuẩn khoa học."
   }
 }

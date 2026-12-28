@@ -226,7 +226,7 @@ export default function LogPastWorkoutScreen() {
   const volume = doneSets.reduce((v, s) => v + (s.loadKg ?? 0) * s.reps, 0);
 
   const pickerList = useMemo(
-    () => filterExercises({ group: 'all', equipment: 'all', query, favorites: [] }, names.exercise).slice(0, PICKER_LIMIT),
+    () => filterExercises({ group: 'all', equipment: 'all', query, favorites: [] }, (slug) => `${names.exerciseEn(slug)} ${names.exercise(slug)}`).slice(0, PICKER_LIMIT),
     [query, names]
   );
 

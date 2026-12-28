@@ -17,6 +17,7 @@ import { todayLocal, useCanSync, usePersonalBests } from '../api';
 import { exerciseSessions, type ExerciseSession } from '../exerciseSessions';
 import { formatShortDate, localeOf } from '../format';
 import { EmptyCard, ErrorCard, PreviewNote } from './common';
+import { SimilarExercises } from './SimilarExercises';
 
 export const TREND_KINDS: readonly workout.PeriodKind[] = ['day', 'week', 'month'];
 export const asTrendKind = (v: unknown): workout.PeriodKind => TREND_KINDS.find((k) => k === v) ?? 'day';
@@ -80,6 +81,7 @@ export function ExerciseHistory({
       <>
         {!canSync ? <PreviewNote /> : null}
         <EmptyCard symbol="chart.line.uptrend.xyaxis" body={t('exercise.noHistory')} />
+        <SimilarExercises slug={slug} />
       </>
     );
   }
@@ -246,6 +248,8 @@ export function ExerciseHistory({
           trailing={bests.isLoading ? <SkeletonText variant="subheadline" width={56} /> : undefined}
         />
       </GroupedList>
+
+      <SimilarExercises slug={slug} />
 
       {shown.length > 0 ? (
         <GroupedList header={`${t('report.sessionsHeader')} · ${t(`exercise.trend.window.${kind}`)}`}>

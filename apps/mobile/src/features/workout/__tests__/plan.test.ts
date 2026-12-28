@@ -1,7 +1,8 @@
 import { workout } from '@aurafit/core';
 
 import type { ActiveProgram, PlanSession } from '../api';
-import { countBy, exercisesInGroup, filterExercises, musclesOfGroup, normalizeSearch, viewForMuscles } from '../library';
+import { EXERCISE_NAMES_EN } from '../exerciseNamesEn';
+import { countBy, exercisesInGroup, filterExercises, musclesOfGroup, normalizeSearch, searchExercises, viewForMuscles } from '../library';
 import { pickTodaySession, programWeek, sampleSession, trainingLoad, weekStrip } from '../plan';
 
 const session = (id: string, weekNo: number, dayOfWeek: number | null, rotationIndex: number): PlanSession => ({
@@ -113,6 +114,20 @@ describe('library filter', () => {
       'barbell_bench_press',
     );
     expect(filterExercises({ ...f, group: 'legs', equipment: 'cable', query: 'day nguc ngang' }, name)).toHaveLength(0);
+  });
+
+  it('finds the words in any order, the exact phrase first', () => {
+    const name = (slug: string) => EXERCISE_NAMES_EN[slug] ?? slug;
+    const find = (q: string) => searchExercises(q, name).map((e) => e.slug);
+    for (const q of ['smith incline', 'incline smith', 'Incline bench smith-machine']) {
+      expect(find(q)).toContain('smith_machine_incline_bench_press');
+      expect(find(q)).not.toContain('incline_barbell_bench_press');
+    }
+    // "barbell" is not in the Smith name: the exercises with the most words are listed.
+    expect(find('smith incline barbell')).toEqual(expect.arrayContaining(['smith_machine_incline_bench_press', 'incline_barbell_bench_press']));
+    expect(find('bench press')[0]).toMatch(/bench_press/);
+    expect(find('zzz')).toEqual([]);
+    expect(find('   ')).toEqual([]);
   });
 
   it('lists favourites newest first and counts equipment within the group', () => {

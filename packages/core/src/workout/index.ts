@@ -5,6 +5,7 @@
 export * from './types';
 export * from './catalog/muscles';
 export * from './catalog/exercises';
+export * from './chest';
 export * from './stimulus';
 export * from './plates';
 export * from './oneRm';
@@ -24,6 +25,9 @@ export * from './personal';
 export * from './sessionSuggest';
 export * from './report';
 export * from './trend';
+export * from './muscleIndex';
+export * from './weekReport';
+export * from './weekLoads';
 export * from './sports';
 export * from './calendar';
 export * from './usualStart';

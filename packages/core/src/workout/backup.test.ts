@@ -1,4 +1,4 @@
-import { adaptToEquipment, findBackupExercises, pickBackup, swapExercise, type PlannedExercise } from './backup';
+import { adaptToEquipment, findBackupExercises, findSimilarExercises, pickBackup, swapExercise, type PlannedExercise } from './backup';
 import { requireExercise } from './catalog/exercises';
 
 const planned = (slug: string, backup: string | null = null): PlannedExercise => ({
@@ -31,6 +31,19 @@ describe('backup exercises (WRK-17)', () => {
     expect(quads && requireExercise(quads)).toMatchObject({ equipment: 'bodyweight', primaryMuscle: 'quads' });
     // No bodyweight forearm move measured in reps: nothing to offer.
     expect(pickBackup('barbell_wrist_curl', { availableEquipment: ['bodyweight'] })).toBeNull();
+  });
+
+  it('offers the closest exercises of the whole library for a swap', () => {
+    const barbell = findSimilarExercises('incline_barbell_bench_press').map((c) => c.slug);
+    expect(barbell).toContain('smith_machine_incline_bench_press');
+    expect(barbell).toContain('incline_dumbbell_press');
+    // Same muscle and same bench angle only at the top.
+    expect(barbell.slice(0, 3).every((s) => s.includes('incline'))).toBe(true);
+    expect(findSimilarExercises('smith_machine_incline_bench_press').map((c) => c.slug)).toContain('incline_barbell_bench_press');
+    expect(findSimilarExercises('barbell_bench_press').every((c) => !/incline|decline/.test(c.slug))).toBe(true);
+    expect(findSimilarExercises('incline_barbell_bench_press', { excludeSlugs: ['smith_machine_incline_bench_press'] }).map((c) => c.slug)).not.toContain(
+      'smith_machine_incline_bench_press',
+    );
   });
 
   it('swaps while keeping sets × reps × RIR', () => {

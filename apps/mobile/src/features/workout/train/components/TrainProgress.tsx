@@ -1,5 +1,5 @@
 /**
- * "Tập" part of the Tiến độ tab (PRG-11, board TD1): muscle recovery and readiness, the 30-day numbers
+ * "Tập" part of the Tiến độ tab (PRG-11, board TD1b): the weekly report, muscle recovery and readiness, the 30-day numbers
  * with their detail sheets, the 30-day calendar / volume card, this week against last week, the
  * strength report and the muscle map. Moved here from the Train tab, which now only plans and starts
  * the session (WRK-42).
@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { useTodayReadiness } from '@/features/coach/useTodayReadiness';
+import { WeekReportCard } from '@/features/progress/components/WeekReportCard';
 import { RecoveryHero } from '@/features/recovery/components/RecoveryHero';
 import { todayLocal, useActiveProgram } from '@/features/workout/api';
 import { useCatalogNames } from '@/features/workout/catalog';
@@ -84,6 +85,8 @@ export function TrainProgress() {
 
   return (
     <View style={styles.wrap}>
+      <WeekReportCard />
+
       <RecoveryHero
         readiness={{ loading: readiness.isLoading, score: readiness.result.score, band: readiness.result.band }}
       />

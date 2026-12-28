@@ -9,7 +9,7 @@ import { estimateOneRm } from './oneRm';
 import { headStimulus } from './stimulus';
 import { addDays, datesBetween, diffDays, monthRange, startOfWeek, type LocalDate } from '../time/dates';
 import { localDate } from '../time/timezone';
-import type { MuscleCode, MuscleHeadCode, SetLog } from './types';
+import type { MuscleHeadCode, SetLog } from './types';
 
 // ---------------------------------------------------------------------------------------------
 // Periods
@@ -338,69 +338,6 @@ export function exerciseProgressList(
     })
     .filter((e) => e.points.length > 0)
     .sort((a, b) => b.summary.sessions - a.summary.sessions || b.summary.tonnageKg - a.summary.tonnageKg);
-}
-
-export interface WeekVolume {
-  /** Monday of the week. */
-  week: LocalDate;
-  /** Stimulus-weighted working sets. */
-  sets: number;
-  tonnageKg: number;
-}
-
-export interface MuscleProgress {
-  muscle: MuscleCode;
-  weeks: WeekVolume[];
-  /** Exercises whose primary muscle is this one, with their progress. */
-  exercises: ExerciseProgress[];
-  /** Mean 1RM / load change of those exercises (%), null without two sessions of any. */
-  avgDeltaPct: number | null;
-  totalSets: number;
-  totalTonnageKg: number;
-}
-
-/** Weekly volume and strength change of one muscle over [from, to]. */
-export function muscleProgress(
-  sets: readonly SetLog[],
-  muscle: MuscleCode,
-  range: { from: LocalDate; to: LocalDate },
-  timeZone: string,
-): MuscleProgress {
-  const heads = MUSCLE_HEADS_BY_MUSCLE[muscle];
-  const firstWeek = startOfWeek(range.from);
-  const weeks: WeekVolume[] = [];
-  for (let w = firstWeek; w <= range.to; w = addDays(w, 7)) weeks.push({ week: w, sets: 0, tonnageKg: 0 });
-  const index = new Map(weeks.map((w, i) => [w.week, i]));
-  let totalSets = 0;
-  let totalTonnage = 0;
-  for (const set of sets) {
-    if (!isWorkingSet(set)) continue;
-    const d = localDate(set.completedAt, timeZone);
-    if (d < range.from || d > range.to) continue;
-    const stim = stimulusOn(set.exerciseSlug, heads);
-    if (stim <= 0) continue;
-    const i = index.get(startOfWeek(d));
-    const ton = setTonnageKg(set) * stim;
-    if (i !== undefined) {
-      const w = weeks[i] as WeekVolume;
-      w.sets += stim;
-      w.tonnageKg += ton;
-    }
-    totalSets += stim;
-    totalTonnage += ton;
-  }
-  const exercises = exerciseProgressList(sets, range, timeZone).filter(
-    (e) => getExercise(e.slug)?.primaryMuscle === muscle,
-  );
-  const pcts = exercises.map((e) => e.summary.deltaPct).filter((v): v is number => v !== null);
-  return {
-    muscle,
-    weeks: weeks.map((w) => ({ ...w, sets: round1(w.sets), tonnageKg: round1(w.tonnageKg) })),
-    exercises,
-    avgDeltaPct: pcts.length ? round1(pcts.reduce((a, b) => a + b, 0) / pcts.length) : null,
-    totalSets: round1(totalSets),
-    totalTonnageKg: round1(totalTonnage),
-  };
 }
 
 // ---------------------------------------------------------------------------------------------

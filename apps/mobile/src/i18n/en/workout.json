@@ -477,6 +477,27 @@
     "moveDown": "Move down"
   },
   "summary": {
+    "swap": {
+      "row": "Change exercise",
+      "rowSub": "When sets were logged under the wrong one",
+      "title": "Change exercise",
+      "which": "Which exercise was logged by mistake?",
+      "into_one": "Which exercise was the {{count}} set of {{name}} really?",
+      "into_other": "Which exercise were the {{count}} sets of {{name}} really?",
+      "similar": "Similar exercises",
+      "library": "Search the library",
+      "note_one": "The {{count}} set keeps its load and reps. History, records and muscles follow the new exercise.",
+      "note_other": "The {{count}} sets keep their load and reps. History, records and muscles follow the new exercise.",
+      "cta_one": "Change {{count}} set",
+      "cta_other": "Change {{count}} sets",
+      "back": "Choose again",
+      "error": "Couldn't change it. Check your connection and try again.",
+      "problem": {
+        "same": "This is the exercise already logged.",
+        "inSession": "This exercise is already in the workout. Pick another one.",
+        "measure": "These two are measured differently (reps, time or distance), so they can't be swapped."
+      }
+    },
     "title": "{{name}} done",
     "titleQuick": "Quick workout done",
     "when": "{{date}} · {{from}} – {{to}}",
@@ -773,6 +794,11 @@
         "time": "Time",
         "tonnage": "Volume"
       }
+    },
+    "similar": {
+      "title": "Similar exercises",
+      "last": "Last {{date}}",
+      "never": "Not recently"
     }
   },
   "map": {
@@ -1974,13 +2000,8 @@
     },
     "needTwo": "Needs ≥ 2 workouts",
     "loadDelta": "load {{value}}",
-    "musclesHeader": "Muscles trained",
-    "musclesFooter": "The small line is sets per week. % = average 1RM (or load) change of the main exercises for that muscle. Tap for details.",
-    "muscleSub": "{{sets}} sets · avg {{perWeek}} sets/week",
-    "strength": "strength",
-    "weeklyChart": "Sets per week · total volume {{total}}",
-    "targetLine": "Dashed line: 10 sets/week minimum.",
-    "noPrimary": "No main exercise for this muscle in the selected period (only helper work).",
+    "musclesHeader": "Strength by muscle",
+    "musclesFooter": "Each exercise is compared with its own first time in this range, then averaged (our own rule). Unloaded exercises are left out.",
     "disclaimer": "Figures come from the sets you logged; 1RM is an estimate, not a real max attempt.",
     "seconds": "{{value}} s",
     "tonnes": "{{value}} t",
@@ -1989,7 +2010,14 @@
     "statBest": "Best",
     "statFirst": "Start",
     "sessionsHeader": "Workouts",
-    "oneRmNote": "Estimated 1RM = load × (1 + reps / 30), sets of ≤ 10 reps only."
+    "oneRmNote": "Estimated 1RM = load × (1 + reps / 30), sets of ≤ 10 reps only.",
+    "comparable_one": "{{count}} comparable exercise",
+    "comparable_other": "{{count}} comparable exercises",
+    "waitingHeader": "Not enough to compare: 2 workouts of one exercise",
+    "waitingExercises_one": "{{count}} exercise, 1 workout",
+    "waitingExercises_other": "{{count}} exercises, 1 workout each",
+    "waitingReps": "Needs sets ≤ 10 reps",
+    "waitingUnloaded": "Unloaded"
   },
   "train": {
     "period": "Last 30 days",
@@ -2871,5 +2899,189 @@
       "keep": "This week keeps your current schedule.",
       "replaceBody": "This week keeps the old schedule. The new one starts from week 1 on {{date}}. Finished workouts are kept."
     }
+  },
+  "weekReport": {
+    "title": "Weekly report",
+    "now": "This week, still running",
+    "last": "The week that just ended",
+    "ago_one": "{{count}} week ago",
+    "ago_other": "{{count}} weeks ago",
+    "and": " and ",
+    "andMore_one": "{{names}} and {{count}} more",
+    "andMore_other": "{{names}} and {{count}} more",
+    "hours": "{{h}} h {{m}}",
+    "sets_one": "{{formattedCount}} set",
+    "sets_other": "{{formattedCount}} sets",
+    "setsWord": "Sets",
+    "exercises_one": "{{count}} exercise.",
+    "exercises_other": "{{count}} different exercises.",
+    "exercisesWith_one": "{{count}} exercise: {{parts}}.",
+    "exercisesWith_other": "{{count}} different exercises: {{parts}}.",
+    "shortOn": "Most missing on {{days}}.",
+    "compare": "Coloured numbers compare with the week before.",
+    "compareRunning": "Coloured numbers compare with the same days of last week.",
+    "tile": {
+      "sessions": "workouts",
+      "sessionsPlan_one": "workouts, {{count}} planned",
+      "sessionsPlan_other": "workouts, {{count}} planned",
+      "sets": "sets",
+      "setsPlan_one": "sets, {{count}} planned",
+      "setsPlan_other": "sets, {{count}} planned",
+      "tonnage": "total volume",
+      "time": "training time",
+      "average_one": "{{count}} min on average",
+      "average_other": "{{count}} min on average"
+    },
+    "card": {
+      "planned": "Workouts: {{sessions}} · Sets: {{sets}} / {{planned}}",
+      "free": "Workouts: {{sessions}} · Sets: {{sets}}",
+      "untrained": "Not trained: {{muscles}}",
+      "low_one": "{{count}} muscle under 10 sets",
+      "low_other": "{{count}} muscles under 10 sets",
+      "allIn": "Every muscle reached 10 sets",
+      "open": "See earlier weeks"
+    },
+    "body": {
+      "title": "Sets per muscle",
+      "none_one": "{{count}} muscle not trained",
+      "none_other": "{{count}} muscles not trained",
+      "low_one": "{{count}} under 10 sets",
+      "low_other": "{{count}} under 10 sets",
+      "allIn": "Every muscle reached 10 sets",
+      "front": "Front",
+      "back": "Back"
+    },
+    "loads": {
+      "title": "Loads",
+      "note": "Heaviest set of the week against the last time before it",
+      "up_one": "{{count}} went up in weight",
+      "up_other": "{{count}} went up in weight",
+      "noBefore": "Nothing to compare yet"
+    },
+    "fresh": {
+      "title": "New exercises",
+      "note_one": "{{count}} logged for the first time, with its heaviest set",
+      "note_other": "{{count}} logged for the first time, with their heaviest set",
+      "count_one": "{{count}} new",
+      "count_other": "{{count}} new",
+      "all_one": "See all {{count}}",
+      "all_other": "See all {{count}}",
+      "less": "Show less"
+    },
+    "days": {
+      "title": "Workouts",
+      "note": "Done / planned, in sets",
+      "free": "Free workout",
+      "one": "only 1 exercise",
+      "missed": "Not trained"
+    },
+    "muscles": {
+      "title": "Muscles",
+      "note": "Sets this week. Tap to see the progress.",
+      "legend": {
+        "direct": "Direct",
+        "assisting": "Assisting, counts ½",
+        "target": "10–20 range"
+      },
+      "count_one": "{{count}} muscle",
+      "count_other": "{{count}} muscles",
+      "nothing": "No sets yet",
+      "direct": "{{direct}} direct",
+      "split": "{{direct}} direct + {{assisting}} assisting",
+      "plan": "plan {{sets}}",
+      "minorNone": "{{muscles}}: 0 sets.",
+      "minorNote": "These muscles are only listed, never flagged."
+    },
+    "level": {
+      "none": "Not trained",
+      "low": "Under 10 sets",
+      "in": "10–20 sets",
+      "high": "Over 20 sets"
+    },
+    "gap": {
+      "not_done": "Not finished",
+      "plan_low": "Small plan",
+      "plan_none": "Not in the plan"
+    },
+    "gapNote": {
+      "not_done": "Not finished: the full plan would reach 10 sets.",
+      "plan_low": "Small plan: even the full plan stays under 10, add an exercise.",
+      "plan_none": "Not in the plan: no exercise for this muscle."
+    },
+    "mechanics": {
+      "title": "Compound and isolation",
+      "note": "Direct sets only, no score",
+      "compound": "{{count}} compound",
+      "isolation": "{{count}} isolation",
+      "missing": "{{muscle}}: {{done}} compound, 0 isolation. Isolation sets planned but not trained this week: {{count}}.",
+      "compoundHead": "Compound",
+      "isolationHead": "Isolation"
+    },
+    "tips": {
+      "title": "Hints for next week",
+      "note": "The app never changes your program by itself",
+      "muscle": "{{muscle}} at {{sets}} of {{planned}} sets",
+      "finish": "Finish {{days}}",
+      "finishBody": "The plan is enough, no extra exercise needed.",
+      "finishAction": "Open the schedule",
+      "add": "{{muscle}}: add one exercise",
+      "addBody": "Weekly sets in the plan: only {{sets}}.",
+      "addNone": "The plan has no exercise for this muscle.",
+      "addAction": "Add {{exercise}} to {{day}}"
+    },
+    "empty": {
+      "running": "No workout this week yet",
+      "past": "No workout this week",
+      "runningBody": "Planned: {{sessions}} workouts, {{sets}} sets. The report shows up right after the first workout.",
+      "pastBody": "Planned: {{sessions}} workouts, {{sets}} sets.",
+      "noPlan": "The report needs at least one saved workout in the week.",
+      "train": "Open Train",
+      "previous": "See {{week}}"
+    },
+    "source": "The 10–20 sets a week range follows research on weekly sets (Schoenfeld 2017; Pelland 2026). How muscles are grouped and the hints are our own rules. Sets with 5 or more reps in reserve do not count for a muscle."
+  },
+  "muscleReport": {
+    "whole": "Whole {{muscle}}",
+    "strength": "Strength",
+    "range": {
+      "4w": "last 4 weeks",
+      "3m": "last 3 months",
+      "6m": "last 6 months",
+      "1y": "last year"
+    },
+    "start": "{{date}}, starting point",
+    "until": "until {{date}}",
+    "used": "comparable",
+    "early_one": "Only {{count}} workout so far, the number still moves a lot.",
+    "early_other": "Only {{count}} workouts so far, the number still moves a lot.",
+    "none": {
+      "exercise": "No main exercise for {{muscle}} yet",
+      "exerciseBody": "It still gets assisting sets from other exercises. To follow its strength, add an exercise that targets it.",
+      "library": "Search the library",
+      "compare": "Not enough to compare {{muscle}} yet",
+      "compareBody": "It takes 2 workouts with the same loaded exercise, in sets of 1 to 10 reps.",
+      "untrained": "No {{muscle}} work in this period",
+      "untrainedBody": "Add an exercise for this muscle to your schedule to start following it."
+    },
+    "weeks": {
+      "title": "Sets per week",
+      "latest": "{{week}}: {{sets}} sets",
+      "current": "This week: {{sets}} sets",
+      "inTarget": "inside 10–20",
+      "note": "The grey band is 10–20 sets. Main exercises count 1, assisting ones ½. Total volume {{total}}."
+    },
+    "exercises": {
+      "title": "Exercises",
+      "note": "Real numbers, each exercise against itself",
+      "assisting": "Assisting exercises",
+      "assistingNote": "These only add assisting sets, they do not count for strength"
+    },
+    "status": {
+      "oneRm": "{{pct}} by 1RM",
+      "one_day": "needs 2 workouts",
+      "high_reps": "needs sets ≤ 10 reps",
+      "unloaded": "in reps, not in the %"
+    },
+    "rule": "Each exercise is compared with its own first time, then averaged; a new exercise joins at the current level, so switching does not make the number jump. Unloaded exercises stay out of the %. This is our own rule, not a scientific standard."
   }
 }

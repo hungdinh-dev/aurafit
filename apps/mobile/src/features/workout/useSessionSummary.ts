@@ -26,6 +26,7 @@ import {
   type DayScore,
 } from './api';
 import { useNow } from './restTimer';
+import { setsKey } from './sessionSwap';
 import { useWorkoutStore, type SessionReflection } from './store';
 import {
   bestsFromHistory,
@@ -99,7 +100,8 @@ export function useSessionSummary(sessionId: string | undefined): SessionSummary
   const record = !active && sessionId ? (finished.find((f) => f.id === sessionId) ?? null) : null;
   // Review mode: the session is still running, so its duration grows.
   const nowMs = useNow(30_000, true);
-  const remote = useWorkoutSessionDetail(!active && !record ? sessionId : undefined);
+  // Also read for a synced session kept on this device: its exercises may have been changed elsewhere.
+  const remote = useWorkoutSessionDetail(!active && !record?.local ? sessionId : undefined);
   const quickTitle = t('session.quickTitle');
 
   const session = useMemo((): SummarySession | null => {
@@ -121,6 +123,8 @@ export function useSessionSummary(sessionId: string | undefined): SessionSummary
       };
     }
     if (record) {
+      const server = record.local ? undefined : remote.data?.sets;
+      const changed = !!server && server.length > 0 && setsKey(server) !== setsKey(record.exercises.flatMap((e) => e.sets));
       return {
         mode: 'saved',
         id: record.id,
@@ -132,7 +136,7 @@ export function useSessionSummary(sessionId: string | undefined): SessionSummary
         plannedSessionId: record.plannedSessionId,
         profileKind: record.profileKind,
         reflection: { rpe: record.rpe, note: record.note },
-        input: inputFromFinished(record),
+        input: changed ? inputFromSets(record.startedAt, record.endedAt, server) : inputFromFinished(record),
       };
     }
     const d = remote.data;

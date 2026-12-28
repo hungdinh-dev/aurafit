@@ -11,6 +11,7 @@ import { BODY_ORDER, useRecoveryColors } from '@/features/recovery/useRecovery';
 import { useSessionMeta } from '@/features/workout/api';
 import { useCatalogNames } from '@/features/workout/catalog';
 import { EmptyCard, ErrorCard, PreviewNote, PushedHeader } from '@/features/workout/components/common';
+import { SwapSavedSheet } from '@/features/workout/components/SwapSavedSheet';
 import { LoggedLaterPill } from '@/features/workout/components/PastLogParts';
 import { formatLongDate, formatShortDate, formatTime } from '@/features/workout/format';
 import { NOTE_MAX_LENGTH, useWorkoutStore, type SessionReflection } from '@/features/workout/store';
@@ -165,12 +166,14 @@ function SummaryBody({
   const updateFinished = useWorkoutStore((s) => s.updateFinished);
   const setText = useSetText();
   const [noteDraft, setNoteDraft] = useState<string | null>(null);
+  const [swapping, setSwapping] = useState(false);
 
   const { session, summary, previous } = data;
   const review = session.mode === 'review';
   // WRK-26: "Ghi bù" label and "Sửa thời gian" for a saved server session (read from Supabase).
   const meta = useSessionMeta(!review && !session.local ? session.id : undefined);
   const canEditTime = meta.data?.status === 'completed';
+  const swappable = summary.exercises.filter((e) => e.setsDone > 0).map((e) => ({ slug: e.slug, sets: e.setsDone }));
   const lang = fmt.language;
   const quickTitles = [
     t('workout:session.quickTitle'),
@@ -552,6 +555,15 @@ function SummaryBody({
 
         {canEditTime ? (
           <GroupedList>
+            {swappable.length > 0 ? (
+              <ListRow
+                icon="arrow.triangle.2.circlepath"
+                title={t('workout:summary.swap.row')}
+                subtitle={t('workout:summary.swap.rowSub')}
+                chevron
+                onPress={() => setSwapping(true)}
+              />
+            ) : null}
             <ListRow
               icon="clock"
               title={t('workout:pastLog.edit.row')}
@@ -593,6 +605,9 @@ function SummaryBody({
           )}
         </View>
       </Reveal>
+      {canEditTime ? (
+        <SwapSavedSheet visible={swapping} sessionId={session.id} exercises={swappable} onClose={() => setSwapping(false)} />
+      ) : null}
     </Screen>
   );
 }

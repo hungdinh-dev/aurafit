@@ -1061,6 +1061,50 @@ export const METHOD_GROUPS: MethodGroup[] = [
         status: 'sourced',
       },
       {
+        id: 'week-report',
+        title: L('Báo cáo tuần', 'Weekly report'),
+        summary: L(
+          'Xếp nhóm cơ theo số hiệp: chưa tập, dưới 10, 10–20, trên 20. Bài chính tính 1 hiệp, cơ phụ tính ½. Tối đa 3 gợi ý cho tuần tới.',
+          'Sorts muscles by sets: not trained, under 10, 10–20, over 20. Main exercises count 1 set, assisting ones ½. Three hints for next week at most.',
+        ),
+        details: [
+          L(
+            'Mức 10–20 hiệp có nguồn. Cách xếp nhóm, nhãn "Giáo án ít" và các gợi ý là quy tắc của app.',
+            'The 10–20 range is sourced. The groups, the "Small plan" label and the hints are our own rules.',
+          ),
+          L(
+            'Mức tạ: hiệp nặng nhất trong tuần trừ hiệp nặng nhất của lần tập gần nhất trước tuần đó; bài không tạ so số rep hoặc giây. Bài mới là bài chưa từng ghi trong app. Đây là quy tắc của app.',
+            'Loads: the heaviest set of the week minus the heaviest set of the last time before that week; without weight, reps or seconds are compared. New means never logged in the app. These are our own rules.',
+          ),
+          L(
+            'Buổi đã huỷ không tính. Giáo án đổi giữa tuần: mỗi buổi so với giáo án lúc tập.',
+            'Cancelled workouts do not count. When the program changes mid-week, each workout is measured against the plan it was trained with.',
+          ),
+        ],
+        usedIn: L('Tiến độ → Báo cáo tuần.', 'Progress → Weekly report.'),
+        sources: [{ label: 'Schoenfeld 2017; Pelland 2026 [1][2] (liều – đáp ứng)' }],
+        code: [`${CORE}/workout/weekReport.ts`, `${CORE}/workout/weekLoads.ts`],
+        status: 'rule',
+      },
+      {
+        id: 'muscle-strength',
+        title: L('% sức mạnh của một nhóm cơ', 'Strength % of a muscle'),
+        summary: L(
+          'Mỗi bài có tạ chỉ so với lần đầu của chính nó (1RM ước tính, hiệp ≤ 10 rep), rồi lấy trung bình các bài. Bài mới vào ở mức hiện tại nên đổi bài không làm số nhảy.',
+          'Each loaded exercise is compared only with its own first time (estimated 1RM, sets of 10 reps or fewer), then averaged. A new exercise joins at the current level, so switching does not make the number jump.',
+        ),
+        details: [
+          L(
+            'Cần ít nhất 2 buổi cùng một bài. Bài không tạ không trộn vào %. Đây là quy tắc của app, không phải chuẩn khoa học.',
+            'Needs at least 2 workouts of the same exercise. Unloaded exercises stay out of the %. This is our own rule, not a scientific standard.',
+          ),
+        ],
+        usedIn: L('Sự phát triển nhóm cơ, Báo cáo sức mạnh.', 'Muscle progress, Strength report.'),
+        sources: [],
+        code: [`${CORE}/workout/muscleIndex.ts`],
+        status: 'rule',
+      },
+      {
         id: 'session-length',
         title: L('Độ dài buổi tập và giờ kết thúc', 'Session length and end time'),
         summary: L(
@@ -1228,10 +1272,16 @@ export const METHOD_GROUPS: MethodGroup[] = [
             'Tài liệu ghi rõ đây là "ước tính để định hướng, không phải đo sinh lý". Số giờ phục hồi chưa có nguồn.',
             'The doc says it is "a rough guide, not a physiological measurement". The recovery hours have no source.',
           ),
+          L(
+            'Ngực trên / giữa / dưới: hệ số theo độ dốc ghế (dốc lên 1 / 0,6 / 0,2 · ngang 0,5 / 1 / 0,5 · dốc xuống 0,2 / 0,6 / 1). Con số là quy tắc của app; nguồn chỉ cho hướng: ghế dốc khoảng 30° nhấn ngực trên nhiều nhất.',
+            'Upper / mid / lower chest: coefficients follow the bench angle (incline 1 / 0.6 / 0.2 · flat 0.5 / 1 / 0.5 · decline 0.2 / 0.6 / 1). The numbers are our own rule; the source only gives the direction: about 30° of incline loads the upper chest most.',
+          ),
         ],
         usedIn: L('Phục hồi (bản đồ cơ), độ sẵn sàng.', 'Recovery (muscle map), readiness.'),
-        sources: [],
-        code: [`${CORE}/workout/recovery.ts`, `${CORE}/workout/catalog/muscles.ts`],
+        sources: [
+          { label: 'Rodríguez-Ridao et al., IJERPH 2020 (EMG, bench angle)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7579505' },
+        ],
+        code: [`${CORE}/workout/recovery.ts`, `${CORE}/workout/catalog/muscles.ts`, `${CORE}/workout/chest.ts`],
         status: 'missing',
       },
       {

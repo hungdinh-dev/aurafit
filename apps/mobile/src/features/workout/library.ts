@@ -85,6 +85,32 @@ export function exercisesInGroup(
 }
 
 /**
+ * Exercises whose names contain the typed words in any order ("incline smith" finds "Smith Machine
+ * Incline Bench Press"); the exact phrase comes first. When no exercise has every word, the ones with
+ * the most words are listed, from half of them up ("smith incline barbell").
+ */
+export function searchExercises(
+  query: string,
+  nameOf: (slug: string) => string,
+  catalog: readonly workout.Exercise[] = workout.EXERCISES,
+): workout.Exercise[] {
+  const phrase = normalizeSearch(query).replace(/[^a-z0-9]+/g, ' ').trim();
+  if (!phrase) return [];
+  const words = [...new Set(phrase.split(' '))];
+  const found = catalog.flatMap((e) => {
+    const text = normalizeSearch(`${nameOf(e.slug)} ${e.slug.replace(/_/g, ' ')}`).replace(/[^a-z0-9]+/g, ' ');
+    const hits = words.filter((w) => text.includes(w)).length;
+    return hits > 0 ? [{ e, hits, exact: text.includes(phrase) }] : [];
+  });
+  const most = found.reduce((n, f) => Math.max(n, f.hits), 0);
+  if (most < words.length / 2) return [];
+  return found
+    .filter((f) => f.hits === most)
+    .sort((a, b) => Number(b.exact) - Number(a.exact))
+    .map((f) => f.e);
+}
+
+/**
  * Exercises matching the filter. A search query searches the whole library (names in both
  * languages + slug) and ignores the group, but keeps the equipment filter.
  */
@@ -93,9 +119,8 @@ export function filterExercises(
   nameOf: (slug: string) => string,
   catalog: readonly workout.Exercise[] = workout.EXERCISES,
 ): workout.Exercise[] {
-  const q = normalizeSearch(filter.query);
-  const base = q
-    ? catalog.filter((e) => normalizeSearch(`${nameOf(e.slug)} ${e.slug.replace(/_/g, ' ')}`).includes(q))
+  const base = normalizeSearch(filter.query)
+    ? searchExercises(filter.query, nameOf, catalog)
     : exercisesInGroup(filter.group, filter.favorites, catalog);
   return filter.equipment === 'all' ? base : base.filter((e) => e.equipment === filter.equipment);
 }

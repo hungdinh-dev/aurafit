@@ -4,23 +4,24 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { buildBars } from '@/features/progress/chart';
-import { BarChart } from '@/features/progress/components/BarChart';
 import { Sparkline } from '@/features/progress/components/Sparkline';
+import { signedPct } from '@/features/progress/reportFormat';
 import { REPORT_RANGES, RANGE_DAYS, rangeWindow, useMetricFormat, type ReportRange } from '@/features/progress/strength';
+import { useCompletedSets } from '@/features/progress/useWeekReport';
 import { BODY_ORDER } from '@/features/recovery/useRecovery';
-import { useSetsCovering, useTimeZone } from '@/features/recovery/useTrainingReport';
+import { useTimeZone } from '@/features/recovery/useTrainingReport';
 import { todayLocal, useCanSync } from '@/features/workout/api';
 import { useCatalogNames } from '@/features/workout/catalog';
 import { EmptyCard, ErrorCard, LoadingCard, PreviewNote, PushedHeader } from '@/features/workout/components/common';
 import { formatShortDate } from '@/features/workout/format';
-import { Card, GroupedList, MIN_TOUCH, Screen, SegmentedControl, Text, haptics, radii, spacing, useTheme } from '@/ui';
+import { Card, GroupedList, ListRow, MIN_TOUCH, Screen, SegmentedControl, Text, haptics, radii, spacing, useTheme } from '@/ui';
 
 type Tab = 'exercises' | 'muscles';
 
 /**
  * Báo cáo sức mạnh – how much each exercise and each muscle went up over 4 weeks … 1 year:
- * estimated 1RM / top load per exercise, weekly sets and average strength change per muscle.
+ * estimated 1RM / top load per exercise, and the strength of each muscle (WRK-45, board BT3), which
+ * opens its own page. Only completed workouts count.
  */
 export default function StrengthReportScreen() {
   const { t } = useTranslation('workout');
@@ -31,16 +32,15 @@ export default function StrengthReportScreen() {
   const tz = useTimeZone();
   const [range, setRange] = useState<ReportRange>('3m');
   const [tab, setTab] = useState<Tab>('exercises');
-  const [openMuscle, setOpenMuscle] = useState<workout.MuscleCode | null>(null);
-  const training = useSetsCovering(RANGE_DAYS[range]);
+  const training = useCompletedSets(RANGE_DAYS[range] + 7);
   const today = todayLocal();
 
   const report = useMemo(() => {
     const win = rangeWindow(range, today);
     const exercises = workout.exerciseProgressList(training.sets, win, tz);
-    const muscles = BODY_ORDER.map((m) => workout.muscleProgress(training.sets, m, win, tz))
-      .filter((m) => m.totalSets > 0)
-      .sort((a, b) => b.totalSets - a.totalSets);
+    const trained = BODY_ORDER.map((m) => workout.muscleStrength(training.sets, m, null, win, tz)).filter((m) => m.exercises.length > 0);
+    const muscles = trained.filter((m) => m.deltaPct !== null).sort((a, b) => b.deltaPct! - a.deltaPct!);
+    const waiting = trained.filter((m) => m.deltaPct === null);
     const inRange = training.sets.filter((s) => {
       const d = todayLocal(new Date(s.completedAt));
       return d >= win.from && d <= win.to && workout.isWorkingSet(s);
@@ -50,10 +50,11 @@ export default function StrengthReportScreen() {
     const comparable = exercises.filter((e) => e.summary.delta !== null);
     const improved = comparable.filter((e) => (e.summary.delta ?? 0) > 0);
     const top = [...improved].sort((a, b) => (b.summary.deltaPct ?? 0) - (a.summary.deltaPct ?? 0)).slice(0, 3);
-    return { win, exercises, muscles, sessions, sets: inRange.length, tonnage, comparable, improved, top };
+    return { win, exercises, muscles, waiting, sessions, sets: inRange.length, tonnage, comparable, improved, top };
   }, [training.sets, range, today, tz]);
 
   const deltaColor = (v: number | null) => (v === null || v === 0 ? colors.secondaryLabel : v > 0 ? colors.success : colors.destructive);
+  const openMuscle = (m: workout.MuscleCode) => router.push({ pathname: '/progress/muscle', params: { m, range } });
   const openExercise = (slug: string) =>
     router.push({
       pathname: '/exercises/[slug]',
@@ -68,10 +69,7 @@ export default function StrengthReportScreen() {
         accessibilityLabel={t('report.rangeLabel')}
         options={REPORT_RANGES.map((r) => ({ value: r, label: t(`report.range.${r}`) }))}
         value={range}
-        onChange={(r) => {
-          setRange(r);
-          setOpenMuscle(null);
-        }}
+        onChange={setRange}
       />
       {training.isLoading ? <LoadingCard /> : null}
       {training.isError ? <ErrorCard onRetry={training.refetch} /> : null}
@@ -156,109 +154,45 @@ export default function StrengthReportScreen() {
         </GroupedList>
       ) : null}
 
-      {tab === 'muscles' && report.muscles.length > 0
-        ? (() => {
-            // The detail card opens right under the tapped row (accordion): the list is split in two
-            // around it, so the user sees the result of the tap without scrolling to the bottom.
-            const openIdx = openMuscle ? report.muscles.findIndex((m) => m.muscle === openMuscle) : -1;
-            const above = openIdx >= 0 ? report.muscles.slice(0, openIdx + 1) : report.muscles;
-            const below = openIdx >= 0 ? report.muscles.slice(openIdx + 1) : [];
-            const row = (m: workout.MuscleProgress) => (
-              <ProgressRow
-                key={m.muscle}
-                title={names.muscle(m.muscle)}
-                subtitle={t('report.muscleSub', {
-                  sets: mf.fmt.num(m.totalSets, 1),
-                  perWeek: mf.fmt.num(m.totalSets / (m.weeks.length || 1), 1),
-                })}
-                delta={m.avgDeltaPct === null ? t('report.needTwo') : `${m.avgDeltaPct > 0 ? '+' : ''}${mf.fmt.num(m.avgDeltaPct, 1)} %`}
-                deltaSub={t('report.strength')}
-                deltaColor={deltaColor(m.avgDeltaPct)}
-                trend={m.weeks.map((w) => w.sets)}
-                selected={openMuscle === m.muscle}
-                onPress={() => setOpenMuscle((cur) => (cur === m.muscle ? null : m.muscle))}
-              />
-            );
-            return (
-              <>
-                <GroupedList
-                  header={t('report.musclesHeader')}
-                  footer={below.length ? undefined : t('report.musclesFooter')}>
-                  {above.map(row)}
-                </GroupedList>
-                {openIdx >= 0 ? (
-                  <MuscleDetail progress={report.muscles[openIdx] ?? null} onOpenExercise={openExercise} />
-                ) : null}
-                {below.length ? <GroupedList footer={t('report.musclesFooter')}>{below.map(row)}</GroupedList> : null}
-              </>
-            );
-          })()
-        : null}
+      {tab === 'muscles' && report.muscles.length > 0 ? (
+        <GroupedList header={t('report.musclesHeader')} footer={t('report.musclesFooter')}>
+          {report.muscles.map((m) => (
+            <ProgressRow
+              key={m.muscle}
+              title={names.muscle(m.muscle)}
+              subtitle={t('report.comparable', { count: m.usedCount })}
+              delta={signedPct(m.deltaPct!, mf.fmt.num)}
+              deltaSub=""
+              deltaColor={deltaColor(Math.round(m.deltaPct!))}
+              trend={m.points.map((p) => p.pct)}
+              onPress={() => openMuscle(m.muscle)}
+            />
+          ))}
+        </GroupedList>
+      ) : null}
+      {tab === 'muscles' && report.waiting.length > 0 ? (
+        <GroupedList header={t('report.waitingHeader')}>
+          {report.waiting.map((m) => (
+            <ListRow
+              key={m.muscle}
+              title={names.muscle(m.muscle)}
+              value={
+                m.exercises.some((e) => e.status === 'high_reps')
+                  ? t('report.waitingReps')
+                  : m.exercises.every((e) => e.status === 'unloaded')
+                    ? t('report.waitingUnloaded')
+                    : t('report.waitingExercises', { count: m.exercises.length })
+              }
+              onPress={() => openMuscle(m.muscle)}
+            />
+          ))}
+        </GroupedList>
+      ) : null}
 
       <Text variant="caption" color="tertiary">
         {t('report.disclaimer')}
       </Text>
     </Screen>
-  );
-}
-
-function MuscleDetail({
-  progress,
-  onOpenExercise,
-}: {
-  progress: workout.MuscleProgress | null;
-  onOpenExercise: (slug: string) => void;
-}) {
-  const { t } = useTranslation('workout');
-  const { colors } = useTheme();
-  const names = useCatalogNames();
-  const mf = useMetricFormat();
-  if (!progress) return null;
-  const chart = buildBars(
-    progress.weeks.map((w) => ({
-      key: w.week,
-      label: new Intl.DateTimeFormat(mf.fmt.language === 'vi' ? 'vi-VN' : 'en-US', { day: 'numeric', month: 'numeric' }).format(
-        new Date(`${w.week}T00:00:00`)
-      ),
-      value: w.sets,
-    })),
-    10
-  );
-  return (
-    <Card style={{ gap: spacing.md }}>
-      <Text variant="title" accessibilityRole="header">
-        {names.muscle(progress.muscle)}
-      </Text>
-      <Text variant="footnote" color="secondary">
-        {t('report.weeklyChart', { total: mf.tonnage(progress.totalTonnageKg) })}
-      </Text>
-      <BarChart
-        chart={chart}
-        accessibilityLabel={progress.weeks.map((w) => `${w.week}: ${mf.fmt.num(w.sets, 1)}`).join(', ')}
-      />
-      <Text variant="caption" color="tertiary">
-        {t('report.targetLine')}
-      </Text>
-      {progress.exercises.length ? (
-        progress.exercises.map((e) => (
-          <ProgressRow
-            key={e.slug}
-            nested
-            title={names.exercise(e.slug)}
-            subtitle={t('report.sessions', { count: e.summary.sessions })}
-            delta={e.summary.delta === null ? t('report.needTwo') : mf.delta(e.summary.delta, e.summary.metric)}
-            deltaSub={e.summary.last !== null ? mf.value(e.summary.last, e.summary.metric) : ''}
-            deltaColor={e.summary.delta && e.summary.delta > 0 ? colors.success : e.summary.delta && e.summary.delta < 0 ? colors.destructive : colors.secondaryLabel}
-            trend={e.points.map((p) => workout.metricValue(p, e.summary.metric) ?? 0)}
-            onPress={() => onOpenExercise(e.slug)}
-          />
-        ))
-      ) : (
-        <Text variant="footnote" color="secondary">
-          {t('report.noPrimary')}
-        </Text>
-      )}
-    </Card>
   );
 }
 
@@ -270,8 +204,6 @@ function ProgressRow({
   deltaColor,
   trend,
   onPress,
-  selected,
-  nested,
 }: {
   title: string;
   subtitle: string;
@@ -280,27 +212,16 @@ function ProgressRow({
   deltaColor: string;
   trend: readonly number[];
   onPress: () => void;
-  selected?: boolean;
-  nested?: boolean;
 }) {
-  const { colors } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ selected: !!selected }}
       accessibilityLabel={[title, subtitle, delta, deltaSub].filter(Boolean).join(', ')}
       onPress={() => {
         haptics.selection();
         onPress();
       }}
-      style={({ pressed }) => [
-        styles.row,
-        nested ? styles.rowNested : null,
-        {
-          backgroundColor: nested ? colors.surfaceNested : selected ? colors.fill : 'transparent',
-          opacity: pressed ? 0.7 : 1,
-        },
-      ]}>
+      style={({ pressed }) => [styles.row, { opacity: pressed ? 0.7 : 1 }]}>
       <View style={styles.rowText}>
         <Text variant="body" numberOfLines={2}>
           {title}
@@ -349,7 +270,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
   },
-  rowNested: { borderRadius: radii.inner, paddingHorizontal: spacing.md },
   rowText: { flex: 1, minWidth: 0, gap: 1 },
   delta: { alignItems: 'flex-end', minWidth: 72 },
 });

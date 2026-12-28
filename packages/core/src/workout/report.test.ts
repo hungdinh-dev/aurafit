@@ -3,7 +3,6 @@ import {
   exerciseProgressList,
   headSetsInPeriod,
   muscleActivity,
-  muscleProgress,
   periodOf,
   shiftPeriod,
   summarizeProgress,
@@ -114,15 +113,9 @@ describe('strength progress', () => {
     expect(pull).toMatchObject({ metric: 'reps', first: 6, last: 9, delta: 3, deltaPct: 50 });
   });
 
-  it('lists exercises in range and the muscle trend', () => {
+  it('lists exercises in range', () => {
     const list = exerciseProgressList(weeks, { from: '2026-11-10', to: '2026-12-10' }, TZ);
     expect(list.map((e) => e.slug)).toEqual(['barbell_bench_press', 'pull_up']);
     expect(list[0]?.summary.sessions).toBe(2);
-    const chest = muscleProgress(weeks, 'chest', { from: '2026-11-01', to: '2026-12-10' }, TZ);
-    expect(chest.totalSets).toBe(4);
-    expect(chest.exercises.map((e) => e.slug)).toEqual(['barbell_bench_press']);
-    expect(chest.avgDeltaPct).not.toBeNull();
-    expect(chest.weeks[0]).toMatchObject({ week: '2026-10-26', sets: 0 });
-    expect(chest.weeks.find((w) => w.week === '2026-11-02')?.sets).toBe(2);
   });
 });

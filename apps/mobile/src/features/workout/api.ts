@@ -20,6 +20,7 @@ import {
   type OtherSession,
   type SessionWindow,
 } from './pastLog';
+import { swapInFinished } from './sessionSwap';
 import { useWorkoutStore } from './store';
 import {
   bestsFromHistory,
@@ -256,6 +257,24 @@ export interface ActiveProgram {
   sessions: PlanSession[];
 }
 
+function toPlannedExercise(e: Tables<'planned_exercises'>, ids: ExerciseIdMap): workout.PlannedExercise | null {
+  const slug = ids.byId.get(e.exercise_id);
+  if (!slug) return null;
+  const known = workout.getExercise(slug);
+  return {
+    exerciseSlug: slug,
+    sortOrder: e.sort_order,
+    sets: e.sets,
+    repMin: e.rep_min ?? known?.defaultRepMin ?? 8,
+    repMax: e.rep_max ?? known?.defaultRepMax ?? 12,
+    targetRir: e.target_rir,
+    restSec: e.rest_sec ?? known?.defaultRestSec ?? 90,
+    targetLoadKg: num(e.target_load_kg),
+    backupExerciseSlug: e.backup_exercise_id ? (ids.byId.get(e.backup_exercise_id) ?? null) : null,
+    isExtra: e.is_extra,
+  };
+}
+
 export function useActiveProgram() {
   const qc = useQueryClient();
   const { user } = useAuth();
@@ -299,24 +318,7 @@ export function useActiveProgram() {
           rotationIndex: s.rotation_index,
           startTime: s.start_time ?? null,
           remindBeforeMin: s.remind_before_min ?? null,
-          exercises: s.planned_exercises.flatMap((e) => {
-            const slug = ids.byId.get(e.exercise_id);
-            if (!slug) return [];
-            return [
-              {
-                exerciseSlug: slug,
-                sortOrder: e.sort_order,
-                sets: e.sets,
-                repMin: e.rep_min ?? workout.getExercise(slug)?.defaultRepMin ?? 8,
-                repMax: e.rep_max ?? workout.getExercise(slug)?.defaultRepMax ?? 12,
-                targetRir: e.target_rir,
-                restSec: e.rest_sec ?? workout.getExercise(slug)?.defaultRestSec ?? 90,
-                targetLoadKg: num(e.target_load_kg),
-                backupExerciseSlug: e.backup_exercise_id ? (ids.byId.get(e.backup_exercise_id) ?? null) : null,
-                isExtra: e.is_extra,
-              },
-            ];
-          }),
+          exercises: s.planned_exercises.flatMap((e) => toPlannedExercise(e, ids) ?? []),
         })),
       };
     },
@@ -603,6 +605,86 @@ export function useWorkoutSessions(fromDate: string) {
         plannedSessionId: r.planned_session_id,
         setCount: r.set_logs[0]?.count ?? 0,
       }));
+    },
+  });
+}
+
+/** A finished workout with its times and the planned session it came from (weekly report, WRK-44). */
+export interface CompletedSession {
+  id: string;
+  localDate: string;
+  startedAt: string;
+  endedAt: string | null;
+  planned: Pick<PlanSession, 'id' | 'name' | 'exercises'> | null;
+}
+
+/** Completed workouts covering the same window as `useTrainingSets(setWindowFor(days))`, oldest first. */
+export function useCompletedSessions(days: number) {
+  const qc = useQueryClient();
+  const { user } = useAuth();
+  // One day more than the sets, so no set at the edge misses its session.
+  const from = time.addDays(todayLocal(), -(setWindowFor(days) + 1));
+  return useQuery({
+    queryKey: ['workout', 'completedSessions', user?.id ?? 'anonymous', from],
+    enabled: !!user && isSupabaseConfigured,
+    queryFn: async (): Promise<CompletedSession[]> => {
+      assertSupabase();
+      const ids = await exerciseIds(qc);
+      const { data, error } = await supabase
+        .from('workout_sessions')
+        .select('id, local_date, started_at, ended_at, planned_sessions(id, name, planned_exercises(*))')
+        .eq('status', 'completed')
+        .gte('local_date', from)
+        .order('local_date')
+        .order('started_at');
+      if (error) throw error;
+      return data.map((r) => ({
+        id: r.id,
+        localDate: r.local_date,
+        startedAt: r.started_at,
+        endedAt: r.ended_at,
+        planned: r.planned_sessions
+          ? {
+              id: r.planned_sessions.id,
+              name: r.planned_sessions.name,
+              exercises: r.planned_sessions.planned_exercises.flatMap((e) => toPlannedExercise(e, ids) ?? []),
+            }
+          : null,
+      }));
+    },
+  });
+}
+
+/**
+ * Sets of the given exercises from completed workouts before the local date `before` (newest first),
+ * with those workouts: tells whether an exercise is really new, or was only trained long ago.
+ */
+export function useEarlierSets(slugs: readonly string[], before: string) {
+  const qc = useQueryClient();
+  const { user } = useAuth();
+  const key = [...new Set(slugs)].sort().join(',');
+  return useQuery({
+    queryKey: ['workout', 'earlierSets', user?.id ?? 'anonymous', before, key],
+    enabled: !!user && isSupabaseConfigured && key.length > 0,
+    staleTime: 5 * 60_000,
+    queryFn: async (): Promise<{ sets: workout.SetLog[]; sessions: { id: string; date: string }[] }> => {
+      assertSupabase();
+      const ids = await exerciseIds(qc);
+      const list = key.split(',').flatMap((slug) => ids.bySlug.get(slug) ?? []);
+      if (list.length === 0) return { sets: [], sessions: [] };
+      const { data, error } = await supabase
+        .from('set_logs')
+        .select(`${SET_COLUMNS}, workout_sessions!inner(status, local_date)`)
+        .in('exercise_id', list)
+        .eq('workout_sessions.status', 'completed')
+        .lt('workout_sessions.local_date', before)
+        .order('completed_at', { ascending: false })
+        .limit(PRIOR_SETS_LIMIT);
+      if (error) throw error;
+      return {
+        sets: data.flatMap((r) => toSetLog(r, ids) ?? []),
+        sessions: data.map((r) => ({ id: r.session_id, date: r.workout_sessions.local_date })),
+      };
     },
   });
 }
@@ -972,6 +1054,35 @@ export interface UpdateSessionTimeInput {
   to: SessionWindow;
   /** Keep / turn on the "Ghi bù" label. */
   loggedLater: boolean;
+}
+
+/**
+ * "Đổi bài" of a finished session (WRK-39): every set of `from` in that session is moved to `to` in
+ * one update. History, records, recovery and volume are computed from the sets, so they follow.
+ */
+export function useReplaceSessionExercise() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { sessionId: string; from: string; to: string }): Promise<void> => {
+      assertSupabase();
+      const ids = await exerciseIds(qc);
+      const { data, error } = await supabase
+        .from('set_logs')
+        .update({ exercise_id: requireId(ids, input.to) })
+        .eq('session_id', input.sessionId)
+        .eq('exercise_id', requireId(ids, input.from))
+        .select('id');
+      if (error) throw error;
+      if (data.length === 0) throw new Error('no_sets');
+    },
+    onSuccess: (_void, input) => {
+      // The summary prefers the device copy of a finished session: change it as well.
+      useWorkoutStore.setState((s) => ({
+        finished: s.finished.map((f) => (f.id === input.sessionId ? swapInFinished(f, input.from, input.to) : f)),
+      }));
+      return qc.invalidateQueries({ queryKey: workoutKeys.all });
+    },
+  });
 }
 
 /**
