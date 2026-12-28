@@ -23,6 +23,7 @@ export * from './suggest';
 export * from './personal';
 export * from './sessionSuggest';
 export * from './report';
+export * from './trend';
 export * from './sports';
 export * from './calendar';
 export * from './usualStart';

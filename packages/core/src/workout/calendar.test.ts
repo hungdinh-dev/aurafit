@@ -96,6 +96,17 @@ describe('resolveCalendar – plan only', () => {
     expect(days.every((d) => !d.changed)).toBe(true);
   });
 
+  it('a day with several workouts opens the one with the most sets, whatever the order', () => {
+    const empty = { id: 'empty', localDate: '2026-11-24', plannedSessionId: 'w1-2', sets: 0 };
+    const real = { id: 'real', localDate: '2026-11-24', plannedSessionId: 'w1-2', sets: 21 };
+    for (const done of [[empty, real], [real, empty]]) {
+      const days = resolveCalendar(base({ done }));
+      expect(days.find((d) => d.date === '2026-11-24')!.doneWorkoutId).toBe('real');
+    }
+    const { sets: _sets, ...unknown } = empty;
+    expect(resolveCalendar(base({ done: [unknown] })).find((d) => d.date === '2026-11-24')!.doneWorkoutId).toBe('empty');
+  });
+
   it('without a program only shows done days', () => {
     const days = resolveCalendar(base({ program: null, done: [{ id: 'x', localDate: '2026-11-24', plannedSessionId: null }] }));
     expect(days.find((d) => d.date === '2026-11-24')!.status).toBe('done');

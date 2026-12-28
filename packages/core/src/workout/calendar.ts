@@ -80,6 +80,8 @@ export interface DoneWorkout {
   id: string;
   localDate: string;
   plannedSessionId: string | null;
+  /** Logged sets; picks the workout a day shows when it has several (unknown = 0). */
+  sets?: number;
 }
 
 export interface DayActivity {
@@ -374,7 +376,11 @@ export function resolveCalendar(input: CalendarInput): CalendarDay[] {
       program.scheduleMode === 'rotation' ? rotationLayout(program, input, horizon, ops) : weekdayLayout(program, horizon, ops);
   }
   const doneByDate = new Map<string, DoneWorkout>();
-  for (const d of input.done) if (!doneByDate.has(d.localDate)) doneByDate.set(d.localDate, d);
+  // A day with several workouts shows the one with the most sets, so an empty one never hides it.
+  for (const d of input.done) {
+    const kept = doneByDate.get(d.localDate);
+    if (!kept || (d.sets ?? 0) > (kept.sets ?? 0)) doneByDate.set(d.localDate, d);
+  }
 
   return datesFrom(input.from, input.to).map((date): CalendarDay => {
     const weekNo = program ? programWeekOf(program, date) : null;
