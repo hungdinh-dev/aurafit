@@ -2,7 +2,7 @@
 
 Một dòng cho mỗi chức năng **đang được làm** (đã có hồ sơ). Sửa cột Giai đoạn mỗi khi chuyển giai đoạn ([WORKFLOW.md](WORKFLOW.md)). Danh mục đầy đủ mọi chức năng ở [../FEATURES.md](../FEATURES.md).
 
-Cập nhật lần cuối ngày 26/12/2026 · WRK-38 → WRK-41
+Cập nhật lần cuối ngày 28/12/2026 · WRK-43, WRK-26 (buổi trống che buổi thật)
 
 ## Đang làm
 
@@ -23,7 +23,7 @@ Cập nhật lần cuối ngày 26/12/2026 · WRK-38 → WRK-41
 | WRK-25 | Tập v2: mô hình phục hồi ở đầu trang, thẻ chỉ số 30 ngày mở bảng chi tiết | 8 Đã phát hành | 🔨 | PO thử, trả lời Q-2 (bài cho thẻ 1RM) | PO | [WRK-25-tap-v2.md](features/WRK-25-tap-v2.md) |
 | UI-01 | Icon sạch: bỏ ô nền | 8 Đã phát hành | 🔨 | PO duyệt đơn sắc + màu theo nghĩa; còn vài icon sót | PO | [UI-01-icon-sach.md](features/UI-01-icon-sach.md) |
 | OPS-01 | Trang Tiến độ trống: tác vụ chốt ngày chưa bật lại sau khi dựng lại Supabase | 9 Theo dõi | ✅ | Xem 14/12 các lần chạy tự động lúc :05 (`cron.job_run_details`); cân nhắc lấp ngày chưa chốt bằng số tạm tính | PO | [plans/2026-12-13-can-nang-tap-cardio.md](plans/2026-12-13-can-nang-tap-cardio.md) |
-| WRK-26 | Ghi bù buổi tập đã qua, sửa ngày giờ, hỏi khi bắt đầu sau 0 giờ | 8 Đã phát hành | 🔨 | Phát hành 13/12. Còn: chạm ngày trống trên lịch để ghi, bổ sung set cho buổi ghi nhanh, kiểu "Kết hợp" | PO | [plans/2026-12-13-can-nang-tap-cardio.md](plans/2026-12-13-can-nang-tap-cardio.md) |
+| WRK-26 | Ghi bù buổi tập đã qua, sửa ngày giờ, hỏi khi bắt đầu sau 0 giờ | 8 Đã phát hành | 🔨 | Phát hành 13/12. Còn: chạm ngày trống trên lịch để ghi, bổ sung set cho buổi ghi nhanh, kiểu "Kết hợp". Sửa 28/12 trên bản local, chưa phát hành: buổi trống không che buổi thật cùng ngày, buổi chưa ghi set nào chỉ huỷ được | PO | [plans/2026-12-13-can-nang-tap-cardio.md](plans/2026-12-13-can-nang-tap-cardio.md) |
 | HLT-09 | Cardio: lối vào ở trang Tập, ước tính kcal rõ nguồn | 8 Đã phát hành | 🔨 | Phát hành 13/12. Còn: bố cục form mới (lưới môn, bước nhảy), biểu tượng xe đạp, quy đổi "≈ 1 bát cơm" | PO | [plans/2026-12-13-can-nang-tap-cardio.md](plans/2026-12-13-can-nang-tap-cardio.md) |
 | WRK-27 | Tập: 30 ngày xem theo khối lượng (set, bài, phút, kcal) | 8 Đã phát hành | 🔨 | Phát hành 13/12. Kcal tạ vẫn chỉ ước tính theo thời lượng | PO | [plans/2026-12-13-can-nang-tap-cardio.md](plans/2026-12-13-can-nang-tap-cardio.md) |
 | PRG-08 | Trang Xu hướng cân nặng | 8 Đã phát hành | 🔨 | Phát hành 13/12. Còn: sửa/xoá số cân đã ghi, chọn ngày xa hơn hôm qua | PO | [plans/2026-12-13-can-nang-tap-cardio.md](plans/2026-12-13-can-nang-tap-cardio.md) |
@@ -33,6 +33,8 @@ Cập nhật lần cuối ngày 26/12/2026 · WRK-38 → WRK-41
 | HLT-15 · PRG-09 | (đề xuất) Cơ thể: nhập phiếu InBody / VISBODY, xu hướng mỡ và cơ, so sánh hai lần đo | 8 Đã phát hành | 🔨 phát hành 22/12 (`854f6d7`) | PO nhập phiếu InBody thật đầu tiên trên điện thoại, thử "Điền từ ảnh phiếu" với ảnh thật | PO | [plans/2026-12-22-theo-doi-co-the.md](plans/2026-12-22-theo-doi-co-the.md) |
 | WRK-37 | Lịch giờ đủ tuần và tháng, lịch sử tập, màu theo trạng thái | 8 Đã phát hành | ✅ phát hành 22/12 (`0a264b2`) | PO xem trên điện thoại | PO | [FEATURES](../FEATURES.md) |
 | WRK-40 | Thiết lập lịch tập 3 bước, Lịch tập chỉ để xem | 8 Đã phát hành | 🔨 phát hành 26/12 (`2801a4d`), đã thêm gợi ý bài và loại buổi mới theo góp ý lần 1, chọn ngày bắt đầu theo góp ý lần 2, đổi hôm nay sang buổi bất kỳ (WRK-36) và thẻ buổi tập gọn (WRK-29) theo góp ý lần 3, kéo bài lên đầu trong buổi tập (WRK-34) theo góp ý lần 4 | PO thử trên điện thoại ở phòng tập | PO | `/workout/setup`, `/workout/schedule` |
+| UI-06 · WRK-42 · PRG-11 | (đề xuất) Thanh tab dạng viên, trang Tập gọn, tab Tiến độ bốn phần | 6 Kiểm thử | 🔨 đã code 27/12, đi thử bằng dữ liệu giả ở 360 và 375 px, sáng / tối, Việt / Anh | PO thử trên bản local, góp ý rồi mới phát hành | PO | canvas TB2, T1h, TD1–TD4 |
+| WRK-43 | (đề xuất) Biểu đồ tiến bộ từng bài theo Ngày / Tuần / Tháng trong tab Lịch sử | 6 Kiểm thử | 🔨 đã code 28/12, đi thử bằng dữ liệu giả ở 360 và 375 px, sáng / tối, Việt / Anh | PO thử trên bản local, góp ý rồi mới phát hành | PO | canvas 11b |
 | WRK-38 · WRK-39 · WRK-41 · WRK-30 | (đề xuất) Ngày mang tên buổi đã tập, sửa buổi đã lưu, mức tạ điền sẵn và đặt từng hiệp | 3 Duyệt | 🎨 vẽ 26/12, chưa code | PO duyệt bản vẽ và chọn đợt làm trước (đợt 1: WRK-38, WRK-39, phần điền sẵn của WRK-41; không cần migration) | PO | canvas trang 9 (kế hoạch, C1, H1, P1, S1) và trang 5 (T1g, L1g, L2d, 6d, 65b) |
 | NUT-02 · NUT-03 · NUT-04 · HLT-16 · ADM-12 | Phần AI. PO nối xong Gemini miễn phí (Owner) và đọc trên máy ngày 22/12 | 8 Đã phát hành (một phần) | 🔨 | Còn: mô tả bữa ăn bằng chữ, câu hỏi làm rõ, mở cho người dùng khác, trang theo dõi AI | PO | [ai-iphone.md](../02-features/ai-iphone.md) |
 
