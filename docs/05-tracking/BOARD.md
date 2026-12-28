@@ -2,7 +2,7 @@
 
 Một dòng cho mỗi chức năng **đang được làm** (đã có hồ sơ). Sửa cột Giai đoạn mỗi khi chuyển giai đoạn ([WORKFLOW.md](WORKFLOW.md)). Danh mục đầy đủ mọi chức năng ở [../FEATURES.md](../FEATURES.md).
 
-Cập nhật lần cuối ngày 28/12/2026 · Chỉ đăng nhập bằng Google (ONB-01) và UI-07 nhóm A đã phát hành
+Cập nhật lần cuối ngày 28/12/2026 · Tuỳ chỉnh nhanh trên đầu trang (UI-08) và sửa lỗi âm thanh làm tắt nhạc (UI-03) đã phát hành
 
 ## Đang làm
 
@@ -37,7 +37,7 @@ Cập nhật lần cuối ngày 28/12/2026 · Chỉ đăng nhập bằng Google 
 | WRK-40 | Thiết lập lịch tập 3 bước, Lịch tập chỉ để xem | 8 Đã phát hành | 🔨 phát hành 26/12 (`2801a4d`), đã thêm gợi ý bài và loại buổi mới theo góp ý lần 1, chọn ngày bắt đầu theo góp ý lần 2, đổi hôm nay sang buổi bất kỳ (WRK-36) và thẻ buổi tập gọn (WRK-29) theo góp ý lần 3, kéo bài lên đầu trong buổi tập (WRK-34) theo góp ý lần 4 | PO thử trên điện thoại ở phòng tập | PO | `/workout/setup`, `/workout/schedule` |
 | UI-06 · WRK-42 · PRG-11 | (đề xuất) Thanh tab dạng viên, trang Tập gọn, tab Tiến độ bốn phần | 8 Đã phát hành | ✅ phát hành 28/12 (`cb572dd`), đi thử bằng dữ liệu giả ở 360 và 375 px, sáng / tối, Việt / Anh | PO thử trên điện thoại | PO | canvas TB2, T1h, TD1–TD4 |
 | UI-07 | (đề xuất) Sửa lỗi giao diện sau đợt rà 14 điểm | 8 Phát hành | 🟡 nhóm A (6 lỗi) đã phát hành 28/12 (`f8237e2`), đi thử bằng dữ liệu giả ở 375 và 390 px. Nhóm B, C mới vẽ | PO thử trên iPhone; duyệt nhóm B, C | PO | canvas M1, 30c, H1e, 37b, B2b, 6e |
-| UI-03 · UI-08 | Âm thanh không làm tắt nhạc; Tuỳ chỉnh nhanh trên đầu trang (âm thanh, ngôn ngữ, màu) | 6 Kiểm thử | 🔨 đã code 28/12, chưa phát hành | Phát hành rồi nghe thử với nhạc đang phát trên iPhone | PO | canvas H1f, H1g, H1h |
+| UI-03 · UI-08 | Âm thanh không làm tắt nhạc; Tuỳ chỉnh nhanh trên đầu trang (âm thanh, ngôn ngữ, màu) | 8 Đã phát hành | 🟡 phát hành 28/12 (`28a79e6`, `0fc7dc6`), đi thử bằng dữ liệu giả ở 320 đến 1280 px, sáng / tối, Việt / Anh | PO nghe thử với nhạc đang phát trên iPhone | PO | canvas H1f, H1g, H1h |
 | WRK-43 | (đề xuất) Biểu đồ tiến bộ từng bài theo Ngày / Tuần / Tháng trong tab Lịch sử | 8 Đã phát hành | ✅ phát hành 28/12 (`cb572dd`), đi thử bằng dữ liệu giả ở 360 và 375 px, sáng / tối, Việt / Anh | PO thử trên điện thoại | PO | canvas 11b |
 | WRK-44 · WRK-45 | (đề xuất) Báo cáo tuần; sự phát triển nhóm cơ | 8 Đã phát hành | ✅ phát hành 28/12 (`b9bc678`), đi thử bằng dữ liệu tuần 21 – 27/12 ở 360 và 375 px, sáng / tối, Việt / Anh | PO thử trên điện thoại | PO | canvas trang 5 (BT1c thay BT1, BT1b, BT2, BT3), TD1b, 11c |
 | WRK-39 · WRK-17 · WRK-32 | Tìm bài theo từng từ, bài thay thế từ cả thư viện, nút Đổi bài cho buổi đã lưu, hệ số phần ngực | 8 Đã phát hành | ✅ phát hành 28/12 (`b9bc678`), migration `20261228090000` đã áp; phần còn lại của WRK-39 chưa code | PO thử trên điện thoại | PO | [FEATURES](../FEATURES.md) |
