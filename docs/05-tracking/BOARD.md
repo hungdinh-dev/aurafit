@@ -2,13 +2,13 @@
 
 Một dòng cho mỗi chức năng **đang được làm** (đã có hồ sơ). Sửa cột Giai đoạn mỗi khi chuyển giai đoạn ([WORKFLOW.md](WORKFLOW.md)). Danh mục đầy đủ mọi chức năng ở [../FEATURES.md](../FEATURES.md).
 
-Cập nhật lần cuối ngày 28/12/2026 · UI-07 nhóm A (6 lỗi giao diện) đã phát hành
+Cập nhật lần cuối ngày 28/12/2026 · Chỉ đăng nhập bằng Google (ONB-01) và UI-07 nhóm A đã phát hành
 
 ## Đang làm
 
 | Mã | Chức năng | Giai đoạn | Trạng thái | Bước tiếp theo | Chờ ai | Hồ sơ |
 |---|---|---|---|---|---|---|
-| ONB-01 · ADM-20 | Chỉ đăng nhập bằng Google; admin xác nhận bằng Google | 7 Kiểm thử | 🟡 code xong, đã thử với máy chủ giả, chưa phát hành | Phát hành, rồi PO đổi màu mặc định trên iPhone đã cài app | PO | [D-029](../01-discovery/decisions.md) |
+| ONB-01 · ADM-20 | Chỉ đăng nhập bằng Google; admin xác nhận bằng Google | 8 Phát hành | 🟡 đã phát hành 28/12 (`0418d42`) | PO đổi màu mặc định trên iPhone đã cài app để thử xác nhận bằng Google thật | PO | [D-029](../01-discovery/decisions.md) |
 | ACC-05 · ACC-06 | Tải dữ liệu của tôi, Xoá tài khoản | 8 Phát hành | 🟡 hai hàm máy chủ và lịch tự xoá đã bật 23/12 | Thử Tải dữ liệu bằng tài khoản thật; thử Xoá tài khoản bằng tài khoản thử nghiệm | PO | [FEATURES](../FEATURES.md) |
 | UI-05 | (đề xuất) Màu riêng cho từng tài khoản, màu admin là mặc định | 8 Phát hành | 🟡 đã phát hành 24/12 (`a593814`), migration đã áp | PO thử bằng 2 tài khoản thật, trên iPhone nhớ thử kéo thanh màu bằng ngón tay | PO | canvas 40b · 40c · 40d · A24b |
 | NUT-15 | Kho thực phẩm AuraFit và VDD | 7 Kiểm thử | 🟡 Supabase đã cập nhật, app chưa phát hành | Thử trên thiết bị, kiểm tra 38 nguồn còn lại | PO | [Hồ sơ](../viendinhduong/README.md) |
