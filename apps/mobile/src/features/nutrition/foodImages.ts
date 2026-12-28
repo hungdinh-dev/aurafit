@@ -5,13 +5,17 @@
  * foods they made (Món của tôi, `food_photos` key "mine:<id>").
  *
  * Picture of a food, the same on the "Thêm món" card and on the food detail:
- *   own food → the user's photo; library food → the admin's picture → the copyright-free photo that
- *   ships with the web app (public/food-images/photos/<key>.webp, listed with its source in
- *   scripts/food-photos.json; one photo serves every variant of a dish) → emoji.
+ *   own food → the user's photo; library food → the admin's picture → the picture that ships
+ *   with the web app (public/food-images/photos/<key>.webp: a copyright-free photo or an AI
+ *   illustration, listed with its source in scripts/food-photos.json; one serves every variant of
+ *   a dish) → emoji.
  */
 import { Platform } from 'react-native';
 
 import { FOOD_PHOTO_FOODS } from './foodPhotoData';
+
+/** Raise when shipped pictures change under the same name, so no cache keeps showing the old ones. */
+export const FOOD_PHOTO_VERSION = 2;
 
 let photoKeys: ReadonlyMap<string, string> | null = null;
 
@@ -39,7 +43,7 @@ export function systemFoodImage(
   if (set) return set;
   if (platform !== 'web') return null;
   const key = foodPhotoKey(builtinId);
-  return key ? `/food-images/photos/${key}.webp` : null;
+  return key ? `/food-images/photos/${key}.webp?v=${FOOD_PHOTO_VERSION}` : null;
 }
 
 /**

@@ -920,21 +920,24 @@ export const METHOD_GROUPS: MethodGroup[] = [
         id: 'food-photos',
         title: L('Ảnh món ăn', 'Food photos'),
         summary: L(
-          'Ảnh thật từ Wikimedia Commons, chỉ dùng ảnh CC0 hoặc phạm vi công cộng (không bản quyền). Một ảnh dùng chung cho mọi biến thể của cùng một món.',
-          'Real photos from Wikimedia Commons, CC0 or public domain only (no copyright). One photo serves every variant of a dish.',
+          'Hai loại: ảnh thật từ Wikimedia Commons (chỉ ảnh CC0 hoặc phạm vi công cộng) và ảnh minh hoạ do AI tạo (mô hình mở Z-Image-Turbo). Một ảnh dùng chung cho mọi biến thể của cùng một món.',
+          'Two kinds: real photos from Wikimedia Commons (CC0 or public domain only) and AI-generated illustrations (open model Z-Image-Turbo). One picture serves every variant of a dish.',
         ),
         details: [
           L(
-            'Ảnh chỉ để minh hoạ, không phải đúng khẩu phần đang ghi số. Món chưa có ảnh phù hợp giữ biểu tượng.',
-            'Photos are illustrations, not the exact portion the numbers describe. Foods with no suitable photo keep their icon.',
+            'Ảnh chỉ để minh hoạ, không phải đúng khẩu phần đang ghi số; ảnh AI không chụp món thật. Món chưa có ảnh phù hợp giữ biểu tượng.',
+            'Pictures are illustrations, not the exact portion the numbers describe; AI pictures do not show a real dish. Foods with no suitable picture keep their icon.',
           ),
           L(
-            'Thứ tự ưu tiên: ảnh admin đặt cho món, rồi ảnh có sẵn này. Tác giả, giấy phép và trang gốc của từng ảnh nằm trong food-photos.json.',
-            'Order: the picture an admin set for the food, then this photo. Author, licence and original page of each photo are in food-photos.json.',
+            'Thứ tự ưu tiên: ảnh admin đặt cho món, rồi ảnh có sẵn này. Nguồn từng ảnh nằm trong food-photos.json: tác giả, giấy phép, trang gốc của ảnh thật; mô hình và mô tả của ảnh AI.',
+            'Order: the picture an admin set for the food, then this one. The source of each is in food-photos.json: author, licence and original page of a photo; model and prompt of an AI picture.',
           ),
         ],
         usedIn: L('Thêm món, Chi tiết món, Nhật ký ăn.', 'Add food, Food detail, Food diary.'),
-        sources: [{ label: 'Wikimedia Commons (CC0 / public domain)', url: 'https://commons.wikimedia.org/' }],
+        sources: [
+          { label: 'Wikimedia Commons (CC0 / public domain)', url: 'https://commons.wikimedia.org/' },
+          { label: 'Z-Image-Turbo (Apache 2.0, AI)', url: 'https://huggingface.co/Tongyi-MAI/Z-Image-Turbo' },
+        ],
         code: [
           `${APP}/scripts/food-photos.json`,
           `${APP}/scripts/build-food-photos.mjs`,

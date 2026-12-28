@@ -61,7 +61,7 @@
   Cache-Control: public, max-age=2592000
   Content-Security-Policy: default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox
 
-# Food photos (NUT-23, scripts/build-food-photos.mjs): CC0 / public domain, stable names.
+# Food photos (NUT-23, scripts/build-food-photos.mjs): stable names, ?v= in foodImages.ts changes with the pictures.
 # One day, then refreshed in the background: a photo asked for while a deploy is still spreading
 # comes back as index.html under this header, and must not hide the photo for a month.
 /food-images/*

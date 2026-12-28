@@ -1,9 +1,10 @@
 {
  "banh-bao": {
-  "file": "Broodje Bapao Driekwart.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Broodje_Bapao_Driekwart.jpg",
-  "author": "Magalhães at Dutch Wikipedia",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Three round fluffy snow-white steamed buns with pleated tops on a small plate, one bun cut in half showing a filling of minced pork, wood ear mushroom and a boiled quail egg",
+   "seed": 101
+  },
   "foods": [
    "banh-bao",
    "vdd:dish:VPF-000287",
@@ -13,10 +14,11 @@
   ]
  },
  "banh-beo": {
-  "file": "Bánh bèo 2.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:B%C3%A1nh_b%C3%A8o_2.jpg",
-  "author": "Viethavvh at vi.wikipedia",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A tray of eight tiny shallow saucers, each saucer is filled flat to the rim with a thin smooth glossy white steamed rice-flour custard, flat like a thin pancake, no rice grains, set like silky pudding with a slight dimple in the center. On each flat white surface: a spoonful of fluffy orange-pink ground dried shrimp, green scallion oil and two small crispy fried pork cracklings. A small bowl of clear fish sauce with red chili beside them. Seen from above at an angle",
+   "seed": 21
+  },
   "foods": [
    "vdd:dish:HAP-213077",
    "vdd:dish:HAP-211054",
@@ -35,10 +37,11 @@
   ]
  },
  "banh-bot-loc": {
-  "file": "Banh bot loc.JPG",
-  "url": "https://commons.wikimedia.org/wiki/File:Banh_bot_loc.JPG",
-  "author": "Viethavvh at Vietnamese Wikipedia",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A plate of small translucent chewy tapioca dumplings, half-moon shaped, clear glossy skin showing an orange shrimp and a piece of pork inside, topped with scallion oil and fried shallots, small bowl of chili fish sauce",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:VPF-000288",
    "vdd:dish:HAP-213049",
@@ -50,10 +53,11 @@
   ]
  },
  "banh-canh": {
-  "file": "Bánh canh vịt (cháo vịt) Phường 3-Đông Hà (Chuồn con mụ Quỵ) (2).jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:B%C3%A1nh_canh_v%E1%BB%8Bt_(ch%C3%A1o_v%E1%BB%8Bt)_Ph%C6%B0%E1%BB%9Dng_3-%C4%90%C3%B4ng_H%C3%A0_(Chu%E1%BB%93n_con_m%E1%BB%A5_Qu%E1%BB%B5)_(2).jpg",
-  "author": "Phương Huy ( thảo luận )",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A bowl of soup with thick round white chewy noodles like udon in light golden slightly thick broth, topped with thin slices of boiled pork, one shrimp, chopped scallion, black pepper and fried shallots",
+   "seed": 202
+  },
   "foods": [
    "banh-canh-cua",
    "banh-canh-gio-heo",
@@ -66,10 +70,11 @@
   ]
  },
  "banh-chay": {
-  "file": "Banhchay.JPG",
-  "url": "https://commons.wikimedia.org/wiki/File:Banhchay.JPG",
-  "author": "Conbo at vi.wikipedia",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A small bowl of clear thick glossy sweet tapioca syrup with three large smooth white round glutinous rice dumplings slightly flattened, sprinkled with split yellow steamed mung beans and shredded coconut",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:VPF-000289",
    "vdd:dish:HAP-223038",
@@ -78,10 +83,11 @@
   ]
  },
  "banh-chung": {
-  "file": "Banh chung vuong 2.JPG",
-  "url": "https://commons.wikimedia.org/wiki/File:Banh_chung_vuong_2.JPG",
-  "author": "Viethavvh at vi.wikipedia",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A square block-shaped rice cake completely wrapped in shiny dark green leaves with neat folded corners, tied crosswise with thin pale bamboo strings in a grid pattern, a second identical one stacked behind it, on a wooden plate, festive Vietnamese New Year food",
+   "seed": 606
+  },
   "foods": [
    "banh-chung",
    "vdd:dish:VPF-000290",
@@ -101,10 +107,11 @@
   ]
  },
  "banh-com": {
-  "file": "Banh com (Vietnam).JPG",
-  "url": "https://commons.wikimedia.org/wiki/File:Banh_com_(Vietnam).JPG",
-  "author": "Khương Việt Hà",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Square soft bright jade green sticky young rice cakes on a small plate, one cut in half showing a smooth yellow mung bean filling with coconut shreds",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:VPF-000291",
    "vdd:ingredient:15008"
@@ -124,10 +131,11 @@
   ]
  },
  "banh-cuon": {
-  "file": "Bánh cuốn nhân thịt.JPG",
-  "url": "https://commons.wikimedia.org/wiki/File:B%C3%A1nh_cu%E1%BB%91n_nh%C3%A2n_th%E1%BB%8Bt.JPG",
-  "author": "Casablanca1911 at vi.wikipedia",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A plate of soft thin white steamed rice rolls, delicate translucent wide sheets rolled around minced pork and wood ear mushroom, topped with golden fried shallots, slices of pale pork sausage, cucumber and a bowl of light fish sauce",
+   "seed": 101
+  },
   "foods": [
    "banh-cuon",
    "vdd:dish:VPF-000294",
@@ -150,20 +158,22 @@
   ]
  },
  "banh-dau-xanh": {
-  "file": "Golden Dragon Mung Bean.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Golden_Dragon_Mung_Bean.jpg",
-  "author": "Fumikas Sagisavas",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Small pale yellow square mung bean cakes, smooth powdery compressed cubes neatly arranged on a small ceramic plate, with a cup of green tea",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:VPF-000317",
    "vdd:ingredient:12005"
   ]
  },
  "banh-day": {
-  "file": "Bánh giầy.JPG",
-  "url": "https://commons.wikimedia.org/wiki/File:B%C3%A1nh_gi%E1%BA%A7y.JPG",
-  "author": "Casablanca1911 at vi.wikipedia",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Mini white burger-like snacks: two round flat smooth snow-white chewy rice cake disks with one thick round slice of pale beige-grey smooth pork sausage sandwiched between them, four of them on green banana leaf squares",
+   "seed": 202
+  },
   "foods": [
    "vdd:dish:VPF-000295",
    "vdd:dish:HAP-221003",
@@ -176,10 +186,11 @@
   ]
  },
  "banh-deo": {
-  "file": "Assorted fruit flavored snowskin mooncakes.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Assorted_fruit_flavored_snowskin_mooncakes.jpg",
-  "author": "Fumikas Sagisavas",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Round white mooncakes made of soft snow-white translucent sticky rice dough with an embossed flower pattern, one cut open showing mung bean filling with a salted egg yolk, on a small plate",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:VPF-000316",
    "vdd:dish:VPF-000315",
@@ -188,10 +199,11 @@
   ]
  },
  "banh-gai": {
-  "file": "Banh gai 3.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Banh_gai_3.jpg",
-  "author": "Phó Nháy",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Black glossy soft sticky rice cakes, small flat squares of smooth jet black dough sprinkled with white sesame seeds, on dried brown leaves, one cut in half showing a center of smooth plain pale yellow paste",
+   "seed": 202
+  },
   "foods": [
    "vdd:dish:VPF-000297",
    "vdd:dish:HAN-122048",
@@ -199,10 +211,11 @@
   ]
  },
  "banh-gao": {
-  "file": "Puffed Rice Cakes.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Puffed_Rice_Cakes.jpg",
-  "author": "BD2412",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A stack of round puffed white rice crackers, light crispy disks with a slightly glossy savory glaze, on a small plate",
+   "seed": 101
+  },
   "foods": [
    "banh-gao-lut",
    "vdd:dish:VPF-000320",
@@ -210,30 +223,33 @@
   ]
  },
  "banh-gau": {
-  "file": "Koara no March(合格).JPG",
-  "url": "https://commons.wikimedia.org/wiki/File:Koara_no_March(%E5%90%88%E6%A0%BC).JPG",
-  "author": "ジダネ",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A bowl full of small bite-sized golden biscuits shaped like cute bears, one broken in half showing chocolate cream filling",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:VPF-000321",
    "vdd:ingredient:12085"
   ]
  },
  "banh-gio-tro": {
-  "file": "Yellowzongzi.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Yellowzongzi.jpg",
-  "author": "Benjwong",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Translucent amber brown jelly-like sticky rice cakes, smooth and glossy, cut into slices on a green leaf, drizzled with dark molasses, a small bowl of molasses beside",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:SFF-122031",
    "vdd:ingredient:15016"
   ]
  },
  "banh-goi": {
-  "file": "Banh goi 01.JPG",
-  "url": "https://commons.wikimedia.org/wiki/File:Banh_goi_01.JPG",
-  "author": "Binh Giang",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Golden crispy deep-fried half-moon dumplings with braided twisted edges on a plate, one cut open showing minced pork, glass noodles and mushroom, with green herbs and a bowl of sweet and sour fish sauce",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:VPF-000331",
    "vdd:dish:HAP-223005",
@@ -242,10 +258,11 @@
   ]
  },
  "banh-mi-bo-kho": {
-  "file": "Bánh mì bò kho ở cà phê Nguyệt Ca.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:B%C3%A1nh_m%C3%AC_b%C3%B2_kho_%E1%BB%9F_c%C3%A0_ph%C3%AA_Nguy%E1%BB%87t_Ca.jpg",
-  "author": "Phương Huy ( thảo luận )",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A bowl of Vietnamese beef stew, tender chunks of beef and carrot in rich red-orange broth with basil and onion, a crusty golden baguette beside it",
+   "seed": 101
+  },
   "foods": [
    "banh-mi-bo-kho",
    "vdd:dish:VPF-000312",
@@ -356,20 +373,22 @@
   ]
  },
  "banh-phu-the": {
-  "file": "Phu The Cake.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Phu_The_Cake.jpg",
-  "author": "Khương Việt Hà",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Small square translucent golden-yellow jelly-like tapioca cakes with white coconut strands visible inside and a yellow mung bean center, each sitting in a small square box folded from green pandan leaves",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:VPF-000302",
    "vdd:ingredient:15028"
   ]
  },
  "banh-pia": {
-  "file": "Mung Bean Bakpia.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Mung_Bean_Bakpia.jpg",
-  "author": "AlphaAdhito",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Round flat flaky pastry cakes with many thin pale golden layers, one cut open showing yellow mung bean durian paste and a whole orange salted egg yolk in the center, on a plate",
+   "seed": 101
+  },
   "foods": [
    "banh-pia"
   ]
@@ -388,10 +407,11 @@
   ]
  },
  "banh-ran": {
-  "file": "Zin Deoi.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Zin_Deoi.jpg",
-  "author": "Benjwong",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Golden brown round deep-fried sesame balls on a plate, crispy shell covered in white sesame seeds, one cut in half showing a ball of smooth plain pale yellow paste inside a thin chewy white layer",
+   "seed": 202
+  },
   "foods": [
    "banh-ran",
    "vdd:dish:VPF-000334",
@@ -424,10 +444,11 @@
   ]
  },
  "banh-te": {
-  "file": "Banh te My Duc.png",
-  "url": "https://commons.wikimedia.org/wiki/File:Banh_te_My_Duc.png",
-  "author": "Binh Giang",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Long slender steamed white rice cakes on green leaf wrappers, smooth soft white dough, one sliced across showing minced pork and black wood ear mushroom filling, small bowl of fish sauce",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:VPF-000300",
    "vdd:dish:HAN-122052",
@@ -435,10 +456,11 @@
   ]
  },
  "banh-troi": {
-  "file": "Tangyuan-small.JPG",
-  "url": "https://commons.wikimedia.org/wiki/File:Tangyuan-small.JPG",
-  "author": "Wu Xiao",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A bowl of large round white glutinous rice dumplings in warm clear amber ginger syrup, topped with crushed roasted peanuts, coconut strips and sesame seeds",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:HAP-213026",
    "vdd:dish:HAN-122036",
@@ -448,10 +470,11 @@
   ]
  },
  "banh-troi-nuoc": {
-  "file": "Banhtroi.JPG",
-  "url": "https://commons.wikimedia.org/wiki/File:Banhtroi.JPG",
-  "author": "Conbo at vi.wikipedia",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A small plate of many little round smooth white glutinous rice balls, glossy, sprinkled with toasted sesame seeds and fine shredded coconut",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:VPF-000301",
    "vdd:dish:HAP-223027",
@@ -472,10 +495,11 @@
   ]
  },
  "banh-xeo": {
-  "file": "Crispy Vietnamese Pancake (Banh Xeo) - Xin Chao, Eastbourne 2026-08-14 (2).jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Crispy_Vietnamese_Pancake_(Banh_Xeo)_-_Xin_Chao,_Eastbourne_2026-08-14_(2).jpg",
-  "author": "Andy Li",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A large thin crispy golden yellow Vietnamese crepe folded in half, filled with shrimp, pork and bean sprouts, on a plate with lettuce, fresh herbs and a bowl of fish sauce",
+   "seed": 101
+  },
   "foods": [
    "banh-xeo",
    "vdd:dish:VPF-000336"
@@ -501,10 +525,11 @@
   ]
  },
  "bi-dao": {
-  "file": "9724Lemon textures and Benincasa pruriens 02.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:9724Lemon_textures_and_Benincasa_pruriens_02.jpg",
-  "author": "Judgefloro",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A whole long pale green winter melon gourd with smooth waxy skin, beside thick round slices showing white flesh and seeds, on a wooden board",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:VPF-000064",
    "vdd:ingredient:4002",
@@ -524,10 +549,11 @@
   ]
  },
  "bia-hoi": {
-  "file": "Beer and bread.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Beer_and_bread.jpg",
-  "author": "Jon Sullivan",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A tall clear glass of cold golden lager beer with a thick white foam head and water droplets on the glass, on a light table",
+   "seed": 101
+  },
   "foods": [
    "bia-hoi",
    "bia",
@@ -535,10 +561,11 @@
   ]
  },
  "bo": {
-  "file": "Avocados Fruit.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Avocados_Fruit.jpg",
-  "author": "စာကလေး SarKaLay",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Ripe avocados, one cut in half showing creamy yellow-green flesh and the round brown seed, on a small plate",
+   "seed": 101
+  },
   "foods": [
    "bo",
    "vdd:dish:VPF-000418",
@@ -547,10 +574,11 @@
   ]
  },
  "bo-bia": {
-  "file": "Half eaten popiah.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Half_eaten_popiah.jpg",
-  "author": "ProjectManhattan",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Vietnamese fresh rice paper rolls filled with thin slices of red sausage, yellow egg strips, white shredded jicama and carrot, dried shrimp and lettuce, on a plate with brown hoisin peanut dipping sauce",
+   "seed": 101
+  },
   "foods": [
    "bo-bia",
    "vdd:dish:SFF-122069"
@@ -578,10 +606,11 @@
   ]
  },
  "bo-lat": {
-  "file": "Tour d'Argent D160726 02 - Butter.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Tour_d%27Argent_D160726_02_-_Butter.jpg",
-  "author": "Tangopaso",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A block of pale yellow butter on a white dish with several neat slices cut off, a butter knife beside it",
+   "seed": 101
+  },
   "foods": [
    "bo-lat",
    "vdd:ingredient:6001",
@@ -599,10 +628,11 @@
   ]
  },
  "bo-vien": {
-  "file": "Beefball closeup.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Beefball_closeup.jpg",
-  "author": "Benjwong",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A bowl of round smooth brown-grey beef meatballs in clear broth with chopped scallion and cilantro, a small dish of chili sauce beside",
+   "seed": 101
+  },
   "foods": [
    "bo-vien",
    "vdd:dish:HAP-223003",
@@ -639,10 +669,11 @@
   ]
  },
  "bot": {
-  "file": "Mjøl.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Mj%C3%B8l.jpg",
-  "author": "No machine-readable author provided. Ranveig assumed (based on copyright claims)",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Three small ceramic bowls filled with fine white flour and starch powder, a wooden scoop with a little flour spilled on a light surface",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:1016",
    "vdd:ingredient:1017",
@@ -657,19 +688,21 @@
   ]
  },
  "bot-chien": {
-  "file": "Chinese carrot cake.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Chinese_carrot_cake.jpg",
-  "author": "ProjectManhattan",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A plate of pan-fried rice cake cubes, smooth square white chewy cubes with golden brown seared sides, held together by a thin fried beaten egg layer, sprinkled with chopped scallion, a little shredded green papaya on the side and a small bowl of dark soy sauce",
+   "seed": 202
+  },
   "foods": [
    "bot-chien"
   ]
  },
  "bot-ngot": {
-  "file": "China Namak.JPG",
-  "url": "https://commons.wikimedia.org/wiki/File:China_Namak.JPG",
-  "author": "Miansari66",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Extreme close view of a small white ceramic bowl filled only with pure white needle-shaped fine crystals like coarse sugar, a small metal spoon in the bowl, nothing else on the table, no vegetables",
+   "seed": 202
+  },
   "foods": [
    "vdd:ingredient:13029"
   ]
@@ -685,10 +718,11 @@
   ]
  },
  "bun-ca": {
-  "file": "Bún cá thu Đông Hà.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:B%C3%BAn_c%C3%A1_thu_%C4%90%C3%B4ng_H%C3%A0.jpg",
-  "author": "Phương Huy ( thảo luận )",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A bowl of Vietnamese fish noodle soup: round white rice vermicelli in clear light broth with golden fried fish pieces, tomato wedges, plenty of fresh dill and scallion",
+   "seed": 101
+  },
   "foods": [
    "bun-ca",
    "vdd:dish:VPF-000221",
@@ -703,10 +737,11 @@
   ]
  },
  "bun-cha": {
-  "file": "Bún chả Hà Nội tại Aeonmall Tân Phú tháng 4 năm 2018 (1).jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:B%C3%BAn_ch%E1%BA%A3_H%C3%A0_N%E1%BB%99i_t%E1%BA%A1i_Aeonmall_T%C3%A2n_Ph%C3%BA_th%C3%A1ng_4_n%C4%83m_2018_(1).jpg",
-  "author": "Phương Huy ( thảo luận )",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Vietnamese bun cha: a bowl of clear light amber fish sauce broth holding charcoal-grilled round pork patties and caramelized grilled pork belly slices with thin slices of carrot and green papaya, next to a plate of fine white round rice vermicelli noodles and a small heap of fresh lettuce, perilla and mint",
+   "seed": 42
+  },
   "foods": [
    "bun-cha",
    "vdd:dish:VPF-000231",
@@ -736,19 +771,21 @@
   ]
  },
  "bun-mam": {
-  "file": "Bún mắm Bạc Liêu tại đường Nguyễn Sơn tháng 7 năm 2016 (6).jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:B%C3%BAn_m%E1%BA%AFm_B%E1%BA%A1c_Li%C3%AAu_t%E1%BA%A1i_%C4%91%C6%B0%E1%BB%9Dng_Nguy%E1%BB%85n_S%C6%A1n_th%C3%A1ng_7_n%C4%83m_2016_(6).jpg",
-  "author": "Phương Huy ( thảo luận )",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A bowl of Vietnamese noodle soup with dark brown rich broth, thick round white rice noodles, topped with shrimp, squid rings, roast pork belly slices, a slice of eggplant and garlic chives",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:SFF-213019"
   ]
  },
  "bun-moc": {
-  "file": "Bún mọc sườn non tại đường Nguyễn Sơn, Tân Phú (tháng 8 năm 2018) (2).jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:B%C3%BAn_m%E1%BB%8Dc_s%C6%B0%E1%BB%9Dn_non_t%E1%BA%A1i_%C4%91%C6%B0%E1%BB%9Dng_Nguy%E1%BB%85n_S%C6%A1n,_T%C3%A2n_Ph%C3%BA_(th%C3%A1ng_8_n%C4%83m_2018)_(2).jpg",
-  "author": "Phương Huy ( thảo luận )",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A bowl of round white rice vermicelli in clear light broth with several round pale pork meatballs with bits of black mushroom, slices of pork sausage, a pork rib, scallion and fried shallots",
+   "seed": 101
+  },
   "foods": [
    "bun-moc",
    "vdd:dish:VPF-000226",
@@ -760,10 +797,11 @@
   ]
  },
  "bun-oc": {
-  "file": "Bún ốc 2.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:B%C3%BAn_%E1%BB%91c_2.jpg",
-  "author": "chuong nguyen",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A bowl of round white rice vermicelli in light orange tomato broth, topped with several plump smooth grey-brown pieces of shelled snail meat like small mushrooms, tomato wedges, golden fried tofu cubes, chopped scallion and green herbs",
+   "seed": 202
+  },
   "foods": [
    "vdd:dish:VPF-000232",
    "vdd:dish:HAP-213081",
@@ -778,10 +816,11 @@
   ]
  },
  "bun-rieu": {
-  "file": "Crab noodle soup - Pho 2025-11-12.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Crab_noodle_soup_-_Pho_2025-11-12.jpg",
-  "author": "Andy Li",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A bowl of round white rice vermicelli in orange-red tomato broth topped with floating light brown clumps of crab paste, tomato wedges, golden fried tofu cubes and chopped scallion",
+   "seed": 101
+  },
   "foods": [
    "bun-rieu",
    "vdd:dish:VPF-000234",
@@ -797,20 +836,22 @@
   ]
  },
  "bun-thit-nuong": {
-  "file": "Bún thịt nướng tại quán Cơm tấm Cali ở Quận 4, đường Hoàng Diệu (1).jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:B%C3%BAn_th%E1%BB%8Bt_n%C6%B0%E1%BB%9Bng_t%E1%BA%A1i_qu%C3%A1n_C%C6%A1m_t%E1%BA%A5m_Cali_%E1%BB%9F_Qu%E1%BA%ADn_4,_%C4%91%C6%B0%E1%BB%9Dng_Ho%C3%A0ng_Di%E1%BB%87u_(1).jpg",
-  "author": "Phương Huy ( thảo luận )",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A bowl of round white rice vermicelli topped with slices of caramelized chargrilled pork, crushed roasted peanuts, pickled carrot and daikon, cucumber strips, lettuce and mint, small bowl of fish sauce",
+   "seed": 101
+  },
   "foods": [
    "bun-thit-nuong",
    "bun-thit-nuong-cha-gio"
   ]
  },
  "bun-tuoi": {
-  "file": "Chén bún ở quán ốc La Cà, snH 2013.JPG",
-  "url": "https://commons.wikimedia.org/wiki/File:Ch%C3%A9n_b%C3%BAn_%E1%BB%9F_qu%C3%A1n_%E1%BB%91c_La_C%C3%A0,_snH_2013.JPG",
-  "author": "Phương Huy ( thảo luận )",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A plate of plain fresh soft white round rice vermicelli noodles, folded into neat small bundles, nothing else on the plate",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:SFF-211010",
    "vdd:ingredient:1020"
@@ -848,20 +889,22 @@
   ]
  },
  "ca-chep": {
-  "file": "Cyprinus carpio-King Carp.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Cyprinus_carpio-King_Carp.jpg",
-  "author": "Original uploader was Hctkko at pl.wikipedia",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "One whole fresh raw carp fish with golden bronze large scales on a white oval plate with lemon slices and dill",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:VPF-000017",
    "vdd:ingredient:8003"
   ]
  },
  "ca-chien": {
-  "file": "Fried smelt food dinner cooked.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Fried_smelt_food_dinner_cooked.jpg",
-  "author": "Jon Sullivan",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A whole fried tilapia fish, smooth crispy golden-brown skin with three diagonal cuts, no batter, on an oval plate with cilantro, sliced red chili and a small bowl of fish sauce",
+   "seed": 202
+  },
   "foods": [
    "ca-chien",
    "vdd:dish:VPF-000119",
@@ -907,10 +950,11 @@
   ]
  },
  "ca-hop": {
-  "file": "Fish canned \"Small particles\".jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Fish_canned_%22Small_particles%22.jpg",
-  "author": "Georg Pik",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "An open round metal tin without label filled with canned fish pieces in thick red tomato sauce, a fork beside it, on a light table",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:VPF-000432",
    "vdd:dish:VPF-000431",
@@ -930,10 +974,11 @@
   ]
  },
  "ca-ngu-hop": {
-  "file": "Seachicken mild hagoromofoods002.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Seachicken_mild_hagoromofoods002.jpg",
-  "author": "えむかとー",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "An open round metal tin without label filled with pale pink-beige chunks of canned tuna, a small fork and a lemon wedge beside it",
+   "seed": 101
+  },
   "foods": [
    "ca-ngu-hop",
    "vdd:dish:VPF-000430",
@@ -950,20 +995,22 @@
   ]
  },
  "ca-phe-hoa-tan": {
-  "file": "Kaffee.loesl.JPG",
-  "url": "https://commons.wikimedia.org/wiki/File:Kaffee.loesl.JPG",
-  "author": "User:Mattes",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A white cup of hot creamy light brown milk coffee with fine foam, beside it a small bowl of brown instant coffee powder and a spoon",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:VPF-000461",
    "vdd:ingredient:14026"
   ]
  },
  "ca-phe-sua-da": {
-  "file": "Ly cà phê sữa nóng lề đường ng5th7n2022 (2).jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Ly_c%C3%A0_ph%C3%AA_s%E1%BB%AFa_n%C3%B3ng_l%E1%BB%81_%C4%91%C6%B0%E1%BB%9Dng_ng5th7n2022_(2).jpg",
-  "author": "Phương Huy",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A tall clear glass of Vietnamese iced black coffee, dark brown almost black transparent coffee with many ice cubes, no milk, a small metal phin filter and a small bowl of white sugar beside it",
+   "seed": 101
+  },
   "foods": [
    "ca-phe-den-duong"
   ]
@@ -979,10 +1026,11 @@
   ]
  },
  "ca-ri": {
-  "file": "AdhocCurry.JPG",
-  "url": "https://commons.wikimedia.org/wiki/File:AdhocCurry.JPG",
-  "author": "gerard cohen",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A small white bowl of bright golden yellow curry powder with a wooden spoon, a little powder spilled on the table",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:13001"
   ]
@@ -1000,39 +1048,43 @@
   ]
  },
  "ca-tim": {
-  "file": "Aubergines sur le marché A.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Aubergines_sur_le_march%C3%A9_A.jpg",
-  "author": "Renhour48",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Long slender fresh purple eggplants with green caps on a wooden board, one sliced into round pieces showing pale flesh",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:4009",
    "vdd:ingredient:4009002"
   ]
  },
  "ca-tim-nuong": {
-  "file": "Eggplant Shigiyaki.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Eggplant_Shigiyaki.jpg",
-  "author": "Yoshi Canopus",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Grilled long eggplant split open, soft flesh, covered with bright green scallion oil, fried shallots and crushed peanuts, on an oval plate",
+   "seed": 101
+  },
   "foods": [
    "ca-tim-mo-hanh"
   ]
  },
  "ca-tre": {
-  "file": "9152Photos taken during 2020 coronavirus pandemic in Baliuag 04.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:9152Photos_taken_during_2020_coronavirus_pandemic_in_Baliuag_04.jpg",
-  "author": "Judgefloro",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Clay-grilled walking catfish: a long dark eel-like fish body without scales, flat shovel-shaped wide head with four pairs of thin barbels like cat whiskers, small eyes, charred glossy dark brown skin, lying on a banana leaf with fresh herbs",
+   "seed": 404
+  },
   "foods": [
    "vdd:dish:VPF-000103",
    "vdd:ingredient:8030"
   ]
  },
  "ca-vien": {
-  "file": "Dacefishball.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Dacefishball.jpg",
-  "author": "Benjwong",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Golden brown fried round fish balls on wooden skewers on a plate, a small bowl of red chili sauce, a few cucumber slices",
+   "seed": 101
+  },
   "foods": [
    "ca-vien-chien",
    "vdd:dish:HAP-223001",
@@ -1042,28 +1094,31 @@
   ]
  },
  "cai-cuc": {
-  "file": "Uncooked artemisia serrata ~ Glebionis coronaria.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Uncooked_artemisia_serrata_~_Glebionis_coronaria.jpg",
-  "author": "Fumikas Sagisavas",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A fresh bunch of raw edible chrysanthemum greens, tender light green stems with deeply lobed feathery leaves, on a light table",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:4013"
   ]
  },
  "cai-soong": {
-  "file": "Brøndkarse.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Br%C3%B8ndkarse.jpg",
-  "author": "Pmh at da.wikipedia",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A fresh bunch of raw watercress, thin green stems with small round dark green leaves, in a white bowl",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:4014"
   ]
  },
  "cai-thao": {
-  "file": "White Radish.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:White_Radish.jpg",
-  "author": "စာကလေး SarKaLay",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A whole fresh napa cabbage, pale green crinkled leaves with wide white ribs, beside one half cut lengthwise showing the yellow layers",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:4109"
   ]
@@ -1090,10 +1145,11 @@
   ]
  },
  "cai-xao": {
-  "file": "Bok Choy Delight (2782704581).jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Bok_Choy_Delight_(2782704581).jpg",
-  "author": "cogdogblog",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A plate of stir-fried green choy sum with thin stems and leaves, glossy with oil, topped with golden minced garlic",
+   "seed": 101
+  },
   "foods": [
    "cai-xao",
    "vdd:dish:VPF-000176",
@@ -1113,10 +1169,11 @@
   ]
  },
  "can-tay": {
-  "file": "Celery (1).jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Celery_(1).jpg",
-  "author": "Renee Comet (Photographer)",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A fresh bunch of raw celery with crisp light green ribbed stalks and leaves on a wooden board, a few cut pieces beside",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:4018"
   ]
@@ -1131,10 +1188,11 @@
   ]
  },
  "canh-chua": {
-  "file": "Canh chua Đông Hà.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Canh_chua_%C4%90%C3%B4ng_H%C3%A0.jpg",
-  "author": "Phương Huy ( thảo luận )",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Vietnamese canh chua ca: a deep bowl of clear light orange sour tamarind soup with thick catfish steaks, tomato wedges, pineapple pieces, sliced okra, bean sprouts, sliced pale green taro stem, topped with chopped rice paddy herb, fried garlic and red chili slices",
+   "seed": 42
+  },
   "foods": [
    "canh-chua-ca",
    "vdd:dish:VPF-000022",
@@ -1142,10 +1200,11 @@
   ]
  },
  "canh-ga": {
-  "file": "Buffalowingsplate.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Buffalowingsplate.jpg",
-  "author": "Alvis at English Wikipedia",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A plate of golden brown glazed chicken wings, sticky caramelized fish sauce garlic glaze, sprinkled with fried garlic and sliced chili",
+   "seed": 101
+  },
   "foods": [
    "canh-ga-chien-nuoc-mam",
    "vdd:dish:HAN-113108",
@@ -1153,10 +1212,11 @@
   ]
  },
  "canh-ga-tan": {
-  "file": "Samgye tang.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Samgye_tang.jpg",
-  "author": "Brücke-Osteuropa",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A ceramic bowl of herbal chicken soup, tender dark-skinned chicken in clear brown broth with red goji berries, red dates, lotus seeds and green mugwort leaves",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:VPF-000050",
    "vdd:dish:HAP-213054",
@@ -1167,29 +1227,32 @@
   ]
  },
  "canh-rau": {
-  "file": "Canh xương hầm cà rốt 2.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Canh_x%C6%B0%C6%A1ng_h%E1%BA%A7m_c%C3%A0_r%E1%BB%91t_2.jpg",
-  "author": "Phương Huy ( thảo luận )",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A bowl of clear soup with pork ribs, chunks of yellow potato and orange carrot, chopped scallion and cilantro on top",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:VPF-000036"
   ]
  },
  "cha-ca-la-vong": {
-  "file": "Chả cá Lã Vọng Hà Nội.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Ch%E1%BA%A3_c%C3%A1_L%C3%A3_V%E1%BB%8Dng_H%C3%A0_N%E1%BB%99i.jpg",
-  "author": "Phương Huy ( thảo luận )",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A small hot black pan with golden turmeric fried fish pieces, covered with plenty of fresh green dill and scallion, beside small bowls of white rice vermicelli, roasted peanuts and shrimp paste sauce",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:HAN-113012",
    "vdd:dish:SFF-111017"
   ]
  },
  "cha-ca-ran": {
-  "file": "Fish cakes (20241111).jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Fish_cakes_(20241111).jpg",
-  "author": "Fumikas Sagisavas",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Vietnamese fried fish cakes: flat round patties with a smooth shiny springy golden-brown surface, no breadcrumbs, one cut into thick slices showing dense smooth off-white fish paste with green dill flecks, on a plate with cucumber slices and a small bowl of chili sauce",
+   "seed": 303
+  },
   "foods": [
    "vdd:dish:VPF-000438",
    "vdd:dish:VPF-000121",
@@ -1198,10 +1261,11 @@
   ]
  },
  "chan-ga": {
-  "file": "Chicken feet 2.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Chicken_feet_2.jpg",
-  "author": "ไทย",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A plate of chicken feet, each with a short leg and four long curled toes, roasted golden brown and glossy with spicy honey glaze, sprinkled with sesame, cucumber slices beside",
+   "seed": 303
+  },
   "foods": [
    "vdd:dish:HAN-112028",
    "vdd:dish:HAN-112025",
@@ -1210,10 +1274,11 @@
   ]
  },
  "chan-gio": {
-  "file": "Raw pig's trotters.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Raw_pig%27s_trotters.jpg",
-  "author": "Fumikas Sagisavas",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A fresh raw pork hock piece, pink meat with clean pale skin, cut in thick round slices, on a white plate with a sprig of herbs",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:7032"
   ]
@@ -1228,10 +1293,11 @@
   ]
  },
  "chao-dau": {
-  "file": "Patjuk.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Patjuk.jpg",
-  "author": "wizdata",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A bowl of thick dark purple-black bean rice porridge with whole soft black beans, a spoon beside it",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:VPF-000241",
    "vdd:dish:HAN-121053",
@@ -1241,10 +1307,11 @@
   ]
  },
  "chao-ga": {
-  "file": "5837Arroz caldo Tilapia and Pancit 01.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:5837Arroz_caldo_Tilapia_and_Pancit_01.jpg",
-  "author": "Judgefloro",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A bowl of smooth thick white rice porridge, topped with a little shredded meat, chopped scallion, cilantro, golden fried shallots and ground black pepper, a white spoon beside the bowl",
+   "seed": 303
+  },
   "foods": [
    "chao-ga",
    "vdd:dish:VPF-000251",
@@ -1290,10 +1357,11 @@
   ]
  },
  "che-ba-mau": {
-  "file": "Making che at home in Hanoi, August 2003.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Making_che_at_home_in_Hanoi,_August_2003.jpg",
-  "author": "Syced",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A tall glass of Vietnamese three color dessert in layers: red beans, yellow mung bean paste, green pandan jelly strips, topped with crushed ice and white coconut milk",
+   "seed": 101
+  },
   "foods": [
    "che-ba-mau",
    "vdd:dish:VPF-000371",
@@ -1305,20 +1373,22 @@
   ]
  },
  "che-chuoi": {
-  "file": "Binignit (Philippines).jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Binignit_(Philippines).jpg",
-  "author": "Obsidian Soul",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A bowl of warm Vietnamese banana sweet soup, slices of ripe banana in creamy white coconut milk with small clear tapioca pearls, sprinkled with crushed peanuts and sesame",
+   "seed": 101
+  },
   "foods": [
    "che-chuoi",
    "vdd:ingredient:15046"
   ]
  },
  "che-do-den": {
-  "file": "Chè đậu đen nhà làm (tháng 1 năm 2018) (1).jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Ch%C3%A8_%C4%91%E1%BA%ADu_%C4%91en_nh%C3%A0_l%C3%A0m_(th%C3%A1ng_1_n%C4%83m_2018)_(1).jpg",
-  "author": "Phương Huy ( thảo luận )",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A glass of Vietnamese sweet black bean dessert, whole soft black beans in dark syrup with crushed ice and a few coconut strips, a spoon",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:SFF-121001",
    "vdd:ingredient:15048"
@@ -1347,10 +1417,11 @@
   ]
  },
  "chuoi": {
-  "file": "Banana caturra.JPG",
-  "url": "https://commons.wikimedia.org/wiki/File:Banana_caturra.JPG",
-  "author": "Deyvid Aleksandr Raffo Setti e Eloy Olindo Setti",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A small bunch of ripe yellow bananas and one half-peeled banana on a light table",
+   "seed": 101
+  },
   "foods": [
    "chuoi",
    "vdd:dish:VPF-000401",
@@ -1380,10 +1451,11 @@
   ]
  },
  "cocktail": {
-  "file": "Donza cocktail.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Donza_cocktail.jpg",
-  "author": "kjetil r",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A stemmed cocktail glass with a bright orange-pink iced cocktail, garnished with an orange slice and a mint leaf",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:14003"
   ]
@@ -1399,10 +1471,11 @@
   ]
  },
  "com-chien": {
-  "file": "Thai style peanut fried rice.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Thai_style_peanut_fried_rice.jpg",
-  "author": "Mvolz",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A plate of Vietnamese fried rice, golden fluffy grains with egg, diced sausage, small shrimp, green peas, diced carrot and chopped scallion",
+   "seed": 101
+  },
   "foods": [
    "com-chien-trung",
    "com-chien-duong-chau",
@@ -1418,29 +1491,32 @@
   ]
  },
  "com-ga": {
-  "file": "Cơm gà nướng quán Thủy Trúc đường NNL ng4th9n2022 (11).jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:C%C6%A1m_g%C3%A0_n%C6%B0%E1%BB%9Bng_qu%C3%A1n_Th%E1%BB%A7y_Tr%C3%BAc_%C4%91%C6%B0%E1%BB%9Dng_NNL_ng4th9n2022_(11).jpg",
-  "author": "Phương Huy",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A plate of golden turmeric rice with a crispy fried chicken leg quarter, cucumber slices, tomato, herbs and a small bowl of chili fish sauce",
+   "seed": 101
+  },
   "foods": [
    "com-ga-xoi-mo",
    "vdd:dish:SFF-121033"
   ]
  },
  "com-ga-hai-nam": {
-  "file": "Singpore style chicken, at restaurant in Roppongi.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Singpore_style_chicken,_at_restaurant_in_Roppongi.jpg",
-  "author": "Syced",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A plate of Hainanese chicken rice: neat slices of tender poached chicken with pale skin, a dome of fragrant rice, cucumber slices, small bowls of ginger sauce and chili sauce",
+   "seed": 101
+  },
   "foods": [
    "com-ga-hai-nam"
   ]
  },
  "com-nam": {
-  "file": "Onigiri.JPG",
-  "url": "https://commons.wikimedia.org/wiki/File:Onigiri.JPG",
-  "author": "Pcs34560",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Vietnamese pressed white rice, a compact smooth cylinder of rice cut into thick round slices on a plate, beside a small dish of brown sesame peanut salt",
+   "seed": 101
+  },
   "foods": [
    "com-nam",
    "vdd:dish:VPF-000007",
@@ -1448,10 +1524,11 @@
   ]
  },
  "com-tam": {
-  "file": "Cơm tấm SG lề đường (cơm sườn, miếng sườn nướng mật ong) ng30th7n2022 (1).jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:C%C6%A1m_t%E1%BA%A5m_SG_l%E1%BB%81_%C4%91%C6%B0%E1%BB%9Dng_(c%C6%A1m_s%C6%B0%E1%BB%9Dn,_mi%E1%BA%BFng_s%C6%B0%E1%BB%9Dn_n%C6%B0%E1%BB%9Bng_m%E1%BA%ADt_ong)_ng30th7n2022_(1).jpg",
-  "author": "Phương Huy",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A white plate with a mound of fluffy white broken rice topped with green scallion oil, one wide flat thin grilled boneless pork chop with a shiny dark caramelized lemongrass glaze cut into strips, one sunny-side-up fried egg with a runny orange yolk, cucumber slices, tomato slices and a small pile of pickled carrot and white daikon strips, a small bowl of amber fish sauce with chopped chili beside the plate",
+   "seed": 11
+  },
   "foods": [
    "com-tam-suon",
    "com-tam-suon-bi-cha",
@@ -1459,10 +1536,11 @@
   ]
  },
  "com-trang": {
-  "file": "Botan Calrose rice 1.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Botan_Calrose_rice_1.jpg",
-  "author": "Mx. Granger",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A white bowl filled with a mound of plain fluffy steamed white rice, chopsticks beside it",
+   "seed": 101
+  },
   "foods": [
    "com-trang",
    "vdd:dish:VPF-000006",
@@ -1479,10 +1557,11 @@
   ]
  },
  "cu-cai-trang": {
-  "file": "Daikon - Harbourside Market, Wellington, New Zealand - DSC09775.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Daikon_-_Harbourside_Market,_Wellington,_New_Zealand_-_DSC09775.jpg",
-  "author": "Daderot",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Fresh whole white daikon radishes with green tops on a wooden board, a few round white slices beside",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:VPF-000158",
    "vdd:dish:VPF-000066",
@@ -1513,10 +1592,11 @@
   ]
  },
  "cua-hap": {
-  "file": "Dungeness crabs (1).jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Dungeness_crabs_(1).jpg",
-  "author": "Jon Sullivan",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A whole steamed bright orange-red crab with claws on a white plate with lemon grass, lime wedges and a small dish of pepper salt",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:VPF-000076",
    "vdd:dish:VPF-000065"
@@ -1542,10 +1622,11 @@
   ]
  },
  "dau-an": {
-  "file": "Butter and Oil - NCI Visuals Online.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Butter_and_Oil_-_NCI_Visuals_Online.jpg",
-  "author": "Bill Branson (photographer)",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A clear glass bottle without label filled with golden cooking oil standing next to a small glass bowl of golden cooking oil, only these two objects",
+   "seed": 303
+  },
   "foods": [
    "dau-an",
    "vdd:dish:VPF-000487",
@@ -1583,10 +1664,11 @@
   ]
  },
  "dau-ha-lan": {
-  "file": "-365photo Giving peas a chance (28028066225).jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:-365photo_Giving_peas_a_chance_(28028066225).jpg",
-  "author": "terri_bateman",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A white bowl full of bright green fresh peas, with a few open pea pods beside it",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:3006",
    "vdd:ingredient:4031"
@@ -1707,10 +1789,11 @@
   ]
  },
  "dua": {
-  "file": "Pineapple fruit 2.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Pineapple_fruit_2.jpg",
-  "author": "Wilfredo Rodríguez (Wilfredor)",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A whole ripe golden pineapple with green crown, beside bright yellow pineapple rings and wedges on a plate",
+   "seed": 101
+  },
   "foods": [
    "dua",
    "vdd:dish:VPF-000405",
@@ -1731,20 +1814,22 @@
   ]
  },
  "dua-chuot-muoi": {
-  "file": "مخلل القثد.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:%D9%85%D8%AE%D9%84%D9%84_%D8%A7%D9%84%D9%82%D8%AB%D8%AF.jpg",
-  "author": "Unknown",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A glass jar without label full of small green pickled cucumbers with dill, a few sliced pickles on a small plate",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:11002",
    "vdd:ingredient:4118"
   ]
  },
  "dua-hau": {
-  "file": "Watermelon-3.JPG",
-  "url": "https://commons.wikimedia.org/wiki/File:Watermelon-3.JPG",
-  "author": "Beyond silence",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Juicy red watermelon triangular slices with green rind on a white plate, half watermelon behind",
+   "seed": 101
+  },
   "foods": [
    "dua-hau",
    "vdd:dish:VPF-000402",
@@ -1763,20 +1848,22 @@
   ]
  },
  "dua-qua": {
-  "file": "Fresh Coconut with Coconut Water.JPG",
-  "url": "https://commons.wikimedia.org/wiki/File:Fresh_Coconut_with_Coconut_Water.JPG",
-  "author": "Miansari66",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A mature brown coconut cracked in half showing thick white coconut flesh, some white coconut pieces on a plate",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:3001",
    "vdd:ingredient:3002"
   ]
  },
  "duong": {
-  "file": "A Bowl of Sugar 2.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:A_Bowl_of_Sugar_2.jpg",
-  "author": "Sparkveela",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A white bowl of fine white granulated sugar with a wooden spoon and a few sugar cubes beside it",
+   "seed": 101
+  },
   "foods": [
    "duong",
    "vdd:dish:VPF-000490",
@@ -1785,20 +1872,22 @@
   ]
  },
  "ech": {
-  "file": "Frog meat 01.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Frog_meat_01.jpg",
-  "author": "Anna Frodesiak",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Raw fresh frog legs, pale pink clean skinless legs neatly arranged on a white plate with ginger slices, lemongrass and chili",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:VPF-000160",
    "vdd:ingredient:7080"
   ]
  },
  "flan": {
-  "file": "Creme Caramel..JPG",
-  "url": "https://commons.wikimedia.org/wiki/File:Creme_Caramel..JPG",
-  "author": "Miansari66",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A smooth golden caramel custard flan on a small white plate, glossy dark amber caramel syrup flowing down the sides",
+   "seed": 101
+  },
   "foods": [
    "banh-flan",
    "vdd:dish:HAN-112060",
@@ -1813,10 +1902,11 @@
   ]
  },
  "ga-luoc": {
-  "file": "Whitecutchicken.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Whitecutchicken.jpg",
-  "author": "Benjwong",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A plate of Vietnamese boiled chicken chopped into pieces, smooth shiny pale yellow skin and white meat, sprinkled with very thin lime leaf shreds, a small dish of salt pepper and lime",
+   "seed": 101
+  },
   "foods": [
    "thit-ga-luoc",
    "vdd:dish:VPF-000094",
@@ -1841,10 +1931,11 @@
   ]
  },
  "ga-ran": {
-  "file": "Fried drumstick and wing chicken 1.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Fried_drumstick_and_wing_chicken_1.jpg",
-  "author": "Unknown",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A plate of golden crispy fried chicken drumsticks and wings with crunchy craggy coating, small bowl of ketchup",
+   "seed": 101
+  },
   "foods": [
    "ga-ran",
    "vdd:dish:VPF-000126",
@@ -1903,19 +1994,21 @@
   ]
  },
  "giam": {
-  "file": "Brandy Vinegar.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Brandy_Vinegar.jpg",
-  "author": "Brücke-Osteuropa",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A clear glass bottle with a cork filled with transparent rice vinegar standing next to a small white bowl of transparent vinegar, only these two objects",
+   "seed": 303
+  },
   "foods": [
    "vdd:ingredient:13034"
   ]
  },
  "gio-lua": {
-  "file": "Món ăn cúng mồng 2 Tết 2022 (chả lụa) (3).jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:M%C3%B3n_%C4%83n_c%C3%BAng_m%E1%BB%93ng_2_T%E1%BA%BFt_2022_(ch%E1%BA%A3_l%E1%BB%A5a)_(3).jpg",
-  "author": "Phương Huy",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A thick cylinder of Vietnamese steamed pork roll with very smooth fine even pale ivory-beige meat like a bologna without any spots, half wrapped in green banana leaf, with several round smooth slices in front, on a wooden board",
+   "seed": 303
+  },
   "foods": [
    "gio-lua",
    "vdd:dish:VPF-000441",
@@ -1947,10 +2040,11 @@
   ]
  },
  "goi-cuon": {
-  "file": "Gỏi Uyên Ương kiểu Hà Nội tại AELmall (1).jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:G%E1%BB%8Fi_Uy%C3%AAn_%C6%AF%C6%A1ng_ki%E1%BB%83u_H%C3%A0_N%E1%BB%99i_t%E1%BA%A1i_AELmall_(1).jpg",
-  "author": "Phương Huy ( thảo luận )",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Vietnamese goi cuon: four fresh summer rolls wrapped in translucent rice paper, pink halved shrimp clearly visible through the wrapper, with green lettuce, herbs, white rice vermicelli and a chive sticking out, on an oval plate, with a small bowl of brown peanut hoisin dipping sauce topped with crushed peanuts",
+   "seed": 42
+  },
   "foods": [
    "goi-cuon"
   ]
@@ -1967,10 +2061,11 @@
   ]
  },
  "gung": {
-  "file": "Nice ginger.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Nice_ginger.jpg",
-  "author": "ProjectManhattan",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Fresh ginger root with knobby light brown skin on a wooden board, several thin yellow slices and a small bowl of pale ginger powder",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:13002",
    "vdd:ingredient:13003"
@@ -1994,10 +2089,11 @@
   ]
  },
  "hanh-la": {
-  "file": "Spring onion whole.JPG",
-  "url": "https://commons.wikimedia.org/wiki/File:Spring_onion_whole.JPG",
-  "author": "Miansari66",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A fresh bunch of long green scallions with small white bulbs on a wooden board, a small bowl of chopped green scallion beside",
+   "seed": 101
+  },
   "foods": [
    "mo-hanh",
    "vdd:ingredient:4038"
@@ -2042,10 +2138,11 @@
   ]
  },
  "hat-de": {
-  "file": "Castañas magosto.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Casta%C3%B1as_magosto.jpg",
-  "author": "L.Miguel Bugallo Sánchez ( Lmbuga )",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A bowl of glossy brown roasted chestnuts, some with split shells showing yellow flesh",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:VPF-000456",
    "vdd:dish:HAP-221036",
@@ -2099,10 +2196,11 @@
   ]
  },
  "hat-sen": {
-  "file": "ကြာစိ.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:%E1%80%80%E1%80%BC%E1%80%AC%E1%80%85%E1%80%AD.jpg",
-  "author": "စာကလေး",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A small white bowl of cream-colored round lotus seeds, a green lotus seed pod beside it",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:3039002",
    "vdd:ingredient:4040",
@@ -2128,19 +2226,21 @@
   ]
  },
  "he": {
-  "file": "Chinese Chives กุ่ยช่าย.JPG",
-  "url": "https://commons.wikimedia.org/wiki/File:Chinese_Chives_%E0%B8%81%E0%B8%B8%E0%B9%88%E0%B8%A2%E0%B8%8A%E0%B9%88%E0%B8%B2%E0%B8%A2.JPG",
-  "author": "Seligne",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A fresh bunch of raw garlic chives, long thin flat dark green leaves tied together, on a wooden board",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:4042"
   ]
  },
  "hoa-chuoi": {
-  "file": "Flower Banana.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Flower_Banana.jpg",
-  "author": "SarKaLay",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A whole fresh banana blossom, large pointed deep purple-red bud, beside a white bowl of thin shredded pale banana blossom",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:4043"
   ]
@@ -2168,20 +2268,22 @@
   ]
  },
  "hong-xiem": {
-  "file": "Manilkara zapota 458048229.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Manilkara_zapota_458048229.jpg",
-  "author": "Stevie-Ray Cairns",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Sapodilla fruits: small oval fruits the size of an egg with thin matte light brown sandy skin like a potato, one cut in half showing smooth soft honey-brown flesh like a ripe pear with two slim shiny black flat seeds in the center, on a white plate",
+   "seed": 303
+  },
   "foods": [
    "vdd:dish:VPF-000409",
    "vdd:ingredient:5022"
   ]
  },
  "hu-tieu": {
-  "file": "Hủ tíu Nam Vang (hủ tíu tôm), quán Cầu Trắng, Kênh nước đen (1).jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:H%E1%BB%A7_t%C3%ADu_Nam_Vang_(h%E1%BB%A7_t%C3%ADu_t%C3%B4m),_qu%C3%A1n_C%E1%BA%A7u_Tr%E1%BA%AFng,_K%C3%AAnh_n%C6%B0%E1%BB%9Bc_%C4%91en_(1).jpg",
-  "author": "Phương Huy ( thảo luận )",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A bowl of Vietnamese pork noodle soup with thin clear chewy rice noodles in clear broth, topped with shrimp, slices of pork, minced pork, a quail egg, garlic chives, lettuce and fried garlic",
+   "seed": 101
+  },
   "foods": [
    "hu-tieu-nam-vang",
    "vdd:dish:VPF-000255",
@@ -2192,10 +2294,11 @@
   ]
  },
  "kem": {
-  "file": "An Ice-cream, Dec 2010.JPG",
-  "url": "https://commons.wikimedia.org/wiki/File:An_Ice-cream,_Dec_2010.JPG",
-  "author": "LunaHunting",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A white bowl with three round scoops of ice cream, vanilla, light green and purple taro, with a wafer",
+   "seed": 101
+  },
   "foods": [
    "kem",
    "vdd:dish:VPF-000344",
@@ -2233,10 +2336,11 @@
   ]
  },
  "keo": {
-  "file": "Chunguang coconut candy.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Chunguang_coconut_candy.jpg",
-  "author": "Fumikas Sagisavas",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A small bowl of individually wrapped small caramel candies in plain cream colored paper wrappers with twisted ends, a few unwrapped light brown milk candies beside",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:VPF-000339",
    "vdd:ingredient:12015",
@@ -2247,29 +2351,32 @@
   ]
  },
  "keo-bac-ha": {
-  "file": "Breathsavers-Peppermint.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Breathsavers-Peppermint.jpg",
-  "author": "Evan-Amos",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A small white bowl of round white and pale green mint candies with a sprig of fresh mint leaves",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:VPF-000338",
    "vdd:ingredient:12021"
   ]
  },
  "keo-bong": {
-  "file": "Pink and blue cotton candy sold on a shop.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Pink_and_blue_cotton_candy_sold_on_a_shop.jpg",
-  "author": "Philsacor",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A large fluffy pink cotton candy on a white paper cone, light airy spun sugar, bright background",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:SFF-122070"
   ]
  },
  "keo-lac": {
-  "file": "Sweet Snack, a cereal bar, rice krispie bar, or chikki ShanMaYae Snack.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Sweet_Snack,_a_cereal_bar,_rice_krispie_bar,_or_chikki_ShanMaYae_Snack.jpg",
-  "author": "စာကလေး SarKaLay",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Vietnamese peanut brittle, flat rectangular bars of whole roasted peanuts in glossy amber caramel with sesame seeds, stacked on a plate",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:12020"
   ]
@@ -2301,10 +2408,11 @@
   ]
  },
  "khoai-mon": {
-  "file": "Taro Root, Eddoe or Colocasia Esculenta.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Taro_Root,_Eddoe_or_Colocasia_Esculenta.jpg",
-  "author": "စာကလေး",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Whole fresh taro roots with brown hairy ringed skin on a wooden board, one cut in half showing white flesh with purple specks",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:2010",
    "vdd:ingredient:2011",
@@ -2313,10 +2421,11 @@
   ]
  },
  "khoai-tay": {
-  "file": "Boiled potatoes with fennel - preparation.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Boiled_potatoes_with_fennel_-_preparation.jpg",
-  "author": "Tangopaso",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Several whole fresh yellow potatoes on a wooden board, one cut in half showing pale yellow flesh",
+   "seed": 101
+  },
   "foods": [
    "khoai-tay",
    "vdd:ingredient:2014",
@@ -2407,10 +2516,11 @@
   ]
  },
  "lau": {
-  "file": "Sichuan-style hotpot.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Sichuan-style_hotpot.jpg",
-  "author": "Fumikas Sagisavas",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A Vietnamese hot pot, a wide metal pot of simmering light red broth with shrimp, beef slices, fish, tofu, mushrooms and tomato, plates of fresh greens and noodles around it",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:VPF-000285",
    "vdd:dish:VPF-000284",
@@ -2441,10 +2551,11 @@
   ]
  },
  "long-trang": {
-  "file": "Egg white 1.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Egg_white_1.jpg",
-  "author": "No machine-readable author provided. Edward assumed (based on copyright claims).",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A small clear glass bowl of clear raw egg white, beside clean cracked eggshell halves and a whole egg",
+   "seed": 101
+  },
   "foods": [
    "long-trang-trung",
    "vdd:ingredient:9003",
@@ -2452,10 +2563,11 @@
   ]
  },
  "luon": {
-  "file": "Yellow eels for sale in supermarkets.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Yellow_eels_for_sale_in_supermarkets.jpg",
-  "author": "Fumikas Sagisavas",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Fresh raw eel fillets cut into short round segments, smooth olive-brown skin and pale pink-white flesh, neatly arranged on a white plate with sliced turmeric root, lemongrass and red chili",
+   "seed": 404
+  },
   "foods": [
    "vdd:ingredient:8038"
   ]
@@ -2480,10 +2592,11 @@
   ]
  },
  "mang": {
-  "file": "Boldhamii Shoots Sliced.PNG",
-  "url": "https://commons.wikimedia.org/wiki/File:Boldhamii_Shoots_Sliced.PNG",
-  "author": "Pdeitiker at English Wikipedia",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Fresh bamboo shoots, cone-shaped with layered brown husks, one peeled and cut in half showing ivory layered inside, on a wooden board",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:4050",
    "vdd:ingredient:4051",
@@ -2491,10 +2604,11 @@
   ]
  },
  "mang-cau": {
-  "file": "HOG Annona muricata 2.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:HOG_Annona_muricata_2.jpg",
-  "author": "Sarang",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A whole green soursop fruit with soft curved spines, beside a half cut open showing white fibrous juicy pulp with black seeds",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:5025"
   ]
@@ -2520,10 +2634,11 @@
   ]
  },
  "mat-ong": {
-  "file": "Pancakes with honey.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Pancakes_with_honey.jpg",
-  "author": "Albina Çekrezi",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A glass jar without label filled with golden honey, a wooden honey dipper dripping honey, bright light",
+   "seed": 101
+  },
   "foods": [
    "mat-ong",
    "vdd:dish:VPF-000494",
@@ -2531,19 +2646,21 @@
   ]
  },
  "matcha-latte": {
-  "file": "Secangkir Matcha.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Secangkir_Matcha.jpg",
-  "author": "Ernawati22",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A clear glass of iced matcha latte with a layer of white milk below and bright green matcha on top, ice cubes, small bowl of matcha powder beside",
+   "seed": 101
+  },
   "foods": [
    "matcha-latte"
   ]
  },
  "mayonnaise": {
-  "file": "Bingham mayo.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Bingham_mayo.jpg",
-  "author": "Marcusyoder at English Wikipedia",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A small white bowl of thick creamy pale yellow mayonnaise with a swirl on the surface, a spoon beside",
+   "seed": 101
+  },
   "foods": [
    "mayonnaise",
    "vdd:dish:VPF-000497",
@@ -2551,19 +2668,21 @@
   ]
  },
  "me": {
-  "file": "Tamarind fruktbaljor.JPG",
-  "url": "https://commons.wikimedia.org/wiki/File:Tamarind_fruktbaljor.JPG",
-  "author": "David Veisland",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Fresh brown tamarind pods, curved long bumpy pods, a few cracked open showing sticky dark brown pulp, on a small plate",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:4065"
   ]
  },
  "mi-goi": {
-  "file": "Typical instant noodles.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Typical_instant_noodles.jpg",
-  "author": "Ninosan",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A bowl of instant noodles, wavy yellow curly noodles in light orange broth, topped with half a boiled egg, chopped scallion and a few greens",
+   "seed": 101
+  },
   "foods": [
    "mi-goi",
    "mi-goi-trung",
@@ -2574,10 +2693,11 @@
   ]
  },
  "mi-quang": {
-  "file": "Mì Quảng chay, tháng 9 năm 2018 (1).jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:M%C3%AC_Qu%E1%BA%A3ng_chay,_th%C3%A1ng_9_n%C4%83m_2018_(1).jpg",
-  "author": "Phương Huy ( thảo luận )",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A shallow bowl of Vietnamese Mi Quang: wide flat yellow turmeric rice noodles with only a little broth, topped with shrimp, pork slices, half a boiled egg, crushed peanuts, fresh herbs and a piece of toasted sesame rice cracker",
+   "seed": 101
+  },
   "foods": [
    "mi-quang",
    "vdd:dish:VPF-000261",
@@ -2585,19 +2705,21 @@
   ]
  },
  "mi-soi": {
-  "file": "9296Baliuag and Pulilan Bulacan Effects of Typhoon Vamco 03.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:9296Baliuag_and_Pulilan_Bulacan_Effects_of_Typhoon_Vamco_03.jpg",
-  "author": "Judgefloro",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Dry uncooked yellow wheat noodles, neat round nests of thin dried noodles on a wooden board",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:1022"
   ]
  },
  "mi-tron": {
-  "file": "INDOMIE AND EGG.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:INDOMIE_AND_EGG.jpg",
-  "author": "Myelnafaty10",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A bowl of dry mixed noodles, yellow wavy noodles in glossy brown sauce with slices of beef, fried egg, bean sprouts, herbs and crushed peanuts",
+   "seed": 101
+  },
   "foods": [
    "mi-tron",
    "vdd:dish:HAP-213055",
@@ -2605,10 +2727,11 @@
   ]
  },
  "mi-van-than": {
-  "file": "Sanma-wonton-men by Gyokusentei.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Sanma-wonton-men_by_Gyokusentei.jpg",
-  "author": "妖精書士",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A bowl of wonton noodle soup, thin yellow egg noodles in clear broth with plump wontons with thin wrinkled skin, slices of red roast pork, half a boiled egg, green choy sum and scallion",
+   "seed": 101
+  },
   "foods": [
    "mi-hoanh-thanh",
    "vdd:dish:VPF-000266",
@@ -2621,10 +2744,11 @@
   ]
  },
  "mi-xao": {
-  "file": "Stir Fried Duck Udon - CK Bistro.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Stir_Fried_Duck_Udon_-_CK_Bistro.jpg",
-  "author": "Andy Li",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A plate of stir-fried yellow noodles with slices of beef, green choy sum, carrot, onion and bell pepper, glossy",
+   "seed": 101
+  },
   "foods": [
    "mi-xao-bo",
    "vdd:dish:VPF-000268",
@@ -2633,10 +2757,11 @@
   ]
  },
  "mi-y": {
-  "file": "Haitian spaghetti.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Haitian_spaghetti.jpg",
-  "author": "Valereee",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A plate of spaghetti with rich red tomato minced beef sauce, grated parmesan and a basil leaf on top",
+   "seed": 101
+  },
   "foods": [
    "mi-y-bo-bam",
    "vdd:dish:VPF-000263",
@@ -2644,19 +2769,21 @@
   ]
  },
  "mien-dong": {
-  "file": "Sweet potato flat noodles.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Sweet_potato_flat_noodles.jpg",
-  "author": "Fumikas Sagisavas",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Dry uncooked glass noodles, bundles of very thin translucent greyish strands tied neatly, on a wooden board",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:2015"
   ]
  },
  "mit": {
-  "file": "कटहर.jpeg",
-  "url": "https://commons.wikimedia.org/wiki/File:%E0%A4%95%E0%A4%9F%E0%A4%B9%E0%A4%B0.jpeg",
-  "author": "Unknown",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Bright golden yellow ripe jackfruit bulbs in a white bowl, a cut section of jackfruit with green spiky skin beside",
+   "seed": 101
+  },
   "foods": [
    "mit",
    "vdd:dish:VPF-000412",
@@ -2684,48 +2811,53 @@
   ]
  },
  "moc-nhi": {
-  "file": "Mu Err Pilz.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Mu_Err_Pilz.jpg",
-  "author": "Andreas König, Andy king50",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Dried black wood ear mushrooms, thin wrinkled dark brown-black curled pieces, in a white bowl and scattered on a wooden board",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:4125"
   ]
  },
  "mu-tat": {
-  "file": "Mustard.JPG",
-  "url": "https://commons.wikimedia.org/wiki/File:Mustard.JPG",
-  "author": "fuji01",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A small white bowl of smooth bright yellow mustard with a small spoon, a few mustard seeds beside",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:VPF-000495",
    "vdd:ingredient:13044"
   ]
  },
  "muc": {
-  "file": "FZ Pacific squid at Asian supermarket in New Jersey.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:FZ_Pacific_squid_at_Asian_supermarket_in_New_Jersey.jpg",
-  "author": "Tomwsulcer",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Fresh raw whole squid with white bodies, light purple speckles and tentacles, on a white plate with lemon slices",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:8040"
   ]
  },
  "muc-kho": {
-  "file": "SZ 深圳 Shenzhen 龍華 Longhua 中梅路 Zhongmei Road 民塘路 Mintang Road 萊蒙 水榭春天花園 Top Spring Fashion Walk ShuiXie mall 沃爾瑪超市 Walmart Supermarket food 魷魚乾 May 2024 R12S 01.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:SZ_%E6%B7%B1%E5%9C%B3_Shenzhen_%E9%BE%8D%E8%8F%AF_Longhua_%E4%B8%AD%E6%A2%85%E8%B7%AF_Zhongmei_Road_%E6%B0%91%E5%A1%98%E8%B7%AF_Mintang_Road_%E8%90%8A%E8%92%99_%E6%B0%B4%E6%A6%AD%E6%98%A5%E5%A4%A9%E8%8A%B1%E5%9C%92_Top_Spring_Fashion_Walk_ShuiXie_mall_%E6%B2%83%E7%88%BE%E7%91%AA%E8%B6%85%E5%B8%82_Walmart_Supermarket_food_%E9%AD%B7%E9%AD%9A%E4%B9%BE_May_2024_R12S_01.jpg",
-  "author": "TANNMY NAISZE Wanguo",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Flat dried whole squid, thin light brown translucent dried bodies with tentacles, grilled with light char, some torn into fine shreds, with a small dish of red chili sauce",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:VPF-000446",
    "vdd:ingredient:8039"
   ]
  },
  "muc-xao": {
-  "file": "Breaded-squid.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Breaded-squid.jpg",
-  "author": "Tmatyas at English Wikipedia",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A plate of stir-fried white squid rings and scored pieces with celery, pineapple chunks, tomato, onion and bell pepper, glossy",
+   "seed": 101
+  },
   "foods": [
    "muc-xao",
    "vdd:dish:VPF-000168",
@@ -2777,19 +2909,21 @@
   ]
  },
  "nam-kim-cham": {
-  "file": "0972Cuisine of Baliuag Bulacan Province 07.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:0972Cuisine_of_Baliuag_Bulacan_Province_07.jpg",
-  "author": "Judgefloro",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A fresh bunch of raw enoki mushrooms, many long thin white stems with tiny round caps, on a wooden board",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:4133"
   ]
  },
  "nam-mo": {
-  "file": "Zucht-Champignon-1.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Zucht-Champignon-1.jpg",
-  "author": "Albin Schmalfuß, file cropped and uploaded by Francisco Welter-Schultes",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Fresh whole white button mushrooms with round smooth caps in a small bowl, two cut in half showing the inside",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:4128",
    "vdd:ingredient:4130"
@@ -2805,10 +2939,11 @@
   ]
  },
  "nem-chua": {
-  "file": "Lao cuisine laoham.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Lao_cuisine_laoham.jpg",
-  "author": "Picklish at English Wikipedia",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Vietnamese cured pork bites: small smooth glossy bright pink cubes of fine-ground fermented pork like pink ham, each cube with one thin garlic slice and one red chili slice on top, arranged on a white plate lined with a green banana leaf",
+   "seed": 404
+  },
   "foods": [
    "nem-chua",
    "vdd:dish:VPF-000444",
@@ -2817,10 +2952,11 @@
   ]
  },
  "nem-nuong": {
-  "file": "Nem Nuong 2018-07-29.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Nem_Nuong_2018-07-29.jpg",
-  "author": "Index Librorum Permissorum",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Grilled Vietnamese pork skewers, long minced pork sausages with caramelized char around lemongrass sticks, on a plate with rice paper, lettuce, herbs and a bowl of peanut dipping sauce",
+   "seed": 101
+  },
   "foods": [
    "nem-nuong-cuon",
    "vdd:dish:VPF-000208",
@@ -2845,10 +2981,11 @@
   ]
  },
  "ngao-hap": {
-  "file": "Baked clams with champagne sauce and pancetta.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Baked_clams_with_champagne_sauce_and_pancetta.jpg",
-  "author": "Jon Sullivan",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A bowl of steamed open white clams in light broth with lemongrass, sliced red chili and green herbs",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:HAP-213046",
    "vdd:dish:SFF-213071",
@@ -2866,10 +3003,11 @@
   ]
  },
  "ngo-hat": {
-  "file": "Corn grains.JPG",
-  "url": "https://commons.wikimedia.org/wiki/File:Corn_grains.JPG",
-  "author": "Miansari66",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A white bowl full of dry golden yellow corn kernels, a dried corn cob beside it",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:1008"
   ]
@@ -2901,10 +3039,11 @@
   ]
  },
  "ngu-vi-huong": {
-  "file": "Five spice powder.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Five_spice_powder.jpg",
-  "author": "w:en:User:Leadehua",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A small white bowl of brown five-spice powder surrounded by whole star anise, cinnamon sticks, cloves and fennel seeds",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:13030"
   ]
@@ -2933,20 +3072,22 @@
   ]
  },
  "nhong": {
-  "file": "Roasted Bombyx mori silkworm pupae.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Roasted_Bombyx_mori_silkworm_pupae.jpg",
-  "author": "Bondarev.gal",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A plate of small golden brown roasted silkworm pupae, oval segmented little grains, stir-fried with thin shreds of green lime leaves and fried shallots",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:VPF-000149",
    "vdd:ingredient:7081"
   ]
  },
  "nom": {
-  "file": "Papaya Salad 2018-05-23 (1).jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Papaya_Salad_2018-05-23_(1).jpg",
-  "author": "Index Librorum Permissorum",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A plate of Vietnamese green papaya salad, fine pale green papaya and carrot shreds with thin strips of dark dried beef, crushed peanuts, fresh herbs and sliced chili",
+   "seed": 101
+  },
   "foods": [
    "goi-du-du",
    "vdd:dish:VPF-000204",
@@ -2982,28 +3123,31 @@
   ]
  },
  "nuoc-chanh": {
-  "file": "Lemonade mason jar.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Lemonade_mason_jar.jpg",
-  "author": "Corn cheese",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A tall clear glass of iced lemonade with lime slices and ice cubes, fresh limes and mint beside it",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:VPF-000465"
   ]
  },
  "nuoc-da": {
-  "file": "Ice cubes on water.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Ice_cubes_on_water.jpg",
-  "author": "Cleiton Andrade Andrade from Alfenas, Brasil",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A clear glass filled with many clean transparent ice cubes, water droplets on the glass, a few ice cubes on the table",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:14057"
   ]
  },
  "nuoc-dua": {
-  "file": "Drinking coconut.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Drinking_coconut.jpg",
-  "author": "Dtfman",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A fresh young green coconut with the top cut open and a straw in it, beside a clear glass of clear coconut water with ice",
+   "seed": 101
+  },
   "foods": [
    "nuoc-dua",
    "vdd:dish:VPF-000466",
@@ -3020,10 +3164,11 @@
   ]
  },
  "nuoc-ep-dua": {
-  "file": "Pineapple juice mixed with pear-lemon-chia seeds-2860722.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Pineapple_juice_mixed_with_pear-lemon-chia_seeds-2860722.jpg",
-  "author": "public domain",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A tall clear glass of bright yellow pineapple juice with ice, a wedge of pineapple on the rim",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:HAP-221012",
    "vdd:ingredient:11013"
@@ -3040,47 +3185,52 @@
   ]
  },
  "nuoc-ep-luu": {
-  "file": "Pomegranate Juice Fresh.JPG",
-  "url": "https://commons.wikimedia.org/wiki/File:Pomegranate_Juice_Fresh.JPG",
-  "author": "Miansari66",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A tall clear glass of deep ruby red pomegranate juice, a half pomegranate with red seeds beside",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:SFF-221011"
   ]
  },
  "nuoc-ep-oi": {
-  "file": "Freshippo fresh pressed guava mixed juice.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Freshippo_fresh_pressed_guava_mixed_juice.jpg",
-  "author": "Fumikas Sagisavas",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A tall clear glass of pale pink-green guava juice, a cut guava with pink flesh beside",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:VPF-000467",
    "vdd:dish:HAN-122023"
   ]
  },
  "nuoc-ep-tao": {
-  "file": "Apple juice 3.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Apple_juice_3.jpg",
-  "author": "Bruno Glätsch",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A tall clear glass of clear golden apple juice, a red apple and apple slices beside",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:VPF-000480"
   ]
  },
  "nuoc-khoang": {
-  "file": "Water Bottles Image.png",
-  "url": "https://commons.wikimedia.org/wiki/File:Water_Bottles_Image.png",
-  "author": "Thad Zajdowicz",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A clear plastic water bottle without label full of clean water standing next to a clear glass of water, only these two objects",
+   "seed": 404
+  },
   "foods": [
    "vdd:ingredient:14008"
   ]
  },
  "nuoc-mam": {
-  "file": "Red Boat fish sauce.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Red_Boat_fish_sauce.jpg",
-  "author": "Valereee",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A clear glass bottle without label filled with transparent amber-brown fish sauce standing next to a small white bowl of the same clear amber liquid, only these two objects",
+   "seed": 404
+  },
   "foods": [
    "nuoc-mam",
    "vdd:dish:VPF-000496",
@@ -3092,29 +3242,32 @@
   ]
  },
  "nuoc-mam-pha": {
-  "file": "Nước mắm ớt tại BigC Phú Thạnh ngày 24-7-2016.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:N%C6%B0%E1%BB%9Bc_m%E1%BA%AFm_%E1%BB%9Bt_t%E1%BA%A1i_BigC_Ph%C3%BA_Th%E1%BA%A1nh_ng%C3%A0y_24-7-2016.jpg",
-  "author": "Phương Huy ( thảo luận )",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A small white bowl of light amber sweet and sour dipping fish sauce with floating minced garlic, chopped red chili and a few thin carrot strips, a lime wedge beside",
+   "seed": 101
+  },
   "foods": [
    "nuoc-mam-pha"
   ]
  },
  "nuoc-tang-luc": {
-  "file": "RED BULL.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:RED_BULL.jpg",
-  "author": "LYONARTIE FERRA BAYANG",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A plain silver blue aluminium drink can without any label or text, beside a glass of golden sparkling energy drink with ice",
+   "seed": 101
+  },
   "foods": [
    "nuoc-tang-luc",
    "vdd:dish:VPF-000484"
   ]
  },
  "nuoc-tuong": {
-  "file": "HK TKO 寶琳 Po Lam MCP 新都城中心 Metro City Plaza One mall shop 吉野家 Yoshinoya Restaurant soy sauce January 2024 R12S 02.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:HK_TKO_%E5%AF%B6%E7%90%B3_Po_Lam_MCP_%E6%96%B0%E9%83%BD%E5%9F%8E%E4%B8%AD%E5%BF%83_Metro_City_Plaza_One_mall_shop_%E5%90%89%E9%87%8E%E5%AE%B6_Yoshinoya_Restaurant_soy_sauce_January_2024_R12S_02.jpg",
-  "author": "Poonumia Liurellb",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A small white bowl of dark brown soy sauce, a clear glass bottle without label of dark soy sauce behind, a few soybeans",
+   "seed": 101
+  },
   "foods": [
    "nuoc-tuong",
    "vdd:dish:VPF-000500",
@@ -3132,10 +3285,11 @@
   ]
  },
  "oc-luoc": {
-  "file": "A plate of cooked river snails.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:A_plate_of_cooked_river_snails.jpg",
-  "author": "User:Albeiror24",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A bowl of steamed freshwater snails with round dark spiral shells, with lemongrass and lime leaves, a small bowl of ginger chili fish sauce beside",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:VPF-000083",
    "vdd:dish:VPF-000082",
@@ -3162,19 +3316,21 @@
   ]
  },
  "ot": {
-  "file": "Red Chili Pepper.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Red_Chili_Pepper.jpg",
-  "author": "Psychonaught",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Fresh shiny red chili peppers with green stems in a small white bowl, a few on the table",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:13039"
   ]
  },
  "ot-bot": {
-  "file": "604Cuisine foods of Bulacan 19.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:604Cuisine_foods_of_Bulacan_19.jpg",
-  "author": "Judgefloro",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A small white bowl of bright red dried chili flakes and powder, a few whole dried red chilies beside",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:13008"
   ]
@@ -3208,10 +3364,11 @@
   ]
  },
  "pate": {
-  "file": "Camp pat.JPG",
-  "url": "https://commons.wikimedia.org/wiki/File:Camp_pat.JPG",
-  "author": "Julien Bertrand",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A small rectangular white ceramic terrine dish filled with smooth brown liver pate, one spoonful scooped out, next to it two thin toast slices spread with the brown pate",
+   "seed": 404
+  },
   "foods": [
    "pate",
    "vdd:dish:VPF-000433",
@@ -3219,10 +3376,11 @@
   ]
  },
  "pho-bo": {
-  "file": "Typicalbeefpho.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Typicalbeefpho.jpg",
-  "author": "Dagobert29 at English Wikibooks",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A large bowl of beef noodle soup seen from above at an angle: clear light brown broth, wide flat ribbon white rice noodles like linguine, covered by many paper-thin wavy slices of beef, some rare and pink at the edges, some cooked brown brisket slices with a thin strip of fat, thin rings of white onion, lots of chopped green scallion and cilantro. Beside the bowl a small plate with lime wedges, Thai basil and sliced red chili",
+   "seed": 7
+  },
   "foods": [
    "pho-bo",
    "pho-tai-nam-gau",
@@ -3255,10 +3413,11 @@
   ]
  },
  "pho-ga": {
-  "file": "Pho with chicken, Solln.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Pho_with_chicken,_Solln.jpg",
-  "author": "Gerda Arendt",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A bowl of Vietnamese chicken noodle soup, flat white rice noodles in clear light golden broth, topped with neat slices of boiled chicken with yellow skin, scallion, cilantro and thin lime leaf shreds",
+   "seed": 101
+  },
   "foods": [
    "pho-ga",
    "vdd:dish:VPF-000278",
@@ -3271,19 +3430,21 @@
   ]
  },
  "pho-mai": {
-  "file": "SZ 深圳 Shenzhen 南山 Nanshan 益田假日廣場 Yitian Holiday Plaza 商場 mall Ole's Supermarket cheese February 2024 R12S 03.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:SZ_%E6%B7%B1%E5%9C%B3_Shenzhen_%E5%8D%97%E5%B1%B1_Nanshan_%E7%9B%8A%E7%94%B0%E5%81%87%E6%97%A5%E5%BB%A3%E5%A0%B4_Yitian_Holiday_Plaza_%E5%95%86%E5%A0%B4_mall_Ole%27s_Supermarket_cheese_February_2024_R12S_03.jpg",
-  "author": "YEING Luwem Hai Wangs",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A wedge of yellow cheese with holes and several slices and cubes on a wooden board",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:10009"
   ]
  },
  "pho-mai-que": {
-  "file": "Mozzarella 394 (cropped).jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Mozzarella_394_(cropped).jpg",
-  "author": "Alvis at English Wikibooks",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Golden crispy breaded fried cheese sticks on a plate, one pulled apart with melted stretchy white cheese, a small bowl of chili sauce",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:HAP-223007",
    "vdd:dish:SFF-123024",
@@ -3307,10 +3468,11 @@
   ]
  },
  "protein-bar": {
-  "file": "Clif Chocolate Mint Builder's Bar.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Clif_Chocolate_Mint_Builder%27s_Bar.jpg",
-  "author": "Mx. Granger",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Two chocolate-coated protein bars without wrapper on a small plate, one cut in half showing a dense nutty inside, a few almonds and oats beside",
+   "seed": 101
+  },
   "foods": [
    "protein-bar"
   ]
@@ -3325,10 +3487,11 @@
   ]
  },
  "quay": {
-  "file": "Youtiao.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Youtiao.jpg",
-  "author": "Popo le Chien",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Golden brown crispy fried dough sticks, long puffy twin sticks joined in pairs, on a plate",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:HAP-223032",
    "vdd:dish:HAP-213052",
@@ -3438,10 +3601,11 @@
   ]
  },
  "rau-muong-xao": {
-  "file": "Stir Fried Morning Glory with Salted Bean Curd Sauce in Chilli - Good Friends 2023-09-06.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Stir_Fried_Morning_Glory_with_Salted_Bean_Curd_Sauce_in_Chilli_-_Good_Friends_2023-09-06.jpg",
-  "author": "Andy Li",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A plate piled with stir-fried morning glory, Ipomoea aquatica: a loose tangle of many very thin long hollow green stems, as thin as drinking straws and pencils, with small narrow pointed arrow-shaped leaves, wilted and glossy with garlic oil, scattered with minced golden garlic, home-style Vietnamese dish",
+   "seed": 7
+  },
   "foods": [
    "rau-muong-xao-toi",
    "vdd:dish:VPF-000179",
@@ -3461,28 +3625,31 @@
   ]
  },
  "rieng": {
-  "file": "Galangal ready for preparation.png",
-  "url": "https://commons.wikimedia.org/wiki/File:Galangal_ready_for_preparation.png",
-  "author": "Piano non troppo ( talk )",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Fresh galangal root, pale ivory-pink smooth skin with thin dark rings and pink shoots, several round slices beside, on a wooden board",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:13009"
   ]
  },
  "rong-bien": {
-  "file": "SZ 深圳 Shenzhen 寶安區 BaoAn YangTaiShan Road n 官田二路 GuanTian 2nd Road SPACE Supermarket food 紫菜 Edible seaweed September 2026 N13P 01.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:SZ_%E6%B7%B1%E5%9C%B3_Shenzhen_%E5%AF%B6%E5%AE%89%E5%8D%80_BaoAn_YangTaiShan_Road_n_%E5%AE%98%E7%94%B0%E4%BA%8C%E8%B7%AF_GuanTian_2nd_Road_SPACE_Supermarket_food_%E7%B4%AB%E8%8F%9C_Edible_seaweed_September_2026_N13P_01.jpg",
-  "author": "Ben 388 dSing HongZ",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Sheets of dark green dried seaweed nori stacked on a plate, a small bowl of soaked green seaweed beside",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:4139"
   ]
  },
  "ruoc": {
-  "file": "Pork floss (20240122).jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Pork_floss_(20240122).jpg",
-  "author": "Fumikas Sagisavas",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A white bowl of fluffy light golden brown pork floss, fine dry cotton-like shredded meat fibers",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:7074",
    "vdd:ingredient:8058",
@@ -3500,10 +3667,11 @@
   ]
  },
  "san": {
-  "file": "Cassava in a bin.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Cassava_in_a_bin.jpg",
-  "author": "Jeffery Martin",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Pieces of boiled cassava, thick white starchy chunks slightly split open and soft, on a plate with a small dish of sesame salt, a raw brown cassava root behind",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:VPF-000450",
    "vdd:dish:HAP-221016",
@@ -3513,10 +3681,11 @@
   ]
  },
  "sau-rieng": {
-  "file": "Durian fruit opened PJ DSC 0802.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Durian_fruit_opened_PJ_DSC_0802.jpg",
-  "author": "Kembangraps",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Ripe durian with creamy golden yellow flesh pods in an opened green spiky husk, one pod on a plate",
+   "seed": 101
+  },
   "foods": [
    "sau-rieng",
    "vdd:dish:VPF-000421",
@@ -3536,20 +3705,22 @@
   ]
  },
  "sinh-to-bo": {
-  "file": "Sinh tố bơ.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Sinh_t%E1%BB%91_b%C6%A1.jpg",
-  "author": "Hoangkid ( thảo luận )",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A tall clear glass of thick creamy pale green avocado smoothie with a straw, half an avocado beside",
+   "seed": 101
+  },
   "foods": [
    "sinh-to-bo",
    "vdd:dish:VPF-000470"
   ]
  },
  "sinh-to-xoai": {
-  "file": "Rubicon mango drink.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Rubicon_mango_drink.jpg",
-  "author": "Mx. Granger",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A tall clear glass of thick creamy bright orange-yellow mango smoothie with a straw, mango slices beside",
+   "seed": 101
+  },
   "foods": [
    "sinh-to-xoai",
    "vdd:dish:VPF-000476"
@@ -3566,10 +3737,11 @@
   ]
  },
  "so-nuong": {
-  "file": "Opened scallop shell.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Opened_scallop_shell.jpg",
-  "author": "YuryKirienko",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A plate of round chubby cockle clams with thick white shells deeply ribbed like a fan, opened, each with orange-red meat topped with green scallion oil and crushed peanuts",
+   "seed": 505
+  },
   "foods": [
    "vdd:dish:VPF-000106",
    "vdd:dish:HAP-211097",
@@ -3598,10 +3770,11 @@
   ]
  },
  "su-su": {
-  "file": "Chayote sold in supermarkets.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Chayote_sold_in_supermarkets.jpg",
-  "author": "Fumikas Sagisavas",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Fresh pale green chayote squash, pear-shaped with shallow wrinkles, one cut in half, on a wooden board",
+   "seed": 101
+  },
   "foods": [
    "su-su-luoc",
    "vdd:ingredient:4098",
@@ -3609,10 +3782,11 @@
   ]
  },
  "sua": {
-  "file": "Two Glasses of Milk (52633675771).jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Two_Glasses_of_Milk_(52633675771).jpg",
-  "author": "Alabama Extension",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A clear glass of fresh white milk and a small glass milk jug on a light table",
+   "seed": 101
+  },
   "foods": [
    "sua-tuoi-co-duong",
    "sua-tuoi-khong-duong",
@@ -3627,10 +3801,11 @@
   ]
  },
  "sua-chua": {
-  "file": "Plain Yogurt.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Plain_Yogurt.jpg",
-  "author": "Alabama Extension",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A small glass jar of thick smooth white yogurt with a spoon, creamy surface, bright light",
+   "seed": 101
+  },
   "foods": [
    "sua-chua",
    "sua-chua-khong-duong",
@@ -3651,10 +3826,11 @@
   ]
  },
  "sua-chua-uong": {
-  "file": "Yakult Indonesia.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Yakult_Indonesia.jpg",
-  "author": "Suseno",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A clear glass of pale creamy white drinking yogurt with a straw and a small plain white bottle without label beside it",
+   "seed": 101
+  },
   "foods": [
    "sua-chua-uong",
    "vdd:dish:VPF-000388",
@@ -3663,10 +3839,11 @@
   ]
  },
  "sua-dac": {
-  "file": "Homemade condensed milk.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Homemade_condensed_milk.jpg",
-  "author": "Krassotkin",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A small white bowl full of thick glossy cream-colored condensed milk with a smooth swirl on the surface, a small spoon resting in the bowl, a plain open metal tin without label behind",
+   "seed": 505
+  },
   "foods": [
    "sua-dac",
    "vdd:dish:VPF-000391",
@@ -3675,10 +3852,11 @@
   ]
  },
  "sua-dau-nanh": {
-  "file": "Soy milk bottles.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Soy_milk_bottles.jpg",
-  "author": "Love Krittaya",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A clear glass of creamy off-white soy milk, a small bowl of dry yellow soybeans beside",
+   "seed": 101
+  },
   "foods": [
    "sua-dau-nanh",
    "vdd:dish:VPF-000390",
@@ -3686,19 +3864,21 @@
   ]
  },
  "sua-hanh-nhan": {
-  "file": "LATTE DI MANDORLA CL. 25.JPG",
-  "url": "https://commons.wikimedia.org/wiki/File:LATTE_DI_MANDORLA_CL._25.JPG",
-  "author": "Fugali",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A clear glass of white almond milk, a small bowl of whole brown almonds beside",
+   "seed": 101
+  },
   "foods": [
    "sua-hanh-nhan"
   ]
  },
  "sua-milo": {
-  "file": "Milo 01.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Milo_01.jpg",
-  "author": "One Salient Oversight at en.wikipedia",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A clear glass of cold light brown chocolate malt milk with ice cubes, a small bowl of brown cocoa malt powder beside",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:VPF-000392",
    "vdd:ingredient:10048"
@@ -3725,19 +3905,21 @@
   ]
  },
  "suon-xao": {
-  "file": "Viet Korner @ Springwood Place, Gawler East 20250731-130328.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Viet_Korner_@_Springwood_Place,_Gawler_East_20250731-130328.jpg",
-  "author": "RegionVisitor90",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A plate of sweet and sour pork ribs, small glossy red-brown glazed ribs sprinkled with sesame seeds and scallion",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:VPF-000181"
   ]
  },
  "sup-cua": {
-  "file": "Eggtongsui.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Eggtongsui.jpg",
-  "author": "Benjwong",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A small white bowl of thick translucent golden egg drop soup, silky ribbons of beaten egg white, shredded crab meat, corn kernels and small mushroom pieces mixed in the thick glossy soup, one peeled quail egg and cilantro on top, no noodles",
+   "seed": 505
+  },
   "foods": [
    "sup-cua",
    "vdd:dish:VPF-000254",
@@ -3800,10 +3982,11 @@
   ]
  },
  "tao-pho": {
-  "file": "豆腐花1.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:%E8%B1%86%E8%85%90%E8%8A%B11.jpg",
-  "author": "Okstartnow",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A bowl of silky soft white tofu pudding in thin smooth curved slices in light clear ginger syrup, a few white jasmine flowers",
+   "seed": 101
+  },
   "foods": [
    "tao-pho",
    "vdd:dish:VPF-000373",
@@ -3839,10 +4022,11 @@
   ]
  },
  "thia-la": {
-  "file": "Anethumgraveolens.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Anethumgraveolens.jpg",
-  "author": "No machine-readable author provided. Megb assumed (based on copyright claims).",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A fresh bunch of raw dill with fine feathery green fronds on a wooden board",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:4101"
   ]
@@ -3884,10 +4068,11 @@
   ]
  },
  "thit-ga-song": {
-  "file": "Whole Chicken.JPG",
-  "url": "https://commons.wikimedia.org/wiki/File:Whole_Chicken.JPG",
-  "author": "Miansari66",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Fresh raw chicken pieces, pink raw breast fillet, drumstick and wing neatly arranged on a white plate with rosemary",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:7013",
    "vdd:ingredient:7014",
@@ -3897,10 +4082,11 @@
   ]
  },
  "thit-heo-luoc": {
-  "file": "2015년 11월 강원도 동해시 마당쇠보쌈 20151108 DSC04851.JPG",
-  "url": "https://commons.wikimedia.org/wiki/File:2015%EB%85%84_11%EC%9B%94_%EA%B0%95%EC%9B%90%EB%8F%84_%EB%8F%99%ED%95%B4%EC%8B%9C_%EB%A7%88%EB%8B%B9%EC%87%A0%EB%B3%B4%EC%8C%88_20151108_DSC04851.JPG",
-  "author": "Kwangmo",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A plate of thin neat slices of Vietnamese boiled pork belly, pale meat with white fat layers and skin, with herbs, cucumber and a small bowl of fish sauce",
+   "seed": 101
+  },
   "foods": [
    "thit-heo-nac",
    "thit-ba-chi",
@@ -3930,20 +4116,22 @@
   ]
  },
  "thit-hop": {
-  "file": "9016Foods of Bulacan 06.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:9016Foods_of_Bulacan_06.jpg",
-  "author": "Judgefloro",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A block of pink canned luncheon meat on a small wooden board with several rectangular slices cut, open plain metal tin without label behind",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:VPF-000435",
    "vdd:ingredient:11019"
   ]
  },
  "thit-kho": {
-  "file": "Humba (Philippines) 05.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Humba_(Philippines)_05.jpg",
-  "author": "Obsidian Soul",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Vietnamese thit kho trung: a clay pot of large cubes of pork belly with glossy layers of fat and meat, braised in shiny amber caramel coconut sauce, with whole peeled boiled eggs stained light brown, sliced red chili on top",
+   "seed": 42
+  },
   "foods": [
    "thit-kho-trung",
    "vdd:dish:VPF-000061",
@@ -3954,10 +4142,11 @@
   ]
  },
  "thit-quay": {
-  "file": "Crispy Pork - Good Friends 2023-09-06.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Crispy_Pork_-_Good_Friends_2023-09-06.jpg",
-  "author": "Andy Li",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A plate of Vietnamese crispy roast pork belly cut into pieces, golden crackling blistered skin, layers of juicy meat and fat, a small bowl of dipping sauce",
+   "seed": 101
+  },
   "foods": [
    "heo-quay",
    "vdd:dish:VPF-000150",
@@ -3980,19 +4169,21 @@
   ]
  },
  "tia-to": {
-  "file": "Perilla frutescens var. crispa.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Perilla_frutescens_var._crispa.jpg",
-  "author": "Stickpen",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Large flat round shiso perilla leaves with fine saw-toothed edges and pointed tips, some showing the green top side and some turned over showing the deep purple underside, spread on a wooden board",
+   "seed": 505
+  },
   "foods": [
    "vdd:ingredient:4102"
   ]
  },
  "tim": {
-  "file": "Chicken hearts.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Chicken_hearts.jpg",
-  "author": "Fumikas Sagisavas",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A white plate of cooked chicken hearts, small brown tender heart pieces, with scallion, ginger slices and a small dish of pepper salt",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:7056",
    "vdd:ingredient:7056002"
@@ -4049,10 +4240,11 @@
   ]
  },
  "tom-tit": {
-  "file": "Steamed mantis shrimp.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Steamed_mantis_shrimp.jpg",
-  "author": "Fumikas Sagisavas",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Steamed whole mantis shrimps, long flat segmented pale orange-pink bodies with spiny tails, on a white plate with lime and a small dish of chili salt",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:8093"
   ]
@@ -4099,39 +4291,43 @@
   ]
  },
  "tra-sua": {
-  "file": "Pearl Milk Tea in Chun Shui Tang.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Pearl_Milk_Tea_in_Chun_Shui_Tang.jpg",
-  "author": "Battlesnake1",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A tall clear plastic cup of light brown milk tea with ice and black tapioca pearls at the bottom, a wide straw, no label",
+   "seed": 101
+  },
   "foods": [
    "tra-sua-tran-chau",
    "tra-sua-khong-topping"
   ]
  },
  "tra-tui": {
-  "file": "Pyramidal silk tea bag.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Pyramidal_silk_tea_bag.jpg",
-  "author": "Shaddack",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A clear glass cup of hot amber tea with a tea bag with a plain blank tag, on a saucer",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:14070"
   ]
  },
  "trung-ca": {
-  "file": "Salmon roe1.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Salmon_roe1.jpg",
-  "author": "Contributor21022018",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A small glass bowl of shiny orange-red salmon roe on ice, a small spoon, a lemon wedge",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:9008",
    "vdd:ingredient:9009"
   ]
  },
  "trung-chien": {
-  "file": "Omelette in frying.JPG",
-  "url": "https://commons.wikimedia.org/wiki/File:Omelette_in_frying.JPG",
-  "author": "שדדשכ",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A Vietnamese fried egg omelette, flat golden yellow round omelette with browned spots and green herbs mixed in, cut in wedges on a plate",
+   "seed": 101
+  },
   "foods": [
    "trung-chien",
    "vdd:dish:VPF-000381",
@@ -4164,10 +4360,11 @@
   ]
  },
  "trung-luoc": {
-  "file": "Eggs, hard-boiled with garlic sea salt and chili powder - Massachusetts.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Eggs,_hard-boiled_with_garlic_sea_salt_and_chili_powder_-_Massachusetts.jpg",
-  "author": "Daderot",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Boiled eggs on a small plate, two peeled whole white eggs and one cut in half showing a firm golden yellow yolk, a pinch of salt and pepper",
+   "seed": 101
+  },
   "foods": [
    "trung-luoc",
    "trung-vit-luoc",
@@ -4195,10 +4392,11 @@
   ]
  },
  "trung-vit-lon": {
-  "file": "06749jfCuisine Foods Takoyaki cooking Balut Penoy Baliuag Bulacanfvf 22.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:06749jfCuisine_Foods_Takoyaki_cooking_Balut_Penoy_Baliuag_Bulacanfvf_22.jpg",
-  "author": "Judgefloro",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A cooked pale blue-white duck egg standing in a small egg cup with its shell closed, beside a small plate with green Vietnamese coriander leaves, thin ginger strips and pepper salt with lime",
+   "seed": 101
+  },
   "foods": [
    "trung-vit-lon",
    "vdd:dish:VPF-000379",
@@ -4208,19 +4406,21 @@
   ]
  },
  "tuong-ca": {
-  "file": "Cup of ketchup at Roy Rogers.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Cup_of_ketchup_at_Roy_Rogers.jpg",
-  "author": "Ser Amantio di Nicolao",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A small white bowl of thick smooth bright red tomato ketchup, fresh tomatoes beside",
+   "seed": 101
+  },
   "foods": [
    "tuong-ca"
   ]
  },
  "tuong-ot": {
-  "file": "Poppamies Sriracha.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Poppamies_Sriracha.jpg",
-  "author": "SamiKullström",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A small white bowl of thick orange-red chili sauce with visible chili seeds, fresh red chilies beside",
+   "seed": 101
+  },
   "foods": [
    "tuong-ot",
    "vdd:dish:VPF-000499",
@@ -4250,10 +4450,11 @@
   ]
  },
  "vang-do": {
-  "file": "Crimean wine Dzhevat-Kara 2009 G1.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Crimean_wine_Dzhevat-Kara_2009_G1.jpg",
-  "author": "George Chernilevsky",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A stemmed wine glass half filled with deep red wine, a small bunch of dark grapes beside",
+   "seed": 101
+  },
   "foods": [
    "ruou-vang",
    "vdd:dish:VPF-000463",
@@ -4304,10 +4505,11 @@
   ]
  },
  "whey": {
-  "file": "Bodybuilding supplement high protein drink mix 700g.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Bodybuilding_supplement_high_protein_drink_mix_700g.jpg",
-  "author": "Mike1024",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A black plastic scoop full of light cream protein powder resting on a small heap of powder in a bowl, a glass of vanilla protein shake beside it",
+   "seed": 101
+  },
   "foods": [
    "whey",
    "whey-isolate",
@@ -4315,29 +4517,32 @@
   ]
  },
  "whisky": {
-  "file": "Cough Medicine -23 (1711774208).jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Cough_Medicine_-23_(1711774208).jpg",
-  "author": "cogdogblog",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A short crystal glass of amber whisky with a large ice cube, on a wooden coaster",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:14002",
    "vdd:ingredient:14016"
   ]
  },
  "xa-xiu": {
-  "file": "Char siu pieces.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Char_siu_pieces.jpg",
-  "author": "Michael",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Slices of red glazed barbecue roast pork char siu with caramelized edges, neatly fanned on a white plate with cucumber",
+   "seed": 101
+  },
   "foods": [
    "vdd:ingredient:7142"
   ]
  },
  "xoai": {
-  "file": "Irwin Mango 20110726.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Irwin_Mango_20110726.jpg",
-  "author": "Evo101469 at Chinese Wikipedia",
-  "license": "Public domain",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Ripe yellow mangoes, one cut into a hedgehog pattern of bright orange-yellow cubes, on a plate",
+   "seed": 101
+  },
   "foods": [
    "xoai",
    "vdd:dish:VPF-000427",
@@ -4356,10 +4561,11 @@
   ]
  },
  "xoi-man": {
-  "file": "Xôi Gà Trứng Non Lạp Xướng (Sticky rice with chicken and eggs, and chinese sausages).jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:X%C3%B4i_G%C3%A0_Tr%E1%BB%A9ng_Non_L%E1%BA%A1p_X%C6%B0%E1%BB%9Bng_(Sticky_rice_with_chicken_and_eggs,_and_chinese_sausages).jpg",
-  "author": "Souradeep.Dasgupta",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A plate of steamed white glutinous sticky rice topped with slices of red Chinese sausage, pork sausage slices, shredded pork floss, fried shallots and scallion oil",
+   "seed": 101
+  },
   "foods": [
    "xoi-man",
    "vdd:dish:VPF-000359",
@@ -4376,10 +4582,11 @@
   ]
  },
  "xoi-nep-cam": {
-  "file": "Black Sticky Rice.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Black_Sticky_Rice.jpg",
-  "author": "စာကလေး SarKaLay",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A small bowl of glossy dark purple-black sticky rice, sprinkled with sesame and shredded coconut",
+   "seed": 101
+  },
   "foods": [
    "vdd:dish:VPF-000351",
    "vdd:dish:HAP-213051",
@@ -4388,10 +4595,11 @@
   ]
  },
  "xuc-xich": {
-  "file": "Grilling Sausages (Unsplash).jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Grilling_Sausages_(Unsplash).jpg",
-  "author": "The Digital Marketing Collaboration thedmcsa",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "Several grilled brown-red sausages with light char marks on a white plate, one sliced, a small bowl of mustard",
+   "seed": 101
+  },
   "foods": [
    "xuc-xich",
    "vdd:dish:VPF-000445",
@@ -4410,10 +4618,11 @@
   ]
  },
  "yen-mach-nau": {
-  "file": "Healthy Breakfast (Unsplash).jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Healthy_Breakfast_(Unsplash).jpg",
-  "author": "Federica Diliberto federyka",
-  "license": "CC0",
+  "ai": {
+   "model": "Z-Image-Turbo",
+   "prompt": "A bowl of creamy cooked oatmeal with milk, topped with banana slices and a few blueberries, a spoon beside",
+   "seed": 101
+  },
   "foods": [
    "yen-mach-sua"
   ]
