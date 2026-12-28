@@ -109,6 +109,8 @@ export type ListRowProps = {
   subtitleLines?: number;
   /** Right-aligned secondary value, e.g. "1,2 / 2,6 L". */
   value?: string;
+  /** `tint` = the value is something to do now (bold accent text). Default `secondary`. */
+  valueTone?: 'secondary' | 'tint';
   /**
    * Leading icon: SF Symbol name, drawn as a 24-pt line glyph in the label colour (no tile).
    * `.fill` names are fine – the line set draws their outline.
@@ -147,6 +149,7 @@ export function ListRow({
   subtitle,
   subtitleLines = 2,
   value,
+  valueTone = 'secondary',
   icon,
   iconTone,
   iconDataColor,
@@ -185,7 +188,7 @@ export function ListRow({
         ) : null}
       </View>
       {value ? (
-        <Text variant="subheadline" color="secondary" numberOfLines={1}>
+        <Text variant="subheadline" color={valueTone} weight={valueTone === 'tint' ? '600' : undefined} numberOfLines={1}>
           {value}
         </Text>
       ) : null}

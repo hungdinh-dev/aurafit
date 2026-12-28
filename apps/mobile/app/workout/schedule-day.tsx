@@ -26,6 +26,7 @@ import {
   useScheduleDraft,
 } from '@/features/workout/schedule';
 import { SPLIT_NAME, displaySessionName, splitTag } from '@/features/workout/split';
+import { useGoBack } from '@/lib/useGoBack';
 import {
   BottomSheet,
   Button,
@@ -48,6 +49,7 @@ import {
  * more exercise in the unsaved draft (hint of the weekly report, WRK-44).
  */
 export default function ScheduleDayScreen() {
+  const goBack = useGoBack();
   const { session: sessionId, add } = useLocalSearchParams<{ session?: string; add?: string }>();
   const labels = useDayLabels();
   const { t, weekdayLong } = labels;
@@ -123,7 +125,7 @@ export default function ScheduleDayScreen() {
       });
       haptics.success();
       setSaving(false);
-      router.back();
+      goBack();
     } catch {
       haptics.error();
     }

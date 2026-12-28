@@ -57,7 +57,7 @@
   "banner": {
     "label": "Install app suggestion",
     "title": "Install the app on your home screen",
-    "body": "Full screen, one tap from your home screen, and it still opens offline. Reminders are coming in a later version.",
+    "body": "Full screen, one tap from your home screen, still opens offline, and it can send you reminders.",
     "bodyDesktop": "Open AuraFit in its own window, away from your other tabs.",
     "inAppTitle": "Open in {{browser}} to install",
     "inAppBody": "The browser inside {{app}} can't install apps.",
@@ -81,7 +81,7 @@
     "subtitle": "Takes about 20 seconds, no App Store needed.",
     "benefitsLabel": "Why install",
     "benefitFullscreen": "Opens full screen, like a real app",
-    "benefitReminders": "Water and rest-timer reminders (coming soon)",
+    "benefitReminders": "Get water reminders and rest-timer alerts",
     "benefitOffline": "Works offline for what's loaded",
     "platformLabel": "Choose your device",
     "platforms": {
@@ -102,11 +102,11 @@
       "otherBrowser": "Using Chrome, Edge or Firefox? Tap the Share button next to the address bar and choose “Add to Home Screen” (iOS 16.4 or later), or open this page in Safari.",
       "notesTitle": "Good to know before installing",
       "noteSignIn": "<bold>Sign in once more</bold> after installing. The installed app has its own storage, separate from Safari. Meals you logged stay on the server.",
-      "noteNotifications": "<bold>On iPhone only the installed app can get notifications</bold>, which upcoming reminders need.",
+      "noteNotifications": "<bold>On iPhone only the installed app can get notifications.</bold> After installing, turn them on in Settings → Notifications.",
       "signInToggle": "Installed – show how to sign in",
       "signInTitle": "Sign in to the installed app",
       "signInStep1": "Close Safari and open AuraFit from your Home Screen.",
-      "signInStep2": "Enter your email and get a 6-digit code.",
+      "signInStep2": "Tap “Already have an account? Sign in”, then sign in with Google.",
       "signInStep3": "Your diary, streak and goals load automatically."
     },
     "android": {

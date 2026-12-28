@@ -1,4 +1,4 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet } from 'react-native';
@@ -14,6 +14,7 @@ import { defaultLogSlot } from '@/features/nutrition/logDate';
 import { useLogDate, useLogDayLabel } from '@/features/nutrition/useLogDate';
 import { useIsOnline } from '@/features/pwa/useIsOnline';
 import { useAuth } from '@/lib/auth';
+import { useGoBack } from '@/lib/useGoBack';
 import { useUnsavedChangesGuard } from '@/lib/useUnsavedChangesGuard';
 import { sfx } from '@/lib/sfx';
 import { Button, Screen, SkeletonGroup, SkeletonText, Text, TextField, haptics } from '@/ui';
@@ -22,7 +23,7 @@ import { Button, Screen, SkeletonGroup, SkeletonText, Text, TextField, haptics }
 export default function TextLogScreen() {
   const { t } = useTranslation(['nutrition', 'common', 'pwa']);
   const online = useIsOnline();
-  const router = useRouter();
+  const goBack = useGoBack();
   const params = useLocalSearchParams<{ slot?: string; date?: string }>();
   const { user } = useAuth();
   // Past day from "Ghi bù" (null = today): saved with the meal, shown under the title.
@@ -79,7 +80,7 @@ export default function TextLogScreen() {
           sfx.play('pop');
           allowLeave();
           setDraft(null);
-          router.back();
+          goBack();
         },
         onError: () => haptics.error(),
       },

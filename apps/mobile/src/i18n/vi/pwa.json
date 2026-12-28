@@ -51,7 +51,7 @@
   "banner": {
     "label": "Gợi ý cài app",
     "title": "Cài app vào màn hình chính",
-    "body": "Mở toàn màn hình, vào nhanh từ màn hình chính và vẫn mở được khi mất mạng. Nhắc nhở sẽ có ở bản sau.",
+    "body": "Mở toàn màn hình, vào nhanh từ màn hình chính, vẫn mở được khi mất mạng và nhận được nhắc nhở.",
     "bodyDesktop": "Mở AuraFit trong cửa sổ riêng, không lẫn với các tab khác.",
     "inAppTitle": "Mở bằng {{browser}} để cài app",
     "inAppBody": "Trình duyệt trong {{app}} không cài được app.",
@@ -75,7 +75,7 @@
     "subtitle": "Mất khoảng 20 giây, không cần App Store.",
     "benefitsLabel": "Lợi ích khi cài",
     "benefitFullscreen": "Mở toàn màn hình, như app thật",
-    "benefitReminders": "Thông báo nhắc nước, hết giờ nghỉ (sắp có)",
+    "benefitReminders": "Nhận nhắc uống nước, báo hết giờ nghỉ",
     "benefitOffline": "Dùng offline phần đã tải",
     "platformLabel": "Chọn loại máy",
     "platforms": {
@@ -96,11 +96,11 @@
       "otherBrowser": "Đang dùng Chrome, Edge hay Firefox? Chạm nút Chia sẻ cạnh thanh địa chỉ rồi chọn “Thêm vào MH chính” (cần iOS 16.4 trở lên), hoặc mở trang này bằng Safari.",
       "notesTitle": "Cần biết trước khi cài",
       "noteSignIn": "<bold>Đăng nhập lại một lần</bold> sau khi cài. Bản cài có bộ nhớ riêng, tách khỏi Safari. Bữa đã ghi vẫn nằm trên máy chủ, không mất.",
-      "noteNotifications": "<bold>Trên iPhone, chỉ bản cài mới nhận được thông báo</bold>, cần cho nhắc nhở sắp có.",
+      "noteNotifications": "<bold>Trên iPhone, chỉ bản cài mới nhận được thông báo.</bold> Cài xong, vào Cài đặt → Thông báo để bật.",
       "signInToggle": "Đã cài – mở hướng dẫn đăng nhập",
       "signInTitle": "Đăng nhập trong app vừa cài",
       "signInStep1": "Đóng Safari, mở AuraFit từ màn hình chính.",
-      "signInStep2": "Nhập email, nhận mã 6 số qua thư.",
+      "signInStep2": "Chạm “Đã có tài khoản? Đăng nhập”, rồi đăng nhập bằng Google.",
       "signInStep3": "Nhật ký, streak và mục tiêu tự tải về."
     },
     "android": {

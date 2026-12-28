@@ -40,7 +40,9 @@ import { useNotificationBell } from '@/features/notifications/useReminderSync';
 import { useHideNumbers } from '@/features/rest/api';
 import { rangeLabel } from '@/features/today/format';
 import { figuresOf, targetsOn, weekBudgetView } from '@/features/today/summary';
+import { isTrainingLeft, trainingStatus } from '@/features/today/trainingStatus';
 import { useSelectedDay } from '@/features/today/useSelectedDay';
+import { useDayLabels } from '@/features/workout/calendar/useDayLabels';
 import { useAuth } from '@/lib/auth';
 import { deviceTimeZone } from '@/lib/locale';
 import {
@@ -125,10 +127,26 @@ export default function TodayScreen() {
   const week = time.weekRange(selected);
   const energy = useEnergyRange({ from: week.start, to: week.end });
   const bonusSetting = useActivityBonusSetting();
-  const move = useMoveTarget(selected);
+  // The day's plan (same source as the Train tab), so no card calls a scheduled day a rest day.
+  const plan = live.plan;
+  const planned = plan.started ? plan.planned : null;
+  // With a program, the session on the calendar decides, like on the Train tab (none before it started).
+  const move = useMoveTarget(
+    selected,
+    plan.hasProgram ? { trainingDay: planned !== null || plan.training.completed > 0 } : {},
+  );
   const freeDays = useFreeDays(week.start, week.end);
   const targetHistory = useCurrentTargets();
   const row = energy.days.find((r) => r.day === selected) ?? null;
+  const training = trainingStatus({
+    isToday,
+    planned,
+    completed: plan.training.completed,
+    doneName: plan.done?.name ?? null,
+    sport: plan.sport,
+    activeKcal: row?.activeKcal ?? 0,
+  });
+  const { sportName } = useDayLabels();
   const dayTargets = targetsOn(targetHistory.data?.history ?? [], selected) ?? day.targets;
   const kcalTarget = row?.energy?.targetKcal ?? (row?.planTargetKcal != null ? row.planTargetKcal + row.bonus.bonusKcal : null);
   const loggedDays = energy.isLoading ? undefined : new Set(energy.days.filter((r) => r.logged).map((r) => r.day));
@@ -188,6 +206,22 @@ export default function TodayScreen() {
     weekday: t(`today:weekdayShort.${time.isoWeekday(selected)}`),
     date: f.dayMonth(selected),
   });
+  const trainingText = (() => {
+    switch (training.kind) {
+      case 'planned':
+        return t('today:trainingPlanned', { name: training.name, count: training.exercises });
+      case 'done':
+        return training.name ? t('today:trainingDone', { name: training.name }) : t('today:trainingDoneFree');
+      case 'missed':
+        return t('today:trainingMissed', { name: training.name });
+      case 'active':
+        return t('today:activityValue', { kcal: f.num(training.kcal) });
+      case 'sport':
+        return sportName(training.sport);
+      case 'rest':
+        return t('today:restDay');
+    }
+  })();
   const unlogged = !isToday && !day.isLoading && day.mealsLogged === 0;
 
   const openStats = (period: StatsPeriod) =>
@@ -421,11 +455,12 @@ export default function TodayScreen() {
               : null
           }
           showBonus={bonusSetting.enabled}
+          trainingLeft={isTrainingLeft(training)}
           unlogged={unlogged}
           onBackfill={canWrite ? () => router.push({ pathname: '/food/add', params: { date: selected } }) : undefined}
           week={weekView}
           weekLabel={rangeLabel(week.start, week.end, f.dayMonth)}
-          loading={day.isLoading}
+          loading={day.isLoading || plan.isLoading}
           weekLoading={energy.isLoading}
           footer={
             isToday ? (
@@ -576,13 +611,8 @@ export default function TodayScreen() {
                     ? t('today:readiness', { score: readiness.score })
                     : t('today:readinessUnknown')
             }
-            value={
-              energy.isLoading || !row
-                ? undefined
-                : row.activeKcal > 0
-                  ? t('today:activityValue', { kcal: f.num(row.activeKcal) })
-                  : t('today:restDay')
-            }
+            value={energy.isLoading || plan.isLoading ? undefined : trainingText}
+            valueTone={training.kind === 'planned' || training.kind === 'done' ? 'tint' : 'secondary'}
             accessibilityHint={isToday ? t('coach:readinessInfo.hint') : undefined}
             onPress={isToday ? () => router.push('/coach/readiness') : undefined}
           />

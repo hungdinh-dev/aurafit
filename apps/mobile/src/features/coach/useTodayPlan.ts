@@ -23,7 +23,13 @@ export interface TodayPlan {
   /** Template + rotation of the sample session used without a program. */
   sample: { templateSlug: workout.TemplateSlug; rotationIndex: number };
   hasProgram: boolean;
+  /** The program had started by `day` (an earlier day has no plan, whatever `planned` projects back). */
+  started: boolean;
   isRestDay: boolean;
+  /** Planned session behind the day's completed workout (null: none yet, or a free workout). */
+  done: PlanSession | null;
+  /** Sport on the training calendar that day (code), null when there is none. */
+  sport: string | null;
   /** Exercises adapted to the equipment profile picked on the Train tab. */
   exercises: workout.PlannedExercise[];
   /** Training pillar input (close-day rules). */
@@ -48,6 +54,10 @@ export function useTodayPlan(day: string): TodayPlan {
     const pick = p ? pickTodaySession(p, day, done) : null;
     const planned = p && calDay?.changed ? calSession : (pick?.session ?? null);
     const target = planned ?? pick?.next ?? null;
+    // Two workouts on one day: the one with the most sets (an empty session must not win).
+    const workoutDone = done
+      .filter((s) => s.localDate === day && s.status === 'completed')
+      .sort((a, b) => b.setCount - a.setCount)[0];
     const sample = sampleSession(profile.equipment);
     const exercises = target ? adaptSession(target.exercises, profile.equipment).exercises : sample.exercises;
     return {
@@ -55,7 +65,10 @@ export function useTodayPlan(day: string): TodayPlan {
       target,
       sample: { templateSlug: sample.templateSlug, rotationIndex: sample.rotationIndex },
       hasProgram: !!p,
+      started: !!p && p.startedOn <= day,
       isRestDay: !!p && !planned,
+      done: p?.sessions.find((s) => s.id === workoutDone?.plannedSessionId) ?? null,
+      sport: calDay?.activities[0]?.sport ?? null,
       exercises,
       training: trainingFor({ day, program: p, isScheduledDay: p && calDay?.changed ? !!planned : (pick?.isScheduledDay ?? false), sessions: done }),
       isLoading: program.isLoading || sessions.isLoading || calendar.isLoading,

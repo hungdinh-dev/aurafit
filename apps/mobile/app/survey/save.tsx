@@ -26,15 +26,16 @@ import {
   type SurveyMode,
 } from '@/features/onboarding/store';
 import { useOnboardingStatus } from '@/features/profile/api';
-import { useAuth } from '@/lib/auth';
+import { EMAIL_CODE_SIGN_IN, useAuth } from '@/lib/auth';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { Button, Card, Text, dialog, haptics, spacing, useTheme } from '@/ui';
 
 /**
  * Save the plan (OnbSave.dc.html, board 81).
- * - Signed out: plan summary + Google + email code (the same sign-in creates the account). Starting
- *   a sign-in sets `pendingSave` in the persisted draft; once signed in – here, or after the web
- *   Google redirect lands back via "/" – the plan is saved automatically.
+ * - Signed out: plan summary + Google, plus an email code with `EMAIL_CODE_SIGN_IN` (the same
+ *   sign-in creates the account). Starting a sign-in sets `pendingSave` in the persisted draft; once
+ *   signed in – here, or after the web Google redirect lands back via "/" – the plan is saved
+ *   automatically.
  * - The account already has a plan: ask (dialog + inline) – use the new plan (saved as `redo`) or
  *   keep the current one (answers discarded).
  * - Signed in without a plan, or redo: "Save my plan".
@@ -260,7 +261,7 @@ export default function SurveySaveScreen() {
       backLabel={t('onboarding:save.backToPlan')}
       footer={
         <>
-          {google.available ? (
+          {google.available || !EMAIL_CODE_SIGN_IN ? (
             <GoogleButton
               title={t('onboarding:save.google')}
               loading={google.loading}
@@ -271,15 +272,17 @@ export default function SurveySaveScreen() {
               }}
             />
           ) : null}
-          <Button
-            title={t('onboarding:save.email')}
-            variant={google.available ? 'gray' : 'filled'}
-            disabled={!isSupabaseConfigured}
-            onPress={() => {
-              markPending();
-              setStep('email');
-            }}
-          />
+          {EMAIL_CODE_SIGN_IN ? (
+            <Button
+              title={t('onboarding:save.email')}
+              variant={google.available ? 'gray' : 'filled'}
+              disabled={!isSupabaseConfigured}
+              onPress={() => {
+                markPending();
+                setStep('email');
+              }}
+            />
+          ) : null}
           {google.error ? (
             <Text variant="footnote" color="destructive" align="center">
               {authErrorMessage(google.error, tAuth)}

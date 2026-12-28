@@ -101,11 +101,14 @@ export default function StrengthReportScreen() {
           {report.top.map((e) => (
             <ProgressRow
               key={e.slug}
-              title={names.exercise(e.slug)}
-              subtitle={t('report.topSub', {
-                from: mf.value(e.summary.first ?? 0, e.summary.metric),
-                to: mf.value(e.summary.last ?? 0, e.summary.metric),
-              })}
+              title={names.exerciseEn(e.slug)}
+              subtitle={names.exerciseSub(
+                e.slug,
+                t('report.topSub', {
+                  from: mf.value(e.summary.first ?? 0, e.summary.metric),
+                  to: mf.value(e.summary.last ?? 0, e.summary.metric),
+                }),
+              )}
               delta={e.summary.delta === null ? '' : mf.delta(e.summary.delta, e.summary.metric)}
               deltaSub={e.summary.deltaPct === null ? '' : `${e.summary.deltaPct > 0 ? '+' : ''}${mf.fmt.num(e.summary.deltaPct, 1)} %`}
               deltaColor={deltaColor(e.summary.delta)}
@@ -133,13 +136,12 @@ export default function StrengthReportScreen() {
           {report.exercises.map((e) => (
             <ProgressRow
               key={e.slug}
-              title={names.exercise(e.slug)}
-              subtitle={[
+              title={names.exerciseEn(e.slug)}
+              subtitle={names.exerciseSub(
+                e.slug,
                 t('report.sessions', { count: e.summary.sessions }),
                 e.summary.last !== null ? `${t(`report.metric.${e.summary.metric}`)} ${mf.value(e.summary.last, e.summary.metric)}` : null,
-              ]
-                .filter(Boolean)
-                .join(' · ')}
+              )}
               delta={e.summary.delta === null ? t('report.needTwo') : mf.delta(e.summary.delta, e.summary.metric)}
               deltaSub={
                 e.summary.loadDeltaKg !== null && e.summary.metric === 'one_rm' && e.summary.loadDeltaKg !== 0
@@ -226,7 +228,7 @@ function ProgressRow({
         <Text variant="body" numberOfLines={2}>
           {title}
         </Text>
-        <Text variant="footnote" color="secondary" numberOfLines={1}>
+        <Text variant="footnote" color="secondary" numberOfLines={3}>
           {subtitle}
         </Text>
       </View>

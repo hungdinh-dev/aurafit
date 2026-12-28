@@ -5,12 +5,11 @@
  */
 import type { Json } from '@aurafit/db';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Platform } from 'react-native';
 
 import { clientConfigQueryKey } from '@/features/appConfig/api';
 import { surveyConfigSchema, type SurveyConfig } from '@/features/appConfig/survey';
 import { themeConfigSchema, type ThemeConfig } from '@/features/appConfig/theme';
-import { authRedirectUri, emailSchema, useAuth } from '@/lib/auth';
+import { useAuth } from '@/lib/auth';
 import { assertSupabase, isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { z } from '@/lib/zod';
 
@@ -210,24 +209,4 @@ export function useRollbackConfig(key: ConfigKey) {
     },
     onSuccess: () => invalidatePublished(qc),
   });
-}
-
-// ---------------------------------------------------------------------------------------------
-// Re-authentication (publish / roll back need a sign-in within the last 15 minutes)
-
-/**
- * Sends a sign-in code to the account's own email. Never creates an account (the address is the
- * signed-in user's). Verify with `verifyEmailOtp()` from lib/auth: that signs the same user in
- * again, which refreshes the sign-in time `admin_publish_config` checks.
- */
-export async function sendReauthCode(email: string): Promise<void> {
-  assertSupabase();
-  const { error } = await supabase.auth.signInWithOtp({
-    email: emailSchema.parse(email.trim()),
-    options:
-      Platform.OS === 'web'
-        ? { shouldCreateUser: false, emailRedirectTo: authRedirectUri() }
-        : { shouldCreateUser: false },
-  });
-  if (error) throw error;
 }

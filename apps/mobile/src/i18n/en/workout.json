@@ -451,6 +451,8 @@
     "cancelTitle": "Cancel this workout?",
     "cancelBody": "Sets you already logged are kept.",
     "swap": "Swap exercise",
+    "removedSet": "Set {{n}} deleted",
+    "removedExercise": "{{name}} skipped",
     "swapTitle": "Swap for an equivalent exercise",
     "addExercise": "Add exercise",
     "removeExercise": "Remove this exercise",

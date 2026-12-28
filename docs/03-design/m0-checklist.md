@@ -51,6 +51,8 @@ App mở trang đăng nhập Google trong trình duyệt, nên chỉ cần clien
 
 ### 2. Bật mã OTP qua email (~2 phút)
 
+> **Bỏ qua từ 28/12/2026:** app chỉ dùng Google (D-029).
+
 1. Vào **Authentication → Emails → Templates → Magic Link**.
 2. Thêm `{{ .Token }}` vào nội dung email để người dùng nhận mã 6 số.
 

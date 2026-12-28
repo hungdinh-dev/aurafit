@@ -53,18 +53,32 @@ export default function MeasuresScreen() {
 function useSaveFeedback() {
   const { t } = useTranslation('health');
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
+  // What is wrong with one input, shown at that input (`message` is for the save itself).
+  const [invalid, setInvalid] = useState<{ field: string; text: string } | null>(null);
   return {
     message,
+    /** `error` + `message` of the TextField named `field`. */
+    field: (field: string) =>
+      invalid?.field === field ? { error: true, message: invalid.text } : { error: false, message: undefined },
+    reject: (field: string, text: string) => {
+      haptics.error();
+      setMessage(null);
+      setInvalid({ field, text });
+    },
     ok: () => {
       haptics.success();
       sfx.play('pop');
+      setInvalid(null);
       setMessage({ text: t('measures.saved'), error: false });
     },
-    fail: (text?: string) => {
+    fail: () => {
       haptics.error();
-      setMessage({ text: text ?? t('measures.saveError'), error: true });
+      setMessage({ text: t('measures.saveError'), error: true });
     },
-    clear: () => setMessage(null),
+    clear: () => {
+      setMessage(null);
+      setInvalid(null);
+    },
   };
 }
 
@@ -106,8 +120,12 @@ function BloodPressure() {
     const s = parseNum(sys);
     const d = parseNum(dia);
     const p = parseNum(pulse);
-    if (s == null || d == null || !health.isPlausibleBp(s, d) || (p != null && (p < 25 || p > 250))) {
-      fb.fail(t('health:measures.bp.invalid'));
+    if (s == null || d == null || !health.isPlausibleBp(s, d)) {
+      fb.reject('bp', t('health:measures.bp.invalid'));
+      return;
+    }
+    if (p != null && (p < 25 || p > 250)) {
+      fb.reject('pulse', t('health:measures.bp.pulseInvalid'));
       return;
     }
     fb.clear();
@@ -126,6 +144,12 @@ function BloodPressure() {
   };
 
   const latestCat = latest ? health.bpCategory(latest.systolic, latest.diastolic) : null;
+  const bpError = fb.field('bp');
+  /** Typing clears the red state. */
+  const typed = (set: (v: string) => void) => (v: string) => {
+    fb.clear();
+    set(v);
+  };
 
   return (
     <>
@@ -134,30 +158,42 @@ function BloodPressure() {
           <View style={styles.flex}>
             <TextField
               label={t('health:measures.bp.systolic')}
+              placeholder={t('health:measures.bp.systolicHint')}
               value={sys}
-              onChangeText={setSys}
+              onChangeText={typed(setSys)}
               keyboardType="number-pad"
               maxLength={3}
               numeric
+              error={bpError.error}
             />
           </View>
           <View style={styles.flex}>
             <TextField
               label={t('health:measures.bp.diastolic')}
+              placeholder={t('health:measures.bp.diastolicHint')}
               value={dia}
-              onChangeText={setDia}
+              onChangeText={typed(setDia)}
               keyboardType="number-pad"
               maxLength={3}
               numeric
+              error={bpError.error}
             />
           </View>
         </View>
+        {/* One message for the pair, right under it. */}
+        {bpError.message ? (
+          <Text variant="footnote" color="destructive" role="alert" style={styles.caption}>
+            {bpError.message}
+          </Text>
+        ) : null}
         <TextField
           label={t('health:measures.bp.pulse')}
+          placeholder={t('health:measures.bp.pulseHint')}
           value={pulse}
-          onChangeText={setPulse}
+          onChangeText={typed(setPulse)}
           keyboardType="number-pad"
           maxLength={3}
+          {...fb.field('pulse')}
         />
         <Feedback message={fb.message} />
         <Button title={t('health:measures.save')} onPress={onSave} loading={add.isPending} disabled={!user} />
@@ -224,7 +260,7 @@ function Waist() {
   const onSave = () => {
     const v = parseNum(cm);
     if (v == null || v < health.WAIST_INPUT_RANGE.min || v > health.WAIST_INPUT_RANGE.max) {
-      fb.fail(t('health:measures.waist.invalid'));
+      fb.reject('waist', t('health:measures.waist.invalid'));
       return;
     }
     fb.clear();
@@ -248,11 +284,16 @@ function Waist() {
       <Card style={styles.stack}>
         <TextField
           label={t('health:measures.waist.input')}
+          placeholder={t('health:measures.waist.inputHint')}
           value={cm}
-          onChangeText={setCm}
+          onChangeText={(v) => {
+            fb.clear();
+            setCm(v);
+          }}
           keyboardType="decimal-pad"
           maxLength={5}
           numeric
+          {...fb.field('waist')}
         />
         <Feedback message={fb.message} />
         <Button title={t('health:measures.save')} onPress={onSave} loading={add.isPending} disabled={!user} />
@@ -320,6 +361,7 @@ function Labs() {
   useUnsavedChangesGuard(value.trim().length > 0);
 
   const pickTest = (next: health.LabTest) => {
+    fb.clear();
     setTest(next);
     setUnit(health.LAB_ENTRY_UNITS[next][0]!);
   };
@@ -351,12 +393,12 @@ function Labs() {
   const onSave = () => {
     const v = parseNum(value);
     if (!time.isValidLocalDate(date) || time.compareDates(date, today) > 0) {
-      fb.fail(t('health:measures.dateInvalid'));
+      fb.reject('date', t('health:measures.dateInvalid'));
       return;
     }
     const canonical = v != null ? health.toCanonicalLab(test, v, unit) : null;
     if (canonical == null || !health.isPlausibleLab(test, canonical)) {
-      fb.fail(t('health:measures.labs.invalid'));
+      fb.reject('value', t('health:measures.labs.invalid'));
       return;
     }
     const low = parseNum(refLow);
@@ -407,17 +449,25 @@ function Labs() {
         </View>
         <TextField
           label={t('health:measures.labs.value')}
+          placeholder={t('health:measures.labs.valueHint')}
           value={value}
-          onChangeText={setValue}
+          onChangeText={(v) => {
+            fb.clear();
+            setValue(v);
+          }}
           keyboardType="decimal-pad"
           maxLength={7}
           numeric
+          {...fb.field('value')}
         />
         {health.LAB_ENTRY_UNITS[test].length > 1 ? (
           <SegmentedControl
             accessibilityLabel={t('health:measures.labs.unit')}
             value={unit}
-            onChange={setUnit}
+            onChange={(u) => {
+              fb.clear();
+              setUnit(u);
+            }}
             options={health.LAB_ENTRY_UNITS[test].map((u) => ({ value: u, label: labUnitText(u) }))}
           />
         ) : null}
@@ -425,6 +475,7 @@ function Labs() {
           <View style={styles.flex}>
             <TextField
               label={t('health:measures.labs.refLow')}
+              placeholder={t('health:measures.labs.refPlaceholder')}
               value={refLow}
               onChangeText={setRefLow}
               keyboardType="decimal-pad"
@@ -434,6 +485,7 @@ function Labs() {
           <View style={styles.flex}>
             <TextField
               label={t('health:measures.labs.refHigh')}
+              placeholder={t('health:measures.labs.refPlaceholder')}
               value={refHigh}
               onChangeText={setRefHigh}
               keyboardType="decimal-pad"
@@ -447,11 +499,21 @@ function Labs() {
         <TextField
           label={t('health:measures.date')}
           value={date}
-          onChangeText={setDate}
+          onChangeText={(v) => {
+            fb.clear();
+            setDate(v);
+          }}
           maxLength={10}
           keyboardType="numbers-and-punctuation"
+          {...fb.field('date')}
         />
-        <TextField label={t('health:measures.labs.lab')} value={lab} onChangeText={setLab} maxLength={80} />
+        <TextField
+          label={t('health:measures.labs.lab')}
+          placeholder={t('health:measures.labs.labHint')}
+          value={lab}
+          onChangeText={setLab}
+          maxLength={80}
+        />
         <Feedback message={fb.message} />
         <Button title={t('health:measures.save')} onPress={onSave} loading={add.isPending} disabled={!user} />
       </Card>
@@ -523,6 +585,7 @@ function Labs() {
 const styles = StyleSheet.create({
   stack: { gap: spacing.sm },
   row: { flexDirection: 'row', gap: spacing.sm },
+  caption: { paddingHorizontal: spacing.xs },
   flex: { flex: 1 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   result: { gap: 2, paddingVertical: spacing.xs },

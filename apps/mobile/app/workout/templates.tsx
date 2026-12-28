@@ -1,5 +1,4 @@
 import { workout } from '@aurafit/core';
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -11,6 +10,7 @@ import { useWorkoutStore } from '@/features/workout/store';
 import { useStartWorkout } from '@/features/workout/useWorkoutActions';
 import { adaptSession } from '@/features/workout/plan';
 import { plannedFromTemplate } from '@/features/workout/sessionLogic';
+import { useGoBack } from '@/lib/useGoBack';
 import {
   Button,
   Card,
@@ -56,6 +56,7 @@ function TemplatesSkeleton() {
 
 /** `fadeIn`: the content replaces the placeholders (fade in); shown at once otherwise. */
 function TemplatesEditor({ fadeIn }: { fadeIn: boolean }) {
+  const goBack = useGoBack();
   const { t } = useTranslation('workout');
   const { colors } = useTheme();
   const names = useCatalogNames();
@@ -109,7 +110,7 @@ function TemplatesEditor({ fadeIn }: { fadeIn: boolean }) {
       {
         onSuccess: () => {
           haptics.success();
-          router.back();
+          goBack();
         },
         onError: () => haptics.error(),
       }
@@ -201,7 +202,7 @@ function TemplatesEditor({ fadeIn }: { fadeIn: boolean }) {
                 {names.templateSession(slug, s.rotationIndex)}
               </Text>
               <Text variant="footnote" color="secondary">
-                {s.exercises.map((e) => `${names.exercise(e.exerciseSlug)} ${e.sets}×${e.repMin}–${e.repMax}`).join(' · ')}
+                {s.exercises.map((e) => `${names.exerciseEn(e.exerciseSlug)} ${e.sets}×${e.repMin}–${e.repMax}`).join(' · ')}
               </Text>
             </View>
           ))}

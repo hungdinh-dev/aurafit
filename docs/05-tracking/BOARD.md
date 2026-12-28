@@ -2,12 +2,13 @@
 
 Một dòng cho mỗi chức năng **đang được làm** (đã có hồ sơ). Sửa cột Giai đoạn mỗi khi chuyển giai đoạn ([WORKFLOW.md](WORKFLOW.md)). Danh mục đầy đủ mọi chức năng ở [../FEATURES.md](../FEATURES.md).
 
-Cập nhật lần cuối ngày 28/12/2026 · WRK-44, WRK-45 (báo cáo tuần, nhóm cơ), tìm bài và Đổi bài đã phát hành
+Cập nhật lần cuối ngày 28/12/2026 · Chỉ đăng nhập bằng Google (ONB-01) và UI-07 nhóm A đã phát hành
 
 ## Đang làm
 
 | Mã | Chức năng | Giai đoạn | Trạng thái | Bước tiếp theo | Chờ ai | Hồ sơ |
 |---|---|---|---|---|---|---|
+| ONB-01 · ADM-20 | Chỉ đăng nhập bằng Google; admin xác nhận bằng Google | 8 Phát hành | 🟡 đã phát hành 28/12 (`0418d42`) | PO đổi màu mặc định trên iPhone đã cài app để thử xác nhận bằng Google thật | PO | [D-029](../01-discovery/decisions.md) |
 | ACC-05 · ACC-06 | Tải dữ liệu của tôi, Xoá tài khoản | 8 Phát hành | 🟡 hai hàm máy chủ và lịch tự xoá đã bật 23/12 | Thử Tải dữ liệu bằng tài khoản thật; thử Xoá tài khoản bằng tài khoản thử nghiệm | PO | [FEATURES](../FEATURES.md) |
 | UI-05 | (đề xuất) Màu riêng cho từng tài khoản, màu admin là mặc định | 8 Phát hành | 🟡 đã phát hành 24/12 (`a593814`), migration đã áp | PO thử bằng 2 tài khoản thật, trên iPhone nhớ thử kéo thanh màu bằng ngón tay | PO | canvas 40b · 40c · 40d · A24b |
 | NUT-15 | Kho thực phẩm AuraFit và VDD | 7 Kiểm thử | 🟡 Supabase đã cập nhật, app chưa phát hành | Thử trên thiết bị, kiểm tra 38 nguồn còn lại | PO | [Hồ sơ](../viendinhduong/README.md) |
@@ -35,6 +36,7 @@ Cập nhật lần cuối ngày 28/12/2026 · WRK-44, WRK-45 (báo cáo tuần, 
 | WRK-37 | Lịch giờ đủ tuần và tháng, lịch sử tập, màu theo trạng thái | 8 Đã phát hành | ✅ phát hành 22/12 (`0a264b2`) | PO xem trên điện thoại | PO | [FEATURES](../FEATURES.md) |
 | WRK-40 | Thiết lập lịch tập 3 bước, Lịch tập chỉ để xem | 8 Đã phát hành | 🔨 phát hành 26/12 (`2801a4d`), đã thêm gợi ý bài và loại buổi mới theo góp ý lần 1, chọn ngày bắt đầu theo góp ý lần 2, đổi hôm nay sang buổi bất kỳ (WRK-36) và thẻ buổi tập gọn (WRK-29) theo góp ý lần 3, kéo bài lên đầu trong buổi tập (WRK-34) theo góp ý lần 4 | PO thử trên điện thoại ở phòng tập | PO | `/workout/setup`, `/workout/schedule` |
 | UI-06 · WRK-42 · PRG-11 | (đề xuất) Thanh tab dạng viên, trang Tập gọn, tab Tiến độ bốn phần | 8 Đã phát hành | ✅ phát hành 28/12 (`cb572dd`), đi thử bằng dữ liệu giả ở 360 và 375 px, sáng / tối, Việt / Anh | PO thử trên điện thoại | PO | canvas TB2, T1h, TD1–TD4 |
+| UI-07 | (đề xuất) Sửa lỗi giao diện sau đợt rà 14 điểm | 8 Phát hành | 🟡 nhóm A (6 lỗi) đã phát hành 28/12 (`f8237e2`), đi thử bằng dữ liệu giả ở 375 và 390 px. Nhóm B, C mới vẽ | PO thử trên iPhone; duyệt nhóm B, C | PO | canvas M1, 30c, H1e, 37b, B2b, 6e |
 | WRK-43 | (đề xuất) Biểu đồ tiến bộ từng bài theo Ngày / Tuần / Tháng trong tab Lịch sử | 8 Đã phát hành | ✅ phát hành 28/12 (`cb572dd`), đi thử bằng dữ liệu giả ở 360 và 375 px, sáng / tối, Việt / Anh | PO thử trên điện thoại | PO | canvas 11b |
 | WRK-44 · WRK-45 | (đề xuất) Báo cáo tuần; sự phát triển nhóm cơ | 8 Đã phát hành | ✅ phát hành 28/12 (`b9bc678`), đi thử bằng dữ liệu tuần 21 – 27/12 ở 360 và 375 px, sáng / tối, Việt / Anh | PO thử trên điện thoại | PO | canvas trang 5 (BT1c thay BT1, BT1b, BT2, BT3), TD1b, 11c |
 | WRK-39 · WRK-17 · WRK-32 | Tìm bài theo từng từ, bài thay thế từ cả thư viện, nút Đổi bài cho buổi đã lưu, hệ số phần ngực | 8 Đã phát hành | ✅ phát hành 28/12 (`b9bc678`), migration `20261228090000` đã áp; phần còn lại của WRK-39 chưa code | PO thử trên điện thoại | PO | [FEATURES](../FEATURES.md) |

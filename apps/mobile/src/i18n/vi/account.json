@@ -39,6 +39,7 @@
   "methods": {
     "header": "Cách đăng nhập",
     "footer": "Giữ ít nhất hai cách đăng nhập để không bị khoá ngoài khi mất một cách.",
+    "footerGoogleOnly": "Bạn đăng nhập AuraFit bằng tài khoản Google này. Giữ tài khoản Google an toàn để không mất quyền vào app.",
     "google": "Google",
     "googleNotLinked": "Chưa liên kết",
     "linked": "Đã liên kết",
@@ -53,7 +54,7 @@
     "emailCodeDetail": "Mã 6 số, hết hạn sau 10 phút",
     "on": "Đang bật",
     "passkey": "Passkey & xác minh 2 bước",
-    "passkeyDetail": "Đăng nhập bằng Face ID, không cần chờ mã",
+    "passkeyDetail": "Đăng nhập bằng Face ID",
     "comingSoon": "Sắp có"
   },
   "security": {
@@ -128,8 +129,8 @@
     "protectTitle": "Bảo vệ tài khoản",
     "protectSignOut": "Đăng xuất mọi thiết bị khác",
     "protectSignOutDetail": "Chỉ giữ lại thiết bị này.",
-    "protectEmail": "Bảo vệ hộp thư email",
-    "protectEmailDetail": "Mã đăng nhập gửi về email, nên hãy đổi mật khẩu email và bật xác minh 2 bước cho hộp thư.",
+    "protectGoogle": "Bảo vệ tài khoản Google",
+    "protectGoogleDetail": "Bạn đăng nhập bằng Google, nên hãy đổi mật khẩu Google và bật xác minh 2 bước ở đó.",
     "protectLater": "Passkey và xác minh 2 bước đang được làm – sẽ thêm một lớp bảo vệ nữa.",
     "doNow": "Làm ngay",
     "stepA11y": "Bước {{n}}"

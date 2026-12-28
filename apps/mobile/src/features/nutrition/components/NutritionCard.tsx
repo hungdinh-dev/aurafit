@@ -58,6 +58,7 @@ export function NutritionCard({
   kcalTarget,
   bonus,
   showBonus,
+  trainingLeft = false,
   unlogged = false,
   onBackfill,
   week,
@@ -76,6 +77,8 @@ export function NutritionCard({
   bonus: DayBonus | null;
   /** The bonus setting is on (HLT-08 FR-7) – off: no "Ngày tập nhiều" line (AC-7). */
   showBonus: boolean;
+  /** Training is planned for the day and not logged yet. */
+  trainingLeft?: boolean;
   /** A past day with no meals (FR-6): the ring is replaced by the "Ghi bù" state. */
   unlogged?: boolean;
   onBackfill?: () => void;
@@ -109,8 +112,9 @@ export function NutritionCard({
   if (showSodium) rows.push({ key: 'sodium', value: consumed.sodium_mg, target: targets?.sodium_mg ?? null, color: colors.icon.teal, unit: 'mg' });
 
   const bonusKcal = bonus?.bonusKcal ?? 0;
+  // Nothing burned yet: "rest day" only when nothing is planned (a scheduled day is "not trained yet").
   const bonusSub = !bonus || bonus.activeKcal <= 0
-    ? t('card.bonusRest')
+    ? t(trainingLeft ? 'card.bonusNotYet' : 'card.bonusRest')
     : bonusKcal > 0
       ? t('card.bonusBurn', { active: f.num(bonus.activeKcal), usual: f.num(bonus.usualKcal) })
       : t('card.bonusUsual');

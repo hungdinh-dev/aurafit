@@ -268,15 +268,15 @@ export default function MuscleMapScreen() {
             key={e.slug}
             icon="dumbbell.fill"
             iconColor={colors.icon.indigo}
-            title={names.exercise(e.slug)}
-            subtitle={[
+            title={names.exerciseEn(e.slug)}
+            subtitleLines={3}
+            subtitle={names.exerciseSub(
+              e.slug,
               t('units.sets', { count: e.sets }),
               e.bestLoadKg !== null ? t('map.best', { load: fmt.kg(e.bestLoadKg) }) : t('session.bodyweight'),
               e.days > 1 ? t('map.days', { count: e.days }) : null,
               e.stimulus < 1 ? t('map.secondary') : null,
-            ]
-              .filter(Boolean)
-              .join(' · ')}
+            )}
             value={e.tonnageKg > 0 ? tonnage(e.tonnageKg) : undefined}
             chevron
             onPress={() => router.push({ pathname: '/exercises/[slug]', params: { slug: e.slug, tab: 'history' } })}

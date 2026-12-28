@@ -39,6 +39,7 @@
   "methods": {
     "header": "Sign-in methods",
     "footer": "Keep at least two ways to sign in so losing one doesn't lock you out.",
+    "footerGoogleOnly": "You sign in to AuraFit with this Google account. Keep it safe so you never lose access to the app.",
     "google": "Google",
     "googleNotLinked": "Not linked",
     "linked": "Linked",
@@ -53,7 +54,7 @@
     "emailCodeDetail": "6-digit code, expires after 10 minutes",
     "on": "On",
     "passkey": "Passkey & 2-step verification",
-    "passkeyDetail": "Sign in with Face ID, no waiting for a code",
+    "passkeyDetail": "Sign in with Face ID",
     "comingSoon": "Coming soon"
   },
   "security": {
@@ -130,8 +131,8 @@
     "protectTitle": "Protect your account",
     "protectSignOut": "Sign out of all other devices",
     "protectSignOutDetail": "Keep only this device.",
-    "protectEmail": "Protect your email inbox",
-    "protectEmailDetail": "Sign-in codes go to your email, so change your email password and turn on 2-step verification for your inbox.",
+    "protectGoogle": "Protect your Google account",
+    "protectGoogleDetail": "You sign in with Google, so change your Google password and turn on 2-step verification there.",
     "protectLater": "Passkeys and 2-step verification are on the way – they add one more layer of protection.",
     "doNow": "Do it now",
     "stepA11y": "Step {{n}}"

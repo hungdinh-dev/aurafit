@@ -1,5 +1,5 @@
 import { time } from '@aurafit/core';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -30,6 +30,7 @@ import {
 } from '@/features/workout/pastLog';
 import { useLanguage } from '@/i18n';
 import { deviceTimeZone } from '@/lib/locale';
+import { useGoBack } from '@/lib/useGoBack';
 import {
   Button,
   Card,
@@ -60,6 +61,7 @@ interface Draft {
  * saving. `?sessionId=<uuid>`.
  */
 export default function EditSessionTimeScreen() {
+  const goBack = useGoBack();
   const { sessionId } = useLocalSearchParams<{ sessionId: string }>();
   const { t } = useTranslation(['workout', 'common']);
   const { colors } = useTheme();
@@ -103,7 +105,7 @@ export default function EditSessionTimeScreen() {
       <Screen title={t('pastLog.edit.title')}>
         <PushedHeader />
         <EmptyCard symbol="clock" body={t('pastLog.edit.notEditable')}>
-          <Button title={t('common:actions.back')} variant="gray" onPress={() => router.back()} />
+          <Button title={t('common:actions.back')} variant="gray" onPress={goBack} />
         </EmptyCard>
       </Screen>
     );
@@ -152,7 +154,7 @@ export default function EditSessionTimeScreen() {
     try {
       await update.mutateAsync({ sessionId: m.id, localDate: cur.date, from: saved, to: slot, loggedLater: willBeLater });
       haptics.success();
-      router.back();
+      goBack();
     } catch {
       haptics.error();
       setError('save');
@@ -287,7 +289,7 @@ export default function EditSessionTimeScreen() {
           disabled={!changed}
           onPress={() => void submit()}
         />
-        <Button title={t('pastLog.edit.cancel')} variant="plain" size="medium" block onPress={() => router.back()} />
+        <Button title={t('pastLog.edit.cancel')} variant="plain" size="medium" block onPress={goBack} />
       </View>
     </Screen>
   );

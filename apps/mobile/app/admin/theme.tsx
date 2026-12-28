@@ -21,7 +21,7 @@ import {
   useAdminAccess,
 } from '@/features/admin/components/common';
 import { AdminFrame, useAdminWide } from '@/features/admin/components/frame';
-import { ReauthStep } from '@/features/admin/components/ReauthStep';
+import { ConfirmedNotice, ReauthStep } from '@/features/admin/components/ReauthStep';
 import { ContrastRow, SwatchRow, TodayPreview } from '@/features/admin/components/theme';
 import { AdminWidePage, HistoryTable, WideColumns } from '@/features/admin/components/wide';
 import {
@@ -36,6 +36,7 @@ import {
   type ThemeChoice,
   type ThemeDraft,
 } from '@/features/admin/themeEditor';
+import { loadReturnedWork, themeReturnSchema } from '@/features/admin/reauth';
 import { useReauthGate } from '@/features/admin/useReauthGate';
 import { applyThemeNow } from '@/features/appConfig/api';
 import {
@@ -69,16 +70,21 @@ export default function AdminThemeScreen() {
   const query = useAdminConfig('theme', allowed);
   const publish = usePublishConfig('theme');
   const rollback = useRollbackConfig('theme');
+  /** Back from confirming with Google: the palette that was being published. */
+  const [returned] = useState(() => loadReturnedWork('/admin/theme', user?.id ?? null, themeReturnSchema));
   /** Local choice; null = show what is live. */
-  const [edit, setEdit] = useState<{ choice: ThemeChoice; draft: ThemeDraft } | null>(null);
+  const [edit, setEdit] = useState<{ choice: ThemeChoice; draft: ThemeDraft } | null>(() => {
+    const work = returned?.data.edit;
+    return work ? { choice: presetByKey(work.choice)?.key ?? 'custom', draft: work.draft } : null;
+  });
 
   const fail = (error: unknown) => {
     haptics.error();
     void dialog.notify({ title: t(adminErrorKey(error)) });
   };
-  const gate = useReauthGate(fail);
+  const gate = useReauthGate(fail, returned);
   // Local colour edits are lost when leaving before publishing.
-  useUnsavedChangesGuard(edit != null);
+  useUnsavedChangesGuard(edit != null && !gate.leaving);
   const title = t('theme.title');
 
   if (access.state !== 'ok' || !allowed) {
@@ -92,13 +98,7 @@ export default function AdminThemeScreen() {
   if (gate.pending) {
     return (
       <AdminFrame>
-        <ReauthStep
-          email={user?.email ?? null}
-          purpose={gate.pending.purpose}
-          title={title}
-          onCancel={gate.cancel}
-          onVerified={gate.retry}
-        />
+        <ReauthStep gate={gate} title={title} path="/admin/theme" work={{ purpose: gate.pending.purpose, edit }} />
       </AdminFrame>
     );
   }
@@ -208,6 +208,7 @@ export default function AdminThemeScreen() {
 
   const status = (
     <>
+      <ConfirmedNotice gate={gate} />
       <LiveStatus live={data?.live ?? null} extra={t('theme.applyNote')} />
       <Notice text={t('theme.live', { name: nameOf(liveChoice) })} symbol="checkmark.seal.fill" />
       {data?.live && !data.live.body ? <Notice tone="warning" text={t('theme.unreadable')} /> : null}

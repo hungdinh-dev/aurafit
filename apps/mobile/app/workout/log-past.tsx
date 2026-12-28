@@ -542,7 +542,8 @@ export default function LogPastWorkoutScreen() {
               <ExerciseCard
                 key={r.key}
                 row={r}
-                name={names.exercise(r.slug)}
+                name={names.exerciseEn(r.slug)}
+                local={names.exerciseLocal(r.slug)}
                 onPatch={(si, patch) => patchSet(ri, si, patch)}
                 onRemoveSet={(si) => removeSet(ri, si)}
                 onAddSet={() => addSet(ri)}
@@ -603,7 +604,7 @@ export default function LogPastWorkoutScreen() {
           ) : (
             <GroupedList>
               {pickerList.map((e) => (
-                <ListRow key={e.slug} title={names.exercise(e.slug)} subtitle={names.group(e.groupCode)} onPress={() => addExercise(e.slug)} />
+                <ListRow key={e.slug} title={names.exerciseEn(e.slug)} subtitle={names.exerciseSub(e.slug, names.group(e.groupCode))} onPress={() => addExercise(e.slug)} />
               ))}
             </GroupedList>
           )}
@@ -617,6 +618,7 @@ export default function LogPastWorkoutScreen() {
 function ExerciseCard({
   row,
   name,
+  local,
   onPatch,
   onRemoveSet,
   onAddSet,
@@ -624,7 +626,9 @@ function ExerciseCard({
   onRemove,
 }: {
   row: FormExercise;
+  /** English name (main), local name below it. */
   name: string;
+  local: string | null;
   onPatch: (setIndex: number, patch: Partial<FormSet>) => void;
   onRemoveSet: (setIndex: number) => void;
   onAddSet: () => void;
@@ -637,9 +641,16 @@ function ExerciseCard({
   return (
     <Card style={styles.exercise}>
       <View style={styles.rowBetween}>
-        <Text variant="headline" numberOfLines={2} style={styles.flex}>
-          {name}
-        </Text>
+        <View style={[styles.flex, { gap: 2 }]}>
+          <Text variant="headline" numberOfLines={2}>
+            {name}
+          </Text>
+          {local ? (
+            <Text variant="footnote" color="secondary" numberOfLines={2}>
+              {local}
+            </Text>
+          ) : null}
+        </View>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={allDone ? t('pastLog.exercise.unconfirmA11y', { name }) : t('pastLog.exercise.confirmAllA11y', { name })}

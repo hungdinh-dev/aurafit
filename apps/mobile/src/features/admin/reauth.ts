@@ -1,53 +1,46 @@
 /**
- * Re-authentication before publishing / rolling back (server: `private.recent_sign_in(900)` →
- * `reauth_required`). The app sends a 6-digit code to the account's own email; verifying it
- * signs the same user in again, which refreshes the sign-in time the server checks.
+ * Re-authentication before publishing / rolling back. The server wants a sign-in within the last
+ * 15 minutes (`private.recent_sign_in(900)` → `reauth_required`); signing in with Google again
+ * creates a fresh session for the same account. On the web that leaves the page, so the screen's
+ * unsaved work travels in the return ticket (lib/authReturn) and is read back here.
  */
-import { OTP_RESEND_SECONDS, OTP_TTL_SECONDS } from '@/lib/auth';
+import { surveyConfigSchema } from '@/features/appConfig/survey';
+import { loadAuthReturn, type AuthReturnPath, type AuthReturnTicket } from '@/lib/authReturn';
+import { z } from '@/lib/zod';
 
 /** `private.recent_sign_in(900)`. */
 export const REAUTH_WINDOW_MINUTES = 15;
 
-/** "hung.dev@gmail.com" → "h•••v@gmail.com", "an@x.vn" → "a•••@x.vn". */
-export function maskEmail(email: string): string {
-  const at = email.lastIndexOf('@');
-  if (at <= 0) return email;
-  const local = email.slice(0, at);
-  const domain = email.slice(at);
-  const first = local.slice(0, 1);
-  const last = local.length > 2 ? local.slice(-1) : '';
-  return `${first}•••${last}${domain}`;
+const purpose = z.enum(['publish', 'rollback']);
+export type ReauthPurpose = z.infer<typeof purpose>;
+
+export const themeReturnSchema = z.object({
+  purpose,
+  /** The palette on screen; null = nothing changed yet. Typed hex fields may still be invalid. */
+  edit: z.object({ choice: z.string(), draft: z.object({ dark: z.string().max(20), light: z.string().max(20) }) }).nullable(),
+});
+
+export const surveyReturnSchema = z.object({
+  purpose,
+  /** Unsaved questions; null = the draft on the server is what is being published. */
+  edits: surveyConfigSchema.nullable(),
+  note: z.string().max(200),
+});
+
+export type ThemeReturn = z.infer<typeof themeReturnSchema>;
+export type SurveyReturn = z.infer<typeof surveyReturnSchema>;
+
+/** The screen's own work from a ticket, or null when it belongs to another screen / account / shape. */
+export function returnedWork<T>(
+  ticket: AuthReturnTicket | null,
+  path: AuthReturnPath,
+  userId: string | null,
+  schema: z.ZodType<T>
+): { data: T; confirmed: boolean } | null {
+  if (!ticket || ticket.path !== path || ticket.userId !== userId) return null;
+  const parsed = schema.safeParse(ticket.data);
+  return parsed.success ? { data: parsed.data, confirmed: ticket.confirmed } : null;
 }
 
-export type SentCode = { email: string; sentAt: number };
-
-/**
- * Last code sent this app session (memory only). Reopening the step within the code lifetime goes
- * straight to the code field instead of sending (and rate-limiting) another email.
- */
-let lastSent: SentCode | null = null;
-
-export function rememberSentCode(sent: SentCode | null): void {
-  lastSent = sent;
-}
-
-/** The code sent to `email` that can still be used, if any. */
-export function usableSentCode(email: string, now = Date.now()): SentCode | null {
-  if (!lastSent || lastSent.email.toLowerCase() !== email.toLowerCase()) return null;
-  return now - lastSent.sentAt < OTP_TTL_SECONDS * 1000 ? lastSent : null;
-}
-
-export type CodeState = {
-  expired: boolean;
-  /** Seconds until "Resend" is allowed. */
-  resendIn: number;
-  /** The digits typed are the ones the server just refused. */
-  wrong: boolean;
-};
-
-export function codeState(sent: SentCode | null, code: string, failedCode: string | null, now: number): CodeState {
-  if (!sent) return { expired: false, resendIn: 0, wrong: false };
-  const expired = now - sent.sentAt >= OTP_TTL_SECONDS * 1000;
-  const resendIn = Math.min(OTP_RESEND_SECONDS, Math.max(0, Math.ceil((sent.sentAt + OTP_RESEND_SECONDS * 1000 - now) / 1000)));
-  return { expired, resendIn, wrong: !expired && failedCode !== null && code === failedCode };
-}
+export const loadReturnedWork = <T>(path: AuthReturnPath, userId: string | null, schema: z.ZodType<T>) =>
+  returnedWork(loadAuthReturn(), path, userId, schema);

@@ -69,7 +69,8 @@ export default function ExerciseDetailScreen() {
     );
   }
 
-  const name = names.exercise(exercise.slug);
+  const name = names.exerciseEn(exercise.slug);
+  const local = names.exerciseLocal(exercise.slug);
   const localSteps = (fmt.language === 'vi' ? content.data?.stepsVi : content.data?.stepsEn) ?? [];
   // Library exercises (WRK-32) only have English steps so far: show those, marked, before the generic ones.
   const englishOnly = localSteps.length === 0 && fmt.language !== 'en' && (content.data?.stepsEn.length ?? 0) > 0;
@@ -118,6 +119,11 @@ export default function ExerciseDetailScreen() {
   return (
     <Screen title={name} eyebrow={`${names.equipment(exercise.equipment)} · ${t(`level.${exercise.level}`)}`}>
       <PushedHeader />
+      {local ? (
+        <Text variant="subheadline" color="secondary" style={{ marginTop: -spacing.lg }}>
+          {local}
+        </Text>
+      ) : null}
       {tab === null ? (
         <SkeletonCard lines={6} />
       ) : (

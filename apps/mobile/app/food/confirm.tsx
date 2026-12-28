@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { Image } from 'expo-image';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
@@ -15,6 +15,7 @@ import { Reveal, SCREEN_GAP, useWasLoading } from '@/features/nutrition/componen
 import { compressMealPhoto, useMealDraft } from '@/features/nutrition/draft';
 import { useLogDate, useLogDayLabel } from '@/features/nutrition/useLogDate';
 import { useAuth } from '@/lib/auth';
+import { useGoBack } from '@/lib/useGoBack';
 import { useUnsavedChangesGuard } from '@/lib/useUnsavedChangesGuard';
 import {
   Button,
@@ -36,7 +37,7 @@ type Stage = 'idle' | 'uploading' | 'analyzing';
 /** Xác nhận món (NUT-02 / NUT-03 / NUT-05): photo → compress → upload → analyze-meal → edit → save. */
 export default function ConfirmMealScreen() {
   const { t } = useTranslation(['nutrition', 'common']);
-  const router = useRouter();
+  const goBack = useGoBack();
   const { colors } = useTheme();
   const { user } = useAuth();
   const role = useAdminRole();
@@ -122,7 +123,7 @@ export default function ConfirmMealScreen() {
           sfx.play('pop');
           allowLeave();
           clear();
-          router.back();
+          goBack();
         },
         onError: () => haptics.error(),
       },

@@ -313,7 +313,7 @@ function HistoryTab({
 
   const steps = [
     { title: t('sessions.protectSignOut'), detail: t('sessions.protectSignOutDetail'), action: true },
-    { title: t('sessions.protectEmail'), detail: t('sessions.protectEmailDetail'), action: false },
+    { title: t('sessions.protectGoogle'), detail: t('sessions.protectGoogleDetail'), action: false },
     { title: t('methods.passkey'), detail: t('sessions.protectLater'), action: false },
   ];
 

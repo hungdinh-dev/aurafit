@@ -1,10 +1,10 @@
-import { OTP_RESEND_SECONDS, OTP_TTL_SECONDS } from '@/lib/auth';
+import { AUTH_RETURN_TTL_MS, authReturnOutcome, parseAuthReturn, type AuthReturnTicket } from '@/lib/authReturn';
 import { THEME_PRESETS, defaultThemeConfig } from '@/features/appConfig/theme';
 import { ZodError } from '@/lib/zod';
 
 import { parseAdminConfig } from '../api';
 import { adminErrorKey, adminErrorKind, isNotAdmin, isReauthRequired } from '../errors';
-import { codeState, maskEmail, rememberSentCode, usableSentCode } from '../reauth';
+import { returnedWork, surveyReturnSchema, themeReturnSchema } from '../reauth';
 import { canEditConfig, canPublishConfig, parseAdminRole } from '../roles';
 import { choiceOf, configFromDraft, formatRatio, normalizeHex, presetConfig, sameTheme } from '../themeEditor';
 
@@ -58,35 +58,42 @@ describe('parseAdminConfig', () => {
   });
 });
 
-describe('re-auth helpers', () => {
-  it('masks the email', () => {
-    expect(maskEmail('hung.dev@gmail.com')).toBe('h•••v@gmail.com');
-    expect(maskEmail('an@x.vn')).toBe('a•••@x.vn');
-    expect(maskEmail('a@x.vn')).toBe('a•••@x.vn');
-    expect(maskEmail('not-an-email')).toBe('not-an-email');
+describe('confirming with Google', () => {
+  const now = 1_000_000_000;
+  const edit = { choice: 'violet', draft: { dark: '#B79CFF', light: '#6B3FD4' } };
+  const ticket: AuthReturnTicket = {
+    path: '/admin/theme',
+    userId: 'admin-1',
+    savedAt: now,
+    confirmed: true,
+    data: { purpose: 'publish', edit },
+  };
+
+  it('reads a ticket only while the server still accepts the sign-in, and only for known screens', () => {
+    const raw = JSON.stringify(ticket);
+    expect(parseAuthReturn(raw, now + 60_000)).toEqual(ticket);
+    expect(parseAuthReturn(raw, now + AUTH_RETURN_TTL_MS)).toBeNull();
+    expect(parseAuthReturn(raw, now - 1)).toBeNull();
+    expect(parseAuthReturn(JSON.stringify({ ...ticket, path: 'https://evil.example' }), now)).toBeNull();
+    expect(parseAuthReturn('{bad json', now)).toBeNull();
+    expect(parseAuthReturn(null, now)).toBeNull();
   });
 
-  it('code state: resend countdown, expiry, wrong code', () => {
-    const sentAt = 1_000_000;
-    const sent = { email: 'a@b.co', sentAt };
-    expect(codeState(sent, '', null, sentAt + 1000).resendIn).toBe(OTP_RESEND_SECONDS - 1);
-    expect(codeState(sent, '', null, sentAt + OTP_RESEND_SECONDS * 1000).resendIn).toBe(0);
-    expect(codeState(sent, '123456', '123456', sentAt + 5000).wrong).toBe(true);
-    expect(codeState(sent, '123457', '123456', sentAt + 5000).wrong).toBe(false);
-    const late = codeState(sent, '123456', '123456', sentAt + OTP_TTL_SECONDS * 1000);
-    expect(late.expired).toBe(true);
-    expect(late.wrong).toBe(false);
-    expect(codeState(null, '', null, sentAt)).toEqual({ expired: false, resendIn: 0, wrong: false });
+  it('resumes only for the account that asked', () => {
+    expect(authReturnOutcome(ticket, 'admin-1')).toBe('resume');
+    expect(authReturnOutcome(ticket, 'someone-else')).toBe('wrongAccount');
+    expect(authReturnOutcome(ticket, null)).toBe('none');
+    expect(authReturnOutcome(null, 'admin-1')).toBe('none');
   });
 
-  it('reuses a code sent to the same address while it is valid', () => {
-    const now = 5_000_000;
-    rememberSentCode({ email: 'A@b.co', sentAt: now - 1000 });
-    expect(usableSentCode('a@b.co', now)).not.toBeNull();
-    expect(usableSentCode('other@b.co', now)).toBeNull();
-    expect(usableSentCode('a@b.co', now + OTP_TTL_SECONDS * 1000)).toBeNull();
-    rememberSentCode(null);
-    expect(usableSentCode('a@b.co', now)).toBeNull();
+  it("gives each screen back its own work, never another's", () => {
+    expect(returnedWork(ticket, '/admin/theme', 'admin-1', themeReturnSchema)).toEqual({
+      data: { purpose: 'publish', edit },
+      confirmed: true,
+    });
+    expect(returnedWork(ticket, '/admin/survey', 'admin-1', surveyReturnSchema)).toBeNull();
+    expect(returnedWork(ticket, '/admin/theme', 'someone-else', themeReturnSchema)).toBeNull();
+    expect(returnedWork({ ...ticket, data: { edit } }, '/admin/theme', 'admin-1', themeReturnSchema)).toBeNull();
   });
 });
 

@@ -230,7 +230,7 @@ function SummaryBody({
   let banner: string | null = null;
   if (review && summary.setsDone === 0) banner = t('workout:summary.noSets');
   else if (review && summary.skipped.length === 1) {
-    banner = t('workout:summary.skippedOne', { count: summary.skippedSets, name: names.exercise(summary.skipped[0]!.slug) });
+    banner = t('workout:summary.skippedOne', { count: summary.skippedSets, name: names.exerciseEn(summary.skipped[0]!.slug) });
   } else if (review && summary.skipped.length > 1) {
     banner = t('workout:summary.skippedMany', { count: summary.skippedSets, exercises: summary.skipped.length });
   }
@@ -260,7 +260,7 @@ function SummaryBody({
             color: d.volumeKg > 0 ? 'success' : undefined,
           }
       : null;
-  const prNames = summary.prExercises.map((e) => names.exercise(e.slug));
+  const prNames = summary.prExercises.map((e) => names.exerciseEn(e.slug));
   const prDetail: Delta = !data.recordsReady
     ? { arrow: null, text: t('workout:summary.records.loading') }
     : { arrow: null, text: prNames.length ? prNames.slice(0, 2).join(' · ') + (prNames.length > 2 ? ' …' : '') : t('workout:summary.records.none') };
@@ -413,8 +413,8 @@ function SummaryBody({
             {summary.exercises.map((e) => (
               <ListRow
                 key={e.slug}
-                title={names.exercise(e.slug)}
-                subtitle={bestLine(e)}
+                title={names.exerciseEn(e.slug)}
+                subtitle={names.exerciseSub(e.slug, bestLine(e))}
                 value={
                   e.setsPlanned !== null
                     ? t('workout:summary.exercises.sets', { done: e.setsDone, total: e.setsPlanned })
@@ -630,7 +630,7 @@ function RecordRow({ exercise }: { exercise: ExerciseSummary }) {
   const fmt = useWorkoutFormat();
   const setText = useSetText();
   const hit = exercise.records[0]!;
-  const name = names.exercise(exercise.slug);
+  const name = names.exerciseEn(exercise.slug);
   const fmtValue = (v: number) => (hit.kind === 'est_1rm' || hit.kind === 'max_load' ? fmt.kg(v) : fmt.num(v, 0));
   const detail = t(`summary.records.detail.${hit.kind}`, {
     set: setText(hit.set),
@@ -646,7 +646,7 @@ function RecordRow({ exercise }: { exercise: ExerciseSummary }) {
       <View style={[styles.flex, { gap: 2 }]}>
         <Text variant="body">{name}</Text>
         <Text variant="footnote" color="secondary">
-          {detail}
+          {names.exerciseSub(exercise.slug, detail)}
         </Text>
       </View>
       <View style={[styles.badge, { backgroundColor: colors.tintSoft }]}>

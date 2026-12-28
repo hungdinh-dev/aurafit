@@ -456,7 +456,7 @@
     "coachPart": "huấn luyện viên {{level}}",
     "kcalPerDay": "kcal mỗi ngày",
     "title": "Lưu kế hoạch để dùng tiếp",
-    "body": "Tạo tài khoản bằng Google hoặc mã 6 số gửi qua email. Không cần mật khẩu.",
+    "body": "Tạo tài khoản bằng Google. Không cần mật khẩu.",
     "bullets": {
       "keep": "Giữ kế hoạch {{kcal}} kcal và các câu trả lời vừa rồi",
       "devices": "Đổi điện thoại vẫn còn nhật ký và lịch tập",
@@ -464,7 +464,7 @@
     },
     "google": "Tiếp tục với Google",
     "email": "Nhận mã qua email",
-    "existingHint": "Đã có tài khoản? Dùng đúng Google hoặc email đó, AuraFit sẽ hỏi trước khi đổi kế hoạch.",
+    "existingHint": "Đã có tài khoản? Dùng đúng tài khoản Google đó, AuraFit sẽ hỏi trước khi đổi kế hoạch.",
     "legal": "Tiếp tục nghĩa là bạn đồng ý Điều khoản và Chính sách quyền riêng tư.",
     "backToPlan": "Quay lại kế hoạch",
     "backToOptions": "Quay lại, chọn cách khác",

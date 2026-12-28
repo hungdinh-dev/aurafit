@@ -9,8 +9,8 @@ import { Button, Chip, Screen, Text, spacing } from '@/ui';
 
 /**
  * Welcome (WelcomeSnap.dc.html, board 72 – ONB-01): what the photo log does, then "Get started"
- * → the entry survey (before any account; the plan is saved with Google / an email code at the
- * end) or "Already have an account? Sign in".
+ * → the entry survey (before any account; the plan is saved with Google at the end) or "Already
+ * have an account? Sign in".
  */
 export default function WelcomeScreen() {
   const { t } = useTranslation(['auth', 'common']);
