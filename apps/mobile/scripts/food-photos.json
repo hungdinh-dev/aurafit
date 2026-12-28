@@ -1,0 +1,4421 @@
+{
+ "banh-bao": {
+  "file": "Broodje Bapao Driekwart.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Broodje_Bapao_Driekwart.jpg",
+  "author": "Magalhães at Dutch Wikipedia",
+  "license": "Public domain",
+  "foods": [
+   "banh-bao",
+   "vdd:dish:VPF-000287",
+   "vdd:dish:VPF-000286",
+   "vdd:ingredient:1009",
+   "vdd:ingredient:1038"
+  ]
+ },
+ "banh-beo": {
+  "file": "Bánh bèo 2.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:B%C3%A1nh_b%C3%A8o_2.jpg",
+  "author": "Viethavvh at vi.wikipedia",
+  "license": "Public domain",
+  "foods": [
+   "vdd:dish:HAP-213077",
+   "vdd:dish:HAP-211054",
+   "vdd:ingredient:15002"
+  ]
+ },
+ "banh-bong-lan": {
+  "file": "Faviola a la Marina.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Faviola_a_la_Marina.jpg",
+  "author": "Espencat",
+  "license": "Public domain",
+  "foods": [
+   "banh-bong-lan",
+   "vdd:dish:VPF-000313",
+   "vdd:ingredient:12084"
+  ]
+ },
+ "banh-bot-loc": {
+  "file": "Banh bot loc.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:Banh_bot_loc.JPG",
+  "author": "Viethavvh at Vietnamese Wikipedia",
+  "license": "Public domain",
+  "foods": [
+   "vdd:dish:VPF-000288",
+   "vdd:dish:HAP-213049",
+   "vdd:dish:HAP-211065",
+   "vdd:dish:HAN-123045",
+   "vdd:dish:HAN-112053",
+   "vdd:dish:HAN-111027",
+   "vdd:ingredient:15003"
+  ]
+ },
+ "banh-canh": {
+  "file": "Bánh canh vịt (cháo vịt) Phường 3-Đông Hà (Chuồn con mụ Quỵ) (2).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:B%C3%A1nh_canh_v%E1%BB%8Bt_(ch%C3%A1o_v%E1%BB%8Bt)_Ph%C6%B0%E1%BB%9Dng_3-%C4%90%C3%B4ng_H%C3%A0_(Chu%E1%BB%93n_con_m%E1%BB%A5_Qu%E1%BB%B5)_(2).jpg",
+  "author": "Phương Huy ( thảo luận )",
+  "license": "Public domain",
+  "foods": [
+   "banh-canh-cua",
+   "banh-canh-gio-heo",
+   "vdd:dish:VPF-000216",
+   "vdd:dish:VPF-000215",
+   "vdd:dish:VPF-000214",
+   "vdd:dish:HAN-113064",
+   "vdd:dish:SFF-112013",
+   "vdd:dish:SFF-112012"
+  ]
+ },
+ "banh-chay": {
+  "file": "Banhchay.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:Banhchay.JPG",
+  "author": "Conbo at vi.wikipedia",
+  "license": "Public domain",
+  "foods": [
+   "vdd:dish:VPF-000289",
+   "vdd:dish:HAP-223038",
+   "vdd:dish:HAN-122041",
+   "vdd:ingredient:15004"
+  ]
+ },
+ "banh-chung": {
+  "file": "Banh chung vuong 2.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:Banh_chung_vuong_2.JPG",
+  "author": "Viethavvh at vi.wikipedia",
+  "license": "Public domain",
+  "foods": [
+   "banh-chung",
+   "vdd:dish:VPF-000290",
+   "vdd:ingredient:15006"
+  ]
+ },
+ "banh-chuoi": {
+  "file": "Fried crispy bananas.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Fried_crispy_bananas.jpg",
+  "author": "Fumikas Sagisavas",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000330",
+   "vdd:dish:HAP-223030",
+   "vdd:dish:HAN-122051",
+   "vdd:ingredient:15007"
+  ]
+ },
+ "banh-com": {
+  "file": "Banh com (Vietnam).JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:Banh_com_(Vietnam).JPG",
+  "author": "Khương Việt Hà",
+  "license": "Public domain",
+  "foods": [
+   "vdd:dish:VPF-000291",
+   "vdd:ingredient:15008"
+  ]
+ },
+ "banh-crepe": {
+  "file": "Ice Cream Crepe (218792).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Ice_Cream_Crepe_(218792).jpg",
+  "author": "https://pixabay.com/es/users/publicdomainpictures-14/",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:SFF-122057",
+   "vdd:dish:SFF-122058",
+   "vdd:dish:SFF-123048",
+   "vdd:dish:SFF-123047",
+   "vdd:dish:SFF-122059"
+  ]
+ },
+ "banh-cuon": {
+  "file": "Bánh cuốn nhân thịt.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:B%C3%A1nh_cu%E1%BB%91n_nh%C3%A2n_th%E1%BB%8Bt.JPG",
+  "author": "Casablanca1911 at vi.wikipedia",
+  "license": "Public domain",
+  "foods": [
+   "banh-cuon",
+   "vdd:dish:VPF-000294",
+   "vdd:dish:VPF-000293",
+   "vdd:dish:VPF-000292",
+   "vdd:dish:HAP-223011",
+   "vdd:dish:HAP-211009",
+   "vdd:dish:HAP-211004",
+   "vdd:dish:HAN-123003",
+   "vdd:dish:HAN-121061",
+   "vdd:dish:HAN-113009",
+   "vdd:dish:HAN-111002",
+   "vdd:dish:HAN-112019",
+   "vdd:dish:HAN-113053",
+   "vdd:dish:SFF-211006",
+   "vdd:dish:SFF-211005",
+   "vdd:dish:SFF-113075",
+   "vdd:ingredient:15009",
+   "vdd:ingredient:15010"
+  ]
+ },
+ "banh-dau-xanh": {
+  "file": "Golden Dragon Mung Bean.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Golden_Dragon_Mung_Bean.jpg",
+  "author": "Fumikas Sagisavas",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000317",
+   "vdd:ingredient:12005"
+  ]
+ },
+ "banh-day": {
+  "file": "Bánh giầy.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:B%C3%A1nh_gi%E1%BA%A7y.JPG",
+  "author": "Casablanca1911 at vi.wikipedia",
+  "license": "Public domain",
+  "foods": [
+   "vdd:dish:VPF-000295",
+   "vdd:dish:HAP-221003",
+   "vdd:dish:HAP-223022",
+   "vdd:dish:HAP-221019",
+   "vdd:dish:HAN-122039",
+   "vdd:dish:HAN-122066",
+   "vdd:dish:HAN-122038",
+   "vdd:ingredient:15077"
+  ]
+ },
+ "banh-deo": {
+  "file": "Assorted fruit flavored snowskin mooncakes.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Assorted_fruit_flavored_snowskin_mooncakes.jpg",
+  "author": "Fumikas Sagisavas",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000316",
+   "vdd:dish:VPF-000315",
+   "vdd:ingredient:15011",
+   "vdd:ingredient:15012"
+  ]
+ },
+ "banh-gai": {
+  "file": "Banh gai 3.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Banh_gai_3.jpg",
+  "author": "Phó Nháy",
+  "license": "Public domain",
+  "foods": [
+   "vdd:dish:VPF-000297",
+   "vdd:dish:HAN-122048",
+   "vdd:ingredient:15015"
+  ]
+ },
+ "banh-gao": {
+  "file": "Puffed Rice Cakes.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Puffed_Rice_Cakes.jpg",
+  "author": "BD2412",
+  "license": "Public domain",
+  "foods": [
+   "banh-gao-lut",
+   "vdd:dish:VPF-000320",
+   "vdd:ingredient:12066"
+  ]
+ },
+ "banh-gau": {
+  "file": "Koara no March(合格).JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:Koara_no_March(%E5%90%88%E6%A0%BC).JPG",
+  "author": "ジダネ",
+  "license": "Public domain",
+  "foods": [
+   "vdd:dish:VPF-000321",
+   "vdd:ingredient:12085"
+  ]
+ },
+ "banh-gio-tro": {
+  "file": "Yellowzongzi.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Yellowzongzi.jpg",
+  "author": "Benjwong",
+  "license": "Public domain",
+  "foods": [
+   "vdd:dish:SFF-122031",
+   "vdd:ingredient:15016"
+  ]
+ },
+ "banh-goi": {
+  "file": "Banh goi 01.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:Banh_goi_01.JPG",
+  "author": "Binh Giang",
+  "license": "Public domain",
+  "foods": [
+   "vdd:dish:VPF-000331",
+   "vdd:dish:HAP-223005",
+   "vdd:dish:HAN-121042",
+   "vdd:ingredient:12089"
+  ]
+ },
+ "banh-mi-bo-kho": {
+  "file": "Bánh mì bò kho ở cà phê Nguyệt Ca.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:B%C3%A1nh_m%C3%AC_b%C3%B2_kho_%E1%BB%9F_c%C3%A0_ph%C3%AA_Nguy%E1%BB%87t_Ca.jpg",
+  "author": "Phương Huy ( thảo luận )",
+  "license": "Public domain",
+  "foods": [
+   "banh-mi-bo-kho",
+   "vdd:dish:VPF-000312",
+   "vdd:dish:VPF-000054",
+   "vdd:dish:VPF-000053",
+   "vdd:dish:HAP-213024",
+   "vdd:dish:HAN-113035"
+  ]
+ },
+ "banh-mi-chao": {
+  "file": "Bò né chảo gang ng21th7n2023 (1).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:B%C3%B2_n%C3%A9_ch%E1%BA%A3o_gang_ng21th7n2023_(1).jpg",
+  "author": "Phương Huy",
+  "license": "CC0",
+  "foods": [
+   "banh-mi-op-la-dia",
+   "vdd:dish:VPF-000309",
+   "vdd:dish:SFF-211044",
+   "vdd:dish:SFF-211085",
+   "vdd:dish:SFF-211072",
+   "vdd:dish:SFF-112010",
+   "vdd:dish:SFF-112011",
+   "vdd:dish:SFF-111031"
+  ]
+ },
+ "banh-mi-hotdog": {
+  "file": "Hot Dogs (Alabama Extension).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Hot_Dogs_(Alabama_Extension).jpg",
+  "author": "Alabama Extension",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000305"
+  ]
+ },
+ "banh-mi-khong": {
+  "file": "Baguette-246424.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Baguette-246424.jpg",
+  "author": "cocoparisienne",
+  "license": "CC0",
+  "foods": [
+   "banh-mi-khong",
+   "vdd:dish:HAP-223009",
+   "vdd:dish:HAN-123021",
+   "vdd:ingredient:1012",
+   "banh-mi-que",
+   "vdd:dish:VPF-000304",
+   "vdd:dish:HAP-213005",
+   "vdd:dish:HAP-211058",
+   "vdd:dish:HAP-211020",
+   "vdd:dish:HAP-223029",
+   "vdd:dish:HAN-121030"
+  ]
+ },
+ "banh-mi-sandwich": {
+  "file": "Slices of bread.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Slices_of_bread.jpg",
+  "author": "Daniel Sone (Photographer)",
+  "license": "Public domain",
+  "foods": [
+   "banh-mi-sandwich",
+   "vdd:dish:VPF-000308",
+   "vdd:dish:VPF-000303",
+   "vdd:ingredient:1032"
+  ]
+ },
+ "banh-mi-thit": {
+  "file": "Bánh mì xíu mại-meatball-sandwich.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:B%C3%A1nh_m%C3%AC_x%C3%ADu_m%E1%BA%A1i-meatball-sandwich.jpg",
+  "author": "Nummymuffin",
+  "license": "Public domain",
+  "foods": [
+   "banh-mi-thit",
+   "banh-mi-trung",
+   "banh-mi-ga",
+   "vdd:dish:VPF-000311",
+   "vdd:dish:VPF-000310",
+   "vdd:dish:VPF-000307",
+   "vdd:dish:VPF-000306",
+   "vdd:dish:HAP-221018",
+   "vdd:dish:HAP-223008",
+   "vdd:dish:HAN-122007",
+   "vdd:dish:HAN-122065",
+   "vdd:dish:HAN-123019",
+   "vdd:dish:HAN-113028",
+   "vdd:dish:HAN-113029",
+   "vdd:dish:HAN-113030",
+   "vdd:dish:HAN-111003",
+   "vdd:dish:HAN-112048",
+   "vdd:dish:SFF-211073",
+   "vdd:dish:SFF-213012",
+   "vdd:dish:SFF-113027",
+   "vdd:dish:SFF-111016",
+   "vdd:dish:SFF-111004",
+   "vdd:ingredient:15024",
+   "banh-mi-xiu-mai",
+   "vdd:dish:VPF-000197",
+   "vdd:ingredient:15023"
+  ]
+ },
+ "banh-phong-tom": {
+  "file": "Cuisine vietnamienne à Lyon (mai 2017) (1).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Cuisine_vietnamienne_%C3%A0_Lyon_(mai_2017)_(1).jpg",
+  "author": "Benoît Prieur",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:8055",
+   "vdd:ingredient:8056"
+  ]
+ },
+ "banh-phu-the": {
+  "file": "Phu The Cake.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Phu_The_Cake.jpg",
+  "author": "Khương Việt Hà",
+  "license": "Public domain",
+  "foods": [
+   "vdd:dish:VPF-000302",
+   "vdd:ingredient:15028"
+  ]
+ },
+ "banh-pia": {
+  "file": "Mung Bean Bakpia.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Mung_Bean_Bakpia.jpg",
+  "author": "AlphaAdhito",
+  "license": "CC0",
+  "foods": [
+   "banh-pia"
+  ]
+ },
+ "banh-quy": {
+  "file": "Chocolate chip cookies on cutting board.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Chocolate_chip_cookies_on_cutting_board.jpg",
+  "author": "Mshuang2",
+  "license": "CC0",
+  "foods": [
+   "banh-quy",
+   "vdd:dish:VPF-000328",
+   "vdd:dish:VPF-000327",
+   "vdd:ingredient:12002",
+   "vdd:ingredient:12087"
+  ]
+ },
+ "banh-ran": {
+  "file": "Zin Deoi.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Zin_Deoi.jpg",
+  "author": "Benjwong",
+  "license": "Public domain",
+  "foods": [
+   "banh-ran",
+   "vdd:dish:VPF-000334",
+   "vdd:dish:VPF-000333",
+   "vdd:dish:VPF-000332",
+   "vdd:dish:HAP-211040",
+   "vdd:dish:HAP-221002",
+   "vdd:dish:HAP-223015",
+   "vdd:dish:HAP-223014",
+   "vdd:dish:HAN-122033",
+   "vdd:dish:HAN-121056",
+   "vdd:dish:HAN-123042",
+   "vdd:dish:HAN-121054",
+   "vdd:dish:HAN-122034",
+   "vdd:dish:HAN-121004",
+   "vdd:dish:HAN-121055",
+   "vdd:dish:HAN-122032",
+   "vdd:ingredient:12090",
+   "vdd:ingredient:15029"
+  ]
+ },
+ "banh-su-kem": {
+  "file": "Choux à la crème (19387655069).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Choux_%C3%A0_la_cr%C3%A8me_(19387655069).jpg",
+  "author": "俊哉 佐伯 ( la-fontaine )",
+  "license": "CC0",
+  "foods": [
+   "banh-su-kem",
+   "vdd:dish:HAP-221001"
+  ]
+ },
+ "banh-te": {
+  "file": "Banh te My Duc.png",
+  "url": "https://commons.wikimedia.org/wiki/File:Banh_te_My_Duc.png",
+  "author": "Binh Giang",
+  "license": "Public domain",
+  "foods": [
+   "vdd:dish:VPF-000300",
+   "vdd:dish:HAN-122052",
+   "vdd:ingredient:15030"
+  ]
+ },
+ "banh-troi": {
+  "file": "Tangyuan-small.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:Tangyuan-small.JPG",
+  "author": "Wu Xiao",
+  "license": "Public domain",
+  "foods": [
+   "vdd:dish:HAP-213026",
+   "vdd:dish:HAN-122036",
+   "vdd:dish:HAN-113099",
+   "vdd:dish:SFF-211114",
+   "vdd:dish:SFF-113098"
+  ]
+ },
+ "banh-troi-nuoc": {
+  "file": "Banhtroi.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:Banhtroi.JPG",
+  "author": "Conbo at vi.wikipedia",
+  "license": "Public domain",
+  "foods": [
+   "vdd:dish:VPF-000301",
+   "vdd:dish:HAP-223027",
+   "vdd:dish:HAN-113026",
+   "vdd:ingredient:15032"
+  ]
+ },
+ "banh-trung-thu": {
+  "file": "Five-nut egg yolk mooncake.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Five-nut_egg_yolk_mooncake.jpg",
+  "author": "Fumikas Sagisavas",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000325",
+   "vdd:dish:VPF-000324",
+   "vdd:ingredient:15026",
+   "vdd:ingredient:15027"
+  ]
+ },
+ "banh-xeo": {
+  "file": "Crispy Vietnamese Pancake (Banh Xeo) - Xin Chao, Eastbourne 2026-08-14 (2).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Crispy_Vietnamese_Pancake_(Banh_Xeo)_-_Xin_Chao,_Eastbourne_2026-08-14_(2).jpg",
+  "author": "Andy Li",
+  "license": "CC0",
+  "foods": [
+   "banh-xeo",
+   "vdd:dish:VPF-000336"
+  ]
+ },
+ "bap-cai": {
+  "file": "Cabbage in a stack.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Cabbage_in_a_stack.jpg",
+  "author": "Jeffery Martin",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:4010",
+   "vdd:ingredient:4012"
+  ]
+ },
+ "bap-cai-tim": {
+  "file": "Cabbage (red) - Harbourside Market, Wellington, New Zealand - DSC09856.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Cabbage_(red)_-_Harbourside_Market,_Wellington,_New_Zealand_-_DSC09856.jpg",
+  "author": "Daderot",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:4011"
+  ]
+ },
+ "bi-dao": {
+  "file": "9724Lemon textures and Benincasa pruriens 02.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:9724Lemon_textures_and_Benincasa_pruriens_02.jpg",
+  "author": "Judgefloro",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000064",
+   "vdd:ingredient:4002",
+   "vdd:ingredient:4002002"
+  ]
+ },
+ "bi-do": {
+  "file": "Pumpkin hokkaido vegetable.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Pumpkin_hokkaido_vegetable.jpg",
+  "author": "Unknown author Unknown author",
+  "license": "Public domain",
+  "foods": [
+   "vdd:dish:VPF-000155",
+   "vdd:dish:VPF-000063",
+   "vdd:ingredient:4003",
+   "vdd:ingredient:4003002"
+  ]
+ },
+ "bia-hoi": {
+  "file": "Beer and bread.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Beer_and_bread.jpg",
+  "author": "Jon Sullivan",
+  "license": "Public domain",
+  "foods": [
+   "bia-hoi",
+   "bia",
+   "vdd:ingredient:14001"
+  ]
+ },
+ "bo": {
+  "file": "Avocados Fruit.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Avocados_Fruit.jpg",
+  "author": "စာကလေး SarKaLay",
+  "license": "CC0",
+  "foods": [
+   "bo",
+   "vdd:dish:VPF-000418",
+   "vdd:ingredient:5041",
+   "vdd:ingredient:5042"
+  ]
+ },
+ "bo-bia": {
+  "file": "Half eaten popiah.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Half_eaten_popiah.jpg",
+  "author": "ProjectManhattan",
+  "license": "CC0",
+  "foods": [
+   "bo-bia",
+   "vdd:dish:SFF-122069"
+  ]
+ },
+ "bo-bit-tet": {
+  "file": "La Vaca Loca 300 Bife de Chorizo Sirloin Steak.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:La_Vaca_Loca_300_Bife_de_Chorizo_Sirloin_Steak.jpg",
+  "author": "Yotam Nachum",
+  "license": "CC0",
+  "foods": [
+   "bo-bit-tet",
+   "vdd:dish:VPF-000136"
+  ]
+ },
+ "bo-kho": {
+  "file": "Beef-jerky.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Beef-jerky.jpg",
+  "author": "Severein",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000447",
+   "vdd:ingredient:7075",
+   "vdd:ingredient:7076"
+  ]
+ },
+ "bo-lat": {
+  "file": "Tour d'Argent D160726 02 - Butter.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Tour_d%27Argent_D160726_02_-_Butter.jpg",
+  "author": "Tangopaso",
+  "license": "Public domain",
+  "foods": [
+   "bo-lat",
+   "vdd:ingredient:6001",
+   "vdd:ingredient:6005"
+  ]
+ },
+ "bo-nuong": {
+  "file": "BBQ brochettes malgré la pluie.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:BBQ_brochettes_malgr%C3%A9_la_pluie.jpg",
+  "author": "Benoît Prieur",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000102",
+   "vdd:dish:VPF-000101"
+  ]
+ },
+ "bo-vien": {
+  "file": "Beefball closeup.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Beefball_closeup.jpg",
+  "author": "Benjwong",
+  "license": "Public domain",
+  "foods": [
+   "bo-vien",
+   "vdd:dish:HAP-223003",
+   "vdd:ingredient:7118002"
+  ]
+ },
+ "bo-xao": {
+  "file": "Szechwan beef broccoli food dinner.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Szechwan_beef_broccoli_food_dinner.jpg",
+  "author": "Jon Sullivan",
+  "license": "Public domain",
+  "foods": [
+   "bo-xao",
+   "vdd:dish:VPF-000190",
+   "vdd:dish:VPF-000189",
+   "vdd:dish:VPF-000188",
+   "vdd:dish:VPF-000186",
+   "vdd:dish:VPF-000185",
+   "vdd:dish:VPF-000184",
+   "vdd:dish:VPF-000183",
+   "vdd:dish:VPF-000182",
+   "vdd:dish:VPF-000154"
+  ]
+ },
+ "bong-ngo": {
+  "file": "Popcorn and pop sorghum.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Popcorn_and_pop_sorghum.jpg",
+  "author": "Ll1324",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:HAP-223013",
+   "vdd:dish:SFF-121077",
+   "vdd:ingredient:1015"
+  ]
+ },
+ "bot": {
+  "file": "Mjøl.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Mj%C3%B8l.jpg",
+  "author": "No machine-readable author provided. Ranveig assumed (based on copyright claims)",
+  "license": "Public domain",
+  "foods": [
+   "vdd:ingredient:1016",
+   "vdd:ingredient:1017",
+   "vdd:ingredient:1018",
+   "vdd:ingredient:13046",
+   "vdd:ingredient:2016",
+   "vdd:ingredient:2017",
+   "vdd:ingredient:2018",
+   "vdd:ingredient:2019",
+   "vdd:ingredient:2020",
+   "vdd:ingredient:2021"
+  ]
+ },
+ "bot-chien": {
+  "file": "Chinese carrot cake.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Chinese_carrot_cake.jpg",
+  "author": "ProjectManhattan",
+  "license": "CC0",
+  "foods": [
+   "bot-chien"
+  ]
+ },
+ "bot-ngot": {
+  "file": "China Namak.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:China_Namak.JPG",
+  "author": "Miansari66",
+  "license": "Public domain",
+  "foods": [
+   "vdd:ingredient:13029"
+  ]
+ },
+ "bun-bo-hue": {
+  "file": "Bún bò giò Đông Ba ng17th10n2020 (1).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:B%C3%BAn_b%C3%B2_gi%C3%B2_%C4%90%C3%B4ng_Ba_ng17th10n2020_(1).jpg",
+  "author": "Phương Huy",
+  "license": "CC0",
+  "foods": [
+   "bun-bo-hue",
+   "vdd:dish:VPF-000219"
+  ]
+ },
+ "bun-ca": {
+  "file": "Bún cá thu Đông Hà.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:B%C3%BAn_c%C3%A1_thu_%C4%90%C3%B4ng_H%C3%A0.jpg",
+  "author": "Phương Huy ( thảo luận )",
+  "license": "Public domain",
+  "foods": [
+   "bun-ca",
+   "vdd:dish:VPF-000221",
+   "vdd:dish:HAP-211022",
+   "vdd:dish:HAP-221029",
+   "vdd:dish:HAN-121047",
+   "vdd:dish:HAN-13034",
+   "vdd:dish:SFF-213020",
+   "vdd:dish:SFF-211104",
+   "vdd:dish:SFF-213030",
+   "vdd:dish:SFF-113034"
+  ]
+ },
+ "bun-cha": {
+  "file": "Bún chả Hà Nội tại Aeonmall Tân Phú tháng 4 năm 2018 (1).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:B%C3%BAn_ch%E1%BA%A3_H%C3%A0_N%E1%BB%99i_t%E1%BA%A1i_Aeonmall_T%C3%A2n_Ph%C3%BA_th%C3%A1ng_4_n%C4%83m_2018_(1).jpg",
+  "author": "Phương Huy ( thảo luận )",
+  "license": "Public domain",
+  "foods": [
+   "bun-cha",
+   "vdd:dish:VPF-000231",
+   "vdd:dish:VPF-000223",
+   "vdd:dish:HAP-213032",
+   "vdd:dish:HAP-211080",
+   "vdd:dish:HAP-211007",
+   "vdd:dish:HAP-211008",
+   "vdd:dish:HAP-213042",
+   "vdd:dish:HAP-213018",
+   "vdd:dish:HAN-113016",
+   "vdd:dish:HAN-112037",
+   "vdd:dish:SFF-113017",
+   "vdd:dish:SFF-111005",
+   "vdd:dish:SFF-113020",
+   "vdd:ingredient:15034",
+   "vdd:ingredient:15038"
+  ]
+ },
+ "bun-cha-ca": {
+  "file": "Bún chả cá, tháng 8 năm 2018.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:B%C3%BAn_ch%E1%BA%A3_c%C3%A1,_th%C3%A1ng_8_n%C4%83m_2018.JPG",
+  "author": "Phương Huy ( thảo luận )",
+  "license": "Public domain",
+  "foods": [
+   "vdd:dish:VPF-000222"
+  ]
+ },
+ "bun-mam": {
+  "file": "Bún mắm Bạc Liêu tại đường Nguyễn Sơn tháng 7 năm 2016 (6).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:B%C3%BAn_m%E1%BA%AFm_B%E1%BA%A1c_Li%C3%AAu_t%E1%BA%A1i_%C4%91%C6%B0%E1%BB%9Dng_Nguy%E1%BB%85n_S%C6%A1n_th%C3%A1ng_7_n%C4%83m_2016_(6).jpg",
+  "author": "Phương Huy ( thảo luận )",
+  "license": "Public domain",
+  "foods": [
+   "vdd:dish:SFF-213019"
+  ]
+ },
+ "bun-moc": {
+  "file": "Bún mọc sườn non tại đường Nguyễn Sơn, Tân Phú (tháng 8 năm 2018) (2).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:B%C3%BAn_m%E1%BB%8Dc_s%C6%B0%E1%BB%9Dn_non_t%E1%BA%A1i_%C4%91%C6%B0%E1%BB%9Dng_Nguy%E1%BB%85n_S%C6%A1n,_T%C3%A2n_Ph%C3%BA_(th%C3%A1ng_8_n%C4%83m_2018)_(2).jpg",
+  "author": "Phương Huy ( thảo luận )",
+  "license": "Public domain",
+  "foods": [
+   "bun-moc",
+   "vdd:dish:VPF-000226",
+   "vdd:dish:VPF-000225",
+   "vdd:dish:VPF-000224",
+   "vdd:dish:HAN-121074",
+   "vdd:dish:HAN-113061",
+   "vdd:dish:HAN-113019"
+  ]
+ },
+ "bun-oc": {
+  "file": "Bún ốc 2.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:B%C3%BAn_%E1%BB%91c_2.jpg",
+  "author": "chuong nguyen",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000232",
+   "vdd:dish:HAP-213081",
+   "vdd:dish:HAP-211091",
+   "vdd:dish:HAN-122062",
+   "vdd:dish:HAN-113103",
+   "vdd:dish:HAN-113052",
+   "vdd:dish:SFF-112015",
+   "vdd:dish:SFF-112057",
+   "vdd:dish:SFF-111014",
+   "vdd:ingredient:15039"
+  ]
+ },
+ "bun-rieu": {
+  "file": "Crab noodle soup - Pho 2025-11-12.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Crab_noodle_soup_-_Pho_2025-11-12.jpg",
+  "author": "Andy Li",
+  "license": "CC0",
+  "foods": [
+   "bun-rieu",
+   "vdd:dish:VPF-000234",
+   "vdd:dish:VPF-000233",
+   "vdd:dish:HAP-211090",
+   "vdd:dish:HAP-221032",
+   "vdd:dish:HAN-123001",
+   "vdd:dish:HAN-121048",
+   "vdd:dish:HAN-111006",
+   "vdd:dish:SFF-213048",
+   "vdd:dish:SFF-113001",
+   "vdd:ingredient:15035"
+  ]
+ },
+ "bun-thit-nuong": {
+  "file": "Bún thịt nướng tại quán Cơm tấm Cali ở Quận 4, đường Hoàng Diệu (1).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:B%C3%BAn_th%E1%BB%8Bt_n%C6%B0%E1%BB%9Bng_t%E1%BA%A1i_qu%C3%A1n_C%C6%A1m_t%E1%BA%A5m_Cali_%E1%BB%9F_Qu%E1%BA%ADn_4,_%C4%91%C6%B0%E1%BB%9Dng_Ho%C3%A0ng_Di%E1%BB%87u_(1).jpg",
+  "author": "Phương Huy ( thảo luận )",
+  "license": "Public domain",
+  "foods": [
+   "bun-thit-nuong",
+   "bun-thit-nuong-cha-gio"
+  ]
+ },
+ "bun-tuoi": {
+  "file": "Chén bún ở quán ốc La Cà, snH 2013.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:Ch%C3%A9n_b%C3%BAn_%E1%BB%9F_qu%C3%A1n_%E1%BB%91c_La_C%C3%A0,_snH_2013.JPG",
+  "author": "Phương Huy ( thảo luận )",
+  "license": "Public domain",
+  "foods": [
+   "vdd:dish:SFF-211010",
+   "vdd:ingredient:1020"
+  ]
+ },
+ "buoi": {
+  "file": "Whole pomelo.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Whole_pomelo.jpg",
+  "author": "Johnwxh30 at English Wikipedia",
+  "license": "Public domain",
+  "foods": [
+   "buoi",
+   "vdd:dish:VPF-000397",
+   "vdd:ingredient:5001"
+  ]
+ },
+ "ca-basa": {
+  "file": "Pangasius meat.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Pangasius_meat.jpg",
+  "author": "Brücke-Osteuropa",
+  "license": "CC0",
+  "foods": [
+   "ca-basa",
+   "vdd:ingredient:8063",
+   "vdd:ingredient:8092"
+  ]
+ },
+ "ca-cao": {
+  "file": "Cocoa-powder-1883108.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Cocoa-powder-1883108.jpg",
+  "author": "thecakeschool",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:12012"
+  ]
+ },
+ "ca-chep": {
+  "file": "Cyprinus carpio-King Carp.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Cyprinus_carpio-King_Carp.jpg",
+  "author": "Original uploader was Hctkko at pl.wikipedia",
+  "license": "Public domain",
+  "foods": [
+   "vdd:dish:VPF-000017",
+   "vdd:ingredient:8003"
+  ]
+ },
+ "ca-chien": {
+  "file": "Fried smelt food dinner cooked.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Fried_smelt_food_dinner_cooked.jpg",
+  "author": "Jon Sullivan",
+  "license": "Public domain",
+  "foods": [
+   "ca-chien",
+   "vdd:dish:VPF-000119",
+   "vdd:dish:VPF-000118",
+   "vdd:dish:VPF-000117",
+   "vdd:dish:VPF-000116",
+   "vdd:dish:VPF-000115",
+   "vdd:dish:VPF-000114",
+   "vdd:dish:VPF-000113",
+   "vdd:dish:VPF-000112",
+   "vdd:ingredient:8013008",
+   "vdd:ingredient:8024008"
+  ]
+ },
+ "ca-chua": {
+  "file": "Ripe Red Tomatoes.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Ripe_Red_Tomatoes.jpg",
+  "author": "Glenda Green",
+  "license": "CC0",
+  "foods": [
+   "ca-chua",
+   "vdd:dish:VPF-000198",
+   "vdd:ingredient:4005",
+   "vdd:ingredient:4112"
+  ]
+ },
+ "ca-hoi": {
+  "file": "SalmonFillet.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:SalmonFillet.jpg",
+  "author": "NjoyHarmony",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:8011"
+  ]
+ },
+ "ca-hoi-chin": {
+  "file": "Grilled plated salmon fillet.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Grilled_plated_salmon_fillet.jpg",
+  "author": "DanaTentis",
+  "license": "CC0",
+  "foods": [
+   "ca-hoi"
+  ]
+ },
+ "ca-hop": {
+  "file": "Fish canned \"Small particles\".jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Fish_canned_%22Small_particles%22.jpg",
+  "author": "Georg Pik",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000432",
+   "vdd:dish:VPF-000431",
+   "vdd:ingredient:11015",
+   "vdd:ingredient:11016",
+   "vdd:ingredient:11023"
+  ]
+ },
+ "ca-moi": {
+  "file": "Group of Sardine fish.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Group_of_Sardine_fish.jpg",
+  "author": "Hariprasad Shetty10",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:8015",
+   "vdd:ingredient:8031"
+  ]
+ },
+ "ca-ngu-hop": {
+  "file": "Seachicken mild hagoromofoods002.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Seachicken_mild_hagoromofoods002.jpg",
+  "author": "えむかとー",
+  "license": "Public domain",
+  "foods": [
+   "ca-ngu-hop",
+   "vdd:dish:VPF-000430",
+   "vdd:ingredient:11022"
+  ]
+ },
+ "ca-phe-den": {
+  "file": "Coffee-cup-working-happy (24217726532).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Coffee-cup-working-happy_(24217726532).jpg",
+  "author": "www.Pixel.la Free Stock Photos",
+  "license": "CC0",
+  "foods": [
+   "ca-phe-den"
+  ]
+ },
+ "ca-phe-hoa-tan": {
+  "file": "Kaffee.loesl.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:Kaffee.loesl.JPG",
+  "author": "User:Mattes",
+  "license": "Public domain",
+  "foods": [
+   "vdd:dish:VPF-000461",
+   "vdd:ingredient:14026"
+  ]
+ },
+ "ca-phe-sua-da": {
+  "file": "Ly cà phê sữa nóng lề đường ng5th7n2022 (2).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Ly_c%C3%A0_ph%C3%AA_s%E1%BB%AFa_n%C3%B3ng_l%E1%BB%81_%C4%91%C6%B0%E1%BB%9Dng_ng5th7n2022_(2).jpg",
+  "author": "Phương Huy",
+  "license": "CC0",
+  "foods": [
+   "ca-phe-den-duong"
+  ]
+ },
+ "ca-phe-trung": {
+  "file": "Cà phê trứng Giảng Cơ sở 2 ở Yên Phụ.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:C%C3%A0_ph%C3%AA_tr%E1%BB%A9ng_Gi%E1%BA%A3ng_C%C6%A1_s%E1%BB%9F_2_%E1%BB%9F_Y%C3%AAn_Ph%E1%BB%A5.jpg",
+  "author": "Phương Huy ( thảo luận )",
+  "license": "Public domain",
+  "foods": [
+   "ca-phe-trung",
+   "vdd:dish:SFF-113060"
+  ]
+ },
+ "ca-ri": {
+  "file": "AdhocCurry.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:AdhocCurry.JPG",
+  "author": "gerard cohen",
+  "license": "Public domain",
+  "foods": [
+   "vdd:ingredient:13001"
+  ]
+ },
+ "ca-rot": {
+  "file": "Carrots.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Carrots.jpg",
+  "author": "Medved'",
+  "license": "Public domain",
+  "foods": [
+   "ca-rot",
+   "vdd:ingredient:4007",
+   "vdd:ingredient:4007002",
+   "vdd:ingredient:4008"
+  ]
+ },
+ "ca-tim": {
+  "file": "Aubergines sur le marché A.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Aubergines_sur_le_march%C3%A9_A.jpg",
+  "author": "Renhour48",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:4009",
+   "vdd:ingredient:4009002"
+  ]
+ },
+ "ca-tim-nuong": {
+  "file": "Eggplant Shigiyaki.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Eggplant_Shigiyaki.jpg",
+  "author": "Yoshi Canopus",
+  "license": "CC0",
+  "foods": [
+   "ca-tim-mo-hanh"
+  ]
+ },
+ "ca-tre": {
+  "file": "9152Photos taken during 2020 coronavirus pandemic in Baliuag 04.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:9152Photos_taken_during_2020_coronavirus_pandemic_in_Baliuag_04.jpg",
+  "author": "Judgefloro",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000103",
+   "vdd:ingredient:8030"
+  ]
+ },
+ "ca-vien": {
+  "file": "Dacefishball.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Dacefishball.jpg",
+  "author": "Benjwong",
+  "license": "Public domain",
+  "foods": [
+   "ca-vien-chien",
+   "vdd:dish:HAP-223001",
+   "vdd:dish:SFF-121084",
+   "vdd:dish:SFF-121083",
+   "vdd:dish:SFF-223002"
+  ]
+ },
+ "cai-cuc": {
+  "file": "Uncooked artemisia serrata ~ Glebionis coronaria.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Uncooked_artemisia_serrata_~_Glebionis_coronaria.jpg",
+  "author": "Fumikas Sagisavas",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:4013"
+  ]
+ },
+ "cai-soong": {
+  "file": "Brøndkarse.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Br%C3%B8ndkarse.jpg",
+  "author": "Pmh at da.wikipedia",
+  "license": "Public domain",
+  "foods": [
+   "vdd:ingredient:4014"
+  ]
+ },
+ "cai-thao": {
+  "file": "White Radish.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:White_Radish.jpg",
+  "author": "စာကလေး SarKaLay",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:4109"
+  ]
+ },
+ "cai-thia": {
+  "file": "Bokchoy.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Bokchoy.jpg",
+  "author": "Benjwong",
+  "license": "Public domain",
+  "foods": [
+   "vdd:ingredient:4015",
+   "vdd:ingredient:4135"
+  ]
+ },
+ "cai-xanh": {
+  "file": "Chinese vegetable 026.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Chinese_vegetable_026.jpg",
+  "author": "Anna Frodesiak",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:4016",
+   "vdd:ingredient:4108",
+   "vdd:ingredient:4134"
+  ]
+ },
+ "cai-xao": {
+  "file": "Bok Choy Delight (2782704581).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Bok_Choy_Delight_(2782704581).jpg",
+  "author": "cogdogblog",
+  "license": "CC0",
+  "foods": [
+   "cai-xao",
+   "vdd:dish:VPF-000176",
+   "vdd:dish:VPF-000175",
+   "vdd:dish:VPF-000174"
+  ]
+ },
+ "cam": {
+  "file": "Ambersweet oranges.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Ambersweet_oranges.jpg",
+  "author": "Unknown",
+  "license": "Public domain",
+  "foods": [
+   "cam",
+   "vdd:dish:VPF-000398",
+   "vdd:ingredient:5002"
+  ]
+ },
+ "can-tay": {
+  "file": "Celery (1).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Celery_(1).jpg",
+  "author": "Renee Comet (Photographer)",
+  "license": "Public domain",
+  "foods": [
+   "vdd:ingredient:4018"
+  ]
+ },
+ "canh-bi-do": {
+  "file": "Autumn Soup (Unsplash).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Autumn_Soup_(Unsplash).jpg",
+  "author": "Cala cala_maffia",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000020"
+  ]
+ },
+ "canh-chua": {
+  "file": "Canh chua Đông Hà.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Canh_chua_%C4%90%C3%B4ng_H%C3%A0.jpg",
+  "author": "Phương Huy ( thảo luận )",
+  "license": "Public domain",
+  "foods": [
+   "canh-chua-ca",
+   "vdd:dish:VPF-000022",
+   "vdd:dish:VPF-000021"
+  ]
+ },
+ "canh-ga": {
+  "file": "Buffalowingsplate.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Buffalowingsplate.jpg",
+  "author": "Alvis at English Wikipedia",
+  "license": "Public domain",
+  "foods": [
+   "canh-ga-chien-nuoc-mam",
+   "vdd:dish:HAN-113108",
+   "vdd:dish:SFF-112030"
+  ]
+ },
+ "canh-ga-tan": {
+  "file": "Samgye tang.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Samgye_tang.jpg",
+  "author": "Brücke-Osteuropa",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000050",
+   "vdd:dish:HAP-213054",
+   "vdd:dish:HAP-211095",
+   "vdd:dish:HAP-211052",
+   "vdd:dish:HAP-211043",
+   "vdd:ingredient:15057"
+  ]
+ },
+ "canh-rau": {
+  "file": "Canh xương hầm cà rốt 2.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Canh_x%C6%B0%C6%A1ng_h%E1%BA%A7m_c%C3%A0_r%E1%BB%91t_2.jpg",
+  "author": "Phương Huy ( thảo luận )",
+  "license": "Public domain",
+  "foods": [
+   "vdd:dish:VPF-000036"
+  ]
+ },
+ "cha-ca-la-vong": {
+  "file": "Chả cá Lã Vọng Hà Nội.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Ch%E1%BA%A3_c%C3%A1_L%C3%A3_V%E1%BB%8Dng_H%C3%A0_N%E1%BB%99i.jpg",
+  "author": "Phương Huy ( thảo luận )",
+  "license": "Public domain",
+  "foods": [
+   "vdd:dish:HAN-113012",
+   "vdd:dish:SFF-111017"
+  ]
+ },
+ "cha-ca-ran": {
+  "file": "Fish cakes (20241111).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Fish_cakes_(20241111).jpg",
+  "author": "Fumikas Sagisavas",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000438",
+   "vdd:dish:VPF-000121",
+   "vdd:ingredient:8064",
+   "vdd:ingredient:8064008"
+  ]
+ },
+ "chan-ga": {
+  "file": "Chicken feet 2.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Chicken_feet_2.jpg",
+  "author": "ไทย",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:HAN-112028",
+   "vdd:dish:HAN-112025",
+   "vdd:dish:HAN-112029",
+   "vdd:dish:HAN-113109"
+  ]
+ },
+ "chan-gio": {
+  "file": "Raw pig's trotters.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Raw_pig%27s_trotters.jpg",
+  "author": "Fumikas Sagisavas",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:7032"
+  ]
+ },
+ "chanh": {
+  "file": "Lime-Whole-Split.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Lime-Whole-Split.jpg",
+  "author": "Evan-Amos",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:5003"
+  ]
+ },
+ "chao-dau": {
+  "file": "Patjuk.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Patjuk.jpg",
+  "author": "wizdata",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000241",
+   "vdd:dish:HAN-121053",
+   "vdd:dish:SFF-121052",
+   "vdd:dish:SFF-123014",
+   "vdd:ingredient:15049"
+  ]
+ },
+ "chao-ga": {
+  "file": "5837Arroz caldo Tilapia and Pancit 01.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:5837Arroz_caldo_Tilapia_and_Pancit_01.jpg",
+  "author": "Judgefloro",
+  "license": "CC0",
+  "foods": [
+   "chao-ga",
+   "vdd:dish:VPF-000251",
+   "vdd:dish:VPF-000250",
+   "vdd:dish:VPF-000249",
+   "vdd:dish:VPF-000248",
+   "vdd:dish:VPF-000247",
+   "vdd:dish:VPF-000246",
+   "vdd:dish:VPF-000245",
+   "vdd:dish:VPF-000243",
+   "vdd:dish:VPF-000240",
+   "vdd:dish:VPF-000239",
+   "vdd:dish:VPF-000238",
+   "vdd:dish:VPF-000237",
+   "vdd:dish:HAP-221024",
+   "vdd:dish:HAP-221010",
+   "vdd:dish:HAP-221031",
+   "vdd:dish:HAP-221033",
+   "vdd:dish:HAP-221030",
+   "vdd:dish:HAN-123037",
+   "vdd:dish:HAN-123035",
+   "vdd:dish:HAN-121016",
+   "vdd:dish:HAP-211069",
+   "vdd:dish:HAN-113007",
+   "vdd:dish:HAN-112051",
+   "vdd:dish:HAN-112021",
+   "vdd:dish:HAN-113014",
+   "vdd:dish:HAN-113006",
+   "vdd:dish:HAN-113015",
+   "vdd:dish:HAN-112050",
+   "vdd:dish:HAN-113065",
+   "vdd:dish:HAN-113008",
+   "vdd:dish:SFF-211053",
+   "vdd:dish:SFF-213082",
+   "vdd:dish:SFF-211023",
+   "vdd:dish:SFF-213021",
+   "vdd:dish:SFF-121008",
+   "vdd:dish:SFF-111020",
+   "vdd:ingredient:15043",
+   "vdd:ingredient:15044",
+   "vdd:ingredient:15075",
+   "vdd:ingredient:15076"
+  ]
+ },
+ "che-ba-mau": {
+  "file": "Making che at home in Hanoi, August 2003.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Making_che_at_home_in_Hanoi,_August_2003.jpg",
+  "author": "Syced",
+  "license": "CC0",
+  "foods": [
+   "che-ba-mau",
+   "vdd:dish:VPF-000371",
+   "vdd:dish:HAP-211003",
+   "vdd:dish:HAN-112038",
+   "vdd:dish:SFF-121003",
+   "vdd:dish:SFF-113097",
+   "vdd:dish:SFF-113054"
+  ]
+ },
+ "che-chuoi": {
+  "file": "Binignit (Philippines).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Binignit_(Philippines).jpg",
+  "author": "Obsidian Soul",
+  "license": "CC0",
+  "foods": [
+   "che-chuoi",
+   "vdd:ingredient:15046"
+  ]
+ },
+ "che-do-den": {
+  "file": "Chè đậu đen nhà làm (tháng 1 năm 2018) (1).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Ch%C3%A8_%C4%91%E1%BA%ADu_%C4%91en_nh%C3%A0_l%C3%A0m_(th%C3%A1ng_1_n%C4%83m_2018)_(1).jpg",
+  "author": "Phương Huy ( thảo luận )",
+  "license": "Public domain",
+  "foods": [
+   "vdd:dish:SFF-121001",
+   "vdd:ingredient:15048"
+  ]
+ },
+ "chocopie": {
+  "file": "ORION - Choco Pie.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:ORION_-_Choco_Pie.jpg",
+  "author": "Quercus acuta",
+  "license": "CC0",
+  "foods": [
+   "chocopie",
+   "vdd:dish:VPF-000314",
+   "vdd:ingredient:12044"
+  ]
+ },
+ "chom-chom": {
+  "file": "Rambutan in Hanoi, 2003.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Rambutan_in_Hanoi,_2003.jpg",
+  "author": "Syced",
+  "license": "CC0",
+  "foods": [
+   "chom-chom",
+   "vdd:dish:VPF-000399",
+   "vdd:ingredient:5004"
+  ]
+ },
+ "chuoi": {
+  "file": "Banana caturra.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:Banana_caturra.JPG",
+  "author": "Deyvid Aleksandr Raffo Setti e Eloy Olindo Setti",
+  "license": "Public domain",
+  "foods": [
+   "chuoi",
+   "vdd:dish:VPF-000401",
+   "vdd:dish:VPF-000400",
+   "vdd:ingredient:5006",
+   "vdd:ingredient:5007"
+  ]
+ },
+ "chuoi-kho": {
+  "file": "Banana Chips in a bowl with bananas in the background.png",
+  "url": "https://commons.wikimedia.org/wiki/File:Banana_Chips_in_a_bowl_with_bananas_in_the_background.png",
+  "author": "Faiz sayyed",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000428",
+   "vdd:ingredient:5005"
+  ]
+ },
+ "chuoi-xanh": {
+  "file": "Green bananas.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Green_bananas.jpg",
+  "author": "Rosendahl",
+  "license": "Public domain",
+  "foods": [
+   "vdd:ingredient:4019",
+   "vdd:ingredient:4019002"
+  ]
+ },
+ "cocktail": {
+  "file": "Donza cocktail.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Donza_cocktail.jpg",
+  "author": "kjetil r",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:14003"
+  ]
+ },
+ "com-bo-luc-lac": {
+  "file": "Lôc lac de bœuf, riz thaï au petits légumes et cacahuètes.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:L%C3%B4c_lac_de_b%C5%93uf,_riz_tha%C3%AF_au_petits_l%C3%A9gumes_et_cacahu%C3%A8tes.jpg",
+  "author": "Benoît Prieur",
+  "license": "CC0",
+  "foods": [
+   "com-bo-luc-lac",
+   "vdd:dish:VPF-000187"
+  ]
+ },
+ "com-chien": {
+  "file": "Thai style peanut fried rice.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Thai_style_peanut_fried_rice.jpg",
+  "author": "Mvolz",
+  "license": "Public domain",
+  "foods": [
+   "com-chien-trung",
+   "com-chien-duong-chau",
+   "vdd:dish:VPF-000009",
+   "vdd:dish:HAN-121018",
+   "vdd:dish:HAN-121017",
+   "vdd:dish:HAP-213064",
+   "vdd:dish:HAP-211049",
+   "vdd:dish:HAP-211059",
+   "vdd:dish:SFF-112004",
+   "vdd:dish:SFF-112003",
+   "vdd:ingredient:15056"
+  ]
+ },
+ "com-ga": {
+  "file": "Cơm gà nướng quán Thủy Trúc đường NNL ng4th9n2022 (11).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:C%C6%A1m_g%C3%A0_n%C6%B0%E1%BB%9Bng_qu%C3%A1n_Th%E1%BB%A7y_Tr%C3%BAc_%C4%91%C6%B0%E1%BB%9Dng_NNL_ng4th9n2022_(11).jpg",
+  "author": "Phương Huy",
+  "license": "CC0",
+  "foods": [
+   "com-ga-xoi-mo",
+   "vdd:dish:SFF-121033"
+  ]
+ },
+ "com-ga-hai-nam": {
+  "file": "Singpore style chicken, at restaurant in Roppongi.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Singpore_style_chicken,_at_restaurant_in_Roppongi.jpg",
+  "author": "Syced",
+  "license": "CC0",
+  "foods": [
+   "com-ga-hai-nam"
+  ]
+ },
+ "com-nam": {
+  "file": "Onigiri.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:Onigiri.JPG",
+  "author": "Pcs34560",
+  "license": "Public domain",
+  "foods": [
+   "com-nam",
+   "vdd:dish:VPF-000007",
+   "vdd:dish:VPF-000002"
+  ]
+ },
+ "com-tam": {
+  "file": "Cơm tấm SG lề đường (cơm sườn, miếng sườn nướng mật ong) ng30th7n2022 (1).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:C%C6%A1m_t%E1%BA%A5m_SG_l%E1%BB%81_%C4%91%C6%B0%E1%BB%9Dng_(c%C6%A1m_s%C6%B0%E1%BB%9Dn,_mi%E1%BA%BFng_s%C6%B0%E1%BB%9Dn_n%C6%B0%E1%BB%9Bng_m%E1%BA%ADt_ong)_ng30th7n2022_(1).jpg",
+  "author": "Phương Huy",
+  "license": "CC0",
+  "foods": [
+   "com-tam-suon",
+   "com-tam-suon-bi-cha",
+   "vdd:dish:VPF-000013"
+  ]
+ },
+ "com-trang": {
+  "file": "Botan Calrose rice 1.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Botan_Calrose_rice_1.jpg",
+  "author": "Mx. Granger",
+  "license": "CC0",
+  "foods": [
+   "com-trang",
+   "vdd:dish:VPF-000006",
+   "vdd:dish:VPF-000001"
+  ]
+ },
+ "croissant": {
+  "file": "Croissant-newspaper-and-tea.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Croissant-newspaper-and-tea.jpg",
+  "author": "Petr Kratochvil",
+  "license": "CC0",
+  "foods": [
+   "croissant"
+  ]
+ },
+ "cu-cai-trang": {
+  "file": "Daikon - Harbourside Market, Wellington, New Zealand - DSC09775.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Daikon_-_Harbourside_Market,_Wellington,_New_Zealand_-_DSC09775.jpg",
+  "author": "Daderot",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000158",
+   "vdd:dish:VPF-000066",
+   "vdd:ingredient:4021",
+   "vdd:ingredient:4021002",
+   "vdd:ingredient:4022"
+  ]
+ },
+ "cu-dau": {
+  "file": "Jicama in a bin.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Jicama_in_a_bin.jpg",
+  "author": "Jeffery Martin",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000201",
+   "vdd:ingredient:4023"
+  ]
+ },
+ "cua": {
+  "file": "Scylla serrata 334712474.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Scylla_serrata_334712474.jpg",
+  "author": "Scott Edmunds",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:8033",
+   "vdd:ingredient:8035",
+   "vdd:ingredient:8069"
+  ]
+ },
+ "cua-hap": {
+  "file": "Dungeness crabs (1).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Dungeness_crabs_(1).jpg",
+  "author": "Jon Sullivan",
+  "license": "Public domain",
+  "foods": [
+   "vdd:dish:VPF-000076",
+   "vdd:dish:VPF-000065"
+  ]
+ },
+ "dam-bong": {
+  "file": "Ham (4).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Ham_(4).jpg",
+  "author": "Renee Comet (Photographer)",
+  "license": "Public domain",
+  "foods": [
+   "vdd:ingredient:7066"
+  ]
+ },
+ "dao": {
+  "file": "Flavorcrest peaches.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Flavorcrest_peaches.jpg",
+  "author": "Patrick Tregenza",
+  "license": "Public domain",
+  "foods": [
+   "vdd:dish:VPF-000406",
+   "vdd:ingredient:5016"
+  ]
+ },
+ "dau-an": {
+  "file": "Butter and Oil - NCI Visuals Online.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Butter_and_Oil_-_NCI_Visuals_Online.jpg",
+  "author": "Bill Branson (photographer)",
+  "license": "Public domain",
+  "foods": [
+   "dau-an",
+   "vdd:dish:VPF-000487",
+   "vdd:ingredient:6002",
+   "vdd:ingredient:6006",
+   "vdd:ingredient:6007",
+   "vdd:ingredient:6008",
+   "vdd:ingredient:6009",
+   "vdd:ingredient:6010",
+   "vdd:ingredient:6011",
+   "vdd:ingredient:6012",
+   "vdd:ingredient:6013",
+   "vdd:ingredient:6023"
+  ]
+ },
+ "dau-cove": {
+  "file": "Green beans in a pile.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:Green_beans_in_a_pile.JPG",
+  "author": "Jeffery Martin",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:4029",
+   "vdd:ingredient:4029002"
+  ]
+ },
+ "dau-dua": {
+  "file": "Long Bean.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:Long_Bean.JPG",
+  "author": "David",
+  "license": "Public domain",
+  "foods": [
+   "vdd:dish:VPF-000070",
+   "vdd:ingredient:4030",
+   "vdd:ingredient:4030002"
+  ]
+ },
+ "dau-ha-lan": {
+  "file": "-365photo Giving peas a chance (28028066225).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:-365photo_Giving_peas_a_chance_(28028066225).jpg",
+  "author": "terri_bateman",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:3006",
+   "vdd:ingredient:4031"
+  ]
+ },
+ "dau-olive": {
+  "file": "USDA 2026 Olive oil.png",
+  "url": "https://commons.wikimedia.org/wiki/File:USDA_2026_Olive_oil.png",
+  "author": "U.S. Department of Health and Human Services",
+  "license": "Public domain",
+  "foods": [
+   "vdd:ingredient:6014"
+  ]
+ },
+ "dau-phong-da-ca": {
+  "file": "Japanese-style crispy peanuts.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Japanese-style_crispy_peanuts.jpg",
+  "author": "Fumikas Sagisavas",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000451",
+   "vdd:ingredient:12072"
+  ]
+ },
+ "dau-phu": {
+  "file": "Tofu 3.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Tofu_3.jpg",
+  "author": "fireworks",
+  "license": "CC0",
+  "foods": [
+   "dau-phu",
+   "vdd:dish:VPF-000072",
+   "vdd:ingredient:3025",
+   "vdd:ingredient:3025002",
+   "vdd:ingredient:3026"
+  ]
+ },
+ "dau-phu-chien": {
+  "file": "Oil-soaked tofu (1).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Oil-soaked_tofu_(1).jpg",
+  "author": "Fumikas Sagisavas",
+  "license": "CC0",
+  "foods": [
+   "dau-phu-chien",
+   "vdd:dish:VPF-000124",
+   "vdd:ingredient:3027"
+  ]
+ },
+ "dau-que-xao": {
+  "file": "Green beans - San Francisco.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Green_beans_-_San_Francisco.jpg",
+  "author": "Daderot",
+  "license": "CC0",
+  "foods": [
+   "dau-que-xao",
+   "vdd:dish:VPF-000159",
+   "vdd:dish:VPF-000071"
+  ]
+ },
+ "dau-rong": {
+  "file": "Winged beans, Goa bean, four-angled bean, asparagus pea, PaeSaungLyaTee.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Winged_beans,_Goa_bean,_four-angled_bean,_asparagus_pea,_PaeSaungLyaTee.jpg",
+  "author": "စာကလေး SarKaLay",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:4032"
+  ]
+ },
+ "dau-sot": {
+  "file": "Cuisine of China 0106.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:Cuisine_of_China_0106.JPG",
+  "author": "Brücke-Osteuropa",
+  "license": "Public domain",
+  "foods": [
+   "dau-sot-ca-chua",
+   "vdd:dish:VPF-000125",
+   "vdd:dish:VPF-000049"
+  ]
+ },
+ "dau-tay": {
+  "file": "Strawberries picked.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Strawberries_picked.jpg",
+  "author": "No machine-readable author provided. Mobius assumed (based on copyright claims).",
+  "license": "Public domain",
+  "foods": [
+   "dau-tay",
+   "vdd:ingredient:5009"
+  ]
+ },
+ "dau-tuong": {
+  "file": "Soybeans and dried chillies.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Soybeans_and_dried_chillies.jpg",
+  "author": "ally j",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000452",
+   "vdd:ingredient:3007"
+  ]
+ },
+ "dau-xanh": {
+  "file": "Pasulj mung.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:Pasulj_mung.JPG",
+  "author": "Maduixa at Serbian Wikipedia",
+  "license": "Public domain",
+  "foods": [
+   "vdd:ingredient:3010"
+  ]
+ },
+ "du-du": {
+  "file": "Pawpaw fruit sliced.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Pawpaw_fruit_sliced.jpg",
+  "author": "Leon Brooks",
+  "license": "Public domain",
+  "foods": [
+   "du-du",
+   "vdd:dish:VPF-000407",
+   "vdd:ingredient:5017"
+  ]
+ },
+ "dua": {
+  "file": "Pineapple fruit 2.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Pineapple_fruit_2.jpg",
+  "author": "Wilfredo Rodríguez (Wilfredor)",
+  "license": "CC0",
+  "foods": [
+   "dua",
+   "vdd:dish:VPF-000405",
+   "vdd:ingredient:11003",
+   "vdd:ingredient:5014",
+   "vdd:ingredient:5015"
+  ]
+ },
+ "dua-chuot": {
+  "file": "PicklingCucumbers.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:PicklingCucumbers.jpg",
+  "author": "The original Uploader was Gruepig at English Wikipedia",
+  "license": "Public domain",
+  "foods": [
+   "dua-leo",
+   "vdd:dish:VPF-000202",
+   "vdd:ingredient:4027"
+  ]
+ },
+ "dua-chuot-muoi": {
+  "file": "مخلل القثد.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:%D9%85%D8%AE%D9%84%D9%84_%D8%A7%D9%84%D9%82%D8%AB%D8%AF.jpg",
+  "author": "Unknown",
+  "license": "Public domain",
+  "foods": [
+   "vdd:ingredient:11002",
+   "vdd:ingredient:4118"
+  ]
+ },
+ "dua-hau": {
+  "file": "Watermelon-3.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:Watermelon-3.JPG",
+  "author": "Beyond silence",
+  "license": "Public domain",
+  "foods": [
+   "dua-hau",
+   "vdd:dish:VPF-000402",
+   "vdd:ingredient:5011"
+  ]
+ },
+ "dua-luoi": {
+  "file": "Melons in Freiburg - DSC06501.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Melons_in_Freiburg_-_DSC06501.jpg",
+  "author": "Daderot",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000404",
+   "vdd:ingredient:5012",
+   "vdd:ingredient:5060"
+  ]
+ },
+ "dua-qua": {
+  "file": "Fresh Coconut with Coconut Water.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:Fresh_Coconut_with_Coconut_Water.JPG",
+  "author": "Miansari66",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:3001",
+   "vdd:ingredient:3002"
+  ]
+ },
+ "duong": {
+  "file": "A Bowl of Sugar 2.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:A_Bowl_of_Sugar_2.jpg",
+  "author": "Sparkveela",
+  "license": "CC0",
+  "foods": [
+   "duong",
+   "vdd:dish:VPF-000490",
+   "vdd:ingredient:12013",
+   "vdd:ingredient:12014"
+  ]
+ },
+ "ech": {
+  "file": "Frog meat 01.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Frog_meat_01.jpg",
+  "author": "Anna Frodesiak",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000160",
+   "vdd:ingredient:7080"
+  ]
+ },
+ "flan": {
+  "file": "Creme Caramel..JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:Creme_Caramel..JPG",
+  "author": "Miansari66",
+  "license": "CC0",
+  "foods": [
+   "banh-flan",
+   "vdd:dish:HAN-112060",
+   "vdd:dish:HAN-112047",
+   "vdd:dish:HAN-111008",
+   "vdd:dish:SFF-112058",
+   "vdd:dish:SFF-111009",
+   "vdd:dish:SFF-112045",
+   "vdd:dish:SFF-112059",
+   "vdd:dish:SFF-111007",
+   "vdd:ingredient:15040"
+  ]
+ },
+ "ga-luoc": {
+  "file": "Whitecutchicken.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Whitecutchicken.jpg",
+  "author": "Benjwong",
+  "license": "Public domain",
+  "foods": [
+   "thit-ga-luoc",
+   "vdd:dish:VPF-000094",
+   "vdd:dish:VPF-000075",
+   "vdd:ingredient:7087002",
+   "vdd:ingredient:7088002",
+   "vdd:ingredient:7105002",
+   "vdd:ingredient:7106002",
+   "vdd:ingredient:7107002",
+   "vdd:ingredient:7108002",
+   "vdd:ingredient:7111002"
+  ]
+ },
+ "ga-quay": {
+  "file": "Beer can chicken.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Beer_can_chicken.jpg",
+  "author": "Paul J. Dauenhauer",
+  "license": "Public domain",
+  "foods": [
+   "dui-ga",
+   "vdd:dish:VPF-000105"
+  ]
+ },
+ "ga-ran": {
+  "file": "Fried drumstick and wing chicken 1.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Fried_drumstick_and_wing_chicken_1.jpg",
+  "author": "Unknown",
+  "license": "CC0",
+  "foods": [
+   "ga-ran",
+   "vdd:dish:VPF-000126",
+   "vdd:dish:VPF-000120",
+   "vdd:dish:HAN-113070",
+   "vdd:dish:SFF-112007",
+   "vdd:dish:SFF-112026",
+   "vdd:dish:SFF-113069"
+  ]
+ },
+ "gac": {
+  "file": "Momordica cochinchinensis 249498432.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Momordica_cochinchinensis_249498432.jpg",
+  "author": "葉子",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:4034"
+  ]
+ },
+ "gan": {
+  "file": "Spicy braised duck liver.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Spicy_braised_duck_liver.jpg",
+  "author": "Fumikas Sagisavas",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000161",
+   "vdd:dish:VPF-000074",
+   "vdd:ingredient:7040002",
+   "vdd:ingredient:7041002",
+   "vdd:ingredient:7042002"
+  ]
+ },
+ "gao": {
+  "file": "Short-grain rice (japonica).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Short-grain_rice_(japonica).jpg",
+  "author": "ch1310",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:1001",
+   "vdd:ingredient:1002",
+   "vdd:ingredient:1003",
+   "vdd:ingredient:1004"
+  ]
+ },
+ "gia-do": {
+  "file": "White bean sprout.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:White_bean_sprout.jpg",
+  "author": "စာကလေး SarKaLay",
+  "license": "CC0",
+  "foods": [
+   "gia-do",
+   "vdd:dish:VPF-000077",
+   "vdd:ingredient:4035",
+   "vdd:ingredient:4036",
+   "vdd:ingredient:4036002"
+  ]
+ },
+ "giam": {
+  "file": "Brandy Vinegar.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Brandy_Vinegar.jpg",
+  "author": "Brücke-Osteuropa",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:13034"
+  ]
+ },
+ "gio-lua": {
+  "file": "Món ăn cúng mồng 2 Tết 2022 (chả lụa) (3).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:M%C3%B3n_%C4%83n_c%C3%BAng_m%E1%BB%93ng_2_T%E1%BA%BFt_2022_(ch%E1%BA%A3_l%E1%BB%A5a)_(3).jpg",
+  "author": "Phương Huy",
+  "license": "CC0",
+  "foods": [
+   "gio-lua",
+   "vdd:dish:VPF-000441",
+   "vdd:dish:VPF-000440",
+   "vdd:dish:VPF-000439",
+   "vdd:dish:HAP-223020",
+   "vdd:ingredient:7068",
+   "vdd:ingredient:7069"
+  ]
+ },
+ "gio-thu": {
+  "file": "Rullsylta.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Rullsylta.jpg",
+  "author": "Ballo84",
+  "license": "Public domain",
+  "foods": [
+   "vdd:dish:VPF-000442",
+   "vdd:ingredient:7070"
+  ]
+ },
+ "gioi": {
+  "file": "Syzygium samarangense - Marie Selby Botanical Gardens - Sarasota, Florida - DSC01664.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Syzygium_samarangense_-_Marie_Selby_Botanical_Gardens_-_Sarasota,_Florida_-_DSC01664.jpg",
+  "author": "Daderot",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000408",
+   "vdd:ingredient:5018"
+  ]
+ },
+ "goi-cuon": {
+  "file": "Gỏi Uyên Ương kiểu Hà Nội tại AELmall (1).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:G%E1%BB%8Fi_Uy%C3%AAn_%C6%AF%C6%A1ng_ki%E1%BB%83u_H%C3%A0_N%E1%BB%99i_t%E1%BA%A1i_AELmall_(1).jpg",
+  "author": "Phương Huy ( thảo luận )",
+  "license": "Public domain",
+  "foods": [
+   "goi-cuon"
+  ]
+ },
+ "granola": {
+  "file": "Granola Honey and Vanilla.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Granola_Honey_and_Vanilla.jpg",
+  "author": "Bajinra",
+  "license": "CC0",
+  "foods": [
+   "granola",
+   "vdd:dish:VPF-000323",
+   "vdd:ingredient:12086"
+  ]
+ },
+ "gung": {
+  "file": "Nice ginger.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Nice_ginger.jpg",
+  "author": "ProjectManhattan",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:13002",
+   "vdd:ingredient:13003"
+  ]
+ },
+ "hamburger": {
+  "file": "Hamburger v restauraci.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Hamburger_v_restauraci.jpg",
+  "author": "V0lkanic",
+  "license": "CC0",
+  "foods": [
+   "hamburger",
+   "vdd:dish:HAN-111019",
+   "vdd:dish:HAN-111018",
+   "vdd:dish:SFF-113073",
+   "vdd:dish:SFF-113071",
+   "vdd:dish:SFF-113072",
+   "vdd:dish:SFF-112009",
+   "vdd:dish:SFF-112006",
+   "vdd:dish:SFF-112008"
+  ]
+ },
+ "hanh-la": {
+  "file": "Spring onion whole.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:Spring_onion_whole.JPG",
+  "author": "Miansari66",
+  "license": "Public domain",
+  "foods": [
+   "mo-hanh",
+   "vdd:ingredient:4038"
+  ]
+ },
+ "hanh-nhan": {
+  "file": "Almonds2.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:Almonds2.JPG",
+  "author": "Vicki Nunn",
+  "license": "Public domain",
+  "foods": [
+   "hanh-nhan",
+   "vdd:ingredient:3042011"
+  ]
+ },
+ "hanh-tay": {
+  "file": "Yellow onions vegetables.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Yellow_onions_vegetables.jpg",
+  "author": "Jon Sullivan",
+  "license": "Public domain",
+  "foods": [
+   "vdd:ingredient:4039"
+  ]
+ },
+ "hat-bi": {
+  "file": "GREEN PUMPKIN SEEDS.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:GREEN_PUMPKIN_SEEDS.jpg",
+  "author": "Ranjithkumar Murugesan",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000455",
+   "vdd:ingredient:3028"
+  ]
+ },
+ "hat-chia": {
+  "file": "Mexican chia seeds (2).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Mexican_chia_seeds_(2).jpg",
+  "author": "Fumikas Sagisavas",
+  "license": "CC0",
+  "foods": [
+   "hat-chia"
+  ]
+ },
+ "hat-de": {
+  "file": "Castañas magosto.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Casta%C3%B1as_magosto.jpg",
+  "author": "L.Miguel Bugallo Sánchez ( Lmbuga )",
+  "license": "Public domain",
+  "foods": [
+   "vdd:dish:VPF-000456",
+   "vdd:dish:HAP-221036",
+   "vdd:dish:HAN-122047",
+   "vdd:dish:HAN-122045",
+   "vdd:ingredient:3011",
+   "vdd:ingredient:3012",
+   "vdd:ingredient:3013"
+  ]
+ },
+ "hat-de-cuoi": {
+  "file": "ARS pistachio.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:ARS_pistachio.jpg",
+  "author": "Scott Bauer, USDA",
+  "license": "Public domain",
+  "foods": [
+   "vdd:dish:VPF-000457",
+   "vdd:ingredient:3046011"
+  ]
+ },
+ "hat-dieu": {
+  "file": "Raw cashew (2).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Raw_cashew_(2).jpg",
+  "author": "Fumikas Sagisavas",
+  "license": "CC0",
+  "foods": [
+   "hat-dieu",
+   "vdd:dish:VPF-000458",
+   "vdd:ingredient:3015",
+   "vdd:ingredient:3030"
+  ]
+ },
+ "hat-dua": {
+  "file": "Roasted watermelon seeds 1.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Roasted_watermelon_seeds_1.jpg",
+  "author": "Mx. Granger",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:3029"
+  ]
+ },
+ "hat-huong-duong": {
+  "file": "Sunflower seeds 1.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Sunflower_seeds_1.jpg",
+  "author": "GerFes",
+  "license": "Public domain",
+  "foods": [
+   "hat-huong-duong",
+   "vdd:dish:VPF-000459",
+   "vdd:ingredient:3041011"
+  ]
+ },
+ "hat-sen": {
+  "file": "ကြာစိ.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:%E1%80%80%E1%80%BC%E1%80%AC%E1%80%85%E1%80%AD.jpg",
+  "author": "စာကလေး",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:3039002",
+   "vdd:ingredient:4040",
+   "vdd:ingredient:4041"
+  ]
+ },
+ "hat-tieu": {
+  "file": "Tellicherry Black Peppercorns.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Tellicherry_Black_Peppercorns.jpg",
+  "author": "Misterneedlemouse",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:13004"
+  ]
+ },
+ "hau-nuong": {
+  "file": "Grilled oysters - Boston, MA.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Grilled_oysters_-_Boston,_MA.jpg",
+  "author": "Daderot",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:HAP-211016"
+  ]
+ },
+ "he": {
+  "file": "Chinese Chives กุ่ยช่าย.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:Chinese_Chives_%E0%B8%81%E0%B8%B8%E0%B9%88%E0%B8%A2%E0%B8%8A%E0%B9%88%E0%B8%B2%E0%B8%A2.JPG",
+  "author": "Seligne",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:4042"
+  ]
+ },
+ "hoa-chuoi": {
+  "file": "Flower Banana.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Flower_Banana.jpg",
+  "author": "SarKaLay",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:4043"
+  ]
+ },
+ "hoa-qua-dam": {
+  "file": "Fruit salad with nuts.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Fruit_salad_with_nuts.jpg",
+  "author": "www.Pixel.la Free Stock Photos",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:HAP-223012",
+   "vdd:dish:HAN-113021",
+   "vdd:dish:SFF-122060",
+   "vdd:dish:SFF-113025"
+  ]
+ },
+ "hong": {
+  "file": "Kaki Fruit1.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Kaki_Fruit1.jpg",
+  "author": "Slo-Silvija",
+  "license": "Public domain",
+  "foods": [
+   "vdd:ingredient:5020",
+   "vdd:ingredient:5021"
+  ]
+ },
+ "hong-xiem": {
+  "file": "Manilkara zapota 458048229.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Manilkara_zapota_458048229.jpg",
+  "author": "Stevie-Ray Cairns",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000409",
+   "vdd:ingredient:5022"
+  ]
+ },
+ "hu-tieu": {
+  "file": "Hủ tíu Nam Vang (hủ tíu tôm), quán Cầu Trắng, Kênh nước đen (1).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:H%E1%BB%A7_t%C3%ADu_Nam_Vang_(h%E1%BB%A7_t%C3%ADu_t%C3%B4m),_qu%C3%A1n_C%E1%BA%A7u_Tr%E1%BA%AFng,_K%C3%AAnh_n%C6%B0%E1%BB%9Bc_%C4%91en_(1).jpg",
+  "author": "Phương Huy ( thảo luận )",
+  "license": "Public domain",
+  "foods": [
+   "hu-tieu-nam-vang",
+   "vdd:dish:VPF-000255",
+   "vdd:dish:HAN-112014",
+   "vdd:dish:SFF-112032",
+   "vdd:dish:SFF-112020",
+   "vdd:dish:SFF-112031"
+  ]
+ },
+ "kem": {
+  "file": "An Ice-cream, Dec 2010.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:An_Ice-cream,_Dec_2010.JPG",
+  "author": "LunaHunting",
+  "license": "Public domain",
+  "foods": [
+   "kem",
+   "vdd:dish:VPF-000344",
+   "vdd:dish:HAN-113022",
+   "vdd:dish:HAN-113084",
+   "vdd:dish:HAN-113082",
+   "vdd:dish:HAN-113080",
+   "vdd:dish:HAN-113078",
+   "vdd:dish:HAN-113077",
+   "vdd:dish:SFF-213058",
+   "vdd:ingredient:12073",
+   "vdd:ingredient:12078"
+  ]
+ },
+ "kem-oc-que": {
+  "file": "Ice cream cone with spoon.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Ice_cream_cone_with_spoon.jpg",
+  "author": "Thegreatmutata",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:HAN-113085",
+   "vdd:dish:HAN-113086"
+  ]
+ },
+ "kem-socola": {
+  "file": "Oatly vegan chocolate ice cream.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Oatly_vegan_chocolate_ice_cream.jpg",
+  "author": "Mx. Granger",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000345",
+   "vdd:dish:HAN-113081",
+   "vdd:dish:HAN-113083",
+   "vdd:ingredient:12077"
+  ]
+ },
+ "keo": {
+  "file": "Chunguang coconut candy.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Chunguang_coconut_candy.jpg",
+  "author": "Fumikas Sagisavas",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000339",
+   "vdd:ingredient:12015",
+   "vdd:ingredient:12016",
+   "vdd:ingredient:12023",
+   "vdd:dish:VPF-000340",
+   "vdd:ingredient:12018"
+  ]
+ },
+ "keo-bac-ha": {
+  "file": "Breathsavers-Peppermint.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Breathsavers-Peppermint.jpg",
+  "author": "Evan-Amos",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000338",
+   "vdd:ingredient:12021"
+  ]
+ },
+ "keo-bong": {
+  "file": "Pink and blue cotton candy sold on a shop.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Pink_and_blue_cotton_candy_sold_on_a_shop.jpg",
+  "author": "Philsacor",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:SFF-122070"
+  ]
+ },
+ "keo-lac": {
+  "file": "Sweet Snack, a cereal bar, rice krispie bar, or chikki ShanMaYae Snack.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Sweet_Snack,_a_cereal_bar,_rice_krispie_bar,_or_chikki_ShanMaYae_Snack.jpg",
+  "author": "စာကလေး SarKaLay",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:12020"
+  ]
+ },
+ "khe": {
+  "file": "Star fruit (Averrhoa carambola).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Star_fruit_(Averrhoa_carambola).jpg",
+  "author": "Salil Kumar Mukherjee",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:4045"
+  ]
+ },
+ "khoai-lang": {
+  "file": "5aday sweet potato.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:5aday_sweet_potato.jpg",
+  "author": "Unknown",
+  "license": "Public domain",
+  "foods": [
+   "khoai-lang",
+   "vdd:dish:VPF-000449",
+   "vdd:dish:HAP-221015",
+   "vdd:dish:HAN-122029",
+   "vdd:dish:HAN-121025",
+   "vdd:ingredient:2008",
+   "vdd:ingredient:2008002",
+   "vdd:ingredient:2008014",
+   "vdd:ingredient:2009"
+  ]
+ },
+ "khoai-mon": {
+  "file": "Taro Root, Eddoe or Colocasia Esculenta.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Taro_Root,_Eddoe_or_Colocasia_Esculenta.jpg",
+  "author": "စာကလေး",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:2010",
+   "vdd:ingredient:2011",
+   "vdd:ingredient:2013",
+   "vdd:ingredient:2013002"
+  ]
+ },
+ "khoai-tay": {
+  "file": "Boiled potatoes with fennel - preparation.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Boiled_potatoes_with_fennel_-_preparation.jpg",
+  "author": "Tangopaso",
+  "license": "Public domain",
+  "foods": [
+   "khoai-tay",
+   "vdd:ingredient:2014",
+   "vdd:ingredient:2014002",
+   "vdd:ingredient:2023"
+  ]
+ },
+ "khoai-tay-chien": {
+  "file": "French Fries.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:French_Fries.JPG",
+  "author": "StockSnap",
+  "license": "CC0",
+  "foods": [
+   "khoai-tay-chien",
+   "vdd:dish:HAP-221021",
+   "vdd:dish:HAN-123027",
+   "vdd:dish:HAN-113074"
+  ]
+ },
+ "kim-chi": {
+  "file": "Kimchi IMG 2931.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Kimchi_IMG_2931.jpg",
+  "author": "Anattadairy",
+  "license": "CC0",
+  "foods": [
+   "kim-chi"
+  ]
+ },
+ "kimbap": {
+  "file": "Vegetable gimbap.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Vegetable_gimbap.jpg",
+  "author": "cutekirin",
+  "license": "CC0",
+  "foods": [
+   "kimbap"
+  ]
+ },
+ "kiwi": {
+  "file": "Kiwi Kaleidoscope Nature's Circular Elegance by Raju C Reddy.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Kiwi_Kaleidoscope_Nature%27s_Circular_Elegance_by_Raju_C_Reddy.jpg",
+  "author": "rajucreddy",
+  "license": "CC0",
+  "foods": [
+   "kiwi",
+   "vdd:dish:VPF-000419",
+   "vdd:ingredient:5056"
+  ]
+ },
+ "la-lot": {
+  "file": "Lalott.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Lalott.jpg",
+  "author": "DXLINH",
+  "license": "Public domain",
+  "foods": [
+   "vdd:ingredient:4046"
+  ]
+ },
+ "lac-rang": {
+  "file": "Food-peanuts (23958638589).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Food-peanuts_(23958638589).jpg",
+  "author": "www.Pixel.la Free Stock Photos",
+  "license": "CC0",
+  "foods": [
+   "dau-phong",
+   "vdd:dish:VPF-000453",
+   "vdd:dish:VPF-000130",
+   "vdd:ingredient:11004",
+   "vdd:ingredient:3017"
+  ]
+ },
+ "lap-xuong": {
+  "file": "Sichuan sausages.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Sichuan_sausages.jpg",
+  "author": "Fumikas Sagisavas",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000443",
+   "vdd:ingredient:7071"
+  ]
+ },
+ "latte": {
+  "file": "Latte art and blueberries (Unsplash).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Latte_art_and_blueberries_(Unsplash).jpg",
+  "author": "Toa Heftiba heftiba",
+  "license": "CC0",
+  "foods": [
+   "latte"
+  ]
+ },
+ "lau": {
+  "file": "Sichuan-style hotpot.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Sichuan-style_hotpot.jpg",
+  "author": "Fumikas Sagisavas",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000285",
+   "vdd:dish:VPF-000284",
+   "vdd:dish:VPF-000283",
+   "vdd:dish:VPF-000282",
+   "vdd:dish:VPF-000281"
+  ]
+ },
+ "le": {
+  "file": "Eight varieties of pears.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Eight_varieties_of_pears.jpg",
+  "author": "Agyle Individual photos were merged into this composite image, and brightness/co",
+  "license": "Public domain",
+  "foods": [
+   "le",
+   "vdd:dish:VPF-000410",
+   "vdd:ingredient:5023"
+  ]
+ },
+ "long-do": {
+  "file": "Egg yolk-1460404.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Egg_yolk-1460404.jpg",
+  "author": "Aline Ponce",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:9002",
+   "vdd:ingredient:9005"
+  ]
+ },
+ "long-trang": {
+  "file": "Egg white 1.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Egg_white_1.jpg",
+  "author": "No machine-readable author provided. Edward assumed (based on copyright claims).",
+  "license": "Public domain",
+  "foods": [
+   "long-trang-trung",
+   "vdd:ingredient:9003",
+   "vdd:ingredient:9006"
+  ]
+ },
+ "luon": {
+  "file": "Yellow eels for sale in supermarkets.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Yellow_eels_for_sale_in_supermarkets.jpg",
+  "author": "Fumikas Sagisavas",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:8038"
+  ]
+ },
+ "luu": {
+  "file": "Soft seed pomegranate.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Soft_seed_pomegranate.jpg",
+  "author": "Fumikas Sagisavas",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:5024"
+  ]
+ },
+ "man": {
+  "file": "Plums (Unsplash vl3KF I8gFw).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Plums_(Unsplash_vl3KF_I8gFw).jpg",
+  "author": "Joanna Kosinska joannakosinska",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000413",
+   "vdd:ingredient:5027"
+  ]
+ },
+ "mang": {
+  "file": "Boldhamii Shoots Sliced.PNG",
+  "url": "https://commons.wikimedia.org/wiki/File:Boldhamii_Shoots_Sliced.PNG",
+  "author": "Pdeitiker at English Wikipedia",
+  "license": "Public domain",
+  "foods": [
+   "vdd:ingredient:4050",
+   "vdd:ingredient:4051",
+   "vdd:ingredient:4053"
+  ]
+ },
+ "mang-cau": {
+  "file": "HOG Annona muricata 2.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:HOG_Annona_muricata_2.jpg",
+  "author": "Sarang",
+  "license": "Public domain",
+  "foods": [
+   "vdd:ingredient:5025"
+  ]
+ },
+ "mang-cut": {
+  "file": "Mangosteen-2126750.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Mangosteen-2126750.jpg",
+  "author": "https://pixabay.com/users/4537668-4537668/",
+  "license": "CC0",
+  "foods": [
+   "mang-cut",
+   "vdd:dish:VPF-000411",
+   "vdd:ingredient:5061"
+  ]
+ },
+ "mang-tay": {
+  "file": "Gemuesespargel Klasse II 2008-05.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Gemuesespargel_Klasse_II_2008-05.jpg",
+  "author": "Garitzko",
+  "license": "Public domain",
+  "foods": [
+   "vdd:ingredient:4052"
+  ]
+ },
+ "mat-ong": {
+  "file": "Pancakes with honey.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Pancakes_with_honey.jpg",
+  "author": "Albina Çekrezi",
+  "license": "CC0",
+  "foods": [
+   "mat-ong",
+   "vdd:dish:VPF-000494",
+   "vdd:ingredient:12026"
+  ]
+ },
+ "matcha-latte": {
+  "file": "Secangkir Matcha.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Secangkir_Matcha.jpg",
+  "author": "Ernawati22",
+  "license": "CC0",
+  "foods": [
+   "matcha-latte"
+  ]
+ },
+ "mayonnaise": {
+  "file": "Bingham mayo.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Bingham_mayo.jpg",
+  "author": "Marcusyoder at English Wikipedia",
+  "license": "Public domain",
+  "foods": [
+   "mayonnaise",
+   "vdd:dish:VPF-000497",
+   "vdd:ingredient:13023"
+  ]
+ },
+ "me": {
+  "file": "Tamarind fruktbaljor.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:Tamarind_fruktbaljor.JPG",
+  "author": "David Veisland",
+  "license": "Public domain",
+  "foods": [
+   "vdd:ingredient:4065"
+  ]
+ },
+ "mi-goi": {
+  "file": "Typical instant noodles.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Typical_instant_noodles.jpg",
+  "author": "Ninosan",
+  "license": "CC0",
+  "foods": [
+   "mi-goi",
+   "mi-goi-trung",
+   "vdd:dish:SFF-211101",
+   "vdd:dish:SFF-211102",
+   "vdd:ingredient:1043",
+   "vdd:ingredient:1043002"
+  ]
+ },
+ "mi-quang": {
+  "file": "Mì Quảng chay, tháng 9 năm 2018 (1).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:M%C3%AC_Qu%E1%BA%A3ng_chay,_th%C3%A1ng_9_n%C4%83m_2018_(1).jpg",
+  "author": "Phương Huy ( thảo luận )",
+  "license": "Public domain",
+  "foods": [
+   "mi-quang",
+   "vdd:dish:VPF-000261",
+   "vdd:ingredient:1045"
+  ]
+ },
+ "mi-soi": {
+  "file": "9296Baliuag and Pulilan Bulacan Effects of Typhoon Vamco 03.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:9296Baliuag_and_Pulilan_Bulacan_Effects_of_Typhoon_Vamco_03.jpg",
+  "author": "Judgefloro",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:1022"
+  ]
+ },
+ "mi-tron": {
+  "file": "INDOMIE AND EGG.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:INDOMIE_AND_EGG.jpg",
+  "author": "Myelnafaty10",
+  "license": "CC0",
+  "foods": [
+   "mi-tron",
+   "vdd:dish:HAP-213055",
+   "vdd:dish:SFF-211092"
+  ]
+ },
+ "mi-van-than": {
+  "file": "Sanma-wonton-men by Gyokusentei.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Sanma-wonton-men_by_Gyokusentei.jpg",
+  "author": "妖精書士",
+  "license": "CC0",
+  "foods": [
+   "mi-hoanh-thanh",
+   "vdd:dish:VPF-000266",
+   "vdd:dish:HAP-213072",
+   "vdd:dish:HAP-211100",
+   "vdd:dish:HAP-211050",
+   "vdd:dish:HAN-112018",
+   "vdd:dish:SFF-113067",
+   "vdd:ingredient:15060"
+  ]
+ },
+ "mi-xao": {
+  "file": "Stir Fried Duck Udon - CK Bistro.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Stir_Fried_Duck_Udon_-_CK_Bistro.jpg",
+  "author": "Andy Li",
+  "license": "CC0",
+  "foods": [
+   "mi-xao-bo",
+   "vdd:dish:VPF-000268",
+   "vdd:dish:VPF-000256",
+   "vdd:ingredient:15061"
+  ]
+ },
+ "mi-y": {
+  "file": "Haitian spaghetti.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Haitian_spaghetti.jpg",
+  "author": "Valereee",
+  "license": "CC0",
+  "foods": [
+   "mi-y-bo-bam",
+   "vdd:dish:VPF-000263",
+   "vdd:dish:VPF-000262"
+  ]
+ },
+ "mien-dong": {
+  "file": "Sweet potato flat noodles.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Sweet_potato_flat_noodles.jpg",
+  "author": "Fumikas Sagisavas",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:2015"
+  ]
+ },
+ "mit": {
+  "file": "कटहर.jpeg",
+  "url": "https://commons.wikimedia.org/wiki/File:%E0%A4%95%E0%A4%9F%E0%A4%B9%E0%A4%B0.jpeg",
+  "author": "Unknown",
+  "license": "Public domain",
+  "foods": [
+   "mit",
+   "vdd:dish:VPF-000412",
+   "vdd:ingredient:5028",
+   "vdd:ingredient:5030"
+  ]
+ },
+ "mit-kho": {
+  "file": "Mit say.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:Mit_say.JPG",
+  "author": "VuThiAnh",
+  "license": "Public domain",
+  "foods": [
+   "vdd:dish:VPF-000429",
+   "vdd:ingredient:5029"
+  ]
+ },
+ "mo": {
+  "file": "Yellow apricots.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Yellow_apricots.jpg",
+  "author": "Fumikas Sagisavas",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:5031"
+  ]
+ },
+ "moc-nhi": {
+  "file": "Mu Err Pilz.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Mu_Err_Pilz.jpg",
+  "author": "Andreas König, Andy king50",
+  "license": "Public domain",
+  "foods": [
+   "vdd:ingredient:4125"
+  ]
+ },
+ "mu-tat": {
+  "file": "Mustard.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:Mustard.JPG",
+  "author": "fuji01",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000495",
+   "vdd:ingredient:13044"
+  ]
+ },
+ "muc": {
+  "file": "FZ Pacific squid at Asian supermarket in New Jersey.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:FZ_Pacific_squid_at_Asian_supermarket_in_New_Jersey.jpg",
+  "author": "Tomwsulcer",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:8040"
+  ]
+ },
+ "muc-kho": {
+  "file": "SZ 深圳 Shenzhen 龍華 Longhua 中梅路 Zhongmei Road 民塘路 Mintang Road 萊蒙 水榭春天花園 Top Spring Fashion Walk ShuiXie mall 沃爾瑪超市 Walmart Supermarket food 魷魚乾 May 2024 R12S 01.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:SZ_%E6%B7%B1%E5%9C%B3_Shenzhen_%E9%BE%8D%E8%8F%AF_Longhua_%E4%B8%AD%E6%A2%85%E8%B7%AF_Zhongmei_Road_%E6%B0%91%E5%A1%98%E8%B7%AF_Mintang_Road_%E8%90%8A%E8%92%99_%E6%B0%B4%E6%A6%AD%E6%98%A5%E5%A4%A9%E8%8A%B1%E5%9C%92_Top_Spring_Fashion_Walk_ShuiXie_mall_%E6%B2%83%E7%88%BE%E7%91%AA%E8%B6%85%E5%B8%82_Walmart_Supermarket_food_%E9%AD%B7%E9%AD%9A%E4%B9%BE_May_2024_R12S_01.jpg",
+  "author": "TANNMY NAISZE Wanguo",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000446",
+   "vdd:ingredient:8039"
+  ]
+ },
+ "muc-xao": {
+  "file": "Breaded-squid.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Breaded-squid.jpg",
+  "author": "Tmatyas at English Wikipedia",
+  "license": "Public domain",
+  "foods": [
+   "muc-xao",
+   "vdd:dish:VPF-000168",
+   "vdd:dish:VPF-000167",
+   "vdd:dish:VPF-000132",
+   "vdd:dish:VPF-000131"
+  ]
+ },
+ "muop": {
+  "file": "Luffa acutangula vegetable 019.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Luffa_acutangula_vegetable_019.jpg",
+  "author": "Anna Frodesiak",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:4054",
+   "vdd:ingredient:4054002",
+   "vdd:ingredient:4056"
+  ]
+ },
+ "muop-dang": {
+  "file": "HK food vegetable 苦瓜 Momordica charantia fruit July 2024 R12S 03.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:HK_food_vegetable_%E8%8B%A6%E7%93%9C_Momordica_charantia_fruit_July_2024_R12S_03.jpg",
+  "author": "FourVZS 2024",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000169",
+   "vdd:ingredient:4055",
+   "vdd:ingredient:4055002"
+  ]
+ },
+ "na": {
+  "file": "Custard Apple.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:Custard_Apple.JPG",
+  "author": "Miansari66",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000414",
+   "vdd:ingredient:5034"
+  ]
+ },
+ "nam-huong": {
+  "file": "Fresh shiitake mushrooms.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Fresh_shiitake_mushrooms.jpg",
+  "author": "Fumikas Sagisavas",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:4126",
+   "vdd:ingredient:4127"
+  ]
+ },
+ "nam-kim-cham": {
+  "file": "0972Cuisine of Baliuag Bulacan Province 07.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:0972Cuisine_of_Baliuag_Bulacan_Province_07.jpg",
+  "author": "Judgefloro",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:4133"
+  ]
+ },
+ "nam-mo": {
+  "file": "Zucht-Champignon-1.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Zucht-Champignon-1.jpg",
+  "author": "Albin Schmalfuß, file cropped and uploaded by Francisco Welter-Schultes",
+  "license": "Public domain",
+  "foods": [
+   "vdd:ingredient:4128",
+   "vdd:ingredient:4130"
+  ]
+ },
+ "nam-rom": {
+  "file": "StrawMushroom.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:StrawMushroom.jpg",
+  "author": "Chong Fat",
+  "license": "Public domain",
+  "foods": [
+   "vdd:ingredient:4129"
+  ]
+ },
+ "nem-chua": {
+  "file": "Lao cuisine laoham.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Lao_cuisine_laoham.jpg",
+  "author": "Picklish at English Wikipedia",
+  "license": "Public domain",
+  "foods": [
+   "nem-chua",
+   "vdd:dish:VPF-000444",
+   "vdd:dish:HAP-213065",
+   "vdd:ingredient:7073"
+  ]
+ },
+ "nem-nuong": {
+  "file": "Nem Nuong 2018-07-29.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Nem_Nuong_2018-07-29.jpg",
+  "author": "Index Librorum Permissorum",
+  "license": "CC0",
+  "foods": [
+   "nem-nuong-cuon",
+   "vdd:dish:VPF-000208",
+   "vdd:dish:HAP-213067",
+   "vdd:dish:HAP-211086",
+   "vdd:dish:HAN-112023",
+   "vdd:dish:SFF-112043",
+   "vdd:ingredient:15062"
+  ]
+ },
+ "nem-ran": {
+  "file": "Spring Rolls (Keema Rolls).JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:Spring_Rolls_(Keema_Rolls).JPG",
+  "author": "Miansari66",
+  "license": "CC0",
+  "foods": [
+   "cha-gio",
+   "vdd:dish:HAP-221020",
+   "vdd:dish:HAP-211099",
+   "vdd:dish:HAN-121058",
+   "vdd:ingredient:15063"
+  ]
+ },
+ "ngao-hap": {
+  "file": "Baked clams with champagne sauce and pancetta.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Baked_clams_with_champagne_sauce_and_pancetta.jpg",
+  "author": "Jon Sullivan",
+  "license": "Public domain",
+  "foods": [
+   "vdd:dish:HAP-213046",
+   "vdd:dish:SFF-213071",
+   "vdd:ingredient:8066"
+  ]
+ },
+ "nghe": {
+  "file": "Turmeric Powder.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Turmeric_Powder.jpg",
+  "author": "Marina Pershina",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:13006",
+   "vdd:ingredient:13007"
+  ]
+ },
+ "ngo-hat": {
+  "file": "Corn grains.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:Corn_grains.JPG",
+  "author": "Miansari66",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:1008"
+  ]
+ },
+ "ngo-luoc": {
+  "file": "Corn 001.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Corn_001.jpg",
+  "author": "Ocdp",
+  "license": "CC0",
+  "foods": [
+   "bap-luoc",
+   "vdd:dish:VPF-000454",
+   "vdd:dish:HAP-221027",
+   "vdd:dish:HAN-122025",
+   "vdd:ingredient:1007",
+   "vdd:ingredient:1023"
+  ]
+ },
+ "ngo-nuong": {
+  "file": "Grilled Corn (Unsplash).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Grilled_Corn_(Unsplash).jpg",
+  "author": "Dragne Marius marius_dragne",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:HAP-221028",
+   "vdd:dish:SFF-123051",
+   "vdd:ingredient:1007014",
+   "vdd:ingredient:1027014"
+  ]
+ },
+ "ngu-vi-huong": {
+  "file": "Five spice powder.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Five_spice_powder.jpg",
+  "author": "w:en:User:Leadehua",
+  "license": "Public domain",
+  "foods": [
+   "vdd:ingredient:13030"
+  ]
+ },
+ "nhan": {
+  "file": "Frutos Exóticos-LonganFruit-002.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:Frutos_Ex%C3%B3ticos-LonganFruit-002.JPG",
+  "author": "Surukuku (Nelson Ramos-Lopes)",
+  "license": "Public domain",
+  "foods": [
+   "nhan",
+   "vdd:dish:VPF-000415",
+   "vdd:ingredient:5035"
+  ]
+ },
+ "nho": {
+  "file": "Grapes in a bowl.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:Grapes_in_a_bowl.JPG",
+  "author": "Scrumshus",
+  "license": "Public domain",
+  "foods": [
+   "nho",
+   "vdd:dish:VPF-000416",
+   "vdd:ingredient:5037",
+   "vdd:ingredient:5038"
+  ]
+ },
+ "nhong": {
+  "file": "Roasted Bombyx mori silkworm pupae.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Roasted_Bombyx_mori_silkworm_pupae.jpg",
+  "author": "Bondarev.gal",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000149",
+   "vdd:ingredient:7081"
+  ]
+ },
+ "nom": {
+  "file": "Papaya Salad 2018-05-23 (1).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Papaya_Salad_2018-05-23_(1).jpg",
+  "author": "Index Librorum Permissorum",
+  "license": "CC0",
+  "foods": [
+   "goi-du-du",
+   "vdd:dish:VPF-000204",
+   "vdd:dish:HAP-213068",
+   "vdd:dish:HAP-211062",
+   "vdd:dish:HAN-112061",
+   "vdd:dish:HAN-113068",
+   "vdd:dish:SFF-213066",
+   "vdd:dish:SFF-111021"
+  ]
+ },
+ "nui": {
+  "file": "Macaroni closeup2.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Macaroni_closeup2.jpg",
+  "author": "Popo le Chien",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:1046002"
+  ]
+ },
+ "nuoc-cam": {
+  "file": "Morning-breakfast-orange-juice (23699976063).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Morning-breakfast-orange-juice_(23699976063).jpg",
+  "author": "www.Pixel.la Free Stock Photos",
+  "license": "CC0",
+  "foods": [
+   "nuoc-cam",
+   "vdd:dish:VPF-000478",
+   "vdd:dish:VPF-000464",
+   "vdd:dish:HAN-122024",
+   "vdd:ingredient:14005",
+   "vdd:ingredient:14009"
+  ]
+ },
+ "nuoc-chanh": {
+  "file": "Lemonade mason jar.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Lemonade_mason_jar.jpg",
+  "author": "Corn cheese",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000465"
+  ]
+ },
+ "nuoc-da": {
+  "file": "Ice cubes on water.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Ice_cubes_on_water.jpg",
+  "author": "Cleiton Andrade Andrade from Alfenas, Brasil",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:14057"
+  ]
+ },
+ "nuoc-dua": {
+  "file": "Drinking coconut.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Drinking_coconut.jpg",
+  "author": "Dtfman",
+  "license": "CC0",
+  "foods": [
+   "nuoc-dua",
+   "vdd:dish:VPF-000466",
+   "vdd:ingredient:14006"
+  ]
+ },
+ "nuoc-ep-ca-chua": {
+  "file": "Tomato juice 316744.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Tomato_juice_316744.jpg",
+  "author": "PublicDomainPictures-14",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:14007"
+  ]
+ },
+ "nuoc-ep-dua": {
+  "file": "Pineapple juice mixed with pear-lemon-chia seeds-2860722.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Pineapple_juice_mixed_with_pear-lemon-chia_seeds-2860722.jpg",
+  "author": "public domain",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:HAP-221012",
+   "vdd:ingredient:11013"
+  ]
+ },
+ "nuoc-ep-dua-hau": {
+  "file": "Cocktail de pastèque.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Cocktail_de_past%C3%A8que.jpg",
+  "author": "Juliennekeren",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:HAN-121010",
+   "vdd:ingredient:14047"
+  ]
+ },
+ "nuoc-ep-luu": {
+  "file": "Pomegranate Juice Fresh.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:Pomegranate_Juice_Fresh.JPG",
+  "author": "Miansari66",
+  "license": "Public domain",
+  "foods": [
+   "vdd:dish:SFF-221011"
+  ]
+ },
+ "nuoc-ep-oi": {
+  "file": "Freshippo fresh pressed guava mixed juice.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Freshippo_fresh_pressed_guava_mixed_juice.jpg",
+  "author": "Fumikas Sagisavas",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000467",
+   "vdd:dish:HAN-122023"
+  ]
+ },
+ "nuoc-ep-tao": {
+  "file": "Apple juice 3.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Apple_juice_3.jpg",
+  "author": "Bruno Glätsch",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000480"
+  ]
+ },
+ "nuoc-khoang": {
+  "file": "Water Bottles Image.png",
+  "url": "https://commons.wikimedia.org/wiki/File:Water_Bottles_Image.png",
+  "author": "Thad Zajdowicz",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:14008"
+  ]
+ },
+ "nuoc-mam": {
+  "file": "Red Boat fish sauce.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Red_Boat_fish_sauce.jpg",
+  "author": "Valereee",
+  "license": "CC0",
+  "foods": [
+   "nuoc-mam",
+   "vdd:dish:VPF-000496",
+   "vdd:ingredient:13014",
+   "vdd:ingredient:13015",
+   "vdd:ingredient:13016",
+   "vdd:ingredient:13017",
+   "vdd:ingredient:13018"
+  ]
+ },
+ "nuoc-mam-pha": {
+  "file": "Nước mắm ớt tại BigC Phú Thạnh ngày 24-7-2016.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:N%C6%B0%E1%BB%9Bc_m%E1%BA%AFm_%E1%BB%9Bt_t%E1%BA%A1i_BigC_Ph%C3%BA_Th%E1%BA%A1nh_ng%C3%A0y_24-7-2016.jpg",
+  "author": "Phương Huy ( thảo luận )",
+  "license": "Public domain",
+  "foods": [
+   "nuoc-mam-pha"
+  ]
+ },
+ "nuoc-tang-luc": {
+  "file": "RED BULL.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:RED_BULL.jpg",
+  "author": "LYONARTIE FERRA BAYANG",
+  "license": "CC0",
+  "foods": [
+   "nuoc-tang-luc",
+   "vdd:dish:VPF-000484"
+  ]
+ },
+ "nuoc-tuong": {
+  "file": "HK TKO 寶琳 Po Lam MCP 新都城中心 Metro City Plaza One mall shop 吉野家 Yoshinoya Restaurant soy sauce January 2024 R12S 02.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:HK_TKO_%E5%AF%B6%E7%90%B3_Po_Lam_MCP_%E6%96%B0%E9%83%BD%E5%9F%8E%E4%B8%AD%E5%BF%83_Metro_City_Plaza_One_mall_shop_%E5%90%89%E9%87%8E%E5%AE%B6_Yoshinoya_Restaurant_soy_sauce_January_2024_R12S_02.jpg",
+  "author": "Poonumia Liurellb",
+  "license": "CC0",
+  "foods": [
+   "nuoc-tuong",
+   "vdd:dish:VPF-000500",
+   "vdd:ingredient:13010",
+   "vdd:ingredient:13022"
+  ]
+ },
+ "oc-cho": {
+  "file": "Pile of walnuts.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Pile_of_walnuts.jpg",
+  "author": "helee54 on Pixabay",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:3043011"
+  ]
+ },
+ "oc-luoc": {
+  "file": "A plate of cooked river snails.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:A_plate_of_cooked_river_snails.jpg",
+  "author": "User:Albeiror24",
+  "license": "Public domain",
+  "foods": [
+   "vdd:dish:VPF-000083",
+   "vdd:dish:VPF-000082",
+   "vdd:dish:VPF-000052",
+   "vdd:dish:HAP-213043",
+   "vdd:dish:HAP-211014",
+   "vdd:dish:SFF-213044",
+   "vdd:dish:SFF-211096",
+   "vdd:dish:SFF-211013",
+   "vdd:dish:SFF-213045",
+   "vdd:dish:SFF-211015",
+   "vdd:dish:SFF-213070",
+   "vdd:ingredient:8041",
+   "vdd:ingredient:8041002",
+   "vdd:ingredient:8042",
+   "vdd:ingredient:8043",
+   "vdd:ingredient:8043003",
+   "vdd:ingredient:8044",
+   "vdd:ingredient:8044002",
+   "vdd:ingredient:8044003",
+   "vdd:ingredient:8044014",
+   "vdd:ingredient:8074002",
+   "vdd:ingredient:8074014"
+  ]
+ },
+ "ot": {
+  "file": "Red Chili Pepper.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Red_Chili_Pepper.jpg",
+  "author": "Psychonaught",
+  "license": "Public domain",
+  "foods": [
+   "vdd:ingredient:13039"
+  ]
+ },
+ "ot-bot": {
+  "file": "604Cuisine foods of Bulacan 19.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:604Cuisine_foods_of_Bulacan_19.jpg",
+  "author": "Judgefloro",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:13008"
+  ]
+ },
+ "ot-do": {
+  "file": "Two red bell peppers 2017 A.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Two_red_bell_peppers_2017_A.jpg",
+  "author": "Fructibus",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000171",
+   "vdd:ingredient:4061"
+  ]
+ },
+ "ot-vang": {
+  "file": "Yellow bell pepper 2017 A2.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Yellow_bell_pepper_2017_A2.jpg",
+  "author": "Fructibus",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:4062"
+  ]
+ },
+ "ot-xanh": {
+  "file": "Green bell pepper 2017 A.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Green_bell_pepper_2017_A.jpg",
+  "author": "Fructibus",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:4063"
+  ]
+ },
+ "pate": {
+  "file": "Camp pat.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:Camp_pat.JPG",
+  "author": "Julien Bertrand",
+  "license": "Public domain",
+  "foods": [
+   "pate",
+   "vdd:dish:VPF-000433",
+   "vdd:ingredient:7063"
+  ]
+ },
+ "pho-bo": {
+  "file": "Typicalbeefpho.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Typicalbeefpho.jpg",
+  "author": "Dagobert29 at English Wikibooks",
+  "license": "Public domain",
+  "foods": [
+   "pho-bo",
+   "pho-tai-nam-gau",
+   "vdd:dish:VPF-000274",
+   "vdd:dish:VPF-000273",
+   "vdd:dish:VPF-000272",
+   "vdd:dish:VPF-000271",
+   "vdd:dish:VPF-000270",
+   "vdd:dish:VPF-000269",
+   "vdd:dish:HAP-213076",
+   "vdd:dish:HAP-213047",
+   "vdd:dish:HAP-211113",
+   "vdd:dish:HAP-211018",
+   "vdd:dish:HAP-211087",
+   "vdd:dish:HAP-211019",
+   "vdd:dish:HAN-113096",
+   "vdd:dish:HAN-113091",
+   "vdd:dish:HAN-113047",
+   "vdd:dish:HAN-113041",
+   "vdd:dish:HAN-111001",
+   "vdd:dish:HAN-113089",
+   "vdd:dish:HAN-113045",
+   "vdd:dish:SFF-213074",
+   "vdd:dish:SFF-112002",
+   "vdd:dish:SFF-113049",
+   "vdd:dish:SFF-113090",
+   "vdd:dish:SFF-113046",
+   "vdd:ingredient:15065",
+   "vdd:ingredient:15066"
+  ]
+ },
+ "pho-ga": {
+  "file": "Pho with chicken, Solln.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Pho_with_chicken,_Solln.jpg",
+  "author": "Gerda Arendt",
+  "license": "CC0",
+  "foods": [
+   "pho-ga",
+   "vdd:dish:VPF-000278",
+   "vdd:dish:VPF-000277",
+   "vdd:dish:HAN-113106",
+   "vdd:dish:HAN-113036",
+   "vdd:dish:HAN-111022",
+   "vdd:dish:SFF-213029",
+   "vdd:ingredient:15067"
+  ]
+ },
+ "pho-mai": {
+  "file": "SZ 深圳 Shenzhen 南山 Nanshan 益田假日廣場 Yitian Holiday Plaza 商場 mall Ole's Supermarket cheese February 2024 R12S 03.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:SZ_%E6%B7%B1%E5%9C%B3_Shenzhen_%E5%8D%97%E5%B1%B1_Nanshan_%E7%9B%8A%E7%94%B0%E5%81%87%E6%97%A5%E5%BB%A3%E5%A0%B4_Yitian_Holiday_Plaza_%E5%95%86%E5%A0%B4_mall_Ole%27s_Supermarket_cheese_February_2024_R12S_03.jpg",
+  "author": "YEING Luwem Hai Wangs",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:10009"
+  ]
+ },
+ "pho-mai-que": {
+  "file": "Mozzarella 394 (cropped).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Mozzarella_394_(cropped).jpg",
+  "author": "Alvis at English Wikibooks",
+  "license": "Public domain",
+  "foods": [
+   "vdd:dish:HAP-223007",
+   "vdd:dish:SFF-123024",
+   "vdd:dish:SFF-112005"
+  ]
+ },
+ "pizza": {
+  "file": "Pizza with mushrooms and cheese.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Pizza_with_mushrooms_and_cheese.jpg",
+  "author": "LEi - DESIGN",
+  "license": "CC0",
+  "foods": [
+   "pizza",
+   "vdd:dish:SFF-112036",
+   "vdd:dish:SFF-112034",
+   "vdd:dish:SFF-113100",
+   "vdd:dish:SFF-112033",
+   "vdd:dish:SFF-113102",
+   "vdd:dish:SFF-112035",
+   "vdd:dish:SFF-113101"
+  ]
+ },
+ "protein-bar": {
+  "file": "Clif Chocolate Mint Builder's Bar.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Clif_Chocolate_Mint_Builder%27s_Bar.jpg",
+  "author": "Mx. Granger",
+  "license": "CC0",
+  "foods": [
+   "protein-bar"
+  ]
+ },
+ "quat": {
+  "file": "Kumquats in a pile.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Kumquats_in_a_pile.jpg",
+  "author": "Apinanaivot",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:5046"
+  ]
+ },
+ "quay": {
+  "file": "Youtiao.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Youtiao.jpg",
+  "author": "Popo le Chien",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:HAP-223032",
+   "vdd:dish:HAP-213052",
+   "vdd:dish:HAN-122056",
+   "vdd:dish:HAN-121050",
+   "vdd:dish:SFF-121080",
+   "vdd:ingredient:1014"
+  ]
+ },
+ "quyt": {
+  "file": "Mandarin fruit on white background.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Mandarin_fruit_on_white_background.jpg",
+  "author": "Paolo Neo",
+  "license": "Public domain",
+  "foods": [
+   "quyt",
+   "vdd:dish:VPF-000420",
+   "vdd:ingredient:5047"
+  ]
+ },
+ "rau-den": {
+  "file": "SZ Shenzhen Longgang Bantian Technology City Zhonghai 1st Road Kaisa Group Central Square shop vegetable April 2025 R12S 01.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:SZ_Shenzhen_Longgang_Bantian_Technology_City_Zhonghai_1st_Road_Kaisa_Group_Central_Square_shop_vegetable_April_2025_R12S_01.jpg",
+  "author": "TIADMEAEYPM",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:4072",
+   "vdd:ingredient:4073",
+   "vdd:ingredient:4074"
+  ]
+ },
+ "rau-diep": {
+  "file": "Stack of romaine lettuce heads.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Stack_of_romaine_lettuce_heads.jpg",
+  "author": "Jeffery Martin",
+  "license": "CC0",
+  "foods": [
+   "rau-song",
+   "vdd:ingredient:4069",
+   "vdd:ingredient:4090"
+  ]
+ },
+ "rau-diep-ca": {
+  "file": "Houttuynia cordata DokudamiSaigon.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Houttuynia_cordata_DokudamiSaigon.jpg",
+  "author": "Reforma.imufomot",
+  "license": "Public domain",
+  "foods": [
+   "vdd:ingredient:4071"
+  ]
+ },
+ "rau-hung": {
+  "file": "Pexels-iconcom-214165.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Pexels-iconcom-214165.jpg",
+  "author": "icon0.com",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:4075",
+   "vdd:ingredient:4094"
+  ]
+ },
+ "rau-ma": {
+  "file": "CentellaAsiatica.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:CentellaAsiatica.jpg",
+  "author": "Funaki",
+  "license": "Public domain",
+  "foods": [
+   "vdd:ingredient:4078",
+   "vdd:ingredient:4079"
+  ]
+ },
+ "rau-mong-toi": {
+  "file": "Basella rubra.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Basella_rubra.jpg",
+  "author": "Obsidian Soul",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:4080"
+  ]
+ },
+ "rau-mui": {
+  "file": "နံနံပင်မွှေး.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:%E1%80%94%E1%80%B6%E1%80%94%E1%80%B6%E1%80%95%E1%80%84%E1%80%BA%E1%80%99%E1%80%BD%E1%80%BE%E1%80%B1%E1%80%B8.jpg",
+  "author": "စာကလေး SarKaLay",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:4081"
+  ]
+ },
+ "rau-mui-tau": {
+  "file": "Vuoncayngotau.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Vuoncayngotau.jpg",
+  "author": "DXLINH",
+  "license": "Public domain",
+  "foods": [
+   "vdd:ingredient:4082"
+  ]
+ },
+ "rau-muong": {
+  "file": "Rau muong.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Rau_muong.jpg",
+  "author": "Tttrung at vi.wikipedia",
+  "license": "Public domain",
+  "foods": [
+   "vdd:ingredient:4083",
+   "vdd:ingredient:4084"
+  ]
+ },
+ "rau-muong-xao": {
+  "file": "Stir Fried Morning Glory with Salted Bean Curd Sauce in Chilli - Good Friends 2023-09-06.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Stir_Fried_Morning_Glory_with_Salted_Bean_Curd_Sauce_in_Chilli_-_Good_Friends_2023-09-06.jpg",
+  "author": "Andy Li",
+  "license": "CC0",
+  "foods": [
+   "rau-muong-xao-toi",
+   "vdd:dish:VPF-000179",
+   "vdd:dish:VPF-000178",
+   "vdd:dish:VPF-000177",
+   "vdd:dish:VPF-000172",
+   "vdd:dish:VPF-000170"
+  ]
+ },
+ "rau-ram": {
+  "file": "ဖက်ဖယ်ရွက်စိမ်း.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:%E1%80%96%E1%80%80%E1%80%BA%E1%80%96%E1%80%9A%E1%80%BA%E1%80%9B%E1%80%BD%E1%80%80%E1%80%BA%E1%80%85%E1%80%AD%E1%80%99%E1%80%BA%E1%80%B8.jpg",
+  "author": "SarKaLay",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:4088"
+  ]
+ },
+ "rieng": {
+  "file": "Galangal ready for preparation.png",
+  "url": "https://commons.wikimedia.org/wiki/File:Galangal_ready_for_preparation.png",
+  "author": "Piano non troppo ( talk )",
+  "license": "Public domain",
+  "foods": [
+   "vdd:ingredient:13009"
+  ]
+ },
+ "rong-bien": {
+  "file": "SZ 深圳 Shenzhen 寶安區 BaoAn YangTaiShan Road n 官田二路 GuanTian 2nd Road SPACE Supermarket food 紫菜 Edible seaweed September 2026 N13P 01.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:SZ_%E6%B7%B1%E5%9C%B3_Shenzhen_%E5%AF%B6%E5%AE%89%E5%8D%80_BaoAn_YangTaiShan_Road_n_%E5%AE%98%E7%94%B0%E4%BA%8C%E8%B7%AF_GuanTian_2nd_Road_SPACE_Supermarket_food_%E7%B4%AB%E8%8F%9C_Edible_seaweed_September_2026_N13P_01.jpg",
+  "author": "Ben 388 dSing HongZ",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:4139"
+  ]
+ },
+ "ruoc": {
+  "file": "Pork floss (20240122).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Pork_floss_(20240122).jpg",
+  "author": "Fumikas Sagisavas",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:7074",
+   "vdd:ingredient:8058",
+   "vdd:ingredient:8059"
+  ]
+ },
+ "salad": {
+  "file": "Salad full.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Salad_full.jpg",
+  "author": "de:User:Sarang",
+  "license": "Public domain",
+  "foods": [
+   "salad-dau-giam",
+   "vdd:dish:VPF-000213"
+  ]
+ },
+ "san": {
+  "file": "Cassava in a bin.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Cassava_in_a_bin.jpg",
+  "author": "Jeffery Martin",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000450",
+   "vdd:dish:HAP-221016",
+   "vdd:dish:HAN-121026",
+   "vdd:ingredient:2004",
+   "vdd:ingredient:2004014"
+  ]
+ },
+ "sau-rieng": {
+  "file": "Durian fruit opened PJ DSC 0802.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Durian_fruit_opened_PJ_DSC_0802.jpg",
+  "author": "Kembangraps",
+  "license": "CC0",
+  "foods": [
+   "sau-rieng",
+   "vdd:dish:VPF-000421",
+   "vdd:ingredient:5048"
+  ]
+ },
+ "sinh-to": {
+  "file": "Red berry smoothie in a jar (23698836144).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Red_berry_smoothie_in_a_jar_(23698836144).jpg",
+  "author": "www.Pixel.la Free Stock Photos",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000474",
+   "vdd:dish:VPF-000475",
+   "vdd:dish:VPF-000473",
+   "vdd:dish:VPF-000472"
+  ]
+ },
+ "sinh-to-bo": {
+  "file": "Sinh tố bơ.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Sinh_t%E1%BB%91_b%C6%A1.jpg",
+  "author": "Hoangkid ( thảo luận )",
+  "license": "Public domain",
+  "foods": [
+   "sinh-to-bo",
+   "vdd:dish:VPF-000470"
+  ]
+ },
+ "sinh-to-xoai": {
+  "file": "Rubicon mango drink.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Rubicon_mango_drink.jpg",
+  "author": "Mx. Granger",
+  "license": "CC0",
+  "foods": [
+   "sinh-to-xoai",
+   "vdd:dish:VPF-000476"
+  ]
+ },
+ "snack-khoai": {
+  "file": "Potato-Chips.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Potato-Chips.jpg",
+  "author": "Evan-Amos for those who dont know, this guy wrote this",
+  "license": "Public domain",
+  "foods": [
+   "snack-khoai-tay",
+   "vdd:ingredient:2024"
+  ]
+ },
+ "so-nuong": {
+  "file": "Opened scallop shell.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Opened_scallop_shell.jpg",
+  "author": "YuryKirienko",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000106",
+   "vdd:dish:HAP-211097",
+   "vdd:ingredient:8048",
+   "vdd:ingredient:8070002",
+   "vdd:ingredient:8079002",
+   "vdd:ingredient:8079003",
+   "vdd:ingredient:8079014",
+   "vdd:ingredient:8080002",
+   "vdd:ingredient:8080003",
+   "vdd:ingredient:8080014",
+   "vdd:ingredient:8081003",
+   "vdd:ingredient:8081014"
+  ]
+ },
+ "socola": {
+  "file": "MarabouChocolate.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:MarabouChocolate.jpg",
+  "author": "Shyamal",
+  "license": "Public domain",
+  "foods": [
+   "socola",
+   "vdd:dish:VPF-000346",
+   "vdd:ingredient:12010",
+   "vdd:ingredient:12022"
+  ]
+ },
+ "su-su": {
+  "file": "Chayote sold in supermarkets.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Chayote_sold_in_supermarkets.jpg",
+  "author": "Fumikas Sagisavas",
+  "license": "CC0",
+  "foods": [
+   "su-su-luoc",
+   "vdd:ingredient:4098",
+   "vdd:ingredient:4098002"
+  ]
+ },
+ "sua": {
+  "file": "Two Glasses of Milk (52633675771).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Two_Glasses_of_Milk_(52633675771).jpg",
+  "author": "Alabama Extension",
+  "license": "CC0",
+  "foods": [
+   "sua-tuoi-co-duong",
+   "sua-tuoi-khong-duong",
+   "sua-tach-beo",
+   "vdd:dish:VPF-000394",
+   "vdd:dish:VPF-000393",
+   "vdd:dish:VPF-000389",
+   "vdd:dish:VPF-000383",
+   "vdd:dish:VPF-000382",
+   "vdd:ingredient:10001",
+   "vdd:ingredient:10002"
+  ]
+ },
+ "sua-chua": {
+  "file": "Plain Yogurt.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Plain_Yogurt.jpg",
+  "author": "Alabama Extension",
+  "license": "CC0",
+  "foods": [
+   "sua-chua",
+   "sua-chua-khong-duong",
+   "sua-chua-hy-lap",
+   "vdd:dish:VPF-000395",
+   "vdd:dish:VPF-000387",
+   "vdd:dish:VPF-000386",
+   "vdd:dish:VPF-000372",
+   "vdd:dish:SFF-213062",
+   "vdd:dish:SFF-213009",
+   "vdd:dish:SFF-112040",
+   "vdd:dish:SFF-112039",
+   "vdd:dish:SFF-113031",
+   "vdd:ingredient:10004",
+   "vdd:ingredient:10005",
+   "vdd:ingredient:10035",
+   "vdd:ingredient:10036"
+  ]
+ },
+ "sua-chua-uong": {
+  "file": "Yakult Indonesia.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Yakult_Indonesia.jpg",
+  "author": "Suseno",
+  "license": "CC0",
+  "foods": [
+   "sua-chua-uong",
+   "vdd:dish:VPF-000388",
+   "vdd:dish:SFF-211035",
+   "vdd:ingredient:10031"
+  ]
+ },
+ "sua-dac": {
+  "file": "Homemade condensed milk.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Homemade_condensed_milk.jpg",
+  "author": "Krassotkin",
+  "license": "CC0",
+  "foods": [
+   "sua-dac",
+   "vdd:dish:VPF-000391",
+   "vdd:ingredient:10008",
+   "vdd:ingredient:10047"
+  ]
+ },
+ "sua-dau-nanh": {
+  "file": "Soy milk bottles.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Soy_milk_bottles.jpg",
+  "author": "Love Krittaya",
+  "license": "Public domain",
+  "foods": [
+   "sua-dau-nanh",
+   "vdd:dish:VPF-000390",
+   "vdd:ingredient:3032"
+  ]
+ },
+ "sua-hanh-nhan": {
+  "file": "LATTE DI MANDORLA CL. 25.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:LATTE_DI_MANDORLA_CL._25.JPG",
+  "author": "Fugali",
+  "license": "Public domain",
+  "foods": [
+   "sua-hanh-nhan"
+  ]
+ },
+ "sua-milo": {
+  "file": "Milo 01.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Milo_01.jpg",
+  "author": "One Salient Oversight at en.wikipedia",
+  "license": "Public domain",
+  "foods": [
+   "vdd:dish:VPF-000392",
+   "vdd:ingredient:10048"
+  ]
+ },
+ "suon-nuong": {
+  "file": "Alex Munsell 2015-05-20 (Unsplash Yr4n8O 3UPc).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Alex_Munsell_2015-05-20_(Unsplash_Yr4n8O_3UPc).jpg",
+  "author": "Alex Munsell alexmunsell",
+  "license": "CC0",
+  "foods": [
+   "suon-nuong",
+   "vdd:dish:VPF-000140",
+   "vdd:dish:VPF-000135"
+  ]
+ },
+ "suon-song": {
+  "file": "Pork ribs (1).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Pork_ribs_(1).jpg",
+  "author": "Fumikas Sagisavas",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:7053"
+  ]
+ },
+ "suon-xao": {
+  "file": "Viet Korner @ Springwood Place, Gawler East 20250731-130328.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Viet_Korner_@_Springwood_Place,_Gawler_East_20250731-130328.jpg",
+  "author": "RegionVisitor90",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000181"
+  ]
+ },
+ "sup-cua": {
+  "file": "Eggtongsui.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Eggtongsui.jpg",
+  "author": "Benjwong",
+  "license": "Public domain",
+  "foods": [
+   "sup-cua",
+   "vdd:dish:VPF-000254",
+   "vdd:dish:VPF-000253",
+   "vdd:dish:VPF-000252"
+  ]
+ },
+ "sup-lo-trang": {
+  "file": "Stack of cauliflower heads.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Stack_of_cauliflower_heads.jpg",
+  "author": "Jeffery Martin",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:4099",
+   "vdd:ingredient:4099002"
+  ]
+ },
+ "sup-lo-xanh": {
+  "file": "Broccoli666.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Broccoli666.jpg",
+  "author": "[Chadwick Moyer]",
+  "license": "Public domain",
+  "foods": [
+   "bong-cai-xanh",
+   "vdd:ingredient:4100",
+   "vdd:ingredient:4100002"
+  ]
+ },
+ "sushi": {
+  "file": "Sashimi y sushi en el Mercado Municipal de Sao Paulo.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Sashimi_y_sushi_en_el_Mercado_Municipal_de_Sao_Paulo.jpg",
+  "author": "Wilfredo Rodríguez (Wilfredor)",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000016",
+   "vdd:dish:VPF-000015",
+   "vdd:dish:VPF-000014"
+  ]
+ },
+ "tai-lon": {
+  "file": "Mimiga 001.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Mimiga_001.jpg",
+  "author": "Ocdp",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000090",
+   "vdd:ingredient:7054",
+   "vdd:ingredient:7054002"
+  ]
+ },
+ "tao": {
+  "file": "Honeycrisp-Apple.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Honeycrisp-Apple.jpg",
+  "author": "Evan-Amos",
+  "license": "CC0",
+  "foods": [
+   "tao",
+   "vdd:dish:VPF-000423",
+   "vdd:ingredient:5051"
+  ]
+ },
+ "tao-pho": {
+  "file": "豆腐花1.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:%E8%B1%86%E8%85%90%E8%8A%B11.jpg",
+  "author": "Okstartnow",
+  "license": "Public domain",
+  "foods": [
+   "tao-pho",
+   "vdd:dish:VPF-000373",
+   "vdd:dish:HAP-221023",
+   "vdd:dish:HAP-211089",
+   "vdd:dish:HAN-122044",
+   "vdd:dish:HAN-113039",
+   "vdd:dish:SFF-213059",
+   "vdd:dish:SFF-121028",
+   "vdd:dish:SFF-113040",
+   "vdd:ingredient:3033"
+  ]
+ },
+ "tao-ta": {
+  "file": "TaoTa ZiziphusMauritiana.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:TaoTa_ZiziphusMauritiana.JPG",
+  "author": "VuThiAnh",
+  "license": "Public domain",
+  "foods": [
+   "vdd:dish:VPF-000422",
+   "vdd:ingredient:5050"
+  ]
+ },
+ "thanh-long": {
+  "file": "Slices of Dragon fruit.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:Slices_of_Dragon_fruit.JPG",
+  "author": "PookieFugglestein",
+  "license": "CC0",
+  "foods": [
+   "thanh-long",
+   "vdd:dish:VPF-000424",
+   "vdd:ingredient:5044"
+  ]
+ },
+ "thia-la": {
+  "file": "Anethumgraveolens.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Anethumgraveolens.jpg",
+  "author": "No machine-readable author provided. Megb assumed (based on copyright claims).",
+  "license": "Public domain",
+  "foods": [
+   "vdd:ingredient:4101"
+  ]
+ },
+ "thit-bo-chin": {
+  "file": "Roast beef dish.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Roast_beef_dish.jpg",
+  "author": "Akahito Yamabe",
+  "license": "CC0",
+  "foods": [
+   "thit-bo",
+   "vdd:dish:VPF-000092",
+   "vdd:ingredient:7005018",
+   "vdd:ingredient:7006018",
+   "vdd:ingredient:7094003",
+   "vdd:ingredient:7095003"
+  ]
+ },
+ "thit-bo-song": {
+  "file": "Beef February2007.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Beef_February2007.jpg",
+  "author": "Pujanak",
+  "license": "Public domain",
+  "foods": [
+   "vdd:ingredient:7003",
+   "vdd:ingredient:7004",
+   "vdd:ingredient:7005",
+   "vdd:ingredient:7006",
+   "vdd:ingredient:7094"
+  ]
+ },
+ "thit-cuu": {
+  "file": "Longhorn Lamb Chops .jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Longhorn_Lamb_Chops_.jpg",
+  "author": "Bonnachoven",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:7010"
+  ]
+ },
+ "thit-ga-song": {
+  "file": "Whole Chicken.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:Whole_Chicken.JPG",
+  "author": "Miansari66",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:7013",
+   "vdd:ingredient:7014",
+   "vdd:ingredient:7087",
+   "vdd:ingredient:7088",
+   "vdd:ingredient:7089"
+  ]
+ },
+ "thit-heo-luoc": {
+  "file": "2015년 11월 강원도 동해시 마당쇠보쌈 20151108 DSC04851.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:2015%EB%85%84_11%EC%9B%94_%EA%B0%95%EC%9B%90%EB%8F%84_%EB%8F%99%ED%95%B4%EC%8B%9C_%EB%A7%88%EB%8B%B9%EC%87%A0%EB%B3%B4%EC%8C%88_20151108_DSC04851.JPG",
+  "author": "Kwangmo",
+  "license": "CC0",
+  "foods": [
+   "thit-heo-nac",
+   "thit-ba-chi",
+   "vdd:dish:VPF-000097",
+   "vdd:dish:VPF-000096",
+   "vdd:dish:VPF-000095",
+   "vdd:dish:VPF-000093",
+   "vdd:ingredient:7018002",
+   "vdd:ingredient:7032002",
+   "vdd:ingredient:7083002",
+   "vdd:ingredient:7084002",
+   "vdd:ingredient:7085002"
+  ]
+ },
+ "thit-heo-song": {
+  "file": "Chuletas de cerdo en el Mercado Municipal de Sao Paulo.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Chuletas_de_cerdo_en_el_Mercado_Municipal_de_Sao_Paulo.jpg",
+  "author": "Wilfredo Rodríguez (Wilfredor)",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:7017",
+   "vdd:ingredient:7018",
+   "vdd:ingredient:7083",
+   "vdd:ingredient:7084",
+   "vdd:ingredient:7085",
+   "vdd:ingredient:7112"
+  ]
+ },
+ "thit-hop": {
+  "file": "9016Foods of Bulacan 06.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:9016Foods_of_Bulacan_06.jpg",
+  "author": "Judgefloro",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000435",
+   "vdd:ingredient:11019"
+  ]
+ },
+ "thit-kho": {
+  "file": "Humba (Philippines) 05.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Humba_(Philippines)_05.jpg",
+  "author": "Obsidian Soul",
+  "license": "CC0",
+  "foods": [
+   "thit-kho-trung",
+   "vdd:dish:VPF-000061",
+   "vdd:dish:VPF-000060",
+   "vdd:dish:VPF-000059",
+   "vdd:dish:VPF-000057",
+   "vdd:dish:VPF-000056"
+  ]
+ },
+ "thit-quay": {
+  "file": "Crispy Pork - Good Friends 2023-09-06.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Crispy_Pork_-_Good_Friends_2023-09-06.jpg",
+  "author": "Andy Li",
+  "license": "CC0",
+  "foods": [
+   "heo-quay",
+   "vdd:dish:VPF-000150",
+   "vdd:dish:VPF-000108",
+   "vdd:dish:VPF-000107",
+   "vdd:dish:HAP-223024"
+  ]
+ },
+ "thit-xien-nuong": {
+  "file": "Inihaw na baboy (pork skewers) from the Philippines.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Inihaw_na_baboy_(pork_skewers)_from_the_Philippines.jpg",
+  "author": "Obsidian Soul",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000109",
+   "vdd:dish:HAP-223018",
+   "vdd:dish:HAP-211108",
+   "vdd:dish:HAN-122055",
+   "vdd:ingredient:15068"
+  ]
+ },
+ "tia-to": {
+  "file": "Perilla frutescens var. crispa.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Perilla_frutescens_var._crispa.jpg",
+  "author": "Stickpen",
+  "license": "Public domain",
+  "foods": [
+   "vdd:ingredient:4102"
+  ]
+ },
+ "tim": {
+  "file": "Chicken hearts.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Chicken_hearts.jpg",
+  "author": "Fumikas Sagisavas",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:7056",
+   "vdd:ingredient:7056002"
+  ]
+ },
+ "toi": {
+  "file": "White garlic vegetable.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:White_garlic_vegetable.jpg",
+  "author": "Paolo Neo",
+  "license": "Public domain",
+  "foods": [
+   "vdd:ingredient:4103"
+  ]
+ },
+ "toi-tay": {
+  "file": "Leek.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Leek.jpg",
+  "author": "Björn König",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:4104"
+  ]
+ },
+ "tom": {
+  "file": "White prawn (Litopenaeus vannamei).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:White_prawn_(Litopenaeus_vannamei).jpg",
+  "author": "Sannidhishetty",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:8051",
+   "vdd:ingredient:8052"
+  ]
+ },
+ "tom-chien": {
+  "file": "Fried shrimp.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Fried_shrimp.jpg",
+  "author": "april kim",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000152",
+   "vdd:dish:VPF-000151",
+   "vdd:dish:VPF-000142"
+  ]
+ },
+ "tom-nuong": {
+  "file": "Grilled shrimp with lemon chive rosotto.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Grilled_shrimp_with_lemon_chive_rosotto.jpg",
+  "author": "Jon Sullivan",
+  "license": "Public domain",
+  "foods": [
+   "vdd:dish:VPF-000110",
+   "vdd:ingredient:8051014",
+   "vdd:ingredient:8052014"
+  ]
+ },
+ "tom-tit": {
+  "file": "Steamed mantis shrimp.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Steamed_mantis_shrimp.jpg",
+  "author": "Fumikas Sagisavas",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:8093"
+  ]
+ },
+ "tonkatsu": {
+  "file": "Tonkatsu 002.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Tonkatsu_002.jpg",
+  "author": "Ocdp",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000139"
+  ]
+ },
+ "tra-chanh": {
+  "file": "Pexels-texasgal51-792613(1).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Pexels-texasgal51-792613(1).jpg",
+  "author": "Barbara Webb",
+  "license": "CC0",
+  "foods": [
+   "tra-chanh",
+   "vdd:dish:VPF-000486",
+   "vdd:ingredient:14069"
+  ]
+ },
+ "tra-dao": {
+  "file": "Iced tea (Unsplash).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Iced_tea_(Unsplash).jpg",
+  "author": "Julia D'Alkmin jdalkmin",
+  "license": "CC0",
+  "foods": [
+   "tra-dao",
+   "tra-da"
+  ]
+ },
+ "tra-hoa-cuc": {
+  "file": "SZ 深圳 Shenzhen 龍崗 Longgang 龍崗大道 Longgang Avenue 沃爾瑪超市 Walmart Supermarket 黃菊 yellow chrysanthemum 花茶 flowering tea February 2025 R12S 01.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:SZ_%E6%B7%B1%E5%9C%B3_Shenzhen_%E9%BE%8D%E5%B4%97_Longgang_%E9%BE%8D%E5%B4%97%E5%A4%A7%E9%81%93_Longgang_Avenue_%E6%B2%83%E7%88%BE%E7%91%AA%E8%B6%85%E5%B8%82_Walmart_Supermarket_%E9%BB%83%E8%8F%8A_yellow_chrysanthemum_%E8%8A%B1%E8%8C%B6_flowering_tea_February_2025_R12S_01.jpg",
+  "author": "LOSIANWK Masizu",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:HAP-213057",
+   "vdd:dish:HAP-211067",
+   "vdd:dish:SFF-211066"
+  ]
+ },
+ "tra-sua": {
+  "file": "Pearl Milk Tea in Chun Shui Tang.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Pearl_Milk_Tea_in_Chun_Shui_Tang.jpg",
+  "author": "Battlesnake1",
+  "license": "CC0",
+  "foods": [
+   "tra-sua-tran-chau",
+   "tra-sua-khong-topping"
+  ]
+ },
+ "tra-tui": {
+  "file": "Pyramidal silk tea bag.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Pyramidal_silk_tea_bag.jpg",
+  "author": "Shaddack",
+  "license": "Public domain",
+  "foods": [
+   "vdd:ingredient:14070"
+  ]
+ },
+ "trung-ca": {
+  "file": "Salmon roe1.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Salmon_roe1.jpg",
+  "author": "Contributor21022018",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:9008",
+   "vdd:ingredient:9009"
+  ]
+ },
+ "trung-chien": {
+  "file": "Omelette in frying.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:Omelette_in_frying.JPG",
+  "author": "שדדשכ",
+  "license": "Public domain",
+  "foods": [
+   "trung-chien",
+   "vdd:dish:VPF-000381",
+   "vdd:dish:VPF-000378",
+   "vdd:dish:VPF-000376",
+   "vdd:dish:VPF-000146",
+   "vdd:dish:SFF-122012",
+   "vdd:dish:SFF-223010"
+  ]
+ },
+ "trung-cut": {
+  "file": "Quail eggs (3).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Quail_eggs_(3).jpg",
+  "author": "Fumikas Sagisavas",
+  "license": "CC0",
+  "foods": [
+   "trung-cut",
+   "vdd:dish:VPF-000374",
+   "vdd:ingredient:9007"
+  ]
+ },
+ "trung-ga": {
+  "file": "Eggs Chicken.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Eggs_Chicken.jpg",
+  "author": "safaritravelplus",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:9001",
+   "vdd:ingredient:9012"
+  ]
+ },
+ "trung-luoc": {
+  "file": "Eggs, hard-boiled with garlic sea salt and chili powder - Massachusetts.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Eggs,_hard-boiled_with_garlic_sea_salt_and_chili_powder_-_Massachusetts.jpg",
+  "author": "Daderot",
+  "license": "CC0",
+  "foods": [
+   "trung-luoc",
+   "trung-vit-luoc",
+   "vdd:dish:VPF-000380",
+   "vdd:dish:VPF-000377",
+   "vdd:dish:VPF-000375"
+  ]
+ },
+ "trung-op-la": {
+  "file": "Fried egg, sunny side up.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Fried_egg,_sunny_side_up.jpg",
+  "author": "David Benbennick",
+  "license": "Public domain",
+  "foods": [
+   "trung-op-la"
+  ]
+ },
+ "trung-vit": {
+  "file": "Duck eggs.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Duck_eggs.jpg",
+  "author": "Wilfredo Rodríguez (Wilfredor)",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:9004"
+  ]
+ },
+ "trung-vit-lon": {
+  "file": "06749jfCuisine Foods Takoyaki cooking Balut Penoy Baliuag Bulacanfvf 22.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:06749jfCuisine_Foods_Takoyaki_cooking_Balut_Penoy_Baliuag_Bulacanfvf_22.jpg",
+  "author": "Judgefloro",
+  "license": "CC0",
+  "foods": [
+   "trung-vit-lon",
+   "vdd:dish:VPF-000379",
+   "vdd:dish:HAP-223016",
+   "vdd:dish:HAN-123002",
+   "vdd:ingredient:9010"
+  ]
+ },
+ "tuong-ca": {
+  "file": "Cup of ketchup at Roy Rogers.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Cup_of_ketchup_at_Roy_Rogers.jpg",
+  "author": "Ser Amantio di Nicolao",
+  "license": "CC0",
+  "foods": [
+   "tuong-ca"
+  ]
+ },
+ "tuong-ot": {
+  "file": "Poppamies Sriracha.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Poppamies_Sriracha.jpg",
+  "author": "SamiKullström",
+  "license": "CC0",
+  "foods": [
+   "tuong-ot",
+   "vdd:dish:VPF-000499",
+   "vdd:ingredient:13021"
+  ]
+ },
+ "uc-ga": {
+  "file": "Chicken breast, roasted with olive oil and black pepper, on peas - Massachusetts.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Chicken_breast,_roasted_with_olive_oil_and_black_pepper,_on_peas_-_Massachusetts.jpg",
+  "author": "Daderot",
+  "license": "CC0",
+  "foods": [
+   "com-uc-ga",
+   "uc-ga",
+   "uc-ga-ap-chao"
+  ]
+ },
+ "vai": {
+  "file": "Плоды личи.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:%D0%9F%D0%BB%D0%BE%D0%B4%D1%8B_%D0%BB%D0%B8%D1%87%D0%B8.JPG",
+  "author": "sweta2010",
+  "license": "CC0",
+  "foods": [
+   "vai",
+   "vdd:dish:VPF-000425",
+   "vdd:ingredient:5052"
+  ]
+ },
+ "vang-do": {
+  "file": "Crimean wine Dzhevat-Kara 2009 G1.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Crimean_wine_Dzhevat-Kara_2009_G1.jpg",
+  "author": "George Chernilevsky",
+  "license": "Public domain",
+  "foods": [
+   "ruou-vang",
+   "vdd:dish:VPF-000463",
+   "vdd:ingredient:14013"
+  ]
+ },
+ "vang-trang": {
+  "file": "Glass of white wine.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Glass_of_white_wine.jpg",
+  "author": "Jon Sullivan",
+  "license": "Public domain",
+  "foods": [
+   "vdd:ingredient:14014",
+   "vdd:ingredient:14015"
+  ]
+ },
+ "vit-quay": {
+  "file": "Cuisine of China 0077.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:Cuisine_of_China_0077.JPG",
+  "author": "Brücke-Osteuropa",
+  "license": "Public domain",
+  "foods": [
+   "vit-quay",
+   "vdd:dish:VPF-000153",
+   "vdd:dish:VPF-000111",
+   "vdd:dish:HAP-213061",
+   "vdd:dish:SFF-211109"
+  ]
+ },
+ "vu-sua": {
+  "file": "Chrysophyllum cainito0.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Chrysophyllum_cainito0.jpg",
+  "author": "No machine-readable author provided. Hans B.~commonswiki assumed (based on copyr",
+  "license": "Public domain",
+  "foods": [
+   "vdd:dish:VPF-000426",
+   "vdd:ingredient:5054"
+  ]
+ },
+ "vung": {
+  "file": "Toasted sesame seeds 1.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Toasted_sesame_seeds_1.jpg",
+  "author": "dabok2014",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:3020",
+   "vdd:ingredient:3020011"
+  ]
+ },
+ "whey": {
+  "file": "Bodybuilding supplement high protein drink mix 700g.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Bodybuilding_supplement_high_protein_drink_mix_700g.jpg",
+  "author": "Mike1024",
+  "license": "Public domain",
+  "foods": [
+   "whey",
+   "whey-isolate",
+   "mass-gainer"
+  ]
+ },
+ "whisky": {
+  "file": "Cough Medicine -23 (1711774208).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Cough_Medicine_-23_(1711774208).jpg",
+  "author": "cogdogblog",
+  "license": "CC0",
+  "foods": [
+   "vdd:ingredient:14002",
+   "vdd:ingredient:14016"
+  ]
+ },
+ "xa-xiu": {
+  "file": "Char siu pieces.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Char_siu_pieces.jpg",
+  "author": "Michael",
+  "license": "Public domain",
+  "foods": [
+   "vdd:ingredient:7142"
+  ]
+ },
+ "xoai": {
+  "file": "Irwin Mango 20110726.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Irwin_Mango_20110726.jpg",
+  "author": "Evo101469 at Chinese Wikipedia",
+  "license": "Public domain",
+  "foods": [
+   "xoai",
+   "vdd:dish:VPF-000427",
+   "vdd:dish:HAN-122010",
+   "vdd:ingredient:5055"
+  ]
+ },
+ "xoi-gac": {
+  "file": "Xôi gấc.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:X%C3%B4i_g%E1%BA%A5c.JPG",
+  "author": "Nguyễn Thanh Quang 07:20, 3 December 2007 (UTC)",
+  "license": "Public domain",
+  "foods": [
+   "vdd:dish:VPF-000354",
+   "vdd:ingredient:15070"
+  ]
+ },
+ "xoi-man": {
+  "file": "Xôi Gà Trứng Non Lạp Xướng (Sticky rice with chicken and eggs, and chinese sausages).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:X%C3%B4i_G%C3%A0_Tr%E1%BB%A9ng_Non_L%E1%BA%A1p_X%C6%B0%E1%BB%9Bng_(Sticky_rice_with_chicken_and_eggs,_and_chinese_sausages).jpg",
+  "author": "Souradeep.Dasgupta",
+  "license": "CC0",
+  "foods": [
+   "xoi-man",
+   "vdd:dish:VPF-000359",
+   "vdd:dish:VPF-000357",
+   "vdd:dish:VPF-000355",
+   "vdd:dish:VPF-000349",
+   "vdd:dish:HAP-213056",
+   "vdd:dish:HAP-213075",
+   "vdd:dish:SFF-213017",
+   "vdd:dish:SFF-211083",
+   "vdd:dish:SFF-112049",
+   "xoi-ga",
+   "vdd:dish:VPF-000353"
+  ]
+ },
+ "xoi-nep-cam": {
+  "file": "Black Sticky Rice.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Black_Sticky_Rice.jpg",
+  "author": "စာကလေး SarKaLay",
+  "license": "CC0",
+  "foods": [
+   "vdd:dish:VPF-000351",
+   "vdd:dish:HAP-213051",
+   "vdd:ingredient:1024002",
+   "vdd:ingredient:15078"
+  ]
+ },
+ "xuc-xich": {
+  "file": "Grilling Sausages (Unsplash).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Grilling_Sausages_(Unsplash).jpg",
+  "author": "The Digital Marketing Collaboration thedmcsa",
+  "license": "CC0",
+  "foods": [
+   "xuc-xich",
+   "vdd:dish:VPF-000445",
+   "vdd:dish:HAN-121082",
+   "vdd:ingredient:7077",
+   "vdd:ingredient:7143"
+  ]
+ },
+ "yen-mach": {
+  "file": "Rolled oats.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Rolled_oats.jpg",
+  "author": "en:user:Hankwang",
+  "license": "Public domain",
+  "foods": [
+   "yen-mach"
+  ]
+ },
+ "yen-mach-nau": {
+  "file": "Healthy Breakfast (Unsplash).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Healthy_Breakfast_(Unsplash).jpg",
+  "author": "Federica Diliberto federyka",
+  "license": "CC0",
+  "foods": [
+   "yen-mach-sua"
+  ]
+ }
+}

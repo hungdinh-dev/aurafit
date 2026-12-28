@@ -50,8 +50,8 @@ export type FoodThumbProps = {
 
 /**
  * Leading picture of a food / meal row: the user's photo when there is one, else the food's system
- * picture set by admins or the drawn placeholder (`foodImages.ts`), else the dish emoji on a soft category-colored tile. The "Thêm món"
- * card and the food detail both draw it, so a picture changed inside shows outside too.
+ * picture set by admins or the photo shipped with the app (`foodImages.ts`), else the dish emoji on
+ * a soft category-colored tile. The "Thêm món" card and the food detail both draw it, so a picture changed inside shows outside too.
  * Decorative – rows already say the dish name.
  */
 export function FoodThumb({ name, builtinId, category, photoPath, size = 40, variant = 'tile' }: FoodThumbProps) {

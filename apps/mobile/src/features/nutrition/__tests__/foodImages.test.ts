@@ -1,25 +1,32 @@
 import { nutrition } from '@aurafit/core';
 
-import { SYSTEM_FOOD_IMAGE_IDS, systemFoodImage, systemFoodImagePath } from '../foodImages';
+import catalog from '../catalog.snapshot.json';
+import { foodPhotoKey, systemFoodImage, systemFoodImagePath } from '../foodImages';
+import { FOOD_PHOTO_FOODS } from '../foodPhotoData';
 
 declare const __dirname: string;
-const { existsSync } = jest.requireActual<{ existsSync(file: string): boolean }>('fs');
+const { readdirSync, readFileSync } = jest.requireActual<{
+  readdirSync(dir: string): string[];
+  readFileSync(file: string, encoding: 'utf8'): string;
+}>('fs');
 const { join } = jest.requireActual<{ join(...parts: string[]): string }>('path');
 
+const MOBILE = join(__dirname, '..', '..', '..', '..');
+
 describe('system food pictures', () => {
-  it('points library foods that have one at the web asset', () => {
-    expect(systemFoodImage('pho-bo', undefined, 'web')).toBe('/food-images/pho-bo.svg');
-    expect(systemFoodImage('le', undefined, 'web')).toBeNull();
+  it('points library foods that have a photo at the web asset, other foods at nothing', () => {
+    expect(systemFoodImage('pho-bo', undefined, 'web')).toBe('/food-images/photos/pho-bo.webp');
+    expect(systemFoodImage('no-such-food', undefined, 'web')).toBeNull();
     expect(systemFoodImage(null, undefined, 'web')).toBeNull();
     expect(systemFoodImage('pho-bo', undefined, 'ios')).toBeNull();
   });
 
-  it('an admin picture wins over the drawn placeholder, on every platform', () => {
+  it('an admin picture wins over the shipped photo, on every platform', () => {
     const uploaded = { 'pho-bo': 'https://x/pho.jpg', le: 'https://x/le.jpg', 'vdd:dish:HAN-1': 'https://x/han.jpg' };
     expect(systemFoodImage('pho-bo', uploaded, 'web')).toBe('https://x/pho.jpg');
     expect(systemFoodImage('le', uploaded, 'ios')).toBe('https://x/le.jpg');
     expect(systemFoodImage('vdd:dish:HAN-1', uploaded, 'android')).toBe('https://x/han.jpg');
-    expect(systemFoodImage('uc-ga', uploaded, 'web')).toBe('/food-images/uc-ga.svg');
+    expect(systemFoodImage('uc-ga', uploaded, 'web')).toBe('/food-images/photos/uc-ga.webp');
     expect(systemFoodImage(null, uploaded, 'web')).toBeNull();
   });
 
@@ -29,11 +36,29 @@ describe('system food pictures', () => {
     expect(systemFoodImagePath('pho-bo', 2)).not.toBe(systemFoodImagePath('pho-bo', 1));
   });
 
-  it('every listed picture is a real library food with a file', () => {
-    const ids = new Set(nutrition.FOOD_DB.map((f) => f.id));
-    for (const id of SYSTEM_FOOD_IMAGE_IDS) {
-      expect(ids.has(id)).toBe(true);
-      expect(existsSync(join(__dirname, '..', '..', '..', '..', 'public', 'food-images', `${id}.svg`))).toBe(true);
+  it('shows one photo for every variant of a dish', () => {
+    const dishes = catalog.filter((f) => /^phở bò tái/i.test(f.name));
+    expect(dishes.length).toBeGreaterThan(1);
+    for (const f of dishes) expect(foodPhotoKey(f.id)).toBe('pho-bo');
+  });
+
+  it('every photo has a file and a copyright-free source, every food is in the library and listed once', () => {
+    const library = new Set([...nutrition.FOOD_DB, ...catalog].map((f) => f.id));
+    const files = readdirSync(join(MOBILE, 'public', 'food-images', 'photos')).map((f) => f.replace(/\.webp$/, ''));
+    const sources = JSON.parse(readFileSync(join(MOBILE, 'scripts', 'food-photos.json'), 'utf8')) as Record<
+      string,
+      { license: string; url: string; foods: string[] }
+    >;
+    const keys = Object.keys(FOOD_PHOTO_FOODS).sort();
+    expect(files.sort()).toEqual(keys);
+    expect(Object.keys(sources).sort()).toEqual(keys);
+    const foods = keys.flatMap((k) => sources[k]!.foods);
+    expect(new Set(foods).size).toBe(foods.length);
+    expect(foods.filter((id) => !library.has(id))).toEqual([]);
+    for (const key of keys) {
+      expect(sources[key]!.license).toMatch(/^(CC0|Public domain)/);
+      expect(sources[key]!.url).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+      for (const id of sources[key]!.foods) expect(foodPhotoKey(id)).toBe(key);
     }
   });
 });

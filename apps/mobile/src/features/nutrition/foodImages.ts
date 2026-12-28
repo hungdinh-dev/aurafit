@@ -5,24 +5,25 @@
  * foods they made (Món của tôi, `food_photos` key "mine:<id>").
  *
  * Picture of a food, the same on the "Thêm món" card and on the food detail:
- *   own food → the user's photo; library food → the admin's picture → the drawn placeholder that
- *   ships with the web app (public/food-images/<id>.svg, `node scripts/food-art.mjs`) → emoji.
+ *   own food → the user's photo; library food → the admin's picture → the copyright-free photo that
+ *   ships with the web app (public/food-images/photos/<key>.webp, listed with its source in
+ *   scripts/food-photos.json; one photo serves every variant of a dish) → emoji.
  */
 import { Platform } from 'react-native';
 
-/** Drawn placeholders shipped with the web app until admins upload real pictures. */
-export const SYSTEM_FOOD_IMAGE_IDS: ReadonlySet<string> = new Set([
-  'pho-bo',
-  'com-tam-suon',
-  'banh-mi-op-la-dia',
-  'uc-ga',
-  'trung-luoc',
-  'com-trang',
-  'bun-cha',
-  'goi-cuon',
-  'khoai-lang',
-  'chuoi',
-]);
+import { FOOD_PHOTO_FOODS } from './foodPhotoData';
+
+let photoKeys: ReadonlyMap<string, string> | null = null;
+
+/** Key of the shipped photo of a library food, or null. The map is built on first use. */
+export function foodPhotoKey(foodId: string): string | null {
+  photoKeys ??= new Map(
+    Object.entries(FOOD_PHOTO_FOODS).flatMap(([key, foods]) =>
+      foods.split(' ').map((id) => [id.replace(/^d:/, 'vdd:dish:').replace(/^i:/, 'vdd:ingredient:'), key] as const),
+    ),
+  );
+  return photoKeys.get(foodId) ?? null;
+}
 
 /** Library food id → public URL of its admin-set picture. */
 export type SystemFoodImageMap = Readonly<Record<string, string>>;
@@ -36,8 +37,9 @@ export function systemFoodImage(
   if (!builtinId) return null;
   const set = uploaded?.[builtinId];
   if (set) return set;
-  if (platform !== 'web' || !SYSTEM_FOOD_IMAGE_IDS.has(builtinId)) return null;
-  return `/food-images/${builtinId}.svg`;
+  if (platform !== 'web') return null;
+  const key = foodPhotoKey(builtinId);
+  return key ? `/food-images/photos/${key}.webp` : null;
 }
 
 /**

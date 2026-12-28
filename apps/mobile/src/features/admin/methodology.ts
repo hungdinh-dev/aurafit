@@ -916,6 +916,32 @@ export const METHOD_GROUPS: MethodGroup[] = [
         code: [`${CORE}/nutrition/manualFood.ts`],
         status: 'rule',
       },
+      {
+        id: 'food-photos',
+        title: L('Ảnh món ăn', 'Food photos'),
+        summary: L(
+          'Ảnh thật từ Wikimedia Commons, chỉ dùng ảnh CC0 hoặc phạm vi công cộng (không bản quyền). Một ảnh dùng chung cho mọi biến thể của cùng một món.',
+          'Real photos from Wikimedia Commons, CC0 or public domain only (no copyright). One photo serves every variant of a dish.',
+        ),
+        details: [
+          L(
+            'Ảnh chỉ để minh hoạ, không phải đúng khẩu phần đang ghi số. Món chưa có ảnh phù hợp giữ biểu tượng.',
+            'Photos are illustrations, not the exact portion the numbers describe. Foods with no suitable photo keep their icon.',
+          ),
+          L(
+            'Thứ tự ưu tiên: ảnh admin đặt cho món, rồi ảnh có sẵn này. Tác giả, giấy phép và trang gốc của từng ảnh nằm trong food-photos.json.',
+            'Order: the picture an admin set for the food, then this photo. Author, licence and original page of each photo are in food-photos.json.',
+          ),
+        ],
+        usedIn: L('Thêm món, Chi tiết món, Nhật ký ăn.', 'Add food, Food detail, Food diary.'),
+        sources: [{ label: 'Wikimedia Commons (CC0 / public domain)', url: 'https://commons.wikimedia.org/' }],
+        code: [
+          `${APP}/scripts/food-photos.json`,
+          `${APP}/scripts/build-food-photos.mjs`,
+          `${APP}/src/features/nutrition/foodImages.ts`,
+        ],
+        status: 'sourced',
+      },
     ],
   },
 

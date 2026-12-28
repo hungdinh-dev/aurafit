@@ -60,3 +60,7 @@
 /exercise-media/*
   Cache-Control: public, max-age=2592000
   Content-Security-Policy: default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox
+
+# Food photos (NUT-23, scripts/build-food-photos.mjs): CC0 / public domain, stable names.
+/food-images/*
+  Cache-Control: public, max-age=2592000
