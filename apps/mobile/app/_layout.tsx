@@ -18,6 +18,7 @@ import { startPwa } from '@/features/pwa/start';
 import { useLanguageReady } from '@/i18n';
 import { startAuthListener, useAuth } from '@/lib/auth';
 import { queryClient } from '@/lib/queryClient';
+import { sfx } from '@/lib/sfx';
 import { DialogHost, GestureRoot, sheetOptions, useTheme } from '@/ui';
 
 void SplashScreen.preventAutoHideAsync();
@@ -26,6 +27,8 @@ startAuthListener();
 startPwa();
 // Published accent (cached) + live survey/theme config (features/appConfig, admin A23/A24).
 startClientConfig();
+// Sound effects that mix with the user's music (web opens its audio on the first tap).
+sfx.start();
 
 export default function RootLayout() {
   return (

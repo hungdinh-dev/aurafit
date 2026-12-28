@@ -23,6 +23,7 @@
     "@tanstack/react-query": "^5.107.1",
     "barcode-detector": "^3.2.5",
     "expo": "~58.0.25",
+    "expo-asset": "~58.0.21",
     "expo-audio": "~58.0.12",
     "expo-auth-session": "~58.0.18",
     "expo-blur": "~58.0.6",
