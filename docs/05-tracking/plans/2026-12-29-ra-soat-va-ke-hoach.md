@@ -2,7 +2,7 @@
 
 Nguồn: yêu cầu của PO ngày 29/12/2026: (1) rà soát mọi chức năng đã và chưa phát triển, (2) tự nghĩ và lập kế hoạch cải thiện cả chức năng lẫn giao diện, mục đích vẫn là một app giúp người dùng phát triển bản thân.
 
-Trạng thái: PO chọn **sửa số và vẽ song song** (29/12). Việc 0 đã khoá trên máy chủ cùng ngày; giai đoạn 0 đã code, chờ phát hành. PO chọn làm ba trong bốn màn đã vẽ (Kế hoạch, check-in sáng, Buổi hẹn tuần), thêm Ghi chú và lịch chung; ba màn và hai phần đó đã code 29/12, chờ phát hành. Màn Hôm nay giữ nguyên, PO sẽ có kế hoạch riêng. Bản được rà: `921cac5`, đang chạy ở https://aurafit-cxp.pages.dev.
+Trạng thái: PO chọn **sửa số và vẽ song song** (29/12). Việc 0 đã khoá trên máy chủ cùng ngày; giai đoạn 0 đã phát hành 29/12. PO chọn làm ba trong bốn màn đã vẽ (Kế hoạch, check-in sáng, Buổi hẹn tuần), thêm Ghi chú và lịch chung; ba màn và hai phần đó đã phát hành 29/12. Màn Hôm nay giữ nguyên, PO sẽ có kế hoạch riêng. Bản được rà: `921cac5`, đang chạy ở https://aurafit-cxp.pages.dev.
 
 Kho mã đang để công khai, nên tài liệu này không ghi số liệu sức khoẻ của cá nhân nào.
 
@@ -552,7 +552,7 @@ Phần kỹ thuật, để bắt tay vào làm không phải tìm lại.
 | 8 | Chữ ở trang chào và trang Kế hoạch viết theo tầm nhìn cũ | Sửa chữ hai ngôn ngữ. Lời hứa 12 tuần giữ nguyên vì giai đoạn 1 làm cho nó thành thật | – |
 | 9 | Chưa có ghi nhận lỗi, chưa đo chức năng nào được mở | Một bảng riêng trong Supabase: tên màn, giờ, bản app, lỗi. Không lưu món, cân hay chữ người dùng gõ. Chỉ ghi khi người dùng đã bật đồng ý ở Cài đặt → Quyền riêng tư; mặc định tắt | Cách khác: Sentry gói miễn phí, tốt hơn cho lỗi nhưng dữ liệu đi ra ngoài và PO phải tạo tài khoản |
 
-Thay đổi cơ sở dữ liệu của giai đoạn 0 (4 migration, chưa áp): kết quả ngày "chưa đủ dữ liệu" và hàm ghi lại các ngày đã tính lại (việc 1, 4, 7), kỷ lục cho phép dựng lại từ lịch sử (việc 5), bảng đề nghị calo hằng tuần (việc 0), bảng ghi màn được mở và lỗi (việc 9). Giai đoạn 1 và 2 cần bảng cho kế hoạch tuần và buổi hẹn tuần, thiết kế khi làm tới.
+Thay đổi cơ sở dữ liệu của giai đoạn 0 (4 migration, đã áp 29/12): kết quả ngày "chưa đủ dữ liệu" và hàm ghi lại các ngày đã tính lại (việc 1, 4, 7), kỷ lục cho phép dựng lại từ lịch sử (việc 5), bảng đề nghị calo hằng tuần (việc 0), bảng ghi màn được mở và lỗi (việc 9). Giai đoạn 1 và 2 cần bảng cho kế hoạch tuần và buổi hẹn tuần, thiết kế khi làm tới.
 
 **Kết quả mô phỏng công thức calo mới** (300 người giả lập mỗi trường hợp, sai số trung bình so với mức tiêu hao thật):
 

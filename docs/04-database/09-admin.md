@@ -1,6 +1,6 @@
 # DB – Quản trị
 
-**Phiên bản hiện tại:** v2 (chưa áp lên Supabase) · **Chức năng:** ADM-02, ADM-03, ADM-06, ADM-07, ADM-12, ADM-16, ADM-17
+**Phiên bản hiện tại:** v2 · **Chức năng:** ADM-02, ADM-03, ADM-06, ADM-07, ADM-12, ADM-16, ADM-17
 
 > File này có phần đo lường sử dụng (v1) và các trang quản trị nhóm A (v2). Các bảng quản trị làm trước đó (`admin_users`, `app_config_versions`, `app_config_drafts`, `admin_audit_log`, `survey_responses`) mô tả ở `supabase/README.md` §8.
 
@@ -8,8 +8,8 @@
 
 | Phiên bản | Ngày | Migration | Thay đổi |
 |---|---|---|---|
-| v1 | 2026-12-29 | `20261229100300_usage_events.sql` | Thêm `usage_events`. Chưa áp lên Supabase |
-| v2 | 2026-12-29 | `20261229130000_admin_pages.sql` | Thêm `feedback_handling`, 8 hàm `admin_*` cho 7 trang quản trị, index theo ngày. Chưa áp lên Supabase |
+| v1 | 2026-12-29 | `20261229100300_usage_events.sql` | Thêm `usage_events`. Đã áp 29/12 |
+| v2 | 2026-12-29 | `20261229130000_admin_pages.sql` | Thêm `feedback_handling`, 8 hàm `admin_*` cho 7 trang quản trị, index theo ngày. Đã áp 29/12 |
 
 ## Bảng
 
@@ -40,7 +40,7 @@ Mỗi dòng là một màn được mở, một thao tác có tên hoặc một 
 - `usage_events(created_at)` – để xoá dòng cũ.
 - `usage_events(user_id, created_at desc)`.
 
-## Trang quản trị nhóm A (v2, chưa áp lên Supabase)
+## Trang quản trị nhóm A (v2)
 
 ### `feedback_handling` – xử lý phản hồi (ADM-16)
 

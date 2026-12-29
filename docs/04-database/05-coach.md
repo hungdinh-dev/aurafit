@@ -1,6 +1,6 @@
 # DB – Huấn luyện viên (game hoá)
 
-**Phiên bản hiện tại:** v1.11 (chưa áp lên Supabase, đang chạy v1.8) · **Chức năng:** COA-01 → COA-08 · **Mốc:** M4
+**Phiên bản hiện tại:** v1.11 · **Chức năng:** COA-01 → COA-08 · **Mốc:** M4
 
 > Toàn bộ bảng trong file này **chỉ server ghi** (Edge Function `close-day`, chạy bằng pg_cron). App chỉ đọc. Đây là thay đổi quan trọng nhất so với bản cũ.
 
@@ -8,9 +8,9 @@
 
 | Phiên bản | Ngày | Migration | Thay đổi |
 |---|---|---|---|
-| v1.11 | 2026-12-29 | `20261229110000_notes.sql` | Thông báo: thêm `note_reminder` (chủ đề mới `notes`), `weekly_meeting`. Chưa áp lên Supabase |
-| v1.10 | 2026-12-29 | `20261229100200_tdee_reviews.sql` | Thông báo: thêm `tdee_proposed`, `intake_check`. Chưa áp lên Supabase |
-| v1.9 | 2026-12-29 | `20261229100000_late_logging.sql` | Ghi bù 7 ngày (D-050): `daily_scores.result` thêm `incomplete`, cột `*_pts` tới 100, khoá mới trong `breakdown`, `shield_ledger.reason` thêm `refund`, hàm `apply_recompute_days()`. Chưa áp lên Supabase |
+| v1.11 | 2026-12-29 | `20261229110000_notes.sql` | Thông báo: thêm `note_reminder` (chủ đề mới `notes`), `weekly_meeting`. Đã áp 29/12 |
+| v1.10 | 2026-12-29 | `20261229100200_tdee_reviews.sql` | Thông báo: thêm `tdee_proposed`, `intake_check`. Đã áp 29/12 |
+| v1.9 | 2026-12-29 | `20261229100000_late_logging.sql` | Ghi bù 7 ngày (D-050): `daily_scores.result` thêm `incomplete`, cột `*_pts` tới 100, khoá mới trong `breakdown`, `shield_ledger.reason` thêm `refund`, hàm `apply_recompute_days()`. Đã áp 29/12 |
 | v1.8 | 2026-12-21 | `20261221090000_session_start_time.sql` | Thông báo: thêm loại `workout_reminder` (chủ đề `workout`), xem §Thông báo |
 | v1 | 2026-11-13 | `…_coach_init.sql` (M4) | Thiết kế đầu tiên |
 

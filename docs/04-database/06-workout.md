@@ -1,12 +1,12 @@
 # DB – Tập luyện
 
-**Phiên bản hiện tại:** v1.7 (chưa áp lên Supabase, đang chạy v1.6) · **Chức năng:** WRK-01 → WRK-20 · **Mốc:** M5
+**Phiên bản hiện tại:** v1.7 · **Chức năng:** WRK-01 → WRK-20 · **Mốc:** M5
 
 ## Lịch sử phiên bản
 
 | Phiên bản | Ngày | Migration | Thay đổi |
 |---|---|---|---|
-| v1.7 | 2026-12-29 | `20261229100100_personal_record_history.sql` | `personal_records` thêm `is_first`, index theo ngày đạt, hàm `replace_personal_records()` (WRK-07). Buổi quên bấm kết thúc tự kết thúc (WRK-26, không đổi schema). Xem §2. Chưa áp lên Supabase |
+| v1.7 | 2026-12-29 | `20261229100100_personal_record_history.sql` | `personal_records` thêm `is_first`, index theo ngày đạt, hàm `replace_personal_records()` (WRK-07). Buổi quên bấm kết thúc tự kết thúc (WRK-26, không đổi schema). Xem §2. Đã áp 29/12 |
 | v1.6 | 2026-12-21 | `20261221090000_session_start_time.sql` | `planned_sessions` thêm `start_time` (giờ bắt đầu, phút chẵn) và `remind_before_min` (nhắc trước 5–240 phút). `training_day_overrides` thêm action `instead` và cột `replacement_session_id` (WRK-35, WRK-36). Xem §2 |
 | v1.3 | 2026-11-13 | `…_workout_beta_extras.sql`, `…_workout_seed_templates.sql` (M5) | Bổ sung cho WRK-13 → WRK-20 (D-048): ngưỡng khối lượng, RIR, lịch xoay vòng, thời gian nghỉ mặc định, bài dự phòng, kho dụng cụ phòng gym, tải đặc biệt, giáo án mẫu. Xem §6 |
 | v1.2 | 2026-11-13 | `…_workout_muscle_heads.sql` (M5) | Thêm cấp **phần cơ**: bảng `muscle_heads` (37 phần) và `exercise_muscle_heads`. `muscle_recovery` chuyển khoá sang `head_code`. `exercise_muscles` thành **view** tổng hợp từ cấp phần cơ |

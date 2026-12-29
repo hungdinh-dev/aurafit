@@ -156,4 +156,4 @@ flowchart LR
 | 2026-12-12 | 3 Duyệt | Tạo hồ sơ, chờ PO | Claude Code |
 | 2026-12-12 | 5 Đang code → 6 Review | Code lõi, hook năng lượng, ghi cardio, trang Calo vận động, cài đặt, migration (subagent + tích hợp) | Claude Code |
 | 2026-12-12 | 8 Đã phát hành | Áp migration lên Supabase; commit, đẩy lên `main` + `dev`, Cloudflare Pages tự build bản web | Claude Code |
-| 2026-12-29 | 5 Đang code | Giai đoạn 0 "Số đúng": Hôm nay, Tập và máy chủ hỏi cùng một quy tắc "hôm nay có tập không"; chưa có giáo án thì theo ngày tập đã chọn trong khảo sát. Chưa phát hành | Claude Code |
+| 2026-12-29 | 8 Phát hành | Giai đoạn 0 "Số đúng": Hôm nay, Tập và máy chủ hỏi cùng một quy tắc "hôm nay có tập không"; chưa có giáo án thì theo ngày tập đã chọn trong khảo sát. Đã phát hành 29/12 (`420343a`) | Claude Code |

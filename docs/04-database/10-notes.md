@@ -1,6 +1,6 @@
 # DB – Ghi chú
 
-**Phiên bản hiện tại:** v1 (chưa áp lên Supabase) · **Chức năng:** NOT-01, NOT-02 (mã đề xuất)
+**Phiên bản hiện tại:** v1 · **Chức năng:** NOT-01, NOT-02 (mã đề xuất)
 
 > Ghi chú không thuộc phần tập luyện. Lịch chung hiện ghi chú bên cạnh buổi tập, nhưng hai bên không dùng chung bảng nào.
 
@@ -8,7 +8,7 @@
 
 | Phiên bản | Ngày | Migration | Thay đổi |
 |---|---|---|---|
-| v1 | 2026-12-29 | `20261229110000_notes.sql` | Bảng `notes`, hàm `queue_note_reminders()`, hai loại thông báo mới. Chưa áp lên Supabase |
+| v1 | 2026-12-29 | `20261229110000_notes.sql` | Bảng `notes`, hàm `queue_note_reminders()`, hai loại thông báo mới. Đã áp 29/12 |
 
 ## Bảng
 

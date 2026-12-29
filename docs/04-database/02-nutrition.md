@@ -10,7 +10,7 @@
 
 | Phiên bản | Ngày | Migration | Thay đổi |
 |---|---|---|---|
-| v1.4 | 2026-12-29 | `20261229100000_late_logging.sql` | Thêm hàm `intake_series()` (PRG-02). Chưa áp lên Supabase |
+| v1.4 | 2026-12-29 | `20261229100000_late_logging.sql` | Thêm hàm `intake_series()` (PRG-02). Đã áp 29/12 |
 | v1 | 2026-11-13 | `…_nutrition_targets.sql` (M1), `…_nutrition_init.sql` (M2) | Thiết kế đầu tiên |
 
 ## Bảng

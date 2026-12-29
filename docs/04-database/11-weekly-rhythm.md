@@ -1,6 +1,6 @@
 # DB – Nhịp tuần
 
-**Phiên bản hiện tại:** v1 (chưa áp lên Supabase) · **Chức năng:** PRG-07 (việc của tuần), HLT-07 (buổi hẹn tuần), HLT-03 (dữ liệu cho ước tính calo)
+**Phiên bản hiện tại:** v1 · **Chức năng:** PRG-07 (việc của tuần), HLT-07 (buổi hẹn tuần), HLT-03 (dữ liệu cho ước tính calo)
 
 > App được tự ghi ba bảng này, vì `close-day` không đọc chúng: không dòng nào ở đây làm đổi điểm, XP, streak hay khiên.
 
@@ -8,7 +8,7 @@
 
 | Phiên bản | Ngày | Migration | Thay đổi |
 |---|---|---|---|
-| v1 | 2026-12-29 | `20261229110100_weekly_rhythm.sql` | Thêm `weekly_plans`, `weekly_meetings`, `intake_day_marks`. Chưa áp lên Supabase |
+| v1 | 2026-12-29 | `20261229110100_weekly_rhythm.sql` | Thêm `weekly_plans`, `weekly_meetings`, `intake_day_marks`. Đã áp 29/12 |
 
 ## Bảng
 

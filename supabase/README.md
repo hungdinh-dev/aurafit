@@ -223,11 +223,11 @@ Then set the **public** key as `EXPO_PUBLIC_VAPID_PUBLIC_KEY` in `apps/mobile/.e
 
 ```sql
 select cron.schedule('send-push-minutely', '* * * * *',
-  $ select private.invoke_edge_function('send-push', '{"source":"cron"}'::jsonb)
-     where private.push_work_due() $);
+  $$ select private.invoke_edge_function('send-push', '{"source":"cron"}'::jsonb)
+     where private.push_work_due() $$);
 select cron.schedule('send-reminders-quarter-hourly', '*/15 * * * *',
-  $ select private.invoke_edge_function('send-reminders', '{"source":"cron"}'::jsonb)
-     where exists (select 1 from public.push_subscriptions) $);
+  $$ select private.invoke_edge_function('send-reminders', '{"source":"cron"}'::jsonb)
+     where exists (select 1 from public.push_subscriptions) $$);
 ```
 
 Both jobs skip the HTTP call while nobody has a device or nothing is queued. Check a run with

@@ -1,6 +1,6 @@
 # DB – Sức khoẻ
 
-**Phiên bản hiện tại:** v1.13 (chưa áp lên Supabase, đang chạy v1.10) · **Chức năng:** HLT-01 → HLT-06 · **Mốc:** M3
+**Phiên bản hiện tại:** v1.13 · **Chức năng:** HLT-01 → HLT-06 · **Mốc:** M3
 
 ## Lịch sử phiên bản
 
@@ -9,9 +9,9 @@
 | v1 | 2026-11-13 | `…_health_init.sql` (M3) | Thiết kế đầu tiên |
 | v1.9 | 2026-12-22 | `20261222100000_body_scans.sql` | Thêm `body_scans` (HLT-15) |
 | v1.10 | 2026-12-29 | `20261229090000_body_scan_place.sql` | `body_scans.place` (nơi đo) |
-| v1.11 | 2026-12-29 | `20261229100000_late_logging.sql` | View tuần / tháng / năm: ngày chưa ghi không tính là 0. Chưa áp lên Supabase |
-| v1.12 | 2026-12-29 | `20261229100200_tdee_reviews.sql` | Thêm `tdee_reviews` và hàm `decide_tdee_review()` (HLT-03). Chưa áp lên Supabase |
-| v1.13 | 2026-12-29 | `20261229110100_weekly_rhythm.sql` | `health_samples.type` thêm `feeling` (cảm giác buổi sáng, check-in sáng); `decide_tdee_review()` nhận `undo` trong 24 giờ. Chưa áp lên Supabase |
+| v1.11 | 2026-12-29 | `20261229100000_late_logging.sql` | View tuần / tháng / năm: ngày chưa ghi không tính là 0. Đã áp 29/12 |
+| v1.12 | 2026-12-29 | `20261229100200_tdee_reviews.sql` | Thêm `tdee_reviews` và hàm `decide_tdee_review()` (HLT-03). Đã áp 29/12 |
+| v1.13 | 2026-12-29 | `20261229110100_weekly_rhythm.sql` | `health_samples.type` thêm `feeling` (cảm giác buổi sáng, check-in sáng); `decide_tdee_review()` nhận `undo` trong 24 giờ. Đã áp 29/12 |
 
 ## Bảng
 

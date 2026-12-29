@@ -178,4 +178,4 @@ Chưa vẽ: bản sáng (có tweak `theme`), bản tiếng Anh, trạng thái ch
 | 2026-12-12 | 2 Thiết kế | Thẻ "Ngày vận động nhiều" có số cụ thể theo HLT-08; sửa thẻ không co khi nội dung dài | Claude Code |
 | 2026-12-12 | 5 Đang code → 6 Review | Code lõi, migration, khảo sát v2, trang Kế hoạch chi tiết (subagent + tích hợp); chạy thử web, sửa 2 chỗ lệch số | Claude Code |
 | 2026-12-12 | 8 Đã phát hành | Áp migration lên Supabase; commit, đẩy lên `main` + `dev`, Cloudflare Pages tự build bản web | Claude Code |
-| 2026-12-29 | 5 Đang code | Giai đoạn 0 "Số đúng": thẻ đề nghị đổi calo trên trang Kế hoạch (HLT-03, D-050), bỏ các câu hứa app tự đổi. Chưa phát hành | Claude Code |
+| 2026-12-29 | 8 Phát hành | Giai đoạn 0 "Số đúng": thẻ đề nghị đổi calo trên trang Kế hoạch (HLT-03, D-050), bỏ các câu hứa app tự đổi. Đã phát hành 29/12 (`420343a`) | Claude Code |
