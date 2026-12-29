@@ -1,12 +1,15 @@
 // POST /functions/v1/send-push
 //
 // 1. Service caller (pg_cron every minute, see migrations/20261219000000_web_push.sql; Bearer Vault
-//    cron_secret, CRON_SECRET or the service role key) – delivers what is waiting:
+//    cron_secret, CRON_SECRET or the service role key) – first turns the note reminders that are due
+//    into inbox notifications (queue_note_reminders), then delivers what is waiting:
 //    • Inbox notifications with push_state = 'pending' (NTF-03). Per user: nothing in quiet hours
 //      (the rows wait and go out as ONE digest when the quiet hours end, NTF-02), nothing that got
 //      too old (12 h, reminders 3 h → 'skipped'). A row is claimed ('sent') before it is sent, so
 //      two overlapping runs never push it twice; it goes back to 'pending' only when every device
 //      failed with a retryable error.
+//    • Of these, the kinds with an exact time the user set (note_reminder): each one is its own push,
+//      in quiet hours too, and never part of a digest.
 //    • Timers in scheduled_pushes (WRK-22 rest, TSK-02 focus) that fire within the next minute:
 //      the function waits until the exact moment (after answering the cron call), deletes the row
 //      as its claim and pushes. A timer the app cancelled or moved meanwhile is left alone.
@@ -87,11 +90,27 @@ async function setPushState(admin: Db, ids: readonly string[], state: 'pending' 
 }
 
 function maxAgeMs(kind: string): number {
-  return notifications.isReminderKind(kind) ? notifications.REMINDER_PUSH_MAX_AGE_MS : notifications.PUSH_MAX_AGE_MS;
+  return notifications.isReminderKind(kind) || notifications.isExactTimeKind(kind) ? notifications.REMINDER_PUSH_MAX_AGE_MS : notifications.PUSH_MAX_AGE_MS;
+}
+
+/** What may be logged about an error. Its `details` can quote a whole row, and with it a private note. */
+function reasonOf(err: unknown): string {
+  const { code, message } = (err ?? {}) as { code?: unknown; message?: unknown };
+  return [code, message].filter(Boolean).join(' ') || 'unknown error';
+}
+
+/** Turns the note reminders that are due into inbox rows, so that this run already pushes them. */
+async function queueNoteReminders(admin: Db): Promise<number> {
+  const { data, error } = await admin.rpc('queue_note_reminders');
+  if (!error) return data;
+  // PGRST202: this function was deployed before its migration (20261229110000_notes.sql).
+  if (error.code !== 'PGRST202') console.error('note reminders not queued', reasonOf(error));
+  return 0;
 }
 
 type InboxSummary = { pending: number; expired: number; no_device: number; held_quiet: number; pushed: number; users: number; retry: number; failed: number };
 
+/** One push for these rows of one user. True when a device got it. */
 async function pushUserInbox(
   admin: Db,
   vapid: VapidKeys,
@@ -101,7 +120,7 @@ async function pushUserInbox(
   ctx: UserContext,
   now: Date,
   summary: InboxSummary,
-): Promise<void> {
+): Promise<boolean> {
   // Claim first: only rows this run turned from 'pending' to 'sent' are pushed.
   const { data: claimed, error } = await admin
     .from('notifications')
@@ -117,7 +136,7 @@ async function pushUserInbox(
   if (!head || !notifications.isNotificationKind(head.kind)) {
     // Kinds this build does not know stay in the inbox only.
     if (batch.length > 0) await setPushState(admin, batch.map((r) => r.id), 'skipped');
-    return;
+    return false;
   }
 
   const params = head.params !== null && typeof head.params === 'object' && !Array.isArray(head.params) ? (head.params as Record<string, unknown>) : {};
@@ -134,12 +153,13 @@ async function pushUserInbox(
     tag: single ? `n-${head.id}` : 'inbox',
     badge: count ?? batch.length,
     ttlSec: Math.round(ttlMs / 1000),
+    // A phone that saves power holds back a push of normal urgency.
+    urgency: notifications.isExactTimeKind(head.kind) ? 'high' : undefined,
   });
 
   const ids = batch.map((r) => r.id);
   if (result.sent > 0) {
     summary.pushed += batch.length;
-    summary.users += 1;
   } else if (result.retry > 0) {
     summary.retry += batch.length;
     await setPushState(admin, ids, 'pending'); // push service down / network: next run tries again
@@ -147,6 +167,7 @@ async function pushUserInbox(
     summary.failed += batch.length;
     await setPushState(admin, ids, 'skipped'); // every device is gone or refuses us
   }
+  return result.sent > 0;
 }
 
 async function sendInbox(admin: Db, vapid: VapidKeys, now: Date, limit: number): Promise<InboxSummary> {
@@ -177,7 +198,8 @@ async function sendInbox(admin: Db, vapid: VapidKeys, now: Date, limit: number):
   const [subsByUser, contexts] = await Promise.all([loadSubscriptions(admin, userIds), loadContexts(admin, userIds)]);
 
   const skip = [...expiredIds];
-  const queue: Array<[string, PendingRow[]]> = [];
+  /** Per user: the pushes to send, one after the other. */
+  const queue: Array<[string, PendingRow[][]]> = [];
   for (const [userId, rows] of byUser) {
     const subs = subsByUser.get(userId) ?? [];
     if (subs.length === 0) {
@@ -186,23 +208,31 @@ async function sendInbox(admin: Db, vapid: VapidKeys, now: Date, limit: number):
       continue;
     }
     const ctx = contexts.get(userId) ?? DEFAULT_CONTEXT;
+    const pushes = rows.filter((r) => notifications.isExactTimeKind(r.kind)).map((r) => [r]);
+    const others = rows.filter((r) => !notifications.isExactTimeKind(r.kind));
     if (notifications.inQuietHours(time.localMinutesOfDay(now, ctx.timezone), ctx.quietStartMin, ctx.quietEndMin)) {
-      summary.held_quiet += rows.length;
-      continue;
+      summary.held_quiet += others.length;
+    } else if (others.length > 0) {
+      pushes.push(others);
     }
-    queue.push([userId, rows]);
+    if (pushes.length > 0) queue.push([userId, pushes]);
   }
   if (skip.length > 0) await setPushState(admin, skip, 'skipped');
 
   const worker = async () => {
     for (let next = queue.shift(); next; next = queue.shift()) {
-      const [userId, rows] = next;
-      try {
-        await pushUserInbox(admin, vapid, userId, rows, subsByUser.get(userId) ?? [], contexts.get(userId) ?? DEFAULT_CONTEXT, now, summary);
-      } catch (err) {
-        summary.failed += rows.length;
-        console.error('send-push inbox failed', userId, err instanceof Error ? err.message : JSON.stringify(err));
+      const [userId, pushes] = next;
+      let reached = false;
+      for (const rows of pushes) {
+        try {
+          const sent = await pushUserInbox(admin, vapid, userId, rows, subsByUser.get(userId) ?? [], contexts.get(userId) ?? DEFAULT_CONTEXT, now, summary);
+          reached ||= sent;
+        } catch (err) {
+          summary.failed += rows.length;
+          console.error('send-push inbox failed', userId, reasonOf(err));
+        }
       }
+      if (reached) summary.users += 1;
     }
   };
   await Promise.all(Array.from({ length: USER_CONCURRENCY }, worker));
@@ -324,17 +354,19 @@ serve(async (req) => {
 
   await requireServiceCaller(req);
   const now = body.now ? new Date(body.now) : new Date();
+  // Before the check of the keys: the inbox gets its row on an environment without push, too.
+  const notes = await queueNoteReminders(admin);
   const vapid = await loadVapid();
   if (!vapid) {
     // Push is off on this environment: nothing may wait forever. The inbox itself is unaffected.
     const { data } = await admin.from('notifications').update({ push_state: 'skipped' }).eq('push_state', 'pending').select('id');
     await admin.from('scheduled_pushes').delete().lte('fire_at', now.toISOString());
-    return json({ configured: false, skipped: data?.length ?? 0 });
+    return json({ configured: false, notes, skipped: data?.length ?? 0 });
   }
 
   const timers = await startTimers(admin, vapid, now);
   const inbox = await sendInbox(admin, vapid, now, body.limit);
   // Answer the cron call now; timers that fire later in this minute are pushed in the background.
   await inBackground(timers.work);
-  return json({ configured: true, inbox, timers: { loaded: timers.loaded, stale: timers.stale } });
+  return json({ configured: true, notes, inbox, timers: { loaded: timers.loaded, stale: timers.stale } });
 });

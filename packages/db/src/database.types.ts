@@ -1332,6 +1332,28 @@ export type Database = {
         }
         Relationships: []
       }
+      intake_day_marks: {
+        Row: {
+          created_at: string
+          local_date: string
+          mark: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          local_date: string
+          mark: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          local_date?: string
+          mark?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       invites: {
         Row: {
           code: string
@@ -1845,6 +1867,49 @@ export type Database = {
           },
         ]
       }
+      notes: {
+        Row: {
+          created_at: string
+          done_at: string | null
+          due_date: string | null
+          due_time: string | null
+          id: string
+          remind_at: string | null
+          remind_before_min: number | null
+          reminded_at: string | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          done_at?: string | null
+          due_date?: string | null
+          due_time?: string | null
+          id?: string
+          remind_at?: string | null
+          remind_before_min?: number | null
+          reminded_at?: string | null
+          title: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          done_at?: string | null
+          due_date?: string | null
+          due_time?: string | null
+          id?: string
+          remind_at?: string | null
+          remind_before_min?: number | null
+          reminded_at?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       notification_preferences: {
         Row: {
           max_reminders_per_day: number
@@ -1973,6 +2038,7 @@ export type Database = {
           achieved_at: string
           exercise_id: string
           id: string
+          is_first: boolean
           kind: string
           set_log_id: string | null
           user_id: string
@@ -1983,6 +2049,7 @@ export type Database = {
           achieved_at?: string
           exercise_id: string
           id?: string
+          is_first?: boolean
           kind: string
           set_log_id?: string | null
           user_id: string
@@ -1992,6 +2059,7 @@ export type Database = {
           achieved_at?: string
           exercise_id?: string
           id?: string
+          is_first?: boolean
           kind?: string
           set_log_id?: string | null
           user_id?: string
@@ -3093,6 +3161,55 @@ export type Database = {
         }
         Relationships: []
       }
+      tdee_reviews: {
+        Row: {
+          created_at: string
+          decided_at: string | null
+          decision: string | null
+          facts: Json
+          id: string
+          margin_kcal: number | null
+          reasons: string[]
+          review_date: string
+          status: string
+          tdee_current_kcal: number
+          tdee_estimated_kcal: number | null
+          tdee_proposed_kcal: number | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          decided_at?: string | null
+          decision?: string | null
+          facts?: Json
+          id?: string
+          margin_kcal?: number | null
+          reasons?: string[]
+          review_date: string
+          status: string
+          tdee_current_kcal: number
+          tdee_estimated_kcal?: number | null
+          tdee_proposed_kcal?: number | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          decided_at?: string | null
+          decision?: string | null
+          facts?: Json
+          id?: string
+          margin_kcal?: number | null
+          reasons?: string[]
+          review_date?: string
+          status?: string
+          tdee_current_kcal?: number
+          tdee_estimated_kcal?: number | null
+          tdee_proposed_kcal?: number | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       training_day_overrides: {
         Row: {
           action: string
@@ -3170,6 +3287,37 @@ export type Database = {
           },
         ]
       }
+      usage_events: {
+        Row: {
+          app_version: string
+          created_at: string
+          detail: string | null
+          id: number
+          kind: string
+          name: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          app_version?: string
+          created_at?: string
+          detail?: string | null
+          id?: never
+          kind: string
+          name: string
+          user_id?: string
+        }
+        Update: {
+          app_version?: string
+          created_at?: string
+          detail?: string | null
+          id?: never
+          kind?: string
+          name?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_badges: {
         Row: {
           badge_code: string
@@ -3196,6 +3344,65 @@ export type Database = {
             referencedColumns: ["code"]
           },
         ]
+      }
+      weekly_meetings: {
+        Row: {
+          choice: string
+          completed_at: string
+          facts: Json
+          finding: string | null
+          finding_answer: string | null
+          user_id: string
+          week_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          choice: string
+          completed_at?: string
+          facts?: Json
+          finding?: string | null
+          finding_answer?: string | null
+          user_id?: string
+          week_start: string
+        }
+        Update: {
+          choice?: string
+          completed_at?: string
+          facts?: Json
+          finding?: string | null
+          finding_answer?: string | null
+          user_id?: string
+          week_start?: string
+        }
+        Relationships: []
+      }
+      weekly_plans: {
+        Row: {
+          created_at: string
+          source: string
+          tasks: Json
+          updated_at: string
+          user_id: string
+          week_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          source: string
+          tasks: Json
+          updated_at?: string
+          user_id?: string
+          week_start: string
+        }
+        Update: {
+          created_at?: string
+          source?: string
+          tasks?: Json
+          updated_at?: string
+          user_id?: string
+          week_start?: string
+        }
+        Relationships: []
       }
       workout_sessions: {
         Row: {
@@ -3423,7 +3630,9 @@ export type Database = {
       }
       admin_whoami: { Args: Record<PropertyKey, never>; Returns: string }
       apply_close_day: { Args: { p: Json }; Returns: boolean }
+      apply_recompute_days: { Args: { p: Json }; Returns: boolean }
       can_edit_food_images: { Args: Record<PropertyKey, never>; Returns: boolean }
+      decide_tdee_review: { Args: { p_decision: string; p_id: string }; Returns: boolean }
       due_close_days: {
         Args: { p_limit?: number; p_max_backfill?: number; p_now?: string }
         Returns: {
@@ -3444,6 +3653,18 @@ export type Database = {
         }[]
       }
       get_client_config: { Args: Record<PropertyKey, never>; Returns: Json }
+      intake_series: {
+        Args: { p_bucket?: string; p_from: string; p_to: string }
+        Returns: {
+          carb_g: number
+          days: number
+          fat_g: number
+          kcal: number
+          period_start: string
+          protein_g: number
+          sugar_g: number
+        }[]
+      }
       is_cron_token: { Args: { p_token: string }; Returns: boolean }
       my_sessions: {
         Args: Record<PropertyKey, never>
@@ -3470,7 +3691,12 @@ export type Database = {
           user_agent: string
         }[]
       }
+      queue_note_reminders: { Args: Record<PropertyKey, never>; Returns: number }
       record_sign_in: { Args: Record<PropertyKey, never>; Returns: Json }
+      replace_personal_records: {
+        Args: { p_exercises: string[]; p_rows: Json; p_user: string }
+        Returns: number
+      }
       redeem_invite: { Args: { p_code: string }; Returns: string }
       register_push_subscription: {
         Args: {

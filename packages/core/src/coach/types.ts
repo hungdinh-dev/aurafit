@@ -4,7 +4,12 @@
  */
 
 export type Strictness = 'gentle' | 'standard' | 'hardcore';
-export type DayResult = 'excellent' | 'pass' | 'fail';
+/**
+ * `incomplete`: no food was logged that day, so it is neither passed nor failed. It stays open for
+ * `BACKFILL_DAYS` days; after that it counts as missed for the streak and the food stats.
+ */
+export type DayResult = 'excellent' | 'pass' | 'fail' | 'incomplete';
+export type Pillar = 'nutrition' | 'sleep' | 'training' | 'water' | 'tasks' | 'weight';
 /** `none` = normal day; `quota` / `shield` = valid free day (`free_days.kind`); `excess` = over allowance. */
 export type FreeDayKind = 'none' | 'quota' | 'shield' | 'excess';
 export type AuraTier = 'gray' | 'green' | 'blue' | 'purple' | 'gold' | 'red';
@@ -18,11 +23,23 @@ export type StatCode =
   | 'strength'
   | 'body_progress'
   | 'self_growth';
-export type ShieldReason = 'excellent_day' | 'monthly_gift' | 'starter' | 'protect_streak' | 'free_day' | 'boss_reward';
+export type ShieldReason =
+  | 'excellent_day'
+  | 'monthly_gift'
+  | 'starter'
+  | 'protect_streak'
+  | 'free_day'
+  | 'boss_reward'
+  /** A shield spent on a day that passes after it was logged late comes back. */
+  | 'refund';
 
 export type HardStats = Record<StatCode, number | null>;
 
-/** Per-criterion outcome of a day (stored in `daily_scores.breakdown`, feeds stats / boss). */
+/**
+ * Per-criterion outcome of a day (stored in `daily_scores.breakdown`, feeds stats / boss). A
+ * criterion of a pillar that was never logged is `false` here: read `DayRecord.missing` before
+ * calling it a miss.
+ */
 export interface ScoreCriteria {
   loggedFullDay: boolean;
   kcalInRange: boolean;
@@ -51,6 +68,8 @@ export interface DayRecord {
   freeDay: FreeDayKind;
   shieldUsed: boolean;
   criteria: ScoreCriteria;
+  /** Pillars with nothing logged that day (left out of the score). Absent on days closed before 2026-12-30. */
+  missing?: readonly Pillar[];
   /** % change of est. 1RM / calisthenics level vs 30 days ago (from workout), if known. */
   strengthTrendPct: number | null;
   /** 0–100 body progress score of that day (see `bodyProgressScore`), if known. */

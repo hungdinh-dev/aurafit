@@ -37,6 +37,23 @@ describe('hard stats & Aura (COA-03)', () => {
     expect(auraTierFor(96)).toBe('red');
   });
 
+  it('looks only at days whose data was logged', () => {
+    const none = record('2026-11-12', { sleepMet: false, wakeOnTime: null, waterMet: false }, { missing: ['sleep', 'water'] });
+    const good = record('2026-11-11');
+    expect(computeHardStats([good, none], '2026-11-13', 'standard')).toMatchObject({ sleep: 100, water: 100, protein: 100 });
+    // Never logged: unknown, not zero, and Aura leaves it out.
+    const s = computeHardStats([none], '2026-11-13', 'standard');
+    expect(s).toMatchObject({ sleep: null, water: null, diet_discipline: 100 });
+    expect(auraScore(s)).toBe(100);
+  });
+
+  it('a day without food says nothing while it can still be logged, then it counts as missed', () => {
+    const empty = record('2026-11-05', { kcalInRange: false, proteinMet: false, sugarMet: false }, { missing: ['nutrition'], result: 'incomplete', total: 0 });
+    const h = [record('2026-11-04'), empty];
+    expect(computeHardStats(h, '2026-11-11', 'standard').protein).toBe(100);
+    expect(computeHardStats(h, '2026-11-12', 'standard').protein).toBeLessThan(60);
+  });
+
   it('counts valid free days as on-plan and weighs recent days more', () => {
     const h = days('2026-11-04', 10, (i, d) => (i >= 8 ? record(d, { kcalInRange: false }) : record(d, { kcalInRange: false }, { freeDay: i === 0 ? 'quota' : 'none' })));
     const recentMiss = [...days('2026-11-04', 8, (_, d) => record(d)), ...days('2026-11-12', 2, (_, d) => record(d, { kcalInRange: false }))];
@@ -118,10 +135,26 @@ describe('weekly boss (COA-05)', () => {
   const lastWeek = days('2026-11-02', 7, (i, d) => record(d, { sugarMet: i < 6, bedtimeOk: i < 2, waterMet: true }));
 
   it('picks the weakest habit of last week', () => {
-    expect(pickBoss(lastWeek, { scheduledWorkouts: 3, hasActiveTasks: true })).toBe('night_owl');
-    expect(pickBoss([], { scheduledWorkouts: 0, hasActiveTasks: false })).toBe('sugar_demon');
+    expect(pickBoss(lastWeek, { scheduledWorkouts: 3, hasActiveTasks: true }, '2026-11-09')).toBe('night_owl');
+    expect(pickBoss([], { scheduledWorkouts: 0, hasActiveTasks: false }, '2026-11-09')).toBe('sugar_demon');
     const lazy = days('2026-11-02', 7, (i, d) => record(d, { workoutsScheduled: i % 2, workoutsCompleted: 0 }));
-    expect(pickBoss(lazy, { scheduledWorkouts: 3, hasActiveTasks: false })).toBe('sloth');
+    expect(pickBoss(lazy, { scheduledWorkouts: 3, hasActiveTasks: false }, '2026-11-09')).toBe('sloth');
+  });
+
+  it('judges a habit only on the days it was logged', () => {
+    const plan = { scheduledWorkouts: 3, hasActiveTasks: false };
+    // Sleep and water never logged: neither is a weak habit. Protein was logged and missed twice.
+    const unlogged = days('2026-11-02', 7, (i, d) =>
+      record(d, { bedtimeOk: null, sleepMet: false, waterMet: false, proteinMet: i >= 2, workoutsScheduled: 0 }, { missing: ['sleep', 'water'] }),
+    );
+    expect(pickBoss(unlogged, plan, '2026-11-09')).toBe('protein_thief');
+    // A day without food is not a day over the sugar limit either.
+    const noFood = days('2026-11-03', 6, (i, d) =>
+      i < 5
+        ? record(d, { sugarMet: false, proteinMet: false, kcalInRange: false }, { missing: ['nutrition'], result: 'incomplete' })
+        : record(d, { waterMet: false }),
+    );
+    expect(pickBoss(noFood, plan, '2026-11-09')).toBe('drought');
   });
 
   it('spawns on the week start with an HP bar and takes hits until defeated', () => {

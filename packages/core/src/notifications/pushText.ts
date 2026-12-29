@@ -5,7 +5,7 @@ import type { NotificationKind, TimerPushKind } from './kinds';
  * (apps/mobile/src/features/notifications/text.ts); a push is written by the server and shows on
  * the lock screen, so it is short and **never carries health numbers** (kcal, weight, water
  * amounts – NTF-04 "ẩn số liệu trên màn khoá"), whatever the hide-numbers setting says. Streak and
- * level are shown unless the user hides scores (COA-10).
+ * level are shown unless the user hides scores (COA-10). A note (NOT-01) shows the words of its owner.
  */
 export type PushLocale = 'vi' | 'en';
 
@@ -32,7 +32,26 @@ function cleanName(v: unknown): string | null {
   return name === '' ? null : name.slice(0, 40);
 }
 
-/** "HH:MM" from `params` (workout reminder), else null. */
+/** Longest note on a lock screen (our own rule). */
+const NOTE_CHARS = 80;
+
+/** A note as its owner typed it: one line, no control or text-direction characters, cut at a word. */
+function noteTitle(v: unknown): string | null {
+  if (typeof v !== 'string') return null;
+  const title = v
+    .normalize('NFC')
+    .replace(/[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (title.length <= NOTE_CHARS) return title === '' ? null : title;
+  const room = NOTE_CHARS - 1; // for "…"
+  const space = title.lastIndexOf(' ', room);
+  // A first word that fills the line is cut inside, but not through an emoji.
+  const cut = space > 0 ? title.slice(0, space) : title.slice(0, room).replace(/[\ud800-\udbff]$/, '');
+  return `${cut.replace(/[\s,;:.–—-]+$/, '')}…`;
+}
+
+/** "HH:MM" from `params` (workout and note reminders), else null. */
 function clock(v: unknown): string | null {
   return typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : null;
 }
@@ -41,7 +60,8 @@ type Params = Record<string, unknown>;
 type Render = (p: Params, hideScores: boolean) => PushText;
 
 const VI: Record<NotificationKind, Render> = {
-  meal_reminder: () => ({ title: 'Bữa trưa đâu rồi?', body: 'Chưa thấy bữa trưa hôm nay. Chụp một tấm để giữ số liệu nha.' }),
+  meal_reminder: () => ({ title: 'Bữa trưa đâu rồi?', body: 'Chưa thấy bữa trưa hôm nay. Ghi nhanh một món để giữ số liệu nha.' }),
+  intake_check: () => ({ title: 'Hai ngày liền ghi khá ít', body: 'Bạn quên ghi món nào, hay ăn ít hơn mọi khi? Mở app để xem lại.' }),
   water_reminder: () => ({ title: 'Uống thêm nước nhé', body: 'Đang chậm hơn nhịp trong ngày một chút. Một ly nữa là bắt kịp.' }),
   weigh_reminder: (p) => {
     const days = num(p.days);
@@ -56,6 +76,14 @@ const VI: Record<NotificationKind, Render> = {
     return {
       title: name ? `Sắp đến giờ tập ${name}` : 'Sắp đến giờ tập',
       body: time ? `Buổi tập bắt đầu lúc ${time}. Khởi động nhẹ rồi vào thôi.` : 'Khởi động nhẹ rồi vào buổi tập thôi.',
+    };
+  },
+  note_reminder: (p) => {
+    const time = clock(p.time);
+    const tomorrow = p.today === false;
+    return {
+      title: noteTitle(p.title) ?? 'Bạn có một việc cần nhớ',
+      body: time ? (tomorrow ? `Ngày mai lúc ${time}` : `Lúc ${time}`) : tomorrow ? 'Việc của ngày mai' : 'Việc của hôm nay',
     };
   },
   streak_milestone: (p, hide) => {
@@ -79,6 +107,8 @@ const VI: Record<NotificationKind, Render> = {
   },
   boss_defeated: () => ({ title: 'Đã hạ boss tuần', body: 'Phần thưởng: mảnh khiên, huy hiệu và phụ kiện mới.' }),
   target_adjusted: () => ({ title: 'Mục tiêu tuần mới đã sẵn sàng', body: 'Dựa trên cân nặng và ăn uống 2 tuần qua.' }),
+  tdee_proposed: () => ({ title: 'Có đề nghị mức calo mới', body: 'Dựa trên cân nặng và ăn uống gần đây. Bạn xem rồi quyết định.' }),
+  weekly_meeting: () => ({ title: 'Buổi hẹn tuần đã sẵn sàng', body: 'Khoảng 2 phút: xem tuần này khá hơn ở đâu và chọn việc cho tuần tới.' }),
   friend_request: (p) => {
     const name = cleanName(p.name);
     return { title: name ? `${name} muốn kết bạn` : 'Có lời mời kết bạn mới', body: 'Mở Bạn bè để chấp nhận hoặc từ chối.' };
@@ -90,7 +120,8 @@ const VI: Record<NotificationKind, Render> = {
 };
 
 const EN: Record<NotificationKind, Render> = {
-  meal_reminder: () => ({ title: 'Where is lunch?', body: 'No lunch logged yet today. Snap a photo to keep your numbers.' }),
+  meal_reminder: () => ({ title: 'Where is lunch?', body: 'No lunch logged yet today. Add it quickly to keep your log complete.' }),
+  intake_check: () => ({ title: 'Two light days in a row', body: 'Was something not logged, or did you eat less than usual? Open the app to check.' }),
   water_reminder: () => ({ title: 'Time for some water', body: 'You are a little behind today’s pace. One more glass catches up.' }),
   weigh_reminder: (p) => {
     const days = num(p.days);
@@ -105,6 +136,14 @@ const EN: Record<NotificationKind, Render> = {
     return {
       title: name ? `${name} starts soon` : 'Your workout starts soon',
       body: time ? `Your session starts at ${time}. Warm up and get going.` : 'Warm up and get going.',
+    };
+  },
+  note_reminder: (p) => {
+    const time = clock(p.time);
+    const tomorrow = p.today === false;
+    return {
+      title: noteTitle(p.title) ?? 'You have something to remember',
+      body: time ? (tomorrow ? `Tomorrow at ${time}` : `At ${time}`) : tomorrow ? 'Your note for tomorrow' : 'Your note for today',
     };
   },
   streak_milestone: (p, hide) => {
@@ -128,6 +167,8 @@ const EN: Record<NotificationKind, Render> = {
   },
   boss_defeated: () => ({ title: 'Weekly boss defeated', body: 'Rewards: a shield shard, a badge and a new accessory.' }),
   target_adjusted: () => ({ title: 'Your new weekly target is ready', body: 'Based on your weight and intake over the last 2 weeks.' }),
+  tdee_proposed: () => ({ title: 'A new calorie target is suggested', body: 'Based on your recent weight and food log. Have a look, then decide.' }),
+  weekly_meeting: () => ({ title: 'Your weekly review is ready', body: 'About 2 minutes: see what got better this week and pick what to do next week.' }),
   friend_request: (p) => {
     const name = cleanName(p.name);
     return { title: name ? `${name} wants to be friends` : 'New friend request', body: 'Open Friends to accept or decline.' };

@@ -1,5 +1,5 @@
-import { computeDailyScore, normalizeBedtime, resultFor, roundPreservingSum } from './dailyScore';
-import { perfectDay } from './testData';
+import { computeDailyScore, isPassing, normalizeBedtime, pillarMaxes, resultFor, roundPreservingSum } from './dailyScore';
+import { emptyDay, perfectDay } from './testData';
 
 describe('computeDailyScore (COA-01)', () => {
   it('gives 100 for a perfect day and fills the breakdown', () => {
@@ -68,17 +68,87 @@ describe('computeDailyScore (COA-01)', () => {
       weight: { weighInDue: true, weighed: false },
     };
     const s = computeDailyScore({ ...day, strictness: 'standard', freeDay: 'none' });
+    // 9 and 4 points, spread over the 95 points that have data (no weigh-in although one was due).
     expect(s.pillars.sleep).toBe(9);
     expect(s.pillars.water).toBe(4);
     expect(s.pillars.weight).toBe(0);
+    expect(s.missing).toEqual(['weight']);
     expect(s.criteria).toMatchObject({ wakeOnTime: false, bedtimeOk: false, weighed: false });
-    expect(computeDailyScore({ ...perfectDay(), sleep: null, water: null, nutrition: null, strictness: 'standard', freeDay: 'none' }).total).toBe(30);
+  });
+});
+
+describe('"not logged" is not "zero" (COA-01)', () => {
+  const score = (day: Parameters<typeof computeDailyScore>[0] extends infer T ? Omit<T, 'strictness' | 'freeDay'> : never) =>
+    computeDailyScore({ ...day, strictness: 'standard', freeDay: 'none' });
+
+  it('judges only what was logged and says how much that is', () => {
+    const full = score(perfectDay());
+    expect(full).toMatchObject({ total: 100, coveragePct: 100, missing: [] });
+
+    // Everything eaten and trained as planned, sleep and water not logged: 67/100 before, now 100.
+    const food = score({ ...perfectDay({ workout: true }), sleep: null, water: null });
+    expect(food).toMatchObject({ total: 100, result: 'pass', coveragePct: 70, missing: ['sleep', 'water'] });
+    expect(food.pillars).toMatchObject({ sleep: 0, water: 0 });
+    expect(Object.values(food.pillars).reduce((a, b) => a + b, 0)).toBe(100);
+  });
+
+  it('does not hide what was missed: the skipped points go to the logged pillars', () => {
+    const overate = { ...perfectDay().nutrition!, kcalIn: 2900, sugarG: 90 };
+    const day = { ...perfectDay({ workout: true }), nutrition: overate, sleep: null, water: null };
+    // 22 + 15 + 10 + 5 of 70 points.
+    expect(score(day).total).toBe(74);
+    expect(score({ ...day, workout: { scheduledSessions: 1, completedSessions: 0 } })).toMatchObject({ total: 53, result: 'fail' });
+  });
+
+  it('a logged zero is a real zero', () => {
+    const awake = score({ ...perfectDay(), sleep: { sleepMin: 0, targetMin: 480 } });
+    expect(awake.missing).toEqual([]);
+    expect(awake.pillars.sleep).toBe(8);
+  });
+
+  it('is incomplete without food: no total, no free points, neither passed nor failed', () => {
+    const s = score(emptyDay());
+    expect(s).toMatchObject({ total: 0, result: 'incomplete', missing: ['nutrition', 'sleep', 'water'] });
+    // Of 90 points (no task) only the rest day (15) and the weigh-in that was not due (5) are known.
+    expect(s.coveragePct).toBe(22);
+    expect(isPassing(s.result)).toBe(false);
+    expect(s.criteria).toMatchObject({ sugarMet: false, belowFloor: false, kcalInRange: false });
+    // A rest day with nothing logged used to score 26.
+    expect(s.detail.nutrition).toEqual({ logged: 0, kcal: 0, protein: 0, sugar: 0 });
+  });
+
+  it('stays incomplete whatever else was logged, on a free day too', () => {
+    const active = { ...perfectDay({ workout: true }), nutrition: null };
+    expect(score(active)).toMatchObject({ total: 0, result: 'incomplete', missing: ['nutrition'], coveragePct: 60 });
+    // The points of what was logged are kept for display.
+    expect(score(active).pillars).toEqual({ nutrition: 0, sleep: 20, training: 15, water: 10, tasks: 10, weight: 5 });
+    const free = computeDailyScore({ ...active, strictness: 'standard', freeDay: 'excess' });
+    expect(free).toMatchObject({ result: 'incomplete', penaltyPts: 0, total: 0 });
+    expect(computeDailyScore({ ...active, strictness: 'standard', freeDay: 'quota' }).detail.nutrition.kcal).toBe(0);
+  });
+
+  it('reads 0 kcal and 0 ml as nothing logged', () => {
+    const zero = { ...perfectDay(), nutrition: { ...perfectDay().nutrition!, kcalIn: 0, loggedFullDay: false }, water: { ml: 0, targetMl: 2500 } };
+    expect(score(zero)).toMatchObject({ result: 'incomplete', missing: ['nutrition', 'water'] });
+  });
+
+  it('gives the most each pillar can earn when others are left out', () => {
+    expect(pillarMaxes([])).toEqual({ nutrition: 40, sleep: 20, training: 15, water: 10, tasks: 10, weight: 5 });
+    const m = pillarMaxes(['tasks', 'sleep', 'water']);
+    expect(m).toMatchObject({ tasks: 0, sleep: 0, water: 0 });
+    expect(Object.values(m).reduce((a, b) => a + b, 0)).toBe(100);
+    // Same split as a day that meets every logged criterion.
+    expect(score({ ...perfectDay({ workout: true }), sleep: null, water: null, tasks: { scheduled: 0, completed: 0 } }).pillars).toEqual(m);
   });
 });
 
 describe('helpers', () => {
   it('maps totals to results per strictness', () => {
     expect(resultFor(95, 'standard')).toBe('excellent');
+    // An excellent day is a day that is known: sleep and water logged. A missed weigh-in does not matter.
+    expect(resultFor(100, 'standard', ['sleep'])).toBe('pass');
+    expect(resultFor(100, 'standard', ['water', 'weight'])).toBe('pass');
+    expect(resultFor(95, 'standard', ['weight'])).toBe('excellent');
     expect(resultFor(70, 'standard')).toBe('pass');
     expect(resultFor(69, 'standard')).toBe('fail');
     expect(resultFor(60, 'gentle')).toBe('pass');

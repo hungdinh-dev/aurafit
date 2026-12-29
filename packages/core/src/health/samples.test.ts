@@ -81,6 +81,14 @@ describe('sampleLocalDate', () => {
   });
 });
 
+describe('morning feeling (HLT-04)', () => {
+  it('is a score of its own, next to the mood check-ins', () => {
+    const rows = [s({ type: 'feeling', value: 2, source: 'manual' }), s({ type: 'mood', value: 4, source: 'manual' })];
+    expect(rows.map((r) => r.unit)).toEqual(['score', 'score']);
+    expect(selectPreferredSamples(rows).map((r) => [r.type, r.value])).toEqual([['feeling', 2], ['mood', 4]]);
+  });
+});
+
 describe('toCanonicalValue', () => {
   it('converts adapter units', () => {
     expect(toCanonicalValue('weight', 150, 'lb')).toBeCloseTo(68.04, 2);

@@ -1,8 +1,8 @@
 // In-app notifications written by Edge Functions (NTF-01). Rows hold kind + params only; the app
 // renders the inbox text (i18n, hide-numbers). Push (NTF-03) needs nothing here: a database trigger
 // marks a new row 'pending' when the user has a device, and send-push delivers it.
-// Kind → topic map must match migrations/20261216000000_notifications_rest_mode.sql
-// (private.notification_topic) and apps/mobile/src/features/notifications/kinds.ts.
+// Kind → topic map must match private.notification_topic (last change: migrations/
+// 20261229110000_notes.sql) and apps/mobile/src/features/notifications/kinds.ts.
 import type { Json } from '@aurafit/db';
 import type { Db } from './supabase.ts';
 
@@ -12,6 +12,10 @@ export type ServerNotificationKind =
   | 'water_reminder'
   | 'weigh_reminder'
   | 'workout_reminder'
+  // The time the user gave a note: written by the database (queue_note_reminders), sent by send-push.
+  | 'note_reminder'
+  // Two days in a row logged below the safety floor (close-day).
+  | 'intake_check'
   | 'streak_milestone'
   | 'streak_protected'
   | 'level_up'
@@ -20,13 +24,19 @@ export type ServerNotificationKind =
   | 'perfect_week'
   | 'boss_spawned'
   | 'boss_defeated'
-  | 'target_adjusted';
+  // Until 2026-12 only: targets no longer change by themselves (weekly-review proposes).
+  | 'target_adjusted'
+  | 'tdee_proposed'
+  // The weekly meeting is open (weekly-review, Sunday evening).
+  | 'weekly_meeting';
 
 const TOPIC: Record<ServerNotificationKind, string> = {
   meal_reminder: 'meal',
+  intake_check: 'meal',
   water_reminder: 'water',
   weigh_reminder: 'weigh',
   workout_reminder: 'workout',
+  note_reminder: 'notes',
   streak_milestone: 'achievements',
   streak_protected: 'achievements',
   level_up: 'achievements',
@@ -36,6 +46,8 @@ const TOPIC: Record<ServerNotificationKind, string> = {
   boss_spawned: 'boss',
   boss_defeated: 'boss',
   target_adjusted: 'weekly',
+  tdee_proposed: 'weekly',
+  weekly_meeting: 'weekly',
 };
 
 export interface NewNotification {

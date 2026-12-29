@@ -10,6 +10,7 @@
 
 | Phiên bản | Ngày | Migration | Thay đổi |
 |---|---|---|---|
+| v1.4 | 2026-12-29 | `20261229100000_late_logging.sql` | Thêm hàm `intake_series()` (PRG-02). Chưa áp lên Supabase |
 | v1 | 2026-11-13 | `…_nutrition_targets.sql` (M1), `…_nutrition_init.sql` (M2) | Thiết kế đầu tiên |
 
 ## Bảng
@@ -28,7 +29,7 @@
 | `explanation` | jsonb | Số liệu để app giải thích "vì sao đổi" |
 | `created_at` | timestamptz | |
 
-Chỉnh tự động (`weekly_adjust`) do server ghi; `manual` do người dùng ghi.
+Server không tự đổi mục tiêu (D-050). Mỗi Chủ nhật `weekly-review` ghi một dòng `tdee_reviews` (`03-health.md`) và chỉ đề nghị; người dùng đồng ý thì app ghi mục tiêu mới với `reason = 'manual'`. `weekly_adjust` chỉ còn ở các dòng server tự chỉnh trước 29/12/2026.
 
 ### `meal_entries` – một bữa / một lần ghi
 
@@ -101,11 +102,20 @@ Chỉnh tự động (`weekly_adjust`) do server ghi; `manual` do người dùng
 
 `id`, `user_id`, `kind` (`meal_image` \| `meal_text` \| `reanalyze`), `provider`, `model`, `input_tokens`, `output_tokens`, `cost_usd numeric(10,6)`, `latency_ms`, `status` (`ok` \| `error` \| `quota_exceeded`), `created_at`.
 
+## Hàm `intake_series(p_from, p_to, p_bucket)` (v1.4, PRG-02)
+
+Nguồn duy nhất của "đã ăn bao nhiêu" cho mọi biểu đồ và trang thống kê. Đọc thẳng từ `meal_entries` + `meal_items` của người gọi, nên có cả hôm nay và phần vừa ghi bù.
+
+- `p_bucket`: `day` \| `week` (từ Thứ Hai) \| `month` \| `year`. Cả hai đầu của khoảng ngày đều được tính.
+- Mỗi kỳ một dòng: `period_start`, `days` = số ngày có ghi món, và **tổng** `kcal`, `protein_g`, `carb_g`, `fat_g`, `sugar_g`. Trung bình ngày = tổng / `days`.
+- Kỳ không có món nào thì không có dòng: đó là khoảng trống, không phải 0.
+- Chỉ tính bữa của chính người gọi, không tính bữa bạn bè chia sẻ. `anon` không gọi được.
+
 ## RLS
 
 - `meal_entries`, `meal_items`, `saved_foods`, `saved_food_items`, `free_days`: chủ dữ liệu toàn quyền.
 - `meal_entries`: thêm policy cho bạn bè đọc khi `is_shared = true` và trong ngày hôm nay (`07-friends.md`).
-- `nutrition_targets`: chủ dữ liệu đọc và thêm dòng `manual`; dòng tự động do server ghi.
+- `nutrition_targets`: chủ dữ liệu đọc và thêm dòng `manual`; các `reason` khác chỉ server ghi được.
 - `ai_requests`: chủ dữ liệu chỉ đọc.
 - Storage `meal-photos`: thư mục `<user_id>/…`, chỉ chủ đọc/ghi; bạn bè xem ảnh đã chia sẻ qua signed URL do server cấp.
 

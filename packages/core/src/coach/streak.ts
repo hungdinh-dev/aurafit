@@ -6,12 +6,15 @@
  *
  * COA-09 – a day inside a rest-mode period (sick, travel, busy…) is `held`: the streak neither
  * grows nor breaks and no shield is spent, whatever the day's score.
+ *
+ * A day without food (`incomplete`) is `pending`: the streak waits, and `recomputeDays` settles it
+ * when the food is logged late or when `BACKFILL_DAYS` have passed.
  */
 import type { DayResult } from './types';
 
 export const STREAK_MILESTONES: readonly number[] = [7, 30, 100, 365];
 
-export type StreakOutcome = 'extended' | 'protected' | 'held' | 'lost' | 'none';
+export type StreakOutcome = 'extended' | 'protected' | 'held' | 'pending' | 'lost' | 'none';
 
 export interface StreakUpdate {
   streak: number;
@@ -28,11 +31,11 @@ export function applyDayToStreak(
   shield: { available: number; autoShield: boolean; armedByUser?: boolean },
   opts: { restMode?: boolean } = {},
 ): StreakUpdate {
-  if (opts.restMode) {
+  if (opts.restMode || result === 'incomplete') {
     return {
       streak: current.streak,
       bestStreak: current.bestStreak,
-      outcome: 'held',
+      outcome: opts.restMode ? 'held' : 'pending',
       milestones: [],
       shieldUsed: false,
     };

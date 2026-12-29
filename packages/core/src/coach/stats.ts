@@ -3,11 +3,14 @@
  * Each stat is 0–100 from the last 30 closed days. Days are recency-weighted with the
  * strictness half-life so slacking drops Aura slowly / medium / fast (§1a).
  * Aura = weighted average of available stats; tiers gray → green → blue → purple → gold → red.
+ * A stat looks only at the days its data was logged (`pillarKnown`): no sleep log is "unknown",
+ * not "slept badly". A stat without any such day is `null`.
  */
 import { addDays, diffDays } from './localDate';
+import { pillarKnown } from './records';
 import { rulesFor } from './rules';
 import { isValidFreeDay } from './dailyScore';
-import type { AuraTier, DayRecord, HardStats, StatCode, Strictness } from './types';
+import type { AuraTier, DayRecord, HardStats, Pillar, StatCode, Strictness } from './types';
 
 export const STAT_WINDOW_DAYS = 30;
 export const STAT_CODES: readonly StatCode[] = [
@@ -76,16 +79,16 @@ export function windowRecords(history: readonly DayRecord[], asOf: string): DayR
 export function computeHardStats(history: readonly DayRecord[], asOf: string, strictness: Strictness): HardStats {
   const halfLife = rulesFor(strictness).auraHalfLifeDays;
   const days = windowRecords(history, asOf).sort((a, b) => a.localDate.localeCompare(b.localDate));
-  const share = (value: (r: DayRecord) => number): number | null => {
-    if (days.length === 0) return null;
+  const share = (pillar: Pillar, value: (r: DayRecord) => number): number | null => {
     let num = 0;
     let den = 0;
     for (const r of days) {
+      if (!pillarKnown(r, pillar, asOf)) continue;
       const w = weightOf(r, asOf, halfLife);
       num += w * value(r);
       den += w;
     }
-    return r2((100 * num) / den);
+    return den > 0 ? r2((100 * num) / den) : null;
   };
   const ratio = (done: (r: DayRecord) => number, planned: (r: DayRecord) => number): number | null => {
     let num = 0;
@@ -108,13 +111,13 @@ export function computeHardStats(history: readonly DayRecord[], asOf: string, st
 
   return {
     // Valid free days do not count as a miss.
-    diet_discipline: share((r) => (r.criteria.kcalInRange || isValidFreeDay(r.freeDay) ? 1 : 0)),
-    protein: share((r) => (r.criteria.proteinMet ? 1 : 0)),
-    sleep: share((r) => {
+    diet_discipline: share('nutrition', (r) => (r.criteria.kcalInRange || isValidFreeDay(r.freeDay) ? 1 : 0)),
+    protein: share('nutrition', (r) => (r.criteria.proteinMet ? 1 : 0)),
+    sleep: share('sleep', (r) => {
       const dur = r.criteria.sleepMet ? 1 : 0;
       return r.criteria.wakeOnTime === null ? dur : 0.6 * dur + 0.4 * (r.criteria.wakeOnTime ? 1 : 0);
     }),
-    water: share((r) => (r.criteria.waterMet ? 1 : 0)),
+    water: share('water', (r) => (r.criteria.waterMet ? 1 : 0)),
     training: ratio((r) => r.criteria.workoutsCompleted, (r) => r.criteria.workoutsScheduled),
     strength: strengthTrend === null ? null : strengthScore(strengthTrend),
     body_progress: latest((r) => r.bodyProgressScore),

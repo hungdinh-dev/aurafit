@@ -1,43 +1,70 @@
-// Coach events of a closed day → in-app notifications (NTF-01). Only good news and the weekly
-// boss: no "you failed" messages (gamification.md R12 tone). The app renders the text.
-import type { coach } from '@aurafit/core';
+// Coach events of a run → in-app notifications (NTF-01). Only good news, the weekly boss and one
+// question about two light days: no "you failed" messages (gamification.md R12 tone). The app
+// renders the text. The keys are those of the first closing, so nothing is sent twice.
+import type { BossBattle } from '../../../packages/core/src/coach/boss.ts';
+import type { CoachEvent } from '../../../packages/core/src/coach/closeDay.ts';
+import { compareTiers } from '../../../packages/core/src/coach/stats.ts';
+import type { AuraTier } from '../../../packages/core/src/coach/types.ts';
 import type { NewNotification } from '../_shared/notify.ts';
+import { addDays, startOfIsoWeek } from '../_shared/time.ts';
 
 const ME = '/me';
 const QUESTS = '/coach/quests';
 
-export function notificationsForDay(localDate: string, events: readonly coach.CoachEvent[]): NewNotification[] {
+export interface RunNews {
+  /** The day that was closed (or the last closed day, when only older days were scored again). */
+  date: string;
+  /** Events of closing `date`. */
+  closed: readonly CoachEvent[];
+  /** What scoring the older days again brought (coach-adapter.ts `recomputeWindow`). */
+  recomputed: {
+    events: readonly CoachEvent[];
+    bossesWon: readonly BossBattle[];
+    protectedDays: readonly { localDate: string; streak: number }[];
+  };
+  tierBefore: AuraTier;
+  tierAfter: AuraTier;
+}
+
+export function notificationsForRun(run: RunNews): NewNotification[] {
+  const { date, recomputed } = run;
   const out: NewNotification[] = [];
-  for (const e of events) {
+  const add = (kind: NewNotification['kind'], params: NewNotification['params'], link: string, key: string | number) => {
+    out.push({ kind, params, link, dedupeKey: `${kind}:${key}` });
+  };
+  const shieldUsed = (day: string, streak: number) => add('streak_protected', { streak, date: day }, ME, day);
+
+  for (const d of recomputed.protectedDays) shieldUsed(d.localDate, d.streak);
+  for (const b of recomputed.bossesWon) add('boss_defeated', { boss: b.bossCode }, QUESTS, b.wonAt ?? date);
+  // An older day can raise the tier and the closed one lower it again: only the outcome counts.
+  if (compareTiers(run.tierAfter, run.tierBefore) > 0) add('aura_tier_up', { tier: run.tierAfter }, ME, date);
+
+  for (const e of [...recomputed.events.filter((x) => x.type !== 'boss_defeated'), ...run.closed]) {
     switch (e.type) {
       case 'streak_milestone':
-        out.push({ kind: 'streak_milestone', params: { streak: e.streak }, link: ME, dedupeKey: `streak_milestone:${localDate}` });
+        add('streak_milestone', { streak: e.streak }, ME, date);
         break;
       case 'streak_protected':
-        out.push({ kind: 'streak_protected', params: { streak: e.streak, date: localDate }, link: ME, dedupeKey: `streak_protected:${localDate}` });
+        shieldUsed(date, e.streak);
         break;
       case 'level_up':
-        out.push({ kind: 'level_up', params: { level: e.level }, link: ME, dedupeKey: `level_up:${e.level}` });
+        add('level_up', { level: e.level }, ME, e.level);
         break;
       case 'badge_earned':
-        out.push({ kind: 'badge_earned', params: { code: e.code }, link: ME, dedupeKey: `badge_earned:${e.code}` });
-        break;
-      case 'aura_tier_up':
-        out.push({ kind: 'aura_tier_up', params: { tier: e.tier }, link: ME, dedupeKey: `aura_tier_up:${localDate}` });
+        add('badge_earned', { code: e.code }, ME, e.code);
         break;
       case 'perfect_week':
-        out.push({ kind: 'perfect_week', params: { weekStart: e.weekStart }, link: ME, dedupeKey: `perfect_week:${e.weekStart}` });
+        add('perfect_week', { weekStart: e.weekStart }, ME, e.weekStart);
         break;
       case 'boss_spawned':
-        out.push({
-          kind: 'boss_spawned',
-          params: { boss: e.bossCode, hits: e.hp },
-          link: QUESTS,
-          dedupeKey: `boss_spawned:${e.weekStart}`,
-        });
+        add('boss_spawned', { boss: e.bossCode, hits: e.hp }, QUESTS, e.weekStart);
         break;
       case 'boss_defeated':
-        out.push({ kind: 'boss_defeated', params: { boss: e.bossCode }, link: QUESTS, dedupeKey: `boss_defeated:${localDate}` });
+        add('boss_defeated', { boss: e.bossCode }, QUESTS, date);
+        break;
+      case 'below_floor_two_days':
+        // One key per week: at most one question a week.
+        add('intake_check', { from: addDays(date, -1), to: date }, '/today', startOfIsoWeek(date));
         break;
       default:
         break;

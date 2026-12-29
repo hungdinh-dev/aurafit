@@ -5,13 +5,16 @@ Database: **Supabase Postgres**. Mỗi chức năng có một file thiết kế 
 | File | Module | Chức năng (xem `../FEATURES.md`) | Phiên bản hiện tại |
 |---|---|---|---|
 | [01-profile.md](01-profile.md) | Hồ sơ & cài đặt | ONB-* | v1 (thiết kế) |
-| [02-nutrition.md](02-nutrition.md) | Dinh dưỡng | NUT-* | v1 (thiết kế) |
-| [03-health.md](03-health.md) | Sức khoẻ | HLT-* | v1 (thiết kế) |
+| [02-nutrition.md](02-nutrition.md) | Dinh dưỡng | NUT-* | v1.4 · danh mục v2 |
+| [03-health.md](03-health.md) | Sức khoẻ | HLT-* | v1.13 |
 | [04-tasks.md](04-tasks.md) | Daily Tasks | TSK-* | v1 (thiết kế) |
-| [05-coach.md](05-coach.md) | Huấn luyện viên | COA-* | v1 (thiết kế) |
-| [06-workout.md](06-workout.md) | Tập luyện, thư viện bài tập, hồi phục cơ (vùng + phần cơ) | WRK-* | v1.3 (thiết kế) |
+| [05-coach.md](05-coach.md) | Huấn luyện viên | COA-* | v1.11 |
+| [06-workout.md](06-workout.md) | Tập luyện, thư viện bài tập, hồi phục cơ (vùng + phần cơ) | WRK-* | v1.7 |
 | [seed/exercises_v1.csv](seed/exercises_v1.csv) | Dữ liệu khởi tạo | WRK-09 | 146 bài (90 gốc + 56 thêm 12/2026) |
 | [07-friends.md](07-friends.md) | Bạn bè | FRD-* | v1 (thiết kế) |
+| [09-admin.md](09-admin.md) | Quản trị (đo lường sử dụng) | ADM-02 | v1 |
+| [10-notes.md](10-notes.md) | Ghi chú và lời nhắc | NOT-01 (đề xuất) | v1 |
+| [11-weekly-rhythm.md](11-weekly-rhythm.md) | Nhịp tuần: việc của tuần, buổi hẹn tuần, đánh dấu ngày ăn | PRG-07, HLT-07, HLT-03 | v1 |
 | [CHANGELOG.md](CHANGELOG.md) | Toàn bộ | Lịch sử mọi phiên bản schema theo thời gian | – |
 
 ## 1. Quy ước chung
@@ -29,8 +32,11 @@ Database: **Supabase Postgres**. Mỗi chức năng có một file thiết kế 
 ## 2. Bảo mật (RLS)
 
 - **Mọi bảng bật RLS.** Mặc định: chủ dữ liệu được `select/insert/update/delete` dòng có `user_id = auth.uid()`.
-- **Bảng chỉ server được ghi** (app chỉ đọc): `daily_scores`, `coach_state`, `shield_ledger`, `stat_snapshots`, `quests`, `boss_battles`, `user_badges`, `daily_summaries`, `nutrition_targets` (khi chỉnh tự động), `ai_requests`. Edge Function dùng service role để ghi.
+- **Bảng chỉ server được ghi** (app chỉ đọc): `daily_scores`, `coach_state`, `shield_ledger`, `stat_snapshots`, `quests`, `boss_battles`, `user_badges`, `daily_summaries`, `personal_records`, `tdee_reviews`, `nutrition_targets` (mọi `reason` trừ `manual`), `ai_requests`. Edge Function dùng service role để ghi.
   - Đây là cách sửa lỗi lớn nhất của bản cũ: người dùng tự sửa được XP và streak.
+- **Cột chỉ server được ghi** trong bảng của người dùng: `notes.remind_at`, `notes.reminded_at` (quyền theo cột, `10-notes.md`).
+- **Bảng chỉ thêm và đọc** (không sửa, không xoá): `usage_events`.
+- **Bảng thêm và sửa, không xoá**: `weekly_plans`, `weekly_meetings`.
 - **Bảng dùng chung, chỉ đọc**: `exercises`, `badges`, `barcode_products`.
 - **Bạn bè**: chỉ được đọc bữa ăn **đã chia sẻ** trong ngày của người đã kết bạn (`07-friends.md`).
 
@@ -67,6 +73,10 @@ erDiagram
   auth_users ||--o{ daily_summaries : "1/ngày"
   auth_users ||--o{ task_definitions : ""
   task_definitions ||--o{ task_logs : "1/ngày"
+  auth_users ||--o{ notes : ""
+  auth_users ||--o{ weekly_plans : "1/tuần"
+  auth_users ||--o{ weekly_meetings : "1/tuần"
+  auth_users ||--o{ intake_day_marks : "1/ngày"
   auth_users ||--o{ daily_scores : "1/ngày"
   auth_users ||--|| coach_state : "1-1"
   auth_users ||--o{ shield_ledger : ""

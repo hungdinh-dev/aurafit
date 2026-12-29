@@ -112,6 +112,15 @@ describe('resolveCalendar – plan only', () => {
     expect(days.find((d) => d.date === '2026-11-24')!.status).toBe('done');
     expect(days.find((d) => d.date === '2026-11-26')!.status).toBe('none');
   });
+
+  it('without a program today is no rest day; a fixed sport still makes it today', () => {
+    const status = (input: Partial<Parameters<typeof base>[0]>) =>
+      resolveCalendar(base({ program: null, done: [], ...input })).find((d) => d.date === '2026-11-25')!.status;
+    expect(status({})).toBe('none');
+    // 2026-11-25 is a Wednesday (ISO 3).
+    const badminton = { id: 'r', weekday: 3, sport: 'badminton', minutes: 60, intensity: 'moderate', action: 'keep', startsOn: '2026-11-01', endsOn: null } as const;
+    expect(status({ recurring: [badminton] })).toBe('today');
+  });
 });
 
 describe('resolveCalendar – changes', () => {

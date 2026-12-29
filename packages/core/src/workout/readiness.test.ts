@@ -1,4 +1,4 @@
-import { computeReadiness } from './readiness';
+import { computeReadiness, READINESS_MIN_FACTORS } from './readiness';
 
 describe('computeReadiness (WRK-06)', () => {
   const good = {
@@ -32,10 +32,22 @@ describe('computeReadiness (WRK-06)', () => {
   });
 
   it('renormalises over available factors and explains them', () => {
-    const r = computeReadiness({ sleepMin: 432, sleepTargetMin: 480 });
+    const r = computeReadiness({ sleepMin: 432, sleepTargetMin: 480, sleepQuality: 4 });
     expect(r.score).toBe(75);
     expect(r.band).toBe('normal');
-    expect(r.factors).toEqual([{ code: 'sleep_duration', score: 75, weight: 1, impact: 'neutral' }]);
+    expect(r.factors).toEqual([
+      { code: 'sleep_duration', score: 75, weight: 0.75, impact: 'neutral' },
+      { code: 'sleep_quality', score: 75, weight: 0.25, impact: 'neutral' },
+    ]);
+  });
+
+  it('gives no score on one factor alone: rested muscles do not make day one a record day', () => {
+    expect(READINESS_MIN_FACTORS).toBe(2);
+    const dayOne = computeReadiness({ plannedMusclesRecoveryPct: 100 });
+    expect(dayOne).toMatchObject({ score: null, band: 'normal', recommendation: 'as_planned', setDelta: 0 });
+    // Still listed, so the screen can say what is known and what is missing.
+    expect(dayOne.factors.map((f) => f.code)).toEqual(['muscle_recovery']);
+    expect(computeReadiness({ plannedMusclesRecoveryPct: 100, sleepMin: 300, sleepTargetMin: 480 }).score).not.toBeNull();
   });
 
   it('returns a null score without data', () => {
@@ -43,7 +55,7 @@ describe('computeReadiness (WRK-06)', () => {
   });
 
   it('does not penalise a calorie surplus', () => {
-    const r = computeReadiness({ kcalYesterday: 3000, kcalTargetYesterday: 2200 });
+    const r = computeReadiness({ kcalYesterday: 3000, kcalTargetYesterday: 2200, proteinYesterdayG: 140, proteinTargetG: 140 });
     expect(r.score).toBe(100);
   });
 });

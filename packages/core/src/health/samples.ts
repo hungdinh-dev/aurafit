@@ -30,7 +30,9 @@ export type HealthMetric =
   /** Blood test result: metadata.test says which one, the unit depends on it (labs.ts). */
   | 'lab_result'
   /** Mood check-in 1–5, metadata = { stress 1–5, note? } (mood.ts). */
-  | 'mood';
+  | 'mood'
+  /** How the user feels in the morning 1–5, one a day (checkin.ts). */
+  | 'feeling';
 export type HealthUnit = 'kg' | 'ml' | 'min' | 'count' | 'kcal' | 'bpm' | 'mmHg' | 'cm' | 'mmol/L' | '%' | 'umol/L' | 'score';
 /** `health_samples.source` (garmin / google_fit reserved for later adapters). */
 export type HealthSource = 'manual' | 'apple_health' | 'garmin' | 'google_fit';
@@ -49,6 +51,7 @@ export const CANONICAL_UNIT: Readonly<Record<HealthMetric, HealthUnit>> = {
   /** Lipids and glucose; HbA1c is stored in %, uric acid in µmol/L (`labs.LAB_TESTS`). */
   lab_result: 'mmol/L',
   mood: 'score',
+  feeling: 'score',
 };
 
 /** Default order: devices before manual entry (docs: "thiết bị > nhập tay"). */

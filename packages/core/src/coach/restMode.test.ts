@@ -3,13 +3,13 @@ import type { DayScoreData } from './dailyScore';
 import { addDays } from './localDate';
 import { computeHardStats } from './stats';
 import { applyDayToStreak } from './streak';
-import { perfectDay, record } from './testData';
+import { failedDay, perfectDay, record } from './testData';
 import type { Quest } from './quests';
 import type { Strictness } from './types';
 
 // COA-09 rest mode: days inside a rest period are "held" – nothing is gained, nothing is lost.
 const standard = { strictness: 'standard' as Strictness, freeDaysPerWeek: 1 };
-const failDay: DayScoreData = { ...perfectDay(), nutrition: null, sleep: null };
+const failDay = failedDay();
 const mon = '2026-11-09';
 
 function input(localDate: string, score: DayScoreData, extra: Partial<CloseDayInput> = {}): CloseDayInput {

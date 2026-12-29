@@ -397,6 +397,422 @@ await as(B, async () => {
   await as(A, () => expectOk('A deletes the report', () => db.exec(`delete from public.body_scans`)));
 }
 
+// Shared by the blocks below.
+const is = (cond, msg, got) => (cond ? ok(msg) : bad(`${msg}: ${JSON.stringify(got)}`));
+async function asService(fn) {
+  await db.exec('set role service_role');
+  try { return await fn(); } finally { await db.exec('reset role'); }
+}
+
+// ----------------------------------------------------------------- late logging (OPS-01, COA-01)
+{
+  const D0 = payload.local_date; // closed above
+  const stateOf = (uid) => one(`select xp::int, level, streak, best_streak, shields, shield_fragments, boss_wins, last_closed_date::text from public.coach_state where user_id = $1`, [uid]);
+  const recompute = (p) => asService(async () => (await one(`select public.apply_recompute_days($1::jsonb) as r`, [JSON.stringify(p)])).r);
+  const before = await stateOf(A);
+  const base = { last_closed_date: before.last_closed_date, xp: before.xp, streak: before.streak, shields: before.shields, shield_fragments: before.shield_fragments };
+  const state = { ...payload.state, xp: 150, level: 2, streak: 2, best_streak: 2, shields: 2, boss_wins: 1 };
+  const score = { nutrition_pts: 57, sleep_pts: 20, training_pts: 0, water_pts: 14, tasks_pts: 0, weight_pts: 5, total: 96, result: 'excellent', shield_used: false, breakdown: { xp_gained: 150 } };
+  const boss = { week_start: '2026-11-09', hits: 4, won_on: '2026-11-13', reward: { shieldFragments: 1 } };
+  const day = { local_date: D0, summary: { kcal_in: 2100, protein_g: 130, water_ml: 2500, wake_time: '06:30' }, score, stats: [{ stat: 'sleep', value: 70 }], quests_completed: ['drink_water'] };
+  const full = { user_id: A, base, days: [day], bosses: [boss], ledger: [{ delta_shields: 1, delta_fragments: 0, reason: 'refund', local_date: D0 }], badges: ['first_excellent_day', 'nope'], state };
+  await db.exec(`insert into public.quests (user_id, local_date, code) values ('${A}', '${D0}', 'drink_water')`);
+
+  await as(A, () => expectErr('A cannot recompute days', () => db.exec(`select public.apply_recompute_days('{}'::jsonb)`), /permission denied/));
+  await as(null, () => expectErr('anon cannot recompute days', () => db.exec(`select public.apply_recompute_days('{}'::jsonb)`), /permission denied/));
+  await expectErr('a payload without the state it starts from', () => recompute({ user_id: A, state }), /are required/);
+  is((await recompute({ ...full, base: { ...base, xp: base.xp + 1 } })) === false && JSON.stringify(await stateOf(A)) === JSON.stringify(before), 'another state in the meantime: false, nothing written', await stateOf(A));
+  await expectErr('a day that is not closed', () => recompute({ ...full, days: [day, { local_date: '2020-01-01', summary: null, score: null }] }), /2020-01-01 is not closed/);
+  is((await one(`select total from public.daily_scores where user_id = $1 and local_date = $2`, [A, D0])).total === 88, 'after that error the other days are not written either');
+
+  is((await recompute(full)) === true, 'apply_recompute_days → true');
+  const row = await one(`select s.total, s.result, s.nutrition_pts, d.kcal_in::int as kcal, d.wake_time::text as wake, (select string_agg(stat || '=' || value::int, ',') from public.stat_snapshots t where t.user_id = s.user_id and t.local_date = s.local_date) as stats,
+    (select completed_at is not null from public.quests q where q.user_id = s.user_id and q.local_date = s.local_date) as quest from public.daily_scores s join public.daily_summaries d using (user_id, local_date) where s.user_id = $1 and s.local_date = $2`, [A, D0]);
+  is(row.total === 96 && row.result === 'excellent' && row.nutrition_pts === 57 && row.kcal === 2100 && row.wake === '06:30:00' && row.quest, 'score, summary and quest of the day follow (more than 40 points for one pillar)', row);
+  is(row.stats === 'sleep=70', 'stats without data any more are removed', row.stats);
+  is((await count(`select count(*) from public.shield_ledger where user_id = $1 and reason = 'refund' and local_date = $2`, [A, D0])) === 1, 'the refund is in the shield ledger');
+  is((await count(`select count(*) from public.user_badges where user_id = $1`, [A])) === 1, 'a badge is never given twice, an unknown one is ignored');
+  const up = await stateOf(A);
+  is(up.xp === 150 && up.level === 2 && up.streak === 2 && up.shields === 2 && up.boss_wins === 1, 'coach_state follows', up);
+  is((await recompute(full)) === false, 'the same payload again: false');
+
+  const lower = { ...full, base: { ...base, xp: 150, streak: 2, shields: 2 }, days: [{ ...day, summary: null, stats: undefined, score: { ...score, nutrition_pts: 0, total: 0, result: 'incomplete' } }], bosses: [{ ...boss, hits: 0, won_on: null }], ledger: [], state: { ...state, xp: 10, level: 1, streak: 0, best_streak: 0, shields: 1, boss_wins: 0 } };
+  is((await recompute(lower)) === true, 'a day can become incomplete');
+  const down = await stateOf(A);
+  is(down.xp === 150 && down.level === 2 && down.best_streak === 2 && down.boss_wins === 1, 'XP, level, best streak and boss wins never go down', down);
+  is(down.streak === 0 && down.shields === 1, 'streak and shields are what the recompute says', down);
+  const b = await one(`select hits, won_at is not null as won from public.boss_battles where user_id = $1`, [A]);
+  is(b.hits === 4 && b.won, 'boss hits never go down, a win stays', b);
+  is((await count(`select count(*) from public.stat_snapshots where user_id = $1 and local_date = $2`, [A, D0])) === 1, 'a day without stats in the payload keeps them');
+  await expectErr('an unknown result is refused', () => db.exec(`update public.daily_scores set result = 'nope'`), /daily_scores_result_check/);
+  await as(B, async () => is((await db.query(`update public.daily_scores set total = 1 returning 1`).catch((e) => e)).message?.includes('permission denied'), 'B cannot write scores'));
+
+  // Averages: not logged is not zero.
+  await db.exec(`insert into public.daily_summaries (user_id, local_date, kcal_in, protein_g, water_ml) values ('${C}', '2026-11-02', 2000, 100, 0), ('${C}', '2026-11-03', 0, 0, 1500)`);
+  for (const view of ['weekly_summaries', 'monthly_summaries', 'yearly_summaries']) {
+    const v = await one(`select days, avg_kcal_in::int as kcal, avg_protein_g::int as protein, avg_water_ml::int as water from public.${view} where user_id = $1`, [C]);
+    is(v.days === 2 && v.kcal === 2000 && v.protein === 100 && v.water === 1500, `${view}: a day that was not logged is left out`, v);
+  }
+}
+
+// ----------------------------------------------------------------- intake_series (PRG-02)
+{
+  await as(C, async () => {
+    const meal = async (date, items) => {
+      const { id } = await one(`insert into public.meal_entries (user_id, local_date, meal_slot, source) values ('${C}', '${date}', 'lunch', 'text') returning id`);
+      await db.exec(`insert into public.meal_items (meal_entry_id, user_id, name, kcal, protein_g, carb_g, fat_g, sugar_g) select '${id}', '${C}', 'x', v.* from (values ${items}) as v`);
+    };
+    await meal('2026-11-02', '(500, 20.5, 60, 10, 5), (300, 10, 40, 5, 0)');
+    await meal('2026-11-02', '(700, 30, 80, 20, 10)');
+    await meal('2026-11-08', '(1000, 50, 100, 30, 20)');
+    await meal('2026-11-09', '(400, 15, 50, 10, 5)');
+    await db.exec(`insert into public.meal_entries (user_id, local_date, meal_slot, source) values ('${C}', '2026-11-04', 'snack', 'text')`); // no dishes
+    const series = async (bucket, from = '2026-11-01', to = '2026-11-30') =>
+      (await db.query(`select period_start::text as p, days, kcal::int as kcal, protein_g::float as protein from public.intake_series('${from}', '${to}', '${bucket}')`)).rows.map((r) => [r.p, r.days, r.kcal, r.protein].join(' '));
+    const day = await series('day');
+    is(day.join('; ') === '2026-11-02 1 1500 60.5; 2026-11-08 1 1000 50; 2026-11-09 1 400 15', 'intake_series by day: sums, days without food are left out', day);
+    const week = await series('week');
+    is(week.join('; ') === '2026-11-02 2 2500 110.5; 2026-11-09 1 400 15', 'by week: Monday to Sunday, with the number of days', week);
+    is((await series('month')).join('; ') === '2026-11-01 3 2900 125.5' && (await series('year')).join('; ') === '2026-01-01 3 2900 125.5', 'by month and year');
+    is((await series('day', '2026-11-03', '2026-11-08')).length === 1, 'both ends of the range are included');
+    await expectErr('an unknown bucket', () => series('hour'), /bucket must be/);
+    // C is a friend of A and may read the meal A shared today, but it is not what C ate.
+    const foreign = await count(`select count(*) from public.meal_entries where user_id = '${A}'`);
+    const own = await series('day', '2026-12-01', '2100-01-01');
+    is(foreign === 1 && own.length === 0, "a friend's shared meal is not counted", { foreign, own });
+  });
+  await as(null, () => expectErr('anon cannot call intake_series', () => db.exec(`select * from public.intake_series('2026-11-01', '2026-11-30')`), /permission denied/));
+}
+
+// ----------------------------------------------------------------- personal records (WRK-07)
+{
+  const [bench, squat] = (await db.query(`select id from public.exercises order by slug limit 2`)).rows.map((r) => r.id);
+  const replace = (exercises, rows) => asService(async () => (await one(`select public.replace_personal_records($1, $2::uuid[], $3::jsonb) as n`, [A, exercises, JSON.stringify(rows)])).n);
+  const rec = (exercise_id, kind, value, is_first = false) => ({ exercise_id, kind, value, set_log_id: null, achieved_at: '2026-11-10T11:00:00Z', is_first });
+  const stored = async () => (await db.query(`select e.id = $2 as bench, kind, value::float as value, is_first from public.personal_records r join public.exercises e on e.id = r.exercise_id where user_id = $1 order by 1, 2, 3`, [A, bench])).rows
+    .map((r) => `${r.bench ? 'bench' : 'squat'} ${r.kind} ${r.value}${r.is_first ? ' first' : ''}`).join('; ');
+  await db.exec(`insert into public.personal_records (user_id, exercise_id, kind, value) values ('${A}', '${bench}', 'progression_level', 3), ('${B}', '${bench}', 'max_load', 40)`);
+
+  is((await replace([bench, squat], [rec(bench, 'max_load', 60, true), rec(bench, 'max_load', 65), rec(squat, 'max_reps', 12, true)])) === 3, 'replace_personal_records returns the number of rows');
+  is((await replace([bench], [rec(bench, 'max_load', 62.5, true), rec(squat, 'max_reps', 99), rec(bench, 'progression_level', 9)])) === 1, 'only the named exercises, never a progression level');
+  is((await stored()) === 'squat max_reps 12 first; bench max_load 62.5 first; bench progression_level 3', 'old rows of the exercise are replaced, the others stay', await stored());
+  is((await replace([], [rec(bench, 'max_load', 1)])) === 0 && (await count(`select count(*) from public.personal_records where user_id = $1`, [A])) === 3, 'no exercise named: nothing happens');
+  is((await count(`select count(*) from public.personal_records where user_id = $1`, [B])) === 1, 'the records of B stay');
+  await as(A, async () => {
+    is((await count(`select count(*) from public.personal_records`)) === 3, 'A reads only own records');
+    await expectErr('A cannot replace records', () => db.exec(`select public.replace_personal_records('${A}', '{}', '[]')`), /permission denied/);
+    await expectErr('A cannot write a record', () => db.exec(`insert into public.personal_records (user_id, exercise_id, kind, value) values ('${A}', '${bench}', 'max_load', 500)`), /permission denied/);
+  });
+  await as(null, () => expectErr('anon cannot replace records', () => db.exec(`select public.replace_personal_records('${A}', '{}', '[]')`), /permission denied/));
+}
+
+// ----------------------------------------------------------------- weekly review of the daily burn (HLT-03)
+{
+  const review = (uid, date, status, proposed = null) => asService(async () => (await one(`insert into public.tdee_reviews (user_id, review_date, status, tdee_current_kcal, tdee_estimated_kcal, margin_kcal, tdee_proposed_kcal)
+    values ('${uid}', '${date}', '${status}', 2400, 2200, 120, ${proposed}) returning id`)).id);
+  const mine = await review(A, '2026-12-06', 'proposed', 2250);
+  const other = await review(B, '2026-12-06', 'proposed', 2250);
+  const plain = await review(A, '2026-11-29', 'no_change');
+  await expectErr('a second review of the same Sunday', () => review(A, '2026-12-06', 'no_change'), /tdee_reviews_one_per_day/);
+  await expectErr('a proposal without a number', () => review(A, '2026-12-13', 'proposed'), /tdee_reviews_proposal_check/);
+  await expectErr('a number without a proposal', () => review(A, '2026-12-13', 'held', 2250), /tdee_reviews_proposal_check/);
+  await expectErr('a decision without its time', () => db.exec(`update public.tdee_reviews set decision = 'accepted' where id = '${mine}'`), /tdee_reviews_decided_check/);
+
+  const decide = async (id, decision) => (await one(`select public.decide_tdee_review('${id}', '${decision}') as r`)).r;
+  await as(null, async () => {
+    await expectErr('anon cannot read reviews', () => db.exec(`select * from public.tdee_reviews`), /permission denied/);
+    await expectErr('anon cannot decide', () => decide(mine, 'accepted'), /permission denied/);
+  });
+  await as(B, async () => is((await decide(mine, 'declined')) === false, 'B cannot decide the proposal of A'));
+  await as(A, async () => {
+    is((await count(`select count(*) from public.tdee_reviews`)) === 2, 'A reads only own reviews');
+    await expectErr('A cannot write a review', () => db.exec(`insert into public.tdee_reviews (user_id, review_date, status, tdee_current_kcal) values ('${A}', '2026-12-20', 'no_change', 2400)`), /permission denied/);
+    await expectErr('A cannot change a review', () => db.exec(`update public.tdee_reviews set tdee_proposed_kcal = 4000`), /permission denied/);
+    await expectErr('A cannot delete a review', () => db.exec(`delete from public.tdee_reviews`), /permission denied/);
+    await expectErr('an unknown decision', () => decide(mine, 'maybe'), /must be accepted, declined or undo/);
+    is((await decide(plain, 'accepted')) === false, 'only a proposal can be decided');
+    is((await decide(mine, 'declined')) === true && (await decide(mine, 'accepted')) === false, 'A decides once');
+    const r = await one(`select decision, decided_at is not null as at from public.tdee_reviews where id = '${mine}'`);
+    is(r.decision === 'declined' && r.at, 'the first decision stays', r);
+    is((await count(`select count(*) from public.nutrition_targets where reason <> 'manual'`)) === 0, 'deciding changes no target');
+    const exported = (await one(`select public.export_my_data()::text as t`)).t;
+    is(exported.includes('tdee_reviews') && exported.includes('usage_events'), 'the data export includes reviews and usage events');
+  });
+  is((await one(`select decision from public.tdee_reviews where id = '${other}'`)).decision === null, 'the proposal of B stays open');
+  await expectOk('the two new notification kinds are accepted', () => db.exec(`insert into public.notifications (user_id, kind, dedupe_key) values ('${A}', 'tdee_proposed', 'review-1'), ('${A}', 'intake_check', 'review-2')`));
+  const topics = await one(`select private.notification_topic('tdee_proposed') as a, private.notification_topic('intake_check') as b`);
+  is(topics.a === 'weekly' && topics.b === 'meal', 'their topics are weekly and meal', topics);
+}
+
+// ----------------------------------------------------------------- usage events (ADM-02)
+{
+  const event = (cols, vals) => db.exec(`insert into public.usage_events (${cols}) values (${vals})`);
+  await as(A, async () => {
+    await expectOk('A records an opened screen', () => event('kind, name, app_version', `'screen', '(tabs)/workout/[sessionId]', '1.2.0+abc'`));
+    await expectOk('A records an error with its first line', () => event('kind, name, detail', `'error', 'nutrition/index', 'TypeError: x is undefined'`));
+    await expectErr('A cannot record an event for B', () => event('user_id, kind, name', `'${B}', 'screen', 'today'`), /row-level security/);
+    await expectErr('a name with a space', () => event('kind, name', `'screen', 'bún chả'`), /usage_events_name_check/);
+    await expectErr('a detail on a screen event', () => event('kind, name, detail', `'screen', 'today', 'weight 70'`), /usage_events_detail_errors_check/);
+    await expectErr('a detail that is too long', () => event('kind, name, detail', `'error', 'today', '${'x'.repeat(301)}'`), /usage_events_detail_check/);
+    await expectErr('an unknown kind', () => event('kind, name', `'click', 'today'`), /usage_events_kind_check/);
+    await expectErr('A cannot change an event', () => db.exec(`update public.usage_events set name = 'x'`), /permission denied/);
+    await expectErr('A cannot delete an event', () => db.exec(`delete from public.usage_events`), /permission denied/);
+    is((await count(`select count(*) from public.usage_events`)) === 2, 'A reads own events');
+  });
+  await as(B, async () => is((await count(`select count(*) from public.usage_events`)) === 0, 'B cannot read the events of A'));
+  await as(null, () => expectErr('anon cannot record an event', () => event('kind, name', `'screen', 'today'`), /permission denied/));
+  await db.exec(`update public.usage_events set created_at = now() - interval '181 days' where kind = 'screen'`);
+  await asService(() => db.exec(`delete from public.usage_events where created_at < now() - interval '180 days'`));
+  is((await count(`select count(*) from public.usage_events`)) === 1, 'the service role deletes old events');
+}
+
+// ----------------------------------------------------------------- notes and their reminders
+const VN = 'Asia/Ho_Chi_Minh';
+const NY = 'America/New_York';
+/** Rows written past the triggers, as if time had gone by. */
+async function backdate(sql) {
+  await db.exec('set session_replication_role = replica');
+  try { await db.exec(sql); } finally { await db.exec('set session_replication_role = origin'); }
+}
+{
+  const id = (n) => `eeeeeeee-0000-4000-8000-${String(n).padStart(12, '0')}`;
+  const clock = async (n, tz) => (await one(`select to_char(remind_at at time zone '${tz}', 'YYYY-MM-DD HH24:MI') as at from public.notes where id = '${id(n)}'`)).at;
+  const day = async (uid, plus) => (await one(`select (private.user_today('${uid}') + ${plus})::text as d`)).d;
+  const note = (n, cols, vals) => db.exec(`insert into public.notes (id, title${cols && ', '}${cols}) values ('${id(n)}', ${vals})`);
+  const state = (n) => one(`select remind_at is not null as at, reminded_at is not null as reminded, title from public.notes where id = '${id(n)}'`);
+  const queue = () => asService(async () => Number((await one('select public.queue_note_reminders() as n')).n));
+  const inbox = async (n) => (await db.query(`select user_id, params, link, dedupe_key, push_state from public.notifications where kind = 'note_reminder' and params->>'note_id' = '${id(n)}'`)).rows;
+  const due = (n, ago) => backdate(`update public.notes set remind_at = now() - interval '${ago}' where id = '${id(n)}'`);
+  const workDue = async () => (await one('select private.push_work_due() as d')).d;
+
+  await db.exec(`update public.profiles set timezone = '${VN}' where user_id = '${A}'; update public.profiles set timezone = '${NY}' where user_id = '${B}'`);
+  const [d1, d2] = [await day(A, 1), await day(A, 2)];
+  const b2 = await day(B, 2);
+
+  await as(A, async () => {
+    await expectOk('A writes a note with its own id', () => note(1, 'due_date, due_time, remind_before_min', `'  Mua sữa cho con \n', '${d2}', '08:00', 0`));
+    await note(2, 'due_date, due_time, remind_before_min', `'Họp', '${d2}', '20:30', 30`);
+    await note(3, 'due_date, due_time, remind_before_min', `'Đi khám', '${d2}', '09:15', 1440`);
+    await note(4, 'due_date, remind_before_min', `'Đóng tiền điện', '${d2}', 0`);
+    await note(5, 'due_date, remind_before_min', `'Sinh nhật mẹ', '${d2}', 1440`);
+    await note(6, 'due_date, due_time', `'Không nhắc', '${d2}', '08:00'`);
+    await note(7, '', `'Ý tưởng'`);
+    await note(8, 'due_date, remind_before_min', `'Hôm qua', '${await day(A, -1)}', 0`);
+    await expectOk('300 characters fit', () => note(9, '', `'${'đ'.repeat(300)}'`));
+    await expectErr('301 do not', () => note(10, '', `'${'đ'.repeat(301)}'`), /notes_title_check/);
+    await expectErr('a title of spaces', () => note(10, '', `' \t \n '`), /notes_title_check/);
+    await expectErr('a time without a date', () => note(10, 'due_time', `'x', '08:00'`), /notes_due_time_check/);
+    await expectErr('the hour 24', () => note(10, 'due_date, due_time', `'x', '${d2}', '24:00'`), /notes_due_time_check/);
+    await expectErr('a reminder without a date', () => note(10, 'remind_before_min', `'x', 0`), /notes_remind_before_min_check/);
+    await expectErr('a reminder of 15 minutes', () => note(10, 'due_date, remind_before_min', `'x', '${d2}', 15`), /notes_remind_before_min_check/);
+    // Postgres writes the detail of an error to its log.
+    const refused = await note(10, 'due_time', `'chuyện riêng', '08:00'`).then(() => null, (e) => [e.message, e.detail, e.where, e.internalQuery]);
+    is(refused && !JSON.stringify(refused).includes('riêng'), 'the error of a refused note does not quote it', refused);
+  });
+  is((await state(1)).title === 'Mua sữa cho con', 'the title is stored without the spaces around it', await state(1));
+  is((await clock(1, VN)) === `${d2} 08:00`, 'at the time of the note', await clock(1, VN));
+  is((await clock(2, VN)) === `${d2} 20:00`, '30 minutes before', await clock(2, VN));
+  is((await clock(3, VN)) === `${d1} 09:15`, 'one day before', await clock(3, VN));
+  is((await clock(4, VN)) === `${d2} 08:00` && (await clock(5, VN)) === `${d1} 08:00`, 'a note without a time is reminded at 08:00', [await clock(4, VN), await clock(5, VN)]);
+  is((await clock(6, VN)) === null && (await clock(7, VN)) === null && (await clock(8, VN)) === null, 'no reminder: none asked, no date, a day that is over');
+  await as(B, () => note(20, 'due_date, due_time, remind_before_min', `'Call home', '${b2}', '08:00', 10`));
+  is((await clock(20, NY)) === `${b2} 07:50`, 'New York: 10 minutes before 08:00 on its own clock', await clock(20, NY));
+  const apart = (await one(`select extract(epoch from (b.remind_at + interval '10 minutes') - (a.due_date + a.due_time) at time zone '${VN}') / 3600 - 24 * (b.due_date - a.due_date) as h from public.notes a, public.notes b where a.id = '${id(1)}' and b.id = '${id(20)}'`)).h;
+  is([11, 12].includes(Number(apart)), '08:00 in New York is 11 or 12 hours after 08:00 in Vietnam', apart);
+
+  // The moment has passed, the note has not.
+  const soon = await one(`select to_char(t, 'YYYY-MM-DD') as d, to_char(t, 'HH24:MI') as h from (select date_trunc('minute', now() at time zone '${VN}') + interval '5 minutes' as t) s`);
+  await as(A, () => note(11, 'due_date, due_time, remind_before_min', `'Sắp tới', '${soon.d}', '${soon.h}', 60`));
+  is((await clock(11, VN)) === `${soon.d} ${soon.h}`, 'a lead that has passed: at the time of the note', await clock(11, VN));
+
+  await as(A, async () => {
+    for (const col of ['remind_at', 'reminded_at', 'updated_at']) {
+      await expectErr(`A cannot insert ${col}`, () => note(10, col, `'x', now()`), /permission denied/);
+      await expectErr(`A cannot update ${col}`, () => db.exec(`update public.notes set ${col} = now()`), /permission denied/);
+    }
+    await expectErr('A cannot write a note for B', () => note(10, 'user_id', `'x', '${B}'`), /permission denied/);
+    await expectErr('A cannot give a note to B', () => db.exec(`update public.notes set user_id = '${B}'`), /permission denied/);
+    await expectErr('A cannot change an id', () => db.exec(`update public.notes set id = gen_random_uuid()`), /permission denied/);
+    await expectErr('A cannot run the queue', () => db.exec('select public.queue_note_reminders()'), /permission denied/);
+    is((await count('select count(*) from public.notes')) === 10, 'A reads own notes');
+    await db.exec(`insert into public.notes (id, title) values ('${id(1)}', 'Lần gửi lại') on conflict (id) do nothing`);
+    await db.exec(`delete from public.notes where id = '${id(7)}'`);
+    await expectOk('undo puts a deleted note back', () => note(7, 'created_at', `'Ý tưởng', now() - interval '3 days'`));
+  });
+  is((await state(1)).title === 'Mua sữa cho con', 'sending a note twice changes nothing', await state(1));
+  await as(B, async () => {
+    is((await count('select count(*) from public.notes')) === 1, 'B reads only own notes');
+    const changed = (await db.query(`update public.notes set title = 'x' where id = '${id(1)}' returning id`)).rows.length;
+    const gone = (await db.query(`delete from public.notes where id = '${id(1)}' returning id`)).rows.length;
+    is(changed === 0 && gone === 0, 'B cannot change or delete a note of A');
+  });
+  await as(null, async () => {
+    await expectErr('anon cannot read notes', () => db.query('select * from public.notes'), /permission denied/);
+    await expectErr('anon cannot write notes', () => note(10, '', `'x'`), /permission denied/);
+    await expectErr('anon cannot run the queue', () => db.exec('select public.queue_note_reminders()'), /permission denied/);
+  });
+
+  // The queue. A has a phone.
+  await as(A, () => db.exec(`select public.register_push_subscription('https://web.push.apple.com/Notes', '${'B' + 'a'.repeat(86)}', '${'b'.repeat(22)}', 'https://aurafit-cxp.pages.dev', 'ios', 'notes')`));
+  await db.exec(`update public.notifications set push_state = 'skipped' where push_state = 'pending'; delete from public.scheduled_pushes`);
+  is((await workDue()) === false && (await queue()) === 0, 'nothing is due: no work, nothing queued');
+  await due(1, '1 minute');
+  is((await workDue()) === true, 'a due note wakes send-push up');
+  is((await queue()) === 1, 'the due note is queued');
+  const [first] = await inbox(1);
+  is(first?.user_id === A && first.link === '/notes' && first.push_state === 'pending' && /^note:[0-9a-f-]{36}:[0-9]{10}$/.test(first.dedupe_key), 'its notification goes to A and to the phone', first);
+  is(JSON.stringify(Object.entries(first.params).sort()) === JSON.stringify(Object.entries({ note_id: id(1), title: 'Mua sữa cho con', time: '08:00', date: d2, today: false }).sort()), 'with the title, time and date of the note', first.params);
+  is((await workDue()) === true, 'the pending push is work');
+  await db.exec(`update public.notifications set push_state = 'sent' where push_state = 'pending'`);
+  is((await queue()) === 0 && (await workDue()) === false && (await inbox(1)).length === 1, 'the next run finds nothing');
+  await as(A, () => db.exec(`update public.notes set title = 'Mua 2 hộp sữa', due_date = '${d2}', due_time = '08:00', remind_before_min = 0 where id = '${id(1)}'; update public.notes set done_at = now() where id = '${id(1)}'; update public.notes set done_at = null where id = '${id(1)}'`));
+  is((await state(1)).reminded && (await queue()) === 0, 'another title, a tick and taking it back do not remind again', await state(1));
+  await as(A, () => db.exec(`update public.notes set due_time = '09:00' where id = '${id(1)}'`));
+  is(!(await state(1)).reminded && (await clock(1, VN)) === `${d2} 09:00`, 'another time does', await state(1));
+  await due(1, '2 minutes');
+  is((await queue()) === 1 && (await inbox(1)).length === 2, 'and gives its own notification');
+
+  await db.exec(`update public.notifications set push_state = 'sent' where push_state = 'pending'`);
+  await due(2, '1 minute');
+  await as(A, () => db.exec(`update public.notes set done_at = now() where id = '${id(2)}'`));
+  is((await workDue()) === false && (await queue()) === 0 && (await inbox(2)).length === 0, 'a note that is done is not reminded');
+  await backdate(`update public.notes set due_date = '${await day(A, -1)}' where id = '${id(2)}'`);
+  await as(A, () => db.exec(`update public.notes set done_at = null where id = '${id(2)}'`));
+  is(!(await state(2)).at && (await queue()) === 0, 'reopened after its time: no late reminder', await state(2));
+
+  await due(3, '3 hours 1 minute');
+  await due(4, '2 hours 59 minutes');
+  is((await queue()) === 1 && (await inbox(3)).length === 0 && (await inbox(4)).length === 1, 'more than 3 hours late is dropped, less is sent');
+  is((await state(3)).reminded, 'the dropped one is done with', await state(3));
+  is((await inbox(4))[0].params.time === null, 'a note without a time has no time in its notification');
+
+  await as(A, () => expectOk('A switches note reminders off', () => db.exec(`insert into public.notification_preferences (user_id, muted_topics) values ('${A}', '{notes}') on conflict (user_id) do update set muted_topics = excluded.muted_topics`)));
+  await due(5, '1 minute');
+  is((await queue()) === 0 && (await inbox(5)).length === 0 && (await state(5)).reminded, 'switched off: marked, no notification');
+  await as(A, () => expectOk('A keeps them in the inbox only', () => db.exec(`update public.notification_preferences set muted_topics = '{}', push_muted_topics = '{notes}' where user_id = '${A}'`)));
+  await backdate(`update public.notes set remind_at = now() - interval '1 minute', due_date = private.user_today('${A}'), title = repeat('đ', 300) where id = '${id(9)}'`);
+  is((await queue()) === 1, 'inbox only: still queued');
+  const [long] = await inbox(9);
+  is(long.push_state === 'skipped' && [...long.params.title].length === 120 && long.params.today === true, 'but not pushed; a long title is cut at 120', long);
+  await db.exec(`update public.notification_preferences set push_muted_topics = '{}' where user_id = '${A}'`);
+  await backdate(`update public.notes set remind_at = now() - interval '10 minutes', due_date = private.user_today('${A}') - 1, due_time = '23:55' where id = '${id(6)}'`);
+  await queue();
+  is((await inbox(6))[0]?.params.today === true, 'a note of late yesterday is not announced for tomorrow', await inbox(6));
+
+  // Another time zone.
+  await as(A, () => note(12, 'due_date, due_time, remind_before_min', `'Gọi về nhà', '${d2}', '07:00', 10`));
+  await as(A, () => db.exec(`update public.profiles set timezone = 'Asia/Tokyo' where user_id = '${A}'`));
+  is((await clock(12, 'Asia/Tokyo')) === `${d2} 06:50`, 'the reminder follows the clock of the new time zone', await clock(12, 'Asia/Tokyo'));
+  is((await state(5)).reminded && (await state(3)).reminded, 'reminders that are over stay over');
+  await db.exec(`update public.profiles set timezone = '${VN}' where user_id = '${A}'; update public.profiles set timezone = '${VN}' where user_id = '${B}'`);
+  is((await clock(12, VN)) === `${d2} 06:50` && (await clock(20, VN)) === `${b2} 07:50`, 'and back');
+
+  const kinds = await one(`select private.notification_topic('note_reminder') as a, private.notification_topic('weekly_meeting') as b`);
+  is(kinds.a === 'notes' && kinds.b === 'weekly', 'topics of the two new kinds', kinds);
+  await expectOk('the kind weekly_meeting is accepted', () => db.exec(`insert into public.notifications (user_id, kind, link, dedupe_key) values ('${A}', 'weekly_meeting', '/plan/meeting', 'weekly_meeting:2026-12-21')`));
+  await as(A, () => expectErr('the app cannot create a note reminder itself', () => db.exec(`insert into public.notifications (user_id, kind, dedupe_key) values ('${A}', 'note_reminder', 'x')`), /row-level security/));
+}
+
+// ----------------------------------------------------------------- weekly tasks, meetings, day marks, feeling
+{
+  const MON = '2026-12-21';
+  const TASKS = '[{"code": "protein_days", "target": 5}, {"code": "bedtime", "target": 5, "atMin": 1395}]';
+  const FACTS = '{"loggedDays": 6}';
+  const plan = (tasks = TASKS, week = MON, source = 'edit') => db.exec(`insert into public.weekly_plans (week_start, tasks, source) values ('${week}', '${tasks}', '${source}')`);
+  const meeting = (more = {}) => {
+    const row = { week_start: MON, choice: 'keep', facts: FACTS, ...more };
+    return db.exec(`insert into public.weekly_meetings (${Object.keys(row).join(', ')}) values (${Object.values(row).map((v) => (v === null ? 'null' : `'${v}'`)).join(', ')})`);
+  };
+  const mark = (value = 'skip', date = MON) => db.exec(`insert into public.intake_day_marks (local_date, mark) values ('${date}', '${value}')`);
+  const TABLES = ['weekly_plans', 'weekly_meetings', 'intake_day_marks'];
+
+  await as(A, async () => {
+    await expectOk('A saves the tasks of a week', () => plan());
+    await expectOk('and changes them (upsert)', () => db.exec(`insert into public.weekly_plans (user_id, week_start, tasks, source) values ('${A}', '${MON}', '[{"code": "walk_20", "target": 4}]', 'meeting') on conflict (user_id, week_start) do update set user_id = excluded.user_id, week_start = excluded.week_start, tasks = excluded.tasks, source = excluded.source`));
+    await expectErr('a week that starts on a Tuesday', () => plan(TASKS, '2026-12-22'), /weekly_plans_monday_check/);
+    await expectErr('no task', () => plan('[]', '2026-12-28'), /weekly_plans_tasks_check/);
+    await expectErr('five tasks', () => plan(JSON.stringify(Array(5).fill({ code: 'x', target: 1 })), '2026-12-28'), /weekly_plans_tasks_check/);
+    await expectErr('tasks that are no list', () => plan('{"code": "x"}', '2026-12-28'), /weekly_plans_tasks_check/);
+    await expectErr('tasks that are too long', () => plan(JSON.stringify([{ code: 'x'.repeat(1000) }]), '2026-12-28'), /weekly_plans_tasks_check/);
+    await expectErr('an unknown source', () => plan(TASKS, '2026-12-28', 'server'), /weekly_plans_source_check/);
+
+    await expectOk('A finishes a meeting', () => meeting({ finding: 'sleep_kcal', finding_answer: 'yes' }));
+    await expectOk('and does it again (upsert)', () => db.exec(`insert into public.weekly_meetings (user_id, week_start, choice) values ('${A}', '${MON}', 'lighter') on conflict (user_id, week_start) do update set user_id = excluded.user_id, week_start = excluded.week_start, choice = excluded.choice`));
+    await expectOk('a meeting without a finding', () => meeting({ week_start: '2026-12-14', choice: 'thin', finding: null, finding_answer: null }));
+    await expectErr('a meeting on a Sunday', () => meeting({ week_start: '2026-12-20' }), /weekly_meetings_monday_check/);
+    await expectErr('an unknown choice', () => meeting({ week_start: '2026-12-28', choice: 'quit' }), /weekly_meetings_choice_check/);
+    await expectErr('an unknown finding', () => meeting({ week_start: '2026-12-28', finding: 'moon' }), /weekly_meetings_finding_check/);
+    await expectErr('an unknown answer', () => meeting({ week_start: '2026-12-28', finding_answer: 'maybe' }), /weekly_meetings_finding_answer_check/);
+    await expectErr('facts that are no object', () => meeting({ week_start: '2026-12-28', facts: '[]' }), /weekly_meetings_facts_check/);
+    await expectErr('facts over 4 KB', () => meeting({ week_start: '2026-12-28', facts: JSON.stringify({ x: 'y'.repeat(4096) }) }), /weekly_meetings_facts_check/);
+
+    await expectOk('A leaves a day out', () => mark());
+    await expectOk('and changes the mark (upsert)', () => db.exec(`insert into public.intake_day_marks (user_id, local_date, mark) values ('${A}', '${MON}', 'complete') on conflict (user_id, local_date) do update set user_id = excluded.user_id, local_date = excluded.local_date, mark = excluded.mark`));
+    await expectErr('an unknown mark', () => mark('half', '2026-12-22'), /intake_day_marks_mark_check/);
+    await expectOk('A marks another day and takes it off', () => db.exec(`insert into public.intake_day_marks (local_date, mark) values ('2026-12-23', 'skip'); delete from public.intake_day_marks where local_date = '2026-12-23'`));
+
+    for (const t of TABLES.slice(0, 2)) await expectErr(`A cannot delete from ${t}`, () => db.exec(`delete from public.${t}`), /permission denied/);
+    for (const [t, cols, vals] of [['weekly_plans', 'week_start, tasks, source', `'${MON}', '${TASKS}', 'edit'`], ['weekly_meetings', 'week_start, choice', `'${MON}', 'keep'`], ['intake_day_marks', 'local_date, mark', `'${MON}', 'skip'`]]) {
+      await expectErr(`A cannot write ${t} for B`, () => db.exec(`insert into public.${t} (user_id, ${cols}) values ('${B}', ${vals})`), /row-level security/);
+      await expectErr(`A cannot give ${t} to B`, () => db.exec(`update public.${t} set user_id = '${B}'`), /row-level security/);
+    }
+
+    const exported = (await one('select public.export_my_data() as e')).e;
+    is(['notes', ...TABLES].every((t) => exported[t]?.length > 0), 'the data export includes the four tables', Object.keys(exported));
+  });
+  await as(B, async () => {
+    for (const t of TABLES) {
+      const seen = await count(`select count(*) from public.${t}`);
+      const changed = (await db.query(`update public.${t} set user_id = user_id returning 1`)).rows.length;
+      is(seen === 0 && changed === 0, `B cannot read or change ${t} of A`);
+    }
+    is((await db.query('delete from public.intake_day_marks returning 1')).rows.length === 0, 'B cannot delete a mark of A');
+  });
+  await as(null, async () => {
+    for (const t of TABLES) await expectErr(`anon cannot read ${t}`, () => db.query(`select * from public.${t}`), /permission denied/);
+  });
+  is((await count(`select count(*) from public.weekly_plans where source = 'meeting' and updated_at >= created_at`)) === 1, 'one row per user and week');
+
+  await as(A, async () => {
+    const feel = (value, unit = 'score') => db.exec(`insert into public.health_samples (user_id, type, value, unit, start_at) values ('${A}', 'feeling', ${value}, '${unit}', now())`);
+    await expectOk('A saves how the morning feels', async () => { await feel(1); await feel(5); });
+    for (const v of [0, 6, 3.5]) await expectErr(`a feeling of ${v}`, () => feel(v), /health_samples_feeling_range_check/);
+    await expectErr('a feeling in kg', () => feel(3, 'kg'), /health_samples_type_unit_check/);
+    await expectOk('the older types still fit', () => db.exec(`insert into public.health_samples (user_id, type, value, unit, start_at) values ('${A}', 'mood', 4, 'score', now()), ('${A}', 'waist', 80, 'cm', now())`));
+  });
+
+  const reviewId = (await asService(() => one(`insert into public.tdee_reviews (user_id, review_date, status, tdee_current_kcal, tdee_proposed_kcal) values ('${A}', '2026-12-27', 'proposed', 2400, 2250) returning id`))).id;
+  const decide = async (decision) => (await one(`select public.decide_tdee_review('${reviewId}', '${decision}') as r`)).r;
+  const open = async () => (await one(`select decision is null and decided_at is null as o from public.tdee_reviews where id = '${reviewId}'`)).o;
+  await as(A, async () => {
+    is((await decide('undo')) === false, 'nothing to undo yet');
+    is((await decide('accepted')) === true && (await decide('undo')) === true && (await open()), 'an answer can be taken back');
+    is((await decide('declined')) === true, 'and given again');
+  });
+  await as(B, async () => is((await decide('undo')) === false, 'B cannot undo for A'));
+  await db.exec(`update public.tdee_reviews set decided_at = now() - interval '23 hours 59 minutes' where id = '${reviewId}'`);
+  await as(A, async () => is((await decide('undo')) === true && (await decide('declined')) === true, 'undo just before 24 hours'));
+  await db.exec(`update public.tdee_reviews set decided_at = now() - interval '24 hours 1 minute' where id = '${reviewId}'`);
+  await as(A, async () => is((await decide('undo')) === false && !(await open()), 'not after 24 hours'));
+
+  // Account deletion takes everything along.
+  await as(C, async () => { await db.exec(`insert into public.notes (title) values ('của C')`); await plan(); await meeting(); await mark(); });
+  await db.exec(`delete from auth.users where id = '${C}'`);
+  const left = await count(`select (select count(*) from public.notes where user_id = '${C}') + (select count(*) from public.weekly_plans where user_id = '${C}') + (select count(*) from public.weekly_meetings where user_id = '${C}') + (select count(*) from public.intake_day_marks where user_id = '${C}')`);
+  is(left === 0, 'deleting the account deletes the four tables of C', left);
+
+  for (const f of ['20261229110000_notes.sql', '20261229110100_weekly_rhythm.sql']) {
+    await expectOk(`re-run ${f} with rows of the new kinds`, () => db.exec(readFileSync(join(supabaseDir, 'migrations', f), 'utf8')));
+  }
+  // 20261229100200, run again below, only knows the older kinds.
+  await db.exec(`delete from public.notifications where kind in ('note_reminder', 'weekly_meeting')`);
+}
+
+// ----------------------------------------------------------------- the migrations of 2026-12-29 again, now with rows
+for (const f of readdirSync(join(supabaseDir, 'migrations')).filter((x) => x.startsWith('20261229')).sort()) {
+  await expectOk(`re-run ${f}`, () => db.exec(readFileSync(join(supabaseDir, 'migrations', f), 'utf8')));
+}
+
 // ----------------------------------------------------------------- types
 if (typesOut) {
   const { generateTypes } = await import('./gen-types.mjs');

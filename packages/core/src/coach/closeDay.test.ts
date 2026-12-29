@@ -2,7 +2,7 @@ import { closeDay, createInitialCoachState, isCelebration, type CloseDayInput, t
 import type { DayScoreData } from './dailyScore';
 import { addDays } from './localDate';
 import { sumLedger } from './shields';
-import { perfectDay } from './testData';
+import { emptyDay, failedDay, perfectDay } from './testData';
 import type { ShieldLedgerEntry, Strictness } from './types';
 
 const standard = { strictness: 'standard' as Strictness, freeDaysPerWeek: 1 };
@@ -28,7 +28,7 @@ describe('M4 scenario – one week of sample data (standard strictness)', () => 
     { data: gym }, // Mon 100 ⭐
     { data: { ...rest, water: { ml: 1500, targetMl: 2500 }, nutrition: { ...rest.nutrition!, proteinG: 100 } } }, // Tue 89 ✅
     { data: gym }, // Wed 100 ⭐
-    { data: { ...rest, nutrition: null, sleep: { ...rest.sleep!, sleepMin: 300 }, water: { ml: 1000, targetMl: 2500 }, tasks: { scheduled: 2, completed: 0 } } }, // Thu 40 ⚠️
+    { data: { ...rest, nutrition: failedDay().nutrition, sleep: { ...rest.sleep!, sleepMin: 300 }, water: { ml: 1000, targetMl: 2500 }, tasks: { scheduled: 2, completed: 0 } } }, // Thu 40 ⚠️
     { data: gym }, // Fri 100 ⭐
     {
       data: { ...rest, nutrition: { ...rest.nutrition!, kcalIn: 3200, sugarG: 40 }, water: { ml: 2000, targetMl: 2500 }, tasks: { scheduled: 2, completed: 1 } },
@@ -124,7 +124,29 @@ describe('closeDay edge cases', () => {
     score,
     ...extra,
   });
-  const failDay: DayScoreData = { ...perfectDay(), nutrition: null, sleep: null };
+  const failDay = failedDay();
+
+  it('a day without food closes without a score: the streak waits and no shield is spent', () => {
+    const s = closeDay(fresh(), input(start)).state;
+    const r = closeDay(s, input('2026-11-10', emptyDay()));
+    expect(r.score).toMatchObject({ result: 'incomplete', total: 0, penaltyPts: 0 });
+    expect(r.record).toMatchObject({ result: 'incomplete', shieldUsed: false });
+    expect(r.record.missing).toEqual(expect.arrayContaining(['nutrition', 'sleep', 'water']));
+    expect(r.streakOutcome).toBe('pending');
+    expect(r.state).toMatchObject({ streak: 1, shields: 1, xp: s.xp, lastStreakLostDate: null });
+    expect(r.events).toContainEqual({ type: 'streak_pending', streak: 1 });
+    // No free hit on the sugar boss either: nothing eaten is not "under the sugar limit".
+    expect(r.state.boss!.hits).toBe(s.boss!.hits);
+  });
+
+  it('asks about two light days only when food was logged on both', () => {
+    const light = { ...perfectDay(), nutrition: { ...perfectDay().nutrition!, kcalIn: 600, kcalFloor: 1500 } };
+    const first = closeDay(fresh(), input(start, light)).state;
+    expect(types(closeDay(first, input('2026-11-10', light)).events)).toContain('below_floor_two_days');
+    expect(types(closeDay(first, input('2026-11-10', emptyDay())).events)).not.toContain('below_floor_two_days');
+    const gap = closeDay(first, input('2026-11-10', emptyDay())).state;
+    expect(types(closeDay(gap, input('2026-11-11', light)).events)).not.toContain('below_floor_two_days');
+  });
 
   it('refuses to close the same day twice', () => {
     const r = closeDay(fresh(), input(start));

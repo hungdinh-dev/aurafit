@@ -1,4 +1,15 @@
-import { NOTIFICATION_KINDS, REMINDER_KINDS, TIMER_PUSH_KINDS, isNotificationKind, isReminderKind, isTimerPushKind, topicOf, NOTIFICATION_TOPICS } from './kinds';
+import {
+  EXACT_TIME_KINDS,
+  NOTIFICATION_KINDS,
+  NOTIFICATION_TOPICS,
+  REMINDER_KINDS,
+  TIMER_PUSH_KINDS,
+  isExactTimeKind,
+  isNotificationKind,
+  isReminderKind,
+  isTimerPushKind,
+  topicOf,
+} from './kinds';
 import { declarativePush, digestPushText, pushLocale, pushText, testPushText, timerPushText } from './pushText';
 
 describe('kinds', () => {
@@ -12,6 +23,21 @@ describe('kinds', () => {
     expect(isReminderKind('level_up')).toBe(false);
     expect(TIMER_PUSH_KINDS.every(isTimerPushKind)).toBe(true);
     expect(isTimerPushKind('meal_reminder')).toBe(false);
+  });
+  it('gives notes their own switch and puts the weekly meeting with the weekly ones', () => {
+    expect(NOTIFICATION_TOPICS).toEqual(['meal', 'water', 'weigh', 'workout', 'notes', 'achievements', 'boss', 'weekly', 'friends']);
+    expect(topicOf('note_reminder')).toBe('notes');
+    expect(topicOf('weekly_meeting')).toBe('weekly');
+    expect(isNotificationKind('note_reminder')).toBe(true);
+    expect(isNotificationKind('weekly_meeting')).toBe(true);
+  });
+  it('treats only the reminder of a note as a time the user set', () => {
+    expect(EXACT_TIME_KINDS).toEqual(['note_reminder']);
+    expect(NOTIFICATION_KINDS.filter(isExactTimeKind)).toEqual(['note_reminder']);
+    expect(isExactTimeKind('rest_done')).toBe(false);
+    // The app may not write it, and it does not count as one of the day's reminders.
+    expect(isReminderKind('note_reminder')).toBe(false);
+    expect(REMINDER_KINDS).toEqual(['meal_reminder', 'water_reminder', 'weigh_reminder', 'workout_reminder']);
   });
 });
 
@@ -32,8 +58,10 @@ describe('pushText', () => {
   it('never puts health numbers on the lock screen', () => {
     const water = pushText('water_reminder', { ml: 1250, targetMl: 2600 }, { locale: 'vi', hideScores: false });
     expect(`${water.title} ${water.body}`).not.toMatch(/1250|2600|1,25|2,6/);
-    const target = pushText('target_adjusted', { kcal: 1850, from: '2026-12-21' }, { locale: 'en', hideScores: false });
-    expect(`${target.title} ${target.body}`).not.toMatch(/1850|1,850/);
+    for (const kind of ['target_adjusted', 'tdee_proposed', 'intake_check'] as const) {
+      const target = pushText(kind, { kcal: 1850, tdeeTo: 1850, from: '2026-12-21' }, { locale: 'en', hideScores: false });
+      expect(`${target.title} ${target.body}`).not.toMatch(/1850|1,850/);
+    }
   });
 
   it('shows streak and level unless scores are hidden', () => {
@@ -67,6 +95,70 @@ describe('pushText', () => {
     expect(pushText('weigh_reminder', { days: 1 }, { locale: 'en', hideScores: false }).body).toMatch(/^1 day without/);
     expect(pushText('weigh_reminder', { days: 4 }, { locale: 'en', hideScores: false }).body).toMatch(/^4 days without/);
     expect(pushText('boss_spawned', { hits: 5 }, { locale: 'vi', hideScores: false }).body).toMatch(/^Cần 5 đòn/);
+  });
+});
+
+describe('note_reminder', () => {
+  const text = (params: Record<string, unknown>, locale: 'vi' | 'en' = 'vi') => pushText('note_reminder', params, { locale, hideScores: false });
+  const date = '2026-12-30';
+
+  it('shows the note and its time', () => {
+    expect(text({ title: 'Đi chợ mua trứng', time: '08:00', date, today: true })).toEqual({ title: 'Đi chợ mua trứng', body: 'Lúc 08:00' });
+    expect(text({ title: 'Đi chợ mua trứng', time: '08:00', date, today: false }).body).toBe('Ngày mai lúc 08:00');
+    expect(text({ title: 'Đóng tiền nhà', time: null, date, today: true }).body).toBe('Việc của hôm nay');
+    expect(text({ title: 'Đóng tiền nhà', time: null, date, today: false }).body).toBe('Việc của ngày mai');
+  });
+
+  it('says the same in English', () => {
+    expect(text({ title: 'Buy eggs', time: '08:00', date, today: true }, 'en')).toEqual({ title: 'Buy eggs', body: 'At 08:00' });
+    expect(text({ title: 'Buy eggs', time: '08:00', date, today: false }, 'en').body).toBe('Tomorrow at 08:00');
+    expect(text({ title: 'Pay the rent', time: null, date, today: true }, 'en').body).toBe('Your note for today');
+    expect(text({ title: 'Pay the rent', time: null, date, today: false }, 'en').body).toBe('Your note for tomorrow');
+  });
+
+  it('has a title when the note has none', () => {
+    for (const title of [undefined, null, '', ' \n ', 42]) {
+      expect(text({ title, time: '25:00', today: true })).toEqual({ title: 'Bạn có một việc cần nhớ', body: 'Việc của hôm nay' });
+      expect(text({ title, today: true }, 'en').title).toBe('You have something to remember');
+    }
+  });
+
+  it('keeps the note on one line without control characters', () => {
+    expect(text({ title: 'Gọi\nmẹ\u0007\t lúc\u0085 về' }).title).toBe('Gọi mẹ lúc về');
+    // Direction marks could turn the text of the lock screen around; the joiner of an emoji stays.
+    expect(text({ title: '\u202eGọi mẹ\u2069' }).title).toBe('Gọi mẹ');
+    expect(text({ title: '👨\u200d👩\u200d👧 đón con' }).title).toBe('👨\u200d👩\u200d👧 đón con');
+  });
+
+  it('cuts a long note at a word, 80 characters at most', () => {
+    const exact = `${'mua '.repeat(19)}sữa.`;
+    expect(exact).toHaveLength(80);
+    expect(text({ title: exact }).title).toBe(exact);
+    const long = text({ title: 'mua trứng '.repeat(12) }).title;
+    expect(long).toBe(`${'mua trứng '.repeat(7)}mua trứng…`);
+    expect(long.length).toBeLessThanOrEqual(80);
+    expect(text({ title: `Mua sữa, ${'trứng, '.repeat(20)}` }).title).toMatch(/trứng…$/);
+    // One word longer than the limit is cut inside, never through an emoji.
+    expect(text({ title: 'a'.repeat(120) }).title).toBe(`${'a'.repeat(79)}…`);
+    expect(text({ title: '🥚'.repeat(60) }).title).toBe(`${'🥚'.repeat(39)}…`);
+  });
+
+  it('reads a missing day as today', () => {
+    expect(text({ title: 'Họp', time: '09:30' }).body).toBe('Lúc 09:30');
+  });
+});
+
+describe('weekly_meeting', () => {
+  it('invites without a number from the week', () => {
+    const params = { week_start: '2026-12-21', kcal: 1850 };
+    expect(pushText('weekly_meeting', params, { locale: 'vi', hideScores: false })).toEqual({
+      title: 'Buổi hẹn tuần đã sẵn sàng',
+      body: 'Khoảng 2 phút: xem tuần này khá hơn ở đâu và chọn việc cho tuần tới.',
+    });
+    expect(pushText('weekly_meeting', params, { locale: 'en', hideScores: false })).toEqual({
+      title: 'Your weekly review is ready',
+      body: 'About 2 minutes: see what got better this week and pick what to do next week.',
+    });
   });
 });
 

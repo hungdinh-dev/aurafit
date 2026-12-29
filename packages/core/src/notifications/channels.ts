@@ -4,7 +4,7 @@
  *   push_muted_topics  – the type stays in the inbox but is not pushed to the device.
  * The two timer pushes (WRK-22 rest, TSK-02 focus) never reach the inbox, so they are only on or
  * off: `rest_timer` / `focus_timer` in push_muted_topics.
- * Must match the checks in supabase/migrations/20261219100000_notification_channels.sql.
+ * Must match the checks in supabase/migrations/20261229110000_notes.sql (the last one to restate them).
  */
 import { NOTIFICATION_TOPICS, type NotificationTopic, type TimerPushKind } from './kinds';
 

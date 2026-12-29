@@ -8,3 +8,4 @@ export * as coach from './coach';
 export * as workout from './workout';
 export * as time from './time';
 export * as notifications from './notifications';
+export * as notes from './notes';

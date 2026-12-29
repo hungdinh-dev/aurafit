@@ -8,20 +8,24 @@
  * Rest mode (COA-09, `input.restMode`): the day is still scored and stored, but it is "held":
  * no free-day request, no shield spent, streak / Aura / boss / quests / XP / badges unchanged,
  * and the record is flagged so later stats and perfect weeks skip it.
+ *
+ * A day without food closes as `incomplete`: no score, and the streak waits (`streak_pending`).
+ * Days closed before are scored again every night by `recomputeDays`, run before this function.
  */
 import { applyBossDay, bossHp, spawnWeeklyBoss, type BossBattle, type BossCode, type BossWeekPlan } from './boss';
 import { evaluateBadges } from './badges';
-import { computeDailyScore, type DailyScoreResult, type DayScoreData } from './dailyScore';
+import { computeDailyScore, isPassing, type DailyScoreResult, type DayScoreData } from './dailyScore';
 import { freeDayAllowance, quotaUsedThisWeek, resolveFreeDay, type FreeDayRequest } from './freeDay';
 import { addDays, diffDays, isoWeekday, monthKey, weekStart } from './localDate';
 import { deriveMood } from './mood';
 import { evaluateQuests, type Quest, type QuestCode, type QuestFacts } from './quests';
+import { belowFloorTwoDays } from './records';
 import { rulesFor } from './rules';
 import { addFragments, consumeShield, grantShields, STARTER_SHIELDS, type ShieldWallet } from './shields';
 import { auraScore, auraTierFor, compareTiers, computeHardStats } from './stats';
-import { applyDayToStreak } from './streak';
+import { applyDayToStreak, type StreakOutcome } from './streak';
 import { dailyXp, levelForXp } from './xp';
-import type { AuraTier, DayRecord, HardStats, Mood, ShieldLedgerEntry, Strictness } from './types';
+import type { AuraTier, DayRecord, HardStats, Mood, ScoreCriteria, ShieldLedgerEntry, Strictness } from './types';
 
 /** Days kept in `history` (30-day stats + previous week for boss / perfect week). */
 export const HISTORY_DAYS = 37;
@@ -103,6 +107,12 @@ export type CoachEvent =
   | { type: 'streak_extended'; streak: number }
   | { type: 'streak_protected'; streak: number }
   | { type: 'streak_held'; streak: number }
+  /** No food logged: the streak waits until the day is logged late or `BACKFILL_DAYS` have passed. */
+  | { type: 'streak_pending'; streak: number }
+  /** `recomputeDays`: a day logged late now passes (or was a rest day), so the streak is back. */
+  | { type: 'streak_restored'; streak: number; localDate: string }
+  /** `recomputeDays`: the shield spent on a day that now passes came back. */
+  | { type: 'shield_refunded'; localDate: string }
   | { type: 'rest_mode_day' }
   | { type: 'streak_lost'; previousStreak: number }
   | { type: 'streak_milestone'; streak: number }
@@ -142,11 +152,35 @@ export interface CloseDayResult {
   state: CoachState;
   score: DailyScoreResult;
   record: DayRecord;
+  /** What the day did to the streak (stored: `recomputeDays` needs it the next nights). */
+  streakOutcome: StreakOutcome;
   stats: HardStats;
   xpGained: number;
   questResults: { quest: Quest; completed: boolean; xp: number }[];
   ledger: ShieldLedgerEntry[];
   events: CoachEvent[];
+}
+
+/** Quest facts that follow from the scored criteria, plus the extra ones only the caller knows. */
+export function questFactsOf(c: ScoreCriteria, bedtimeMin: number | null, extra: QuestFacts = {}): QuestFacts {
+  return {
+    loggedFullDay: c.loggedFullDay,
+    kcalInRange: c.kcalInRange,
+    proteinMet: c.proteinMet,
+    waterMet: c.waterMet,
+    wakeOnTime: c.wakeOnTime,
+    bedtimeMin,
+    workoutCompleted: c.workoutsScheduled > 0 && c.workoutsCompleted >= c.workoutsScheduled,
+    weighed: c.weighed === true,
+    tasksCompleted: c.tasksCompleted,
+    tasksScheduled: c.tasksScheduled,
+    ...extra,
+  };
+}
+
+/** All seven days of a week passed, none of them in rest mode. */
+export function isPerfectWeek(week: readonly DayRecord[]): boolean {
+  return week.length === 7 && week.every((r) => isPassing(r.result) && !r.restMode);
 }
 
 export function closeDay(prev: CoachState, input: CloseDayInput): CloseDayResult {
@@ -221,6 +255,8 @@ export function closeDay(prev: CoachState, input: CloseDayInput): CloseDayResult
     events.push({ type: 'shield_used', purpose: 'protect_streak' }, { type: 'streak_protected', streak: st.streak });
   } else if (st.outcome === 'held') {
     events.push({ type: 'streak_held', streak: st.streak });
+  } else if (st.outcome === 'pending') {
+    events.push({ type: 'streak_pending', streak: st.streak });
   } else if (st.outcome === 'extended') {
     events.push({ type: 'streak_extended', streak: st.streak });
   } else if (st.outcome === 'lost') {
@@ -250,6 +286,7 @@ export function closeDay(prev: CoachState, input: CloseDayInput): CloseDayResult
     freeDay: free.kind,
     shieldUsed: st.shieldUsed,
     criteria: score.criteria,
+    missing: score.missing,
     strengthTrendPct: input.strengthTrendPct ?? null,
     bodyProgressScore: input.bodyProgressScore ?? null,
     ...(rest ? { restMode: true } : {}),
@@ -257,20 +294,10 @@ export function closeDay(prev: CoachState, input: CloseDayInput): CloseDayResult
   const history = [...prev.history, record].filter((r) => diffDays(r.localDate, date) < HISTORY_DAYS);
 
   // 8. Quests (rest mode: not evaluated – neither completed nor missed).
-  const questResults = evaluateQuests(rest ? [] : (input.quests ?? []), {
-    loggedFullDay: score.criteria.loggedFullDay,
-    kcalInRange: score.criteria.kcalInRange,
-    proteinMet: score.criteria.proteinMet,
-    waterMet: score.criteria.waterMet,
-    wakeOnTime: score.criteria.wakeOnTime,
-    bedtimeMin: input.score.sleep?.bedtimeMin ?? null,
-    workoutCompleted:
-      score.criteria.workoutsScheduled > 0 && score.criteria.workoutsCompleted >= score.criteria.workoutsScheduled,
-    weighed: score.criteria.weighed === true,
-    tasksCompleted: score.criteria.tasksCompleted,
-    tasksScheduled: score.criteria.tasksScheduled,
-    ...input.questFacts,
-  });
+  const questResults = evaluateQuests(
+    rest ? [] : (input.quests ?? []),
+    questFactsOf(score.criteria, input.score.sleep?.bedtimeMin ?? null, input.questFacts),
+  );
   const questXp = questResults.reduce((s, q) => s + q.xp, 0);
   for (const q of questResults) if (q.completed) events.push({ type: 'quest_completed', code: q.quest.code, xp: q.xp });
 
@@ -308,7 +335,7 @@ export function closeDay(prev: CoachState, input: CloseDayInput): CloseDayResult
   if (isoWeekday(date) === 7) {
     const start = weekStart(date);
     const week = history.filter((r) => r.localDate >= start && r.localDate <= date);
-    perfectWeek = week.length === 7 && week.every((r) => r.result !== 'fail' && !r.restMode);
+    perfectWeek = isPerfectWeek(week);
     if (perfectWeek) events.push({ type: 'perfect_week', weekStart: start });
   }
 
@@ -341,9 +368,8 @@ export function closeDay(prev: CoachState, input: CloseDayInput): CloseDayResult
   for (const code of newBadges) events.push({ type: 'badge_earned', code });
 
   // 15. R12: below the safety floor two days in a row → gentle nudge (all strictness levels).
-  const yesterday = history.find((r) => r.localDate === addDays(date, -1));
   // Kept in rest mode too: a safety nudge, not a reminder.
-  if (score.criteria.belowFloor && yesterday?.criteria.belowFloor) events.push({ type: 'below_floor_two_days' });
+  if (belowFloorTwoDays(history, date)) events.push({ type: 'below_floor_two_days' });
 
   // 16. Morning mood for the next day (the app refines it live during the day).
   const mood = deriveMood({ today: addDays(date, 1), localTimeMin: 3 * 60, streak: st.streak, streakLostOn: lastStreakLostDate });
@@ -369,6 +395,7 @@ export function closeDay(prev: CoachState, input: CloseDayInput): CloseDayResult
     },
     score,
     record,
+    streakOutcome: st.outcome,
     stats,
     xpGained,
     questResults,

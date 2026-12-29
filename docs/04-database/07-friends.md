@@ -33,7 +33,7 @@
 
 ### `duo_streaks` – streak đôi
 
-`id`, `user_a`, `user_b` (lưu `user_a < user_b`), `streak`, `best_streak`, `started_at`, `last_counted_date`, `status` (`active` \| `ended`). Server cập nhật trong `close-day`.
+`id`, `user_a`, `user_b` (lưu `user_a < user_b`), `streak`, `best_streak`, `started_at`, `last_counted_date`, `status` (`active` \| `ended`). Server cập nhật trong `close-day`, mỗi ngày một lần khi cả hai đã chốt ngày: cả hai đạt (hoặc được khiên giữ) thì +1, có người trượt thì về 0. Một trong hai đang nghỉ (COA-09) hoặc chưa ghi món nào (`incomplete`, D-050) thì giữ nguyên.
 
 ## RLS
 

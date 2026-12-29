@@ -17,3 +17,4 @@ export * from './measures';
 export * from './mood';
 export * from './supplements';
 export * from './bodyComposition';
+export * from './checkin';

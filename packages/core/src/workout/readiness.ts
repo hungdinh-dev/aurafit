@@ -3,6 +3,8 @@
  * yesterday's kcal & protein, 3-day training load, resting HR (if a watch provides it) and
  * remaining fatigue of today's muscles. Missing factors are skipped and weights renormalised.
  * < 50 → lighter session (−1 set per exercise); ≥ 80 → "good day to try a PR".
+ * One factor alone says too little (rested muscles gave everybody 100 on day one): the score needs at
+ * least `READINESS_MIN_FACTORS` of them. Our own rule.
  */
 
 export type ReadinessFactorCode =
@@ -44,7 +46,7 @@ export type ReadinessBand = 'low' | 'normal' | 'high';
 export type ReadinessRecommendation = 'lighter_session' | 'as_planned' | 'try_pr';
 
 export interface ReadinessResult {
-  /** `null` when no factor is available. */
+  /** `null` while fewer than `READINESS_MIN_FACTORS` factors are available (`factors` still lists them). */
   score: number | null;
   band: ReadinessBand;
   recommendation: ReadinessRecommendation;
@@ -64,6 +66,8 @@ export const READINESS_WEIGHTS: Readonly<Record<ReadinessFactorCode, number>> = 
   muscle_recovery: 0.15,
 };
 
+/** Factors with data needed before a score is given. */
+export const READINESS_MIN_FACTORS = 2;
 export const READINESS_LOW = 50;
 export const READINESS_HIGH = 80;
 
@@ -103,7 +107,7 @@ export function computeReadiness(input: ReadinessInput): ReadinessResult {
     weight: totalWeight > 0 ? Math.round((READINESS_WEIGHTS[f.code] / totalWeight) * 1000) / 1000 : 0,
     impact: f.score >= 80 ? 'positive' : f.score < 50 ? 'negative' : 'neutral',
   }));
-  if (totalWeight === 0) {
+  if (raw.length < READINESS_MIN_FACTORS) {
     return { score: null, band: 'normal', recommendation: 'as_planned', setDelta: 0, factors };
   }
   const score = Math.round(raw.reduce((s, f) => s + f.score * READINESS_WEIGHTS[f.code], 0) / totalWeight);

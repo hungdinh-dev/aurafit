@@ -18,7 +18,7 @@ describe('dailyWeights', () => {
   });
 });
 
-describe('weightTrend (EMA, α = 0.1)', () => {
+describe('weightTrend (EMA, α = 0.1 a day)', () => {
   const weighIns = [
     { date: '2026-11-01', weightKg: 80 },
     { date: '2026-11-02', weightKg: 79 },
@@ -27,13 +27,22 @@ describe('weightTrend (EMA, α = 0.1)', () => {
 
   it('smooths and carries the trend across gaps', () => {
     expect(TREND_SMOOTHING).toBe(0.1);
-    // d1 80 · d2 80 + 0.1(79 − 80) = 79.9 · d3 carry · d4 79.9 + 0.1(78 − 79.9) = 79.71
+    // d1 80 · d2 80 + 0.1(79 − 80) = 79.9 · d3 carry · d4 two days: 79.9 + 0.19(78 − 79.9) = 79.54
     expect(weightTrend(weighIns)).toEqual([
       { date: '2026-11-01', weightKg: 80, trendKg: 80 },
       { date: '2026-11-02', weightKg: 79, trendKg: 79.9 },
       { date: '2026-11-03', weightKg: null, trendKg: 79.9 },
-      { date: '2026-11-04', weightKg: 78, trendKg: 79.71 },
+      { date: '2026-11-04', weightKg: 78, trendKg: 79.54 },
     ]);
+  });
+
+  it('weighing in 3 times a week does not leave the trend further behind than every day', () => {
+    // Losing 0.5 kg a week for 12 weeks: the trend sits about 9 days (0.64 kg) above the scale.
+    const all = Array.from({ length: 84 }, (_, i) => ({ date: addDays('2026-09-07', i), weightKg: 80 - (0.5 / 7) * i }));
+    const some = all.filter((_, i) => [0, 2, 4].includes(i % 7));
+    const lag = (w: typeof all) => weightTrend(w).at(-1)!.trendKg - w.at(-1)!.weightKg;
+    expect(lag(all)).toBeCloseTo(0.64, 1);
+    expect(Math.abs(lag(some) - lag(all))).toBeLessThan(0.1);
   });
 
   it('a single outlier moves the trend only 10 %', () => {
@@ -55,7 +64,7 @@ describe('weightTrend (EMA, α = 0.1)', () => {
     const t = weightTrend(weighIns, { fillGaps: false });
     expect(trendOn(t, '2026-10-31')).toBeNull();
     expect(trendOn(t, '2026-11-03')).toBe(79.9);
-    expect(trendOn(t, '2026-12-01')).toBe(79.71);
+    expect(trendOn(t, '2026-12-01')).toBe(79.54);
   });
 });
 

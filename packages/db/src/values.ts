@@ -41,7 +41,7 @@ export const DbValues = {
     source: ['onboarding', 'settings', 'prompt'],
   },
   daily_scores: {
-    result: ['excellent', 'pass', 'fail'],
+    result: ['excellent', 'pass', 'fail', 'incomplete'],
     strictness: ['gentle', 'standard', 'hardcore'],
   },
   duo_streaks: {
@@ -70,6 +70,10 @@ export const DbValues = {
     locale: ['vi', 'en'],
     platform: ['ios', 'android', 'web'],
   },
+  food_catalog: {
+    basis: ['per_serving', 'per_100g'],
+    kind: ['dish', 'ingredient', 'builtin'],
+  },
   free_days: {
     kind: ['quota', 'shield'],
   },
@@ -95,12 +99,20 @@ export const DbValues = {
       'waist',
       'lab_result',
       'mood',
+      'feeling',
     ],
     unit: ['kg', 'ml', 'min', 'count', 'kcal', 'bpm', 'mmHg', 'cm', 'mmol/L', '%', 'umol/L', 'score'],
+  },
+  intake_day_marks: {
+    mark: ['skip', 'complete'],
   },
   meal_entries: {
     meal_slot: ['breakfast', 'lunch', 'dinner', 'snack'],
     source: ['photo', 'text', 'library', 'recent', 'barcode'],
+  },
+  meal_plan_items: {
+    dish_kind: ['food', 'recipe'],
+    slot: ['breakfast', 'lunch', 'dinner', 'snack'],
   },
   meal_reactions: {
     reaction: ['fire', 'clap', 'heart', 'drool', 'strong'],
@@ -111,6 +123,33 @@ export const DbValues = {
   muscles: {
     size: ['large', 'medium', 'small'],
     view: ['front', 'back', 'both'],
+  },
+  notification_preferences: {
+    push_permission: ['default', 'granted', 'denied', 'unsupported'],
+  },
+  notifications: {
+    kind: [
+      'meal_reminder',
+      'intake_check',
+      'water_reminder',
+      'weigh_reminder',
+      'workout_reminder',
+      'note_reminder',
+      'streak_milestone',
+      'streak_protected',
+      'level_up',
+      'badge_earned',
+      'aura_tier_up',
+      'perfect_week',
+      'boss_spawned',
+      'boss_defeated',
+      'target_adjusted',
+      'tdee_proposed',
+      'weekly_meeting',
+      'friend_request',
+      'friend_accepted',
+    ],
+    push_state: ['pending', 'sent', 'skipped'],
   },
   nutrition_targets: {
     reason: ['initial', 'weekly_adjust', 'goal_change', 'manual'],
@@ -142,6 +181,13 @@ export const DbValues = {
   quests: {
     stat: ['diet_discipline', 'protein', 'sleep', 'water', 'training', 'strength', 'body_progress', 'self_growth'],
   },
+  recurring_activities: {
+    action: ['replace', 'shift', 'lighter', 'keep'],
+    intensity: ['light', 'moderate', 'hard'],
+  },
+  rest_periods: {
+    reason: ['sick', 'travel', 'busy', 'period', 'other'],
+  },
   saved_foods: {
     kind: ['item', 'combo'],
     usual_slot: ['breakfast', 'lunch', 'dinner', 'snack'],
@@ -153,7 +199,7 @@ export const DbValues = {
     side: ['both', 'left', 'right'],
   },
   shield_ledger: {
-    reason: ['excellent_day', 'monthly_gift', 'starter', 'protect_streak', 'free_day', 'boss_reward'],
+    reason: ['excellent_day', 'monthly_gift', 'starter', 'protect_streak', 'free_day', 'boss_reward', 'refund'],
   },
   stat_snapshots: {
     stat: ['diet_discipline', 'protein', 'sleep', 'water', 'training', 'strength', 'body_progress', 'self_growth'],
@@ -178,6 +224,25 @@ export const DbValues = {
   task_templates: {
     auto_source: ['steps', 'wake_before'],
     kind: ['check', 'count', 'timer', 'auto'],
+  },
+  tdee_reviews: {
+    decision: ['accepted', 'declined'],
+    status: ['proposed', 'no_change', 'held', 'not_enough_data'],
+  },
+  training_day_overrides: {
+    action: ['replace', 'shift', 'lighter', 'keep', 'move', 'swap', 'instead'],
+    kind: ['moved', 'skipped', 'sport', 'rest', 'swap'],
+  },
+  usage_events: {
+    kind: ['screen', 'action', 'error'],
+  },
+  weekly_meetings: {
+    choice: ['keep', 'add', 'lighter', 'thin'],
+    finding: ['sleep_kcal', 'weekend_kcal', 'training_protein', 'training_sleep'],
+    finding_answer: ['yes', 'no'],
+  },
+  weekly_plans: {
+    source: ['edit', 'meeting'],
   },
   workout_sessions: {
     status: ['in_progress', 'completed', 'cancelled'],

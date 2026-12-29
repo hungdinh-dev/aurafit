@@ -1,11 +1,12 @@
 # DB – Tập luyện
 
-**Phiên bản hiện tại:** v1.3 (thiết kế, chưa migrate) · **Chức năng:** WRK-01 → WRK-20 · **Mốc:** M5
+**Phiên bản hiện tại:** v1.7 (chưa áp lên Supabase, đang chạy v1.6) · **Chức năng:** WRK-01 → WRK-20 · **Mốc:** M5
 
 ## Lịch sử phiên bản
 
 | Phiên bản | Ngày | Migration | Thay đổi |
 |---|---|---|---|
+| v1.7 | 2026-12-29 | `20261229100100_personal_record_history.sql` | `personal_records` thêm `is_first`, index theo ngày đạt, hàm `replace_personal_records()` (WRK-07). Buổi quên bấm kết thúc tự kết thúc (WRK-26, không đổi schema). Xem §2. Chưa áp lên Supabase |
 | v1.6 | 2026-12-21 | `20261221090000_session_start_time.sql` | `planned_sessions` thêm `start_time` (giờ bắt đầu, phút chẵn) và `remind_before_min` (nhắc trước 5–240 phút). `training_day_overrides` thêm action `instead` và cột `replacement_session_id` (WRK-35, WRK-36). Xem §2 |
 | v1.3 | 2026-11-13 | `…_workout_beta_extras.sql`, `…_workout_seed_templates.sql` (M5) | Bổ sung cho WRK-13 → WRK-20 (D-048): ngưỡng khối lượng, RIR, lịch xoay vòng, thời gian nghỉ mặc định, bài dự phòng, kho dụng cụ phòng gym, tải đặc biệt, giáo án mẫu. Xem §6 |
 | v1.2 | 2026-11-13 | `…_workout_muscle_heads.sql` (M5) | Thêm cấp **phần cơ**: bảng `muscle_heads` (37 phần) và `exercise_muscle_heads`. `muscle_recovery` chuyển khoá sang `head_code`. `exercise_muscles` thành **view** tổng hợp từ cấp phần cơ |
@@ -174,13 +175,20 @@ Một dòng cho mỗi ngày đã đổi; hoàn tác = xoá dòng. `action` là c
 
 `id`, `user_id`, `planned_session_id` FK null, `equipment_profile_id` FK null, `local_date`, `started_at`, `ended_at`, `readiness`, `readiness_applied`, `status` (`in_progress` \| `completed` \| `cancelled`), `feeling`, `logged_later` (bool, mặc định false – v1.4, WRK-26: buổi ghi bù hoặc đã sửa giờ hơn 15 phút; vẫn tính như buổi thường, chỉ thống kê thời gian thực bỏ qua).
 
+Buổi `in_progress` không có set mới trong 3 giờ (WRK-26, v1.7): `close-day` kết thúc buổi ở set cuối (`completed`), hoặc `cancelled` nếu chưa ghi set nào. Quy tắc ở `packages/core/src/workout/sessionEnd.ts`, app dùng chung. Buổi `completed` của giáo án xoay vòng đang chạy thì `programs.next_rotation_index` tiến một bước như khi bấm kết thúc. App và server chỉ sửa khi buổi còn `in_progress`, nên giờ kết thúc đã ghi không bị đè.
+
 ### `set_logs`
 
 `id`, `session_id` FK cascade, `user_id`, `exercise_id` FK, `set_no`, `load_kg`, `reps`, `duration_sec`, `rpe`, `is_warmup`, `completed_at`.
 
 ### `personal_records`
 
-`id`, `user_id`, `exercise_id`, `kind` (`max_load` \| `est_1rm` \| `max_reps` \| `max_time` \| `progression_level`), `value`, `set_log_id`, `achieved_at`. Server ghi.
+`id`, `user_id`, `exercise_id`, `kind` (`max_load` \| `est_1rm` \| `max_reps` \| `max_time` \| `progression_level`), `value`, `set_log_id`, `achieved_at`, `is_first` (v1.7). Server ghi.
+
+- Mỗi buổi, mỗi bài, mỗi loại tối đa một dòng: giá trị tốt nhất của buổi, khi nó vượt mọi buổi trước.
+- `is_first = true`: giá trị đầu tiên của loại đó, tức mốc xuất phát. Không đếm và không hiện là kỷ lục mới.
+- Là dữ liệu suy ra từ `set_logs` của các buổi `completed` (`packages/core/src/workout/personalRecords.ts`). Mỗi đêm `close-day` dựng lại các bài tập trong 7 ngày gần nhất và các bài có set vừa bị xoá, nên set sửa, xoá hoặc ghi bù đều được tính đúng.
+- `replace_personal_records(p_user, p_exercises, p_rows)`: thay toàn bộ dòng của các bài được nêu; chỉ `service_role` gọi được. Dòng `progression_level` không bị đụng tới.
 
 ### `muscle_recovery` – cache hồi phục theo phần cơ (chỉ server ghi)
 
@@ -212,6 +220,7 @@ Một dòng cho mỗi ngày đã đổi; hoàn tác = xoá dòng. `action` là c
 - `exercise_muscle_heads(head_code)`.
 - `set_logs(user_id, completed_at desc)`.
 - `set_logs(user_id, exercise_id, completed_at desc)`.
+- `personal_records(user_id, achieved_at desc)` (v1.7).
 
 ## 4b. Bổ sung v1.3 (D-048)
 

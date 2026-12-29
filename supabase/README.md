@@ -18,10 +18,13 @@ supabase/
 │   │                           prompts/meal-analysis.ts
 │   ├── analyze-meal/           photo → items, portions, 7 nutrients, confidence, ≤ 3 clarifying questions
 │   ├── analyze-text/           text description → same shape
-│   ├── close-day/              hourly cron: score each user's day at 03:00 local time
-│   └── weekly-review/          weekly summary + adaptive TDEE (Sunday ≥ 20:00 local)
+│   ├── close-day/              hourly cron: score each user's day at 03:00 local time, and the 7 days before
+│   │                           it again (late entries count); ends forgotten workouts, rebuilds records
+│   └── weekly-review/          weekly summary + review of the TDEE, proposes only (Sunday ≥ 20:00 local, or when
+│                               the weekly meeting asks); invites to the meeting
 └── scripts/
     ├── bundle-functions.mjs    one bundled index.js + deno.json per function → supabase/.deploy/ (gitignored)
+    ├── check-close-day.mjs     close-day and weekly-review on made-up rows, no database needed (§7)
     └── pglite-check/           offline SQL validation + Database type generator
 ```
 
@@ -80,9 +83,11 @@ supabase functions deploy export-data
 supabase functions deploy delete-account
 ```
 
-- Each function has a `deno.json` import map (`@supabase/supabase-js`, `zod`, `@aurafit/db`, and for
-  close-day / weekly-review `@aurafit/core` → `../../../packages/core/src/index.ts`) with
-  `"unstable": ["sloppy-imports"]` because the TS packages use extensionless imports.
+- Each function has a `deno.json` import map (`@supabase/supabase-js`, `zod`, `@aurafit/db`,
+  `@aurafit/core` → `../../../packages/core/src/index.ts`) with `"unstable": ["sloppy-imports"]` because the
+  TS packages use extensionless imports. close-day and weekly-review do not use the `@aurafit/core` entry:
+  they take named imports from the core source files they need, because importing the whole package
+  makes the bundle too big for one upload (close-day: 200 → 71 KiB).
 - `verify_jwt` is set per function in `config.toml`: true for analyze-*, false for close-day /
   weekly-review / send-push / send-reminders (they check `CRON_SECRET` or a user JWT themselves).
 - `send-push` and `send-reminders` import `packages/core/src/webpush` and `…/notifications` by relative
@@ -104,6 +109,16 @@ supabase functions deploy delete-account
   `<tmp>/supabase/functions/<name>/`, write a `<tmp>/supabase/config.toml` with `[functions.<name>]`
   `verify_jwt`, `entrypoint = "./functions/<name>/index.js"` and `import_map = "./functions/<name>/deno.json"`,
   then run `supabase functions deploy <name> --use-api --remote=<ref>` from `<tmp>`.
+- **Waiting for release (written 29/12/2026, nothing applied or deployed yet):**
+  1. Migrations `20261229100000`, `…100100`, `…100200`, `…100300`, `…110000`, `…110100`, in this order. The
+     functions that are live now keep working on them.
+  2. `send-push`: rings for notes and knows the texts of the four new notification kinds. The build that is
+     live skips every waiting notification of a user when the newest one is of a kind it does not know. It
+     also runs without the notes migration, so it may go first.
+  3. `close-day` and `weekly-review`. The first night scores the last 7 days of every user again. Without
+     `…110100` weekly-review does all it did before: no day marks, no invitations to the weekly meeting.
+  4. Once, for the older history: the full run in §5.
+  5. The web app last: its screens for notes and the week read the new tables.
 
 ### Function contracts
 
@@ -111,9 +126,9 @@ supabase functions deploy delete-account
 |---|---|---|---|
 | `analyze-meal` | user JWT | `{ photo_path: "<uid>/<file>.jpg", meal_slot?, hint?, reanalyze? }` – photo already in bucket `meal-photos` (≤ 4 MB, ~1024 px) | `{ ai_request_id, model, analysis: { is_food, items[], overall_confidence, clarifying_questions[≤3]{ id, question, item_index, options[2–4]{ label, is_default, adjustment{kcal, protein_g, carb_g, fat_g, sugar_g} } }, notes }, totals, low_confidence, quota{used, limit} }`; 429 `quota_exceeded` |
 | `analyze-text` | user JWT | `{ text, meal_slot? }` | same as above |
-| `close-day` | Bearer Vault `cron_secret` (or `CRON_SECRET` / service role key) | `{ now?, user_id?, max_backfill_days?, limit?, dry_run? }` | counts + per-day outcomes |
-| `weekly-review` | user JWT → read-only summary + TDEE preview; cron token → applies `weekly_adjust` targets | `{ now?, dry_run? }` | summary / results |
-| `send-push` | cron token → sends queued notifications and due timers; user JWT → only `{ test: true }` for the caller's own devices | cron: `{ now?, limit? }` · user: `{ test: true, endpoint? }` | cron: counts (`sent`, `skipped`, `held`, `timers`) · user: `{ sent }`; 503 `push_not_configured`, 404 `no_subscription` |
+| `close-day` | Bearer Vault `cron_secret` (or `CRON_SECRET` / service role key) | `{ now?, user_id?, max_backfill_days? (1–14, default 3), limit?, recompute_days? (7–400, default 7), dry_run? }` | counts (`applied`, `state_changed`, `failed`, `days_recomputed`, `sessions_ended`, `records_rebuilt`…) + per-day outcomes; a dry run returns everything it would write |
+| `weekly-review` | user JWT → read-only: weekly summary + latest stored review; user JWT with `action: "review"` → works out the review of the week that ended on `week_end` again (that Sunday to Wednesday, by the clock of the server) and stores it unless it has an answer; cron token → stores one `tdee_reviews` row per user and Sunday, and invites to the weekly meeting when there is no proposal. It only proposes: the target changes when the user accepts | user: `{}` or `{ action: "review", week_end: "YYYY-MM-DD" }` · cron: `{ now?, dry_run? }` | user: `{ summary, tdee_review }` · review: `{ tdee_review }` (null = no target with a known TDEE), 400 `invalid_week_end`, 400 `outside_review_window` · cron: `{ processed, dry_run, results[] }`, `meeting: true` = invited |
+| `send-push` | cron token → turns due note reminders into notifications, sends queued notifications and due timers; user JWT → only `{ test: true }` for the caller's own devices | cron: `{ now?, limit? }` · user: `{ test: true, endpoint? }` | cron: `{ configured, notes, inbox: { pushed, held_quiet, expired, … }, timers }` · user: `{ sent }`; 503 `push_not_configured`, 404 `no_subscription` |
 | `send-reminders` | cron token only | `{ now?, user_id?, dry_run? }` | counts + reminders written per user |
 
 The app saves the confirmed meal itself (`meal_entries` + `meal_items` with `ai_request_id`);
@@ -140,10 +155,20 @@ select cron.schedule('weekly-review-hourly-sunday', '15 * * * 0,1',
 
 Why hourly: the day closes at **03:00 in each user's timezone** (gamification.md §3). Every run asks
 `public.due_close_days()` which (user, date) pairs are due (backfills ≤ 3 days, never before
-onboarding) and persists each with `public.apply_close_day()` – one transaction per day, idempotent.
+onboarding). For each of them it first scores the 7 days before again from the raw data, so what was
+logged late counts (`public.apply_recompute_days()`), then persists the day itself with
+`public.apply_close_day()` – one transaction each, and running it again changes nothing.
 Check runs: `select * from cron.job_run_details order by start_time desc limit 20;`
 Manual dry run (SQL editor): `select private.invoke_edge_function('close-day', '{"dry_run":true}'::jsonb);`
 then `select status_code, content from net._http_response order by id desc limit 1;`.
+Full run over the whole history (after a rule changed, or once after the release of 29/12/2026): the same call
+with `{"recompute_days":400,"dry_run":true}`, then without `dry_run`. It also rebuilds every personal record,
+takes nothing back that was given (XP, shields, badges) and notifies nobody.
+Capacity: a function gets 2 s of CPU (<https://supabase.com/docs/guides/functions/limits>). Measured on the
+bundle (29/12/2026, development machine): 12 ms per user and night with a few weeks of training, 35 ms with a
+year, so about 50 to 150 users per run. Whoever is left stays due and the next hourly run goes on. A full run
+starts from the first user every time and needs about 0.5 s per user with 400 days: with long histories call
+it once per user (`"user_id"`).
 
 **State of project `aurafit` (13/12/2026):** the project was rebuilt on 10/12 and this section was
 not re-run, so close-day never ran and Progress showed no data until 13/12. On 13/12 `cron_secret` was
@@ -163,13 +188,17 @@ only setup is one VAPID key pair that this project makes itself.
   installed from). `push_subscriptions` has no client access at all; endpoints are limited to the push
   services of Apple, Google, Mozilla and Microsoft (`private.is_push_endpoint`).
 - Every row in `notifications` gets `push_state` from a trigger: `pending` when its user has a device,
-  else `skipped`. `send-push` (cron, every minute, only when `private.push_work_due()`) claims pending
+  else `skipped`. `send-push` (cron, every minute, only when `private.push_work_due()`) first calls
+  `public.queue_note_reminders()` (notes whose time has come → `notifications`), then claims pending
   rows, writes the text in the user's language (`packages/core/src/notifications/pushText.ts` – no
   health numbers, no streak / level when scores are hidden) and sends it encrypted (RFC 8291 + VAPID,
   `packages/core/src/webpush`, Web Crypto only). The payload is Declarative Web Push JSON, so iOS 18.4+
   shows it without waking the service worker; older systems show it from `public/sw.js`.
-- Quiet hours and rest mode: rows wait and go out as **one** summary when quiet hours end; rows older
-  than 12 h (reminders: 3 h) are dropped. A device answering 404 / 410 is deleted.
+- Quiet hours: rows wait and go out as **one** summary when quiet hours end; rows older than 12 h
+  (reminders: 3 h) are dropped. A device answering 404 / 410 is deleted.
+- `note_reminder` is the exception (`isExactTimeKind`): the user chose that minute, so it is pushed in
+  quiet hours and rest mode too, one push per note, with high urgency, and it does not count towards the
+  daily reminder cap. `muted_topics` / `push_muted_topics` (`notes`) still apply.
 - `send-reminders` (cron, every 15 minutes) writes the lunch, water and weigh-in reminders for users who
   have a device, with the same rules the app uses while it is open (`dueReminders`, daily cap, muted
   topics), so they arrive when the app is closed.
@@ -230,18 +259,31 @@ Things to know:
 
 ### Coach logic (`@aurafit/core`)
 
-close-day has no scoring logic of its own; `close-day/coach-adapter.ts` only maps DB rows ↔ core:
+close-day has no scoring logic of its own. `load.ts` reads all rows of a window at once, `build.ts` (pure)
+turns them into the facts of a day, `coach-adapter.ts` (pure) maps DB rows ↔ core, `index.ts` stores:
 
+- `buildDay(rows, date)`: the facts of one day with the numbers the app shows. Sleep target (by age), water
+  target (last weigh-in), weight trend, training calendar (moved, busy, swapped days) and safety floor come
+  from the core functions the app uses; the score input only from `coach.dayScoreData`. The water target is
+  higher on a training day (`workout.isTrainingDay`): a finished workout, a day with a session on the
+  program's calendar, or, without a program, a gym day of the newest survey.
 - `buildCoachState`: `coach_state` (incl. `last_closed_date`, `last_streak_lost_date`, `last_monthly_gift`,
   `boss_wins`) + latest `boss_battles` row + `user_badges` + 37-day history rebuilt from
   `daily_scores.breakdown.record` → core `CoachState`.
-- `buildCloseDayInput`: facts from `load.ts` → core `CloseDayInput` (`loggedFullDay` = ≥ 2 meals; safety
-  floor via `nutrition.bmr` / `safetyFloorKcal`; `free_days.kind` is the free-day request; today's quests,
-  quest facts, week plan, PRs of the day).
-- `coach.closeDay(state, input)` → `toPayload` → `public.apply_close_day`: pillars after task
-  redistribution, `breakdown` {record, detail, events, quests, xp_gained}, state, shield ledger, new badges,
-  hard stats, completed quests, next day's quests (`coach.generateDailyQuests`), boss battle.
-- weekly-review uses `health.adaptTdee` (+ `nutrition.safetyFloorKcal` for the new kcal target).
+- `recomputeWindow`: the closed days D−7 … D−1 → `coach.recomputeDays` → `public.apply_recompute_days`. What
+  was due on a day stays as its first closing saw it (`coach.withStoredPlan`), what was done is read again.
+- `closeLoadedDay`: the day D, from the state the recompute returned → `coach.closeDay` →
+  `public.apply_close_day`: pillars after sharing out what was not logged, `breakdown` (keys:
+  `docs/04-database/05-coach.md`), state, shield ledger, new badges, hard stats, completed quests, next day's
+  quests (`coach.generateDailyQuests`), boss battle.
+- `sessions.ts` ends workouts nobody ended (`workout.autoEndSession`); `records.ts` rebuilds
+  `personal_records` from the sets (`workout.buildPersonalRecords`).
+- weekly-review: `adaptive.ts` (pure) picks the days and the target to learn from, `health.reviewTdee` does the
+  rest. The last 8 days are read from the log (late entries), older ones from `daily_summaries`;
+  `intake_day_marks` leaves a day out or confirms a light one. The result is one `tdee_reviews` row per user
+  and Sunday, a proposal at most: the server never writes a target. When the user accepts, the app saves
+  the new target (`reason = 'manual'`) and answers with `decide_tdee_review()`; `undo` within 24 h opens
+  the proposal again, and the app puts the old target back.
 - Not wired yet (passed as unknown): hardcore "arm a shield" (`shieldArmed`, needs a column),
   `strengthTrendPct`, `bodyProgressScore`, `weightMilestone`, `beatLastSession`.
 
@@ -268,15 +310,28 @@ node check.mjs <repo>/supabase --types <repo>/packages/db/src
 
 It stubs `auth` (users, `uid()`, `role()`), `storage` (buckets, objects, `foldername()`) and the
 `anon` / `authenticated` / `service_role` roles, skips pg_cron/pg_net, applies all migrations, the
-seed twice (idempotency) and runs ~60 RLS/behaviour assertions (owner isolation, server-only
-writes, friend meal visibility, invites, quotas columns, strictness weekly limit, close-day RPCs).
+seed twice (idempotency) and runs over 300 RLS/behaviour assertions (owner isolation, server-only
+writes, friend meal visibility, invites, quotas columns, strictness weekly limit, close-day RPCs, late
+logging, records, TDEE reviews, usage events, notes and their reminders, weekly tasks and meetings). Three catalog counts fail since the exercise library grew
+(915 exercises, 13 kinds of equipment; the script still expects 90 and 9).
+
+The scoring side needs no database:
+
+```bash
+node supabase/scripts/check-close-day.mjs
+```
+
+It bundles the pure parts of close-day and weekly-review and runs them on made-up rows: late meals, days
+without food, forgotten workouts, moved training days, rows from before the release, a second run that
+changes nothing, the same targets as the app; for weekly-review late entries, day marks and which target
+and days it learns from.
 
 ## 8. Security model (summary)
 
 - RLS on every table, default deny; owner policies use `(select auth.uid())`.
 - Server-only (owner read, write privileges revoked): `daily_scores`, `coach_state`,
   `shield_ledger`, `stat_snapshots`, `quests`, `boss_battles`, `user_badges`, `daily_summaries`,
-  `ai_requests`, `personal_records`, `muscle_recovery`, `duo_streaks`; `nutrition_targets` accepts
+  `ai_requests`, `personal_records`, `muscle_recovery`, `duo_streaks`, `tdee_reviews`; `nutrition_targets` accepts
   only `manual` rows from clients; `free_days` rows are requests (`quota` / `shield`) resolved by core at close (the shield is spent
   server-side) and become read-only once the day is closed; `coach_settings.photo_quota_per_day`
   is not client-updatable (column grants).
@@ -286,8 +341,15 @@ writes, friend meal visibility, invites, quotas columns, strictness weekly limit
   **today** (+ reactions on them). Friends see `public_profiles` / `public_coach_state` views only.
 - Storage: `meal-photos`, `task-photos` private, folder `<user_id>/…`; `exercise-media` public read,
   service-role write.
-- RPCs for clients: `find_user_by_username`, `redeem_invite`, `start_duo_streak`. Service-only:
-  `due_close_days`, `apply_close_day`.
+- RPCs for clients: `find_user_by_username`, `redeem_invite`, `start_duo_streak`, `intake_series` (own meals
+  only), `decide_tdee_review` (own proposal: one answer, taken back within 24 h). Service-only:
+  `due_close_days`, `apply_close_day`, `apply_recompute_days`, `replace_personal_records`,
+  `queue_note_reminders`.
+- `notes`: owner only, column grants. `remind_at` and `reminded_at` belong to the server (trigger, queue).
+  Notes are private text: functions log error codes and messages, never the `details` of an error.
+- `weekly_plans`, `weekly_meetings` (no delete), `intake_day_marks`: owner only. Nothing the server scores
+  reads them.
+- `usage_events`: owner insert + select, no update or delete; route patterns and fixed codes only.
 - Admin (`20261211020000_admin_config_survey.sql`): `admin_users`, `app_config_versions`,
   `app_config_drafts`, `admin_audit_log` have no client access at all. Clients read the live survey /
   theme through `get_client_config()` (anon too: the survey runs before sign-up). Admins use
@@ -309,7 +371,7 @@ writes, friend meal visibility, invites, quotas columns, strictness weekly limit
   chest heads use the coefficients from muscle-recovery.md §1b.
 - Coach, to persist core state: `coach_state.last_closed_date / last_streak_lost_date / last_monthly_gift /
   boss_wins`, `quests.stat` + unique (user, date, code); `daily_scores` pillar columns hold core pillars
-  after task redistribution (max 45/23/17/12/10/6); badge catalog = core `BADGES` (24 codes, i18n keys
+  after sharing out what was not logged (one pillar can hold up to 100); badge catalog = core `BADGES` (24 codes, i18n keys
   `badge.<code>.*`).
 - Either side of a friendship may delete it (unfriend); a requester cannot delete a `blocked` row.
 - For `measure = time` exercises, template `rep_min/rep_max` are seconds.

@@ -4,6 +4,13 @@
  */
 import type { Strictness } from './types';
 
+/**
+ * Days after a day during which it can still be logged: every night these days are scored again from
+ * the raw data. A day without food is open that long, then it counts as missed. Our own rule
+ * (PO decision 2026-12-29).
+ */
+export const BACKFILL_DAYS = 7;
+
 export interface StrictnessRules {
   /** kcal counts as "in range" within ± this fraction of target. */
   kcalTolerance: number;

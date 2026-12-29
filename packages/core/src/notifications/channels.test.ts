@@ -50,6 +50,7 @@ describe('timer pushes', () => {
 describe('isPushMutable', () => {
   it('accepts topics and timer switches only', () => {
     expect(isPushMutable('achievements')).toBe(true);
+    expect(isPushMutable('notes')).toBe(true);
     expect(isPushMutable('focus_timer')).toBe(true);
     expect(isPushMutable('rest_done')).toBe(false);
     expect(isPushMutable('spam')).toBe(false);

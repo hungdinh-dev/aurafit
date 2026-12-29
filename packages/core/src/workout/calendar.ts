@@ -410,9 +410,11 @@ export function resolveCalendar(input: CalendarInput): CalendarDay[] {
     const lighter = !!session && laid.lighter.has(date);
     const changed = override !== null || (session?.id ?? null) !== (baseSession?.id ?? null);
     const inProgram = weekNo !== null || session !== null;
+    // Today with no plan and nothing on it is outside the plan like any other day, not a rest day.
+    const outside = !inProgram && activities.length === 0 && override === null;
     const status: CalendarStatus = done
       ? 'done'
-      : date === today
+      : date === today && !outside
         ? 'today'
         : date > today
           ? session
