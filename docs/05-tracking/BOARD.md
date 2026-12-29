@@ -2,7 +2,7 @@
 
 Một dòng cho mỗi chức năng **đang được làm** (đã có hồ sơ). Sửa cột Giai đoạn mỗi khi chuyển giai đoạn ([WORKFLOW.md](WORKFLOW.md)). Danh mục đầy đủ mọi chức năng ở [../FEATURES.md](../FEATURES.md).
 
-Cập nhật lần cuối ngày 29/12/2026 · Sửa phần Cơ thể theo phiếu InBody thật (HLT-15, HLT-16, PRG-09): đã code, chưa phát hành
+Cập nhật lần cuối ngày 29/12/2026 · Sửa phần Cơ thể theo phiếu InBody thật (HLT-15, HLT-16, PRG-09): đã phát hành
 
 ## Đang làm
 
@@ -32,7 +32,7 @@ Cập nhật lần cuối ngày 29/12/2026 · Sửa phần Cơ thể theo phiế
 | WRK-29 · WRK-26 · WRK-33 · WRK-34 | Tập T1c (chuông, Bắt đầu tập trên danh sách bài, nơi tập từng ngày), T1d (chuông: Kết thúc / Huỷ buổi), Lịch tập gợi ý từ ngày khảo sát Tuần / Tháng (L1b, L1c), đổi buổi một ngày (L1d), buổi tập dạng danh sách (6b) | 8 Đã phát hành | 🔨 phát hành 20/12 | PO thử bằng tài khoản (Dùng lịch này, Đổi buổi); sau đó cập nhật seed `program-templates.mjs` cho giáo án 5 buổi | PO | canvas trang 5 · Tập |
 | WRK-35 · WRK-36 · UI-04 · WRK-30 | Lịch giờ (L1e), đặt giờ + nhắc (L1f2), danh sách bài có hình và kéo đổi thứ tự (L2b, L2c), mức tạ bằng thước / dải rep (L3b, 31b), buổi tập có hình (6c), đổi buổi hôm nay (T1f) | 8 Đã phát hành | 🔨 phát hành 21/12 | PO thử trên iPhone: nhắc trước giờ tập khi app đóng, kéo thả bằng tay. Lịch giờ 1 ngày / Tuần / Tháng đã xong ở WRK-37. Còn: tạ từng hiệp, bài dự phòng | PO | canvas trang 5 · Tập |
 | UI-02 | Hiệu ứng chuyển động cho mọi trang | 8 Đã phát hành | 🔨 | Đo FPS trên máy thật, PO duyệt cảm giác | PO | [UI-02-hieu-ung.md](features/UI-02-hieu-ung.md) |
-| HLT-15 · HLT-16 · PRG-09 | (đề xuất) Cơ thể: nhập phiếu InBody / VISBODY, xu hướng mỡ và cơ, so sánh hai lần đo | 7 Kiểm thử | 🔨 bản đầu phát hành 22/12 (`854f6d7`); đợt sửa 29/12 (nơi đo, chiều cao, creatine, đọc ảnh phiếu) đã code, chưa phát hành | PO cho phát hành: áp migration `20261229090000` trước, ghi nơi đo cho 2 phiếu cũ, rồi thử chụp phiếu trên iPhone | PO | [plans/2026-12-22-theo-doi-co-the.md](plans/2026-12-22-theo-doi-co-the.md) |
+| HLT-15 · HLT-16 · PRG-09 | (đề xuất) Cơ thể: nhập phiếu InBody / VISBODY, xu hướng mỡ và cơ, so sánh hai lần đo | 8 Đã phát hành | 🔨 bản đầu 22/12 (`854f6d7`); nơi đo, chiều cao, creatine, đọc ảnh phiếu 29/12 (`9f5204d`) | PO xem hai phiếu thật và thử chụp phiếu trên iPhone | PO | [plans/2026-12-22-theo-doi-co-the.md](plans/2026-12-22-theo-doi-co-the.md) |
 | WRK-37 | Lịch giờ đủ tuần và tháng, lịch sử tập, màu theo trạng thái | 8 Đã phát hành | ✅ phát hành 22/12 (`0a264b2`) | PO xem trên điện thoại | PO | [FEATURES](../FEATURES.md) |
 | WRK-40 | Thiết lập lịch tập 3 bước, Lịch tập chỉ để xem | 8 Đã phát hành | 🔨 phát hành 26/12 (`2801a4d`), đã thêm gợi ý bài và loại buổi mới theo góp ý lần 1, chọn ngày bắt đầu theo góp ý lần 2, đổi hôm nay sang buổi bất kỳ (WRK-36) và thẻ buổi tập gọn (WRK-29) theo góp ý lần 3, kéo bài lên đầu trong buổi tập (WRK-34) theo góp ý lần 4 | PO thử trên điện thoại ở phòng tập | PO | `/workout/setup`, `/workout/schedule` |
 | UI-06 · WRK-42 · PRG-11 | (đề xuất) Thanh tab dạng viên, trang Tập gọn, tab Tiến độ bốn phần | 8 Đã phát hành | ✅ phát hành 28/12 (`cb572dd`), đi thử bằng dữ liệu giả ở 360 và 375 px, sáng / tối, Việt / Anh | PO thử trên điện thoại | PO | canvas TB2, T1h, TD1–TD4 |

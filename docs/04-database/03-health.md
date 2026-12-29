@@ -8,7 +8,7 @@
 |---|---|---|---|
 | v1 | 2026-11-13 | `…_health_init.sql` (M3) | Thiết kế đầu tiên |
 | v1.9 | 2026-12-22 | `20261222100000_body_scans.sql` | Thêm `body_scans` (HLT-15) |
-| v1.10 | 2026-12-29 | `20261229090000_body_scan_place.sql` | `body_scans.place` (nơi đo). **Chưa áp** |
+| v1.10 | 2026-12-29 | `20261229090000_body_scan_place.sql` | `body_scans.place` (nơi đo) |
 
 ## Bảng
 

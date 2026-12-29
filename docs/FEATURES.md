@@ -56,8 +56,8 @@ File tổng hợp **mọi chức năng** của AuraFit. Mỗi chức năng có m
 | HLT-12 | (đề xuất) **Đo cơ thể & xét nghiệm**: huyết áp, vòng eo, mỡ máu, đường huyết (`/health/measures`) | Should | 12/2026 | `health_samples` | ✅ chưa có màn vẽ |
 | HLT-13 | (đề xuất) **Tâm trạng + bài thở** (`/health/mood`) | Should | 12/2026 | `health_samples` (`mood`) | ✅ chưa có màn vẽ |
 | HLT-14 | (đề xuất) **Báo cáo cardio**: vùng nhịp tim, so với 150 phút/tuần của WHO (`/health/cardio`) | Should | 12/2026 | `health_samples` | ✅ chưa có màn vẽ |
-| HLT-15 | (đề xuất) **Phiếu đo cơ thể**: nhập tay phiếu InBody / VISBODY, sửa, xoá, kiểm tra số (`/progress/body/scan`, `/progress/body/[id]`) | Must | 12/2026 | `body_scans` | 🟡 phát hành 22/12; 2 phiếu thật của PO đã có trong tài khoản. 29/12 đã code, **chưa phát hành**: nơi đo, chiều cao trên phiếu, creatine có thêm "Chưa ghi" |
-| HLT-16 | (đề xuất) **Chụp phiếu hoặc chọn PDF**, AI điền sẵn, người dùng xác nhận | Must | ngay sau HLT-15 | `body_scans` | 🟡 bản đang chạy không đọc được ảnh phiếu thật. 29/12 đã viết lại, **chưa phát hành**: đọc 5 số chính ngay trên máy, đối chiếu mỡ + nạc = cân nặng, số nào không chắc thì để trống; đúng 5/5 trên 2 ảnh InBody 270 thật, máy khác chưa thử (chỉ bản web). Chưa có: ngày đo, từng vùng, PDF. Không gửi phiếu cho Gemini miễn phí |
+| HLT-15 | (đề xuất) **Phiếu đo cơ thể**: nhập tay phiếu InBody / VISBODY, sửa, xoá, kiểm tra số (`/progress/body/scan`, `/progress/body/[id]`) | Must | 12/2026 | `body_scans` | 🟡 phát hành 22/12; 2 phiếu thật của PO đã có trong tài khoản. Phát hành 29/12: nơi đo, chiều cao trên phiếu, creatine có thêm "Chưa ghi" |
+| HLT-16 | (đề xuất) **Chụp phiếu hoặc chọn PDF**, AI điền sẵn, người dùng xác nhận | Must | ngay sau HLT-15 | `body_scans` | 🟡 viết lại và phát hành 29/12: đọc 5 số chính ngay trên máy, đối chiếu mỡ + nạc = cân nặng, số nào không chắc thì để trống; đúng 5/5 trên 2 ảnh InBody 270 thật, máy khác chưa thử (chỉ bản web). Chưa có: ngày đo, từng vùng, PDF. Không gửi phiếu cho Gemini miễn phí |
 | HLT-17 | (đề xuất) **Số đo vòng**: eo, hông, ngực, tay, đùi | Should | 2027 | `health_samples` | ⬜ giai đoạn 2, chưa vẽ |
 
 ## 4. Daily Tasks – [đặc tả](02-features/daily-tasks.md) · [DB](04-database/04-tasks.md)
@@ -141,7 +141,7 @@ File tổng hợp **mọi chức năng** của AuraFit. Mỗi chức năng có m
 | PRG-06 | **Thống kê** có bộ lọc kỳ Ngày / Tuần / Tháng / Năm | Must | 12/2026 | `daily_summaries` | ✅ |
 | PRG-07 | **Kế hoạch chi tiết** (`/plan`) | Must | 12/2026 | `goals`, `nutrition_targets` | ✅ |
 | PRG-08 | **Xu hướng cân nặng** (`/progress/weight`) | Must | 12/2026 | `health_samples` | ✅ còn: sửa / xoá số cân đã ghi |
-| PRG-09 | (đề xuất) **Cơ thể**: trạng thái, xu hướng mỡ và cơ, so sánh hai lần đo (`/progress/body`, `/progress/body/compare`) | Must | 12/2026 | `body_scans`, `health_samples` | 🟡 phát hành 22/12 cùng HLT-15. 29/12 đã code, **chưa phát hành**: cảnh báo khi hai phiếu đo ở hai nơi, BMI theo chiều cao trên phiếu |
+| PRG-09 | (đề xuất) **Cơ thể**: trạng thái, xu hướng mỡ và cơ, so sánh hai lần đo (`/progress/body`, `/progress/body/compare`) | Must | 12/2026 | `body_scans`, `health_samples` | 🟡 phát hành 22/12 cùng HLT-15. Phát hành 29/12: cảnh báo khi hai phiếu đo ở hai nơi, BMI theo chiều cao trên phiếu |
 | PRG-10 | (đề xuất) **Vì sao cơ thể thay đổi**: nối với ăn, tập, ngủ; nhắc đo lại | Should | 2027 | – | ⬜ giai đoạn 2, chưa vẽ |
 | PRG-11 | (đề xuất 26/12) **Tab Tiến độ** bốn phần: Tập (phục hồi, 30 ngày qua, tuần này, báo cáo) · Cơ thể (cân nặng, giấc ngủ, phiếu đo) · Ăn uống (calo, protein, nước) · Điểm (18 tuần, tổng kết tuần); thay trang Tiến độ cũ trong Tôi (màn TD1–TD4) | Must | 12/2026 | đọc `daily_summaries`, `daily_scores`, `health_samples`, `body_scans` | ✅ phát hành 28/12, chờ PO thử trên điện thoại |
 
