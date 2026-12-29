@@ -23,7 +23,8 @@ export type Training = (typeof TRAININGS)[number];
 export interface Conditions {
   meal: Meal | null;
   training: Training | null;
-  creatine: boolean;
+  /** Null: not noted. */
+  creatine: boolean | null;
 }
 
 export interface BodyScan {
@@ -33,6 +34,10 @@ export interface BodyScan {
   date: time.LocalDate;
   brand: string;
   model: string;
+  /** Where it was measured; null when not noted. */
+  place: string | null;
+  /** Printed on the sheet; null when the sheet has none. */
+  heightCm: number | null;
   main: health.BodyMain;
   more: Record<MoreKey, number | null>;
   segments: Partial<Record<Region, RegionValue>>;
@@ -42,6 +47,24 @@ export interface BodyScan {
 }
 
 export const deviceLabel = (s: { brand: string; model: string }) => [s.brand, s.model].filter(Boolean).join(' ');
+/** "InBody 270 · Phòng chính" */
+export const sheetLabel = (s: { brand: string; model: string; place: string | null }) => [deviceLabel(s), s.place].filter(Boolean).join(' · ');
+/** One gym typed twice is one place: letter case and extra spaces do not count. */
+const placeKey = (place: string) => place.normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('vi');
+/** Two places mean two machines, even of one model; unknown while either sheet has no place. */
+export function placesOf(a: { place: string | null }, b: { place: string | null }): 'same' | 'different' | 'unknown' {
+  if (!a.place || !b.place) return 'unknown';
+  return placeKey(a.place) === placeKey(b.place) ? 'same' : 'different';
+}
+/** Places used before, newest first, without the one already typed. */
+export function knownPlaces(scans: readonly { place: string | null }[], typed: string): string[] {
+  const seen = new Set([placeKey(typed)]);
+  return [...scans].reverse().flatMap(({ place }) => {
+    if (!place || seen.has(placeKey(place))) return [];
+    seen.add(placeKey(place));
+    return [place];
+  });
+}
 export const seriesOf = (s: { brand: string; model: string }) => health.bodySeriesKey(s.brand, s.model);
 /** InBody prints body water in litres, VISBODY in kilograms; one litre counts as one kilogram. */
 export const waterUnit = (brand: string): 'L' | 'kg' => (/inbody/i.test(brand) ? 'L' : 'kg');
@@ -76,6 +99,9 @@ const MORE_COLUMN = {
   score: 'device_score',
 } as const satisfies Record<MoreKey, keyof Row>;
 
+/** The old on / off switch saved `false` without being touched, so only `true` and "no" are answers. */
+const creatineOf = (v: unknown): boolean | null => (v === true ? true : v === 'no' ? false : null);
+
 export function scanFromRow(r: Row): BodyScan {
   const main = {} as health.BodyMain;
   for (const k of health.BODY_MAIN_KEYS) main[k] = num(r[MAIN_COLUMN[k]]);
@@ -98,11 +124,13 @@ export function scanFromRow(r: Row): BodyScan {
     date: r.local_date,
     brand: r.device_brand,
     model: r.device_model,
+    place: r.place?.trim() || null,
+    heightCm: num(r.height_cm),
     main,
     more,
     segments,
     calculated: health.BODY_MAIN_KEYS.filter((k) => listed.includes(MAIN_COLUMN[k])),
-    conditions: { meal: oneOf(MEALS, c.meal), training: oneOf(TRAININGS, c.training), creatine: c.creatine === true },
+    conditions: { meal: oneOf(MEALS, c.meal), training: oneOf(TRAININGS, c.training), creatine: creatineOf(c.creatine) },
   };
 }
 
@@ -121,6 +149,8 @@ export interface BodyForm {
   /** Used when `device` is 'other'. */
   brand: string;
   model: string;
+  place: string;
+  height: string;
   date: time.LocalDate;
   /** Minutes after local midnight. */
   minutes: number;
@@ -147,6 +177,8 @@ export const RANGES: Record<health.BodyMainKey | MoreKey, readonly [number, numb
   mineralKg: [0.5, 20],
   score: [0, 200],
 };
+export const PLACE_MAX = 60;
+const HEIGHT_RANGE = [80, 250] as const;
 const SEGMENT_RANGE = [0, 120] as const;
 
 const fill = <K extends string, V>(keys: readonly K[], value: (k: K) => V) =>
@@ -155,12 +187,15 @@ const fill = <K extends string, V>(keys: readonly K[], value: (k: K) => V) =>
 export function emptyForm(date: time.LocalDate, minutes: number, last: { brand: string; model: string } | null = null): BodyForm {
   return {
     ...deviceFields(last),
+    // Never copied from the last sheet: a wrong place would hide the warning about another machine.
+    place: '',
+    height: '',
     date,
     minutes,
     main: fill(health.BODY_MAIN_KEYS, () => ''),
     more: fill(MORE_KEYS, () => ''),
     segments: fill(REGIONS, () => ({ muscleKg: '', fatKg: '' })),
-    conditions: { meal: null, training: null, creatine: false },
+    conditions: { meal: null, training: null, creatine: null },
     method: 'manual',
   };
 }
@@ -178,6 +213,8 @@ export function formOf(scan: BodyScan, timeZone: string, decimal: ',' | '.'): Bo
   const text = (v: number | null) => (v === null ? '' : String(v).replace('.', decimal));
   return {
     ...deviceFields(scan),
+    place: scan.place ?? '',
+    height: text(scan.heightCm),
     date: scan.date,
     minutes: time.localMinutesOfDay(scan.measuredAt, timeZone),
     main: fill(health.BODY_MAIN_KEYS, (k) => (scan.calculated.includes(k) ? '' : text(scan.main[k]))),
@@ -202,6 +239,7 @@ const inRange = (v: number, [lo, hi]: readonly [number, number]) => v >= lo && v
 
 export interface FormReading {
   main: health.BodyMain;
+  heightCm: number | null;
   calculated: health.BodyMainKey[];
   more: Record<MoreKey, number | null>;
   segments: Partial<Record<Region, RegionValue>>;
@@ -237,6 +275,7 @@ export function readForm(form: BodyForm): FormReading {
   }
   return {
     main: values,
+    heightCm: read('height', form.height, HEIGHT_RANGE),
     calculated: calculated.filter((k) => values[k] !== null),
     more,
     segments,
@@ -272,6 +311,8 @@ export function rowOf(form: BodyForm, reading: FormReading, timeZone: string): T
     local_date: form.date,
     device_brand: brand,
     device_model: model,
+    place: form.place.trim() || null,
+    height_cm: reading.heightCm,
     input_method: form.method,
     weight_kg: reading.main.weightKg!,
     body_fat_mass_kg: reading.main.fatKg,
@@ -281,6 +322,6 @@ export function rowOf(form: BodyForm, reading: FormReading, timeZone: string): T
     ...(Object.fromEntries(MORE_KEYS.map((k) => [MORE_COLUMN[k], reading.more[k]])) as object),
     segments,
     extras: reading.calculated.length > 0 ? { calculated: reading.calculated.map((k) => MAIN_COLUMN[k]) } : {},
-    conditions: { ...(meal ? { meal } : {}), ...(training ? { training } : {}), creatine },
+    conditions: { ...(meal ? { meal } : {}), ...(training ? { training } : {}), ...(creatine === null ? {} : { creatine: creatine || 'no' }) },
   };
 }

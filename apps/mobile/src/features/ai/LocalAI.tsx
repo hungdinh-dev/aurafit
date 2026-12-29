@@ -16,7 +16,7 @@ import {
 import { compressMealPhoto, pickMealPhoto } from '@/features/nutrition/draft';
 import { type DayNutrition } from '@/features/nutrition/useDayNutrition';
 import { Button, Text, TextField, spacing, SegmentedControl } from '@/ui';
-import { checkFoodPhoto, identify, readReport, suggestions, topicOf } from './device';
+import { REPORT_EDGE, checkFoodPhoto, identify, readReport, suggestions, topicOf } from './device';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
 import { askRemote } from './relay.mjs';
@@ -204,9 +204,12 @@ function Panel(props: Props & { storageKey: string }) {
         if (!picked) return;
         if ('error' in picked) throw Error('photo');
         if (mode === 'device') {
-          const uri = await compressMealPhoto(picked.uri, body ? 1800 : 640);
+          const uri = await compressMealPhoto(picked.uri, body ? REPORT_EDGE : 640);
           try {
-            if (body) setScan(await readReport(uri));
+            if (body) {
+              const { weightKg, muscleKg, fatPct } = await readReport(uri);
+              setScan({ weightKg, muscleKg, fatPercent: fatPct });
+            }
             else {
               const names = await identify(uri);
               setMatches(names);

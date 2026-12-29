@@ -16,7 +16,7 @@
     "planned": "Unlogged plan items",
     "choices": "Individual options within your remaining calories",
     "local": "No computer needed. Images stay on this device. First scan downloads a model (~21 MB). Enter a topic like protein, fiber or meal for rule-based suggestions.",
-    "ocr": "Read locally. Crop to clear labels and single measurements in kg and %. Verify before filling weight.",
+    "ocr": "Read locally. Take the whole InBody report, straight and well lit, in kg and %. Verify before filling weight.",
     "gemini": "Only submit food photos without people or personal details. Google may use images to improve services. Only a general topic is sent for coaching. Numbers and meal plans stay local.",
     "quota": "Limit reached. Wait 30 seconds between calls. Up to 5 calls/hour, 10 images and 15 questions per 24 hours.",
     "unavailable": "Gemini is unavailable or could not read the result. Choose On device to continue.",

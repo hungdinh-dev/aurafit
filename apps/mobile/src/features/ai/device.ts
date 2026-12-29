@@ -1,5 +1,19 @@
 import { nutrition } from '@aurafit/core';
 
+import {
+  REPORT_KEYS,
+  decideReport,
+  findSpots,
+  flatten,
+  isolateValue,
+  readValue,
+  spotBox,
+  thicken,
+  type Report,
+  type ReportKey,
+  type Word,
+} from './report';
+
 const base = '/device-ai/runtime/';
 const scripts = new Map<string, Promise<void>>();
 function load(name: string) {
@@ -20,29 +34,42 @@ function load(name: string) {
   return scripts.get(name);
 }
 
-export function parseReport(text: string) {
-  function read(pattern: RegExp, min: number, max: number) {
-    for (const line of text.split(/\r?\n/)) {
-      const match = pattern.exec(line);
-      if (!match || /\blbs?\b|target|history|ideal|control/i.test(line)) continue;
-      const rest = line.slice(match.index + match[0].length).replace(/\([^)]*\)/g, '');
-      const n = rest.match(/\d{1,3}(?:[.,]\d{1,2})?/g);
-      if (n?.length !== 1 || /-\s*\d/.test(rest)) continue;
-      const value = Number(n[0]!.replace(',', '.'));
-      if (value >= min && value <= max) return value;
-    }
-    return null;
-  }
-  return {
-    weightKg: read(/^\s*(?:body\s*)?weight\b|^\s*c[aâ]n n[aặ]ng/i, 25, 350),
-    muscleKg: read(/\bSMM\b|skeletal muscle mass/i, 1, 180),
-    fatPercent: read(/\bPBF\b|percent body fat|body fat percentage/i, 1, 100),
-  };
-}
+/** Longest side of a sheet photo: the numbers are printed small, and phones handle this canvas size. */
+export const REPORT_EDGE = 3000;
+/** Longest side of the page in each pass: every size misses other names, so a pass runs only while a number is missing. */
+const PASSES = [
+  { edge: 2500, mode: 'SPARSE_TEXT' },
+  { edge: 3600, mode: 'SPARSE_TEXT' },
+  { edge: 3000, mode: 'SINGLE_BLOCK' },
+] as const;
+/** Heights, in pixels, a printed name is enlarged to before its number is read again. */
+const READ_UNITS = [34, 46, 60];
 
-export async function readReport(uri: string) {
+const canvasOf = (width: number, height: number) => {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  return { canvas, ctx: canvas.getContext('2d', { willReadFrequently: true })! };
+};
+function grayOf(ctx: CanvasRenderingContext2D, w: number, h: number) {
+  const { data } = ctx.getImageData(0, 0, w, h);
+  const gray = new Uint8ClampedArray(w * h);
+  for (let i = 0; i < gray.length; i++) gray[i] = data[i * 4]! * 0.299 + data[i * 4 + 1]! * 0.587 + data[i * 4 + 2]! * 0.114;
+  return gray;
+}
+/** A PGM file: canvas.toBlob waits for an idle browser, which costs seconds over dozens of small crops. */
+const pgm = (gray: Uint8ClampedArray, w: number, h: number) => new Blob([`P5\n${w} ${h}\n255\n`, new Uint8Array(gray)]);
+
+/**
+ * Reads the main numbers of a sheet in the browser; the photo never leaves the phone. A number the
+ * sheet does not confirm stays null (`report.ts`). Throws 'unclear' when nothing is sure.
+ */
+export async function readReport(uri: string): Promise<Report> {
   await load('tesseract.min.js');
   const api = (window as unknown as { Tesseract: typeof import('tesseract.js') }).Tesseract;
+  const photo = new Image();
+  photo.src = uri;
+  await photo.decode();
   const worker = await api.createWorker('eng', 1, {
     workerPath: base + 'worker.min.js',
     workerBlobURL: false,
@@ -51,10 +78,64 @@ export async function readReport(uri: string) {
     errorHandler: () => undefined,
   });
   try {
-    await worker.setParameters({ tessedit_pageseg_mode: api.PSM.SPARSE_TEXT });
-    const { data } = await worker.recognize(uri);
-    const report = parseReport(data.text);
-    if (Object.values(report).every((v) => v == null)) throw Error('unclear');
+    const words: Word[] = [];
+    /** Adds the words of one pass, in photo pixels. */
+    const find = async ({ edge, mode }: (typeof PASSES)[number]) => {
+      const scale = Math.min(2.5, edge / Math.max(photo.naturalWidth, photo.naturalHeight));
+      const w = Math.round(photo.naturalWidth * scale);
+      const h = Math.round(photo.naturalHeight * scale);
+      const page = canvasOf(w, h);
+      page.ctx.imageSmoothingQuality = 'high';
+      page.ctx.drawImage(photo, 0, 0, w, h);
+      const flat = flatten(grayOf(page.ctx, w, h), w, h, Math.round(Math.max(w, h) / 60));
+      // Safari keeps the memory of a canvas until it is emptied.
+      page.canvas.width = 0;
+      await worker.setParameters({ tessedit_pageseg_mode: api.PSM[mode], tessedit_char_whitelist: '' });
+      const { data } = await worker.recognize(pgm(flat, w, h), {}, { blocks: true });
+      for (const block of data.blocks ?? []) {
+        for (const line of block.paragraphs.flatMap((p) => p.lines)) {
+          for (const { text, bbox: b } of line.words) words.push({ text, x0: b.x0 / scale, y0: b.y0 / scale, x1: b.x1 / scale, y1: b.y1 / scale });
+        }
+      }
+    };
+    const done = new Set<string>();
+    const readings: { key: ReportKey; value: number }[] = [];
+    const readSpots = async () => {
+      await worker.setParameters({ tessedit_pageseg_mode: api.PSM.SINGLE_LINE, tessedit_char_whitelist: '0123456789' });
+      for (const spot of findSpots(words)) {
+        // The later pass finds the earlier spots again; each is read once.
+        const id = `${spot.key}|${Math.round(spot.x)}|${Math.round(spot.y)}`;
+        if (done.has(id)) continue;
+        done.add(id);
+        const box = spotBox(spot);
+        for (const unit of READ_UNITS) {
+          const k = unit / spot.unit;
+          const cw = Math.round((box.x1 - box.x0) * k);
+          const ch = Math.round((box.y1 - box.y0) * k);
+          const crop = canvasOf(cw, ch);
+          crop.ctx.fillStyle = '#fff';
+          crop.ctx.fillRect(0, 0, cw, ch);
+          crop.ctx.imageSmoothingQuality = 'high';
+          crop.ctx.drawImage(photo, box.x0, box.y0, box.x1 - box.x0, box.y1 - box.y0, 0, 0, cw, ch);
+          const clean = flatten(grayOf(crop.ctx, cw, ch), cw, ch, Math.round(unit * 1.2));
+          const value = isolateValue(clean, cw, ch, unit, (spot.x - box.x0) * k + unit * 0.3, (spot.y - box.y0) * k);
+          if (!value) continue;
+          for (const v of [value, thicken(value)]) {
+            const { data } = await worker.recognize(pgm(v.pixels, v.width, v.height));
+            const n = readValue(spot.key, data.text, v.whole);
+            if (n !== null) readings.push({ key: spot.key, value: n });
+          }
+        }
+      }
+      return decideReport(readings);
+    };
+    let report = decideReport([]);
+    for (const pass of PASSES) {
+      await find(pass);
+      report = await readSpots();
+      if (REPORT_KEYS.every((k) => report[k] !== null)) break;
+    }
+    if (REPORT_KEYS.every((k) => report[k] === null)) throw Error('unclear');
     return report;
   } finally {
     await worker.terminate();

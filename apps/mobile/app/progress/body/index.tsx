@@ -9,7 +9,7 @@ import { BodyChart } from '@/features/body/components/BodyChart';
 import { BodyRegions, RegionFigure } from '@/features/body/components/BodyRegions';
 import { BodyTiles } from '@/features/body/components/BodyTiles';
 import { StatusCard } from '@/features/body/components/StatusCard';
-import { deviceLabel } from '@/features/body/model';
+import { deviceLabel, sheetLabel } from '@/features/body/model';
 import { useBodyFormat } from '@/features/body/useBodyFormat';
 import { bodyView, type Base } from '@/features/body/view';
 import { useCanSync } from '@/features/workout/api';
@@ -139,7 +139,7 @@ export default function BodyScreen() {
                   <ListRow
                     key={s.id}
                     title={fmt.dayDate(s.date)}
-                    subtitle={deviceLabel(s)}
+                    subtitle={sheetLabel(s)}
                     chevron
                     trailing={
                       <View style={styles.numbers}>
@@ -151,7 +151,7 @@ export default function BodyScreen() {
                         </Text>
                       </View>
                     }
-                    accessibilityLabel={[fmt.dayDate(s.date), deviceLabel(s), kg, ...parts].join(', ')}
+                    accessibilityLabel={[fmt.dayDate(s.date), sheetLabel(s), kg, ...parts].join(', ')}
                     onPress={() => router.push(`/progress/body/${s.id}` as Href)}
                   />
                 );

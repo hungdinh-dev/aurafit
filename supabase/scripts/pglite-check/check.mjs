@@ -383,6 +383,8 @@ await as(B, async () => {
     await expectErr('A saves the same report twice', () => db.exec(sheet('', '')), /body_scans_sheet_unique/);
     await expectErr('A saves an impossible body fat', () => db.exec(`insert into public.body_scans (measured_at, local_date, device_brand, weight_kg, body_fat_pct) values (now(), current_date, 'InBody', 77, 95)`), /check constraint/);
     await expectErr('A saves a report for B', () => db.exec(`insert into public.body_scans (user_id, measured_at, local_date, device_brand, weight_kg) values ('${B}', now(), current_date, 'InBody', 77)`), /row-level security/);
+    await expectOk('A notes where a report was measured', () => db.exec(`update public.body_scans set place = 'Phòng chính', conditions = '{"creatine": "no"}'`));
+    await expectErr('A saves an empty place', () => db.exec(`update public.body_scans set place = '  '`), /body_scans_place_check/);
     const exported = await one(`select public.export_my_data()::text as t`);
     exported.t.includes('body_scans') ? ok('the data export includes body reports') : bad('export_my_data misses body_scans');
   });

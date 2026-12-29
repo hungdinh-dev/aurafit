@@ -5,8 +5,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useBodyContext, useBodyScans } from '@/features/body/api';
 import { DisclosureRow, Group, GroupRow, InfoRow, Tag } from '@/features/body/components/bits';
-import { againLine, changeLine } from '@/features/body/components/StatusCard';
-import { REGIONS, deviceLabel, seriesOf, type BodyScan } from '@/features/body/model';
+import { PlaceNote, againLine, changeLine } from '@/features/body/components/StatusCard';
+import { REGIONS, deviceLabel, seriesOf, sheetLabel, type BodyScan } from '@/features/body/model';
 import { useBodyFormat, type BodyFormat } from '@/features/body/useBodyFormat';
 import { GOOD_DIRECTION, compareScans, valueOf, type BodyContext, type ChangeKey, type Comparison } from '@/features/body/view';
 import { localToday } from '@/features/coach/lib/clock';
@@ -40,7 +40,7 @@ export default function BodyCompareScreen() {
     const list = side === 'a' ? before : scans.slice(1);
     const id = await dialog.choose({
       title: t(side === 'a' ? 'compare.before' : 'compare.after'),
-      options: [...list].reverse().map((s) => ({ label: `${fmt.date(s.date)} · ${deviceLabel(s)}`, value: s.id })),
+      options: [...list].reverse().map((s) => ({ label: `${fmt.date(s.date)} · ${sheetLabel(s)}`, value: s.id })),
       cancelLabel: t('form.cancel'),
     });
     if (id) setPicked((p) => ({ ...p, [side]: id }));
@@ -77,7 +77,7 @@ function PickCard({ label, scan, fmt, onPress }: { label: string; scan: BodyScan
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${label}, ${date}, ${deviceLabel(scan)}`}
+      accessibilityLabel={`${label}, ${date}, ${sheetLabel(scan)}`}
       accessibilityHint={fmt.t('compare.pickHint')}
       onPress={onPress}
       style={[styles.picker, { backgroundColor: colors.surface }]}>
@@ -91,7 +91,7 @@ function PickCard({ label, scan, fmt, onPress }: { label: string; scan: BodyScan
         <SymbolIcon name="chevron.down" size={12} color="tertiary" weight="semibold" />
       </View>
       <Text variant="caption" color="secondary" weight="400">
-        {deviceLabel(scan)}
+        {sheetLabel(scan)}
       </Text>
     </Pressable>
   );
@@ -186,7 +186,7 @@ function Body({
     <>
       <Card style={{ gap: 6 }}>
         <Text variant="footnote" color="secondary">
-          {t('compare.span', { gap, device: deviceLabel(b) })}
+          {t(c.places === 'same' ? 'compare.spanSamePlace' : 'compare.span', { gap, device: deviceLabel(b) })}
         </Text>
         <Text variant="title" accessibilityRole="header">
           {c.state ? t(`state.${c.state}`) : t('state.missing')}
@@ -194,6 +194,7 @@ function Body({
         <Text variant="subheadline">
           {c.state === 'unclear' ? `${changeLine(c, fmt)} ${againLine(b.date, localToday(), fmt)}` : changeLine(c, fmt)}
         </Text>
+        {c.places === 'different' ? <PlaceNote a={a} b={b} fmt={fmt} /> : null}
       </Card>
 
       {c.conditionsDiffer ? (
@@ -211,7 +212,7 @@ function Body({
                   `${fmt.dm(s.date)} · ${fmt.clockOf(s)}`,
                   s.conditions.meal ? t(`conditions.mealLine.${s.conditions.meal}`) : t('conditions.mealUnknown'),
                   s.conditions.training ? t(`conditions.trainings.${s.conditions.training}`) : t('conditions.trainingUnknown'),
-                  s.conditions.creatine ? t('conditions.creatineShort') : null,
+                  s.conditions.creatine === null ? null : `${t('conditions.creatineShort')}: ${t(s.conditions.creatine ? 'conditions.yes' : 'conditions.no')}`,
                 ]
                   .filter(Boolean)
                   .join('\n')}

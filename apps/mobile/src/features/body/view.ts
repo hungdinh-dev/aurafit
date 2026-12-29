@@ -1,7 +1,7 @@
 /** Reading of the body reports for the screens (PRG-09): series per device, change, signals. Pure. */
 import { health, time, workout } from '@aurafit/core';
 
-import { deviceLabel, seriesOf, type BodyScan } from './model';
+import { deviceLabel, placesOf, seriesOf, type BodyScan } from './model';
 
 export interface BodyContext {
   weighIns: readonly health.WeighIn[];
@@ -68,6 +68,8 @@ export interface Comparison {
   b: BodyScan;
   days: number;
   sameDevice: boolean;
+  /** One device model can stand in two gyms: a warning, never a change to the numbers or their limits. */
+  places: ReturnType<typeof placesOf>;
   changes: Record<ChangeKey, health.BodyChange | null>;
   /** Null when a sheet lacks fat mass or skeletal muscle: half a reading is not a conclusion. */
   state: health.BodyState | null;
@@ -107,12 +109,13 @@ export function compareScans(a: BodyScan, b: BodyScan, ctx: BodyContext): Compar
     b,
     days,
     sameDevice: seriesOf(a) === seriesOf(b),
+    places: placesOf(a, b),
     changes,
     state,
     confidence: state ? health.bodyConfidence(state, signals) : 'none',
     signals,
     weightPerWeek: signals.weight === null ? null : ((to! - from!) * 7) / days,
-    conditionsDiffer: differ(ca.meal, cb.meal) || differ(ca.training, cb.training) || ca.creatine !== cb.creatine,
+    conditionsDiffer: differ(ca.meal, cb.meal) || differ(ca.training, cb.training) || differ(ca.creatine, cb.creatine),
   };
 }
 

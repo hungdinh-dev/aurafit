@@ -4,6 +4,7 @@ Mỗi thay đổi schema thêm một dòng ở **đầu** bảng. Chi tiết n�
 
 | Ngày | Module | Phiên bản | Migration | Thay đổi | PR |
 |---|---|---|---|---|---|
+| 2026-12-29 | 03-health | v1.10 | `20261229090000_body_scan_place.sql` | **Chưa áp**, phải áp trước khi đưa bản app mới lên. HLT-15: thêm `body_scans.place` (nơi đo, không bắt buộc). Quyền không đổi. Đã chạy trên PGlite cùng 2 phép kiểm mới | – |
 | 2026-12-28 | 06-workout (dữ liệu) | Hệ số ngực | `20261228090000_chest_head_stimulus.sql` | **Đã áp 28/12.** Không đổi schema: `exercise_muscle_heads.stimulus` của các bài ngực trước đây tính ba phần bằng nhau, nay theo độ dốc ghế (dốc lên 1/0,6/0,2 · ngang 0,5/1/0,5 · dốc xuống 0,2/0,6/1), cùng quy tắc với `packages/core/src/workout/chest.ts`. View `exercise_muscles` không đổi vì phần cao nhất vẫn là 1 | – |
 | 2026-12-24 | 01-profile | v1.5 | `20261224090000_profile_accent.sql` | **Đã áp lên Supabase 24/12** (bản `20261224070358`). UI-05: thêm `profiles.accent` (null = theo màu mặc định; khoá bảng màu hoặc `#RRGGBB`), quyền UPDATE riêng cho cột. Đã chạy trên PGlite cùng 9 phép kiểm quyền mới; trên database thật đã thử trong giao dịch huỷ: không đọc hay sửa được màu của người khác | – |
 | 2026-12-22 | 03-health | v1.9 | `20261222100000_body_scans.sql` | Đã áp lên Supabase 22/12 (phiên bản `20261222105035`). HLT-15: bảng `body_scans` (một dòng mỗi phiếu đo cơ thể), chỉ chủ dữ liệu đọc và ghi, không lưu trùng phiếu. Đã chạy trên PGlite cùng 9 phép kiểm. | – |

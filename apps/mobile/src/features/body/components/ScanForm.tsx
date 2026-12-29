@@ -2,7 +2,7 @@ import { health, time } from '@aurafit/core';
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
-import { readReport } from '@/features/ai/device';
+import { REPORT_EDGE, readReport } from '@/features/ai/device';
 import { ThemedSwitch } from '@/features/appearance/components';
 import { compressMealPhoto, pickMealPhoto } from '@/features/nutrition/draft';
 import { Button, Chip, SegmentedControl, SymbolIcon, Text, dialog, radii, spacing, typography, useTheme } from '@/ui';
@@ -12,10 +12,12 @@ import {
   DEVICE_KEYS,
   MEALS,
   MORE_KEYS,
+  PLACE_MAX,
   REGIONS,
   TRAININGS,
   deviceLabel,
   deviceOf,
+  knownPlaces,
   readForm,
   seriesOf,
   waterUnit,
@@ -31,6 +33,7 @@ import { DisclosureRow, Group, GroupRow } from './bits';
 import { DateSheet, TimeSheet } from './WhenSheet';
 
 /** Reading a photo runs in the browser (`features/ai/device`); the photo never leaves the phone. */
+const CREATINE = ['yes', 'no', 'unknown'] as const;
 const CAN_READ_PHOTO = Platform.OS === 'web';
 
 export function ScanForm({
@@ -64,11 +67,16 @@ export function ScanForm({
   );
   const [picker, setPicker] = useState<'date' | 'time' | null>(null);
   const [photo, setPhoto] = useState<'idle' | 'busy' | 'done' | 'unclear' | 'failed'>('idle');
+  /** Main numbers the photo did not give for sure. */
+  const [unread, setUnread] = useState<health.BodyMainKey[]>([]);
 
   const device = deviceOf(form);
+  const places = knownPlaces(others, form.place).slice(0, 4);
   const paperOf: DeviceKey = form.device;
   const previous = [...others].reverse().find((s) => seriesOf(s) === seriesOf(device) && s.date <= form.date) ?? null;
   const odd = confirmed.has('muscleKg') ? null : health.oddMuscle(reading.main.muscleKg, previous?.main.muscleKg ?? null);
+
+  const missing = unread.filter((k) => form.main[k] === '');
 
   const setMain = (key: health.BodyMainKey, text: string) => {
     setConfirmed(new Set([...confirmed].filter((k) => k !== key)));
@@ -90,21 +98,16 @@ export function ScanForm({
       if (!picked) return;
       if ('error' in picked) return setPhoto('failed');
       setPhoto('busy');
-      const uri = await compressMealPhoto(picked.uri, 1800);
+      const uri = await compressMealPhoto(picked.uri, REPORT_EDGE);
       try {
         const found = await readReport(uri);
-        const put = (v: number | null, old: string) => (v === null ? old : fmt.num(v, 2));
-        // Reading takes seconds: keep whatever was typed meanwhile.
-        setForm((now) => ({
-          ...now,
-          method: 'photo',
-          main: {
-            ...now.main,
-            weightKg: put(found.weightKg, now.main.weightKg),
-            muscleKg: put(found.muscleKg, now.main.muscleKg),
-            fatPct: put(found.fatPercent, now.main.fatPct),
-          },
-        }));
+        // What the user typed, before or while reading, is never replaced.
+        setForm((now) => {
+          const main = { ...now.main };
+          for (const k of health.BODY_MAIN_KEYS) if (main[k] === '' && found[k] !== null) main[k] = fmt.num(found[k], 2);
+          return { ...now, method: 'photo', main };
+        });
+        setUnread(health.BODY_MAIN_KEYS.filter((k) => found[k] === null));
         setPhoto('done');
       } finally {
         if (uri.startsWith('blob:')) URL.revokeObjectURL(uri);
@@ -127,10 +130,12 @@ export function ScanForm({
           />
           <Text
             variant="footnote"
-            color={photo === 'unclear' || photo === 'failed' ? 'warning' : 'secondary'}
+            color={photo === 'unclear' || photo === 'failed' || (photo === 'done' && missing.length > 0) ? 'warning' : 'secondary'}
             style={styles.caption}
             accessibilityLiveRegion="polite">
-            {t(photo === 'done' ? 'photo.done' : photo === 'unclear' ? 'photo.unclear' : photo === 'failed' ? 'photo.failed' : 'photo.hint')}
+            {photo === 'done' && missing.length > 0
+              ? t('photo.partial', { names: missing.map((k) => t(`metric.${k}`)).join(', ') })
+              : t(photo === 'done' ? 'photo.done' : photo === 'unclear' ? 'photo.unclear' : photo === 'failed' ? 'photo.failed' : 'photo.hint')}
           </Text>
         </View>
       ) : null}
@@ -170,6 +175,48 @@ export function ScanForm({
       <Group header={t('form.when')} footer={t('form.whenHint')}>
         <PickRow first label={t('form.date')} value={fmt.dayDate(form.date)} onPress={() => setPicker('date')} />
         <PickRow label={t('form.time')} value={time.formatTimeOfDay(form.minutes)} onPress={() => setPicker('time')} />
+        <GroupRow column>
+          <View style={styles.field}>
+            <View style={styles.flex}>
+              <Text>{t('place.label')}</Text>
+              <Text variant="footnote" color="secondary">
+                {t('place.hint')}
+              </Text>
+            </View>
+            <TextInput
+              value={form.place}
+              onChangeText={(place) => setForm({ ...form, place })}
+              maxLength={PLACE_MAX}
+              placeholder={t('place.example')}
+              placeholderTextColor={colors.tertiaryLabel}
+              accessibilityLabel={t('place.label')}
+              style={[typography.body, styles.input, styles.place, { backgroundColor: colors.fill, color: colors.label }]}
+            />
+          </View>
+          {places.length > 0 ? (
+            <View style={styles.chips} accessibilityLabel={t('place.known')}>
+              {places.map((place) => (
+                <Chip key={place} label={place} selected={false} onPress={() => setForm({ ...form, place })} />
+              ))}
+            </View>
+          ) : null}
+        </GroupRow>
+        <GroupRow column>
+          <NumberField
+            label={t('height.label')}
+            hint={t('height.hint')}
+            unit={t('unit.waistCm')}
+            value={form.height}
+            placeholder={t('dash')}
+            tone={reading.invalid.has('height') ? colors.destructive : null}
+            onChange={(height) => setForm({ ...form, height })}
+          />
+          {reading.invalid.has('height') ? (
+            <Text variant="footnote" color="destructive">
+              {t('check.invalid')}
+            </Text>
+          ) : null}
+        </GroupRow>
       </Group>
 
       <View style={{ gap: spacing.sm }}>
@@ -324,12 +371,13 @@ export function ScanForm({
             onChange={(training) => setForm({ ...form, conditions: { ...form.conditions, training } })}
           />
         </GroupRow>
-        <GroupRow>
-          <Text style={styles.flex}>{t('conditions.creatine')}</Text>
-          <ThemedSwitch
-            value={form.conditions.creatine}
+        <GroupRow column>
+          <Text>{t('conditions.creatine')}</Text>
+          <SegmentedControl
             accessibilityLabel={t('conditions.creatine')}
-            onValueChange={(creatine) => setForm({ ...form, conditions: { ...form.conditions, creatine } })}
+            options={CREATINE.map((c) => ({ value: c, label: t(`conditions.creatineChoice.${c}`) }))}
+            value={form.conditions.creatine === null ? 'unknown' : form.conditions.creatine ? 'yes' : 'no'}
+            onChange={(c) => setForm({ ...form, conditions: { ...form.conditions, creatine: c === 'unknown' ? null : c === 'yes' } })}
           />
         </GroupRow>
       </Group>
@@ -488,6 +536,7 @@ const styles = StyleSheet.create({
     textAlign: 'right',
     fontVariant: ['tabular-nums'],
   },
+  place: { width: 172, textAlign: 'left' },
   number: { width: 92, fontSize: 19, lineHeight: 24, fontWeight: '600' },
   unit: { width: 28 },
   regionRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },

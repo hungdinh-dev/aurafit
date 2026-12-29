@@ -383,6 +383,7 @@ export type Database = {
           measured_at: string
           mineral_kg: number | null
           note: string | null
+          place: string | null
           protein_kg: number | null
           segments: NonNullable<Json>
           skeletal_muscle_mass_kg: number | null
@@ -413,6 +414,7 @@ export type Database = {
           measured_at: string
           mineral_kg?: number | null
           note?: string | null
+          place?: string | null
           protein_kg?: number | null
           segments?: NonNullable<Json>
           skeletal_muscle_mass_kg?: number | null
@@ -442,6 +444,7 @@ export type Database = {
           measured_at?: string
           mineral_kg?: number | null
           note?: string | null
+          place?: string | null
           protein_kg?: number | null
           segments?: NonNullable<Json>
           skeletal_muscle_mass_kg?: number | null

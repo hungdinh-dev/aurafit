@@ -2,9 +2,9 @@ import { health } from '@aurafit/core';
 import { StyleSheet, View } from 'react-native';
 
 import { Glyph } from '@/features/health/components/weightBits';
-import { Card, Text, spacing, useTheme } from '@/ui';
+import { Card, SymbolIcon, Text, spacing, useTheme } from '@/ui';
 
-import { deviceLabel } from '../model';
+import { deviceLabel, type BodyScan } from '../model';
 import type { BodyFormat } from '../useBodyFormat';
 import { signalsOf, type BodyView, type Comparison, type Signal } from '../view';
 
@@ -27,6 +27,18 @@ export function changeLine(c: Comparison, fmt: BodyFormat): string {
 export function againLine(last: string, today: string, fmt: BodyFormat): string {
   const on = health.remeasureOn(last);
   return on > today ? fmt.t('line.againFrom', { date: fmt.dm(on) }) : fmt.t('line.againNow');
+}
+
+/** The two sheets come from two gyms, so from two machines: the change is less certain. */
+export function PlaceNote({ a, b, fmt }: { a: BodyScan; b: BodyScan; fmt: BodyFormat }) {
+  return (
+    <View style={styles.note}>
+      <SymbolIcon name="exclamationmark.triangle.fill" size={16} color="warning" />
+      <Text variant="footnote" style={styles.flex}>
+        {fmt.t('place.differ', { from: a.place, to: b.place })}
+      </Text>
+    </View>
+  );
 }
 
 export function StatusCard({ view, today, fmt }: { view: BodyView; today: string; fmt: BodyFormat }) {
@@ -80,6 +92,7 @@ export function StatusCard({ view, today, fmt }: { view: BodyView; today: string
         <Tag label={tag} tone={good ? 'good' : 'plain'} />
       </View>
       <Text variant="subheadline">{body}</Text>
+      {c?.places === 'different' ? <PlaceNote a={c.a} b={c.b} fmt={fmt} /> : null}
       <View style={[styles.basis, { borderTopColor: colors.separator }]}>
         <Text variant="footnote" color="secondary">
           {basisTitle}
@@ -121,6 +134,7 @@ function signalValue(s: Signal, c: Comparison, fmt: BodyFormat): string {
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
   flex: { flex: 1 },
+  note: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
   basis: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: spacing.sm, marginTop: 2 },
   signal: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 34 },
   tabular: { fontVariant: ['tabular-nums'] },

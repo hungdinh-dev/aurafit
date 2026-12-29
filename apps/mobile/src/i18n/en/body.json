@@ -178,10 +178,11 @@
     "camera": "Take a photo",
     "library": "Choose from library",
     "busy": "Reading the report…",
-    "hint": "Reads weight, body fat and skeletal muscle. The photo stays on your device.",
-    "done": "Filled in what could be read. Check it against the report before saving.",
-    "unclear": "No numbers could be read. Take a straight, well-lit photo or type them below.",
-    "failed": "Could not open the photo. Try again or type the numbers below."
+    "hint": "Take the whole report. The five main numbers are read on your device and the photo is not sent anywhere. Tested with InBody 270; other reports may need typing.",
+    "done": "Read the five main numbers. Check them against the report before saving.",
+    "unclear": "No number could be read for sure, so the fields are empty. Take a straight, well-lit photo of the whole report or type them below.",
+    "failed": "Could not open the photo. Try again or type the numbers below.",
+    "partial": "Not sure about: {{names}}. Type these and check the other numbers against the report."
   },
   "form": {
     "title": "Add a report",
@@ -325,7 +326,12 @@
     "no": "No",
     "unknown": "Not noted",
     "mealUnknown": "Meal not noted",
-    "trainingUnknown": "Training not noted"
+    "trainingUnknown": "Training not noted",
+    "creatineChoice": {
+      "yes": "Yes",
+      "no": "No",
+      "unknown": "Not noted"
+    }
   },
   "weight": {
     "title": "Add to the weight trend",
@@ -388,7 +394,8 @@
     "removeBody_other": "The chart and comparison will use the {{count}} reports left. A deleted report cannot be restored.",
     "removeBodyWeight_one": "The chart and comparison will use the {{count}} report left. The weigh-in it added to the weight trend is deleted too. A deleted report cannot be restored.",
     "removeBodyWeight_other": "The chart and comparison will use the {{count}} reports left. The weigh-in it added to the weight trend is deleted too. A deleted report cannot be restored.",
-    "removeFailed": "The report was not deleted. Check your connection and try again."
+    "removeFailed": "The report was not deleted. Check your connection and try again.",
+    "bmiNoteSheet": "From the height on the report, {{cm}} cm. The app uses the Asian scale: 23 and over is overweight."
   },
   "compare": {
     "title": "Compare",
@@ -397,7 +404,7 @@
     "pickHint": "Choose another report",
     "needTwo": "Two reports are needed",
     "needTwoBody": "Add one more report to compare.",
-    "span": "{{gap}} apart · same device {{device}}",
+    "span": "{{gap}} apart · same device model {{device}}",
     "conditions": "Different conditions",
     "conditionsNote": "In one study, drinking 2 litres of water before a scan raised body fat by about 2 points.",
     "changes": "Changes",
@@ -411,6 +418,18 @@
     "side": "Side by side",
     "number": "Number",
     "independent": "Weight does not depend on the device: {{weight}} kg.",
-    "independentWaist": "Weight and waist do not depend on the device: weight {{weight}} kg, waist {{waist}} cm."
+    "independentWaist": "Weight and waist do not depend on the device: weight {{weight}} kg, waist {{waist}} cm.",
+    "spanSamePlace": "{{gap}} apart · same place, {{device}}"
+  },
+  "place": {
+    "label": "Place",
+    "hint": "Optional",
+    "example": "Name of the gym",
+    "known": "Places used before",
+    "differ": "These reports were taken in two places ({{from}} and {{to}}), so on two machines. The comparison is less certain."
+  },
+  "height": {
+    "label": "Height",
+    "hint": "Empty: uses your profile"
   }
 }

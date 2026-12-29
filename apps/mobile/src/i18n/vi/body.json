@@ -174,10 +174,11 @@
     "camera": "Chụp ảnh",
     "library": "Chọn từ thư viện",
     "busy": "Đang đọc phiếu…",
-    "hint": "Đọc được cân nặng, tỷ lệ mỡ và cơ xương. Ảnh chỉ xử lý trên máy của bạn, không gửi đi đâu.",
-    "done": "Đã điền các số đọc được. So lại với phiếu trước khi lưu.",
-    "unclear": "Không đọc được số trong ảnh. Chụp thẳng, đủ sáng, hoặc nhập tay bên dưới.",
-    "failed": "Không mở được ảnh. Thử lại hoặc nhập tay bên dưới."
+    "hint": "Chụp trọn phiếu. App đọc 5 số chính ngay trên máy của bạn, không gửi ảnh đi đâu. Đã thử với phiếu InBody 270; phiếu khác có thể phải nhập tay.",
+    "done": "Đã đọc 5 số chính. So lại với phiếu trước khi lưu.",
+    "unclear": "Không đọc chắc được số nào nên các ô để trống. Chụp thẳng, trọn phiếu, đủ sáng, hoặc nhập tay bên dưới.",
+    "failed": "Không mở được ảnh. Thử lại hoặc nhập tay bên dưới.",
+    "partial": "Chưa đọc chắc được: {{names}}. Nhập tay các ô này và so lại các số khác với phiếu."
   },
   "form": {
     "title": "Thêm phiếu đo",
@@ -319,7 +320,12 @@
     "no": "Không dùng",
     "unknown": "Chưa ghi",
     "mealUnknown": "Chưa ghi bữa ăn",
-    "trainingUnknown": "Chưa ghi buổi tập"
+    "trainingUnknown": "Chưa ghi buổi tập",
+    "creatineChoice": {
+      "yes": "Có",
+      "no": "Không",
+      "unknown": "Chưa ghi"
+    }
   },
   "weight": {
     "title": "Ghi vào Xu hướng cân nặng",
@@ -380,7 +386,8 @@
     "removeTitle": "Xóa phiếu {{date}}?",
     "removeBody_other": "Biểu đồ và so sánh sẽ tính lại từ {{count}} phiếu còn lại. Phiếu đã xóa không lấy lại được.",
     "removeBodyWeight_other": "Biểu đồ và so sánh sẽ tính lại từ {{count}} phiếu còn lại. Lần cân mà phiếu đã ghi vào Xu hướng cân nặng cũng bị xóa. Phiếu đã xóa không lấy lại được.",
-    "removeFailed": "Chưa xóa được phiếu. Kiểm tra mạng rồi thử lại."
+    "removeFailed": "Chưa xóa được phiếu. Kiểm tra mạng rồi thử lại.",
+    "bmiNoteSheet": "Tính từ chiều cao trên phiếu, {{cm}} cm. App dùng thang châu Á: từ 23 là thừa cân."
   },
   "compare": {
     "title": "So sánh",
@@ -389,7 +396,7 @@
     "pickHint": "Chọn phiếu khác",
     "needTwo": "Cần ít nhất hai phiếu",
     "needTwoBody": "Thêm một phiếu nữa để so sánh.",
-    "span": "Cách {{gap}} · cùng máy {{device}}",
+    "span": "Cách {{gap}} · cùng loại máy {{device}}",
     "conditions": "Hai lần đo khác điều kiện",
     "conditionsNote": "Một nghiên cứu cho thấy uống 2 lít nước trước khi đo làm % mỡ tăng khoảng 2 điểm.",
     "changes": "Thay đổi",
@@ -403,6 +410,18 @@
     "side": "Xem cạnh nhau",
     "number": "Chỉ số",
     "independent": "Cân nặng không phụ thuộc máy, nên vẫn so được: {{weight}} kg.",
-    "independentWaist": "Cân nặng và vòng eo không phụ thuộc máy, nên vẫn so được: cân nặng {{weight}} kg, vòng eo {{waist}} cm."
+    "independentWaist": "Cân nặng và vòng eo không phụ thuộc máy, nên vẫn so được: cân nặng {{weight}} kg, vòng eo {{waist}} cm.",
+    "spanSamePlace": "Cách {{gap}} · cùng nơi đo, máy {{device}}"
+  },
+  "place": {
+    "label": "Nơi đo",
+    "hint": "Không bắt buộc",
+    "example": "Tên phòng tập",
+    "known": "Nơi đã nhập",
+    "differ": "Hai phiếu đo ở hai nơi ({{from}} và {{to}}), nên là hai máy khác nhau. Kết quả so sánh kém chắc hơn."
+  },
+  "height": {
+    "label": "Chiều cao",
+    "hint": "Để trống thì dùng hồ sơ"
   }
 }

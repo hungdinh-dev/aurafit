@@ -45,7 +45,8 @@ export default function BodyScanDetailScreen() {
 
 function Detail({ scan, count, fmt }: { scan: BodyScan; count: number; fmt: BodyFormat }) {
   const { t } = fmt;
-  const height = useMyProfile().data?.height_cm ?? null;
+  const profileHeight = useMyProfile().data?.height_cm ?? null;
+  const height = scan.heightCm ?? (profileHeight === null ? null : Number(profileHeight));
   const link = useWeightLink(scan.id);
   const remove = useDeleteBodyScan();
   const weight = scan.main.weightKg!;
@@ -99,7 +100,7 @@ function Detail({ scan, count, fmt }: { scan: BodyScan; count: number; fmt: Body
       {secondary.length > 0 || height !== null ? (
         <Group header={t('detail.secondary')}>
           {height !== null ? (
-            <InfoRow first label={t('detail.bmi')} value={fmt.one(nutrition.bmiOf(weight, Number(height)))} note={t('detail.bmiNote')} />
+            <InfoRow first label={t('detail.bmi')} value={fmt.one(nutrition.bmiOf(weight, height))} note={t(scan.heightCm === null ? 'detail.bmiNote' : 'detail.bmiNoteSheet', { cm: fmt.num(height, 1) })} />
           ) : null}
           {secondary.map((k, i) => moreRow(k, i === 0 && height === null))}
         </Group>
@@ -135,8 +136,8 @@ function Detail({ scan, count, fmt }: { scan: BodyScan; count: number; fmt: Body
       {kept.length > 0 ? <Group header={t('detail.kept')}>{kept.map((k, i) => moreRow(k, i === 0))}</Group> : null}
 
       <Group header={t('conditions.title')}>
+        <InfoRow first label={t('place.label')} value={scan.place ?? t('conditions.unknown')} />
         <InfoRow
-          first
           label={t('conditions.meal')}
           value={scan.conditions.meal ? t(`conditions.meals.${scan.conditions.meal}`) : t('conditions.unknown')}
         />
@@ -144,7 +145,7 @@ function Detail({ scan, count, fmt }: { scan: BodyScan; count: number; fmt: Body
           label={t('conditions.training')}
           value={scan.conditions.training ? t(`conditions.trainings.${scan.conditions.training}`) : t('conditions.unknown')}
         />
-        <InfoRow label={t('conditions.creatineShort')} value={t(scan.conditions.creatine ? 'conditions.yes' : 'conditions.no')} />
+        <InfoRow label={t('conditions.creatineShort')} value={t(scan.conditions.creatine === null ? 'conditions.unknown' : scan.conditions.creatine ? 'conditions.yes' : 'conditions.no')} />
         {link.data === undefined ? null : <InfoRow label={t('weight.short')} value={t(link.data ? 'weight.written' : 'weight.notWritten')} />}
       </Group>
 

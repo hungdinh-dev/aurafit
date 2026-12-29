@@ -1,4 +1,4 @@
-import { labels, looksLikePage, parseReport, topicOf, suggestions } from '../device';
+import { labels, looksLikePage, topicOf, suggestions } from '../device';
 import { nutrition } from '@aurafit/core';
 
 test('rejects mostly white report pages but keeps color photos on a white plate', () => {
@@ -9,21 +9,9 @@ test('rejects mostly white report pages but keeps color photos on a white plate'
   expect(looksLikePage(pixels)).toBe(false);
 });
 
-test('matches classifier output index and reads common report labels', () => {
+test('matches classifier output index', () => {
   expect(labels).toHaveLength(101);
   expect(labels[75]).toBe('pho');
-  expect(parseReport('Weight (kg) 71,2\nSMM (kg) 32.5\nPBF (%) 18.3')).toEqual({
-    weightKg: 71.2,
-    muscleKg: 32.5,
-    fatPercent: 18.3,
-  });
-});
-test('rejects uncertain measurements, targets and pounds', () => {
-  expect(parseReport('Weight (lb) 158\nWeight 55 - 90\nTarget Weight 67.3\nPBF 123\nSMM 21 22')).toEqual({
-    weightKg: null,
-    muscleKg: null,
-    fatPercent: null,
-  });
 });
 test('topic and local suggestions keep within the calorie budget', () => {
   expect(topicOf('Ăn gì cho đủ đạm?')).toBe('protein');

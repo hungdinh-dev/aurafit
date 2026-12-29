@@ -8,6 +8,7 @@
 |---|---|---|---|
 | v1 | 2026-11-13 | `…_health_init.sql` (M3) | Thiết kế đầu tiên |
 | v1.9 | 2026-12-22 | `20261222100000_body_scans.sql` | Thêm `body_scans` (HLT-15) |
+| v1.10 | 2026-12-29 | `20261229090000_body_scan_place.sql` | `body_scans.place` (nơi đo). **Chưa áp** |
 
 ## Bảng
 
@@ -58,14 +59,15 @@ Một dòng cho mỗi phiếu InBody / VISBODY / máy khác. Không lưu tên, s
 |---|---|---|
 | `id`, `user_id` | uuid | Xoá tài khoản thì xoá theo |
 | `measured_at`, `local_date` | timestamptz, date | Duy nhất theo (`user_id`, `device_brand`, `measured_at`) |
-| `device_brand`, `device_model` | text | Chỉ so các phiếu cùng máy |
+| `device_brand`, `device_model` | text | Chỉ so các phiếu cùng loại máy |
+| `place` | text null, 1–60 ký tự | Nơi đo, người dùng tự ghi. Hai nơi khác nhau: vẫn so sánh, kèm cảnh báo. Trống: không cảnh báo |
 | `input_method` | text | `manual` \| `photo` \| `pdf` |
 | `weight_kg` | numeric(5,2) | Bắt buộc |
 | `body_fat_mass_kg`, `body_fat_pct`, `fat_free_mass_kg`, `skeletal_muscle_mass_kg` | numeric null | Cơ xương (SMM) khác `soft_lean_mass_kg` |
-| `soft_lean_mass_kg`, `total_body_water_kg`, `protein_kg`, `mineral_kg`, `bmr_kcal`, `visceral_fat_level`, `waist_hip_ratio`, `device_score`, `height_cm` | null | Số phụ trên phiếu |
+| `soft_lean_mass_kg`, `total_body_water_kg`, `protein_kg`, `mineral_kg`, `bmr_kcal`, `visceral_fat_level`, `waist_hip_ratio`, `device_score`, `height_cm` | null | Số phụ trên phiếu. `height_cm` dùng để tính BMI; trống thì lấy chiều cao trong hồ sơ |
 | `segments` | jsonb | Cơ và mỡ của 5 vùng |
 | `extras` | jsonb | `calculated`: các số app tự tính vì ô để trống |
-| `conditions` | jsonb | Bữa ăn, buổi tập, creatine lúc đo |
+| `conditions` | jsonb | Bữa ăn, buổi tập, creatine lúc đo. `creatine`: `true` = có, `"no"` = không; thiếu hoặc `false` (dữ liệu cũ) = chưa ghi |
 
 Cân nặng của phiếu, khi người dùng đồng ý, nằm ở `health_samples` với `source_id = 'body_scan:<id>'`; xoá phiếu thì xoá theo.
 
