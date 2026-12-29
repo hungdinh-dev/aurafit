@@ -250,8 +250,6 @@
   "nav": {
     "label": "Admin menu",
     "brand": "AuraFit Admin",
-    "overviewGroup": "Overview",
-    "overview": "Admin home",
     "backToApp": "Back to the app"
   },
   "wide": {

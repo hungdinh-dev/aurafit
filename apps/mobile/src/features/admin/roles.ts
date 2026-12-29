@@ -19,3 +19,22 @@ export function canEditConfig(role: AdminRole | null | undefined): boolean {
 export function canPublishConfig(role: AdminRole | null | undefined): boolean {
   return role === 'owner' || role === 'admin';
 }
+
+/** Data pages of the admin (supabase/migrations/20261229130000_admin_pages.sql). */
+export const ADMIN_PAGES = ['overview', 'ai', 'system', 'users', 'feedback', 'signIns', 'audit'] as const;
+export type AdminPage = (typeof ADMIN_PAGES)[number];
+
+/** Same lists as `private.require_admin(…)` in the RPC of each page. */
+const PAGE_ROLES: Record<AdminPage, readonly AdminRole[]> = {
+  overview: ['owner', 'admin', 'analyst', 'support'],
+  ai: ['owner', 'admin', 'analyst'],
+  system: ['owner', 'admin'],
+  users: ['owner', 'admin', 'support'],
+  feedback: ['owner', 'admin', 'support'],
+  signIns: ['owner', 'admin'],
+  audit: ['owner', 'admin'],
+};
+
+export function canOpenPage(role: AdminRole | null | undefined, page: AdminPage): boolean {
+  return !!role && PAGE_ROLES[page].includes(role);
+}

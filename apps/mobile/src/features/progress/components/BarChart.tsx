@@ -10,7 +10,8 @@ const HEIGHT = 120;
 export function BarChart({ chart, accessibilityLabel }: { chart: Chart; accessibilityLabel: string }) {
   const { colors } = useTheme();
   const narrow = chart.bars.length > 10;
-  const gap = narrow ? 1.5 : 4;
+  // A quarter of a year of days on a phone leaves about 3 pt per bar.
+  const gap = chart.bars.length > 60 ? 0.5 : narrow ? 1.5 : 4;
   // Many bars: label every `step`-th bar and let its label use the empty cells after it (left
   // aligned), so dates like "28/9" fit instead of being cut to "2…" inside one thin column.
   const step = narrow ? Math.ceil(chart.bars.length / 5) : 1;

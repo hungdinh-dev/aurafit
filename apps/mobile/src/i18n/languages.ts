@@ -5,6 +5,8 @@
 // en/<ns>.json, import vi/<ns>.json here and en/<ns>.json in resources.ts. The shape test keeps vi/en in sync.
 import viAccount from "./vi/account.json";
 import viAdmin from "./vi/admin.json";
+import viAdminPeople from "./vi/adminPeople.json";
+import viAdminStats from "./vi/adminStats.json";
 import viHelp from "./vi/help.json";
 import viTools from "./vi/tools.json";
 import viPwa from "./vi/pwa.json";
@@ -52,6 +54,8 @@ export const vi = {
   tools: viTools,
   pwa: viPwa,
   admin: viAdmin,
+  adminPeople: viAdminPeople,
+  adminStats: viAdminStats,
   plan: viPlan,
   handbook: viHandbook,
   notifications: viNotifications,

@@ -151,6 +151,9 @@ select cron.schedule('close-day-hourly', '5 * * * *',
   $$ select private.invoke_edge_function('close-day', '{"source":"cron"}'::jsonb) $$);
 select cron.schedule('weekly-review-hourly-sunday', '15 * * * 0,1',
   $$ select private.invoke_edge_function('weekly-review', '{"source":"cron"}'::jsonb) $$);
+-- Keeps the sign-in history to the 90 days the app promises (03:20 in Viet Nam). Plain SQL, no Edge Function.
+select cron.schedule('auth-events-cleanup-daily', '20 20 * * *',
+  $$ select private.cleanup_auth_events() $$);
 ```
 
 Why hourly: the day closes at **03:00 in each user's timezone** (gamification.md §3). Every run asks
@@ -360,6 +363,13 @@ and days it learns from.
   email in git):
   `insert into public.admin_users (user_id, role) select id, 'owner' from auth.users where lower(email) = lower('<email>') on conflict (user_id) do update set role = excluded.role;`
 - `survey_responses`: entry survey / redo-plan answers, owner insert + select (column grants).
+- Admin pages (`20261229130000_admin_pages.sql`): `admin_overview`, `admin_ai_usage`,
+  `admin_system_health`, `admin_feedback_list`, `admin_feedback_update`, `admin_users_list`,
+  `admin_sign_ins`, `admin_audit_list` (security definer, role checked inside, execute for
+  `authenticated` only). Counts, masked e-mails and `u_xxxx` codes only, never health data; feedback text
+  is the exception. `feedback_handling` has no client access and no `user_id` column, so the data export
+  never includes internal notes. User searches and feedback updates are audit-logged without the searched
+  or note text. Cron and `net` are read only where those schemas exist.
 
 ## 9. Deviations from `docs/04-database` (documented in CHANGELOG)
 

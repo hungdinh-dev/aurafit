@@ -1110,6 +1110,39 @@ export type Database = {
           },
         ]
       }
+      feedback_handling: {
+        Row: {
+          feedback_id: string
+          handled_at: string
+          handled_by: string | null
+          note: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          feedback_id: string
+          handled_at?: string
+          handled_by?: string | null
+          note?: string | null
+          status?: string
+        }
+        Update: {
+          feedback_id?: string
+          handled_at?: string
+          handled_by?: string | null
+          note?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "feedback_handling_feedback_id_fkey"
+            columns: ["feedback_id"]
+            isOneToOne: true
+            referencedRelation: "feedback"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       focus_sessions: {
         Row: {
           completed: boolean
@@ -3609,8 +3642,22 @@ export type Database = {
       }
       food_catalog_v2: { Args: Record<never, never>; Returns: Json }
       food_catalog_v1: { Args: Record<never, never>; Returns: Json }
+      admin_ai_usage: { Args: { p_days?: number }; Returns: Json }
+      admin_audit_list: {
+        Args: { p_action?: string; p_before?: number; p_limit?: number }
+        Returns: Json
+      }
       admin_discard_draft: { Args: { p_key: string }; Returns: undefined }
+      admin_feedback_list: {
+        Args: { p_before?: string; p_kind?: string; p_limit?: number; p_status?: string }
+        Returns: Json
+      }
+      admin_feedback_update: {
+        Args: { p_id: string; p_note?: string; p_status: string }
+        Returns: Json
+      }
       admin_get_config: { Args: { p_key: string }; Returns: Json }
+      admin_overview: { Args: { p_days?: number }; Returns: Json }
       admin_remove_food_image: { Args: { p_food_id: string }; Returns: string | null }
       admin_publish_config: {
         Args: { p_body: Json; p_key: string; p_note?: string }
@@ -3627,6 +3674,15 @@ export type Database = {
       admin_save_draft: {
         Args: { p_body: Json; p_key: string }
         Returns: undefined
+      }
+      admin_sign_ins: {
+        Args: { p_before?: string; p_days?: number; p_limit?: number }
+        Returns: Json
+      }
+      admin_system_health: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_users_list: {
+        Args: { p_filter?: string; p_limit?: number; p_offset?: number; p_query?: string }
+        Returns: Json
       }
       admin_whoami: { Args: Record<PropertyKey, never>; Returns: string }
       apply_close_day: { Args: { p: Json }; Returns: boolean }

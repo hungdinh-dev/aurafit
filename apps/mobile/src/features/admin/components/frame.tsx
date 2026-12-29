@@ -8,6 +8,7 @@ import { useAuth } from '@/lib/auth';
 import { SymbolIcon, Text, radii, spacing, useTheme, type SFSymbol } from '@/ui';
 
 import { canEditConfig } from '../api';
+import { adminPageGroups } from '../pages';
 import { useAdminAccess } from './common';
 
 /**
@@ -93,7 +94,7 @@ export function AdminFrame({ children }: { children: React.ReactNode }) {
 type NavEntry = { href: Href; match: (path: string) => boolean; symbol: SFSymbol; label: string };
 
 function AdminSidebar() {
-  const { t } = useTranslation(['admin', 'common']);
+  const { t } = useTranslation(['admin', 'adminStats', 'common']);
   const { colors } = useTheme();
   const router = useRouter();
   const pathname = usePathname();
@@ -102,10 +103,15 @@ function AdminSidebar() {
 
   const editor = access.state === 'ok' && canEditConfig(access.role);
   const allGroups: { title: string; items: NavEntry[]; editorOnly?: boolean }[] = [
-    {
-      title: t('nav.overviewGroup'),
-      items: [{ href: '/admin', match: (p) => p === '/admin', symbol: 'house.fill', label: t('nav.overview') }],
-    },
+    ...adminPageGroups(access.state === 'ok' ? access.role : null).map(({ group, pages }) => ({
+      title: t(`adminStats:groups.${group}`),
+      items: pages.map(({ page, href, symbol }) => ({
+        href,
+        match: (p: string) => p === href,
+        symbol,
+        label: t(`adminStats:pages.${page}`),
+      })),
+    })),
     {
       title: t('hub.content'),
       editorOnly: true,

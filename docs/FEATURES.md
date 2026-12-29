@@ -268,28 +268,28 @@ Nguyên tắc: admin không đọc trực tiếp bảng sức khoẻ; mọi thao
 | Mã | Chức năng | Ưu tiên | Giai đoạn | Bảng DB | Trạng thái |
 |---|---|---|---|---|---|
 | ADM-01 | Đăng nhập quản trị, bắt buộc MFA / passkey, phiên tối đa 8 giờ | Must | Beta mở rộng | `admin_users`, `admin_sessions` | 💡 |
-| ADM-02 | Tổng quan: DAU/WAU/MAU, giữ chân, bữa ghi, chi phí AI, việc cần xử lý | Must | Beta mở rộng | `usage_events` (mới) | 💡 đã có phần ghi màn được mở và lỗi, chỉ khi người dùng tự bật ở Quyền riêng tư, mặc định tắt (code 29/12, chưa phát hành); chưa có trang xem |
-| ADM-03 | Người dùng + chi tiết (đã che); mở xem dữ liệu sức khoẻ có lý do, có hạn; "Xem như" cần mã đồng ý | Must | Beta mở rộng | `account_status`, `support_notes`, `admin_access_grants`, `support_codes` | 💡 |
+| ADM-02 | Tổng quan: DAU/WAU/MAU, giữ chân, bữa ghi, chi phí AI, việc cần xử lý | Must | Beta mở rộng | `usage_events` | 🔨 `/admin/overview`: người hoạt động, tài khoản, bữa ghi, lượt gọi AI, việc đang chờ, màn được mở (chỉ người đã bật thống kê sử dụng). Chưa có: DAU/WAU/MAU, giữ chân, phễu (mới 3 tài khoản) (code 29/12, chưa phát hành) |
+| ADM-03 | Người dùng + chi tiết (đã che); mở xem dữ liệu sức khoẻ có lý do, có hạn; "Xem như" cần mã đồng ý | Must | Beta mở rộng | `profiles`, `admin_audit_log` | 🔨 `/admin/users`: danh sách che e-mail và mã, tìm chính xác (ghi audit log), bộ lọc. Chưa có: trang chi tiết, khoá tài khoản, mở dữ liệu sức khoẻ, "Xem như" (code 29/12, chưa phát hành) |
 | ADM-04 | Vai trò & phân quyền (10 vai trò, ma trận quyền, quyền có thời hạn, người thứ hai duyệt) | Should | v1.0 | `admin_roles`, `admin_permissions`, `admin_role_permissions`, `admin_user_roles`, `admin_approvals` | 🟡 có bảng `admin_users` và kiểm vai trò trong RPC; chưa có màn quản lý vai trò |
 | ADM-05 | Cài đặt xác thực: nhà cung cấp, OTP, phiên, chống tấn công | Should | v1.0 | `app_settings` | 💡 |
-| ADM-06 | Lịch sử đăng nhập toàn hệ thống + cảnh báo bất thường | Must | Beta mở rộng | `auth_events`, `security_alerts` | 💡 |
-| ADM-07 | Nhật ký hoạt động (audit log chỉ ghi thêm, diff trước/sau) | Must | Beta mở rộng (bảng có từ beta kín) | `audit_logs` | 🟡 có bảng `admin_audit_log`, ghi khi sửa khảo sát và giao diện; chưa có màn xem |
+| ADM-06 | Lịch sử đăng nhập toàn hệ thống + cảnh báo bất thường | Must | Beta mở rộng | `auth_events` | 🔨 `/admin/sign-ins`: lần đăng nhập thành công trong 90 ngày, đánh dấu thiết bị mới. Chưa có: lần đăng nhập thất bại, cảnh báo (code 29/12, chưa phát hành) |
+| ADM-07 | Nhật ký hoạt động (audit log chỉ ghi thêm, diff trước/sau) | Must | Beta mở rộng (bảng có từ beta kín) | `admin_audit_log` | 🔨 `/admin/audit`: ai làm gì trong trang quản trị. Chưa có: so sánh trước / sau (code 29/12, chưa phát hành) |
 | ADM-08 | Thông báo & chiến dịch: mẫu, phân khúc, lịch, A/B, thống kê | Should | v1.0 | `notification_templates`, `segments`, `notification_campaigns` | 💡 |
 | ADM-09 | Món ăn & mã vạch người dùng gửi, món Việt chuẩn | Should | v1.0 | `food_submissions`, `barcode_products` | 💡 |
 | ADM-10 | Bài tập, media (có giấy phép), giáo án mẫu, nhiệm vụ, huy hiệu, lời thoại coach | Should | v1.0 | `exercises`, `exercise_media`, `coach_lines` | 💡 |
 | ADM-11 | Kiểm duyệt báo cáo (story, ảnh bị báo cáo) | Must | Beta mở rộng | `reports`, `moderation_actions` | 💡 |
-| ADM-12 | Theo dõi AI: lượt gọi, chi phí, độ trễ, lỗi, tỉ lệ người dùng sửa, hạn mức | Must | Beta mở rộng | `ai_requests`, `meal_items.ai_original` | 💡 đã có lượt gọi thật từ 22/12, chưa có trang theo dõi |
+| ADM-12 | Theo dõi AI: lượt gọi, chi phí, độ trễ, lỗi, tỉ lệ người dùng sửa, hạn mức | Must | Beta mở rộng | `ai_requests` | 🔨 `/admin/ai`: lượt gọi, chi phí ước tính, tỉ lệ lỗi, p50 / p95, theo loại và model, lỗi mới nhất, số báo cáo "AI tính sai". Chưa có: sửa hạn mức, tỉ lệ người dùng sửa kết quả (code 29/12, chưa phát hành) |
 | ADM-13 | Feature flag & cấu hình từ xa | Should | v1.0 | `feature_flags`, `remote_config` | 💡 |
 | ADM-14 | Gói & thanh toán | Later | v1.x | `subscriptions`, `billing_events` | 💡 |
 | ADM-15 | Yêu cầu quyền riêng tư (đếm hạn theo luật), đồng ý, sổ sự cố 72 giờ | Must | Beta mở rộng | `privacy_requests`, `consent_records`, `data_incidents` | 💡 |
-| ADM-16 | Hỗ trợ & phản hồi (ticket) | Should | v1.0 | `support_tickets`, `support_messages`, `feedback` | 💡 |
-| ADM-17 | Sức khoẻ hệ thống: dịch vụ, cron, Edge Functions, hàng đợi push | Must | Beta mở rộng | `function_errors` | 💡 |
+| ADM-16 | Hỗ trợ & phản hồi (ticket) | Should | v1.0 | `feedback`, `feedback_handling` | 🔨 `/admin/feedback`: hộp góp ý, trạng thái mới / đang xử lý / đã xong, ghi chú nội bộ. Chưa có: trả lời người gửi từ app (code 29/12, chưa phát hành) |
+| ADM-17 | Sức khoẻ hệ thống: dịch vụ, cron, Edge Functions, hàng đợi push | Must | Beta mở rộng | `cron.job_run_details`, `usage_events` | 🔨 `/admin/system`: cron job, phản hồi của Edge Function, chốt ngày, hàng đợi push, xoá tài khoản, dung lượng database và kho ảnh so với gói Free, lỗi app 7 ngày. Chưa có: cảnh báo (code 29/12, chưa phát hành) |
 | ADM-18 | Cài đặt chung: múi giờ chốt ngày, thời hạn lưu giữ, văn bản pháp lý, bảo trì | Should | v1.0 | `app_settings` | 💡 |
 | ADM-19 | (đề xuất) **Khảo sát vào app**: sửa, xếp câu hỏi, xuất bản theo phiên bản, quay lại bản cũ (màn A23) | Must | 12/2026 | `app_config_drafts`, `app_config_versions`, `admin_audit_log` | ✅ |
 | ADM-20 | (đề xuất) **Màu & giao diện**, kiểm tra tương phản (màn A24) | Should | 12/2026 | `app_config_versions` | ✅ |
 | ADM-21 | (đề xuất) **Công thức & nguồn dữ liệu** khoa học (`/admin/sources`) | Should | 12/2026 | – | ✅ chưa có màn vẽ |
 
-Admin hiện có trong app dùng RPC `admin_*` kiểm vai trò trong database (chưa có Edge Function `admin-api`), vào từ Cài đặt → Quản trị.
+Admin hiện có trong app dùng RPC `admin_*` kiểm vai trò trong database (chưa có Edge Function `admin-api`, chưa có MFA), vào từ Cài đặt → Quản trị, hoặc menu trái khi cửa sổ rộng từ 1024 px. Bảy trang mới (ADM-02, 03, 06, 07, 12, 16, 17) không trả về dữ liệu sức khoẻ, tên món hay e-mail đầy đủ; migration `20261229130000_admin_pages.sql` chưa áp.
 
 ### 10.9 Giao diện chung & vận hành
 

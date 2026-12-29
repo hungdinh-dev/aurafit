@@ -6,6 +6,8 @@
 // en/<ns>.json below. The shape test keeps vi/en in sync.
 import enAccount from "./en/account.json";
 import enAdmin from "./en/admin.json";
+import enAdminPeople from "./en/adminPeople.json";
+import enAdminStats from "./en/adminStats.json";
 import enHelp from "./en/help.json";
 import enTools from "./en/tools.json";
 import enPwa from "./en/pwa.json";
@@ -61,6 +63,8 @@ export const en = {
   tools: enTools,
   pwa: enPwa,
   admin: enAdmin,
+  adminPeople: enAdminPeople,
+  adminStats: enAdminStats,
   plan: enPlan,
   handbook: enHandbook,
   notifications: enNotifications,

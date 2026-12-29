@@ -247,8 +247,6 @@
   "nav": {
     "label": "Menu quản trị",
     "brand": "AuraFit Admin",
-    "overviewGroup": "Tổng quan",
-    "overview": "Trang quản trị",
     "backToApp": "Về ứng dụng"
   },
   "wide": {

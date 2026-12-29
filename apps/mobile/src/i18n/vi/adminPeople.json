@@ -1,0 +1,138 @@
+{
+  "feedback": {
+    "listTitle": "Tin nhắn",
+    "statusFilter": "Trạng thái",
+    "kindFilter": "Loại",
+    "filters": {
+      "open": "Đang mở",
+      "new": "Mới",
+      "in_progress": "Đang xử lý",
+      "done": "Đã xong",
+      "all": "Tất cả"
+    },
+    "allKinds": "Tất cả",
+    "kinds": {
+      "idea": "Góp ý",
+      "bug": "Báo lỗi",
+      "ai_wrong": "AI tính sai"
+    },
+    "message": "Phản hồi",
+    "status": "Trạng thái",
+    "empty": "Không có phản hồi nào trong bộ lọc này",
+    "pick": "Chọn một phản hồi để xem",
+    "detailTitle": "Chi tiết",
+    "kind": "Loại",
+    "dish": "Món",
+    "build": "Phiên bản · nền tảng · ngôn ngữ",
+    "sentAt": "Gửi lúc",
+    "sender": "Người gửi",
+    "handled": "Xử lý gần nhất",
+    "handledValue": "{{name}}, {{time}}",
+    "note": "Ghi chú nội bộ",
+    "noteCounter": "{{used}}/{{max}} ký tự. Người gửi không thấy ghi chú này.",
+    "save": "Lưu",
+    "saved": "Đã lưu",
+    "saveError": "Không lưu được",
+    "noReply": "App chưa trả lời người gửi được từ đây."
+  },
+  "users": {
+    "searchLabel": "Tìm một tài khoản",
+    "searchPlaceholder": "Email, username hoặc user id",
+    "search": "Tìm",
+    "clear": "Xoá tìm kiếm",
+    "searchHelp": "Chỉ khớp chính xác. Mỗi lần tìm được ghi vào nhật ký.",
+    "filterLabel": "Lọc tài khoản",
+    "filters": {
+      "all": "Tất cả",
+      "active": "Hoạt động 30 ngày",
+      "deleting": "Đang chờ xoá",
+      "not_onboarded": "Chưa xong khảo sát"
+    },
+    "listTitle": "Tài khoản",
+    "user": "Người dùng",
+    "noUsername": "chưa đặt",
+    "email": "Email",
+    "provider": "Đăng nhập bằng",
+    "emailProvider": "Email",
+    "joined": "Tham gia",
+    "lastActive": "Hoạt động cuối",
+    "aiCalls": "Lượt AI 30 ngày",
+    "status": "Trạng thái",
+    "statuses": {
+      "active": "Đang dùng",
+      "deleting": "Chờ xoá đến {{date}}",
+      "deletingNoDate": "Chờ xoá",
+      "banned": "Bị khoá"
+    },
+    "lastActiveValue": "Hoạt động cuối: {{date}}",
+    "empty": "Không có tài khoản nào trong bộ lọc này",
+    "notFound": "Không có tài khoản nào khớp chính xác",
+    "note": "Trang này không hiện dữ liệu sức khoẻ, mục tiêu hay bữa ăn. Hoạt động = có ghi bữa ăn, chỉ số, buổi tập hoặc việc (quy ước của app).",
+    "never": "Chưa ghi gì"
+  },
+  "signIns": {
+    "totals": {
+      "signIns": "Lượt đăng nhập",
+      "last24h": "24 giờ qua",
+      "users": "Người",
+      "newDevices": "Thiết bị mới"
+    },
+    "byDay": "Lượt đăng nhập mỗi ngày",
+    "byDayA11y": "Biểu đồ lượt đăng nhập mỗi ngày, tổng {{total}}",
+    "byDayEmpty": "Chưa có lượt đăng nhập nào trong khoảng này",
+    "listTitle": "Lượt đăng nhập",
+    "time": "Lúc",
+    "user": "Người dùng",
+    "device": "Thiết bị",
+    "method": "Cách đăng nhập",
+    "ip": "IP (đã che)",
+    "flag": "Ghi chú",
+    "newDevice": "Thiết bị mới",
+    "appDevice": "App AuraFit",
+    "emailMethod": "Email",
+    "empty": "Chưa có lượt đăng nhập nào trong khoảng này",
+    "note": "Chỉ ghi lượt đăng nhập thành công, giữ 90 ngày. Lượt thất bại nằm trong log Auth của Supabase. Thiết bị mới = người đó đã đăng nhập trước đây nhưng chưa bằng trình duyệt này (quy ước của app)."
+  },
+  "audit": {
+    "filterLabel": "Loại thao tác",
+    "filters": {
+      "all": "Tất cả",
+      "config": "Cấu hình",
+      "feedback": "Phản hồi",
+      "users": "Người dùng"
+    },
+    "listTitle": "Thao tác",
+    "time": "Lúc",
+    "who": "Ai",
+    "action": "Việc đã làm",
+    "target": "Đối tượng",
+    "detail": "Chi tiết",
+    "actions": {
+      "saveDraft": "Lưu bản nháp cấu hình",
+      "discardDraft": "Bỏ bản nháp cấu hình",
+      "publish": "Xuất bản cấu hình",
+      "rollback": "Quay lại một bản cấu hình cũ",
+      "feedbackUpdate": "Cập nhật một phản hồi",
+      "userSearch": "Tìm một tài khoản"
+    },
+    "targets": {
+      "survey": "Khảo sát",
+      "theme": "Giao diện"
+    },
+    "empty": "Chưa ghi nhận gì",
+    "note": "Nhật ký do server ghi, không sửa được trong app.",
+    "detailText": {
+      "version": "bản {{value}}",
+      "from": "từ bản {{value}}",
+      "note": "“{{value}}”",
+      "found": "tìm thấy",
+      "notFound": "không có tài khoản khớp",
+      "noteChanged": "có sửa ghi chú",
+      "by": {
+        "email": "theo email",
+        "username": "theo username",
+        "id": "theo user id"
+      }
+    }
+  }
+}

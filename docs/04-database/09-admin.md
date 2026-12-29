@@ -1,14 +1,15 @@
 # DB – Quản trị
 
-**Phiên bản hiện tại:** v1 (chưa áp lên Supabase) · **Chức năng:** ADM-02
+**Phiên bản hiện tại:** v2 (chưa áp lên Supabase) · **Chức năng:** ADM-02, ADM-03, ADM-06, ADM-07, ADM-12, ADM-16, ADM-17
 
-> File này chỉ có phần đo lường sử dụng. Các bảng quản trị làm trước đó (`admin_users`, `app_config_versions`, `app_config_drafts`, `admin_audit_log`, `survey_responses`) mô tả ở `supabase/README.md` §8.
+> File này có phần đo lường sử dụng (v1) và các trang quản trị nhóm A (v2). Các bảng quản trị làm trước đó (`admin_users`, `app_config_versions`, `app_config_drafts`, `admin_audit_log`, `survey_responses`) mô tả ở `supabase/README.md` §8.
 
 ## Lịch sử phiên bản
 
 | Phiên bản | Ngày | Migration | Thay đổi |
 |---|---|---|---|
 | v1 | 2026-12-29 | `20261229100300_usage_events.sql` | Thêm `usage_events`. Chưa áp lên Supabase |
+| v2 | 2026-12-29 | `20261229130000_admin_pages.sql` | Thêm `feedback_handling`, 8 hàm `admin_*` cho 7 trang quản trị, index theo ngày. Chưa áp lên Supabase |
 
 ## Bảng
 
@@ -38,3 +39,42 @@ Mỗi dòng là một màn được mở, một thao tác có tên hoặc một 
 
 - `usage_events(created_at)` – để xoá dòng cũ.
 - `usage_events(user_id, created_at desc)`.
+
+## Trang quản trị nhóm A (v2, chưa áp lên Supabase)
+
+### `feedback_handling` – xử lý phản hồi (ADM-16)
+
+| Cột | Kiểu | Ghi chú |
+|---|---|---|
+| `feedback_id` | uuid, khoá chính | Trỏ tới `feedback`, xoá phản hồi thì xoá theo |
+| `status` | text | `new` \| `in_progress` \| `done`, mặc định `new`. Chưa có dòng = `new` |
+| `note` | text null, tối đa 500 ký tự | Ghi chú nội bộ |
+| `handled_by` | uuid null | Admin xử lý; xoá tài khoản admin thì để trống |
+| `handled_at` | timestamptz | |
+
+RLS bật, không có policy, `anon` và `authenticated` không có quyền. Tách khỏi `feedback` và không có cột `user_id` để `export_my_data()` không trả ghi chú nội bộ cho người dùng.
+
+### Hàm (RPC)
+
+Tất cả là `security definer`, kiểm tra vai trò trước (`not_admin`), trả `jsonb`, chỉ `authenticated` được gọi. "Ngày" là ngày theo giờ Việt Nam. Giá trị không biết là `null`, không phải 0. Không hàm nào trả số liệu sức khoẻ, tên món, chữ trong ghi chú, ảnh hay địa chỉ email đầy đủ.
+
+| Hàm | Vai trò | Trả về |
+|---|---|---|
+| `admin_overview(p_days)` | owner, admin, analyst, support | Tài khoản, người hoạt động theo ngày, bữa ăn theo nguồn, lượt AI và chi phí, màn được mở, việc cần làm |
+| `admin_ai_usage(p_days)` | owner, admin, analyst | Tổng lượt, lỗi, token, chi phí, p50 / p95, theo ngày, theo loại và model, số báo AI sai, 20 lượt không thành công mới nhất |
+| `admin_system_health()` | owner, admin | Cron, phản hồi HTTP, chốt ngày, push, xoá tài khoản, dung lượng database và kho ảnh, lỗi app 7 ngày |
+| `admin_feedback_list(p_status, p_kind, p_before, p_limit)` | owner, admin, support | Số lượng theo trạng thái, danh sách phản hồi mới nhất trước |
+| `admin_feedback_update(p_id, p_status, p_note)` | owner, admin, support | Phản hồi sau khi cập nhật. Ghi chú gửi trống thì xoá ghi chú cũ |
+| `admin_users_list(p_query, p_filter, p_offset, p_limit)` | owner, admin, support | Danh sách tài khoản (mã `u_xxxx`, email đã che). Tìm chỉ khớp đúng cả email, username hoặc id |
+| `admin_sign_ins(p_days, p_before, p_limit)` | owner, admin | Lần đăng nhập thành công từ `auth_events`, đánh dấu thiết bị mới |
+| `admin_audit_list(p_action, p_before, p_limit)` | owner, admin | Nhật ký thao tác quản trị, lọc theo nhóm `config`, `feedback`, `users` |
+
+`days` chỉ nhận 7, 30, 90 (khác thì `invalid_range`); bộ lọc lạ thì `invalid_filter`; `p_limit` nằm trong 1–100.
+
+**Người hoạt động trong ngày** (quy tắc của mình): có ít nhất một dòng ngày đó ở `meal_entries`, `health_samples`, `workout_sessions` (không tính buổi huỷ) hoặc `task_logs`.
+
+**Nhật ký:** cập nhật phản hồi ghi `feedback.update` (trạng thái, ghi chú có đổi hay không, không lưu chữ ghi chú). Mỗi lần tìm người dùng ghi `users.search` (tìm bằng gì, có thấy không, không lưu chữ đã tìm).
+
+### Index thêm
+
+`ai_requests(created_at)`, `meal_entries(local_date)`, `health_samples(local_date)`, `workout_sessions(local_date)`, `task_logs(local_date)`, `notifications(created_at)`.

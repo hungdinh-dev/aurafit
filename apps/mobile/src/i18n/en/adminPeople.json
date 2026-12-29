@@ -1,0 +1,138 @@
+{
+  "feedback": {
+    "listTitle": "Messages",
+    "statusFilter": "Status",
+    "kindFilter": "Kind",
+    "filters": {
+      "open": "Open",
+      "new": "New",
+      "in_progress": "In progress",
+      "done": "Done",
+      "all": "All"
+    },
+    "allKinds": "All",
+    "kinds": {
+      "idea": "Idea",
+      "bug": "Bug",
+      "ai_wrong": "AI got it wrong"
+    },
+    "message": "Feedback",
+    "status": "Status",
+    "empty": "No feedback in this filter",
+    "pick": "Pick a message to read it",
+    "detailTitle": "Details",
+    "kind": "Kind",
+    "dish": "Dish",
+    "build": "Version · platform · language",
+    "sentAt": "Sent",
+    "sender": "Sender",
+    "handled": "Last handled",
+    "handledValue": "{{name}}, {{time}}",
+    "note": "Internal note",
+    "noteCounter": "{{used}}/{{max}} characters. The sender does not see this note.",
+    "save": "Save",
+    "saved": "Saved",
+    "saveError": "Could not save",
+    "noReply": "The app cannot answer the sender from here yet."
+  },
+  "users": {
+    "searchLabel": "Find an account",
+    "searchPlaceholder": "Email, username or user id",
+    "search": "Search",
+    "clear": "Clear search",
+    "searchHelp": "Exact matches only. Every search is written to the audit log.",
+    "filterLabel": "Filter accounts",
+    "filters": {
+      "all": "All",
+      "active": "Active in 30 days",
+      "deleting": "Waiting for deletion",
+      "not_onboarded": "Survey not finished"
+    },
+    "listTitle": "Accounts",
+    "user": "User",
+    "noUsername": "not set",
+    "email": "Email",
+    "provider": "Signs in with",
+    "emailProvider": "Email",
+    "joined": "Joined",
+    "lastActive": "Last active",
+    "aiCalls": "AI calls, 30 days",
+    "status": "Status",
+    "statuses": {
+      "active": "In use",
+      "deleting": "Deletion due {{date}}",
+      "deletingNoDate": "Waiting for deletion",
+      "banned": "Banned"
+    },
+    "lastActiveValue": "Last active: {{date}}",
+    "empty": "No account in this filter",
+    "notFound": "No account matches exactly",
+    "note": "Health data, goals and meals are never shown here. Active = logged a meal, a measurement, a workout or a task (our own rule).",
+    "never": "Nothing yet"
+  },
+  "signIns": {
+    "totals": {
+      "signIns": "Sign-ins",
+      "last24h": "Last 24 hours",
+      "users": "People",
+      "newDevices": "New devices"
+    },
+    "byDay": "Sign-ins per day",
+    "byDayA11y": "Chart of sign-ins per day, {{total}} in total",
+    "byDayEmpty": "No sign-in in this range",
+    "listTitle": "Sign-ins",
+    "time": "Time",
+    "user": "User",
+    "device": "Device",
+    "method": "Method",
+    "ip": "IP (masked)",
+    "flag": "Flag",
+    "newDevice": "New device",
+    "appDevice": "AuraFit app",
+    "emailMethod": "Email",
+    "empty": "No sign-in in this range",
+    "note": "Only successful sign-ins are recorded, kept for 90 days. Failed attempts are in the Supabase Auth log. New device = the person had signed in before, but never with this browser (our own rule)."
+  },
+  "audit": {
+    "filterLabel": "Kind of action",
+    "filters": {
+      "all": "All",
+      "config": "Configuration",
+      "feedback": "Feedback",
+      "users": "Users"
+    },
+    "listTitle": "Actions",
+    "time": "Time",
+    "who": "Who",
+    "action": "What happened",
+    "target": "Target",
+    "detail": "Details",
+    "actions": {
+      "saveDraft": "Saved a configuration draft",
+      "discardDraft": "Discarded a configuration draft",
+      "publish": "Published a configuration",
+      "rollback": "Rolled back to an older configuration",
+      "feedbackUpdate": "Updated a feedback message",
+      "userSearch": "Searched for an account"
+    },
+    "targets": {
+      "survey": "Survey",
+      "theme": "Theme"
+    },
+    "empty": "Nothing recorded yet",
+    "note": "The server writes this log; it cannot be edited in the app.",
+    "detailText": {
+      "version": "version {{value}}",
+      "from": "from version {{value}}",
+      "note": "“{{value}}”",
+      "found": "found",
+      "notFound": "no matching account",
+      "noteChanged": "note changed",
+      "by": {
+        "email": "by email",
+        "username": "by username",
+        "id": "by user id"
+      }
+    }
+  }
+}

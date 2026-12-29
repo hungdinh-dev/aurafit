@@ -1,21 +1,24 @@
-import { useRouter } from 'expo-router';
+import { Redirect, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { canEditConfig, useAdminConfig, type ConfigKey } from '@/features/admin/api';
 import { AccessState, adminContentStyle, useAdminAccess } from '@/features/admin/components/common';
-import { AdminFrame } from '@/features/admin/components/frame';
+import { AdminFrame, useAdminWide } from '@/features/admin/components/frame';
+import { adminPageGroups } from '@/features/admin/pages';
+import { canOpenPage } from '@/features/admin/roles';
 import { GroupedList, ListRow, Screen, useTheme } from '@/ui';
 
 /**
  * Quản trị – the admin hub inside the app (Settings → Quản trị, only for accounts with a role).
- * On a wide window it is the first page of the admin menu (AdminFrame).
+ * On a wide window the menu on the left lists the same pages, so this route opens the first one.
  * Direct URL access without a role shows "no permission"; the server checks every call anyway.
  */
 export default function AdminHubScreen() {
-  const { t } = useTranslation(['admin', 'common']);
+  const { t } = useTranslation(['admin', 'adminStats', 'common']);
   const router = useRouter();
   const { colors } = useTheme();
   const access = useAdminAccess();
+  const wide = useAdminWide();
   const editor = access.state === 'ok' && canEditConfig(access.role);
   const survey = useAdminConfig('survey', editor);
   const theme = useAdminConfig('theme', editor);
@@ -26,6 +29,11 @@ export default function AdminHubScreen() {
     const live = q.data.live ? t('hub.version', { version: q.data.live.version }) : t('hub.builtIn');
     return q.data.draft ? `${live} · ${t('hub.draft')}` : live;
   };
+
+  if (wide && access.state === 'ok') {
+    if (canOpenPage(access.role, 'overview')) return <Redirect href="/admin/overview" />;
+    if (editor) return <Redirect href="/admin/survey" />;
+  }
 
   let content: React.ReactNode;
   if (access.state !== 'ok') {
@@ -41,6 +49,19 @@ export default function AdminHubScreen() {
             value={t(`roles.${access.role}`)}
           />
         </GroupedList>
+        {adminPageGroups(access.role).map(({ group, pages }) => (
+          <GroupedList key={group} header={t(`adminStats:groups.${group}`)}>
+            {pages.map(({ page, href, symbol }) => (
+              <ListRow
+                key={page}
+                icon={symbol}
+                title={t(`adminStats:pages.${page}`)}
+                subtitle={t(`adminStats:hub.${page}`)}
+                onPress={() => router.push(href)}
+              />
+            ))}
+          </GroupedList>
+        ))}
         {editor ? (
           <GroupedList header={t('hub.content')}>
             <ListRow
