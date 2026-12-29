@@ -21,6 +21,7 @@ export const coachKeys = {
   settings: (uid: string) => ['coach', 'settings', uid] as const,
   state: (uid: string) => ['coach', 'state', uid] as const,
   score: (uid: string, day: string) => ['coach', 'score', uid, day] as const,
+  closedDays: (uid: string, from: string, to: string) => ['coach', 'closed-days', uid, from, to] as const,
   quests: (uid: string, day: string) => ['coach', 'quests', uid, day] as const,
   boss: (uid: string, weekStart: string) => ['coach', 'boss', uid, weekStart] as const,
 };
@@ -113,6 +114,27 @@ export function useDailyScore(day: string) {
         .maybeSingle();
       if (error) throw error;
       return data;
+    },
+  });
+}
+
+/** Closed scores of the days `from` … `to`, oldest first. */
+export function useClosedDays(from: string, to: string) {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: coachKeys.closedDays(user?.id ?? 'anonymous', from, to),
+    enabled: !!user && isSupabaseConfigured,
+    queryFn: async (): Promise<DailyScore[]> => {
+      assertSupabase();
+      const { data, error } = await supabase
+        .from('daily_scores')
+        .select('*')
+        .eq('user_id', user!.id)
+        .gte('local_date', from)
+        .lte('local_date', to)
+        .order('local_date', { ascending: true });
+      if (error) throw error;
+      return data ?? [];
     },
   });
 }

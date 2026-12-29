@@ -6,7 +6,7 @@
  * (skeleton pulse, FadeIn) keeps it. `backwards` + a `from`-only keyframe: once done, each element's
  * own transform / opacity apply again. Off with `prefers-reduced-motion`.
  */
-import { ScrollView, View, type ScrollViewProps, type ViewProps } from 'react-native';
+import { ScrollView, View, type ScrollViewInstance, type ScrollViewProps, type ViewProps } from 'react-native';
 
 import type { EnterProps } from './ScreenEnter';
 import { cssBezier, EASE_OUT, ENTER_DURATION_MS, ENTER_LIFT, STAGGER_MAX_MS, STAGGER_STEP_MS, staggerDelay } from './motionTokens';
@@ -49,7 +49,7 @@ installCss();
 /** RN Web turns `dataSet` into `data-*` attributes; it is not in the React Native prop types. */
 const marker = (value: 'scroll' | 'view') => ({ dataSet: { auraEnter: value } }) as object;
 
-export function EnterScrollView({ enter = true, ...rest }: ScrollViewProps & EnterProps) {
+export function EnterScrollView({ enter = true, ...rest }: ScrollViewProps & EnterProps & { ref?: React.Ref<ScrollViewInstance> }) {
   return <ScrollView {...(enter ? marker('scroll') : null)} {...rest} />;
 }
 

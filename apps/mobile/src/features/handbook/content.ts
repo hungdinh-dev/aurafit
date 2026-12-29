@@ -412,8 +412,8 @@ export const ARTICLES: readonly Article[] = [
         },
         body: [
           {
-            vi: 'Thâm hụt quá lớn làm mất cơ, đói, mệt và khó giữ lâu. Cơ thể cũng tự giảm tiêu hao một phần khi cân giảm, nên mục tiêu kcal cần được chỉnh lại theo thời gian – AuraFit làm việc này theo cân nặng xu hướng của bạn.',
-            en: 'A very large deficit costs muscle, makes you hungry and tired, and is hard to keep up. The body also burns a little less as weight drops, so the kcal target needs adjusting over time – AuraFit does this from your trend weight.',
+            vi: 'Thâm hụt quá lớn làm mất cơ, đói, mệt và khó giữ lâu. Cơ thể cũng tự giảm tiêu hao một phần khi cân giảm, nên mục tiêu kcal cần được chỉnh lại theo thời gian – AuraFit xem lại mỗi tuần từ cân nặng và nhật ký ăn, đề nghị mức mới khi cần và bạn quyết định.',
+            en: 'A very large deficit costs muscle, makes you hungry and tired, and is hard to keep up. The body also burns a little less as weight drops, so the kcal target needs adjusting over time – AuraFit reviews it every week from your weight and food log, suggests a new target when needed, and you decide.',
           },
           {
             vi: 'Quy đổi "7.700 kcal = 1 kg mỡ" chỉ đúng gần đúng cho vài tuần đầu; về lâu dài tốc độ giảm chậm lại.',

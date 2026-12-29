@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { RecordList } from '@/features/progress/components/RecordList';
 import { Sparkline } from '@/features/progress/components/Sparkline';
 import { signedPct } from '@/features/progress/reportFormat';
 import { REPORT_RANGES, RANGE_DAYS, rangeWindow, useMetricFormat, type ReportRange } from '@/features/progress/strength';
@@ -16,12 +17,12 @@ import { EmptyCard, ErrorCard, LoadingCard, PreviewNote, PushedHeader } from '@/
 import { formatShortDate } from '@/features/workout/format';
 import { Card, GroupedList, ListRow, MIN_TOUCH, Screen, SegmentedControl, Text, haptics, radii, spacing, useTheme } from '@/ui';
 
-type Tab = 'exercises' | 'muscles';
+type Tab = 'exercises' | 'muscles' | 'records';
 
 /**
  * Báo cáo sức mạnh – how much each exercise and each muscle went up over 4 weeks … 1 year:
  * estimated 1RM / top load per exercise, and the strength of each muscle (WRK-45, board BT3), which
- * opens its own page. Only completed workouts count.
+ * opens its own page. Only completed workouts count. "Kỷ lục" lists the records (WRK-07).
  */
 export default function StrengthReportScreen() {
   const { t } = useTranslation('workout');
@@ -92,10 +93,6 @@ export default function StrengthReportScreen() {
         </View>
       </Card>
 
-      {!training.isLoading && report.exercises.length === 0 ? (
-        <EmptyCard symbol="chart.line.uptrend.xyaxis" body={t('report.empty')} />
-      ) : null}
-
       {report.top.length > 0 ? (
         <GroupedList header={t('report.topHeader')}>
           {report.top.map((e) => (
@@ -119,16 +116,22 @@ export default function StrengthReportScreen() {
         </GroupedList>
       ) : null}
 
-      {report.exercises.length > 0 ? (
+      {!training.isLoading || tab === 'records' ? (
         <SegmentedControl
           accessibilityLabel={t('report.tabLabel')}
           options={[
             { value: 'exercises', label: t('report.tab.exercises') },
             { value: 'muscles', label: t('report.tab.muscles') },
+            { value: 'records', label: t('report.tab.records') },
           ]}
           value={tab}
           onChange={setTab}
         />
+      ) : null}
+
+      {tab === 'records' ? <RecordList onOpen={openExercise} /> : null}
+      {tab !== 'records' && !training.isLoading && report.exercises.length === 0 ? (
+        <EmptyCard symbol="chart.line.uptrend.xyaxis" body={t('report.empty')} />
       ) : null}
 
       {tab === 'exercises' && report.exercises.length > 0 ? (

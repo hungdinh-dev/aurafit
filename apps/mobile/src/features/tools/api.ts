@@ -3,6 +3,7 @@ import type { TablesUpdate } from '@aurafit/db';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { toJsonValue } from '@/features/coach/lib/json';
+import { saveTargets } from '@/features/profile/saveTargets';
 import { useAuth } from '@/lib/auth';
 import { assertSupabase, supabase } from '@/lib/supabase';
 
@@ -26,7 +27,7 @@ export type ApplyTargetsInput = {
  * 2. a new weigh-in when the weight differs from the latest one;
  * 3. a new `goals` row (goal, pace, target weight) effective today;
  * 4. a `manual` `nutrition_targets` row effective today (clients may only insert `manual` rows) with
- *    the calculator's explanation – the weekly review keeps adapting from there.
+ *    the calculator's explanation – the weekly review compares it with real data and may propose a change.
  */
 export function useApplyCalculatorTargets() {
   const qc = useQueryClient();
@@ -70,7 +71,7 @@ export function useApplyCalculatorTargets() {
       });
       if (goalError) throw goalError;
 
-      const { error: targetError } = await supabase.from('nutrition_targets').insert({
+      await saveTargets({
         user_id: user.id,
         reason: 'manual',
         effective_from: today,
@@ -82,7 +83,6 @@ export function useApplyCalculatorTargets() {
           leanMassKg: result.energy.bmr.leanMassKg,
         }),
       });
-      if (targetError) throw targetError;
     },
     onSuccess: () =>
       Promise.all([

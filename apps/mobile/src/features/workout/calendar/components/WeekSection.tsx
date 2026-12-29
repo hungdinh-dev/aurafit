@@ -8,6 +8,7 @@ import { useCardioSessions } from '@/features/health/cardio';
 import { FadeIn, MIN_TOUCH, SkeletonCard, Text, spacing } from '@/ui';
 
 import type { TrainingCalendar } from '../useTrainingCalendar';
+import { loggedSets } from '../model';
 import { useCalendarActions } from '../useCalendarActions';
 import { useDayLabels } from '../useDayLabels';
 import { DayCell } from './DayCell';
@@ -16,7 +17,7 @@ import { DayEditSheet } from './DayEditSheet';
 
 /**
  * Train tab week strip (WRK-23 / WRK-29, T1b; T1h – WRK-42): first on the tab, under one line with
- * the program week and the link to Lịch tập (its week, month and hour views). Every day is tappable and shows
+ * the program week and the link to Lịch tập (its week and month views). Every day is tappable and shows
  * its split (Push / Pull / Legs, Upper / Lower); the card under it lists that day's exercises with
  * sets × reps and load. Today's card holds the session block (start, log buttons) given by
  * `renderToday`; `below` sits between the strip and that card (the recovery line).
@@ -117,6 +118,7 @@ export function WeekSection({
           day={day}
           today={today}
           session={day.session ? (calendar.sessionById.get(day.session.id) ?? null) : null}
+          doneSets={loggedSets(day, calendar.done)}
           baseName={day.baseSession?.name ?? null}
           labels={labels}
           range={calendar.program && end ? { from: calendar.program.startedOn, to: end } : null}

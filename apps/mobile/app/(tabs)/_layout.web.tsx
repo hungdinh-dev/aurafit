@@ -9,6 +9,7 @@ import {
   WEB_TAB_BAR,
   webTabBarBottom,
 } from '@/features/capture/CaptureButton';
+import { CheckinSheet } from '@/features/checkin/components/CheckinSheet';
 import { LineIcon, Text, useReducedMotion, useTheme, type SFSymbol } from '@/ui';
 import { useFocusRing, useWebGlassMode, webGlassStyle } from '@/ui/glass';
 import { cssBezier, EASE_OUT, PRESS_OUT_MS } from '@/ui/motionTokens';
@@ -16,7 +17,7 @@ import { cssBezier, EASE_OUT, PRESS_OUT_MS } from '@/ui/motionTokens';
 /** Same symbols as the native tabs in _layout.tsx, drawn as outlines (UI-01 line set). */
 const TAB_ICONS: Record<string, SFSymbol> = {
   today: 'house',
-  handbook: 'book',
+  plan: 'flag',
   train: 'dumbbell',
   progress: 'chart.xyaxis.line',
   me: 'person',
@@ -34,7 +35,7 @@ const LABEL_MIN_WINDOW = 360;
 
 /**
  * Web tabs (Metro picks this file for web; iOS keeps NativeTabs in _layout.tsx).
- * Hôm nay · Cẩm nang · Tập · Tiến độ · Tôi on a floating Liquid-Glass-style bar (CSS backdrop blur,
+ * Hôm nay · Kế hoạch · Tập · Tiến độ · Tôi on a floating Liquid-Glass-style bar (CSS backdrop blur,
  * design-language §3.1) with the capture button beside it. Only the open tab has colour and a
  * label: an accent pill around its icon and name (UI-06, board TB2).
  */
@@ -44,12 +45,13 @@ export default function TabsLayout() {
     <View style={styles.fill}>
       <Tabs screenOptions={{ headerShown: false }} tabBar={(props) => <GlassTabBar {...props} />}>
         <Tabs.Screen name="today" options={{ title: t('tabs.today') }} />
-        <Tabs.Screen name="handbook" options={{ title: t('tabs.handbook') }} />
+        <Tabs.Screen name="plan" options={{ title: t('tabs.plan') }} />
         <Tabs.Screen name="train" options={{ title: t('tabs.train') }} />
         <Tabs.Screen name="progress" options={{ title: t('tabs.progress') }} />
         <Tabs.Screen name="me" options={{ title: t('tabs.me') }} />
       </Tabs>
       <CaptureButton />
+      <CheckinSheet />
     </View>
   );
 }

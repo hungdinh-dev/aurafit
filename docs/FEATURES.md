@@ -8,6 +8,8 @@ File tổng hợp **mọi chức năng** của AuraFit. Mỗi chức năng có m
 
 **Ưu tiên:** Must = có trong beta · Should = beta nếu kịp · Later = sau beta
 
+**Đã code 29/12, chưa phát hành:** tab Kế hoạch ([P6](https://claude.ai/artifact/HAnTsEbBdyLQEkmMmydz6v#artboard-PlanLive)), check-in sáng ([CI1](https://claude.ai/artifact/HAnTsEbBdyLQEkmMmydz6v#artboard-CheckinSheet)), Buổi hẹn tuần ([HT1](https://claude.ai/artifact/HAnTsEbBdyLQEkmMmydz6v#artboard-WeeklyMeet) đến HT6), Ghi chú ([GC1](https://claude.ai/artifact/HAnTsEbBdyLQEkmMmydz6v#artboard-TodayNotes) đến GC3) và lịch chung ([LC1](https://claude.ai/artifact/HAnTsEbBdyLQEkmMmydz6v#artboard-CalendarAll)). Bản vẽ Hôm nay mới (H7) **không làm**: PO giữ màn đang chạy và sẽ có kế hoạch riêng cho màn này. [Kế hoạch](05-tracking/plans/2026-12-29-ra-soat-va-ke-hoach.md)
+
 ## 1. Onboarding & Hồ sơ – [đặc tả](02-features/onboarding-profile.md) · [DB](04-database/01-profile.md)
 
 | Mã | Chức năng | Ưu tiên | Mốc | Bảng DB | Trạng thái |
@@ -17,15 +19,15 @@ File tổng hợp **mọi chức năng** của AuraFit. Mỗi chức năng có m
 | ONB-03 | Onboarding ngắn: thông số cơ thể, mức vận động, mục tiêu + tốc độ (hoặc "để app quyết") | Must | M1 | `profiles`, `goals` | ✅ |
 | ONB-04 | Chọn huấn luyện viên: mức khắt khe + giọng văn | Must | M1 | `coach_settings` | ✅ |
 | ONB-05 | Chọn nhân vật Kai / Mira, đặt tên | Must | M1 | `profiles` | 🟡 chọn trong Cài đặt, không còn là bước vào app |
-| ONB-06 | Hỏi dần trong tuần đầu (hồ sơ dụng cụ, % mỡ, Apple Health, ngày tự do) | Should | M1–M5 | nhiều bảng | 📝 |
+| ONB-06 | Hỏi dần trong tuần đầu (hồ sơ dụng cụ, % mỡ, Apple Health, ngày tự do) | Should | M1–M5 | nhiều bảng | 🟡 **7 ngày đầu** ở tab Kế hoạch: món đầu tiên, check-in, buổi tập, đủ ba bữa, dụng cụ, vòng eo, Buổi hẹn tuần; app tự đánh dấu khi thấy đã làm (code 29/12, chưa phát hành). Chưa hỏi: % mỡ, Apple Health, ngày tự do |
 | ONB-07 | Sign in with Apple | Later (bắt buộc trước khi lên App Store) | – | `auth` | ⏸️ |
 
 ## 2. Dinh dưỡng ⭐ – [đặc tả](02-features/nutrition.md) · [DB](04-database/02-nutrition.md)
 
 | Mã | Chức năng | Ưu tiên | Mốc | Bảng DB | Trạng thái |
 |---|---|---|---|---|---|
-| NUT-01 | Mục tiêu kcal/macro từ TDEE, sàn an toàn, lưu lịch sử mục tiêu | Must | M1 | `nutrition_targets` | ✅ |
-| NUT-02 | Ghi món bằng **ảnh + AI** (model rẻ, có hạn mức) | Must | M2 | `meal_entries`, `meal_items`, `ai_requests` | 🟡 PO nối xong 22/12: đọc ảnh trên máy, hoặc Gemini miễn phí cho tài khoản Owner – [tài liệu](02-features/ai-iphone.md). Chưa mở Gemini cho mọi người dùng |
+| NUT-01 | Mục tiêu kcal/macro từ TDEE, sàn an toàn, lưu lịch sử mục tiêu | Must | M1 | `nutrition_targets` | ✅ hai ngày liền ghi dưới mức tối thiểu thì app hỏi nhẹ "ghi thiếu hay ăn ít hơn" ở Hôm nay và trong hộp thư (code 29/12, chưa phát hành) |
+| NUT-02 | Ghi món bằng **ảnh + AI** (model rẻ, có hạn mức) | Must | M2 | `meal_entries`, `meal_items`, `ai_requests` | 🟡 PO nối xong 22/12: đọc ảnh trên máy, hoặc Gemini miễn phí cho tài khoản Owner – [tài liệu](02-features/ai-iphone.md). Chưa mở Gemini cho mọi người dùng; trang chào và khảo sát đã sửa cho đúng với điều app làm được hôm nay (code 29/12, chưa phát hành) |
 | NUT-03 | Câu hỏi làm rõ ≤ 3, trả lời tính trên máy (không gọi AI lần 2) | Must | M2 | `meal_items` | 🟡 có code theo luồng AI cũ; chưa thử với luồng Gemini mới |
 | NUT-04 | Ghi món bằng **mô tả chữ / giọng nói** | Must | M2 | `meal_entries`, `ai_requests` | 🟡 có màn gõ chữ; luồng Gemini mới chỉ nhận ảnh món, chưa nhận mô tả chữ |
 | NUT-05 | **Món của tôi**: lưu món / combo, chọn lại 1 chạm | Must | M2 | `saved_foods`, `saved_food_items` | ✅ |
@@ -44,12 +46,12 @@ File tổng hợp **mọi chức năng** của AuraFit. Mỗi chức năng có m
 | Mã | Chức năng | Ưu tiên | Mốc | Bảng DB | Trạng thái |
 |---|---|---|---|---|---|
 | HLT-01 | Nước: ghi 1 chạm (+250, có nút −250 khi bấm nhầm, 15/12) + nhắc thông minh | Must | M3 | `health_samples` | ✅ |
-| HLT-02 | Cân nặng: ghi, cân nặng xu hướng, nhắc cân | Must | M3 | `health_samples`, `daily_summaries` | ✅ |
-| HLT-03 | Chỉnh TDEE hằng tuần theo xu hướng cân nặng | Must | M3 | `nutrition_targets` | ✅ |
-| HLT-04 | Giấc ngủ: nhập tay (giờ ngủ, giờ dậy, chất lượng) | Must | M3 | `health_samples` | ✅ |
+| HLT-02 | Cân nặng: ghi, cân nặng xu hướng, nhắc cân | Must | M3 | `health_samples`, `daily_summaries` | ✅ đường xu hướng tính theo số ngày đã qua, không theo số lần cân; sửa nút trừ ở bảng Ghi cân nặng trên web; **check-in sáng**: cân nặng, giấc ngủ, cảm giác trong một bảng, lưu xong có một câu trả lời (CI1) (code 29/12, chưa phát hành) |
+| HLT-03 | Chỉnh TDEE hằng tuần theo xu hướng cân nặng | Must | M3 | `nutrition_targets`, `tdee_reviews` (mới) | 🟡 trước ghi ✅ nhưng công thức cũ sẽ hạ nhầm calo, nên **đã khoá trên máy chủ 29/12**. Công thức mới chỉ đề nghị ở tab Kế hoạch và Buổi hẹn tuần, bạn đồng ý thì từ ngày mai calo mới đổi, hoàn tác được trong 24 giờ; cân gõ nhầm hoặc đổi cân không bị hiểu là ăn dư (code 29/12, chưa phát hành) |
+| HLT-04 | Giấc ngủ: nhập tay (giờ ngủ, giờ dậy, chất lượng) | Must | M3 | `health_samples` | ✅ nhập nhanh trong check-in sáng (code 29/12, chưa phát hành) |
 | HLT-05 | Kết nối **Apple Health** (Apple Watch, Garmin qua Apple Health) | Must | M3 | `health_samples` | 🟡 mới là màn chờ, chưa nhập dữ liệu (web không đọc được Apple Health) |
 | HLT-06 | Tổng hợp theo ngày cho biểu đồ | Must | M3 | `daily_summaries` | ✅ |
-| HLT-08 | **Calo vận động ròng** + phần ăn thêm ngày tập nhiều; thẻ **Mục tiêu vận động** ở Tập (14/12); ở Hôm nay thay bằng thẻ **Vận động** dưới Bữa ăn: viền lửa đổ từ đáy theo kcal đã đốt, thanh Tập tạ / Cardio (15/12) – [hồ sơ](05-tracking/features/HLT-08-calo-van-dong.md) | Must | 12/2026 | `coach_settings.activity_bonus_enabled`, `health_samples` | ✅ |
+| HLT-08 | **Calo vận động ròng** + phần ăn thêm ngày tập nhiều; thẻ **Mục tiêu vận động** ở Tập (14/12); ở Hôm nay thay bằng thẻ **Vận động** dưới Bữa ăn: viền lửa đổ từ đáy theo kcal đã đốt, thanh Tập tạ / Cardio (15/12) – [hồ sơ](05-tracking/features/HLT-08-calo-van-dong.md) | Must | 12/2026 | `coach_settings.activity_bonus_enabled`, `health_samples` | ✅ Hôm nay và Tập cùng đọc lịch tập; chưa có giáo án thì không coi hôm nay là ngày tập (code 29/12, chưa phát hành) |
 | HLT-09 | **Ghi cardio** từ trang Tập, ước tính kcal rõ nguồn, độ dốc máy chạy | Must | 12/2026 | `health_samples` (`cardio_session`) | ✅ |
 | HLT-10 | (đề xuất) **Thực phẩm chức năng / thuốc**: lịch uống, nhắc, tỉ lệ tuân thủ | Should | 12/2026 | `supplements`, `supplement_logs` | ✅ chưa có màn vẽ |
 | HLT-11 | (đề xuất) **Tim mạch & chất béo**: chất béo bão hoà, cholesterol, caffeine, rượu theo ngày (`/food/heart`) | Should | 12/2026 | `meal_items`, `saved_foods` | ✅ chưa có màn vẽ |
@@ -72,8 +74,8 @@ File tổng hợp **mọi chức năng** của AuraFit. Mỗi chức năng có m
 
 | Mã | Chức năng | Ưu tiên | Mốc | Bảng DB | Trạng thái |
 |---|---|---|---|---|---|
-| COA-01 | Điểm ngày 0–100, chốt 03:00 ở server | Must | M4 | `daily_scores` | ✅ |
-| COA-02 | Streak, mảnh khiên, khiên | Must | M4 | `coach_state`, `shield_ledger` | ✅ |
+| COA-01 | Điểm ngày 0–100, chốt 03:00 ở server | Must | M4 | `daily_scores` | ✅ phần chưa ghi không bị tính là 0; ngày không ghi ăn là "Chưa đủ dữ liệu"; ⭐ cần ghi cả giấc ngủ và nước (code 29/12, chưa phát hành) |
+| COA-02 | Streak, mảnh khiên, khiên | Must | M4 | `coach_state`, `shield_ledger` | 🟡 ghi bù trong 7 ngày thì chuỗi được tính lại, khiên đã tốn được hoàn (code 29/12, chưa phát hành). Mức Khắc nghiệt chưa có cách dùng khiên, chờ PO chốt |
 | COA-03 | Level/XP (không mất) + Aura 30 ngày (có thể tụt) + chỉ số cứng | Must | M4 | `coach_state`, `stat_snapshots` | ✅ |
 | COA-04 | Nhiệm vụ huấn luyện viên hằng ngày | Must | M4 | `quests` | ✅ |
 | COA-05 | Boss tuần | Must | M4 | `boss_battles` | ✅ |
@@ -87,11 +89,11 @@ File tổng hợp **mọi chức năng** của AuraFit. Mỗi chức năng có m
 |---|---|---|---|---|---|
 | WRK-01 | Thư viện bài tập gym / nhà / calisthenics | Must | M5 | `exercises` | ✅ |
 | WRK-02 | Hồ sơ dụng cụ | Must | M5 | `equipment_profiles` | ✅ |
-| WRK-03 | Sinh giáo án dài + ngắn hạn | Must | M5 | `programs`, `planned_sessions`, `planned_exercises` | ✅ |
+| WRK-03 | Sinh giáo án dài + ngắn hạn | Must | M5 | `programs`, `planned_sessions`, `planned_exercises` | ✅ thêm **bản 20 phút** của buổi hôm nay: giữ bài chính, bớt hiệp và bớt nghỉ (code 29/12, chưa phát hành) |
 | WRK-04 | Buổi tập: ghi set, đồng hồ nghỉ có thông báo, đổi bài, thêm/bớt set | Must | M5 | `workout_sessions`, `set_logs` | ✅ |
 | WRK-05 | Autoregulation theo khoảng rep + tăng tải | Must | M5 | `planned_exercises`, `set_logs` | ✅ |
-| WRK-06 | Readiness – buổi tập tự điều chỉnh | Must | M5 | `workout_sessions` | ✅ |
-| WRK-07 | PR, 1RM ước tính (chỉ tính khi set ≤ 10 rep – EXT-09), bậc calisthenics | Must | M5 | `personal_records` | ✅ |
+| WRK-06 | Readiness – buổi tập tự điều chỉnh | Must | M5 | `workout_sessions` | ✅ cần ít nhất 2 yếu tố có số liệu mới chấm; thiếu thì ghi "chưa đủ dữ liệu" và không khuyên thử kỷ lục (code 29/12, chưa phát hành) |
+| WRK-07 | PR, 1RM ước tính (chỉ tính khi set ≤ 10 rep – EXT-09), bậc calisthenics | Must | M5 | `personal_records` | 🟡 trước ghi ✅ nhưng chưa kỷ lục nào được lưu. Nay máy chủ dựng lại từ mọi buổi đã tập, có danh sách ở trang Sức mạnh (code 29/12, chưa phát hành); bậc calisthenics chưa có |
 | WRK-08 | Cây kỹ năng calisthenics đầy đủ | Later | v1.1 | `exercises` | ⏸️ |
 | WRK-09 | **Thư viện bài tập** theo 9 nhóm cơ và 9 loại dụng cụ; GIF hướng dẫn có giấy phép; 90 bài đầu tiên (10/nhóm) | Must | M5 | `muscle_groups`, `equipment`, `exercises`, `exercise_muscles`, `exercise_equipment`, `exercise_media` | ✅ |
 | WRK-10 | **Bản đồ hồi phục cơ 2D** (trước / sau, màu theo % hồi phục, thời gian còn lại) – [đặc tả](02-features/muscle-recovery.md) | Must | M5 | `muscles`, `muscle_recovery` | ✅ |
@@ -108,7 +110,7 @@ File tổng hợp **mọi chức năng** của AuraFit. Mỗi chức năng có m
 | WRK-23 | **Lịch tập tuần / tháng** chạm được (màn 68, 71) | Should | – | `planned_sessions`, `training_day_overrides` | ✅ |
 | WRK-24 | **Đổi lịch ngày**: lý do, môn thể thao cố định, cách xử lý buổi tập (màn 69, 70) | Should | – | `training_day_overrides`, `recurring_activities` | 🟡 môn thể thao chưa tính vào phục hồi và calo |
 | WRK-25 | **Tập v2**: phục hồi ở đầu trang, thẻ chỉ số 30 ngày mở bảng chi tiết – [hồ sơ](05-tracking/features/WRK-25-tap-v2.md) | Must | 12/2026 | đọc `set_logs`, `muscle_recovery` | ✅ |
-| WRK-26 | **Ghi bù buổi đã tập**, sửa ngày giờ, hỏi khi bắt đầu sau 0 giờ | Must | 12/2026 | `workout_sessions.logged_later` | ✅ còn: chạm ngày trống trên lịch, kiểu "Kết hợp"; thẻ buổi dở chuyển vào chuông trang Tập (T1d, vẽ 19/12); phát hành 28/12: ngày có nhiều buổi thì mở buổi nhiều set nhất, buổi chưa ghi set nào chỉ huỷ được |
+| WRK-26 | **Ghi bù buổi đã tập**, sửa ngày giờ, hỏi khi bắt đầu sau 0 giờ | Must | 12/2026 | `workout_sessions.logged_later` | ✅ còn: chạm ngày trống trên lịch, kiểu "Kết hợp"; thẻ buổi dở chuyển vào chuông trang Tập (T1d, vẽ 19/12); phát hành 28/12: ngày có nhiều buổi thì mở buổi nhiều set nhất, buổi chưa ghi set nào chỉ huỷ được; quên bấm kết thúc thì sau 3 giờ không có set mới máy chủ tự kết thúc ở set cuối (code 29/12, chưa phát hành) |
 | WRK-27 | **30 ngày theo khối lượng** (set, bài, phút, kcal ước tính) | Must | 12/2026 | đọc `set_logs` | ✅ |
 | WRK-28 | (đề xuất) **Báo cáo sức mạnh**, tiến bộ từng bài (`/progress/strength`, từng bài: nay trong `/exercises/[slug]`, WRK-43) | Should | 12/2026 | `personal_records`, `set_logs` | ✅ chưa có màn vẽ |
 | WRK-29 | (đề xuất) **Tập: lịch tuần ở đầu trang**, mỗi ngày ghi tên buổi (Push / Pull / Legs / Upper / Lower / Nghỉ), chạm ngày xem bài; thẻ **Vận động** gọn ngay dưới (màn T1b, 17/12) | Must | 12/2026 | đọc `planned_sessions`, `planned_exercises` | ✅ phát hành 17/12 · phát hành 26/12: thẻ buổi tập gọn lại, còn Đổi buổi, Sửa bài, Khác |
@@ -117,9 +119,9 @@ File tổng hợp **mọi chức năng** của AuraFit. Mỗi chức năng có m
 | WRK-32 | (đề xuất) **Thư viện ~800 bài**: tên Anh là tên chính, tên Việt là dòng mô tả, tìm bằng cả hai; nguồn đề xuất free-exercise-db (Unlicense) | Must | 12/2026 | `exercises`, `exercise_media` | 🟡 915 bài (146 chọn lọc + 769 từ free-exercise-db), tên Anh chính + tên Việt, tìm cả hai, ô Giãn cơ (17/12); 554 bài có hình (480 hình động Open Exercises Dataset CC BY 4.0, còn lại vẽ nét Everkinetic / ảnh wger), đảo màu ở chế độ tối, 70 bài có video wger, trang Nguồn hình (18–19/12); còn: hướng dẫn tiếng Việt, hình cho 361 bài còn lại. **Không dùng ảnh free-exercise-db** (không rõ bản quyền) |
 | WRK-33 | (đề xuất 19/12) **Lịch tập gợi ý từ ngày tập trong khảo sát**: chọn T2 T3 T4 T6 T7 → Push · Pull · Legs · Nghỉ · Upper · Lower; xem **Tuần | Tháng** dạng lịch; đổi buổi một ngày (chỉ ngày này / mọi tuần), dời, cho nghỉ; thể thao cố định và nơi tập mặc định nằm ở đây (màn L1b, L1c, L1d) | Must | 12/2026 | `survey_responses` (ngày tập), `programs`, `planned_sessions`, `training_day_overrides` | 🟡 phát hành 20/12 (T1c, T1d, L1b, L1c, L1d, 6b), chờ PO thử bằng tài khoản |
 | WRK-34 | (đề xuất 19/12) **Buổi tập dạng danh sách**: cả buổi trên một trang, bài xong thu gọn có ✓, bài đang tập mở sẵn các hiệp, chạm bài khác để mở; thay lật từng bài bằng mũi tên (màn 6b) | Must | 12/2026 | `workout_sessions`, `set_logs` | 🟡 phát hành 20/12 (T1c, T1d, L1b, L1c, L1d, 6b), chờ PO thử bằng tài khoản; vẽ 6c 21/12: hình tư thế từng bài, kéo ⋮⋮ bài chưa tập; phát hành 26/12: kéo được mọi bài chưa có set nào, kể cả bài đang mở, lên đầu danh sách |
-| WRK-35 | (đề xuất 21/12) **Lịch giờ kiểu lịch Notion**: xem 1 ngày / 3 ngày / Tuần theo giờ, đặt giờ bắt đầu từng buổi (mọi tuần hoặc một ngày), nhắc trước giờ tập, rồi vào danh sách bài có hình (màn L1e, L1f2, L2b) | Should | 12/2026 | `planned_sessions` (+ giờ bắt đầu), `training_day_overrides` (+ giờ riêng một ngày), thông báo `workout_reminder` | ✅ phát hành 21/12: lịch giờ 3 ngày (L1e), đặt giờ bằng bánh xe + nhắc trước (L1f2), danh sách bài có hình (L2b); nhắc đẩy khi app đóng qua `send-reminders`. Chế độ Tuần và Tháng: phát hành 22/12 (WRK-37) |
+| WRK-35 | (đề xuất 21/12) **Lịch giờ kiểu lịch Notion**: xem 1 ngày / 3 ngày / Tuần theo giờ, đặt giờ bắt đầu từng buổi (mọi tuần hoặc một ngày), nhắc trước giờ tập, rồi vào danh sách bài có hình (màn L1e, L1f2, L2b) | Should | 12/2026 | `planned_sessions` (+ giờ bắt đầu), `training_day_overrides` (+ giờ riêng một ngày), thông báo `workout_reminder` | ✅ phát hành 21/12: lịch giờ 3 ngày (L1e), đặt giờ bằng bánh xe + nhắc trước (L1f2), danh sách bài có hình (L2b); nhắc đẩy khi app đóng qua `send-reminders`. Chế độ Tuần và Tháng: phát hành 22/12 (WRK-37). Lịch giờ chuyển ra lịch chung `/calendar` (NOT-03), Lịch tập giữ Tuần và Tháng (code 29/12, chưa phát hành) |
 | WRK-36 | (đề xuất 21/12) **Đổi buổi hôm nay**: chọn buổi khác của giáo án (Push → Pull), đổi chỗ với ngày của buổi đó hoặc bỏ buổi hôm nay trong tuần, xem trước tuần mới; chỉ tuần này (màn T1f) | Must | 12/2026 | `training_day_overrides` (+ `instead`, `replacement_session_id`) | ✅ phát hành 21/12, đã thử bằng tài khoản thật (đổi, lưu, hoàn tác) · phát hành 26/12: chọn được mọi buổi của giáo án kể cả khi buổi đó không còn trong tuần, xem trước bài và mức tạ của buổi được chọn |
-| WRK-37 | (đề xuất 22/12) **Lịch giờ đủ tuần, tháng và lịch sử tập**: mặc định 7 ngày, thêm chế độ Tháng, hiện buổi đã tập ở giờ thật; xanh = đã tập, tím = chưa tập, đỏ = đã lỡ; buổi chưa đặt giờ nằm ở giờ hay tập, viền nét đứt | Must | 12/2026 | `workout_sessions`, `health_samples` (chỉ đọc) | ✅ phát hành 22/12, đã kiểm tra trên web thật (tuần, tuần trước, tháng) |
+| WRK-37 | (đề xuất 22/12) **Lịch giờ đủ tuần, tháng và lịch sử tập**: mặc định 7 ngày, thêm chế độ Tháng, hiện buổi đã tập ở giờ thật; xanh = đã tập, tím = chưa tập, đỏ = đã lỡ; buổi chưa đặt giờ nằm ở giờ hay tập, viền nét đứt | Must | 12/2026 | `workout_sessions`, `health_samples` (chỉ đọc) | ✅ phát hành 22/12, đã kiểm tra trên web thật (tuần, tuần trước, tháng); nay nằm trong lịch chung (NOT-03) (code 29/12, chưa phát hành) |
 | WRK-38 | (đề xuất 26/12) **Ngày đã tập mang tên buổi đã tập**: tập Lower vào ngày xếp Upper thì ngày đó là Lower, Upper tự chuyển sang ngày của Lower; bảng "Hôm đó bạn tập buổi nào?" có xem trước tuần; hoàn tác đổi lịch phải xác nhận khi đã có buổi tập (màn T1g, C1) | Must | – | `workout_sessions` (chỉ đọc tên buổi), `training_day_overrides` | ⬜ vẽ 26/12, chờ PO duyệt; không cần migration |
 | WRK-39 | (đề xuất 26/12) **Sửa buổi đã lưu**: nút Sửa buổi ở tóm tắt và thẻ ngày; sửa kg × rep, thêm / bỏ hiệp, thêm bài đã quên (điền theo lần trước), đổi tên buổi, xoá buổi (màn 65b, H1) | Must | – | `workout_sessions`, `set_logs` | 🟡 riêng nút **Đổi bài** ở tóm tắt buổi (chuyển cả bài sang bài khác, giữ kg và rep) đã phát hành 28/12; phần còn lại vẽ 26/12, chờ PO duyệt; không cần migration. Kỷ lục, khối lượng, phục hồi tính lại; điểm ngày đã chốt giữ nguyên |
 | WRK-40 | **Thiết lập lịch tập** (PO chốt hướng 26/12): trang mới 3 bước. 1 Buổi tập: bài và mức tạ cố định cho Push, Pull, Legs, Upper, Lower, dấu + để thêm Full Body, Chest, Back, Shoulders, Arms, Glutes, Core (có sẵn bài), gợi ý bài cho nhóm cơ còn thiếu, chép được từ buổi đã tập. 2 Xếp lịch dạng lịch tuần: ngày tập từ khảo sát, giáo án của bạn hoặc AuraFit gợi ý, khung giờ và môn cố định, bắt đầu tuần sau (tuần này giữ lịch cũ) hoặc hôm nay. 3 Kết quả: xem trước cả lịch rồi Dùng lịch này. Trang Lịch tập chỉ còn để xem (`/workout/setup`, `/workout/setup-session`, `/workout/schedule`) | Must | – | `programs`, `planned_sessions` (giờ, nhắc), `planned_exercises` (mức tạ); bản nháp lưu trên máy | 🟡 phát hành 26/12, chờ PO thử trên điện thoại; không cần migration |
@@ -134,15 +136,15 @@ File tổng hợp **mọi chức năng** của AuraFit. Mỗi chức năng có m
 | Mã | Chức năng | Ưu tiên | Mốc | Bảng DB | Trạng thái |
 |---|---|---|---|---|---|
 | PRG-01 | Màn **Hôm nay** | Must | M2→M4 | đọc nhiều bảng | ✅ |
-| PRG-02 | Biểu đồ ngày / tuần / tháng / năm | Must | M6 | `daily_summaries` | ✅ |
+| PRG-02 | Biểu đồ ngày / tuần / tháng / năm | Must | M6 | `daily_summaries` | ✅ cùng đọc một nguồn với Thống kê, tính trung bình trên ngày có ghi ăn (code 29/12, chưa phát hành) |
 | PRG-03 | Heatmap theo điểm ngày | Must | M6 | `daily_scores` | ✅ |
 | PRG-04 | Tổng kết tuần + "Về đích ngày…" | Must | M6 | `daily_summaries`, `goals` | ✅ |
 | PRG-05 | **Hôm nay v2**: xem ngày trước, Ngày / Tuần, thâm hụt calo, thẻ Bữa ăn, thẻ Vận động, đầu trang gọn (điểm + chuỗi + khiên một hàng, lời Kai 1 dòng; 15/12) – [hồ sơ](05-tracking/features/PRG-05-hom-nay-v2.md) | Must | 12/2026 | đọc nhiều bảng | ✅ |
-| PRG-06 | **Thống kê** có bộ lọc kỳ Ngày / Tuần / Tháng / Năm | Must | 12/2026 | `daily_summaries` | ✅ |
-| PRG-07 | **Kế hoạch chi tiết** (`/plan`) | Must | 12/2026 | `goals`, `nutrition_targets` | ✅ |
+| PRG-06 | **Thống kê** có bộ lọc kỳ Ngày / Tuần / Tháng / Năm | Must | 12/2026 | `daily_summaries` | ✅ cùng đọc một nguồn với Tiến độ (code 29/12, chưa phát hành) |
+| PRG-07 | **Kế hoạch**: tab `/plan` (tuần mấy trên 12, đề nghị mức calo, ba việc tuần này, ba chặng, ăn mỗi ngày) và trang chi tiết `/plan/details` | Must | 12/2026 | `goals`, `nutrition_targets`, `weekly_plans` (mới) | 🟡 trang chi tiết đang chạy; tab Kế hoạch thay chỗ Cẩm nang (code 29/12, chưa phát hành) |
 | PRG-08 | **Xu hướng cân nặng** (`/progress/weight`) | Must | 12/2026 | `health_samples` | ✅ còn: sửa / xoá số cân đã ghi |
 | PRG-09 | (đề xuất) **Cơ thể**: trạng thái, xu hướng mỡ và cơ, so sánh hai lần đo (`/progress/body`, `/progress/body/compare`) | Must | 12/2026 | `body_scans`, `health_samples` | 🟡 phát hành 22/12 cùng HLT-15. Phát hành 29/12: cảnh báo khi hai phiếu đo ở hai nơi, BMI theo chiều cao trên phiếu |
-| PRG-10 | (đề xuất) **Vì sao cơ thể thay đổi**: nối với ăn, tập, ngủ; nhắc đo lại | Should | 2027 | – | ⬜ giai đoạn 2, chưa vẽ |
+| PRG-10 | (đề xuất) **Vì sao cơ thể thay đổi**: nối với ăn, tập, ngủ; nhắc đo lại | Should | 2027 | `weekly_meetings` (mới) | 🟡 Buổi hẹn tuần nêu một điều đi cùng nhau (ngủ ít và ăn nhiều, cuối tuần, ngày tập), hỏi lại chứ không khẳng định (code 29/12, chưa phát hành). Chưa nối với phiếu đo cơ thể |
 | PRG-11 | (đề xuất 26/12) **Tab Tiến độ** bốn phần: Tập (phục hồi, 30 ngày qua, tuần này, báo cáo) · Cơ thể (cân nặng, giấc ngủ, phiếu đo) · Ăn uống (calo, protein, nước) · Điểm (18 tuần, tổng kết tuần); thay trang Tiến độ cũ trong Tôi (màn TD1–TD4) | Must | 12/2026 | đọc `daily_summaries`, `daily_scores`, `health_samples`, `body_scans` | ✅ phát hành 28/12, chờ PO thử trên điện thoại |
 
 ## 8. Bạn bè – [đặc tả](02-features/social.md) · [DB](04-database/07-friends.md)
@@ -183,13 +185,13 @@ Nguồn và lý do: [03-design/expansion-2026-12.md](03-design/expansion-2026-12
 | NUT-15 | [Thư viện món Việt](viendinhduong/README.md) theo phần và theo 100 g, tìm không dấu và phân biệt vùng. Kế hoạch tiếp: [NUT-15-21](05-tracking/features/NUT-15-21-kho-thuc-pham-vi-chat.md) | Must | Beta mở rộng | `food_catalog`, `food_admin.food_sources` | 🟡 Supabase có 2.145 mục. App đã kiểm thử, chưa phát hành. Còn 38 mục cần xác minh. |
 | NUT-21 | **Bảng thành phần đầy đủ**: nước, vitamin, khoáng chất, chất béo chi tiết, purin, axit amin; % nhu cầu ngày; mỗi chỉ số có nguồn (đề xuất 16/12; 🟡 16/12: vi chất của món và nguyên liệu Viện Dinh dưỡng đã hiện ở màn 90; 90b: danh sách cố định cho mọi món, "—" khi chưa có số, xem được khi chưa đăng nhập, món đơn như trứng gà luộc lấy vi chất theo thực phẩm gốc của Viện; chưa có purin, chưa có món nhiều nguyên liệu) – [hồ sơ](05-tracking/features/NUT-15-21-kho-thuc-pham-vi-chat.md) | Should | Beta mở rộng | `nutrients`, `food_values` (mới), `meal_items.micros` | 💡 |
 | NUT-16 | **Hỏi cách chế biến / dầu mỡ ẩn** trong câu hỏi làm rõ (AI hay ước thiếu chất béo) | Must | Beta mở rộng | `meal_items` | ✅ tự chọn bằng tay; câu hỏi từ AI theo NUT-03 |
-| NUT-19 | **Ảnh món của bạn**: thêm, đổi, xoá ảnh cho bữa ghi tay / mã vạch, Món của tôi và món trong kho; không gọi AI (đề xuất 16/12) – [hồ sơ](05-tracking/features/NUT-19-20-anh-mon-diem-mon.md) | Should | Beta mở rộng | `meal_entries.photo_path`, `saved_foods.photo_path` (mới), `food_photos` (mới) | 💡 |
-| NUT-20 | **Điểm món / điểm bữa** 0–100 tính trên máy: dinh dưỡng (ngưỡng WHO), mức chế biến (NOVA), cách nấu, độ no; thẻ riêng Hợp mục tiêu theo kế hoạch; màn Vì sao; màn Chi tiết món có bảng thành phần, khẩu phần, nguồn số liệu (đề xuất 16/12) – [hồ sơ](05-tracking/features/NUT-19-20-anh-mon-diem-mon.md) | Must | Beta mở rộng | – (tính trên máy) | 💡 |
+| NUT-19 | **Ảnh món của bạn**: thêm, đổi, xoá ảnh cho bữa ghi tay / mã vạch, Món của tôi và món trong kho; không gọi AI (đề xuất 16/12) – [hồ sơ](05-tracking/features/NUT-19-20-anh-mon-diem-mon.md) | Should | Beta mở rộng | `meal_entries.photo_path`, `saved_foods.photo_path` (mới), `food_photos` (mới) | ✅ ảnh riêng cho món của bạn chạy từ 16/12 (màn 90); ảnh của cả bữa làm ở NUT-24 |
+| NUT-20 | **Điểm món / điểm bữa** 0–100 tính trên máy: dinh dưỡng (ngưỡng WHO), mức chế biến (NOVA), cách nấu, độ no; thẻ riêng Hợp mục tiêu theo kế hoạch; màn Vì sao; màn Chi tiết món có bảng thành phần, khẩu phần, nguồn số liệu (đề xuất 16/12) – [hồ sơ](05-tracking/features/NUT-19-20-anh-mon-diem-mon.md) | Must | Beta mở rộng | – (tính trên máy) | 🟡 điểm từng món và màn Vì sao chạy từ 16/12 (màn 90, 91); điểm cả bữa chưa làm |
 | NUT-22 | **Chuyển món sang bữa khác** ở thẻ Bữa ăn (Hôm nay): kéo tay nắm ⋮⋮ thả vào bữa khác hoặc chạm tay nắm để chọn bữa, hỏi xác nhận trước khi chuyển, Hoàn tác 10 giây; bữa bị rỗng thì tự xoá (giữ nếu có ảnh). Số cả ngày không đổi (đề xuất 17/12, canvas H6b · H6c) | Must | Beta mở rộng | `meal_items.meal_entry_id`, `meal_entries` | ✅ |
 | NUT-23 | **Ảnh hệ thống cho món trong kho**: mỗi món một ảnh chung cho mọi người, chỉ admin đổi (tải từng món hoặc nạp lô file đặt tên theo mã món); người dùng chỉ đặt ảnh riêng cho Món của tôi. Thẻ "Thêm món" và màn Chi tiết món dùng cùng một ảnh (đề xuất 17/12; 17/12: thẻ ngoài dùng chung ảnh với màn Chi tiết; 10 ảnh vẽ tạm cho món phổ biến trên web; code xong: bảng `food_images` + bucket công khai `food-images` (migration 20261217095536, đã chạy trên Supabase 17/12), nút "Đổi ảnh cho mọi người" ở Chi tiết món chỉ hiện với admin (owner / admin / content_editor), ảnh thu về 800 px JPEG; script `apps/mobile/scripts/upload-food-images.mjs` nạp lô theo mã món; `food_photos` chỉ nhận khoá `mine:` từ nay, ảnh cũ người dùng đặt cho món kho không còn hiện; 28/12: thay 10 ảnh vẽ tạm bằng **383 ảnh thật không bản quyền** (CC0 hoặc phạm vi công cộng, Wikimedia Commons) cho 1.355 trên 2.145 món, chỉ trên bản web, một ảnh dùng chung cho các biến thể của cùng món; 790 món chưa có ảnh phù hợp giữ biểu tượng; ảnh admin tải lên vẫn được ưu tiên; đã phát hành 28/12 `6e27d79`; 28/12: thay **209 ảnh kém bằng ảnh minh hoạ do AI tạo** (Z-Image-Turbo, 871 món), ghi rõ ở trang Nguồn, 174 ảnh còn lại là ảnh thật, đã phát hành 28/12 `86adace`) | Should | Beta mở rộng | `food_images` (mới), bucket `food-images` (mới, công khai) | 🟡 |
 | NUT-24 | **Ảnh bữa ăn** (tối đa 3 ảnh mỗi bữa) ngoài các món đã ghi, nén trên máy trước khi tải (đề xuất 17/12; code xong 17/12: Chi tiết bữa có ảnh lớn + dải 3 ảnh nhỏ, thêm / xem / đặt ảnh bìa / xoá; ảnh ≤ 1024 px JPEG ~150 KB + ảnh nhỏ 320 px `<tên>.thumb.jpg`; ảnh bìa vẫn là `photo_path`; migration 20261217161643 đã chạy trên máy chủ 17/12) | Should | Beta mở rộng | `meal_entries.extra_photo_paths` (mới, tối đa 2), bucket `meal-photos` | 🟡 |
 | NUT-25 | **Gom món theo buổi**: bấm món hoặc tên buổi ở Hôm nay mở một trang có đủ mọi món của buổi, dù thêm ở nhiều lần; sửa, thêm (đúng buổi, đúng ngày), vuốt trái để xoá có hỏi lại và Hoàn tác 10 giây; xoá món cuối không để lại bữa rỗng. Mỗi lần thêm vẫn lưu riêng nên giữ được giờ ăn, không đổi database (đề xuất 23/12, canvas 61d · 61e · 61f · H6d) | Must | Beta mở rộng | `meal_entries`, `meal_items` | 🟡 phát hành 23/12, chờ PO thử với tài khoản thật |
-| HLT-07 | **Check-in tuần có giải thích** vì sao TDEE và mục tiêu đổi | Must | Beta mở rộng | `nutrition_targets` | 💡 |
+| HLT-07 | **Check-in tuần có giải thích** vì sao TDEE và mục tiêu đổi | Must | Beta mở rộng | `weekly_meetings`, `intake_day_marks`, `weekly_plans` (mới) | 🔨 **Buổi hẹn tuần** `/plan/meeting`, 4 bước, khoảng 2 phút: ngày ghi thiếu, khá hơn ở đâu, một điều đáng chú ý, tuần tới đổi gì (code 29/12, chưa phát hành) |
 | COA-09 | **Chế độ nghỉ** (ốm, đi xa, bận): giữ streak, tắt nhắc, mục tiêu tạm "giữ"; tuỳ chọn **streak theo tuần** (4/7 ngày) | Should | Beta mở rộng | `coach_state`, `rest_periods` | 🟡 giữ streak, không tính điểm, tắt nhắc; chưa có streak theo tuần và mục tiêu "giữ" |
 | COA-10 | **Ẩn số**: ẩn kcal, cân nặng; ẩn streak / điểm / Aura | Should | Beta mở rộng | `coach_settings` | 🟡 Hôm nay, Nhật ký, thông báo; Tiến độ và Tôi chưa ẩn |
 | COA-11 | Kỷ lục streak + tổng ngày đạt, mốc streak sớm, "khởi đầu mới" thứ Hai | Should | v1.0 | `coach_state` | 💡 |
@@ -232,7 +234,7 @@ Nguồn và lý do: [03-design/expansion-2026-12.md](03-design/expansion-2026-12
 | Mã | Chức năng | Ưu tiên | Giai đoạn | Bảng DB | Trạng thái |
 |---|---|---|---|---|---|
 | NTF-01 | **Hộp thư thông báo trong app** – kênh chính trên web | Must | Beta mở rộng | `notifications` | ✅ |
-| NTF-02 | **Cài đặt thông báo** theo loại và kênh, giờ yên lặng, tối đa 3 nhắc/ngày, gộp tóm tắt | Must | Beta mở rộng | `notification_preferences` | ✅ mỗi loại chọn một trong ba mức **Đẩy ra máy / Chỉ hộp thư / Tắt** (19/12/2026, `push_muted_topics`); hai đồng hồ (hết giờ nghỉ, hết phiên tập trung) có công tắc riêng; công tắc thông báo đẩy theo từng máy và nút "Gửi thử"; tin đến trong giờ yên lặng được gộp thành một thông báo. Chưa thử lưu lựa chọn trên iPhone thật |
+| NTF-02 | **Cài đặt thông báo** theo loại và kênh, giờ yên lặng, tối đa 3 nhắc/ngày, gộp tóm tắt | Must | Beta mở rộng | `notification_preferences` | ✅ mỗi loại chọn một trong ba mức **Đẩy ra máy / Chỉ hộp thư / Tắt** (19/12/2026, `push_muted_topics`); thêm chủ đề **Ghi chú** (code 29/12, chưa phát hành); hai đồng hồ (hết giờ nghỉ, hết phiên tập trung) có công tắc riêng; công tắc thông báo đẩy theo từng máy và nút "Gửi thử"; tin đến trong giờ yên lặng được gộp thành một thông báo. Chưa thử lưu lựa chọn trên iPhone thật |
 | NTF-03 | **Web push** cho bản cài (iOS 16.4+, Android) + thẻ mồi xin quyền; badge số việc còn lại | Should | v1.0 | `push_subscriptions`, `scheduled_pushes` | 🟡 code xong (đăng ký máy, gửi từ server có mã hoá, service worker, hẹn giờ); **đã bật trên server 19/12/2026** (migration, khoá VAPID, cron); "Gửi thử" tới iPhone thật (iOS 18.7) đã nhận được. Chưa thử: màn hình khoá, chạm thông báo, Android, máy tính. Badge đang là số thông báo chưa đọc, không phải số việc còn lại |
 | NTF-04 | **Nhắc thông minh**: chỉ nhắc khi việc chưa xong, tự lùi khi bị phớt lờ, xoay mẫu câu, ẩn số liệu trên màn khoá | Should | v1.0 | `notifications` | 🟡 nhắc bữa trưa, nước, cân khi việc chưa xong, có giới hạn mỗi ngày; server tự nhắc cả khi không mở app (`send-reminders`, đã bật 19/12/2026, chưa thấy lượt nhắc thật nào); chữ trên màn khoá không có số liệu sức khoẻ; chưa tự lùi khi bị phớt lờ, chưa xoay mẫu câu |
 
@@ -266,7 +268,7 @@ Nguyên tắc: admin không đọc trực tiếp bảng sức khoẻ; mọi thao
 | Mã | Chức năng | Ưu tiên | Giai đoạn | Bảng DB | Trạng thái |
 |---|---|---|---|---|---|
 | ADM-01 | Đăng nhập quản trị, bắt buộc MFA / passkey, phiên tối đa 8 giờ | Must | Beta mở rộng | `admin_users`, `admin_sessions` | 💡 |
-| ADM-02 | Tổng quan: DAU/WAU/MAU, giữ chân, bữa ghi, chi phí AI, việc cần xử lý | Must | Beta mở rộng | `user_activity_days` | 💡 |
+| ADM-02 | Tổng quan: DAU/WAU/MAU, giữ chân, bữa ghi, chi phí AI, việc cần xử lý | Must | Beta mở rộng | `usage_events` (mới) | 💡 đã có phần ghi màn được mở và lỗi, chỉ khi người dùng tự bật ở Quyền riêng tư, mặc định tắt (code 29/12, chưa phát hành); chưa có trang xem |
 | ADM-03 | Người dùng + chi tiết (đã che); mở xem dữ liệu sức khoẻ có lý do, có hạn; "Xem như" cần mã đồng ý | Must | Beta mở rộng | `account_status`, `support_notes`, `admin_access_grants`, `support_codes` | 💡 |
 | ADM-04 | Vai trò & phân quyền (10 vai trò, ma trận quyền, quyền có thời hạn, người thứ hai duyệt) | Should | v1.0 | `admin_roles`, `admin_permissions`, `admin_role_permissions`, `admin_user_roles`, `admin_approvals` | 🟡 có bảng `admin_users` và kiểm vai trò trong RPC; chưa có màn quản lý vai trò |
 | ADM-05 | Cài đặt xác thực: nhà cung cấp, OTP, phiên, chống tấn công | Should | v1.0 | `app_settings` | 💡 |
@@ -301,17 +303,25 @@ Admin hiện có trong app dùng RPC `admin_*` kiểm vai trò trong database (c
 | UI-06 | (đề xuất 26/12) **Thanh tab dạng viên**, 5 tab: chỉ tab đang mở có màu và có chữ; nút chụp trên nền kính (màn TB2) | Must | 12/2026 | – | ✅ phát hành 28/12, chờ PO thử trên điện thoại |
 | UI-07 | (đề xuất 28/12) **Sửa lỗi giao diện sau đợt rà 14 điểm**. Nhóm A: ô nhập nhìn thấy rõ và báo lỗi tại ô, nút quay lại còn sau khi tải lại trang, dòng Tập luyện ở Hôm nay theo lịch tập, chữ mời cài app, tên bài tiếng Anh trước, hoàn tác khi xoá set hoặc bỏ bài (màn M1, 30c, H1e, 37b, B2b, 6e). Nhóm B, C: mới vẽ | Should | 12/2026 | – | 🟡 nhóm A đã phát hành 28/12, chờ PO thử trên điện thoại; nhóm B, C chờ duyệt |
 | UI-08 | **Tuỳ chỉnh nhanh trên đầu trang**: một nút mở bảng nhỏ gồm bật / tắt âm thanh, đổi ngôn ngữ, đổi màu; dùng lại cài đặt đang có (màn H1f, H1g, H1h) | Should | 12/2026 | – | 🟡 đã phát hành 28/12, chờ PO thử trên iPhone |
-| OPS-01 | **Tác vụ chốt ngày** chạy mỗi giờ (pg_cron → `close-day`) | Must | 12/2026 | `daily_summaries`, `daily_scores` | ✅ bật lại 13/12 |
+| OPS-01 | **Tác vụ chốt ngày** chạy mỗi giờ (pg_cron → `close-day`) | Must | 12/2026 | `daily_summaries`, `daily_scores` | ✅ bật lại 13/12; mỗi đêm tính lại 7 ngày gần nhất từ dữ liệu gốc (code 29/12, chưa phát hành) |
 | OPS-02 | (đề xuất) **Nút báo lỗi cho bản dev**: chỉ hiện khi chạy bản phát triển; chụp màn hình, trạng thái app, log console và các thao tác gần nhất; che thông tin nhạy cảm; tạo báo cáo lỗi có các bước tái hiện. Khác HLP-01 (form góp ý của người dùng) | Should | – | – | 💡 |
 
 ### 10.10 Cẩm nang (đề xuất 15/12/2026)
 
-Tab **Cẩm nang** thay chỗ tab Nhật ký trên thanh tab; Nhật ký (NUT-08) mở bằng nút "Nhật ký" trên thẻ Bữa ăn ở Hôm nay (canvas H1c → 2b).
+Cẩm nang từng là một tab (15/12). Từ 29/12 tab đó là **Kế hoạch** (PRG-07), Cẩm nang mở từ tab Tôi, `/handbook` (code 29/12, chưa phát hành). Nhật ký (NUT-08) mở bằng nút "Nhật ký" trên thẻ Bữa ăn ở Hôm nay (canvas H1c → 2b).
 
 | Mã | Chức năng | Ưu tiên | Giai đoạn | Bảng DB | Trạng thái |
 |---|---|---|---|---|---|
-| KNW-01 | (đề xuất) **Tab Cẩm nang**: 4 chủ đề (Bài tập → thư viện bài tập, Dinh dưỡng thể thao, Thực phẩm & calo → tìm món, Kiến thức nền), tìm bài, bài hợp mục tiêu, bài đã lưu | Should | 12/2026 | – | ✅ |
+| KNW-01 | (đề xuất) **Cẩm nang**: 4 chủ đề (Bài tập → thư viện bài tập, Dinh dưỡng thể thao, Thực phẩm & calo → tìm món, Kiến thức nền), tìm bài, bài hợp mục tiêu, bài đã lưu | Should | 12/2026 | – | ✅ từ tab riêng; nay mở từ tab Tôi, `/handbook` (code 29/12, chưa phát hành) |
 | KNW-02 | (đề xuất) **Trang chủ đề và bài viết**: lọc theo nhóm, tóm tắt, nội dung, bảng thực phẩm, nguồn, đọc tiếp, lưu (trên máy), chia sẻ. 9 bài đầu, nội dung nằm trong code | Should | 12/2026 | – | ✅ chưa có người duyệt nội dung |
 | KNW-03 | (đề xuất) **Ô "Với bạn"** trong bài: đạm theo cân nặng và kế hoạch, nước, TDEE và mức thâm hụt | Should | 12/2026 | – | ✅ |
+
+### 10.11 Ghi chú và lịch chung (đề xuất 29/12/2026) – [đặc tả](02-features/notes-calendar.md) · [DB](04-database/10-notes.md)
+
+| Mã | Chức năng | Ưu tiên | Giai đoạn | Bảng DB | Trạng thái |
+|---|---|---|---|---|---|
+| NOT-01 | (đề xuất) **Ghi chú**: danh sách việc tự thêm ở Hôm nay và `/notes`; không cần ngày giờ, gõ "18h", "mai" thì app tự hiểu; đánh dấu xong, xoá có hoàn tác | Must | 12/2026 | `notes` (mới) | 🔨 (code 29/12, chưa phát hành) |
+| NOT-02 | (đề xuất) **Nhắc đúng giờ**: nhắc đúng lúc hoặc trước 10, 30, 60 phút, một ngày; nhắc cả trong giờ yên lặng vì bạn tự đặt giờ | Must | 12/2026 | `notes`, `notifications` | 🔨 (code 29/12, chưa phát hành) |
+| NOT-03 | (đề xuất) **Lịch chung** `/calendar`: buổi tập, cardio, môn cố định, ghi chú và Buổi hẹn tuần trên cùng một lịch theo giờ; chạm giờ trống để thêm ghi chú | Must | 12/2026 | chỉ đọc | 🔨 (code 29/12, chưa phát hành) |
 
 **Tổng đề xuất:** 61 mã mới (10 bổ sung nhóm cũ + 51 nhóm mới). Bảng DB ghi "(mới)" chưa có trong `04-database/`; cần thiết kế khi mã được chốt.

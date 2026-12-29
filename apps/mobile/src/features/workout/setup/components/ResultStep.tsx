@@ -34,7 +34,8 @@ export function ResultStep({ setup, preview, onStep }: { setup: Setup; preview: 
 
   const overrides = useDayOverrides(today);
   const recurring = useRecurringActivities();
-  const done = useWorkoutSessions(today);
+  const sessions = useWorkoutSessions(today);
+  const done = (sessions.data ?? []).filter((s) => s.status === 'completed');
   const end = workout.programEnd(preview);
   const lastDate = time.addDays(time.startOfWeek(end), 6);
 
@@ -43,9 +44,7 @@ export function ResultStep({ setup, preview, onStep }: { setup: Setup; preview: 
     from: time.startOfWeek(today),
     to: lastDate,
     today,
-    done: (done.data ?? [])
-      .filter((s) => s.status === 'completed')
-      .map((s) => ({ id: s.id, localDate: s.localDate, plannedSessionId: s.plannedSessionId, sets: s.setCount })),
+    done: done.map((s) => ({ id: s.id, localDate: s.localDate, plannedSessionId: s.plannedSessionId, sets: s.setCount })),
     // "Instead" changes name a session of the old program: they no longer apply.
     overrides: (overrides.data ?? []).filter((o) => o.action !== 'instead'),
     recurring: recurring.data ?? [],
@@ -54,9 +53,10 @@ export function ResultStep({ setup, preview, onStep }: { setup: Setup; preview: 
     byDate: new Map(days.map((d) => [d.date, d] as const)),
     sessionById: new Map(preview.sessions.map((s) => [s.id, s] as const)),
     tagBySession: new Map(preview.sessions.map((s) => [s.id, splitTag(s, preview.split)] as const)),
+    done,
   };
 
-  if (overrides.isLoading || recurring.isLoading || done.isLoading) return <SkeletonCard lines={6} />;
+  if (overrides.isLoading || recurring.isLoading || sessions.isLoading) return <SkeletonCard lines={6} />;
 
   const checks = checkSetup(plan);
   const deloads = plan.program.weeks.filter((w) => w.isDeload).map((w) => w.weekNo);

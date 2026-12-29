@@ -45,11 +45,11 @@
   "reloadSlow": "Taking too long? Reload the page",
   "tabs": {
     "today": "Today",
+    "plan": "Plan",
     "diary": "Diary",
     "train": "Train",
     "progress": "Progress",
-    "me": "Me",
-    "handbook": "Handbook"
+    "me": "Me"
   },
   "actions": {
     "continue": "Continue",

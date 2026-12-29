@@ -99,6 +99,8 @@ const CYCLE_BANDS = health.CYCLING_SPEED_MET.map(([max, met], i, all) => {
   return max === Infinity ? `≥ ${min} → ${met}` : `${min}–${max} → ${met}`;
 }).join(' · ');
 
+const TASKS = coach.WEEKLY_TASK_INFO;
+
 export const METHOD_GROUPS: MethodGroup[] = [
   // -------------------------------------------------------------------------------------------
   {
@@ -187,8 +189,8 @@ export const METHOD_GROUPS: MethodGroup[] = [
             'The survey offers 4 levels: little, light (1–2/week), moderate (3–5), active (6–7 or a physical job). very_active only exists in Settings.',
           ),
           L(
-            'Mỗi Chủ nhật, TDEE được chỉnh lại theo cân nặng và nhật ký ăn thật (xem mục TDEE thích ứng).',
-            'Every Sunday the TDEE is re-fitted from real weight and food logs (see adaptive TDEE).',
+            'Tối Chủ nhật, app so mức này với cân nặng và món đã ghi. Nếu lệch rõ, app đề nghị mức mới và người dùng quyết định (xem mục "TDEE đo từ cân nặng và nhật ký ăn").',
+            'On Sunday evening the app checks this against weigh-ins and food logs. When it clearly differs, the app proposes a new value and the user decides (see "TDEE learned from weight and food logs").',
           ),
         ],
         usedIn: L('Trang kế hoạch, công cụ TDEE, mục tiêu calo mỗi ngày.', 'Plan page, TDEE tool, daily calorie target.'),
@@ -224,8 +226,8 @@ export const METHOD_GROUPS: MethodGroup[] = [
             `%/week table from the NUT-17 dossier (replaces the D-013 kg/week table): 0.5–1 %/week when losing (Helms 2014); losing 0.7 %/week kept more muscle than 1.4 % (Garthe 2011). "Express" opens only from BMI ${nutrition.HARD_PACE_MIN_BMI}, at most 12 weeks in a row, then 2 weeks at maintenance.`,
           ),
           L(
-            'Người dùng cũ giữ mục tiêu đã lưu cho đến khi làm lại khảo sát hoặc bấm "Áp dụng kế hoạch này" ở trang kế hoạch chi tiết.',
-            'Existing users keep their saved target until they redo the survey or tap "Use this plan" on the detailed plan page.',
+            'Mục tiêu đã lưu không tự đổi. Nó chỉ đổi khi người dùng làm lại khảo sát, bấm "Áp dụng kế hoạch này" hoặc áp dụng một đề nghị đổi calo ở trang kế hoạch chi tiết.',
+            'A saved target never changes by itself. It changes when the user redoes the survey, taps "Use this plan" or applies a calorie proposal on the detailed plan page.',
           ),
           L(
             'Nếu mức an toàn chặn lại, app tính tốc độ thật: (kcal − TDEE) × 7 / 7700, và dùng tốc độ đó cho ngày đích.',
@@ -265,8 +267,8 @@ export const METHOD_GROUPS: MethodGroup[] = [
           ),
         ],
         usedIn: L(
-          'Mọi mục tiêu calo (khảo sát, công cụ TDEE, chỉnh hằng tuần).',
-          'Every calorie target (survey, TDEE tool, weekly adjustment).',
+          'Mọi mục tiêu calo (khảo sát, công cụ TDEE, kế hoạch, đề nghị đổi calo).',
+          'Every calorie target (survey, TDEE tool, plan, calorie proposal).',
         ),
         sources: [
           {
@@ -289,7 +291,7 @@ export const METHOD_GROUPS: MethodGroup[] = [
           `hard: only for lose_fat / recomp with BMI ≥ ${nutrition.HARD_PACE_MIN_BMI}, else → fast (reason hard_locked)`,
           'bodyFat ≥ 25% (m) / 32% (f) → fast · < 15% / 23% → slow · else medium',
           'no body fat: BMI ≥ 27.5 → fast · BMI < 23 → slow · else medium',
-          'adherence < 0.6 → one step slower',
+          'adherence < 0.6 → one step slower (in core only: no screen passes it yet)',
         ],
         details: [
           L(
@@ -315,33 +317,55 @@ export const METHOD_GROUPS: MethodGroup[] = [
       },
       {
         id: 'adaptive',
-        title: L('TDEE thích ứng hằng tuần', 'Weekly adaptive TDEE'),
+        title: L('TDEE đo từ cân nặng và nhật ký ăn', 'TDEE learned from weight and food logs'),
         summary: L(
-          'Chủ nhật, máy chủ so lượng ăn ghi lại với xu hướng cân nặng 14 ngày để ước tính TDEE thật, rồi chỉnh mục tiêu dần dần.',
-          'On Sundays the server compares logged intake with the 14-day weight trend to estimate the real TDEE, then nudges the target.',
+          'Sau 20:00 Chủ nhật, máy chủ ước tính mức tiêu hao thật từ các lần cân và món đã ghi. Nếu lệch rõ so với mức đang dùng, app đề nghị mức mới. Mục tiêu calo chỉ đổi khi người dùng bấm "Áp dụng".',
+          'After 20:00 on Sunday the server estimates the real expenditure from weigh-ins and food logs. When it clearly differs from the one in use, the app proposes a new value. The calorie target only changes when the user taps "Apply".',
         ),
         formula: [
-          'observed = avgIntake − trendChange[kg] × 7700 / spanDays',
-          'step ≤ ±150 kcal · ignore < 50 kcal · result within 1.1–2.5 × BMR',
-          'new kcal = max(floor, old + delta) · only carbs change: carbs + round(delta / 4)',
+          `Kalman filter, day by day: tissue[kg] += (eaten − TDEE) / ${KCAL_KG} · scale = tissue + water swing + error`,
+          'every weigh-in corrects tissue, TDEE and water, each by how unsure it still is · one that is > 4 sd off (≈ 3 kg) is left out',
+          'read twice: as energy, and as "another scale since that day"; only what both readings support is proposed',
+          `needs ≥ ${health.MIN_LEARNING_DAYS} days since the first weigh-in; in the last ${health.REVIEW_WINDOW_DAYS} days ≥ ${health.MIN_WEIGH_INS} weigh-ins and ≥ ${health.MIN_LOGGED_DAYS} food days (≥ ${health.MIN_LOGGED_DAYS_TO_LOWER} to lower)`,
+          `propose when the gap ≥ ${health.MIN_TDEE_CHANGE_KCAL} kcal and ≥ ${health.EVIDENCE_SD.lower} sd (lower) or ${health.EVIDENCE_SD.raise} sd (raise) · step ≤ ±${health.MAX_TDEE_STEP_KCAL} kcal`,
+          'proposal within 1.1–2.5 × BMR · new kcal and macros = the plan formulas above with this TDEE',
         ],
         details: [
           L(
-            'Chỉ chạy khi 14 ngày gần nhất có ≥ 4 lần cân, ≥ 10 ngày ghi ăn và xu hướng dài ≥ 7 ngày; chạy sau 20:00 Chủ nhật, áp dụng từ hôm sau.',
-            'Runs only with ≥ 4 weigh-ins, ≥ 10 logged days and a trend span ≥ 7 days in the last 14; after 20:00 on Sunday, effective the next day.',
+            `Không đề nghị hạ khi người dùng đang ăn dưới ${pct(health.EATING_TO_TARGET_SHARE)} mục tiêu, khi mục tiêu đã ở mức tối thiểu an toàn, hoặc trong 14 ngày sau khi họ chọn "Giữ nguyên".`,
+            `Never proposes a cut when the user eats under ${pct(health.EATING_TO_TARGET_SHARE)} of the target, when the target is already at the safety floor, or within 14 days after they chose to keep it.`,
           ),
           L(
-            'Bước ±150 kcal theo tài liệu nội bộ; ngưỡng bỏ qua 50 kcal do code tự chọn.',
-            'The ±150 kcal step is from the internal doc; the 50 kcal dead-band is the code’s own choice.',
+            `Ngày không ghi không tính là ăn 0: app đoán ở giữa mức ăn thường ngày và mức tiêu hao. Ngày ghi dưới ${pct(health.COMPLETE_DAY_BMR_SHARE)} BMR coi là ghi thiếu, trừ khi người dùng xác nhận ở Buổi hẹn tuần là hôm đó ăn ít thật; ngày họ chọn "Không tính" thì coi như không biết. ${health.WATER_SHIFT_DAYS} ngày đầu của một mức ăn mới được tin ít hơn, vì cân nặng còn đổi do nước và glycogen.`,
+            `A day without a log is not a day of eating nothing: the app guesses halfway between the usual intake and the expenditure. A day under ${pct(health.COMPLETE_DAY_BMR_SHARE)} of the BMR counts as not fully logged, unless the user says at the weekly meeting that it was all they ate; a day they leave out counts as unknown. The first ${health.WATER_SHIFT_DAYS} days of a new eating plan weigh less, because water and glycogen still move the scale.`,
+          ),
+          L(
+            'Một lần cân lệch khoảng 3 kg trở lên so với dự đoán bị bỏ qua, vì thường là gõ nhầm. Cân nặng nhảy lên hoặc xuống rồi ở yên đó có thể là do đổi cân, nên app chỉ đề nghị điều vẫn đúng khi tính cả khả năng này. Hai chiếc cân lệch nhau khoảng 1 kg vẫn có thể làm app hiểu nhầm.',
+            'A weigh-in about 3 kg or more off the expected value is left out, because it is usually a typing error. A weight that jumps and stays there may come from another scale, so the app only proposes what still holds if that happened. Two scales about 1 kg apart can still mislead it.',
+          ),
+          L(
+            'Mọi ngưỡng ở trên là quy tắc riêng của AuraFit, chỉnh trên 60 người mô phỏng biết trước mức tiêu hao: kế hoạch đúng thì lệch trung bình dưới 50 kcal sau 8 tuần, kế hoạch sai 300 kcal thì còn lệch dưới 90 kcal sau 12 tuần. Chưa kiểm chứng trên người dùng thật. Giới hạn 1,1–2,5 × BMR nới rộng từ khoảng 1,4–2,4 mà FAO/WHO/UNU nêu.',
+            'Every threshold above is our own rule, tuned on 60 simulated people whose expenditure is known: a right plan is off by less than 50 kcal on average after 8 weeks, a plan 300 kcal wrong by less than 90 kcal after 12 weeks. Not yet validated on real users. The 1.1–2.5 × BMR limits widen the 1.4–2.4 range given by FAO/WHO/UNU.',
+          ),
+          L(
+            'Cách cũ (đến 29/12/2026) so xu hướng cân nặng 14 ngày. Xu hướng đi chậm hơn cân nặng thật nên app hạ calo nhầm; đã bỏ.',
+            'The old method (until 29/12/2026) compared 14 days of trend weight. The trend runs behind the real weight, so calories were cut by mistake; it is gone.',
           ),
         ],
-        usedIn: L('Nhận xét hằng tuần, mục tiêu calo từ tuần sau.', 'Weekly review, calorie target from the next week.'),
+        usedIn: L('Tab Kế hoạch (thẻ đề nghị đổi calo), Buổi hẹn tuần, thông báo.', 'Plan tab (calorie proposal card), weekly review, notifications.'),
         sources: [
+          { label: 'Hall et al., Lancet 2011 (7.700 kcal/kg, thích nghi)', url: 'https://pubmed.ncbi.nlm.nih.gov/21872751/' },
           {
-            label: 'FAO/WHO/UNU, Human energy requirements, 2004 (giới hạn 1,1–2,5 × BMR)',
+            label: 'FAO/WHO/UNU, Human energy requirements, 2004 (mức vận động giữ lâu được: 1,4–2,4 × BMR)',
+            url: 'https://www.fao.org/4/y5686e/y5686e07.htm',
           },
         ],
-        code: [`${CORE}/health/adaptiveTdee.ts`, `${SB}/functions/weekly-review/`],
+        code: [
+          `${CORE}/health/adaptiveTdee.ts`,
+          `${CORE}/health/adaptiveTdee.sim.test.ts`,
+          `${SB}/functions/weekly-review/`,
+          `${APP}/src/features/plan/tdeeReview.ts`,
+        ],
         status: 'rule',
       },
       {
@@ -610,7 +634,7 @@ export const METHOD_GROUPS: MethodGroup[] = [
           'Target and deadline question, pace question, plan page, detailed plan, Progress.',
         ),
         sources: [],
-        code: [`${CORE}/nutrition/eta.ts`, `${CORE}/nutrition/plan.ts`, `${APP}/app/survey/plan.tsx`, `${APP}/app/plan/index.tsx`],
+        code: [`${CORE}/nutrition/eta.ts`, `${CORE}/nutrition/plan.ts`, `${APP}/app/survey/plan.tsx`, `${APP}/app/plan/details.tsx`],
         status: 'rule',
       },
       {
@@ -621,22 +645,26 @@ export const METHOD_GROUPS: MethodGroup[] = [
           'Exponential moving average that smooths daily noise (water, salt, time of weighing).',
         ),
         formula: [
-          'trend = trend_prev + 0.1 × (today − trend_prev)',
+          `trend = trend_prev + (1 − ${1 - health.TREND_SMOOTHING}ⁿ) × (weight − trend_prev), n = days since the last weigh-in (n = 1: ${health.TREND_SMOOTHING})`,
           'rate = least-squares slope over 28 days (≥ 4 weigh-ins over ≥ 14 days)',
         ],
         details: [
           L(
-            'Trên máy: giá trị mỗi ngày là trung bình các lần cân trong ngày. ⚠ Máy chủ (close-day) lại lấy lần cân cuối ngày, nên hai nơi có thể lệch nhẹ.',
-            'On the device a day’s value is the mean of its weigh-ins. ⚠ The server (close-day) takes the last weigh-in, so the two can differ slightly.',
+            'Giá trị mỗi ngày là trung bình các lần cân trong ngày, máy chủ và app dùng chung một công thức. Ngày không cân thì xu hướng giữ nguyên.',
+            'A day’s value is the mean of its weigh-ins; the server and the app share one formula. On a day without a weigh-in the trend stays.',
+          ),
+          L(
+            'Lần cân sau tính cho mọi ngày đã trôi qua. Đây là quy tắc riêng của AuraFit: nếu chỉ tính một ngày, người cân 3 lần mỗi tuần sẽ thấy xu hướng chậm khoảng 3 tuần.',
+            'The next weigh-in counts for every day that went by. This is our own rule: counted as one day, the trend of someone who weighs in 3 times a week would run about 3 weeks behind.',
           ),
         ],
-        usedIn: L('Sức khoẻ → Cân nặng, TDEE thích ứng.', 'Health → Weight, adaptive TDEE.'),
+        usedIn: L('Sức khoẻ → Cân nặng, Hôm nay, Tập, Thống kê.', 'Health → Weight, Today, Train, Stats.'),
         sources: [
           {
             label: 'John Walker, The Hacker’s Diet (trung bình trượt α = 0,1)',
           },
         ],
-        code: [`${CORE}/health/weightTrend.ts`, `${SB}/functions/close-day/load.ts`],
+        code: [`${CORE}/health/weightTrend.ts`, `${SB}/functions/close-day/`],
         status: 'sourced',
       },
       {
@@ -789,8 +817,8 @@ export const METHOD_GROUPS: MethodGroup[] = [
             '35 ml/kg and +500 ml come only from the internal doc (lifestyle.md §4); the 1.5–4 L range rests on EFSA 2010.',
           ),
           L(
-            '⚠ Máy chủ (close-day) không giới hạn 1,5–4 L và mặc định 70 kg khi chưa có cân nặng. Trang kế hoạch không cộng phần ngày tập.',
-            '⚠ The server (close-day) has no 1.5–4 L clamp and assumes 70 kg without a weight. The plan page leaves out the training-day extra.',
+            'Máy chủ và app dùng chung công thức này với lần cân gần nhất. Chưa có cân nặng thì chưa có mục tiêu nước và nước không tính vào điểm ngày. Trang kế hoạch không cộng phần ngày tập.',
+            'The server and the app share this formula and use the latest weigh-in. Without a weight there is no water target and water is left out of the daily score. The plan page leaves out the training-day extra.',
           ),
         ],
         usedIn: L('Hôm nay (nước), trang kế hoạch, điểm ngày.', 'Today (water), plan page, daily score.'),
@@ -799,7 +827,7 @@ export const METHOD_GROUPS: MethodGroup[] = [
             label: 'EFSA, Scientific Opinion on Dietary Reference Values for water, 2010 (chỉ khoảng 1,5–4 L)',
           },
         ],
-        code: [`${CORE}/health/water.ts`, `${SB}/functions/close-day/load.ts`],
+        code: [`${CORE}/health/water.ts`, `${SB}/functions/close-day/`],
         status: 'missing',
       },
     ],
@@ -962,13 +990,17 @@ export const METHOD_GROUPS: MethodGroup[] = [
         id: 'survey-plan',
         title: L(`Kế hoạch ${PLAN_WEEKS} tuần sau khảo sát`, `${PLAN_WEEKS}-week plan after the survey`),
         summary: L(
-          'Mục tiêu mỗi ngày lấy từ các công thức ở trên. Việc tuần 1 chọn theo câu "hay vướng ở đâu"; các giai đoạn tuần 1–2, 3–6, 7–12 là chữ cố định.',
-          'Daily targets come from the formulas above. Week-1 tasks depend on the "what gets in your way" answer; the phases weeks 1–2, 3–6, 7–12 are fixed text.',
+          'Mục tiêu mỗi ngày lấy từ các công thức ở trên. Gợi ý tuần 1 chọn theo câu "hay vướng ở đâu"; các giai đoạn tuần 1–2, 3–6, 7–12 là chữ cố định.',
+          'Daily targets come from the formulas above. Week-1 suggestions depend on the "what gets in your way" answer; the phases weeks 1–2, 3–6, 7–12 are fixed text.',
         ),
         details: [
           L(
-            'Việc tuần 1 luôn có "chụp bữa tối"; thêm 2 việc theo trở ngại (không có thời gian → tập tại nhà + đi bộ; hăng hái rồi bỏ → buổi tập nhẹ + ghi ăn 5/7 ngày…).',
-            'Week 1 always includes "photo your dinner", plus 2 tasks from the obstacle (no time → home workouts + daily walk; quits after a few days → light workouts + log 5 of 7 days…).',
+            'Tuần 1 luôn gợi ý "ghi bữa tối"; thêm 2 việc theo trở ngại (không có thời gian → tập tại nhà + đi bộ; hăng hái rồi bỏ → buổi tập nhẹ + ghi ăn 5/7 ngày…).',
+            'Week 1 always suggests "log your dinner", plus 2 tasks from the obstacle (no time → home workouts + daily walk; quits after a few days → light workouts + log 5 of 7 days…).',
+          ),
+          L(
+            `Tab Kế hoạch đếm tuần từ ngày đặt mục tiêu: đặt từ thứ Hai đến thứ Năm thì tuần đó là tuần 1, đặt từ thứ Sáu thì tuần 1 bắt đầu thứ Hai sau. Sửa con số mà giữ nguyên mục tiêu thì không đếm lại. Hết ${coach.PLAN_ROUND_WEEKS} tuần thì sang vòng 2.`,
+            `The Plan tab counts the weeks from the day the goal was set: set on Monday to Thursday, that week is week 1; from Friday on, week 1 starts the next Monday. Changing the numbers of the same goal does not start again. After ${coach.PLAN_ROUND_WEEKS} weeks round 2 begins.`,
           ),
           L(
             'Buổi tập lấy đúng các ngày chọn ở câu 8; chưa tập thì 2 buổi tại nhà.',
@@ -978,7 +1010,140 @@ export const METHOD_GROUPS: MethodGroup[] = [
         ],
         usedIn: L('Trang kế hoạch sau khảo sát.', 'Plan page after the survey.'),
         sources: [],
-        code: [`${APP}/src/features/onboarding/plan.ts`, `${APP}/app/survey/plan.tsx`],
+        code: [`${APP}/src/features/onboarding/plan.ts`, `${APP}/app/survey/plan.tsx`, `${CORE}/coach/planWeek.ts`],
+        status: 'rule',
+      },
+      {
+        id: 'weekly-tasks',
+        title: L('Ba việc mỗi tuần', 'Three tasks a week'),
+        summary: L(
+          'Mỗi tuần một việc về ăn, một việc về vận động, một việc về cơ thể. App tự đếm từ những gì đã ghi, không cần đánh dấu tay.',
+          'Each week one task for food, one for moving and one for the body. The app counts them from what was logged, nothing to tick.',
+        ),
+        formula: [
+          `food: protein ${TASKS.protein_days.target} days · 3 main meals logged ${TASKS.meals_days.target} days · fiber ${TASKS.fiber_days.target} days`,
+          `move: sessions as planned · any ${TASKS.any_sessions.target} workouts · a 20-minute walk × ${TASKS.walk_20.target}`,
+          `body: morning check-in ${TASKS.checkin_days.target} days · bedtime ${TASKS.bedtime.target} nights · water ${TASKS.water_days.target} days`,
+          'bedtime to aim for = median of the last 21 days − 15 min (at most − 30), between 21:30 and 23:30; unknown → 23:15',
+          'lighter week: every target − 1 (check-in − 2), never below 1',
+        ],
+        details: [
+          L(
+            'Việc nào đứng trước theo ưu tiên số 1 trong khảo sát. Đủ đạm dùng cùng luật với điểm ngày; đủ chất xơ là 14 g cho mỗi 1.000 kcal mục tiêu.',
+            'The first priority of the survey decides which task comes first. Enough protein follows the rule of the daily score; enough fiber is 14 g per 1,000 kcal of the target.',
+          ),
+          L(
+            'Chọn việc nào và mấy ngày là quy tắc riêng của AuraFit. Không cộng, không trừ điểm và XP.',
+            'Which tasks there are and how many days is our own rule. They neither add nor cost points or XP.',
+          ),
+        ],
+        usedIn: L('Tab Kế hoạch, Buổi hẹn tuần.', 'Plan tab, weekly review.'),
+        sources: [{ label: 'IOM, Dietary Reference Intakes 2005 (chất xơ 14 g/1.000 kcal)' }],
+        code: [`${CORE}/coach/weeklyTasks.ts`, `${APP}/src/features/week/hooks.ts`],
+        status: 'rule',
+      },
+      {
+        id: 'plan-pace',
+        title: L('Nhịp cân so với kế hoạch', 'Pace against the plan'),
+        summary: L(
+          'Một câu trong tab Kế hoạch: cân đang đúng nhịp, chậm hơn, nhanh hơn hay đi ngang so với đường kế hoạch.',
+          'One sentence on the Plan tab: whether the weight is on pace, behind, ahead or flat against the plan line.',
+        ),
+        formula: [
+          'weight = trend line of the weigh-ins, never a single morning',
+          'gap to the plan line < 0.2 kg → on pace · from 0.3 kg → behind or ahead',
+          'too fast = over 1 % of body weight a week AND over 1.2 × the planned pace',
+          'too few weigh-ins, or the first one less than 7 days ago → no verdict',
+        ],
+        details: [
+          L(
+            'Các ngưỡng 0,2 kg, 0,3 kg và 1,2 lần là quy tắc riêng của AuraFit để câu chữ không đổi qua lại theo nước trong người từng ngày.',
+            'The 0.2 kg, 0.3 kg and 1.2 × limits are our own rules, so the sentence does not flip with the water weight of a single day.',
+          ),
+          L(
+            'Khi app đang đề nghị đổi mức calo, câu này không khuyên chờ thêm, để hai chỗ không nói ngược nhau.',
+            'While the app proposes a new calorie target, the sentence does not advise waiting, so the two never contradict each other.',
+          ),
+        ],
+        usedIn: L('Tab Kế hoạch, thẻ "Đang ở đâu".', 'Plan tab, card "Where you are".'),
+        sources: [],
+        code: [`${APP}/src/features/plan/pace.ts`, `${APP}/src/features/health/weightTrendView.ts`],
+        status: 'rule',
+      },
+      {
+        id: 'weekly-meeting',
+        title: L('Buổi hẹn tuần', 'Weekly review'),
+        summary: L(
+          'Mở từ 17:00 Chủ nhật đến hết thứ Tư: hỏi lại ngày ghi thiếu, so tuần này với tuần trước và tuần đầu, chọn việc cho tuần tới.',
+          'Open from Sunday 17:00 to the end of Wednesday: asks about days that look half logged, compares the week with the one before and the first one, and sets the tasks for next week.',
+        ),
+        formula: [
+          `asks about a day with nothing logged or < ${pct(health.COMPLETE_DAY_BMR_SHARE)} of the BMR (BMR unknown: < 40% of the target, else < 800 kcal)`,
+          `compares only with ≥ ${coach.WEEK_ENOUGH.loggedDays} logged days; otherwise one small task`,
+          'same = trend weight ± 0.1 kg (keeping weight: ± 0.5 kg) · sleep ± 10 min · sleep average needs ≥ 3 nights',
+        ],
+        details: [
+          L(
+            'Mức tạ lấy bài tăng nhiều nhất so với lần tập trước đó. Cân nặng là xu hướng, không phải số trên cân. Mọi ngưỡng là quy tắc riêng của AuraFit.',
+            'The load is the exercise that went up most since the time before. Weight is the trend, not the number on the scale. Every limit is our own rule.',
+          ),
+          L(
+            'Trả lời "Không tính" hay "Đúng là ăn ít" chỉ đổi phép tính calo và trung bình, không đổi điểm ngày, XP hay chuỗi.',
+            'Answering "leave it out" or "I really ate little" only changes the calorie estimate and averages, never the daily score, XP or the streak.',
+          ),
+        ],
+        usedIn: L('Kế hoạch → Buổi hẹn tuần.', 'Plan → Weekly review.'),
+        sources: [],
+        code: [`${CORE}/coach/weekReview.ts`, `${APP}/src/features/week/useMeetingData.ts`],
+        status: 'rule',
+      },
+      {
+        id: 'weekly-finding',
+        title: L('Một điều đáng chú ý', 'One thing worth noticing'),
+        summary: L(
+          'Tìm trong 8 tuần gần nhất xem có thói quen nào đi cùng nhau: ngủ ít và ăn nhiều hơn, cuối tuần và ăn nhiều hơn, ngày tập và đạm, ngày tập và giấc ngủ. Đi cùng nhau không có nghĩa là cái này gây ra cái kia.',
+          'Looks in the last 8 weeks for habits that go together: short nights and eating more, weekends and eating more, training days and protein, training days and sleep. Going together does not mean that one causes the other.',
+        ),
+        formula: [
+          'short night < 6 h 30 · each group ≥ 5 days · difference ≥ 150 kcal, 15 g protein or 20 min of sleep',
+          'Welch t ≥ 1.7 (2.05 when it may go either way) → medium · ≥ 2.6 with ≥ 8 days per group → good · the strongest one is shown',
+        ],
+        details: [
+          L(
+            'Đo trên 1.000 người mô phỏng không có thói quen nào: mỗi buổi hẹn khoảng 1 trong 5 người vẫn thấy một điều, và sau 12 tuần thì hơn một nửa từng thấy. Vì vậy app hỏi "Bạn thấy có đúng không?" thay vì khẳng định, và nói rõ mức "vừa" có thể chỉ là trùng hợp.',
+            'Measured on 1,000 simulated people without any pattern: in one review about 1 in 5 is still shown one, and over 12 weeks more than half. That is why the app asks "Does that sound right?" instead of stating it, and says that a medium one may be chance.',
+          ),
+          L(
+            'Điều người dùng trả lời "Không hẳn" không hiện lại. Điều đã hiện thì 4 tuần sau mới có thể hiện lại.',
+            'What the user says no to never comes back. What was shown can come back after 4 weeks at the earliest.',
+          ),
+        ],
+        usedIn: L('Buổi hẹn tuần, bước 3; câu nhắc sau check-in sáng.', 'Weekly review, step 3; a line after the morning check-in.'),
+        sources: [],
+        code: [`${CORE}/coach/weekReview.ts`, `${CORE}/coach/weekReview.sim.test.ts`, `${APP}/src/features/week/meeting.ts`],
+        status: 'rule',
+      },
+      {
+        id: 'short-session',
+        title: L('Bản 20 phút của buổi tập', '20-minute version of a session'),
+        summary: L(
+          'Giữ bài chính của buổi hôm nay, bớt hiệp và bớt nghỉ, bỏ bài phụ. Làm bản ngắn vẫn tính là xong buổi.',
+          'Keeps the main lifts of the session, with fewer sets, shorter rests and no accessory work. The short version counts as the session done.',
+        ),
+        formula: [
+          'compound lifts first · 2–4 exercises · ≤ 2 working sets each',
+          'rest ≤ 90 s (compound) / 60 s (isolation) · 3 min warm-up with the first lift · 40 s per set · 45 s to change',
+          `fits into ${workout.SHORT_SESSION_MIN} min`,
+        ],
+        details: [
+          L(
+            'Tập bài nhiều khớp trước và khởi động bằng chính bài đó theo Iversen 2021. Số bài, số hiệp và số giây là quy tắc riêng của AuraFit. Mức tạ và số rep giữ như kế hoạch.',
+            'Compound lifts first and warming up with that lift follow Iversen 2021. The number of exercises, sets and seconds is our own rule. Load and reps stay as planned.',
+          ),
+        ],
+        usedIn: L('Tập → thẻ hôm nay, check-in sáng.', 'Train → today’s card, morning check-in.'),
+        sources: [{ label: 'Iversen et al., Sports Med 2021 – No Time to Lift?', url: 'https://pubmed.ncbi.nlm.nih.gov/34125411/' }],
+        code: [`${CORE}/workout/shortSession.ts`],
         status: 'rule',
       },
       {
@@ -1137,8 +1302,8 @@ export const METHOD_GROUPS: MethodGroup[] = [
         id: 'session-length',
         title: L('Độ dài buổi tập và giờ kết thúc', 'Session length and end time'),
         summary: L(
-          'Ước tính số phút của một buổi từ số hiệp và giờ nghỉ đã đặt. Lịch giờ và bảng đặt giờ dùng nó để vẽ khối buổi và ghi "Kết thúc khoảng …".',
-          'Estimates a session’s minutes from its sets and the rest times set. The hour calendar and the start-time sheet use it to size the session block and show "Ends around …".',
+          'Ước tính số phút của một buổi từ số hiệp và giờ nghỉ đã đặt. Lịch và bảng đặt giờ dùng nó để vẽ khối buổi và ghi "Kết thúc khoảng …".',
+          'Estimates a session’s minutes from its sets and the rest times set. The calendar and the start-time sheet use it to size the session block and show "Ends around …".',
         ),
         formula: [
           `minutes = ${workout.WARMUP_MIN} + Σ (sets × ${workout.SET_WORK_SEC}s + (sets − 1) × rest[s]) / 60`,
@@ -1147,9 +1312,28 @@ export const METHOD_GROUPS: MethodGroup[] = [
         details: [
           L('Bài "phụ" (isExtra) không được tính. Làm tròn tới phút.', 'Extra exercises (isExtra) are not counted. Rounded to the minute.'),
         ],
-        usedIn: L('Lịch tập → Lịch giờ, bảng Đặt giờ tập, Sửa buổi.', 'Schedule → Hour view, start-time sheet, day editor.'),
+        usedIn: L('Lịch, bảng Đặt giờ tập, Sửa buổi.', 'Calendar, start-time sheet, day editor.'),
         sources: [],
         code: [`${CORE}/workout/generator.ts`],
+        status: 'rule',
+      },
+      {
+        id: 'session-end',
+        title: L('Buổi tập tự kết thúc', 'A workout that ends by itself'),
+        summary: L(
+          `Quên bấm kết thúc thì đêm đó máy chủ tự kết thúc buổi, nếu đã ${workout.SESSION_IDLE_HOURS} giờ không có hiệp mới. Giờ kết thúc là giờ của hiệp cuối. Buổi chưa có hiệp nào thì bị huỷ.`,
+          `A workout left open is ended by the server that night, once ${workout.SESSION_IDLE_HOURS} hours passed without a new set. Its end time is the time of the last set. One without any set is cancelled.`,
+        ),
+        formula: [`now − last set ≥ ${workout.SESSION_IDLE_HOURS} h → completed, end = last set · no set → cancelled`],
+        details: [
+          L(
+            'Máy chủ làm việc này ngay trước khi chốt điểm ngày lúc 3 giờ sáng, nên buổi quên kết thúc vẫn được tính. Đây là quy tắc riêng của AuraFit.',
+            'The server does this right before it closes the day at 3 am, so a workout nobody ended still counts. This is our own rule.',
+          ),
+        ],
+        usedIn: L('Tập, lịch sử buổi tập, điểm ngày.', 'Train, workout history, daily score.'),
+        sources: [],
+        code: [`${CORE}/workout/sessionEnd.ts`, `${SB}/functions/close-day/`],
         status: 'rule',
       },
       {
@@ -1175,11 +1359,11 @@ export const METHOD_GROUPS: MethodGroup[] = [
         id: 'usual-start',
         title: L('Giờ hay tập', 'Usual training time'),
         summary: L(
-          'Buổi chưa đặt giờ được vẽ trên Lịch giờ ở giờ bạn hay tập, với viền nét đứt.',
-          'A session without a start time is drawn on the time grid at the time you usually train, with a dashed edge.',
+          'Buổi chưa đặt giờ được vẽ trên Lịch ở giờ bạn hay tập, với viền nét đứt.',
+          'A session without a start time is drawn on the calendar at the time you usually train, with a dashed edge.',
         ),
         formula: [`median start of the last ${workout.USUAL_START_WORKOUTS} workouts, rounded to 5 min`],
-        usedIn: L('Lịch tập → Lịch giờ.', 'Training Schedule → Times.'),
+        usedIn: L('Lịch (buổi tập và ghi chú theo giờ).', 'Calendar (training and notes by the hour).'),
         sources: [],
         code: [`${CORE}/workout/usualStart.ts`],
         status: 'rule',
@@ -1219,22 +1403,37 @@ export const METHOD_GROUPS: MethodGroup[] = [
         id: 'score',
         title: L('Điểm ngày (0–100)', 'Daily score (0–100)'),
         summary: L(
-          'Cộng điểm 6 trụ. Máy chủ chốt điểm lúc 03:00 hôm sau; trong ngày app hiện điểm tạm.',
-          'Sum of 6 pillars. The server closes the day at 03:00 the next morning; during the day the app shows a provisional score.',
+          'Cộng điểm 6 trụ, chỉ chấm phần có ghi: "chưa ghi" không phải là 0. Máy chủ chốt điểm lúc 03:00 hôm sau; trong ngày app hiện điểm tạm.',
+          'Sum of 6 pillars, judging only what was logged: "not logged" is not 0. The server closes the day at 03:00 the next morning; during the day the app shows a provisional score.',
         ),
         formula: [
           `nutrition ${PILLARS.nutrition} · sleep ${PILLARS.sleep} · training ${PILLARS.training} · water ${PILLARS.water} · tasks ${PILLARS.tasks} · weight ${PILLARS.weight}`,
           `nutrition = logged ${coach.NUTRITION_PTS.logged} + kcal in range ${coach.NUTRITION_PTS.kcal} + protein ≥ 90% ${coach.NUTRITION_PTS.protein} + sugar ≤ limit ${coach.NUTRITION_PTS.sugar}`,
           `sleep = ${coach.SLEEP_PTS.duration} × min(1, slept / target) + ${coach.SLEEP_PTS.wake} if wake within ±${coach.WAKE_TOLERANCE_MIN} min`,
           'training = 15 × done / scheduled · water = 10 × min(1, ml / target) · tasks = 10 × done / scheduled',
+          'pillar without data (sleep, water, a due weigh-in, no task today) → left out: the others × 100 / (100 − its points)',
+          'coverage[%] = points of the pillars with data / points that count that day',
+          `excellent day (⭐): ≥ ${S.standard.excellentThreshold} points and ${coach.EXCELLENT_NEEDS.join(' + ')} logged, else at most a pass`,
         ],
         details: [
           L(
-            '⚠ Mục tiêu ngủ: máy chủ dùng cố định 8 giờ, app (điểm tạm) dùng 7 giờ cho người lớn.',
-            '⚠ Sleep target: the server uses a fixed 8 h, the app’s provisional score uses 7 h for adults.',
+            `Ngày không ghi món nào là "Chưa đủ dữ liệu": không có điểm, không đạt cũng không trượt, không vào trung bình. Chuỗi ngày chờ ${coach.BACKFILL_DAYS} ngày để ghi bù, quá hạn thì ngày đó tính là lỡ.`,
+            `A day without any food is "Not enough data": no score, neither passed nor failed, not in averages. The streak waits ${coach.BACKFILL_DAYS} days for a late log, after that the day counts as missed.`,
+          ),
+          L(
+            `Mỗi đêm máy chủ chấm lại ${coach.BACKFILL_DAYS} ngày gần nhất từ dữ liệu gốc, nên ghi bù vẫn được tính. XP, khiên, huy hiệu đã nhận không bị lấy lại.`,
+            `Every night the server scores the last ${coach.BACKFILL_DAYS} days again from the raw data, so late logs still count. XP, shields and badges already given are never taken back.`,
+          ),
+          L(
+            `"Ghi đủ ngày" là ít nhất ${coach.MIN_MEALS_FOR_FULL_DAY} bữa có món. Giờ dậy so với trung bình ${coach.USUAL_WAKE_NIGHTS} đêm trước. Mục tiêu ngủ là mức thấp nhất của khoảng khuyên theo tuổi (người lớn 7 giờ). Máy chủ và app dùng chung các công thức này.`,
+            `"Logged the full day" means at least ${coach.MIN_MEALS_FOR_FULL_DAY} meals with food. Wake-up is compared with the mean of the last ${coach.USUAL_WAKE_NIGHTS} nights. The sleep target is the low end of the range advised for the age (adults 7 h). The server and the app share these formulas.`,
+          ),
+          L(
+            `Đây là quy tắc riêng của AuraFit. Hạn chế đã biết: đêm ngủ kém mà không ghi thì không bị trừ điểm. Vì vậy ngày xuất sắc (từ ${S.standard.excellentThreshold} điểm) chỉ có khi đã ghi cả giấc ngủ và nước; nếu không, riêng hai bữa ăn cũng đủ 100 điểm.`,
+            `This is our own rule. Known limit: a bad night that is not logged costs no points. So an excellent day (from ${S.standard.excellentThreshold} points) needs both sleep and water logged; otherwise two meals alone would reach 100.`,
           ),
         ],
-        usedIn: L('Hôm nay, Chi tiết điểm, chuỗi ngày.', 'Today, score breakdown, streak.'),
+        usedIn: L('Hôm nay, Chi tiết điểm, Tiến độ, chuỗi ngày.', 'Today, score breakdown, Progress, streak.'),
         sources: [{ label: 'docs/02-features/gamification.md §3 (tài liệu nội bộ)' }],
         code: [`${CORE}/coach/dailyScore.ts`, `${SB}/functions/close-day/`],
         status: 'rule',
@@ -1248,7 +1447,7 @@ export const METHOD_GROUPS: MethodGroup[] = [
         ),
         formula: [
           `kcal ±: gentle ${pct(S.gentle.kcalTolerance)} · standard ${pct(S.standard.kcalTolerance)} · hardcore ${pct(S.hardcore.kcalTolerance)}`,
-          `streak from: ${S.gentle.passThreshold} · ${S.standard.passThreshold} · ${S.hardcore.passThreshold} points · excellent day ${S.standard.excellentThreshold}`,
+          `streak from: ${S.gentle.passThreshold} · ${S.standard.passThreshold} · ${S.hardcore.passThreshold} points · excellent day ${S.standard.excellentThreshold} (with ${coach.EXCELLENT_NEEDS.join(' + ')} logged)`,
           `free days/week: ${S.gentle.defaultFreeDaysPerWeek} · ${S.standard.defaultFreeDaysPerWeek} · ${S.hardcore.defaultFreeDaysPerWeek} · extra free day −${S.gentle.excessFreeDayPenalty} / −${S.standard.excessFreeDayPenalty} / −${S.hardcore.excessFreeDayPenalty}`,
           `Aura half-life: ${S.gentle.auraHalfLifeDays} · ${S.standard.auraHalfLifeDays} · ${S.hardcore.auraHalfLifeDays} days`,
         ],
@@ -1267,13 +1466,18 @@ export const METHOD_GROUPS: MethodGroup[] = [
         id: 'readiness',
         title: L('Độ sẵn sàng tập', 'Training readiness'),
         summary: L(
-          'Điểm 0–100 từ giấc ngủ, ăn uống hôm qua, khối lượng tập và mức phục hồi cơ. Dưới 50 gợi ý buổi nhẹ, từ 80 gợi ý thử kỷ lục.',
-          'A 0–100 score from sleep, yesterday’s eating, training load and muscle recovery. Below 50 suggests a lighter session, 80+ a PR attempt.',
+          `Điểm 0–100 từ giấc ngủ, ăn uống hôm qua, khối lượng tập và mức phục hồi cơ. Dưới ${workout.READINESS_LOW} gợi ý buổi nhẹ, từ ${workout.READINESS_HIGH} gợi ý thử kỷ lục.`,
+          `A 0–100 score from sleep, yesterday’s eating, training load and muscle recovery. Below ${workout.READINESS_LOW} suggests a lighter session, ${workout.READINESS_HIGH}+ a PR attempt.`,
         ),
         formula: [
+          `score only with ≥ ${workout.READINESS_MIN_FACTORS} known factors · a missing factor gives its weight to the known ones`,
           `weights: sleep ${RW.sleep_duration} · sleep quality ${RW.sleep_quality} · kcal ${RW.kcal_yesterday} · protein ${RW.protein_yesterday} · load ${RW.training_load} · resting HR ${RW.resting_hr} · recovery ${RW.muscle_recovery}`,
         ],
         details: [
+          L(
+            `Dưới ${workout.READINESS_MIN_FACTORS} yếu tố thì ghi "Chưa đủ dữ liệu": một yếu tố nói lên quá ít (cơ đã nghỉ cho ai cũng 100 điểm ở ngày đầu). Đây là quy tắc riêng của AuraFit.`,
+            `With fewer than ${workout.READINESS_MIN_FACTORS} factors it says "Not enough data": one factor says too little (rested muscles gave everybody 100 on day one). This is our own rule.`,
+          ),
           L(
             '⚠ Nhịp tim lúc nghỉ chưa có mức nền nên yếu tố này hiện chưa được tính.',
             '⚠ Resting heart rate has no baseline yet, so that factor is never counted today.',
@@ -1329,6 +1533,33 @@ export const METHOD_GROUPS: MethodGroup[] = [
         ],
         code: [`${CORE}/health/sleep.ts`],
         status: 'sourced',
+      },
+      {
+        id: 'morning-checkin',
+        title: L('Câu trả lời sau check-in sáng', 'The reply to the morning check-in'),
+        summary: L(
+          'Sau khi lưu cân nặng, giờ ngủ và cảm giác, app nói một câu và gợi ý một việc. Xét từ trên xuống, gặp dòng đúng đầu tiên thì dùng.',
+          'After weight, sleep and how you feel are saved, the app says one thing and suggests one. The first line that fits is used.',
+        ),
+        formula: [
+          `1 sleep < ${health.SHORT_SLEEP_MIN / 60} h and feeling ≤ ${health.TIRED_FEELING}/5 → go light · 2 sleep < ${health.SHORT_SLEEP_MIN / 60} h → no new loads`,
+          `3 weight ≥ +${health.WEIGHT_JUMP_KG} kg within 3 days → mostly water · 4 feeling ≤ ${health.TIRED_FEELING}/5 → 20-minute version`,
+          `5 no weigh-in in ${health.RECENT_WEIGH_IN_DAYS} days → a new start · 6 sleep ≥ ${health.ENOUGH_SLEEP_MIN / 60} h → enough sleep · 7 the rest`,
+        ],
+        details: [
+          L(
+            '7 giờ là mức thấp nhất nên ngủ của người lớn (National Sleep Foundation 2015). Mức 6 giờ, mức cảm giác và 0,7 kg là quy tắc riêng của AuraFit: 0,7 kg mỡ cần dư khoảng 5.400 kcal, nên tăng nhanh như vậy chủ yếu là nước và thức ăn. Không phải chẩn đoán.',
+            '7 h is the lower end of the recommended sleep for adults (National Sleep Foundation 2015). The 6 h, the feeling limit and 0.7 kg are our own rule: 0.7 kg of fat takes about 5,400 kcal too much, so a jump like that is mostly water and food. Not a diagnosis.',
+          ),
+          L(
+            'Số điền sẵn không được lưu nếu người dùng chưa sửa hoặc đánh dấu; nếu lưu, app sẽ tưởng cân đứng yên và tính sai mức calo.',
+            'A prefilled number is never saved unless the user changed or ticked it; otherwise the weight would look flat and the calories would be wrong.',
+          ),
+        ],
+        usedIn: L('Check-in sáng.', 'Morning check-in.'),
+        sources: [{ label: 'National Sleep Foundation – Hirshkowitz et al., Sleep Health 2015' }],
+        code: [`${CORE}/health/checkin.ts`],
+        status: 'rule',
       },
       {
         id: 'cardio',

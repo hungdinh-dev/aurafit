@@ -112,7 +112,8 @@
       "title": "Ghi bù – không tính thời gian thực",
       "body": "Vẫn tính set, khối lượng, calo vận động và chuỗi tập. Không dùng cho thống kê thời gian nghỉ giữa set."
     },
-    "closedDay": "Điểm ngày đã chốt sẽ không tính lại",
+    "closedDay": "Điểm ngày {{date}} sẽ được tính lại đêm nay.",
+    "closedDayOld": "Điểm ngày {{date}} giữ nguyên vì đã quá {{days}} ngày.",
     "date": {
       "label": "Ngày tập",
       "today": "Hôm nay",
@@ -239,6 +240,8 @@
       "title": "Buổi từ {{date}} chưa kết thúc",
       "body": "Kết thúc tại set cuối cùng đã ghi, hoặc huỷ nếu không tập.",
       "bodyEmpty": "Buổi này chưa ghi set nào nên không lưu được. Huỷ buổi để lịch tập không bị nhầm.",
+      "auto": "Không bấm gì thì đêm nay buổi tự kết thúc ở set cuối.",
+      "autoEmpty": "Không bấm gì thì đêm nay buổi tự huỷ.",
       "finish": "Kết thúc",
       "cancel": "Huỷ buổi",
       "cancelTitle": "Huỷ buổi tập này?",
@@ -462,6 +465,7 @@
     },
     "quickTitle": "Buổi tập nhanh",
     "ended": "Buổi tập này đã kết thúc.",
+    "autoEnded": "Buổi tập đã tự kết thúc ở hiệp cuối, lúc {{time}}",
     "viewSummary": "Xem tóm tắt",
     "training": "Đang tập · {{time}}",
     "progress": "{{done}}/{{total}} bài · {{setsDone}}/{{setsTotal}} set",
@@ -529,6 +533,8 @@
       "pendingBody": "Điểm ngày được chốt lúc {{hour}} giờ sáng hôm sau.",
       "closed": "Tập {{points}} điểm · điểm ngày {{total}}",
       "closedBody": "Điểm ngày {{date}} đã chốt.",
+      "incomplete": "Ngày này chưa đủ dữ liệu",
+      "incompleteBody": "Chưa ghi bữa ăn nào nên {{date}} chưa có điểm. Ghi bù trong {{days}} ngày vẫn được chấm lại.",
       "view": "Xem",
       "viewA11y": "Xem cách tính điểm ngày"
     },
@@ -1969,8 +1975,17 @@
     "tabLabel": "Xem theo",
     "tab": {
       "exercises": "Theo bài tập",
-      "muscles": "Theo nhóm cơ"
+      "muscles": "Theo nhóm cơ",
+      "records": "Kỷ lục"
     },
+    "recordKind": {
+      "max_load": "Mức tạ",
+      "est_1rm": "1RM ước tính",
+      "max_reps": "Số lần",
+      "max_time": "Thời gian"
+    },
+    "recordsEmpty": "Kỷ lục đầu tiên sẽ hiện ở đây khi bạn vượt mức cũ.",
+    "recordsNote": "Danh sách cập nhật mỗi đêm.",
     "exercisesHeader_other": "{{count}} bài tập",
     "metricNote": "1RM ước tính theo Epley từ các set ≤ 10 rep. Bài không có tạ tính theo số rep tốt nhất.",
     "sessions_other": "{{count}} buổi",
@@ -2021,7 +2036,13 @@
       "edit": "Sửa bài",
       "more": "Khác",
       "moreExercises_other": "Xem {{count}} bài nữa",
-      "lessExercises": "Thu gọn"
+      "lessExercises": "Thu gọn",
+      "short": {
+        "chip": "Bản 20 phút",
+        "cut_other": "Bỏ bớt {{count}} bài phụ, giữ bài chính.",
+        "cutMain_other": "Bỏ bớt {{count}} bài, ưu tiên bài chính.",
+        "same": "Vẫn đủ bài, ít set hơn, nghỉ ngắn hơn."
+      }
     },
     "tile": {
       "workouts": "ngày có tập",
@@ -2289,7 +2310,7 @@
     },
     "sub": {
       "planned": "{{exercises}} bài · {{sets}} set · khoảng {{minutes}} phút",
-      "done": "Đã tập · {{exercises}} bài · {{sets}} set",
+      "done_other": "Đã tập · {{count}} set",
       "missed": "Chưa có buổi nào được ghi",
       "lighter": "Tập nhẹ hơn: bớt 1 set mỗi bài",
       "sport": "{{minutes}} phút · cường độ {{intensity}}",
@@ -2649,30 +2670,6 @@
     "noteInstead": "Tập {{target}} thay cho {{session}}."
   },
   "scheduleTime": {
-    "view": "Lịch giờ",
-    "span": {
-      "1": "1 ngày",
-      "3": "3 ngày",
-      "7": "Tuần",
-      "month": "Tháng"
-    },
-    "spanMenu": "Đổi khoảng thời gian hiển thị",
-    "spanMenuTitle": "Khoảng thời gian",
-    "tapHint": "Chạm buổi đã tập để xem lại, buổi đã lỡ để ghi bù, buổi chưa tập để xem bài",
-    "monthHint": "Chạm một ngày để xem cả tuần đó",
-    "state": {
-      "done": "Đã tập",
-      "planned": "Chưa tập",
-      "missed": "Đã lỡ",
-      "estimated": "Giờ dự kiến theo giờ bạn hay tập"
-    },
-    "today": "Về hôm nay, {{date}}",
-    "prev": "Những ngày trước",
-    "next": "Những ngày sau",
-    "noProgram": "Chưa có giáo án. Chọn giáo án để xếp giờ tập.",
-    "blockA11y": "{{day}}, {{name}}, {{from}} đến {{to}}",
-    "untimedA11y": "{{day}}, {{name}}, chưa đặt giờ. Chạm để đặt giờ",
-    "detail_other": "{{muscles}} · {{count}} bài · {{sets}} hiệp",
     "sheet": {
       "start": "Giờ bắt đầu",
       "wheel": "Giờ bắt đầu {{time}}",

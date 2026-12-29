@@ -1,13 +1,9 @@
 /**
  * Daily movement target (Today and Train cards): the pure pieces around
- * `nutrition.dailyMoveTarget` – the walk setting kept on the device, which days count as
- * training days, and the day's step count. No React, no I/O – tested in `__tests__/move.test.ts`.
+ * `nutrition.dailyMoveTarget` – the walk setting kept on the device and the day's step count.
+ * No React, no I/O – tested in `__tests__/move.test.ts`.
  */
-import { health, nutrition, time } from '@aurafit/core';
-
-import type { SurveyTraining } from './energyRows';
-
-type LocalDate = time.LocalDate;
+import { health, nutrition } from '@aurafit/core';
 
 export type WalkSetting = { speedKmh: number; inclinePct: number };
 
@@ -40,23 +36,6 @@ export function parseWalkSetting(raw: string | null): WalkSetting {
 /** Walk setting → JSON for the device store (values snapped to the steppers' steps). */
 export function serializeWalkSetting(w: WalkSetting): string {
   return JSON.stringify({ speedKmh: clampStep(w.speedKmh, WALK_SPEED), inclinePct: clampStep(w.inclinePct, WALK_INCLINE) });
-}
-
-/**
- * Is `day` a weights day? An explicit answer (the Train tab knows today's planned session) wins;
- * else a weights session was logged that day, or the survey's training days hold its weekday and
- * "gym" was picked.
- */
-export function isTrainingDay(input: {
-  day: LocalDate;
-  explicit?: boolean | null;
-  gymLogged: boolean;
-  survey: SurveyTraining | null;
-}): boolean {
-  if (input.explicit != null) return input.explicit;
-  if (input.gymLogged) return true;
-  const s = input.survey;
-  return !!s && s.kinds.includes('gym') && s.days.includes(time.isoWeekday(input.day));
 }
 
 /**

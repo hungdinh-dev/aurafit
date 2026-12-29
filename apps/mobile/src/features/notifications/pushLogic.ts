@@ -55,6 +55,7 @@ const PUSH_ROUTES = new Set([
   '/today',
   '/me',
   '/plan',
+  '/plan/meeting',
   '/friends',
   '/food/add',
   '/coach/quests',
@@ -63,6 +64,8 @@ const PUSH_ROUTES = new Set([
   '/notifications/settings',
   '/tasks',
   '/tasks/focus',
+  '/notes',
+  '/calendar',
 ]);
 const WORKOUT_ROUTE = /^\/workout\/[A-Za-z0-9-]{1,64}$/;
 

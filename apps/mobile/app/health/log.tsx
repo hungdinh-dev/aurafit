@@ -9,7 +9,7 @@ import { localToday } from '@/features/coach/lib/clock';
 import { useFormat } from '@/features/coach/lib/format';
 import { useLogSleep, useLogWeight, useSleepFor, useWeighIns } from '@/features/health/api';
 import { TrendSparkline } from '@/features/health/components/TrendSparkline';
-import { parseExplanation, useCurrentTargets } from '@/features/nutrition/api';
+import { WeeklyReviewCard } from '@/features/plan/components/WeeklyReviewCard';
 import { useAuth } from '@/lib/auth';
 import {
   Button,
@@ -47,7 +47,6 @@ export default function HealthLogScreen() {
   const logWeight = useLogWeight();
   const sleep = useSleepFor(today);
   const logSleep = useLogSleep();
-  const targets = useCurrentTargets();
 
   const trend = useMemo(() => health.weightTrend(weighIns.data ?? [], { until: today }), [weighIns.data, today]);
   const lastTrend = trend.at(-1)?.trendKg ?? null;
@@ -66,12 +65,6 @@ export default function HealthLogScreen() {
   const wakeMin = wake ?? existingWake ?? 6 * 60 + 30;
   const qualityValue = quality ?? sleep.data?.quality ?? null;
   const duration = f.hm(health.sleepDurationFromClock(bedMin, wakeMin));
-
-  const history = targets.data?.history ?? [];
-  const weekly = history.find((r) => r.reason === 'weekly_adjust') ?? null;
-  const weeklyExp = parseExplanation(weekly?.explanation);
-  const current = targets.data?.current ?? null;
-  const [showHow, setShowHow] = useState(false);
 
   const wrap = (v: number) => ((v % 1440) + 1440) % 1440;
   const last30 = trend.slice(-30);
@@ -297,59 +290,7 @@ export default function HealthLogScreen() {
           />
         </GroupedList>
 
-        <Card style={{ gap: spacing.sm }}>
-          {targets.isLoading ? (
-            <SkeletonGroup style={{ gap: spacing.sm }}>
-              <SkeletonText variant="footnote" width="40%" />
-              <SkeletonText variant="title" width="70%" />
-              <SkeletonText lines={2} variant="subheadline" />
-            </SkeletonGroup>
-          ) : (
-            <FadeIn style={{ gap: spacing.sm }}>
-              {weekly && weeklyExp.previousTdeeKcal != null && weeklyExp.newTdeeKcal != null ? (
-                <>
-                  <Text variant="footnote" color="secondary">
-                    {t('health:log.tdeeDate', { date: f.dayMonth(weekly.effective_from) })}
-                  </Text>
-                  <Text variant="title">
-                    {t('health:log.tdeeChange', { from: f.num(weeklyExp.previousTdeeKcal), to: f.num(weeklyExp.newTdeeKcal) })}
-                  </Text>
-                  <Text variant="subheadline" color="secondary">
-                    {t('health:log.tdeeTarget', { kcal: f.num(weekly.kcal) })}
-                  </Text>
-                  <Button
-                    title={showHow ? t('health:log.tdeeHide') : t('health:log.tdeeHow')}
-                    variant="plain"
-                    size="small"
-                    onPress={() => setShowHow((v) => !v)}
-                  />
-                  {showHow ? (
-                    <Text variant="footnote" color="secondary">
-                      {t('health:log.tdeeDetail', {
-                        intake: f.num(weeklyExp.avgIntakeKcal ?? null),
-                        change: f.num(weeklyExp.trendChangeKg ?? null, 2),
-                      })}
-                    </Text>
-                  ) : null}
-                </>
-              ) : (
-                <>
-                  <Text variant="footnote" color="secondary">
-                    {t('health:log.tdeeTitle')}
-                  </Text>
-                  {current?.tdee_kcal ? (
-                    <Text variant="headline">
-                      {t('health:log.tdeeCurrent', { tdee: f.num(current.tdee_kcal), kcal: f.num(current.kcal) })}
-                    </Text>
-                  ) : null}
-                  <Text variant="subheadline" color="secondary">
-                    {t('health:log.tdeeEmpty', { weighIns: health.MIN_WEIGH_INS, days: health.MIN_LOGGED_DAYS })}
-                  </Text>
-                </>
-              )}
-            </FadeIn>
-          )}
-        </Card>
+        <WeeklyReviewCard />
       </Screen>
     </>
   );

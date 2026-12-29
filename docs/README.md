@@ -13,6 +13,7 @@ AuraFit được xây lại từ đầu. Thư mục này là **nguồn sự th�
 | ⭐ **Tổng hợp toàn bộ dự án trong một file** (mục 0: hiện trạng; còn lại: kế hoạch gốc) | [TONG_HOP.md](TONG_HOP.md) |
 | ⭐ **Theo dõi phát triển**: chức năng đang làm, giai đoạn, BRD, as-is / to-be, to-do, lịch sử | [05-tracking/README.md](05-tracking/README.md) |
 | **Toàn bộ chức năng** dạng bảng (mã, ưu tiên, mốc, bảng DB) | [FEATURES.md](FEATURES.md) |
+| **Ghi chú và lịch chung** (đề xuất 29/12) | [02-features/notes-calendar.md](02-features/notes-calendar.md) |
 | **Tính năng mở rộng có nguồn khoa học** (rút từ SmartWorkout & openGym) | [02-features/feature-backlog.md](02-features/feature-backlog.md) |
 | **Màn hình ↔ mã chức năng** (màn nào có, mã nào, route nào, đã chạy chưa) | Canvas [AuraFit UI Preview](https://claude.ai/artifact/HAnTsEbBdyLQEkmMmydz6v), trang "0 · Theo dõi" ([03-design/screen-map.md](03-design/screen-map.md) dừng ở 10/12/2026) |
 | Mã nguồn mockup (bản sao trong repo, dừng ở 11/12/2026) | [03-design/ui-preview/](03-design/ui-preview/) |

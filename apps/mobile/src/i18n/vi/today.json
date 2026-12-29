@@ -5,6 +5,7 @@
   "provisional": "Tạm tính – chốt lúc 03:00",
   "toExcellent_other": "Còn {{count}} điểm để thành ngày xuất sắc",
   "excellentNow": "Đang là ngày xuất sắc!",
+  "excellentLogFirst": "Đủ điểm xuất sắc, cần ghi thêm {{parts}}",
   "auraLevel": "Aura {{aura}} · Lv {{level}}",
   "kcalLeft": "kcal còn lại",
   "kcalOver": "kcal vượt",
@@ -26,7 +27,6 @@
   "noData": "Chưa có",
   "training": "Tập luyện",
   "readiness": "Sẵn sàng {{score}}",
-  "readinessUnknown": "Ghi giấc ngủ để tính độ sẵn sàng",
   "questsValue": "{{done}}/{{total}} · +{{xp}} XP",
   "tasksValue": "{{done}}/{{total}} xong",
   "suggest": {
@@ -40,6 +40,26 @@
     "noTargets": "Cần mục tiêu kcal để gợi ý."
   },
   "celebrateBanner": "Hôm qua là ngày xuất sắc! Xem thành tích",
+  "notice": {
+    "openDays": "Ngày {{dates}} chưa ghi món nào. Ghi bù đến hết {{deadline}} để giữ chuỗi {{days}} ngày.",
+    "openDaysNoStreak": "Ngày {{dates}} chưa ghi món nào. Ghi bù đến hết {{deadline}} để có điểm.",
+    "backfill": "Ghi bù",
+    "lightTitle": "Hai ngày liền ghi khá ít",
+    "lightBody": "Ngày {{a}} và {{b}} dưới mức tối thiểu {{kcal}} kcal. Bạn quên ghi món nào, hay ăn ít hơn mọi khi?",
+    "lightBodyNoKcal": "Đó là ngày {{a}} và {{b}}. Bạn quên ghi món nào, hay ăn ít hơn mọi khi?",
+    "lightMissing": "Tôi ghi thiếu",
+    "lightPlan": "Xem mục tiêu",
+    "dismiss": "Ẩn thẻ này"
+  },
+  "prompt": {
+    "checkin": "Check-in sáng",
+    "checkinSub": "Cân, giờ ngủ, cảm giác. Khoảng 15 giây.",
+    "meeting": "Buổi hẹn tuần {{week}}",
+    "meetingSub": "Khoảng 2 phút: xem tuần này, chọn việc cho tuần tới.",
+    "meetingSubLate": "Khoảng 2 phút: xem lại tuần trước, chọn việc cho tuần này.",
+    "hideToday": "Ẩn hôm nay",
+    "later": "Ẩn, làm sau trong Kế hoạch"
+  },
   "preview": "Chế độ xem thử – đăng nhập để lưu bữa ăn, nước và điểm.",
   "noTargets": "Chưa có mục tiêu kcal. Hoàn tất onboarding để tính.",
   "loadError": "Không tải được dữ liệu hôm nay.",
@@ -89,6 +109,7 @@
   "closed": "Đã chốt",
   "activityValue": "{{kcal}} kcal vận động",
   "trainingPlanned_other": "{{name}} · {{count}} bài",
+  "trainingShort": "{{name}} · bản 20 phút",
   "trainingDone": "{{name}} · xong",
   "trainingDoneFree": "Đã tập",
   "trainingMissed": "{{name}} · chưa tập",
@@ -174,7 +195,8 @@
     "inRange": "trong khoảng chọn",
     "ctaToday": "Xem hôm nay",
     "ctaDay": "Xem ngày {{date}}",
-    "ctaRange": "Xem thống kê {{from}} – {{to}}"
+    "ctaRange": "Xem thống kê {{from}} – {{to}}",
+    "openCalendar": "Mở lịch: buổi tập và ghi chú"
   },
   "move": {
     "title": "Mục tiêu vận động",

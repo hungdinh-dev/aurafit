@@ -111,12 +111,18 @@ const G = {
   },
   logout: { d: 'M10 4H5v16h5M14.5 8l4 4-4 4M18.5 12H9' },
   refresh: { d: 'M19.5 10A8 8 0 0 0 5 7M4.5 3.5V7.5h4M4.5 14A8 8 0 0 0 19 17M19.5 20.5v-4h-4' },
+  // Tab "Kế hoạch" and the weekly tasks (PRG-07).
+  flag: { d: 'M6 21V4M6 5h11l-2.2 3.5L17 12H6' },
+  ruler: { d: 'M4 15L15 4l5 5L9 20zM8 11l2 2M11 8l2 2M14 5l2 2' },
+  swap: { d: 'M7 7h12l-3-3M17 17H5l3 3' },
   trash: { d: 'M4 7h16M9.5 7V4h5v3M6 7l1 13.5h10L18 7' },
   bug: {
     d: 'M12 20.5a5 5 0 0 1-5-5V12a5 5 0 0 1 10 0v3.5a5 5 0 0 1-5 5zM12 12v8.5M9.5 7.5 8 5M14.5 7.5 16 5M7 13H4M20 13h-3M7.4 17.2l-2.6 1.6M16.6 17.2l2.6 1.6',
   },
   tshirt: { d: 'M9 3.5 4.5 5.5 2.5 10l3.5 1.5v9h12v-9l3.5-1.5-2-4.5L15 3.5a3 3 0 0 1-6 0z' },
   figure: { d: 'M12 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM4.5 9.5l7.5 1 7.5-1M12 10.5V15M12 15l-3 5.5M12 15l3 5.5' },
+  walk: { d: 'M13.5 5a1.5 1.5 0 1 0-3 0a1.5 1.5 0 1 0 3 0M10 21l2-6 2.5 2.5V21M8.5 12l3-4 3 2.5 2.5.5M11.5 8l-1 6' },
+  note: { d: 'M6.5 3.5h11a2 2 0 0 1 2 2V15l-5.5 5.5h-7.5a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2zM14 20.5V17a2 2 0 0 1 2-2h3.5M8.5 8.5h7M8.5 12h4.5' },
   phone: { d: PHONE },
   tablet: { d: 'M5.5 3h13A1.5 1.5 0 0 1 20 4.5v15a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5v-15A1.5 1.5 0 0 1 5.5 3zM11 18h2' },
   laptop: { d: 'M5.5 5h13A1.5 1.5 0 0 1 20 6.5V16H4V6.5A1.5 1.5 0 0 1 5.5 5zM2.5 19h19' },
@@ -140,6 +146,8 @@ export const LINE_GLYPHS = {
   'house.fill': G.house,
   book: G.book,
   'book.fill': G.book,
+  flag: G.flag,
+  'flag.fill': G.flag,
   dumbbell: G.dumbbell,
   'dumbbell.fill': G.dumbbell,
   person: G.person,
@@ -174,6 +182,8 @@ export const LINE_GLYPHS = {
   // Training row of Today / score pillar: the canvas draws a pulse line (readiness).
   'figure.strengthtraining.traditional': G.pulse,
   'figure.arms.open': G.figure,
+  'figure.walk': G.walk,
+  'note.text': G.note,
   'heart.fill': G.heart,
   'heart.text.square.fill': G.heart,
   'bolt.heart.fill': G.heartPulse,
@@ -186,6 +196,7 @@ export const LINE_GLYPHS = {
   'scalemass.fill': G.scale,
   'face.smiling': G.smile,
   'camera.fill': G.camera,
+  ruler: G.ruler,
 
   // Progress & rewards
   checklist: G.checklist,
@@ -216,6 +227,7 @@ export const LINE_GLYPHS = {
   clock: G.clock,
   calendar: G.calendar,
   target: G.target,
+  bell: G.bell,
   'bell.fill': G.bell,
 
   // Tools, documents, actions
@@ -240,6 +252,7 @@ export const LINE_GLYPHS = {
   'chevron.down': G.chevronDown,
   'arrow.clockwise': G.refresh,
   'arrow.triangle.2.circlepath': G.refresh,
+  'arrow.left.arrow.right': G.swap,
   trash: G.trash,
   'trash.fill': G.trash,
 } satisfies Partial<Record<SFSymbol, LineGlyph>>;
@@ -255,5 +268,6 @@ export const FILLED_GLYPHS = {
     solid:
       'M5.5 6.5a1.5 1.5 0 0 1 3 0v11a1.5 1.5 0 0 1-3 0zM15.5 6.5a1.5 1.5 0 0 1 3 0v11a1.5 1.5 0 0 1-3 0zM2.5 9.5a1.5 1.5 0 0 1 3 0v5a1.5 1.5 0 0 1-3 0zM18.5 9.5a1.5 1.5 0 0 1 3 0v5a1.5 1.5 0 0 1-3 0zM8 11h8v2H8z',
   },
+  'flag.fill': { solid: 'M6 5h11l-2.2 3.5L17 12H6z', d: 'M6 21V4' },
   'person.fill': { solid: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 21a7.5 7.5 0 0 1 15 0z' },
 } satisfies Partial<Record<SFSymbol, LineGlyph>>;

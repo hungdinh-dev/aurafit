@@ -4,7 +4,8 @@
  * time, exercises, length and the place (tap to change it for today only), "Bắt đầu
  * buổi tập", the exercises, then three text actions: "Đổi buổi" (swap sheet, WRK-36), "Sửa bài" and
  * "Khác" (move the day – screen 69, log a past workout – WRK-26, log cardio – HLT-09). Readiness
- * advice shows only when it asks for something other than training as planned.
+ * advice shows only when it asks for something other than training as planned; the 20-minute version
+ * (HLT-02) is easy enough, so "lighter" is not offered on top of it.
  */
 import { time, workout } from '@aurafit/core';
 import { useTranslation } from 'react-i18next';
@@ -14,6 +15,8 @@ import { PlanExerciseList } from '@/features/workout/components/PlanExerciseList
 import { Button, Chip, FadeIn, PressScale, SymbolIcon, Text, dialog, spacing, useTheme } from '@/ui';
 
 import { clockToMin } from '../../calendar/timeGrid';
+import type { ShortChoice } from '../useShortToday';
+import { ShortVersionRow } from './ShortVersionRow';
 
 export interface TodayCardProps {
   /** Name of the session offered when the day card does not show it (rest day, no program). */
@@ -21,7 +24,10 @@ export interface TodayCardProps {
   /** Planned start ("18:00:00"), null when none is set. */
   startTime: string | null;
   kindLabel: string;
+  /** As they will be trained: of the 20-minute version when that is on. */
   exercises: readonly workout.PlannedExercise[];
+  /** Null when today's session has no shorter version. */
+  short: ShortChoice | null;
   replacedCount: number;
   isRestDay: boolean;
   /** Hide the session block on a rest day without a next session. */
@@ -51,12 +57,13 @@ export function TodayCard(p: TodayCardProps) {
   const { t } = useTranslation('workout');
   const { colors } = useTheme();
   const start = clockToMin(p.startTime);
+  const short = p.short?.on ? p.short.version : null;
   const facts = [
     start === null ? null : time.formatTimeOfDay(start),
     t('train.today.exercises', { count: p.exercises.length }),
-    t('train.today.minutes', { value: workout.estimateSessionMinutes(p.exercises) }),
+    t('train.today.minutes', { value: short ? short.minutes : workout.estimateSessionMinutes(p.exercises) }),
   ].filter(Boolean);
-  const advice = p.recommendation === 'as_planned' ? null : p.recommendation;
+  const advice = p.recommendation === 'as_planned' || (short && p.recommendation === 'lighter_session') ? null : p.recommendation;
 
   const openMore = async () => {
     const pick = await dialog.choose<'day' | 'past' | 'cardio'>({
@@ -95,6 +102,8 @@ export function TodayCard(p: TodayCardProps) {
           </View>
         </View>
       ) : null}
+
+      {p.showSession && p.short ? <ShortVersionRow {...p.short} /> : null}
 
       {advice ? (
         <FadeIn style={styles.advice}>

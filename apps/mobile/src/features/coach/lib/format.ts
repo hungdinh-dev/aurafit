@@ -14,6 +14,8 @@ export type Formatter = {
   longDate: (localDate: string) => string;
   /** Clock time of an ISO instant ("19:12"). */
   clock: (iso: string) => string;
+  /** Clock time of minutes after midnight, also past 24 h ("8:00", "23:15"). */
+  timeOfDay: (minutes: number) => string;
 };
 
 const EMPTY = '—';
@@ -38,6 +40,10 @@ export function makeFormatter(language: 'vi' | 'en'): Formatter {
       new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'numeric' }).format(dateFromLocal(localDate)),
     longDate: (localDate) =>
       new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(dateFromLocal(localDate)),
+    timeOfDay: (minutes) => {
+      const m = ((Math.round(minutes) % 1440) + 1440) % 1440;
+      return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+    },
     clock: (iso) => new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso)),
   };
 }

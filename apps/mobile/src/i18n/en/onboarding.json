@@ -178,10 +178,10 @@
       "noKind": "Pick at least one activity.",
       "noDay": "Pick at least one training day.",
       "sports": "Football or badminton days count as workouts. If a match comes up, move that day in your schedule.",
-      "many_one": "{{count}} days in a row is a lot. AuraFit adds lighter days so your muscles can recover.",
-      "many_other": "{{count}} days in a row is a lot. AuraFit adds lighter days so your muscles can recover.",
-      "default_one": "A {{count}}-session weekly plan, weights going up with every session you log.",
-      "default_other": "A {{count}}-session weekly plan, weights going up with every session you log."
+      "many_one": "{{count}} days in a row is a lot. Keep some days light so your muscles can recover.",
+      "many_other": "{{count}} days in a row is a lot. Keep some days light so your muscles can recover.",
+      "default_one": "AuraFit suggests a {{count}}-session weekly plan, weights going up with every session you log.",
+      "default_other": "AuraFit suggests a {{count}}-session weekly plan, weights going up with every session you log."
     },
     "need": "Pick an activity and at least 1 day"
   },
@@ -257,7 +257,7 @@
       "train": "Lift at least 3 times a week and keep your weights",
       "protein": "Protein {{g}} g/day ({{gkg}} g/kg)",
       "weigh": "Weigh in at least 4 mornings a week",
-      "break": "After 12 weeks the app switches to 2 weeks at maintenance"
+      "break": "After 12 weeks, eat at maintenance for 2 weeks"
     },
     "details": "See the detailed plan"
   },
@@ -274,9 +274,9 @@
     "steps": {
       "bmr": "Resting energy",
       "targets": "Daily calories and protein",
-      "schedule": "Training schedule",
-      "pillars": "Balancing your pillars",
-      "week1": "Week-one tasks"
+      "schedule": "Training days",
+      "pillars": "Balance wheel",
+      "week1": "Ideas for week one"
     },
     "values": {
       "kcal": "{{kcal}} kcal",
@@ -297,7 +297,7 @@
     "intro": "A little better than yesterday, every day. Start small, add a bit each week.",
     "balance": {
       "title": "Balance wheel",
-      "note": "Home and your daily tasks follow this priority order.",
+      "note": "The order you picked, to keep in mind what matters most to you.",
       "a11y": "Balance wheel, priorities: {{list}}"
     },
     "daily": {
@@ -321,7 +321,7 @@
       "noDate": "{{from}} → {{to}} kg at {{rate}} kg/week",
       "noTarget": "{{rate}} kg/week. No target weight yet, so no goal date.",
       "maintain": "Stay around {{weight}} kg",
-      "note": "The goal date is an estimate. AuraFit recalculates it every week from your real weight."
+      "note": "The goal date is an estimate. Once there are enough weigh-ins and food days, the app suggests a calorie change if one is needed, and you decide."
     },
     "built": {
       "title": "Built from your answers",
@@ -339,13 +339,13 @@
       "coachValue_one": "{{level}}, {{count}} free day",
       "coachValue_other": "{{level}}, {{count}} free days",
       "effects": {
-        "focus": "Home and your daily tasks follow this priority order",
+        "focus": "Shown in the balance wheel above, in this order",
         "lose": "A {{kcal}} kcal deficit, {{gkg}} g/kg protein to keep muscle",
         "gain": "A {{kcal}} kcal surplus, {{gkg}} g/kg protein",
         "maintain": "Eat around your TDEE of {{tdee}} kcal, {{gkg}} g/kg protein",
         "trainingNone": "Week one suggests walking and 2 home workouts",
-        "training_one": "A {{count}}-session weekly plan on exactly these days",
-        "training_other": "A {{count}}-session weekly plan on exactly these days",
+        "training_one": "A {{count}}-session weekly plan suggested for exactly these days",
+        "training_other": "A {{count}}-session weekly plan suggested for exactly these days",
         "coach": "Calories may drift ±{{pct}}%, streak kept from {{pass}} points"
       }
     },
@@ -365,18 +365,18 @@
       "p3": {
         "when": "Weeks 7–12",
         "title": "Keep the momentum",
-        "desc": "Weekly challenges, review the plan with your coach.",
-        "descTarget": "Weekly challenges, review the plan with your coach, get ready to maintain once you reach {{target}} kg."
+        "desc": "Weekly challenges, review the plan against your real weight.",
+        "descTarget": "Weekly challenges, review the plan against your real weight, get ready to maintain once you reach {{target}} kg."
       }
     },
     "week1": {
-      "title_one": "Week 1: {{count}} small task",
-      "title_other": "Week 1: {{count}} small tasks",
+      "title_one": "Week 1: {{count}} small task to try",
+      "title_other": "Week 1: {{count}} small tasks to try",
       "why": {
         "time": "You're short on time, so every week-one task takes under 20 minutes.",
-        "motivation": "You tend to drop off after a few days, so week one has just 3 small tasks. Do them and next week adds one more.",
-        "start": "You're not sure where to start, so every task comes with step-by-step guidance.",
-        "emotional": "Parties happen, so week one already counts on a free day.",
+        "motivation": "You tend to drop off after a few days, so week one has just 3 small tasks. Add another once these feel easy.",
+        "start": "You're not sure where to start, so week one is just 3 clear tasks.",
+        "emotional": "Parties happen. In week one just log them, it doesn't have to be perfect.",
         "schedule": "Your schedule changes a lot, so week-one tasks have no fixed times."
       },
       "days": "Days: {{days}}",
@@ -393,9 +393,9 @@
       "whenNeeded": "When cravings hit"
     },
     "tasks": {
-      "photoDinner": {
-        "title": "Snap your dinner",
-        "desc": "Just a photo, the app splits the dishes and counts calories"
+      "logDinner": {
+        "title": "Log tonight's dinner",
+        "desc": "Search the food library or type the whole meal, the app counts the calories"
       },
       "workoutLight": {
         "title": "First workout: 3 exercises, 30 minutes",
@@ -419,30 +419,30 @@
       },
       "logMeals": {
         "title": "Log meals 5 of 7 days",
-        "desc": "Missing 2 days still keeps your streak"
+        "desc": "Forgot? You have {{days}} days to log it late and keep your streak."
       },
       "logMealsBusy": {
         "title": "Log meals 5 of 7 days",
-        "desc": "On busy days one meal is enough"
+        "desc": "On busy days log what you remember and add the rest within {{days}} days"
       },
       "protein": {
         "title": "Hit {{protein}} g of protein",
-        "desc": "The diary suggests high-protein dishes"
+        "desc": "Tap the High protein filter when you search to choose faster"
       },
       "freeDay": {
-        "title": "A free day, already planned",
-        "desc": "Eat freely, the app balances the other days"
+        "title": "Pick one free day",
+        "desc": "Eat freely, the app shows how much to trim from the remaining days"
       },
       "craving": {
-        "title": "Note each craving",
-        "desc": "Next week shows when cravings usually hit"
+        "title": "Log snacks too",
+        "desc": "Look back at your diary to see when cravings usually hit"
       }
     },
     "tools": {
       "title": "What you'll use",
-      "photo": {
-        "title": "Photo calorie counting",
-        "desc": "Pho, broken rice, bun cha… check it, then save"
+      "log": {
+        "title": "Quick meal logging",
+        "desc": "Pho, broken rice, bun cha… search, type or scan a barcode"
       },
       "program": {
         "title": "A program that adds weight",
@@ -458,7 +458,7 @@
       },
       "coach": {
         "title": "Coach",
-        "desc": "Nudges that match the strictness you picked"
+        "desc": "Scores each day by the strictness you picked"
       }
     },
     "footer": "Change your plan any time by redoing the survey. Your diary, weight and training history stay.",

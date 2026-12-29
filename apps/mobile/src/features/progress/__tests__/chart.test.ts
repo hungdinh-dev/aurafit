@@ -18,6 +18,16 @@ describe('buildBars', () => {
     expect(chart.targetRatio).toBeLessThan(1);
   });
 
+  it('draws a live bar without averaging it', () => {
+    const chart = buildBars([
+      { key: 'a', label: '1', value: 2000 },
+      { key: 'b', label: '2', value: 500, live: true },
+    ]);
+    expect(chart.avg).toBe(2000);
+    expect(chart.bars[1]!.live).toBe(true);
+    expect(chart.bars[1]!.ratio).toBeGreaterThan(0);
+  });
+
   it('handles an empty series', () => {
     const chart = buildBars([]);
     expect(chart.avg).toBeNull();
@@ -53,12 +63,18 @@ describe('heatmap', () => {
   });
 
   it('builds Monday-first weeks ending with the current week; future days are empty', () => {
-    const weeks = heatmapWeeks(new Map([['2026-11-12', 92]]), '2026-11-13', 3);
+    const weeks = heatmapWeeks([{ localDate: '2026-11-12', total: 92, result: 'pass' }], '2026-11-13', 3);
     expect(weeks).toHaveLength(3);
     const last = weeks[2]!;
     expect(last[0]!.date).toBe('2026-11-09');
-    expect(last[3]).toMatchObject({ date: '2026-11-12', score: 92, level: 4 });
+    expect(last[3]).toMatchObject({ date: '2026-11-12', score: 92, level: 4, incomplete: false });
     expect(last[6]!.score).toBeNull();
+  });
+
+  it('gives a day without enough data no score', () => {
+    const last = heatmapWeeks([{ localDate: '2026-11-12', total: 0, result: 'incomplete' }], '2026-11-13', 1)[0]!;
+    expect(last[3]).toEqual({ date: '2026-11-12', score: null, level: 0, incomplete: true });
+    expect(last[2]).toMatchObject({ score: null, incomplete: false }); // not closed
   });
 });
 
@@ -75,6 +91,16 @@ describe('weeklyReview', () => {
     );
     expect(review).toMatchObject({ avg: 69, passed: 2, days: 3 });
     expect(review?.best.localDate).toBe('2026-11-10');
+  });
+
+  it('leaves days without enough data out: neither passed, nor failed, nor averaged', () => {
+    const rows = [
+      { localDate: '2026-11-09', total: 70, result: 'pass' },
+      { localDate: '2026-11-10', total: 0, result: 'incomplete' },
+      { localDate: '2026-11-11', total: 40, result: 'fail' },
+    ] as const;
+    expect(weeklyReview(rows, '2026-11-09')).toMatchObject({ avg: 55, passed: 1, days: 2, incomplete: 1 });
+    expect(weeklyReview(rows.slice(1, 2), '2026-11-09')).toBeNull();
   });
 
   it('returns null for an empty week', () => {

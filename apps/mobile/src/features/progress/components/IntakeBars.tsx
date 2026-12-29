@@ -126,5 +126,6 @@ const styles = StyleSheet.create({
   note: { left: -6, right: -6 },
   labels: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row' },
   labelSlot: { flex: 1, height: LABEL_ROW },
-  labelText: { position: 'absolute', width: 48, left: '50%', marginLeft: -24 },
+  // maxWidth: react-native-web caps a one-line Text at 100 % of its slot (10 px in a month): "1.."
+  labelText: { position: 'absolute', width: 48, maxWidth: 48, left: '50%', marginLeft: -24 },
 });

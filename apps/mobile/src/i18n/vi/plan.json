@@ -3,7 +3,6 @@
   "eyebrow": "Từ câu trả lời của bạn",
   "edit": "Sửa",
   "loading": "Đang tính kế hoạch…",
-  "entry": "Kế hoạch chi tiết",
   "empty": {
     "title": "Chưa đủ dữ liệu để lập kế hoạch",
     "text": "Làm khảo sát ngắn để app biết cơ thể và mục tiêu của bạn.",
@@ -45,6 +44,41 @@
     "noTarget": "Chưa đặt cân đích",
     "deadline": "Hạn {{date}}",
     "noDeadline": "Không đặt hạn"
+  },
+  "review": {
+    "why": {
+      "lower": "Cân nặng và phần ăn gần đây cho thấy bạn tiêu hao khoảng {{tdee}} kcal mỗi ngày{{margin}}, thấp hơn mức {{current}} kcal đang dùng để tính.",
+      "higher": "Cân nặng và phần ăn gần đây cho thấy bạn tiêu hao khoảng {{tdee}} kcal mỗi ngày{{margin}}, cao hơn mức {{current}} kcal đang dùng để tính."
+    },
+    "margin": " (±{{kcal}})",
+    "facts": "Dựa trên {{weighIns}} lần cân và {{loggedDays}} ngày ghi ăn trong {{days}} ngày.",
+    "step": "Mức tiêu hao chỉ chỉnh từng nấc nhỏ, lần sau app xem tiếp.",
+    "unchanged": {
+      "floor": "Mục tiêu vẫn là {{kcal}} kcal mỗi ngày vì đây là mức tối thiểu an toàn.",
+      "same": "Mục tiêu {{kcal}} kcal mỗi ngày vẫn phù hợp, không cần đổi."
+    },
+    "last": "Lần xem gần nhất {{date}}: {{note}}",
+    "none": "App xem lại mức calo tối Chủ nhật hằng tuần. Có đề nghị thì bạn quyết định.",
+    "notes": {
+      "accepted": "bạn đã áp dụng mức mới.",
+      "declined": "bạn chọn giữ nguyên mức calo.",
+      "outdated": "kế hoạch đã đổi sau lần xem này. App xem lại tối Chủ nhật tới.",
+      "expired": "đề nghị đã quá 2 tuần. App xem lại tối Chủ nhật tới.",
+      "within_margin": "mức calo hiện tại vẫn hợp.",
+      "bounded": "số đo nằm ngoài khoảng hợp lý với cơ thể bạn, nên app giữ nguyên mức calo.",
+      "declined_recently": "lần trước bạn chọn giữ nguyên, app chờ đủ 2 tuần rồi xem lại.",
+      "at_floor": "mục tiêu đã ở mức tối thiểu an toàn, app không hạ thêm.",
+      "eating_under_target": "bạn đang ăn dưới mục tiêu, nên app không đề nghị hạ mức calo.",
+      "too_few_logged_days": "app chỉ đề nghị hạ khi bạn ghi ăn ít nhất {{need}} trong {{days}} ngày.",
+      "not_enough_data": "chưa đủ dữ liệu."
+    },
+    "missing": {
+      "window": "Trong {{days}} ngày: {{list}}.",
+      "weighIns": "{{have}}/{{need}} lần cân",
+      "loggedDays": "{{have}}/{{need}} ngày ghi ăn",
+      "start": "Cần đủ {{need}} ngày kể từ lần cân đầu, hiện có {{have}}.",
+      "thisTime": "Lần này có {{have}} ngày."
+    }
   },
   "summary": {
     "mode": "{{pace}} · {{pct}} %/tuần",
@@ -89,7 +123,7 @@
     "eta": "{{kg}} kg · ~{{date}}",
     "kg": "{{kg}}",
     "week": "T{{n}}",
-    "note": "Tuần đầu thường giảm nhanh hơn do mất nước và glycogen. Mỗi tuần app vẽ lại theo cân xu hướng thật, không theo quy tắc 7.700 kcal/kg cố định."
+    "note": "Tuần đầu thường giảm nhanh hơn do mất nước và glycogen. Đường này tính từ lần cân gần nhất với 7.700 kcal mỗi kg; về sau cơ thể thường thay đổi chậm lại."
   },
   "eat": {
     "title": "Mỗi ngày ăn",
@@ -97,9 +131,9 @@
     "bmrWhyMale": "Mifflin-St Jeor: 10 × {{w}} + 6,25 × {{h}} − 5 × {{age}} + 5.",
     "bmrWhyFemale": "Mifflin-St Jeor: 10 × {{w}} + 6,25 × {{h}} − 5 × {{age}} − 161.",
     "tdee": "Vận động × {{factor}} → TDEE",
-    "tdeeWhy": "Mức ăn để giữ cân. Sau 2–3 tuần app thay bằng TDEE đo từ cân xu hướng và nhật ký ăn, mỗi tuần chỉnh tối đa ±150 kcal.",
+    "tdeeWhy": "Mức ăn để giữ cân, ước tính từ công thức. Khi đủ lần cân và ngày ghi ăn, app đề nghị mức đo từ số liệu của bạn, mỗi lần đổi tối đa 150 kcal. Bạn quyết định.",
     "tdeeProvided": "TDEE hiện tại",
-    "tdeeProvidedWhy": "Đã chỉnh theo cân xu hướng và nhật ký ăn của bạn, mỗi tuần tối đa ±150 kcal.",
+    "tdeeProvidedWhy": "Đo từ cân nặng và nhật ký ăn của bạn. App chỉ đổi khi bạn đồng ý.",
     "deficit": "Thâm hụt theo tốc độ",
     "surplus": "Dư calo theo tốc độ",
     "deltaWhy": "{{pct}} % × {{w}} kg = {{kg}} kg/tuần × 7.700 kcal ÷ 7 ngày ≈ {{kcal}} kcal.",
@@ -195,14 +229,14 @@
     "daily": "Mỗi ngày",
     "dailyWhat": "Ghi bữa ăn. Ngày không ghi không bị tính là 0 kcal.",
     "weekly": "Chủ nhật",
-    "weeklyWhat": "Check-in: TDEE chỉnh theo dữ liệu thật, mục tiêu đổi theo và có giải thích vì sao.",
+    "weeklyWhat": "App xem lại mức tiêu hao từ cân nặng và nhật ký ăn. Nếu nên đổi, app đề nghị kèm lý do và bạn quyết định.",
     "biweekly": "2 tuần/lần",
     "biweeklyWhat": "Đo vòng eo.",
     "biweeklyWhatRecomp": "Đo vòng eo và chụp ảnh. Khi vừa giảm mỡ vừa tăng cơ, cân có thể đứng yên.",
-    "triggersTitle": "App tự đổi kế hoạch khi",
+    "triggersTitle": "Nên xem lại kế hoạch khi",
     "fastLoss": "Giảm nhanh hơn 1 %/tuần 2 tuần liền → ăn thêm.",
-    "strength": "Mức tạ tụt 2 tuần liền → đề nghị chậm lại một mức.",
-    "logging": "Ghi đủ dưới 60 % số ngày → hạ tốc độ, nhắc ghi bữa.",
+    "strength": "Mức tạ tụt 2 tuần liền → chọn tốc độ chậm hơn một mức.",
+    "logging": "Ghi ăn dưới 60 % số ngày → chọn tốc độ nhẹ hơn cho dễ theo.",
     "hardBreak": "Cấp tốc đủ 12 tuần → 2 tuần ăn mức giữ cân."
   },
   "phases": {
@@ -276,6 +310,374 @@
     "applied": "Đã áp dụng. Mục tiêu mới tính từ hôm nay.",
     "applyError": "Chưa lưu được kế hoạch. Thử lại sau.",
     "redo": "Làm lại khảo sát",
-    "current": "Mục tiêu đang dùng: {{kcal}} kcal/ngày. Kế hoạch này tính tốc độ theo % cân nặng nên khác một chút. Bấm Áp dụng để dùng số mới."
+    "current": "Mục tiêu đang dùng: {{kcal}} kcal/ngày. Kế hoạch này tính tốc độ theo % cân nặng nên khác một chút. Bấm Áp dụng kế hoạch này để dùng số mới.",
+    "inUse": "Bạn đang dùng {{kcal}} kcal/ngày. Trang này tính lại từ cân nặng mới nhất nên có thể khác một chút, và chỉ đổi khi bạn bấm Áp dụng ở cuối trang."
+  },
+  "tab": {
+    "edit": "Sửa",
+    "goal": {
+      "down": "{{goal}}, từ {{from}} xuống {{to}} kg",
+      "up": "{{goal}}, từ {{from}} lên {{to}} kg",
+      "keep": "{{goal}}, quanh {{kg}} kg"
+    },
+    "none": {
+      "eyebrow": "Chưa đặt mục tiêu",
+      "title": "12 tuần của bạn bắt đầu từ đây",
+      "body": "Trả lời vài câu về mục tiêu, giờ giấc và chỗ hay vướng. App chia thành 3 chặng, mỗi tuần 3 việc.",
+      "cta": "Làm khảo sát, khoảng 2 phút",
+      "draftEyebrow": "Chưa lưu kế hoạch",
+      "draftBody": "Bạn đã trả lời xong khảo sát trên máy này. Xem lại kế hoạch rồi đăng nhập để lưu.",
+      "draftCta": "Xem lại kế hoạch"
+    },
+    "error": {
+      "title": "Chưa tải được kế hoạch",
+      "body": "Kiểm tra mạng rồi thử lại. Kế hoạch của bạn vẫn còn."
+    },
+    "where": {
+      "a11y": "Đang ở đâu",
+      "week": "Tuần {{week}} trên {{weeks}}",
+      "roundWeek": "Vòng {{round}}, tuần {{week}} trên {{weeks}}",
+      "stage": "Chặng {{n}}: {{name}}",
+      "segmentsA11y": "Đang ở tuần {{week}} trong {{weeks}} tuần, chặng {{stage}}",
+      "first": "Tuần này chỉ làm quen. App chưa kết luận gì từ cân nặng, nên cân lên xuống vài lạng là bình thường.",
+      "resting": {
+        "title": "Bạn đang nghỉ.",
+        "text": "Kế hoạch đợi bạn, quay lại rồi tính tiếp."
+      },
+      "failed": "Chưa tải được tiến độ cân nặng.",
+      "weight": "Xem cân nặng"
+    },
+    "pace": {
+      "few": {
+        "title": "Chưa đủ lần cân.",
+        "text_other": "Cân thêm {{count}} buổi sáng là app so được với kế hoạch.",
+        "some": "Cân vài buổi sáng nữa là app so được với kế hoạch."
+      },
+      "early": {
+        "title": "Mới bắt đầu.",
+        "text": "Cân đủ một tuần là app so được với kế hoạch."
+      },
+      "onPlan": {
+        "title": "Đúng nhịp.",
+        "text": "Cân đang bám sát kế hoạch."
+      },
+      "onPlanBelow": {
+        "title": "Đúng nhịp.",
+        "text": "Cân thấp hơn kế hoạch một chút."
+      },
+      "onPlanAbove": {
+        "title": "Đúng nhịp.",
+        "text": "Cân cao hơn kế hoạch một chút."
+      },
+      "behind": {
+        "title": "Chậm hơn kế hoạch một chút.",
+        "text": "Ghi đủ bữa vài ngày là dễ thấy chỗ cần chỉnh."
+      },
+      "behindGain": {
+        "title": "Chậm hơn kế hoạch một chút.",
+        "text": "Thêm một bữa phụ mỗi ngày là dễ bắt kịp."
+      },
+      "ahead": {
+        "title": "Nhanh hơn kế hoạch.",
+        "text": "Cân đang giảm hơi nhanh."
+      },
+      "aheadGain": {
+        "title": "Nhanh hơn kế hoạch.",
+        "text": "Cân đang tăng hơi nhanh."
+      },
+      "tooFast": {
+        "title": "Cân đang giảm quá nhanh.",
+        "text": "Như vậy dễ mất cơ, nên đừng ăn dưới mức của bạn."
+      },
+      "flat": {
+        "title": "Cân đang đi ngang.",
+        "text": "Ăn đúng mức này thêm một tuần rồi xem lại."
+      },
+      "flatRecomp": {
+        "title": "Cân đang đi ngang.",
+        "text": "Vừa giảm mỡ vừa tăng cơ thì bình thường, đo thêm vòng eo để biết."
+      },
+      "flatGain": {
+        "title": "Cân chưa nhích lên.",
+        "text": "Ăn đủ mức mỗi ngày thêm một tuần rồi xem lại."
+      },
+      "upWeek": {
+        "title": "Tuần này cân nhích lên.",
+        "text": "Chưa cần đổi gì, xem thêm một tuần nữa."
+      },
+      "upStreak": {
+        "title": "Cân tăng mấy tuần liền.",
+        "text": "Ghi đủ bữa vài ngày để thấy phần nào đang dư."
+      },
+      "awayDown": {
+        "title": "Cân đang giảm.",
+        "text": "Kế hoạch là tăng cân, thêm một bữa phụ mỗi ngày sẽ giúp."
+      },
+      "reached": {
+        "title": "Đã tới cân đích.",
+        "text": "Đổi mục tiêu sang giữ cân để app tính lại mức ăn."
+      },
+      "steady": {
+        "title": "Đang đi đúng hướng.",
+        "text": "Giữ nhịp này."
+      },
+      "keepFlat": {
+        "title": "Cân đang đứng yên.",
+        "text": "Đúng như kế hoạch."
+      },
+      "keepUp": {
+        "title": "Cân nhích lên một chút.",
+        "text": "Xem thêm một tuần nữa rồi hãy chỉnh."
+      },
+      "keepDown": {
+        "title": "Cân giảm một chút.",
+        "text": "Ăn đủ mức mỗi ngày để giữ cân."
+      }
+    },
+    "path": {
+      "a11y": "Cân nặng: bắt đầu {{from}} kg, {{now}}, kế hoạch tới {{to}} kg vào {{when}}",
+      "a11yHidden": "Đường cân nặng so với đường kế hoạch, tới {{when}}",
+      "today": "{{kg}} kg hôm nay",
+      "on": "{{kg}} kg ngày {{date}}",
+      "todayHidden": "hôm nay",
+      "onHidden": "ngày {{date}}",
+      "end": "{{kg}} kg, {{when}}",
+      "plan": "kế hoạch",
+      "early": "đầu {{month}}",
+      "mid": "giữa {{month}}",
+      "late": "cuối {{month}}"
+    },
+    "offer": {
+      "a11y": "Đề nghị đổi mức calo",
+      "title": {
+        "higher": "Ăn thêm {{kcal}} kcal mỗi ngày?",
+        "lower": "Ăn bớt {{kcal}} kcal mỗi ngày?"
+      },
+      "titleHidden": {
+        "higher": "Ăn thêm một chút mỗi ngày?",
+        "lower": "Ăn bớt một chút mỗi ngày?"
+      },
+      "change": "Từ {{from}} sang {{to}} kcal mỗi ngày",
+      "unit": "kcal",
+      "why": {
+        "loseFaster": "Bạn đang giảm {{rate}} kg mỗi tuần, nhanh hơn kế hoạch là {{plan}} kg. Ăn thêm một chút giúp giữ cơ mà vẫn giảm mỡ đúng nhịp.",
+        "loseSlower": "Bạn đang giảm {{rate}} kg mỗi tuần, chậm hơn kế hoạch là {{plan}} kg. Ăn bớt một chút để về đúng nhịp.",
+        "gainSlower": "Bạn đang tăng {{rate}} kg mỗi tuần, chậm hơn kế hoạch là {{plan}} kg. Ăn thêm một chút để lên cơ đúng nhịp.",
+        "gainFaster": "Bạn đang tăng {{rate}} kg mỗi tuần, nhanh hơn kế hoạch là {{plan}} kg. Ăn bớt một chút để phần tăng chủ yếu là cơ.",
+        "keepDown": "Bạn đang giảm {{rate}} kg mỗi tuần. Ăn thêm một chút để giữ cân.",
+        "keepUp": "Bạn đang tăng {{rate}} kg mỗi tuần. Ăn bớt một chút để giữ cân."
+      },
+      "whyHidden": {
+        "higher": "Cơ thể bạn đang tiêu hao nhiều hơn mức app dùng để tính.",
+        "lower": "Cơ thể bạn đang tiêu hao ít hơn mức app dùng để tính."
+      },
+      "sure": "Khá chắc",
+      "fair": "Chắc vừa phải",
+      "facts": "{{sure}}: dựa trên {{loggedDays}} ngày ghi ăn và {{weighIns}} lần cân trong {{days}} ngày.",
+      "burnFirst": "Cơ thể bạn tiêu hao khoảng {{tdee}} kcal, ước tính ban đầu là {{current}}.",
+      "burnNow": "Cơ thể bạn tiêu hao khoảng {{tdee}} kcal, mức đang dùng là {{current}}.",
+      "accept": "Đổi sang {{kcal}}",
+      "keep": "Giữ {{kcal}}",
+      "acceptHidden": "Đồng ý",
+      "keepHidden": "Giữ như cũ",
+      "acceptError": "Chưa lưu được mức mới. Kiểm tra mạng rồi thử lại.",
+      "keepError": "Chưa lưu được lựa chọn. Kiểm tra mạng rồi thử lại.",
+      "failed": "Chưa tải được lần xem lại mức calo."
+    },
+    "answered": {
+      "tomorrow": "Từ ngày mai bạn ăn {{kcal}} kcal",
+      "today": "Bạn đang ăn {{kcal}} kcal từ hôm nay",
+      "kept": "Giữ nguyên {{kcal}} kcal",
+      "tomorrowHidden": "Từ ngày mai bạn ăn theo mức mới",
+      "todayHidden": "Bạn đang ăn theo mức mới từ hôm nay",
+      "keptHidden": "Giữ nguyên mức cũ",
+      "undo": "Hoàn tác",
+      "undoError": "Chưa hoàn tác được. Kiểm tra mạng rồi thử lại."
+    },
+    "lack": {
+      "a11y": "Chưa đủ dữ liệu để đổi mức calo",
+      "title": "Mức calo giữ nguyên tuần này",
+      "body": "Chưa đủ dữ liệu để biết {{kcal}} kcal có đúng với bạn. Còn thiếu:",
+      "bodyHidden": "Chưa đủ dữ liệu để biết mức ăn này có đúng với bạn. Còn thiếu:",
+      "weighIns": "Cân buổi sáng",
+      "loggedDays": "Ngày ghi đủ bữa",
+      "more": {
+        "weighIns_other": "thêm {{count}} lần",
+        "loggedDays_other": "thêm {{count}} ngày"
+      }
+    },
+    "week": {
+      "title": "Tuần này",
+      "a11y": "Việc tuần này",
+      "change": "Đổi việc",
+      "done": "Xong",
+      "optionsA11y": "Chọn việc thay cho {{task}}",
+      "saveError": "Chưa đổi được việc. Kiểm tra mạng rồi chọn lại.",
+      "failed": "Chưa tải được việc của tuần.",
+      "why": {
+        "changed": "Bạn vừa đổi. Đổi lại lúc nào cũng được.",
+        "focusFood": "Ăn uống là ưu tiên số 1 của bạn.",
+        "focusSleep": "Giấc ngủ là ưu tiên số 1 của bạn.",
+        "focusCardio": "Tim mạch là ưu tiên số 1 của bạn.",
+        "protein": "Đủ đạm giúp giữ cơ và no lâu hơn.",
+        "meals": "Ghi đủ bữa thì app mới tính đúng calo cho bạn.",
+        "fiber": "Rau, trái cây, đậu giúp no lâu và dễ tiêu.",
+        "lunch": "Chỉ một bữa trưa thôi, giữ nhịp là chính.",
+        "sessions": "{{names}} như bạn đã đặt.",
+        "sessionsPlain": "Theo lịch tập bạn đã đặt.",
+        "anySessions": "Buổi nào cũng được tính, dài hay ngắn.",
+        "walk": "Một lần đi bộ liền 20 phút là được tính.",
+        "checkinNeed": "App cần thêm cân nặng để tính đúng calo.",
+        "checkinEnough": "Đủ để tính lại mức calo tuần này.",
+        "checkinKeep": "Cân đều thì app thấy rõ cân đang đi hướng nào.",
+        "bedtimeStep": "Sớm hơn mọi khi một chút thôi, để dễ giữ.",
+        "bedtime": "Ngủ đủ thì đỡ đói và tập khoẻ hơn.",
+        "water": "Mức nước tính theo cân nặng của bạn."
+      },
+      "meeting": "Buổi hẹn tuần",
+      "meetingDue": "Mở được rồi, khoảng 2 phút",
+      "meetingNext": "{{day}}, khoảng 2 phút",
+      "calendar": "Lịch",
+      "calendarSub": "Buổi tập và ghi chú của tuần",
+      "resting": "Bạn đang nghỉ. Các việc này làm được thì tốt, bỏ qua cũng không sao.",
+      "obstacle": {
+        "time": "Bạn nói hay thiếu thời gian, nên hôm nào bận cứ chọn bản tập 20 phút.",
+        "motivation": "Bạn nói hay hăng hái vài ngày rồi bỏ, nên mỗi tuần chỉ có vài việc nhỏ.",
+        "start": "Bạn nói không biết bắt đầu từ đâu, nên cứ làm việc đầu tiên ở trên trước.",
+        "emotional": "Bạn nói hay ăn theo cảm xúc và tiệc tùng, nên hôm nào lỡ ăn nhiều thì mở Ngân sách tuần để bù lại.",
+        "schedule": "Bạn nói giờ giấc thất thường, nên các việc này làm ngày nào trong tuần cũng được."
+      }
+    },
+    "first": {
+      "title": "7 ngày đầu",
+      "a11y": "7 ngày đầu, mỗi ngày một việc",
+      "open": "Mở",
+      "openA11y": "Mở: {{step}}",
+      "done": "Đã xong",
+      "steps": {
+        "first_food": "Ghi món đầu tiên",
+        "first_checkin": "Check-in sáng đầu tiên",
+        "first_workout": "Buổi tập đầu tiên",
+        "three_meals": "Ghi đủ ba bữa",
+        "equipment": "Cho app biết bạn có dụng cụ gì",
+        "waist": "Đo vòng eo để có mốc",
+        "first_meeting": "Buổi hẹn tuần đầu tiên"
+      },
+      "session": "{{name}}, khoảng {{minutes}} phút"
+    },
+    "stages": {
+      "title": "3 chặng",
+      "a11y": "Lộ trình 12 tuần",
+      "names": {
+        "1": "Làm quen",
+        "2": "Tạo nhịp",
+        "3": "Giữ đà"
+      },
+      "weeks": {
+        "1": "Tuần {{from}} và {{to}}",
+        "2": "Tuần {{from}} đến {{to}}",
+        "3": "Tuần {{from}} đến {{to}}"
+      },
+      "past": "{{weeks}}, đã xong",
+      "now": "{{weeks}}, đang ở đây",
+      "texts": {
+        "1": "Ghi bữa ăn, tập nhẹ, làm quen từng tính năng.",
+        "2": "Đủ đạm 5 ngày mỗi tuần, tăng tạ theo từng buổi, ngủ đủ giấc.",
+        "3": "Thêm thử thách, xem lại kế hoạch, chuẩn bị giữ cân."
+      },
+      "lastOther": "Thêm thử thách, xem lại kế hoạch cho vòng tới.",
+      "waist": "Đo lại vòng eo ở tuần {{week}}",
+      "waistNow": "Tuần này đo lại vòng eo"
+    },
+    "eat": {
+      "title": "Ăn mỗi ngày",
+      "kcal": "kcal",
+      "protein": "Đạm",
+      "carb": "Tinh bột",
+      "fat": "Béo",
+      "grams": "{{g}} g",
+      "a11y": "{{kcal}} kcal, đạm {{protein}} g, tinh bột {{carb}} g, béo {{fat}} g",
+      "budget": "Ngân sách tuần",
+      "budgetSub": "Ăn nhiều hơn một hôm thì các hôm sau bù lại",
+      "why": "Vì sao ra số này",
+      "failed": "Chưa tải được mức ăn.",
+      "unsaved": "Chưa lưu mức ăn",
+      "unsavedSub": "Mở kế hoạch chi tiết để lưu"
+    },
+    "why": {
+      "profile": "{{sex}}, {{age}} tuổi, {{height}} cm, {{weight}} kg, {{activity}}",
+      "sex": {
+        "male": "Nam",
+        "female": "Nữ"
+      },
+      "editA11y": "Sửa thông tin cơ thể: {{profile}}",
+      "rest": "Nằm nghỉ cả ngày",
+      "move": "Đi lại, làm việc, tập",
+      "burn": "Cơ thể tiêu hao",
+      "less": "Ăn ít hơn để giảm {{kg}} kg mỗi tuần",
+      "lessPlain": "Ăn ít hơn để giảm cân",
+      "more": "Ăn nhiều hơn để tăng {{kg}} kg mỗi tuần",
+      "morePlain": "Ăn nhiều hơn để tăng cân",
+      "eat": "Ăn mỗi ngày",
+      "measured": "Mức tiêu hao này đo từ cân nặng và bữa ăn bạn ghi, không phải ước tính.",
+      "paces": {
+        "a11y": "So sánh các tốc độ",
+        "pace": "Tốc độ",
+        "rate": "kg mỗi tuần",
+        "until": "tới {{kg}} kg",
+        "weeks_other": "{{count}} tuần",
+        "rowA11y": "{{pace}}: {{kcal}} kcal, {{rate}} kg mỗi tuần",
+        "currentA11y": "đang dùng"
+      },
+      "links": {
+        "macros": {
+          "title": "Đạm, béo, chất xơ, đường",
+          "lose": "Đạm {{g}} g cho mỗi kg để giảm mỡ mà giữ cơ",
+          "gain": "Đạm {{g}} g cho mỗi kg để lên cơ",
+          "keep": "Đạm {{g}} g cho mỗi kg để giữ cơ"
+        },
+        "activeDays": {
+          "title": "Ngày vận động nhiều",
+          "text": "Được ăn thêm bao nhiêu, tính thế nào"
+        },
+        "muscle": {
+          "title": "Kỳ vọng về cơ",
+          "lose": "Và bốn cách giữ cơ khi giảm cân",
+          "gain": "Và bốn cách để phần tăng là cơ",
+          "keep": "Và bốn cách giữ cơ và vóc dáng"
+        },
+        "safety": {
+          "title": "Giới hạn an toàn",
+          "text": "App không bao giờ đặt dưới {{kcal}} kcal"
+        },
+        "tools": {
+          "title": "Tính thử với số khác",
+          "text": "Calo, đạm và tinh bột, chỉ số cơ thể, nước"
+        },
+        "sources": {
+          "title": "Nguồn",
+          "text_other": "{{count}} nghiên cứu và hướng dẫn"
+        }
+      }
+    },
+    "change": {
+      "title": "Sửa kế hoạch",
+      "goal": "Mục tiêu và tốc độ",
+      "goalValue": "{{kg}} kg, {{pace}}",
+      "training": "Lịch tập",
+      "trainingValue_other": "{{count}} buổi mỗi tuần",
+      "trainingNone": "Chưa có",
+      "focus": "Ưu tiên, chỗ hay vướng",
+      "focusShort": {
+        "nutrition": "Ăn uống",
+        "strength": "Tập luyện",
+        "cardio": "Tim mạch",
+        "sleep": "Giấc ngủ",
+        "mind": "Tinh thần",
+        "habits": "Thói quen"
+      },
+      "redo": "Làm lại khảo sát",
+      "disclaimer": "Số tham khảo, không thay lời khuyên của bác sĩ."
+    }
   }
 }

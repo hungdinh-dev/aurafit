@@ -17,7 +17,7 @@ import { healthKeys } from './api';
  */
 export type SupplementRow = Tables<'supplements'>;
 export type SupplementLogRow = Tables<'supplement_logs'>;
-export type MeasureType = 'blood_pressure' | 'waist' | 'lab_result' | 'mood';
+export type MeasureType = 'blood_pressure' | 'waist' | 'lab_result' | 'mood' | 'feeling';
 
 export const trackingKeys = {
   supplements: (uid: string) => ['health', 'supplements', uid] as const,

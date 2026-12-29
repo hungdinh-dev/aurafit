@@ -1,6 +1,7 @@
 /**
  * "Điểm" part of the Tiến độ tab (PRG-11, board TD4): average daily score with the 18-week heat map
- * (PRG-03) and the week in review (PRG-04).
+ * (PRG-03) and the week in review (PRG-04). A day without enough data is outlined and stays out of
+ * every number.
  */
 import { time } from '@aurafit/core';
 import { router } from 'expo-router';
@@ -31,8 +32,10 @@ export function ScoreProgress() {
   const scores = useDailyScores(time.addDays(heatFrom, -7));
   const rows = scores.data;
 
-  const heat = useMemo(() => heatmapWeeks(new Map((rows ?? []).map((r) => [r.localDate, r.total])), today, HEAT_WEEKS), [rows, today]);
-  const values = heat.flat().flatMap((c) => (c.score === null ? [] : [c.score]));
+  const heat = useMemo(() => heatmapWeeks(rows ?? [], today, HEAT_WEEKS), [rows, today]);
+  const cells = heat.flat();
+  const values = cells.flatMap((c) => (c.score === null ? [] : [c.score]));
+  const incomplete = cells.filter((c) => c.incomplete).length;
   const avg = values.length ? Math.round(values.reduce((a, b) => a + b, 0) / values.length) : null;
 
   // This week, or last week while this one has no closed day yet.
@@ -48,6 +51,7 @@ export function ScoreProgress() {
     backgroundColor: level === 0 ? colors.fill : colors.tint,
     opacity: level === 0 ? 1 : HEAT_ALPHA[level],
   });
+  const outline = { borderWidth: 1.5, borderColor: colors.separatorStrong };
 
   return (
     <View style={styles.wrap}>
@@ -82,7 +86,7 @@ export function ScoreProgress() {
               {heat.map((week, w) => (
                 <View key={w} style={styles.heatCol}>
                   {week.map((c) => (
-                    <View key={c.date} style={[styles.cell, cell(c.level)]} />
+                    <View key={c.date} style={[styles.cell, c.incomplete ? outline : cell(c.level)]} />
                   ))}
                 </View>
               ))}
@@ -103,6 +107,14 @@ export function ScoreProgress() {
             {t('heatmapMore')}
           </Text>
         </View>
+        {incomplete > 0 ? (
+          <View style={styles.legend}>
+            <View style={[styles.legendCell, outline]} />
+            <Text variant="caption" color="secondary" style={styles.flex}>
+              {t('tab.score.incomplete', { count: incomplete })}
+            </Text>
+          </View>
+        ) : null}
         <GroupedList plain>
           <ListRow title={t('heatmapHow')} onPress={() => router.push('/coach/score')} />
         </GroupedList>
@@ -134,6 +146,11 @@ export function ScoreProgress() {
             {delta !== null ? (
               <Text variant="footnote" color="secondary">
                 {t('reviewDelta', { delta: `${delta > 0 ? '+' : delta < 0 ? '−' : ''}${Math.abs(delta)}` })}
+              </Text>
+            ) : null}
+            {review.incomplete > 0 ? (
+              <Text variant="footnote" color="secondary">
+                {t('tab.score.reviewIncomplete', { count: review.incomplete })}
               </Text>
             ) : null}
           </FadeIn>

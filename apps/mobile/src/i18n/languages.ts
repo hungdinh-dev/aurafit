@@ -10,6 +10,8 @@ import viTools from "./vi/tools.json";
 import viPwa from "./vi/pwa.json";
 import viAuth from "./vi/auth.json";
 import viBody from "./vi/body.json";
+import viCalendar from "./vi/calendar.json";
+import viCheckin from "./vi/checkin.json";
 import viCoach from "./vi/coach.json";
 import viCommon from "./vi/common.json";
 import viFriends from "./vi/friends.json";
@@ -21,8 +23,10 @@ import viProgress from "./vi/progress.json";
 import viSettings from "./vi/settings.json";
 import viTasks from "./vi/tasks.json";
 import viToday from "./vi/today.json";
+import viWeekly from "./vi/weekly.json";
 import viWorkout from "./vi/workout.json";
 import viHandbook from "./vi/handbook.json";
+import viNotes from "./vi/notes.json";
 import viNotifications from "./vi/notifications.json";
 import viMealplan from "./vi/mealplan.json";
 
@@ -53,6 +57,10 @@ export const vi = {
   notifications: viNotifications,
   mealplan: viMealplan,
   body: viBody,
+  notes: viNotes,
+  calendar: viCalendar,
+  checkin: viCheckin,
+  weekly: viWeekly,
 } as const;
 
 export type Namespace = keyof typeof vi;

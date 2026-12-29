@@ -3,7 +3,7 @@
  * (app/workout/edit-time.tsx) – WRK-26: the "Ghi bù" card, the day chips with their 30-day picker,
  * the closed-day note and the overlap warning.
  */
-import { time } from '@aurafit/core';
+import { coach, time } from '@aurafit/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -12,7 +12,7 @@ import { useLanguage, type Language } from '@/i18n';
 import { deviceTimeZone } from '@/lib/locale';
 import { BottomSheet, GlassButton, ListRow, GroupedList, MIN_TOUCH, SymbolIcon, Text, haptics, radii, spacing, useTheme } from '@/ui';
 
-import { useDayScore, useSessionsAround } from '../api';
+import { todayLocal, useDayScore, useSessionsAround } from '../api';
 import { formatShortDate, formatTime } from '../format';
 import { overlapWith, pickableDates, startAfter, type SessionWindow } from '../pastLog';
 
@@ -54,18 +54,28 @@ export function LoggedLaterPill() {
   );
 }
 
-/** One line under a form when a day it touches was already closed by the server. */
+/** One line under a form for each day it touches that the server already closed: is it scored again? */
 export function ClosedDayNote({ dates }: { dates: readonly time.LocalDate[] }) {
   const { t } = useTranslation('workout');
-  const first = useDayScore(dates[0]);
-  const second = useDayScore(dates[1], dates.length > 1 && dates[1] !== dates[0]);
-  if (!first.data && !second.data) return null;
+  const [language] = useLanguage();
+  const [a, b] = dates;
+  const two = b !== undefined && b !== a;
+  const first = useDayScore(a);
+  const second = useDayScore(b, two);
+  const closed = [...(a && first.data ? [a] : []), ...(two && second.data ? [b] : [])];
+  if (closed.length === 0) return null;
   return (
-    <View style={styles.inline} accessibilityLiveRegion="polite">
-      <SymbolIcon name="info.circle" size={16} color="secondary" />
-      <Text variant="footnote" color="secondary" style={styles.flex}>
-        {t('pastLog.closedDay')}
-      </Text>
+    <View style={{ gap: spacing.xs }} accessibilityLiveRegion="polite">
+      {closed.map((d) => (
+        <View key={d} style={styles.inline}>
+          <SymbolIcon name="info.circle" size={16} color="secondary" />
+          <Text variant="footnote" color="secondary" style={styles.flex}>
+            {time.compareDates(coach.lateLogDeadline(d), todayLocal()) >= 0
+              ? t('pastLog.closedDay', { date: dayLabel(d, language) })
+              : t('pastLog.closedDayOld', { date: dayLabel(d, language), days: coach.BACKFILL_DAYS })}
+          </Text>
+        </View>
+      ))}
     </View>
   );
 }

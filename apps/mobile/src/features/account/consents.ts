@@ -24,7 +24,8 @@ export const CONSENT_VERSIONS: Record<ConsentPurpose, string> = {
   health_data: '1',
   ai_photo_analysis: '1',
   ai_quality_research: '1',
-  analytics: '1',
+  // 2 (2026-12-29): kept with the account for 180 days; the first text called it anonymous.
+  analytics: '2',
   story_sharing: '1',
   marketing: '1',
 };

@@ -31,7 +31,7 @@ Người dùng biết **mình đã ăn bao nhiêu** và **còn được ăn bao 
    - Fat: ≥ 0,6 g/kg.
    - Carb: phần kcal còn lại.
    - Đường thêm vào: ≤ 10 % kcal.
-6. **TDEE thích ứng**: mỗi tuần so cân nặng xu hướng với lượng ăn thực tế để hiệu chỉnh TDEE (xem `lifestyle.md` → Cân nặng). Mỗi lần chỉ chỉnh tối đa ±150 kcal.
+6. **TDEE thích ứng**: mỗi tuần so cân nặng với lượng ăn thực tế để ước tính lại TDEE, rồi **đề nghị**; người dùng đồng ý thì mục tiêu mới đổi (xem `lifestyle.md` → Cân nặng). Mỗi lần tối đa ±150 kcal.
 7. **Ngày tập / vận động nhiều**: cộng thêm một phần năng lượng vận động (lấy từ Apple Health khi có).
 
 ## 2. Chất theo dõi (D-015)

@@ -255,19 +255,3 @@ export function parseDecimal(text: string): number | null {
 export function isStaleInProgress(session: { status: string; localDate: time.LocalDate }, today: time.LocalDate): boolean {
   return session.status === 'in_progress' && time.compareDates(session.localDate, today) < 0;
 }
-
-/**
- * End time for closing a forgotten session: its last set, else its start. Without a later set the
- * start is returned as given: Postgres keeps microseconds (…20.772464) that a JS Date drops
- * (…20.772Z), and the shorter value is earlier than `started_at`, which `ended_at >= started_at`
- * refuses (the 10/12 session with no sets could be neither finished nor cancelled).
- */
-export function staleEndTime(startedAt: string, setTimes: readonly string[]): string {
-  const start = Date.parse(startedAt);
-  const last = setTimes.reduce((m, s) => {
-    const v = Date.parse(s);
-    return Number.isNaN(v) ? m : Math.max(m, v);
-  }, Number.NEGATIVE_INFINITY);
-  if (Number.isNaN(start) || !(last > start)) return startedAt;
-  return new Date(last).toISOString();
-}

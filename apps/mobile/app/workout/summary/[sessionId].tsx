@@ -1,4 +1,4 @@
-import { time, workout } from '@aurafit/core';
+import { coach, time, workout } from '@aurafit/core';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -377,12 +377,17 @@ function SummaryBody({
               <Text variant="subheadline" weight="600">
                 {data.score.state === 'closed'
                   ? t('workout:summary.score.closed', { points: data.score.trainingPts, total: data.score.total })
-                  : t('workout:summary.score.pending')}
+                  : t(`workout:summary.score.${data.score.state}`)}
               </Text>
               <Text variant="footnote" color="secondary">
                 {data.score.state === 'closed'
                   ? t('workout:summary.score.closedBody', { date: formatShortDate(`${session.localDate}T12:00:00`, lang) })
-                  : t('workout:summary.score.pendingBody', { hour: time.CLOSE_DAY_HOUR })}
+                  : data.score.state === 'incomplete'
+                    ? t('workout:summary.score.incompleteBody', {
+                        date: formatShortDate(`${session.localDate}T12:00:00`, lang),
+                        days: coach.BACKFILL_DAYS,
+                      })
+                    : t('workout:summary.score.pendingBody', { hour: time.CLOSE_DAY_HOUR })}
               </Text>
             </View>
             <Pressable

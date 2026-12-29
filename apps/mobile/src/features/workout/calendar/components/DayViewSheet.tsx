@@ -1,5 +1,5 @@
 /**
- * One day of a schedule, for viewing only (WRK-40): from Lịch tập (week and hour views) and from the
+ * One day of a schedule, for viewing only (WRK-40): from Lịch tập, the shared calendar and the
  * preview of Thiết lập lịch. The session with its time, exercises, sets × reps and load. A finished
  * day still links to its summary and a missed one to the log.
  */
@@ -7,6 +7,7 @@ import { useState } from 'react';
 
 import { BottomSheet, GlassButton } from '@/ui';
 
+import { loggedSets } from '../model';
 import { useCalendarActions } from '../useCalendarActions';
 import { useDayLabels } from '../useDayLabels';
 import { DayDetailCard } from './DayDetailCard';
@@ -42,6 +43,7 @@ export function DayViewSheet({
           day={day}
           today={today}
           session={day.session ? (calendar.sessionById.get(day.session.id) ?? null) : null}
+          doneSets={loggedSets(day, calendar.done)}
           baseName={day.baseSession?.name ?? null}
           labels={labels}
           range={null}

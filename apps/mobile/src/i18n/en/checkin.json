@@ -1,0 +1,217 @@
+{
+  "title": "Good morning",
+  "titleLater": "Today’s check-in",
+  "skip": "Skip",
+  "hint": {
+    "yesterday": "About 15 seconds. Faded numbers are from yesterday and are only saved if you change or tick them.",
+    "last": "About 15 seconds. Faded numbers are from last time and are only saved if you change or tick them.",
+    "suggested": "About 15 seconds. Faded numbers are suggestions and are only saved if you change or tick them.",
+    "some": "Faded numbers are suggestions and are only saved if you change or tick them.",
+    "feelingLeft": "Only how you feel is left, and you can skip it.",
+    "all": "All logged for today. To fix something, change it and save again."
+  },
+  "guest": "This is a preview. Sign in to save your morning check-in.",
+  "load": {
+    "error": "Your earlier numbers could not be loaded.",
+    "offline": "You are offline, so your earlier numbers could not be loaded."
+  },
+  "weight": {
+    "title": "Weight",
+    "unit": "kg",
+    "less": "0.1 kg less",
+    "more": "0.1 kg more",
+    "confirm": "This weight is right",
+    "show": "Log weight",
+    "change": "Change weight",
+    "a11y": {
+      "suggested": "{{value}} kg, not confirmed",
+      "marked": "{{value}} kg, will be saved",
+      "saved": "{{value}} kg, saved"
+    },
+    "note": {
+      "yesterday": "yesterday",
+      "daysAgo_one": "{{count}} day ago",
+      "daysAgo_other": "{{count}} days ago",
+      "last": "last weigh-in",
+      "survey": "from the survey",
+      "suggested": "suggestion",
+      "morning": "this morning",
+      "today": "today",
+      "saved": "saved",
+      "hidden": "numbers hidden"
+    }
+  },
+  "sleep": {
+    "title": "Sleep",
+    "bed": "Bedtime",
+    "wake": "Woke up",
+    "bedEarlier": "Bedtime 10 minutes earlier",
+    "bedLater": "Bedtime 10 minutes later",
+    "wakeEarlier": "Woke up 10 minutes earlier",
+    "wakeLater": "Woke up 10 minutes later",
+    "confirm": "These times are right",
+    "duration": "{{h}} h {{m}} min",
+    "hours": "{{h}} h",
+    "note": {
+      "usual": "as usual, {{duration}}",
+      "suggested": "suggestion, {{duration}}",
+      "marked": "{{duration}}",
+      "saved": "saved, {{duration}}"
+    }
+  },
+  "feeling": {
+    "title": "How do you feel?",
+    "group": "How you feel",
+    "level": {
+      "1": "Very tired",
+      "2": "Tired",
+      "3": "Okay",
+      "4": "Good",
+      "5": "Great"
+    }
+  },
+  "part": {
+    "weight": "weight",
+    "sleep": "sleep",
+    "feeling": "how you feel"
+  },
+  "list": {
+    "two": "{{a}} and {{b}}",
+    "three": "{{a}}, {{b}} and {{c}}"
+  },
+  "save": {
+    "parts": "Save {{parts}}",
+    "all": "Save all three",
+    "none": "Nothing to save yet",
+    "again": "See today’s tip",
+    "failed": "Could not save {{parts}}. Your numbers are still here.",
+    "someFailed": "Saved {{saved}}, but not {{failed}}. Please try again.",
+    "queued": "You are offline. The app saves this once you are back online, so keep it open."
+  },
+  "reply": {
+    "title": {
+      "short_and_tired": "A short night, so take it easy today",
+      "short_sleep": "A bit short on sleep, catch up tonight",
+      "weight_jump": "A quick jump is usually water",
+      "tired": "Tired? Go a little lighter",
+      "first": "You have a starting point",
+      "first_again": "You have a new starting point",
+      "good_sleep": "Enough sleep, all is well",
+      "good_sleep_falling": "Enough sleep, and your weight is going down steadily",
+      "steady": "All is well"
+    },
+    "line": {
+      "short_tonight": "The 20-minute version is enough tonight. A light session keeps you going, and try to go to bed early.",
+      "short_today": "The 20-minute version is enough today. A light session keeps you going, and try to go to bed early tonight.",
+      "light_session": "Take your {{session}} session easy. A light session keeps you going, and try to go to bed early tonight.",
+      "slow_day": "Take it slow today, and try to go to bed a little earlier tonight.",
+      "no_new_loads": "You can still do your {{session}} session, just skip new loads today.",
+      "sleep_earlier": "Going to bed a little earlier than usual tonight is enough.",
+      "jump_night": "Gaining {{kg}} kg overnight is mostly water and salt.",
+      "jump_days_one": "Gaining {{kg}} kg in {{count}} day is mostly water and salt.",
+      "jump_days_other": "Gaining {{kg}} kg in {{count}} days is mostly water and salt.",
+      "jump_falling": "Your trend is still going down, nothing to change.",
+      "jump_look": "Look at the trend over the week, not at one day.",
+      "has_short": "Your {{session}} session has a 20-minute version. The short one still counts as done.",
+      "easy_session": "Your {{session}} session is short already, just take it easy.",
+      "easy_day": "Take it slow today and start with something small.",
+      "more_mornings_one": "{{count}} more morning on the scale and the app can start drawing your trend.",
+      "more_mornings_other": "{{count}} more mornings on the scale and the app can start drawing your trend.",
+      "more_mornings_again_one": "{{count}} more morning on the scale and the app can draw your trend again.",
+      "more_mornings_again_other": "{{count}} more mornings on the scale and the app can draw your trend again.",
+      "session_tonight": "You have {{session}} tonight.",
+      "session_today": "You have {{session}} today.",
+      "protein_lunch": "Have a bit more protein at lunch.",
+      "protein_next": "Have a bit more protein at your next meal.",
+      "log_meals": "Remember to log your three meals today.",
+      "as_usual": "Just keep your usual rhythm today.",
+      "resting": "Just rest and take care today.",
+      "offer_short": "If you feel tired, today’s session has a 20-minute version.",
+      "eats_more": "You noticed before that you often eat more after short nights, so keep an eye on it today."
+    }
+  },
+  "facts": {
+    "group": "Logged today",
+    "weight": "{{value}} kg",
+    "weightHidden": "Weight logged",
+    "first": "first time",
+    "sameYesterday": "same as yesterday",
+    "lessYesterday": "{{kg}} less than yesterday",
+    "moreYesterday": "{{kg}} more than yesterday",
+    "sameDays_one": "same as {{count}} day ago",
+    "sameDays_other": "same as {{count}} days ago",
+    "lessDays_one": "{{kg}} less than {{count}} day ago",
+    "lessDays_other": "{{kg}} less than {{count}} days ago",
+    "moreDays_one": "{{kg}} more than {{count}} day ago",
+    "moreDays_other": "{{kg}} more than {{count}} days ago",
+    "grade": {
+      "enough": "enough",
+      "slightly_short": "a bit short",
+      "short": "short"
+    }
+  },
+  "week": {
+    "label": "Check-ins this week",
+    "a11y": "{{done}} of {{target}} days"
+  },
+  "why": "Why this?",
+  "edit": "Edit",
+  "cta": {
+    "today": "See today’s tasks",
+    "short": "20-minute version",
+    "keep": "Keep as is",
+    "switched": "Switched to the 20-minute version",
+    "undo": "Undo"
+  },
+  "rules": {
+    "title": "What the app says after your check-in",
+    "lead": "One sentence and one tip each morning. The app reads from the top and uses the first line that fits. No showing off numbers, no criticism.",
+    "says": "The app says",
+    "suggests": "It suggests",
+    "basis": "Based on",
+    "row": {
+      "short_and_tired": {
+        "when": "Less than {{hours}} hours of sleep and tired",
+        "says": "A short night, so take it easy today.",
+        "suggests": "Switch the session to its 20-minute version",
+        "basis": "AuraFit’s own rule"
+      },
+      "short_sleep": {
+        "when": "Less than {{hours}} hours of sleep, still feeling fine",
+        "says": "A bit short on sleep, catch up tonight.",
+        "suggests": "Train as planned, no new loads",
+        "basis": "AuraFit’s own rule. The recommended 7 to 9 hours: National Sleep Foundation, 2015"
+      },
+      "weight_jump": {
+        "when": "Weight up by {{kg}} kg or more within 3 days",
+        "says": "A quick jump is usually water.",
+        "suggests": "Change nothing, follow the trend",
+        "basis": "AuraFit’s own rule. How the trend is worked out: The Hacker’s Diet"
+      },
+      "tired": {
+        "when": "Tired, but slept enough",
+        "says": "Tired? Go a little lighter.",
+        "suggests": "Offer the 20-minute version, no pressure",
+        "basis": "AuraFit’s own rule"
+      },
+      "first": {
+        "when": "First time, or no weigh-in for many days",
+        "says": "You have a starting point, now a few more mornings on the scale.",
+        "suggests": "Say how many weigh-ins are still needed",
+        "basis": "AuraFit’s own rule"
+      },
+      "steady": {
+        "when": "Everything else",
+        "says": "All is well.",
+        "suggests": "Point to the most important thing today",
+        "basis": "AuraFit’s own rule"
+      }
+    },
+    "promises": "Three promises that keep your numbers clean",
+    "promise": {
+      "prefilled": "A prefilled number is not saved unless you change or tick it. If it were, the app would think your weight stood still and get your calories wrong.",
+      "skip": "You can skip any part. Skip all three and the day simply counts as not logged, no points lost.",
+      "later": "Forgot in the morning? Open it again from Today at any time, the sleep still counts for last night."
+    }
+  }
+}

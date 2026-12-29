@@ -175,8 +175,8 @@
       "noKind": "Chọn ít nhất một môn.",
       "noDay": "Chọn ít nhất một ngày tập.",
       "sports": "Ngày đá bóng, cầu lông được tính như buổi tập. Hôm có trận đột xuất, đổi ngày đó trong Lịch tập.",
-      "many_other": "Tập {{count}} ngày liền dễ quá sức. AuraFit sẽ xen ngày nhẹ để cơ kịp hồi.",
-      "default_other": "Giáo án {{count}} buổi/tuần, tạ tăng dần theo từng buổi bạn ghi."
+      "many_other": "Tập {{count}} ngày liền dễ quá sức. Bạn nên xen ngày tập nhẹ để cơ kịp hồi.",
+      "default_other": "AuraFit gợi ý giáo án {{count}} buổi/tuần, tạ tăng dần theo từng buổi bạn ghi."
     },
     "need": "Chọn môn và ít nhất 1 ngày"
   },
@@ -251,7 +251,7 @@
       "train": "Tập tạ ít nhất 3 buổi/tuần, giữ mức tạ",
       "protein": "Đạm {{g}} g/ngày ({{gkg}} g/kg)",
       "weigh": "Cân ít nhất 4 buổi sáng mỗi tuần",
-      "break": "Sau 12 tuần app chuyển 2 tuần ăn mức giữ cân"
+      "break": "Sau 12 tuần nên ăn 2 tuần ở mức giữ cân"
     },
     "details": "Xem kế hoạch chi tiết"
   },
@@ -268,9 +268,9 @@
     "steps": {
       "bmr": "Năng lượng lúc nghỉ",
       "targets": "Calo và đạm mỗi ngày",
-      "schedule": "Xếp lịch tập",
-      "pillars": "Cân bằng các trụ cột",
-      "week1": "Việc tuần đầu"
+      "schedule": "Ngày tập trong tuần",
+      "pillars": "Vòng cân bằng",
+      "week1": "Gợi ý cho tuần đầu"
     },
     "values": {
       "kcal": "{{kcal}} kcal",
@@ -288,7 +288,7 @@
     "intro": "Mỗi ngày tốt hơn hôm qua một chút. Bắt đầu nhỏ, tăng dần mỗi tuần.",
     "balance": {
       "title": "Vòng cân bằng",
-      "note": "Trang chủ và việc mỗi ngày xếp theo thứ tự ưu tiên này.",
+      "note": "Thứ tự bạn đã chọn, để nhớ điều gì quan trọng nhất với bạn.",
       "a11y": "Vòng cân bằng, ưu tiên: {{list}}"
     },
     "daily": {
@@ -312,7 +312,7 @@
       "noDate": "{{from}} → {{to}} kg với nhịp {{rate}} kg/tuần",
       "noTarget": "Nhịp {{rate}} kg/tuần. Chưa đặt cân nặng mục tiêu nên chưa có ngày đích.",
       "maintain": "Giữ quanh {{weight}} kg",
-      "note": "Ngày đích là ước tính. Mỗi tuần AuraFit tính lại theo cân nặng thật."
+      "note": "Ngày đích là ước tính. Khi đủ lần cân và ngày ghi ăn, app đề nghị chỉnh calo nếu cần, bạn quyết định."
     },
     "built": {
       "title": "Dựng từ câu trả lời của bạn",
@@ -329,12 +329,12 @@
       "trainingValue": "{{days}}, {{kinds}}",
       "coachValue_other": "{{level}}, {{count}} ngày tự do",
       "effects": {
-        "focus": "Trang chủ và việc mỗi ngày xếp theo thứ tự ưu tiên này",
+        "focus": "Hiện trong Vòng cân bằng ở trên, đúng thứ tự này",
         "lose": "Ăn thâm hụt {{kcal}} kcal, đạm {{gkg}} g/kg để giữ cơ",
         "gain": "Ăn dư {{kcal}} kcal, đạm {{gkg}} g/kg",
         "maintain": "Ăn quanh TDEE {{tdee}} kcal, đạm {{gkg}} g/kg",
         "trainingNone": "Tuần đầu gợi ý đi bộ và 2 buổi tập tại chỗ",
-        "training_other": "Giáo án {{count}} buổi/tuần vào đúng các ngày này",
+        "training_other": "Gợi ý giáo án {{count}} buổi/tuần vào đúng các ngày này",
         "coach": "Calo được lệch ±{{pct}}%, giữ chuỗi từ {{pass}} điểm"
       }
     },
@@ -354,17 +354,17 @@
       "p3": {
         "when": "Tuần 7–12",
         "title": "Giữ đà",
-        "desc": "Thử thách tuần, xem lại kế hoạch cùng huấn luyện viên.",
-        "descTarget": "Thử thách tuần, xem lại kế hoạch cùng huấn luyện viên, chuẩn bị giữ cân sau khi chạm {{target}} kg."
+        "desc": "Thử thách tuần, xem lại kế hoạch theo cân nặng thật.",
+        "descTarget": "Thử thách tuần, xem lại kế hoạch theo cân nặng thật, chuẩn bị giữ cân sau khi chạm {{target}} kg."
       }
     },
     "week1": {
-      "title_other": "Tuần 1: {{count}} việc nhỏ",
+      "title_other": "Tuần 1: gợi ý {{count}} việc nhỏ",
       "why": {
         "time": "Bạn ít thời gian, nên mỗi việc tuần đầu dưới 20 phút.",
-        "motivation": "Bạn hay bỏ dở sau vài ngày, nên tuần đầu chỉ có 3 việc nhỏ. Làm đủ thì tuần sau thêm một việc.",
-        "start": "Bạn chưa biết bắt đầu từ đâu, nên việc nào cũng có hướng dẫn từng bước.",
-        "emotional": "Bữa tiệc là chuyện bình thường, nên tuần đầu tính sẵn ngày tự do.",
+        "motivation": "Bạn hay bỏ dở sau vài ngày, nên tuần đầu chỉ có 3 việc nhỏ. Quen rồi hãy thêm việc mới.",
+        "start": "Bạn chưa biết bắt đầu từ đâu, nên tuần đầu chỉ cần 3 việc rõ ràng.",
+        "emotional": "Bữa tiệc là chuyện bình thường. Tuần đầu chỉ cần ghi lại, không cần hoàn hảo.",
         "schedule": "Giờ giấc của bạn hay đổi, nên việc tuần đầu không gắn giờ."
       },
       "days": "Ngày: {{days}}",
@@ -379,9 +379,9 @@
       "whenNeeded": "Khi thèm"
     },
     "tasks": {
-      "photoDinner": {
-        "title": "Chụp ảnh bữa tối",
-        "desc": "Chỉ cần chụp, app tách món và tính calo"
+      "logDinner": {
+        "title": "Ghi bữa tối hôm nay",
+        "desc": "Tìm món trong thư viện hoặc gõ cả bữa, app tính calo"
       },
       "workoutLight": {
         "title": "Buổi tập đầu: 3 bài, 30 phút",
@@ -405,30 +405,30 @@
       },
       "logMeals": {
         "title": "Ghi bữa ăn 5 trên 7 ngày",
-        "desc": "Hụt 2 ngày vẫn giữ được chuỗi"
+        "desc": "Quên ghi? Bạn có {{days}} ngày để ghi bù mà không đứt chuỗi."
       },
       "logMealsBusy": {
         "title": "Ghi bữa ăn 5 trên 7 ngày",
-        "desc": "Ngày bận chỉ cần ghi 1 bữa"
+        "desc": "Ngày bận cứ ghi món nào nhớ được, phần còn lại ghi bù trong {{days}} ngày"
       },
       "protein": {
         "title": "Ăn đủ {{protein}} g đạm",
-        "desc": "Nhật ký gợi ý món nhiều đạm"
+        "desc": "Bấm nhãn Giàu đạm khi tìm món để chọn nhanh"
       },
       "freeDay": {
-        "title": "Ngày tự do đã đặt sẵn",
-        "desc": "Ăn thoải mái, app bù vào các ngày khác"
+        "title": "Chọn 1 ngày tự do",
+        "desc": "Ăn thoải mái, app cho biết các ngày còn lại nên bớt bao nhiêu"
       },
       "craving": {
-        "title": "Ghi lại mỗi lần thèm ăn",
-        "desc": "Tuần sau xem bạn hay thèm lúc nào"
+        "title": "Ghi cả món ăn vặt",
+        "desc": "Nhìn lại nhật ký để biết mình hay thèm lúc nào"
       }
     },
     "tools": {
       "title": "Bạn sẽ dùng",
-      "photo": {
-        "title": "Chụp ảnh tính calo",
-        "desc": "Phở, cơm tấm, bún chả… sửa lại rồi mới lưu"
+      "log": {
+        "title": "Ghi món nhanh",
+        "desc": "Phở, cơm tấm, bún chả… tìm, gõ hoặc quét mã vạch"
       },
       "program": {
         "title": "Giáo án tự tăng tạ",
@@ -444,7 +444,7 @@
       },
       "coach": {
         "title": "Huấn luyện viên",
-        "desc": "Nhắc theo mức khắt khe bạn chọn"
+        "desc": "Chấm điểm mỗi ngày theo mức khắt khe bạn chọn"
       }
     },
     "footer": "Đổi kế hoạch lúc nào cũng được bằng cách làm lại khảo sát. Nhật ký, cân nặng và lịch sử tập giữ nguyên.",

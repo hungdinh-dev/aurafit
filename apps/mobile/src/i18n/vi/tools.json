@@ -126,7 +126,7 @@
     "activityHint": "Chọn theo cả tuần, không theo ngày chăm nhất.",
     "highActivity": {
       "title": "Bạn vận động nhiều đến vậy?",
-      "body": "Mức này dành cho người tập nặng 6–7 buổi/tuần hoặc lao động chân tay. Nhiều người chọn cao hơn thực tế; app sẽ tự chỉnh sau 2–3 tuần ghi chép.",
+      "body": "Mức này dành cho người tập nặng 6–7 buổi/tuần hoặc lao động chân tay. Nhiều người chọn cao hơn thực tế; sau khoảng 3 tuần ghi chép, app so với số liệu thật và đề nghị chỉnh nếu lệch.",
       "confirm": "Đúng, chọn mức này"
     },
     "formulaCaption": "Công thức tự chọn",
@@ -229,13 +229,13 @@
       "deltaLose": "1 kg mỡ chứa khoảng 7.700 kcal. Giảm {{kg}} kg/tuần cần thiếu khoảng {{kcal}} kcal mỗi ngày.",
       "deltaGain": "1 kg mỡ chứa khoảng 7.700 kcal. Tăng {{kg}} kg/tuần cần dư khoảng {{kcal}} kcal mỗi ngày.",
       "floor": "Sàn an toàn: không đề xuất dưới max(BMR, {{min}} kcal) = {{floor}} kcal, để đủ năng lượng giữ cơ và tập luyện.",
-      "footer": "Công thức chỉ là điểm xuất phát, sai số khoảng ±10 %. Sau 2–3 tuần ghi cân nặng và bữa ăn, app tự chỉnh TDEE theo số liệu thật của bạn."
+      "footer": "Công thức chỉ là điểm xuất phát, sai số khoảng ±10 %. Sau khoảng 3 tuần ghi cân nặng và bữa ăn, app so với số liệu thật và đề nghị mức TDEE mới nếu lệch rõ, bạn quyết định."
     },
     "disclaimer": "Kết quả là ước tính, không thay cho tư vấn y tế. Không dành cho người dưới 18 tuổi, đang mang thai hoặc cho con bú, hay có bệnh lý như tuyến giáp, tiểu đường, rối loạn ăn uống – hãy hỏi bác sĩ.",
     "apply": "Dùng làm mục tiêu",
     "applyA11y": "Dùng {{kcal}} kcal mỗi ngày làm mục tiêu",
     "signUp": "Tạo tài khoản để lưu",
-    "signUpNote": "Cần tài khoản để lưu mục tiêu. Sau 2–3 tuần ghi cân nặng, app tự hiệu chỉnh TDEE theo số liệu thật của bạn.",
+    "signUpNote": "Cần tài khoản để lưu mục tiêu. Sau khoảng 3 tuần ghi cân nặng và bữa ăn, app đề nghị mức TDEE theo số liệu thật nếu lệch rõ, bạn quyết định.",
     "previewNote": "Chế độ xem thử không lưu được mục tiêu.",
     "applyTitle": "Đặt {{kcal}} kcal/ngày làm mục tiêu?",
     "applyBody": "Từ hôm nay: {{kcal}} kcal · protein {{p}} g · carb {{c}} g · chất béo {{f}} g. Mục tiêu: {{goal}}.",

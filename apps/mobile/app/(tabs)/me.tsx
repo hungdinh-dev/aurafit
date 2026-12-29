@@ -45,7 +45,7 @@ const ROUTES = {
 
 /** Tôi – Profile mockup: level / XP / Aura, 30-day stats, weekly boss, links. */
 export default function MeScreen() {
-  const { t } = useTranslation(['progress', 'common', 'tools', 'help', 'health', 'plan']);
+  const { t } = useTranslation(['progress', 'common', 'tools', 'help', 'health']);
   const { colors } = useTheme();
   const [language] = useLanguage();
   const canSync = useCanSync();
@@ -79,7 +79,9 @@ export default function MeScreen() {
     valueLoading?: boolean;
     href: Href;
   }[] = [
-    { key: 'plan', title: t('plan:entry'), icon: 'chart.line.uptrend.xyaxis', color: colors.icon.indigo, href: '/plan' as Href },
+    { key: 'calendar', title: t('me.links.calendar'), icon: 'calendar', color: colors.icon.blue, href: '/calendar' as Href },
+    { key: 'notes', title: t('me.links.notes'), icon: 'note.text', color: colors.icon.orange, href: '/notes' as Href },
+    { key: 'handbook', title: t('me.links.handbook'), icon: 'book', color: colors.icon.indigo, href: '/handbook' as Href },
     {
       key: 'friends',
       title: t('me.links.friends'),

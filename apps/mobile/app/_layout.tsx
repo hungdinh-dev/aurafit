@@ -15,10 +15,12 @@ import { BootScreen } from '@/features/pwa/components/BootScreen';
 import { PwaBanners } from '@/features/pwa/components/PwaBanners';
 import { SafeAreaFix } from '@/features/pwa/components/SafeAreaFix';
 import { startPwa } from '@/features/pwa/start';
+import { SessionEndSync } from '@/features/workout/components/SessionEndSync';
 import { useLanguageReady } from '@/i18n';
 import { startAuthListener, useAuth } from '@/lib/auth';
 import { queryClient } from '@/lib/queryClient';
 import { sfx } from '@/lib/sfx';
+import { UsageLog } from '@/lib/UsageLog';
 import { DialogHost, GestureRoot, sheetOptions, useTheme } from '@/ui';
 
 void SplashScreen.preventAutoHideAsync();
@@ -44,6 +46,10 @@ export default function RootLayout() {
             <PwaBanners />
             {/* Web only: keeps this device registered for push, follows tapped notifications, app icon badge. */}
             <PushBridge />
+            {/* A workout the server ended by itself: leaves this device, with a short notice (WRK-26). */}
+            <SessionEndSync />
+            {/* Opened screens and errors, for accounts that agreed (ADM-02). Off in development. */}
+            {__DEV__ ? null : <UsageLog />}
             {/* Web only: draws `dialog.confirm/choose/notify` (native uses system alerts, renders nothing). */}
             <DialogHost />
           </AppTheme>

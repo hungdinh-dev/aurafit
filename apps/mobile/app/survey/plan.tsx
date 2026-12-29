@@ -35,8 +35,8 @@ import { Button, Card, Text, spacing, useTheme, type SFSymbol } from '@/ui';
 type Day = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 const WEEK: readonly Day[] = [1, 2, 3, 4, 5, 6, 7];
 
-const TOOLS: readonly { key: 'photo' | 'program' | 'recovery' | 'tasks' | 'coach'; symbol: SFSymbol }[] = [
-  { key: 'photo', symbol: 'camera.fill' },
+const TOOLS: readonly { key: 'log' | 'program' | 'recovery' | 'tasks' | 'coach'; symbol: SFSymbol }[] = [
+  { key: 'log', symbol: 'fork.knife' },
   { key: 'program', symbol: 'dumbbell.fill' },
   { key: 'recovery', symbol: 'figure.arms.open' },
   { key: 'tasks', symbol: 'checkmark.seal.fill' },
@@ -285,7 +285,7 @@ export default function SurveyPlanScreen() {
             {t('plan.weight.note')}
           </Text>
         ) : null}
-        <Button title={t('plan.details')} variant="tinted" onPress={() => nav.push('/plan?from=survey' as Href)} />
+        <Button title={t('plan.details')} variant="tinted" onPress={() => nav.push('/plan/details?from=survey' as Href)} />
       </Card>
 
       <View style={styles.section}>
@@ -363,7 +363,7 @@ export default function SurveyPlanScreen() {
               </Text>
             </View>
             <Text variant="footnote" color="secondary">
-              {t(`plan.tasks.${task.id}.desc`)}
+              {t(`plan.tasks.${task.id}.desc`, { days: coach.BACKFILL_DAYS })}
             </Text>
             {task.days.length ? (
               <View accessible accessibilityLabel={t('plan.week1.days', { days: task.days.map((d) => t(`training.dayLong.${d as Day}`)).join(', ') })}>
@@ -382,7 +382,7 @@ export default function SurveyPlanScreen() {
         <Text variant="title" accessibilityRole="header">
           {t('plan.tools.title')}
         </Text>
-        <Card padding={0} style={styles.tools}>
+        <Card padding={0} style={{ paddingHorizontal: spacing.lg }}>
           {TOOLS.map((tool, i) => (
             <IconRow
               key={tool.key}
@@ -424,6 +424,5 @@ const styles = StyleSheet.create({
   builtRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md, padding: spacing.lg },
   task: { gap: spacing.sm },
   taskHead: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm },
-  tools: { paddingHorizontal: spacing.lg },
   footer: { paddingHorizontal: spacing.xs },
 });

@@ -1,6 +1,6 @@
 import { HeaderShownContext } from 'expo-router/react-navigation';
 import { useContext } from 'react';
-import { Platform, StyleSheet, View, type ScrollViewProps, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, StyleSheet, View, type ScrollViewInstance, type ScrollViewProps, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { EnterScrollView, EnterView } from './ScreenEnter';
@@ -23,8 +23,8 @@ export type ScreenProps = {
   bottomInset?: number;
   children?: React.ReactNode;
   contentStyle?: StyleProp<ViewStyle>;
-  /** Forwarded to the ScrollView (refreshControl, keyboardShouldPersistTaps…). */
-  scrollProps?: Omit<ScrollViewProps, 'children' | 'contentContainerStyle'>;
+  /** Forwarded to the ScrollView (refreshControl, keyboardShouldPersistTaps, ref…). */
+  scrollProps?: Omit<ScrollViewProps, 'children' | 'contentContainerStyle'> & { ref?: React.Ref<ScrollViewInstance> };
   /**
    * Entrance motion (default true): web staggers each top-level block in, native fades the content in
    * once. Turn off for screens that must appear instantly (e.g. a camera).

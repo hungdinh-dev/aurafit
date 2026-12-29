@@ -27,13 +27,19 @@ Mọi chỉ số sức khoẻ, dù từ nguồn nào, đều đi vào **một d�
 **Cập nhật ngắn hạn có lợi hơn không?** – Có, nhưng với **xu hướng**, không phải từng lần cân:
 - Cân nặng có thể lệch **±1–2 kg chỉ trong một ngày** (nước, muối, thức ăn trong ruột).
 - Nếu chỉnh TDEE theo từng lần cân, mục tiêu kcal sẽ nhảy loạn và người dùng mất niềm tin.
-- Cách đúng: **cân thường xuyên**, app tính **cân nặng xu hướng** (trung bình trượt có trọng số) mỗi ngày, và **chỉ chỉnh mục tiêu mỗi tuần một lần**.
+- Cách đúng: **cân thường xuyên**, app tính **cân nặng xu hướng** (trung bình trượt có trọng số, tính cả những ngày không cân) mỗi ngày, và **chỉ xem lại mục tiêu mỗi tuần một lần**.
 
 **Thiết kế:**
 - App gợi ý: **cân mỗi sáng** sau khi đi vệ sinh, trước khi ăn; tối thiểu **3 lần/tuần**.
 - Nhắc cân theo lịch người dùng chọn (mặc định 7:00 các ngày đã chọn); không nhắc nếu đã có dữ liệu từ cân thông minh qua Apple Health.
 - Biểu đồ hiện cả **điểm cân thật** (chấm mờ) và **đường xu hướng** (đường đậm).
-- **Mỗi Chủ nhật**: nếu đủ ≥ 4 lần cân trong 14 ngày và ≥ 10 ngày có ghi ăn → tính lại TDEE, báo cho người dùng: "TDEE của bạn được chỉnh từ 2.350 → 2.280 kcal vì…".
+- **Tối Chủ nhật**: app so cân nặng với phần ăn thật để ước tính lại mức tiêu hao, rồi **đề nghị**. Người dùng bấm đồng ý thì mục tiêu mới đổi (D-050). Mỗi lần xem lại được lưu, kể cả khi không đề nghị gì.
+  - Điều kiện: đủ 21 ngày kể từ lần cân đầu, ≥ 4 lần cân và ≥ 10 ngày ghi ăn trong 14 ngày.
+  - Đề nghị **giảm** cần chắc hơn: ≥ 12/14 ngày ghi ăn, ăn đạt ≥ 95 % mục tiêu, mục tiêu chưa ở sàn an toàn. Thiếu một điều thì giữ nguyên và nói rõ lý do.
+  - Mỗi lần tối đa 150 kcal. Chênh dưới 75 kcal hoặc còn trong sai số thì không hỏi. Kết quả luôn trong 1,1–2,5 × BMR.
+  - Người dùng giữ nguyên thì 14 ngày sau mới đề nghị lại cùng chiều.
+  - Một lần cân lệch khoảng 3 kg trở lên so với dự đoán thì bỏ qua (gõ nhầm). Cân nặng nhảy rồi ở yên mức mới có thể do đổi cân: app tính thêm một lần theo cách hiểu đó và chỉ đề nghị điều cả hai cách cùng ủng hộ.
+  - Cách tính: bộ lọc Kalman theo từng ngày với ba ẩn số (mô cơ thể, mức tiêu hao, dao động nước), `packages/core/src/health/adaptiveTdee.ts`. Các số trên là quy tắc của AuraFit, thử trên người giả lập biết trước mức tiêu hao (`adaptiveTdee.sim.test.ts`). Cách cũ dùng xu hướng 14 ngày nên đường xu hướng đi sau cân thật, và cắt nhầm 150 kcal mỗi tuần của người đang giảm đúng kế hoạch.
 - Thiếu dữ liệu → **giữ nguyên** mục tiêu và nhắc người dùng cân/ghi ăn đều hơn.
 
 ## 3. Giấc ngủ
@@ -68,6 +74,15 @@ Chỉ để theo dõi và định hướng, **không chẩn đoán**. Công th�
 - **Xét nghiệm** (type `lab_result`, `metadata.test`): cholesterol toàn phần, LDL, HDL, triglycerides, đường huyết đói, HbA1c, acid uric. Lưu một đơn vị chuẩn (mmol/L, %, µmol/L), nhập được mg/dL. Khoảng trên phiếu luôn ưu tiên; nhóm chung theo ATP III (mỡ máu) và ADA (đường huyết).
 - **Tâm trạng** (type `mood`, 1–5 + căng thẳng 1–5) và bài thở chậm 4–6 giây × 6 vòng (quy ước AuraFit, chưa có nguồn).
 - Xuất dữ liệu (`export_my_data`) và xoá tài khoản tự bao gồm hai bảng mới (có `user_id`).
+
+## 7. Check-in sáng (HLT-02, HLT-04; 29/12/2026)
+
+Một bảng khoảng 15 giây cho cân nặng, giấc ngủ, cảm giác (1–5). Bản vẽ: canvas CI1. Mở từ dòng mời ở Hôm nay (4:00 đến 12:00, ẩn được) hoặc việc Check-in sáng ở tab Kế hoạch.
+
+- Số mờ là số gợi ý (lần cân gần nhất, giờ ngủ mọi khi). **Chỉ lưu khi người dùng sửa hoặc đánh dấu**: lưu số chưa ai xác nhận thì cân nặng trông như đứng yên và mức calo bị tính sai.
+- Lưu xong app trả lời một câu theo luật (`checkinReply` trong `packages/core`), kèm "Vì sao nói vậy?". 7 giờ ngủ có nguồn (National Sleep Foundation 2015), các ngưỡng khác là quy tắc riêng. Không phải chẩn đoán.
+- Thấy mệt (1 hoặc 2 trên 5) mà hôm nay còn buổi tập dài hơn 20 phút: đổi được sang **bản 20 phút** (giữ bài chính, bớt hiệp, bớt nghỉ), chỉ cho hôm nay.
+- Cảm giác lưu ở `health_samples`, loại `feeling`. Chưa dùng để chấm điểm.
 
 ## Câu hỏi mở
 

@@ -22,7 +22,7 @@ export function obstacleOf(key: string | null): Obstacle {
 }
 
 export type TaskId =
-  | 'photoDinner'
+  | 'logDinner'
   | 'workoutLight'
   | 'workoutHome'
   | 'workoutGuided'
@@ -66,20 +66,20 @@ export function weekOneTasks(input: {
     days.length > 0
       ? { id, freq: 'sessions', days, count: days.length }
       : { id: 'workoutHome', freq: 'sessions', days: [], count: STARTER_SESSIONS };
-  const photo: WeekOneTask = { id: 'photoDinner', freq: 'today', days: [todayDay], count: null };
+  const dinner: WeekOneTask = { id: 'logDinner', freq: 'today', days: [todayDay], count: null };
 
   switch (obstacle) {
     case 'time':
-      return [photo, sessions('workoutHome'), { id: 'walk', freq: 'daily', days: ALL_DAYS, count: null }];
+      return [dinner, sessions('workoutHome'), { id: 'walk', freq: 'daily', days: ALL_DAYS, count: null }];
     case 'start': {
       // Protein on rest days when there are any, otherwise three spread-out days.
       const rest = ALL_DAYS.filter((d) => !days.includes(d)).slice(0, 3);
       const proteinDays = rest.length >= 3 ? rest : [2, 4, 6];
-      return [photo, sessions('workoutGuided'), { id: 'protein', freq: 'days', days: proteinDays, count: proteinDays.length }];
+      return [dinner, sessions('workoutGuided'), { id: 'protein', freq: 'days', days: proteinDays, count: proteinDays.length }];
     }
     case 'emotional':
       return [
-        photo,
+        dinner,
         input.freeDaysPerWeek > 0
           ? { id: 'freeDay', freq: 'days', days: [6], count: 1 }
           : { id: 'logMeals', freq: 'fiveOfSeven', days: ALL_DAYS, count: 5 },
@@ -87,11 +87,11 @@ export function weekOneTasks(input: {
       ];
     case 'schedule':
       return [
-        photo,
+        dinner,
         { id: 'workoutAnyDays', freq: 'sessions', days: [], count: days.length > 0 ? days.length : STARTER_SESSIONS },
         { id: 'logMealsBusy', freq: 'fiveOfSeven', days: ALL_DAYS, count: 5 },
       ];
     case 'motivation':
-      return [photo, sessions('workoutLight'), { id: 'logMeals', freq: 'fiveOfSeven', days: ALL_DAYS, count: 5 }];
+      return [dinner, sessions('workoutLight'), { id: 'logMeals', freq: 'fiveOfSeven', days: ALL_DAYS, count: 5 }];
   }
 }

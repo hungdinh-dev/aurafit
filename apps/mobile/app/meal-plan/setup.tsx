@@ -206,7 +206,7 @@ function SetupForm({
                   ))}
                 </View>
               </Card>
-              <Button title={t('setup.editTargets')} variant="plain" symbol="slider.horizontal.3" onPress={() => router.push('/plan')} />
+              <Button title={t('setup.editTargets')} variant="plain" symbol="slider.horizontal.3" onPress={() => router.push('/plan/details')} />
               <Note text={t('setup.goalNote')} />
             </>
           ) : (

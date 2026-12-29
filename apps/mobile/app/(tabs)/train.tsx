@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { CAPTURE_BUTTON_CLEARANCE } from '@/features/capture/CaptureButton';
+import { ReadinessUnknownLine } from '@/features/coach/components/ReadinessUnknownLine';
 import { useTodayReadiness } from '@/features/coach/useTodayReadiness';
 import { MoveSection } from '@/features/energy/components/MoveSection';
 import { useMoveTarget } from '@/features/energy/useMoveTarget';
@@ -34,6 +35,7 @@ import { SwapTodaySheet } from '@/features/workout/train/components/SwapTodayShe
 import { NoticeBell, TrainNoticeSheet } from '@/features/workout/train/components/TrainNotices';
 import { TodayCard } from '@/features/workout/train/components/TodayCard';
 import { useTrainFormat } from '@/features/workout/train/format';
+import { useShortToday } from '@/features/workout/train/useShortToday';
 import { useStartWorkout } from '@/features/workout/useWorkoutActions';
 import { useLanguage } from '@/i18n';
 import {
@@ -140,9 +142,7 @@ export default function TrainScreen() {
     }
   }, [lighterToday, setLighter]);
   const isRestDay = !!program.data && !planned;
-  // With a program, today's planned session decides; without one the survey's training days do.
-  // Today: today's planned session decides; another day uses the same rules as the Today tab.
-  const move = useMoveTarget(moveDay, moveIsToday ? { trainingDay: program.data ? !!planned : null } : {});
+  const move = useMoveTarget(moveDay);
   const target = planned ?? plan.pick?.next ?? null;
   const exercises = useMemo(
     () => (target ? adaptSession(target.exercises, profile.equipment) : { exercises: sample.exercises, replaced: sample.replaced }),
@@ -152,6 +152,8 @@ export default function TrainScreen() {
   // Shared with Today and the readiness explanation (screen 66) so all three show the same number.
   const readinessToday = useTodayReadiness(today, exercises.exercises);
   const readiness = readinessToday.result;
+  // "Bản 20 phút" (HLT-02): readiness above still looks at the whole session.
+  const short = useShortToday(today, exercises.exercises, { open: !!planned && canSwapToday, running: !!active });
 
   // First load only (isLoading is false for disabled queries – the signed-out preview keeps the
   // sample session). Today's card needs the program, this week's sessions and the gym profile.
@@ -179,7 +181,8 @@ export default function TrainScreen() {
   const startSession = () =>
     void starter.start({
       title: target ? displaySessionName(target.name) : t('session.quickTitle'),
-      exercises: exercises.exercises,
+      exercises: short.exercises,
+      short: short.on,
       profile,
       plannedSessionId: target?.id ?? null,
       programId: program_?.id ?? null,
@@ -235,8 +238,9 @@ export default function TrainScreen() {
           title={isRestDay || !program_ ? title : null}
           startTime={planned?.startTime ?? null}
           kindLabel={t(`equipmentKind.${kind}`)}
-          exercises={exercises.exercises}
-          replacedCount={exercises.replaced.length}
+          exercises={short.exercises}
+          short={short.choice}
+          replacedCount={exercises.replaced.filter((r) => short.exercises.some((e) => e.exerciseSlug === r.to)).length}
           isRestDay={isRestDay}
           showSession={!(isRestDay && !target)}
           recommendation={readiness.score !== null ? readiness.recommendation : null}
@@ -286,7 +290,12 @@ export default function TrainScreen() {
           calendar={calendar}
           today={today}
           meta={weekMeta}
-          below={<RecoveryLine />}
+          below={
+            <View>
+              <RecoveryLine />
+              {!readinessToday.isLoading && readiness.score === null ? <ReadinessUnknownLine /> : null}
+            </View>
+          }
           renderToday={renderToday}
           selected={selectedDay}
           onSelect={setSelectedDay}

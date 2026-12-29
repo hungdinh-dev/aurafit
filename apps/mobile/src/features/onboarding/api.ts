@@ -4,6 +4,7 @@ import type { ResolvedQuestion } from '@/features/appConfig/survey';
 import { localToday } from '@/features/coach/lib/clock';
 import { isRecord, toJsonValue } from '@/features/coach/lib/json';
 import { useCompleteOnboarding } from '@/features/profile/api';
+import { saveTargets } from '@/features/profile/saveTargets';
 import { useLanguage } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { deviceTimeZone } from '@/lib/locale';
@@ -89,14 +90,13 @@ export function useFinishSurvey() {
         if (wErr) throw wErr;
 
         const { explanation, ...targets } = p.targets;
-        const { error: tErr } = await supabase.from('nutrition_targets').insert({
+        await saveTargets({
           user_id: user.id,
           reason: 'manual',
           effective_from: p.goal.effective_from,
           ...targets,
           explanation: toJsonValue(explanation),
         });
-        if (tErr) throw tErr;
 
         const { error: cErr } = await supabase.from('coach_settings').update(p.coach).eq('user_id', user.id);
         if (cErr) {

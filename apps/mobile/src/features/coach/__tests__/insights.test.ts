@@ -1,5 +1,6 @@
+import type { coach } from '@aurafit/core';
+
 import {
-  FULL_DAY_MEALS,
   asAuraTier,
   asMood,
   asStrictness,
@@ -9,7 +10,6 @@ import {
   resolveFreeDayFor,
   sleepTargetFor,
   trainingFor,
-  weighInDueOn,
 } from '../insights';
 
 describe('pickCoachLine', () => {
@@ -41,83 +41,52 @@ describe('coercions', () => {
 });
 
 describe('provisionalScore', () => {
-  const base = {
-    strictness: 'standard' as const,
-    isFreeDay: false,
-    nutrition: {
-      mealsLogged: 3,
-      kcalIn: 2100,
-      kcalTarget: 2150,
-      kcalFloor: 1500,
-      proteinG: 140,
-      proteinTargetG: 140,
-      sugarG: 20,
-      sugarLimitG: 50,
-    },
+  const FACTS: coach.DayFacts = {
+    mealsLogged: 2,
+    kcalIn: 2100,
+    proteinG: 140,
+    sugarG: 20,
+    target: { kcal: 2150, proteinG: 140, sugarG: 50 },
+    kcalFloor: 1500,
     sleepMin: 480,
     sleepTargetMin: 420,
     waterMl: 2600,
     waterTargetMl: 2600,
+    workouts: { scheduled: 0, completed: 0 },
     tasks: { scheduled: 0, completed: 0 },
+    weighInDue: false,
+    weighed: false,
   };
+  const score = (facts: Partial<coach.DayFacts> = {}, freeDay: coach.FreeDayKind = 'none') =>
+    provisionalScore({ strictness: 'standard', freeDay, facts: { ...FACTS, ...facts } });
 
-  it('scores a perfect day at 100 with nothing left to excellent', () => {
-    const r = provisionalScore(base);
-    expect(r.total).toBe(100);
-    expect(r.result).toBe('excellent');
-    expect(r.toExcellent).toBe(0);
+  it('scores a perfect day at 100', () => {
+    expect(score()).toMatchObject({ total: 100, result: 'excellent' });
   });
 
-  it('reports the gap to an excellent day', () => {
-    const r = provisionalScore({ ...base, waterMl: 0, sleepMin: null });
-    expect(r.total).toBeLessThan(95);
-    expect(r.toExcellent).toBe(95 - r.total);
+  it('has no number before the first meal or without a target', () => {
+    const none = { total: null, result: 'incomplete' };
+    expect(score({ mealsLogged: 0, kcalIn: 0, proteinG: 0, sugarG: 0 })).toMatchObject(none);
+    expect(score({ target: null })).toMatchObject(none);
   });
 
-  it('handles missing targets without crashing', () => {
-    const r = provisionalScore({ ...base, nutrition: null, waterTargetMl: null });
-    expect(r.total).toBeGreaterThanOrEqual(0);
-  });
-});
-
-describe('provisionalScore – server parity', () => {
-  const base = {
-    strictness: 'standard' as const,
-    isFreeDay: false,
-    nutrition: {
-      mealsLogged: FULL_DAY_MEALS,
-      kcalIn: 2100,
-      kcalTarget: 2150,
-      kcalFloor: 1500,
-      proteinG: 140,
-      proteinTargetG: 140,
-      sugarG: 20,
-      sugarLimitG: 50,
-    },
-    sleepMin: 480,
-    sleepTargetMin: 420,
-    waterMl: 2600,
-    waterTargetMl: 2600,
-    tasks: { scheduled: 1, completed: 1 },
-  };
-
-  it('counts a full day from 2 meals like close-day', () => {
-    expect(FULL_DAY_MEALS).toBe(2);
-    expect(provisionalScore(base).score.criteria.loggedFullDay).toBe(true);
+  it('leaves out what was not logged instead of counting it as zero, but does not call the day excellent', () => {
+    const r = score({ sleepMin: null, waterMl: 0, weighInDue: true });
+    expect(r).toMatchObject({ total: 100, result: 'pass' });
+    expect(r.score.missing).toEqual(['sleep', 'water', 'weight']);
   });
 
   it('exposes the exact core input and result', () => {
-    const r = provisionalScore({ ...base, workout: { scheduled: 1, completed: 0 }, weight: { weighInDue: true, weighed: false } });
+    const r = score({ workouts: { scheduled: 1, completed: 0 }, weighInDue: true, weighed: true });
     expect(r.input.workout).toEqual({ scheduledSessions: 1, completedSessions: 0 });
-    expect(r.input.weight).toEqual({ weighInDue: true, weighed: false });
+    expect(r.input.weight).toEqual({ weighInDue: true, weighed: true });
     expect(r.score.pillars.training).toBe(0);
-    expect(r.score.pillars.weight).toBe(0);
     expect(r.total).toBe(r.score.total);
   });
 
   it('applies the resolved free day, including the over-allowance penalty', () => {
-    expect(provisionalScore({ ...base, freeDay: 'excess' }).score.penaltyPts).toBe(5);
-    expect(provisionalScore({ ...base, isFreeDay: true }).input.freeDay).toBe('quota');
+    expect(score({}, 'excess').score.penaltyPts).toBe(5);
+    expect(score({ kcalIn: 3200, sugarG: 90 }, 'quota').total).toBe(100);
   });
 });
 
@@ -148,18 +117,6 @@ describe('resolveFreeDayFor', () => {
       kind: 'none',
       quotaUsed: 0,
     });
-  });
-});
-
-describe('weighInDueOn', () => {
-  it('is due when the two previous days have summaries without a weight', () => {
-    const rows = [
-      { local_date: '2026-12-08', weight_kg: null },
-      { local_date: '2026-12-09', weight_kg: null },
-    ];
-    expect(weighInDueOn('2026-12-10', rows)).toBe(true);
-    expect(weighInDueOn('2026-12-10', [rows[0]!, { local_date: '2026-12-09', weight_kg: 70 }])).toBe(false);
-    expect(weighInDueOn('2026-12-10', [rows[1]!])).toBe(false);
   });
 });
 

@@ -211,3 +211,4 @@ Còn thiếu trước khi duyệt xong: bản sáng, trạng thái đang tải (
 | 2026-12-12 | 1 BRD | PO hỏi TDEE / thâm hụt / vận động ⇒ nghiên cứu, sửa BR-1 (bỏ cộng trùng vận động), thêm BR-1a, BR-1b, BR-5a; bỏ đề xuất đổi schema | Claude Code |
 | 2026-12-12 | 5 Đang code → 6 Review | Code Hôm nay v2, Thống kê, ghi bù đúng ngày (subagent + tích hợp); chạy thử web | Claude Code |
 | 2026-12-12 | 8 Đã phát hành | Commit, đẩy lên `main` + `dev`, Cloudflare Pages tự build bản web | Claude Code |
+| 2026-12-29 | 5 Đang code | Giai đoạn 0 "Số đúng": phần chưa ghi không tính là 0, ngày không ghi ăn là "Chưa đủ dữ liệu", thẻ "Ghi bù" cho 7 ngày gần nhất (ẩn được), thẻ hỏi nhẹ khi hai ngày liền ghi khá ít. Chưa phát hành. Bản vẽ Hôm nay mới (H7) chờ PO duyệt | Claude Code |

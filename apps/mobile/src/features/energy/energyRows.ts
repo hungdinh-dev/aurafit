@@ -5,7 +5,7 @@
  * groups rows by day, picks the target in force and chooses which days feed the "usual day".
  * No React, no I/O – tested in `__tests__/energyRows.test.ts`.
  */
-import { health, nutrition, time } from '@aurafit/core';
+import { health, nutrition, time, type workout } from '@aurafit/core';
 
 type LocalDate = time.LocalDate;
 
@@ -75,9 +75,6 @@ export type GymSessionRow = {
   startedAt: string;
   endedAt: string | null;
 };
-
-/** Training schedule from the survey (`survey_responses.answers.training`). */
-export type SurveyTraining = { kinds: string[]; days: number[] };
 
 /** Active program (`programs`, status active). */
 export type PlannedProgram = { daysPerWeek: number; sessionMinutes: number | null };
@@ -298,19 +295,6 @@ export function dayActivity(input: { sessions: readonly EnergySession[]; deviceA
 // ---------------------------------------------------------------------------------------------
 // Planned week (usual-day fallback before 14 days of manual logs)
 
-/** `survey_responses.answers` → its training answer, or null. */
-export function parseSurveyTraining(answers: unknown): SurveyTraining | null {
-  if (typeof answers !== 'object' || answers === null || Array.isArray(answers)) return null;
-  const t = (answers as Record<string, unknown>)['training'];
-  if (typeof t !== 'object' || t === null || Array.isArray(t)) return null;
-  const rec = t as Record<string, unknown>;
-  const kinds = Array.isArray(rec['kinds']) ? rec['kinds'].filter((k): k is string => typeof k === 'string') : [];
-  const days = Array.isArray(rec['days'])
-    ? [...new Set(rec['days'].filter((d): d is number => Number.isInteger(d) && d >= 1 && d <= 7))]
-    : [];
-  return { kinds, days };
-}
-
 /**
  * The planned training week (BR-5 manual fallback): the active program's sessions (light weights,
  * `session_minutes` or 60 min), else the survey's training days at 60 min each – weights when
@@ -319,7 +303,7 @@ export function parseSurveyTraining(answers: unknown): SurveyTraining | null {
  */
 export function plannedWeekSessions(input: {
   program: PlannedProgram | null;
-  survey: SurveyTraining | null;
+  survey: workout.SurveyTraining | null;
   body: EnergyBody;
 }): health.SessionEnergyInput[] {
   const { bmrKcal, weightKg } = input.body;

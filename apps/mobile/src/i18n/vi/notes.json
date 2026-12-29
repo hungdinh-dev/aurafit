@@ -1,0 +1,117 @@
+{
+  "title": "Ghi chú",
+  "calendar": "Lịch",
+  "all": "Tất cả",
+  "allA11y": "Tất cả ghi chú",
+  "card": {
+    "left_other": "Còn {{count}} việc",
+    "later_other": "{{count}} việc sắp tới",
+    "allDone": "Xong hết rồi"
+  },
+  "input": {
+    "label": "Thêm ghi chú",
+    "hint": "Thêm ghi chú, ví dụ: 8h mai đi chợ",
+    "hintShort": "Ví dụ: 8h mai đi chợ",
+    "hintNext": "Đã thêm, gõ tiếp nhé",
+    "add": "Thêm",
+    "added": "Đã thêm: {{title}}",
+    "dropDate": "Bỏ ngày",
+    "dropTime": "Bỏ giờ",
+    "setDate": "Hẹn ngày giờ",
+    "setTime": "Thêm giờ, nhắc",
+    "setReminder": "Nhắc đúng giờ",
+    "back": "Chưa lưu được. Kiểm tra mạng rồi thêm lại nhé.",
+    "unsaved": "Chưa lưu được: {{title}}",
+    "unsavedMany_other": "Chưa lưu được {{count}} ghi chú",
+    "pasted_other": "Đã thêm {{count}} ghi chú",
+    "pastedFirst_other": "Đã thêm {{count}} dòng đầu. Phần còn lại bạn dán tiếp nhé.",
+    "see": "Xem"
+  },
+  "push": {
+    "hint": "Bật thông báo để app nhắc đúng giờ",
+    "dismiss": "Ẩn gợi ý bật thông báo"
+  },
+  "day": {
+    "yesterday": "hôm qua",
+    "today": "hôm nay",
+    "tomorrow": "ngày mai"
+  },
+  "when": "{{time}}, {{day}}",
+  "row": {
+    "tick": "Đánh dấu xong: {{title}}",
+    "untick": "Bỏ đánh dấu: {{title}}",
+    "edit": "Sửa: {{title}}",
+    "late": "quá hạn",
+    "delete": "Xoá: {{title}}"
+  },
+  "sheet": {
+    "edit": "Sửa ghi chú",
+    "new": "Ghi chú mới",
+    "text": "Nội dung ghi chú",
+    "textHint": "Việc gì?",
+    "date": "Ngày",
+    "days": {
+      "none": "Không hẹn",
+      "today": "Hôm nay",
+      "tomorrow": "Ngày mai",
+      "pick": "Chọn ngày"
+    },
+    "time": "Giờ",
+    "noTime": "Không có giờ",
+    "hasTime": "Có giờ",
+    "pickTime": "Chọn giờ",
+    "remind": "Nhắc",
+    "noReminder": "Không nhắc",
+    "timed": {
+      "0": "Đúng giờ",
+      "10": "Trước 10 phút",
+      "30": "Trước 30 phút",
+      "60": "Trước 1 giờ",
+      "1440": "Trước 1 ngày"
+    },
+    "allDay": {
+      "0": "Sáng hôm đó, 8:00",
+      "1440": "Sáng hôm trước, 8:00"
+    },
+    "say": {
+      "none": "App không nhắc. Ghi chú vẫn nằm ở Hôm nay và trong Lịch.",
+      "at": "App nhắc lúc {{time}}, {{day}}.",
+      "dayBefore": "App nhắc trước một ngày, lúc {{time}}.",
+      "moved": "Đã qua giờ nhắc trước, app nhắc lúc {{time}}, {{day}}.",
+      "was": "Giờ nhắc ({{time}}, {{day}}) đã qua.",
+      "passed": "Giờ nhắc đã qua, app sẽ không nhắc.",
+      "done": "Ghi chú đã xong nên app không nhắc."
+    }
+  },
+  "change": {
+    "deleted": "Đã xoá ghi chú",
+    "saveFailed": "Chưa lưu được ghi chú",
+    "deleteFailed": "Chưa xoá được ghi chú",
+    "retry": "“{{title}}”. Kiểm tra mạng rồi thử lại nhé.",
+    "retryMany": "Kiểm tra mạng rồi thử lại nhé.",
+    "later": "Để sau"
+  },
+  "page": {
+    "groups": {
+      "overdue": "Quá hạn",
+      "today": "Hôm nay",
+      "upcoming": "Sắp tới",
+      "someday": "Không hẹn ngày"
+    },
+    "done": "Đã xong",
+    "doneLast_other": "Đang hiện {{count}} việc xong gần nhất.",
+    "hint": "Vuốt một dòng sang trái để xoá. Dán nhiều dòng thì mỗi dòng thành một ghi chú.",
+    "emptyTitle": "Chưa có ghi chú nào",
+    "emptyBody": "Ghi việc cần nhớ, thứ cần mua, chỗ cần đi. Có giờ thì gõ luôn giờ, app tự đặt lịch và nhắc.",
+    "examples": {
+      "one": "8h sáng mai đi chợ",
+      "two": "Mua sữa chua, chuối",
+      "three": "Thứ 7 gửi xe bảo dưỡng"
+    },
+    "errorTitle": "Chưa tải được ghi chú",
+    "errorBody": "Kiểm tra mạng rồi thử lại. Ghi chú của bạn vẫn còn.",
+    "stale": "Chưa cập nhật được, đây là bản đã tải trước đó.",
+    "missing": "Ghi chú sắp có, bạn quay lại sau nhé.",
+    "guest": "Đăng nhập để lưu ghi chú."
+  }
+}

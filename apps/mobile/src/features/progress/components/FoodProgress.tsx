@@ -47,7 +47,8 @@ export function FoodProgress() {
   const color = metric === 'kcal' ? colors.tint : colors.data[metric];
   const daily = range === 'thisWeek' || range === 'day';
   const note = [
-    bars.target === null ? null : t(`tab.food.target.${metric}`, { value: num(bars.target) }),
+    // Water: the target of a rest day; what a training day adds is said next to it.
+    bars.target === null ? null : t(`tab.food.target.${metric}`, { value: num(bars.target), extra: num(health.TRAINING_DAY_EXTRA_ML) }),
     daily ? t('tab.food.logged', { count: bars.logged, total: bars.total }) : null,
   ]
     .filter(Boolean)
@@ -75,7 +76,10 @@ export function FoodProgress() {
           </>
         ) : (
           <>
-            <BigNumber value={avg === null ? '–' : num(avg)} unit={avg === null ? t('empty') : t(`tab.food.unit.${metric}`)} />
+            <BigNumber
+              value={avg === null ? '–' : num(avg)}
+              unit={avg !== null ? t(`tab.food.unit.${metric}`) : bars.logged > 0 ? t('tab.food.onlyToday') : t('empty')}
+            />
             {note ? (
               <Text variant="subheadline" color="secondary">
                 {note}
@@ -85,7 +89,7 @@ export function FoodProgress() {
         )}
       </View>
 
-      {bars.isLoading || avg !== null ? (
+      {bars.isLoading || bars.logged > 0 ? (
         <ValueBars
           chart={bars.chart}
           height={HEIGHT}
@@ -102,13 +106,13 @@ export function FoodProgress() {
       ) : null}
       {daily ? (
         <Text variant="footnote" color="secondary">
-          {t('tab.closedNote')}
+          {t(metric === 'water' ? 'tab.closedNote' : 'tab.food.todayNote')}
         </Text>
       ) : null}
 
       <GroupedList plain>
         <ListRow title={t('stats.open')} subtitle={t('stats.openHint')} onPress={() => router.push('/progress/stats' as Href)} />
-        <ListRow title={t('tab.food.plan')} subtitle={plan} onPress={() => router.push('/plan' as Href)} />
+        <ListRow title={t('tab.food.plan')} subtitle={plan} onPress={() => router.navigate('/plan' as Href)} />
       </GroupedList>
     </View>
   );

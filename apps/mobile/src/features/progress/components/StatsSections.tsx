@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { useFormat } from '@/features/coach/lib/format';
 import { useActivityBonusSetting } from '@/features/energy/useActivityBonusSetting';
-import { useDayEnergy, useEnergyRange, type DayEnergyRow } from '@/features/energy/useDayEnergy';
+import { useDayEnergy, useEnergyRange } from '@/features/energy/useDayEnergy';
 import { useWeighIns } from '@/features/health/api';
 import { MEAL_SLOTS } from '@/features/nutrition/analysis';
 import { useCurrentTargets, useMealsForDay, type NutritionTargetRow } from '@/features/nutrition/api';
@@ -12,9 +12,11 @@ import { DeficitBars, LIVE_OPACITY, type DeficitBar } from '@/features/today/com
 import { Legend } from '@/features/today/components/DeficitCard';
 import { signedNumber } from '@/features/today/format';
 import { figuresOf, targetsOn } from '@/features/today/summary';
+import { ErrorCard } from '@/features/workout/components/common';
 import { Card, FadeIn, GrowIn, RollingNumber, Skeleton, SkeletonGroup, SkeletonText, Text, spacing, staggerDelay, useTheme } from '@/ui';
 
-import { useMacroTotals } from '../api';
+import { useIntakeSeries } from '../api';
+import { macroTotals, withIntake } from '../intake';
 import { dataRange, type StatsPeriod } from '../period';
 import { macroSplit, percentages, summarizeRange, summarizeYear, weightTrendDeficit, yearBuckets } from '../stats';
 import { IntakeBars, type IntakeBar } from './IntakeBars';
@@ -170,7 +172,7 @@ function MacroCard({
 
 /**
  * Thống kê – Ngày (PRG-06): eaten / deficit / bonus / left tiles, kcal by meal, intake vs
- * expenditure for that day (one `useDayEnergy`), macro split.
+ * expenditure for that day (one `useDayEnergy`), macro split. What was eaten is `useIntakeSeries`.
  */
 export function DayStats({ day, today }: { day: LocalDate; today: LocalDate }) {
   const { t } = useTranslation(['progress', 'nutrition']);
@@ -178,12 +180,13 @@ export function DayStats({ day, today }: { day: LocalDate; today: LocalDate }) {
   const f = useFormat();
   const num = (v: number) => f.num(v);
   const energy = useDayEnergy(day);
+  const food = useIntakeSeries(day, day);
   const meals = useMealsForDay(day);
   const targets = useCurrentTargets();
   const bonusSetting = useActivityBonusSetting();
-  const row = energy.row;
+  const row = energy.row ? withIntake(energy.row, food.data?.[0]) : null;
   const live = day === today;
-  const loading = energy.isLoading || meals.isLoading;
+  const loading = energy.isLoading || food.isLoading || meals.isLoading;
 
   const items = (meals.data ?? []).flatMap((m) => m.meal_items.map((i) => ({ slot: m.meal_slot, item: i })));
   const bySlot = MEAL_SLOTS.map((slot) => ({
@@ -191,19 +194,9 @@ export function DayStats({ day, today }: { day: LocalDate; today: LocalDate }) {
     kcal: Math.round(items.filter((x) => x.slot === slot).reduce((s, x) => s + Number(x.item.kcal ?? 0), 0)),
   }));
   const slotsLogged = new Set((meals.data ?? []).map((m) => m.meal_slot)).size;
-  const eaten = items.length
-    ? items.reduce(
-        (s, { item }) => ({
-          carb_g: s.carb_g + Number(item.carb_g ?? 0),
-          protein_g: s.protein_g + Number(item.protein_g ?? 0),
-          fat_g: s.fat_g + Number(item.fat_g ?? 0),
-        }),
-        { carb_g: 0, protein_g: 0, fat_g: 0 },
-      )
-    : null;
 
   const fig = row ? figuresOf(row) : null;
-  const intake = row?.intakeKcal ?? 0;
+  const intake = Math.round(row?.intakeKcal ?? 0);
   const target = fig?.targetKcal ?? null;
   const deficit = fig?.deficitKcal ?? null;
   const plan = fig?.planDeficitKcal ?? null;
@@ -219,6 +212,7 @@ export function DayStats({ day, today }: { day: LocalDate; today: LocalDate }) {
       ? t('stats.tiles.bonusSubBurn', { active: num(row.activeKcal), usual: num(row.usual.usualKcal) })
       : t('stats.tiles.bonusSubUsual', { active: num(row.activeKcal) });
 
+  if (food.isError && !food.data) return <ErrorCard message={t('error')} onRetry={() => void food.refetch()} />;
   return (
     <>
       {loading ? (
@@ -351,7 +345,7 @@ export function DayStats({ day, today }: { day: LocalDate; today: LocalDate }) {
       </Card>
 
       <ExplainCard />
-      <MacroCard eaten={eaten} target={targetsOn(targets.data?.history ?? [], day)} loading={loading || targets.isLoading} />
+      <MacroCard eaten={macroTotals(food.data ?? [])} target={targetsOn(targets.data?.history ?? [], day)} loading={loading || targets.isLoading} />
     </>
   );
 }
@@ -363,7 +357,7 @@ export function DayStats({ day, today }: { day: LocalDate; today: LocalDate }) {
 /**
  * Thống kê – Tuần / Tháng / Năm / custom (PRG-06): 4 summary tiles (AC-4: unlogged days stay out
  * of the means), intake vs target, deficit bars + deficit by log vs by weight trend (BR-5a), macro
- * split. One `useEnergyRange` for the whole period.
+ * split. One `useEnergyRange` and one `useIntakeSeries` for the whole period.
  */
 export function RangeStats({
   period,
@@ -383,17 +377,20 @@ export function RangeStats({
   const num = (v: number) => f.num(v);
   const range = dataRange(period, today);
   const energy = useEnergyRange({ from: period.from, to: range.to });
-  const macros = useMacroTotals(range.from, range.to);
+  const food = useIntakeSeries(range.from, range.to);
   const targets = useCurrentTargets();
   const weighIns = useWeighIns(Math.max(1, time.diffDays(range.from, today)) + TREND_LEAD_DAYS);
 
   const year = period.mode === 'year';
-  const days = energy.days.map(figuresOf);
-  const byDay = new Map<LocalDate, DayEnergyRow>(energy.days.map((r) => [r.day, r]));
+  const loading = energy.isLoading || food.isLoading;
+  const foodByDay = new Map((food.data ?? []).map((r) => [r.start, r]));
+  const rows = energy.days.map((r) => withIntake(r, foodByDay.get(r.day)));
+  const days = rows.map(figuresOf);
+  const byDay = new Map(rows.map((r) => [r.day, r]));
   const summary = summarizeRange(days, today, minDay);
   const buckets = year ? yearBuckets(Number(period.from.slice(0, 4)), days, today, minDay) : [];
   const yearSum = year ? summarizeYear(buckets) : null;
-  const plans = energy.days.flatMap((r) => (r.energy ? [r.energy.planDeficitKcal] : []));
+  const plans = rows.flatMap((r) => (r.energy ? [r.energy.planDeficitKcal] : []));
   const plan = mean(plans);
   const trend = weighIns.data ? weightTrendDeficit(weighIns.data, range.from, range.to) : null;
 
@@ -420,7 +417,7 @@ export function RangeStats({
         return {
           key: d,
           label: label(d, i),
-          value: r?.logged ? r.intakeKcal : null,
+          value: r?.logged ? Math.round(r.intakeKcal) : null,
           target: r ? figuresOf(r).targetKcal : null,
           live: d === today,
           future: hidden(d),
@@ -456,13 +453,13 @@ export function RangeStats({
   const targetLine = year
     ? mean(buckets.flatMap((b) => (b.avgTargetKcal !== null && b.status === 'data' ? [b.avgTargetKcal] : [])))
     : mean(days.flatMap((d) => (d.targetKcal !== null && !hidden(d.day) ? [d.targetKcal] : [])));
-  const avgIntake = year ? mean(buckets.flatMap((b) => (b.status === 'data' && b.avgIntakeKcal !== null ? [b.avgIntakeKcal] : []))) : summary.avgIntakeKcal;
-  const avgDeficit = year ? mean(buckets.flatMap((b) => (b.status === 'data' && b.avgDeficitKcal !== null ? [b.avgDeficitKcal] : []))) : summary.avgDeficitKcal;
+  const { avgIntakeKcal: avgIntake, avgDeficitKcal: avgDeficit } = summary;
   const none = t('stats.tiles.none');
 
+  if (food.isError && !food.data) return <ErrorCard message={t('error')} onRetry={() => void food.refetch()} />;
   return (
     <>
-      {energy.isLoading ? (
+      {loading ? (
         <TilesSkeleton />
       ) : (
         <View style={styles.tiles}>
@@ -492,7 +489,7 @@ export function RangeStats({
       )}
 
       <Card style={styles.card}>
-        {energy.isLoading ? (
+        {loading ? (
           <ChartSkeleton height={PLOT} />
         ) : (
           <>
@@ -518,7 +515,7 @@ export function RangeStats({
       </Card>
 
       <Card style={styles.card}>
-        {energy.isLoading ? (
+        {loading ? (
           <ChartSkeleton height={DEFICIT_PLOT} />
         ) : (
           <>
@@ -590,9 +587,9 @@ export function RangeStats({
 
       <ExplainCard />
       <MacroCard
-        eaten={macros.data && macros.data.days > 0 ? macros.data : null}
+        eaten={macroTotals(food.data ?? [])}
         target={targetsOn(targets.data?.history ?? [], range.to)}
-        loading={macros.isLoading || targets.isLoading}
+        loading={food.isLoading || targets.isLoading}
       />
     </>
   );

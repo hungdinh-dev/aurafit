@@ -5,12 +5,16 @@ import { StyleSheet, View } from 'react-native';
 
 import { useDailyScore } from '@/features/coach/api';
 import { BackHeader } from '@/features/coach/components/BackHeader';
-import { InfoRow, PillarRow, StatusPill } from '@/features/coach/components/ScoreParts';
+import { InfoRow, PillarRow, StatusPill, useNoScoreText, usePartList } from '@/features/coach/components/ScoreParts';
 import { localToday } from '@/features/coach/lib/clock';
 import { useFormat } from '@/features/coach/lib/format';
 import {
   buildScoreRows,
+  excellentStatus,
+  missingParts,
+  noScoreReason,
   scoreHeadline,
+  shownCoverage,
   viewFromClosedRow,
   viewFromProvisional,
   type ScoreRow,
@@ -21,6 +25,7 @@ import { useAddWater } from '@/features/health/api';
 import { useAuth } from '@/lib/auth';
 import { deviceTimeZone } from '@/lib/locale';
 import {
+  Button,
   Card,
   FadeIn,
   GroupedList,
@@ -35,22 +40,32 @@ import {
   radii,
   spacing,
   useTheme,
+  type SFSymbol,
 } from '@/ui';
 
 const WATER_GLASS_ML = health.GLASS_PRESETS_ML[0];
 const PILLARS = Object.keys(coach.PILLAR_MAX);
 const PILLAR_TITLE_WIDTHS = ['52%', '38%', '46%', '30%', '42%', '34%'] as const;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const RESULT_ICON: Record<coach.DayResult, SFSymbol> = {
+  excellent: 'star.fill',
+  pass: 'checkmark.circle.fill',
+  fail: 'exclamationmark.circle',
+  incomplete: 'minus.circle',
+};
 
 /**
  * Điểm hôm nay – cách tính (screen 66, COA-01): points per pillar with sub-criteria, what is still
  * reachable today, strictness / free day / shield effects. `?date=YYYY-MM-DD` shows a closed day.
+ * A day without food has no score: the hero says why, and how long it can still be logged.
  */
 export default function ScoreScreen() {
   const { t } = useTranslation(['coach', 'today']);
   const router = useRouter();
   const { colors } = useTheme();
   const f = useFormat();
+  const noScoreText = useNoScoreText();
+  const partList = usePartList();
   const { user } = useAuth();
   const params = useLocalSearchParams<{ date?: string }>();
 
@@ -76,7 +91,11 @@ export default function ScoreScreen() {
 
   const title = isToday ? t('coach:scoreInfo.title') : t('coach:scoreInfo.titleDay', { date: f.dayMonth(day) });
   // First load: the closed row, or the inputs of the estimate when there is none (else it shows 0s).
-  const loading = closed.isLoading || (!closed.data && canEstimate && live.isLoading);
+  // A closed day without a score also needs its meals, which may have been logged since.
+  const loading =
+    closed.isLoading ||
+    (!closed.data && canEstimate && live.isLoading) ||
+    (view?.status === 'closed' && view.total === null && live.nutrition.isLoading);
 
   if (loading) {
     return (
@@ -136,16 +155,31 @@ export default function ScoreScreen() {
     );
   }
 
-  const rows = buildScoreRows(view);
+  const why = noScoreReason(view, today, live.facts);
+  const rows = buildScoreRows(view, why);
   const head = scoreHeadline(view, rows);
   const rules = coach.rulesFor(view.strictness);
   const provisional = view.status === 'provisional';
+  const { total } = view;
+  const coverage = shownCoverage(view);
+  const missing = missingParts(view);
+  const lateDeadline = coach.lateLogDeadline(view.localDate);
   const closeIso = time.closeDayInstant(view.localDate, tz).toISOString();
 
   const resultLabel =
     view.result === 'fail'
       ? t('coach:scoreInfo.result.fail', { pass: head.passThreshold })
       : t(`coach:scoreInfo.result.${view.result}`);
+  const star = excellentStatus(view);
+  const starLine =
+    star === null
+      ? null
+      : star.kind === 'reached'
+        ? t('coach:scoreInfo.excellentReached', { threshold: head.excellentThreshold })
+        : star.kind === 'points_left'
+          ? t('coach:scoreInfo.toExcellent', { count: star.points, threshold: head.excellentThreshold })
+          : // An earlier day can no longer get its sleep or weight from here.
+            t(isToday ? 'coach:scoreInfo.excellentLogFirst' : 'coach:scoreInfo.excellentNotLogged', { parts: partList(star.parts) });
   const statusLine = provisional
     ? t(isToday ? 'coach:scoreInfo.closesTomorrow' : 'coach:scoreInfo.closesToday', { time: f.clock(closeIso) })
     : view.closedAt
@@ -154,6 +188,9 @@ export default function ScoreScreen() {
           date: f.dayMonth(time.localDate(new Date(view.closedAt), tz)),
         })
       : null;
+
+  // The health log writes to today, so it cannot fill in a day before it.
+  const rowsShown = isToday ? rows : rows.map((r) => (r.action === 'log_sleep' || r.action === 'log_weight' ? { ...r, action: null } : r));
 
   const onAction = (row: ScoreRow) => {
     switch (row.action) {
@@ -205,7 +242,8 @@ export default function ScoreScreen() {
   ].join(' · ');
 
   const ready = readiness.result;
-  const y = yesterdayScore.data;
+  const y = yesterdayScore.data ? viewFromClosedRow(yesterdayScore.data) : null;
+  const yCoverage = y ? shownCoverage(y) : null;
 
   return (
     <>
@@ -222,34 +260,55 @@ export default function ScoreScreen() {
 
           <Card style={styles.hero}>
             <ProgressRing
-              progress={view.total / 100}
+              progress={(total ?? 0) / 100}
               size={112}
               strokeWidth={10}
               color={colors.tint}
               trackColor={colors.surfaceNested}
-              accessibilityLabel={t('coach:scoreInfo.ringA11y', { score: view.total })}>
-              <Text variant="metricLarge">{view.total}</Text>
-              <Text variant="caption" color="secondary">
-                {t('today:scoreOutOf')}
-              </Text>
+              accessibilityLabel={total === null ? resultLabel : t('coach:scoreInfo.ringA11y', { score: total })}>
+              <Text variant="metricLarge">{total ?? '–'}</Text>
+              {total === null ? null : (
+                <Text variant="caption" color="secondary">
+                  {t('today:scoreOutOf')}
+                </Text>
+              )}
             </ProgressRing>
             <View style={styles.heroText}>
               <StatusPill
                 label={resultLabel}
-                tone={view.result === 'fail' ? 'warning' : 'tint'}
-                icon={view.result === 'fail' ? 'exclamationmark.circle' : view.result === 'excellent' ? 'star.fill' : 'checkmark.circle.fill'}
+                tone={view.result === 'fail' ? 'warning' : view.result === 'incomplete' ? 'neutral' : 'tint'}
+                icon={RESULT_ICON[view.result]}
               />
-              <Text variant="subheadline">
-                {head.toExcellent === 0
-                  ? t('coach:scoreInfo.excellentReached', { threshold: head.excellentThreshold })
-                  : t('coach:scoreInfo.toExcellent', { count: head.toExcellent, threshold: head.excellentThreshold })}
-              </Text>
-              {head.toPass > 0 ? (
+              {why ? <Text variant="subheadline">{noScoreText(why, view.localDate)}</Text> : null}
+              {why === 'log_late' ? (
+                <Button
+                  title={t('coach:scoreInfo.backfill')}
+                  variant="tinted"
+                  size="medium"
+                  onPress={() => router.push({ pathname: '/diary', params: { date: view.localDate } })}
+                />
+              ) : null}
+              {starLine ? <Text variant="subheadline">{starLine}</Text> : null}
+              {head.toPass !== null && head.toPass > 0 ? (
                 <Text variant="footnote" color="warning">
                   {t('coach:scoreInfo.toPass', { count: head.toPass, threshold: head.passThreshold })}
                 </Text>
               ) : null}
-              {statusLine ? (
+              {coverage !== null ? (
+                <Text variant="footnote" color="secondary">
+                  {[
+                    t('coach:scoreInfo.coverage', { pct: coverage }),
+                    ...(missing.length > 0
+                      ? [
+                          t('coach:scoreInfo.missingList', {
+                            parts: missing.map((p) => t(`coach:scoreInfo.missingParts.${p}`)).join(', '),
+                          }),
+                        ]
+                      : []),
+                  ].join(' · ')}
+                </Text>
+              ) : null}
+              {statusLine && total !== null ? (
                 <Text variant="footnote" color="secondary">
                   {statusLine}
                 </Text>
@@ -267,8 +326,16 @@ export default function ScoreScreen() {
             header={
               head.canGain > 0 ? t('coach:scoreInfo.partsHeaderGain', { pts: head.canGain }) : t('coach:scoreInfo.partsHeader')
             }
-            footer={view.tasksRedistributed ? t('coach:scoreInfo.redistributed', { pts: coach.PILLAR_MAX.tasks }) : undefined}>
-            {rows.map((row) => (
+            footer={
+              total === null
+                ? undefined
+                : view.missing?.length
+                  ? t('coach:scoreInfo.redistributedMissing')
+                  : view.tasksRedistributed
+                    ? t('coach:scoreInfo.redistributed', { pts: coach.PILLAR_MAX.tasks })
+                    : undefined
+            }>
+            {rowsShown.map((row) => (
               <PillarRow
                 key={row.pillar}
                 row={row}
@@ -291,6 +358,11 @@ export default function ScoreScreen() {
                 body={t('coach:scoreInfo.freeDayExcess', { pts: view.penaltyPts })}
               />
             ) : null}
+            <InfoRow
+              icon="questionmark.circle"
+              title={t('coach:scoreInfo.notLogged')}
+              body={t('coach:scoreInfo.notLoggedRule', { days: coach.BACKFILL_DAYS })}
+            />
             <InfoRow
               icon="gearshape.fill"
               iconColor={colors.icon.gray}
@@ -346,7 +418,8 @@ export default function ScoreScreen() {
                 icon="checkmark.circle.fill"
                 iconColor={colors.icon.mint}
                 title={t('coach:scoreInfo.yesterday')}
-                value={y ? String(y.total) : undefined}
+                subtitle={yCoverage !== null ? t('coach:scoreInfo.coverage', { pct: yCoverage }) : undefined}
+                value={y ? (y.total === null ? t('coach:scoreInfo.result.incomplete') : String(y.total)) : undefined}
                 trailing={y ? undefined : <SkeletonText variant="subheadline" width={32} />}
                 chevron
                 onPress={() => router.push({ pathname: '/coach/score', params: { date: yesterday } })}
@@ -363,7 +436,9 @@ export default function ScoreScreen() {
           <Text variant="footnote" color="secondary" style={styles.footer}>
             {provisional
               ? t('coach:scoreInfo.footerProvisional', { time: f.clock(closeIso) })
-              : t('coach:scoreInfo.footerClosed')}
+              : today <= lateDeadline
+                ? t('coach:scoreInfo.footerClosedOpen', { date: f.dayMonth(lateDeadline) })
+                : t('coach:scoreInfo.footerClosed')}
           </Text>
         </FadeIn>
       </Screen>

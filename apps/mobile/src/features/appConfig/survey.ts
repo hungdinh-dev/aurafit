@@ -94,7 +94,7 @@ export const SURVEY_QUESTIONS: readonly SurveyQuestionDef[] = [
     title: { vi: 'Bạn muốn cải thiện gì?', en: 'What do you want to improve?' },
     subtitle: { vi: 'Chọn tối đa 3, cái quan trọng nhất trước.', en: 'Pick up to 3, most important first.' },
     options: [
-      o('nutrition', 'Ăn uống có kiểm soát', 'Chụp ảnh bữa ăn, đủ calo và đạm', 'Eating with intention', 'Snap your meals, hit calories and protein'),
+      o('nutrition', 'Ăn uống có kiểm soát', 'Ghi bữa nhanh, đủ calo và đạm', 'Eating with intention', 'Log meals fast, hit calories and protein'),
       o('strength', 'Sức mạnh, tập luyện', 'Giáo án theo tuần, tăng tạ dần', 'Strength & training', 'A weekly plan, progressive overload'),
       o('cardio', 'Tim mạch, sức bền', 'Bước chân, chạy bộ, nhịp tim lúc nghỉ', 'Heart & endurance', 'Steps, running, resting heart rate'),
       o('sleep', 'Ngủ và hồi phục', 'Giờ ngủ, nhóm cơ nào cần nghỉ', 'Sleep & recovery', 'Sleep hours, which muscles need rest'),
@@ -137,8 +137,8 @@ export const SURVEY_QUESTIONS: readonly SurveyQuestionDef[] = [
     offByDefault: false,
     title: { vi: 'Bạn hay vướng ở đâu?', en: 'What usually gets in your way?' },
     subtitle: {
-      vi: 'Chọn cái đúng nhất. Dòng nhỏ là cách AuraFit điều chỉnh cho bạn.',
-      en: 'Pick the closest one. The small line is how AuraFit adapts.',
+      vi: 'Chọn cái đúng nhất. Dòng nhỏ là gợi ý cho tuần đầu.',
+      en: 'Pick the closest one. The small line is a tip for week one.',
     },
     options: [
       o('time', 'Không có thời gian', 'Ưu tiên việc dưới 20 phút, tập tại chỗ', 'No time', 'Tasks under 20 minutes, home workouts first'),
@@ -214,7 +214,7 @@ export const SURVEY_QUESTIONS: readonly SurveyQuestionDef[] = [
     locked: false,
     offByDefault: false,
     title: { vi: 'Tập gì, vào ngày nào?', en: 'What and when do you train?' },
-    subtitle: { vi: 'AuraFit xếp giáo án vào đúng những ngày này.', en: 'We schedule your plan on these days.' },
+    subtitle: { vi: 'AuraFit gợi ý giáo án vào đúng những ngày này.', en: 'We suggest a plan for exactly these days.' },
     options: [
       o('gym', 'Tạ, gym', 'Giáo án tạ', 'Weights, gym', 'Strength plan'),
       o('cardio', 'Chạy, đạp xe', 'Buổi cardio', 'Running, cycling', 'Cardio sessions'),
@@ -243,7 +243,7 @@ export const SURVEY_QUESTIONS: readonly SurveyQuestionDef[] = [
       o('medium', 'Vừa', 'Đề xuất', 'Steady', 'Recommended'),
       o('fast', 'Nhanh', 'Cần đủ đạm và tập tạ để giữ cơ', 'Fast', 'Needs enough protein and lifting to keep muscle'),
       o('hard', 'Cấp tốc', 'Tối đa 12 tuần, chỉ khi BMI từ 23', 'Express', 'At most 12 weeks, only from BMI 23'),
-      o('auto', 'App quyết', 'Theo BMI, trình độ và mức bạn theo kịp', 'Let the app decide', 'Based on BMI, experience and how you keep up'),
+      o('auto', 'App quyết', 'Theo BMI và trình độ tập tạ', 'Let the app decide', 'Based on BMI and lifting experience'),
     ],
   },
   {

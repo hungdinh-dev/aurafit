@@ -1,9 +1,8 @@
 /**
- * Giờ bắt đầu (WRK-34, screen L1f2): the start time of a planned session, from Lịch giờ (L1e) or
- * the session editor header (L2b). Hour : minute wheel in 5-minute steps, common times, the end
- * time from `workout.estimateSessionMinutes` (AuraFit's own rule), "Áp dụng cho" every session of
- * the slot or only this date, and a reminder 30 minutes before. "Tiếp: xem bài tập" saves and
- * opens the editor.
+ * Giờ bắt đầu (WRK-34, screen L1f2): the start time of a planned session, from the session editor
+ * header (L2b). Hour : minute wheel in 5-minute steps, common times, the end time from
+ * `workout.estimateSessionMinutes` (AuraFit's own rule), "Áp dụng cho" every session of the slot or
+ * only this date, and a reminder 30 minutes before. "Tiếp: xem bài tập" saves and opens the editor.
  */
 import { time, workout } from '@aurafit/core';
 import { router, type Href } from 'expo-router';
@@ -18,13 +17,18 @@ import { sessionDate, slotOfSession, timeTargets, type TimeScope } from '../../s
 import { SPLIT_NAME, displaySessionName, splitTag } from '../../split';
 import { clockToMin, minToClock } from '../timeGrid';
 import { useDayLabels } from '../useDayLabels';
-import type { SessionTimeTarget } from './TimeSection';
 
 /** Common start times (board L1f2): 06:00, 17:00, 17:30, 18:00, 18:30, 19:00. */
 export const COMMON_TIMES = [360, 1020, 1050, 1080, 1110, 1140] as const;
 const DEFAULT_START = 18 * 60;
 export const REMIND_BEFORE_MIN = 30;
 const MAX_MUSCLES = 3;
+
+export interface SessionTimeTarget {
+  sessionId: string;
+  /** Date the session is timed for; null when it has none (rotation). */
+  date: string | null;
+}
 
 export function SessionTimeSheet({
   target,

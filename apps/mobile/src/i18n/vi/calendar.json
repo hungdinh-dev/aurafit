@@ -1,0 +1,82 @@
+{
+  "title": "Lịch",
+  "notesLink": "Ghi chú",
+  "prev": "Trước",
+  "next": "Sau",
+  "today": "Về hôm nay, {{date}}",
+  "dayMonth": "{{day}} tháng {{month}}",
+  "range": {
+    "days": "{{from}} đến {{to}} tháng {{month}}",
+    "months": "{{from}} đến {{to}}",
+    "month": "Tháng {{month}}, {{year}}"
+  },
+  "spanMenu": "Đổi số ngày hiển thị",
+  "spanTitle": "Số ngày hiển thị",
+  "span": {
+    "1": "1 ngày",
+    "3": "3 ngày",
+    "7": "Tuần",
+    "month": "Tháng"
+  },
+  "add": "Thêm ghi chú",
+  "addAt": "Thêm ghi chú {{day}}, {{hour}} giờ",
+  "chip": {
+    "notes_other": "{{count}} việc",
+    "meeting": "Hẹn tuần",
+    "meetingShort": "Hẹn"
+  },
+  "detail_other": "{{muscles}} · {{count}} bài · {{sets}} hiệp",
+  "state": {
+    "done": "đã tập",
+    "planned": "chưa tập",
+    "missed": "đã lỡ"
+  },
+  "a11y": {
+    "time": "{{from}} đến {{to}}",
+    "estimated": "giờ dự kiến",
+    "untimed": "chưa đặt giờ",
+    "note": "Ghi chú {{title}}",
+    "done": "đã xong",
+    "notesOpen_other": "{{count}} việc chưa xong",
+    "notesDone_other": "{{count}} việc đã xong",
+    "meeting": "Buổi hẹn tuần"
+  },
+  "legend": {
+    "title": "Chú thích",
+    "done": "Đã tập",
+    "planned": "Buổi tập",
+    "missed": "Bỏ lỡ",
+    "note": "Ghi chú",
+    "estimated": "Giờ dự kiến theo giờ bạn hay tập"
+  },
+  "hint": {
+    "add": "Bấm vào giờ trống để thêm ghi chú.",
+    "open": "Bấm buổi tập để xem chi tiết.",
+    "month": "Bấm một ngày để xem theo giờ."
+  },
+  "dayNotes": {
+    "error": "Chưa lưu được. Bạn thử lại nhé."
+  },
+  "training": {
+    "title": "Lịch tập: {{names}}",
+    "sub_other": "{{count}} buổi mỗi tuần. Đổi buổi, đổi giờ ở đây.",
+    "emptyTitle": "Chưa có lịch tập",
+    "emptySub": "Chọn ngày tập, app xếp buổi giúp bạn"
+  },
+  "error": {
+    "title": "Chưa tải được lịch",
+    "body": "Kiểm tra mạng rồi thử lại. Buổi tập và ghi chú của bạn vẫn còn.",
+    "notes": "Chưa tải được ghi chú."
+  },
+  "guest": {
+    "preview": "Đăng nhập để xem buổi tập và lưu ghi chú của bạn.",
+    "title": "Đăng nhập để thêm ghi chú",
+    "body": "Ghi chú được lưu trong tài khoản, nên máy nào cũng có và app nhắc đúng giờ.",
+    "signIn": "Đăng nhập",
+    "later": "Để sau"
+  },
+  "shared": {
+    "title": "Lịch chung",
+    "sub": "Buổi tập và ghi chú theo giờ"
+  }
+}

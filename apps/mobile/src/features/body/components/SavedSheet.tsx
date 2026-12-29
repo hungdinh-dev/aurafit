@@ -137,7 +137,7 @@ export function SavedSheet({
               {t(answer === 'yes' ? 'offer.updated' : 'offer.kept')}
             </Text>
             {answer === 'yes' && before !== after ? (
-              <Button title={t('offer.openPlan')} variant="gray" size="medium" onPress={() => router.replace('/plan' as Href)} />
+              <Button title={t('offer.openPlan')} variant="gray" size="medium" onPress={() => router.replace('/plan/details' as Href)} />
             ) : null}
           </Card>
         ) : null}

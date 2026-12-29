@@ -200,7 +200,7 @@ export function PersonalBox({ kind }: { kind: Exclude<Personal, null> }) {
       {kind !== 'water' ? (
         <Pressable
           accessibilityRole="link"
-          onPress={() => router.push('/plan')}
+          onPress={() => router.push('/plan/details' as Href)}
           hitSlop={8}
           style={({ pressed }) => [styles.link, { opacity: pressed ? 0.6 : 1 }]}>
           <Text variant="subheadline" weight="600" color="tint">

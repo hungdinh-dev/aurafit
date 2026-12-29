@@ -11,6 +11,8 @@ import enTools from "./en/tools.json";
 import enPwa from "./en/pwa.json";
 import enAuth from "./en/auth.json";
 import enBody from "./en/body.json";
+import enCalendar from "./en/calendar.json";
+import enCheckin from "./en/checkin.json";
 import enCoach from "./en/coach.json";
 import enCommon from "./en/common.json";
 import enFriends from "./en/friends.json";
@@ -22,8 +24,10 @@ import enProgress from "./en/progress.json";
 import enSettings from "./en/settings.json";
 import enTasks from "./en/tasks.json";
 import enToday from "./en/today.json";
+import enWeekly from "./en/weekly.json";
 import enWorkout from "./en/workout.json";
 import enHandbook from "./en/handbook.json";
+import enNotes from "./en/notes.json";
 import enNotifications from "./en/notifications.json";
 import enMealplan from "./en/mealplan.json";
 import { vi } from "./languages";
@@ -62,6 +66,10 @@ export const en = {
   notifications: enNotifications,
   mealplan: enMealplan,
   body: enBody,
+  notes: enNotes,
+  calendar: enCalendar,
+  checkin: enCheckin,
+  weekly: enWeekly,
 } satisfies Record<keyof typeof vi, object>;
 
 export const resources = { vi, en } as const;

@@ -74,6 +74,9 @@
     "bossHint": "Every passed day is a hit.",
     "noBoss": "A new weekly boss appears on Monday.",
     "links": {
+      "calendar": "Calendar",
+      "notes": "Notes",
+      "handbook": "Handbook",
       "friends": "Friends",
       "tasks": "Healthy living",
       "health": "Log health",
@@ -224,9 +227,11 @@
       "target": {
         "kcal": "Target {{value}}",
         "protein": "Target {{value}} g",
-        "water": "Target {{value}} L"
+        "water": "Target {{value}} L, training days {{extra}} L more"
       },
       "logged": "{{count}} of {{total}} days logged",
+      "onlyToday": "only today so far, no average yet",
+      "todayNote": "Today is still provisional, so it isn't in the average yet.",
       "targetLine": "target",
       "plan": "Plan and targets",
       "planSub": "{{kcal}} kcal · {{protein}} g protein"
@@ -236,8 +241,12 @@
       "avg_one": "average of {{count}} scored day",
       "avg_other": "average of {{count}} scored days",
       "empty": "no scored day yet",
+      "incomplete_one": "{{count}} day without enough data, left out of the average",
+      "incomplete_other": "{{count}} days without enough data, left out of the average",
       "weeks": "Last {{weeks}} weeks",
       "review": "Week in review",
+      "reviewIncomplete_one": "{{count}} day without enough data, not counted.",
+      "reviewIncomplete_other": "{{count}} days without enough data, not counted.",
       "factAvg": "average score",
       "factPassed": "days passed",
       "factBest": "best, {{day}}"

@@ -3,7 +3,6 @@
   "eyebrow": "From your answers",
   "edit": "Edit",
   "loading": "Working out your plan…",
-  "entry": "Detailed plan",
   "empty": {
     "title": "Not enough data for a plan yet",
     "text": "Take the short survey so the app knows your body and your goal.",
@@ -45,6 +44,41 @@
     "noTarget": "No target weight",
     "deadline": "By {{date}}",
     "noDeadline": "No deadline"
+  },
+  "review": {
+    "why": {
+      "lower": "Your recent weight and food log show that you burn about {{tdee}} kcal a day{{margin}}, less than the {{current}} kcal used so far.",
+      "higher": "Your recent weight and food log show that you burn about {{tdee}} kcal a day{{margin}}, more than the {{current}} kcal used so far."
+    },
+    "margin": " (±{{kcal}})",
+    "facts": "Based on {{weighIns}} weigh-ins and {{loggedDays}} logged days in {{days}} days.",
+    "step": "The daily burn moves in small steps; the next review takes it from there.",
+    "unchanged": {
+      "floor": "Your target stays at {{kcal}} kcal a day because that is the safe minimum.",
+      "same": "Your target of {{kcal}} kcal a day still fits. Nothing to change."
+    },
+    "last": "Last review {{date}}: {{note}}",
+    "none": "The app reviews your calorie target every Sunday evening. If it suggests a change, you decide.",
+    "notes": {
+      "accepted": "you applied the new target.",
+      "declined": "you kept your calorie target.",
+      "outdated": "your plan changed after this review. The app looks again next Sunday evening.",
+      "expired": "the suggestion is over 2 weeks old. The app looks again next Sunday evening.",
+      "within_margin": "your calorie target still fits.",
+      "bounded": "the measurement is outside a plausible range for your body, so your target stays.",
+      "declined_recently": "you kept your target last time, so the app waits 2 weeks before it looks again.",
+      "at_floor": "your target is already at the safe minimum, so it will not go lower.",
+      "eating_under_target": "you are eating below your target, so the app does not suggest lowering it.",
+      "too_few_logged_days": "the app only suggests a lower target when you log food on at least {{need}} of {{days}} days.",
+      "not_enough_data": "not enough data yet."
+    },
+    "missing": {
+      "window": "In {{days}} days: {{list}}.",
+      "weighIns": "{{have}}/{{need}} weigh-ins",
+      "loggedDays": "{{have}}/{{need}} logged days",
+      "start": "It needs {{need}} days since your first weigh-in; so far {{have}}.",
+      "thisTime": "This time: {{have}}."
+    }
   },
   "summary": {
     "mode": "{{pace}} · {{pct}}%/week",
@@ -93,7 +127,7 @@
     "eta": "{{kg}} kg · ~{{date}}",
     "kg": "{{kg}}",
     "week": "W{{n}}",
-    "note": "The first week usually drops faster from water and glycogen. Every week the app redraws this from your real trend weight, not a fixed 7,700 kcal/kg rule."
+    "note": "The first week usually drops faster from water and glycogen. This line starts from your latest weigh-in and uses 7,700 kcal per kg; later on, changes usually slow down."
   },
   "eat": {
     "title": "What you eat each day",
@@ -101,9 +135,9 @@
     "bmrWhyMale": "Mifflin-St Jeor: 10 × {{w}} + 6.25 × {{h}} − 5 × {{age}} + 5.",
     "bmrWhyFemale": "Mifflin-St Jeor: 10 × {{w}} + 6.25 × {{h}} − 5 × {{age}} − 161.",
     "tdee": "Activity × {{factor}} → TDEE",
-    "tdeeWhy": "What keeps your weight steady. After 2–3 weeks the app replaces it with a TDEE measured from your trend weight and food log, changing it by at most ±150 kcal a week.",
+    "tdeeWhy": "What keeps your weight steady, estimated by formula. Once you have enough weigh-ins and logged days, the app suggests a value measured from your own data, changing it by at most 150 kcal at a time. You decide.",
     "tdeeProvided": "Current TDEE",
-    "tdeeProvidedWhy": "Adjusted from your trend weight and food log, by at most ±150 kcal a week.",
+    "tdeeProvidedWhy": "Measured from your weight and food log. It only changes when you agree.",
     "deficit": "Deficit for the pace",
     "surplus": "Surplus for the pace",
     "deltaWhy": "{{pct}}% × {{w}} kg = {{kg}} kg/week × 7,700 kcal ÷ 7 days ≈ {{kcal}} kcal.",
@@ -202,14 +236,14 @@
     "daily": "Every day",
     "dailyWhat": "Log your meals. A day without logs is not counted as 0 kcal.",
     "weekly": "Sunday",
-    "weeklyWhat": "Check-in: your TDEE follows the real data, the target changes with it and the app explains why.",
+    "weeklyWhat": "The app reviews how much you burn from your weight and food log. If a change makes sense, it suggests one with the reason, and you decide.",
     "biweekly": "Every 2 weeks",
     "biweeklyWhat": "Measure your waist.",
     "biweeklyWhatRecomp": "Measure your waist and take a photo. While you lose fat and build muscle, the scale can stand still.",
-    "triggersTitle": "The app changes the plan when",
+    "triggersTitle": "Rethink the plan when",
     "fastLoss": "You lose more than 1%/week 2 weeks in a row → eat more.",
-    "strength": "Your weights drop 2 weeks in a row → it suggests one pace slower.",
-    "logging": "You log fewer than 60% of days → a slower pace and meal reminders.",
+    "strength": "Your weights drop 2 weeks in a row → pick one pace slower.",
+    "logging": "You log food on fewer than 60% of days → pick a gentler pace that is easier to follow.",
     "hardBreak": "Express reaches 12 weeks → 2 weeks at maintenance."
   },
   "phases": {
@@ -284,6 +318,380 @@
     "applied": "Done. The new targets start today.",
     "applyError": "Couldn't save the plan. Try again later.",
     "redo": "Redo the survey",
-    "current": "Your current target: {{kcal}} kcal/day. This plan sets the pace as a share of body weight, so it differs a little. Tap Use this plan to switch."
+    "current": "Your current target: {{kcal}} kcal/day. This plan sets the pace as a share of body weight, so it differs a little. Tap Use this plan to switch.",
+    "inUse": "You are on {{kcal}} kcal a day. This page works it out again from your latest weight, so it can differ a little. It only changes when you tap Use this plan at the bottom."
+  },
+  "tab": {
+    "edit": "Edit",
+    "goal": {
+      "down": "{{goal}}, from {{from}} down to {{to}} kg",
+      "up": "{{goal}}, from {{from}} up to {{to}} kg",
+      "keep": "{{goal}}, around {{kg}} kg"
+    },
+    "none": {
+      "eyebrow": "No goal set yet",
+      "title": "Your 12 weeks start here",
+      "body": "Answer a few questions about your goal, your hours and what gets in the way. The app makes 3 stages out of it, with 3 tasks a week.",
+      "cta": "Take the survey, about 2 minutes",
+      "draftEyebrow": "Plan not saved yet",
+      "draftBody": "You finished the survey on this device. Look at your plan again, then sign in to save it.",
+      "draftCta": "See my plan again"
+    },
+    "error": {
+      "title": "Couldn't load your plan",
+      "body": "Check your connection and try again. Your plan is still there."
+    },
+    "where": {
+      "a11y": "Where you are",
+      "week": "Week {{week}} of {{weeks}}",
+      "roundWeek": "Round {{round}}, week {{week}} of {{weeks}}",
+      "stage": "Stage {{n}}: {{name}}",
+      "segmentsA11y": "Week {{week}} of {{weeks}}, stage {{stage}}",
+      "first": "This week is only for getting used to it. The app draws no conclusion from your weight yet, so small ups and downs are normal.",
+      "resting": {
+        "title": "You are resting.",
+        "text": "The plan waits for you and picks up when you are back."
+      },
+      "failed": "Couldn't load your weight progress.",
+      "weight": "See my weight"
+    },
+    "pace": {
+      "few": {
+        "title": "Not enough weigh-ins yet.",
+        "text_one": "{{count}} more morning on the scale and the app can compare you with the plan.",
+        "text_other": "{{count}} more mornings on the scale and the app can compare you with the plan.",
+        "some": "A few more mornings on the scale and the app can compare you with the plan."
+      },
+      "early": {
+        "title": "You just started.",
+        "text": "After a week of weigh-ins the app can compare you with the plan."
+      },
+      "onPlan": {
+        "title": "On pace.",
+        "text": "Your weight follows the plan closely."
+      },
+      "onPlanBelow": {
+        "title": "On pace.",
+        "text": "Your weight is a little below the plan."
+      },
+      "onPlanAbove": {
+        "title": "On pace.",
+        "text": "Your weight is a little above the plan."
+      },
+      "behind": {
+        "title": "A little behind the plan.",
+        "text": "Log every meal for a few days and you will see what to adjust."
+      },
+      "behindGain": {
+        "title": "A little behind the plan.",
+        "text": "One more snack a day makes it easy to catch up."
+      },
+      "ahead": {
+        "title": "Ahead of the plan.",
+        "text": "Your weight is dropping a bit fast."
+      },
+      "aheadGain": {
+        "title": "Ahead of the plan.",
+        "text": "Your weight is going up a bit fast."
+      },
+      "tooFast": {
+        "title": "Your weight is dropping too fast.",
+        "text": "That can cost muscle, so do not eat below your target."
+      },
+      "flat": {
+        "title": "Your weight is holding still.",
+        "text": "Eat at this level for one more week, then look again."
+      },
+      "flatRecomp": {
+        "title": "Your weight is holding still.",
+        "text": "That is normal while you lose fat and build muscle. Your waist tells you more."
+      },
+      "flatGain": {
+        "title": "Your weight has not gone up yet.",
+        "text": "Eat your full target every day for one more week, then look again."
+      },
+      "upWeek": {
+        "title": "Up a little this week.",
+        "text": "No need to change anything yet, give it another week."
+      },
+      "upStreak": {
+        "title": "Up for a few weeks in a row.",
+        "text": "Log every meal for a few days to see where the extra comes from."
+      },
+      "awayDown": {
+        "title": "Your weight is going down.",
+        "text": "The plan is to gain, so one more snack a day will help."
+      },
+      "reached": {
+        "title": "You reached your target weight.",
+        "text": "Switch your goal to maintaining and the app works out what to eat."
+      },
+      "steady": {
+        "title": "Heading the right way.",
+        "text": "Keep this pace."
+      },
+      "keepFlat": {
+        "title": "Your weight is steady.",
+        "text": "Just as planned."
+      },
+      "keepUp": {
+        "title": "Up a little.",
+        "text": "Give it another week before you change anything."
+      },
+      "keepDown": {
+        "title": "Down a little.",
+        "text": "Eat your full target every day to hold your weight."
+      }
+    },
+    "path": {
+      "a11y": "Weight: started at {{from}} kg, {{now}}, the plan reaches {{to}} kg in {{when}}",
+      "a11yHidden": "Your weight line next to the plan line, up to {{when}}",
+      "today": "{{kg}} kg today",
+      "on": "{{kg}} kg on {{date}}",
+      "todayHidden": "today",
+      "onHidden": "on {{date}}",
+      "end": "{{kg}} kg, {{when}}",
+      "plan": "plan",
+      "early": "early {{month}}",
+      "mid": "mid {{month}}",
+      "late": "late {{month}}"
+    },
+    "offer": {
+      "a11y": "Suggested change of your calorie target",
+      "title": {
+        "higher": "Eat {{kcal}} kcal more a day?",
+        "lower": "Eat {{kcal}} kcal less a day?"
+      },
+      "titleHidden": {
+        "higher": "Eat a little more each day?",
+        "lower": "Eat a little less each day?"
+      },
+      "change": "From {{from}} to {{to}} kcal a day",
+      "unit": "kcal",
+      "why": {
+        "loseFaster": "You are losing {{rate}} kg a week, faster than the {{plan}} kg you planned. Eating a little more helps you keep muscle and still lose fat on pace.",
+        "loseSlower": "You are losing {{rate}} kg a week, slower than the {{plan}} kg you planned. Eating a little less brings you back on pace.",
+        "gainSlower": "You are gaining {{rate}} kg a week, slower than the {{plan}} kg you planned. Eating a little more gets you back on pace.",
+        "gainFaster": "You are gaining {{rate}} kg a week, faster than the {{plan}} kg you planned. Eating a little less keeps the gain mostly muscle.",
+        "keepDown": "You are losing {{rate}} kg a week. Eating a little more holds your weight.",
+        "keepUp": "You are gaining {{rate}} kg a week. Eating a little less holds your weight."
+      },
+      "whyHidden": {
+        "higher": "Your body burns more than the app has assumed so far.",
+        "lower": "Your body burns less than the app has assumed so far."
+      },
+      "sure": "Fairly sure",
+      "fair": "Moderately sure",
+      "facts": "{{sure}}: based on {{loggedDays}} logged days and {{weighIns}} weigh-ins in {{days}} days.",
+      "burnFirst": "You burn about {{tdee}} kcal a day; the first estimate was {{current}}.",
+      "burnNow": "You burn about {{tdee}} kcal a day; the app now uses {{current}}.",
+      "accept": "Change to {{kcal}}",
+      "keep": "Keep {{kcal}}",
+      "acceptHidden": "Yes, change it",
+      "keepHidden": "Keep as it is",
+      "acceptError": "Couldn't save the new target. Check your connection and try again.",
+      "keepError": "Couldn't save your choice. Check your connection and try again.",
+      "failed": "Couldn't load the review of your calorie target."
+    },
+    "answered": {
+      "tomorrow": "From tomorrow you eat {{kcal}} kcal",
+      "today": "You eat {{kcal}} kcal from today",
+      "kept": "Staying at {{kcal}} kcal",
+      "tomorrowHidden": "Your new target starts tomorrow",
+      "todayHidden": "Your new target started today",
+      "keptHidden": "Your target stays as it is",
+      "undo": "Undo",
+      "undoError": "Couldn't undo it. Check your connection and try again."
+    },
+    "lack": {
+      "a11y": "Not enough data to change your calorie target",
+      "title": "Your calorie target stays this week",
+      "body": "There is not enough data yet to know if {{kcal}} kcal is right for you. Still missing:",
+      "bodyHidden": "There is not enough data yet to know if this target is right for you. Still missing:",
+      "weighIns": "Morning weigh-ins",
+      "loggedDays": "Days with all meals logged",
+      "more": {
+        "weighIns_one": "{{count}} more",
+        "weighIns_other": "{{count}} more",
+        "loggedDays_one": "{{count}} more day",
+        "loggedDays_other": "{{count}} more days"
+      }
+    },
+    "week": {
+      "title": "This week",
+      "a11y": "This week's tasks",
+      "change": "Change tasks",
+      "done": "Done",
+      "optionsA11y": "Choose a task instead of {{task}}",
+      "saveError": "Couldn't change the task. Check your connection and pick again.",
+      "failed": "Couldn't load this week's tasks.",
+      "why": {
+        "changed": "You just changed this. You can change it back any time.",
+        "focusFood": "Eating well is your number 1 priority.",
+        "focusSleep": "Sleep is your number 1 priority.",
+        "focusCardio": "Your heart is your number 1 priority.",
+        "protein": "Enough protein keeps your muscle and keeps you full longer.",
+        "meals": "With every meal logged the app gets your calories right.",
+        "fiber": "Vegetables, fruit and beans keep you full and help digestion.",
+        "lunch": "Only lunch. Keeping the rhythm is what counts.",
+        "sessions": "{{names}}, as you planned.",
+        "sessionsPlain": "From your training plan.",
+        "anySessions": "Any workout counts, long or short.",
+        "walk": "One walk of 20 minutes without a break counts.",
+        "checkinNeed": "The app needs more weigh-ins to get your calories right.",
+        "checkinEnough": "Enough to review your calorie target this week.",
+        "checkinKeep": "Regular weigh-ins show where your weight is going.",
+        "bedtimeStep": "Just a little earlier than usual, so it is easy to keep.",
+        "bedtime": "Enough sleep means less hunger and better workouts.",
+        "water": "The amount follows your body weight."
+      },
+      "meeting": "Weekly review",
+      "meetingDue": "Ready to open, about 2 minutes",
+      "meetingNext": "{{day}}, about 2 minutes",
+      "calendar": "Calendar",
+      "calendarSub": "The week's workouts and notes",
+      "resting": "You are resting. These are nice to do, and fine to skip.",
+      "obstacle": {
+        "time": "You said you are short of time, so on busy days just pick the 20-minute workout.",
+        "motivation": "You said you start strong and then it fades, so each week has only a few small tasks.",
+        "start": "You said you don't know where to start, so just do the first task above.",
+        "emotional": "You said emotional eating and parties get in the way, so after a big day open the Weekly budget to balance it out.",
+        "schedule": "You said your hours are irregular, so these tasks can be done on any day of the week."
+      }
+    },
+    "first": {
+      "title": "First 7 days",
+      "a11y": "First 7 days, one task a day",
+      "open": "Open",
+      "openA11y": "Open: {{step}}",
+      "done": "Done",
+      "steps": {
+        "first_food": "Log your first food",
+        "first_checkin": "First morning check-in",
+        "first_workout": "First workout",
+        "three_meals": "Log all three meals",
+        "equipment": "Tell the app what equipment you have",
+        "waist": "Measure your waist as a starting point",
+        "first_meeting": "First weekly review"
+      },
+      "session": "{{name}}, about {{minutes}} minutes"
+    },
+    "stages": {
+      "title": "3 stages",
+      "a11y": "12-week roadmap",
+      "names": {
+        "1": "Get used to it",
+        "2": "Find a rhythm",
+        "3": "Keep it going"
+      },
+      "weeks": {
+        "1": "Weeks {{from}} and {{to}}",
+        "2": "Weeks {{from}} to {{to}}",
+        "3": "Weeks {{from}} to {{to}}"
+      },
+      "past": "{{weeks}}, done",
+      "now": "{{weeks}}, you are here",
+      "texts": {
+        "1": "Log meals, train lightly, get to know each feature.",
+        "2": "Enough protein 5 days a week, a little more weight each session, enough sleep.",
+        "3": "Add a challenge, look at the plan again, get ready to hold your weight."
+      },
+      "lastOther": "Add a challenge and look at the plan again for the next round.",
+      "waist": "Measure your waist again in week {{week}}",
+      "waistNow": "Measure your waist again this week"
+    },
+    "eat": {
+      "title": "What to eat each day",
+      "kcal": "kcal",
+      "protein": "Protein",
+      "carb": "Carbs",
+      "fat": "Fat",
+      "grams": "{{g}} g",
+      "a11y": "{{kcal}} kcal, {{protein}} g protein, {{carb}} g carbs, {{fat}} g fat",
+      "budget": "Weekly budget",
+      "budgetSub": "Eat more on one day and the next days make up for it",
+      "why": "Where this number comes from",
+      "failed": "Couldn't load your targets.",
+      "unsaved": "Targets not saved yet",
+      "unsavedSub": "Open the detailed plan to save them"
+    },
+    "why": {
+      "profile": "{{sex}}, {{age}} years, {{height}} cm, {{weight}} kg, {{activity}}",
+      "sex": {
+        "male": "Male",
+        "female": "Female"
+      },
+      "editA11y": "Edit your body details: {{profile}}",
+      "rest": "Lying still all day",
+      "move": "Walking, working, training",
+      "burn": "Your body burns",
+      "less": "Eat less to lose {{kg}} kg a week",
+      "lessPlain": "Eat less to lose weight",
+      "more": "Eat more to gain {{kg}} kg a week",
+      "morePlain": "Eat more to gain weight",
+      "eat": "Eat each day",
+      "measured": "This burn is measured from your weight and the meals you logged, not estimated.",
+      "paces": {
+        "a11y": "Compare the paces",
+        "pace": "Pace",
+        "rate": "kg a week",
+        "until": "to {{kg}} kg",
+        "weeks_one": "{{count}} week",
+        "weeks_other": "{{count}} weeks",
+        "rowA11y": "{{pace}}: {{kcal}} kcal, {{rate}} kg a week",
+        "currentA11y": "in use"
+      },
+      "links": {
+        "macros": {
+          "title": "Protein, fat, fiber, sugar",
+          "lose": "{{g}} g of protein per kg to lose fat and keep muscle",
+          "gain": "{{g}} g of protein per kg to build muscle",
+          "keep": "{{g}} g of protein per kg to keep muscle"
+        },
+        "activeDays": {
+          "title": "Very active days",
+          "text": "How much more you can eat, and why"
+        },
+        "muscle": {
+          "title": "What to expect for muscle",
+          "lose": "And four ways to keep muscle while you lose weight",
+          "gain": "And four ways to make the gain muscle",
+          "keep": "And four ways to keep your muscle and shape"
+        },
+        "safety": {
+          "title": "Safety limits",
+          "text": "The app never goes below {{kcal}} kcal"
+        },
+        "tools": {
+          "title": "Try other numbers",
+          "text": "Calories, protein and carbs, body numbers, water"
+        },
+        "sources": {
+          "title": "Sources",
+          "text_one": "{{count}} study or guideline",
+          "text_other": "{{count}} studies and guidelines"
+        }
+      }
+    },
+    "change": {
+      "title": "Edit my plan",
+      "goal": "Goal and pace",
+      "goalValue": "{{kg}} kg, {{pace}}",
+      "training": "Training plan",
+      "trainingValue_one": "{{count}} session a week",
+      "trainingValue_other": "{{count}} sessions a week",
+      "trainingNone": "None yet",
+      "focus": "Priorities, what gets in the way",
+      "focusShort": {
+        "nutrition": "Eating",
+        "strength": "Training",
+        "cardio": "Heart",
+        "sleep": "Sleep",
+        "mind": "Mind",
+        "habits": "Habits"
+      },
+      "redo": "Take the survey again",
+      "disclaimer": "For reference only, not a substitute for medical advice."
+    }
   }
 }

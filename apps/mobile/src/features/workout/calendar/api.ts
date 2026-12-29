@@ -41,7 +41,7 @@ export function useDayOverrides(fromDate: string) {
 
 /**
  * Completed workouts with `local_date` ≥ `fromDate` (WRK-37), with the time they really happened and
- * what was trained, so Lịch giờ can draw them even when they do not belong to the active program.
+ * what was trained, so the shared calendar can draw them even when they do not belong to the active program.
  */
 export function usePastWorkouts(fromDate: string) {
   const { user } = useAuth();

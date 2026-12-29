@@ -12,7 +12,7 @@ import { StyleSheet, View } from 'react-native';
 import { useLanguage } from '@/i18n';
 import { Button, Card, SymbolIcon, Text, dialog, haptics, spacing } from '@/ui';
 
-import { useCloseStaleSession } from '../api';
+import { isServerSessionId, useCloseStaleSession } from '../api';
 import { dayLabel } from './PastLogParts';
 
 export function StaleSessionCard({
@@ -93,6 +93,9 @@ export function StaleSessionCard({
       </View>
       <Text variant="footnote" color="secondary">
         {t(hasSets ? 'pastLog.stale.body' : 'pastLog.stale.bodyEmpty')}
+        {isServerSessionId(sessionId)
+          ? ` ${t(hasSets ? 'pastLog.stale.auto' : 'pastLog.stale.autoEmpty')}`
+          : null}
       </Text>
       {close.isError ? (
         <Text variant="footnote" color="destructive" accessibilityLiveRegion="polite">

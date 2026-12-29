@@ -1,14 +1,15 @@
-import type { nutrition } from '@aurafit/core';
 import type { Tables } from '@aurafit/db';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { create } from 'zustand';
 
-import { toJsonValue } from '@/features/coach/lib/json';
 import { useAuth } from '@/lib/auth';
 import { deviceTimeZone } from '@/lib/locale';
 import { queryKeys } from '@/lib/queryClient';
 import { kv } from '@/lib/storage';
 import { assertSupabase, isSupabaseConfigured, supabase } from '@/lib/supabase';
+
+import { planRows, type PlanToApply } from './planRows';
+import { saveTargets } from './saveTargets';
 
 export type Profile = Tables<'profiles'>;
 
@@ -85,35 +86,22 @@ export function useCompleteOnboarding() {
 }
 
 /**
- * "Áp dụng kế hoạch này" on the detailed plan (NUT-17, Profile → Kế hoạch chi tiết): the plan's goal
- * (pace, target, deadline) as a new `goals` row and its targets as a `manual` nutrition_targets row,
- * both from today. `target_date` is only sent with a deadline (the column comes with the NUT-17 migration).
+ * "Áp dụng kế hoạch này" on the detailed plan (NUT-17, Profile → Kế hoạch chi tiết), also behind an
+ * accepted calorie proposal (HLT-03): the plan's goal (pace, target, deadline) as a new `goals` row and
+ * its targets as a `manual` nutrition_targets row, both from today. `target_date` is only sent with a
+ * deadline (the column comes with the NUT-17 migration).
  */
 export function useApplyPlan() {
   const qc = useQueryClient();
   const { user } = useAuth();
   return useMutation({
-    mutationFn: async ({ input, plan, today }: { input: nutrition.PlanInput; plan: nutrition.PlanSummary; today: string }) => {
+    mutationFn: async (toApply: PlanToApply) => {
       if (!user) throw new Error('not_signed_in');
       assertSupabase();
-      const target = input.goal === 'maintain' || input.targetWeightKg == null ? null : Math.round(input.targetWeightKg * 10) / 10;
-      const { error: goalError } = await supabase.from('goals').insert({
-        user_id: user.id,
-        goal_type: input.goal,
-        pace: input.pace,
-        target_weight_kg: target,
-        effective_from: today,
-        ...(target != null && input.targetDate ? { target_date: input.targetDate } : null),
-      });
+      const { goal, target } = planRows(user.id, toApply);
+      const { error: goalError } = await supabase.from('goals').insert(goal);
       if (goalError) throw goalError;
-      const { error: targetError } = await supabase.from('nutrition_targets').insert({
-        user_id: user.id,
-        reason: 'manual',
-        effective_from: today,
-        ...plan.result.targets,
-        explanation: toJsonValue({ ...plan.result.explanation, origin: 'plan' }),
-      });
-      if (targetError) throw targetError;
+      await saveTargets(target);
     },
     onSuccess: () =>
       Promise.all([qc.invalidateQueries({ queryKey: ['nutrition'] }), qc.invalidateQueries({ queryKey: ['profile'] })]),

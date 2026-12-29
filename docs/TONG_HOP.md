@@ -175,9 +175,9 @@ Ký hiệu: **Mốc** = mốc triển khai · **DB** = bảng dữ liệu chính
 - Khuyên cân mỗi sáng, ít nhất 3 lần/tuần; nhắc theo lịch.
 - Biểu đồ hiện cả điểm cân thật và **đường xu hướng** (cân nặng dao động ±1–2 kg/ngày nên phải xem xu hướng).
 
-**HLT-03 · Tự chỉnh TDEE hằng tuần** – M3
-- Mỗi Chủ nhật, nếu đủ dữ liệu (≥ 4 lần cân trong 14 ngày, ≥ 10 ngày có ghi ăn), so xu hướng cân nặng với lượng ăn để chỉnh TDEE.
-- Mỗi lần tối đa ±150 kcal, kèm giải thích. Thiếu dữ liệu thì giữ nguyên và nhắc.
+**HLT-03 · Xem lại TDEE hằng tuần** – M3
+- Tối Chủ nhật, nếu đủ dữ liệu (≥ 21 ngày từ lần cân đầu; trong 14 ngày gần nhất ≥ 4 lần cân, ≥ 10 ngày ghi ăn, muốn hạ thì ≥ 12), app ước tính mức tiêu hao thật từ cân nặng và nhật ký ăn.
+- Nếu lệch rõ, app **đề nghị** mức mới, mỗi lần tối đa ±150 kcal, kèm lý do; calo chỉ đổi khi người dùng bấm Áp dụng (D-050). Thiếu dữ liệu thì giữ nguyên và nói còn thiếu gì.
 
 **HLT-04 · Giấc ngủ** – M3
 - Nhập tay: giờ ngủ, giờ dậy, chất lượng 1–5.

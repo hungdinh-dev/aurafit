@@ -16,6 +16,8 @@ export interface DayDetailCardProps {
   today: string;
   /** Planned session of the day (exercises). */
   session: PlanSession | null;
+  /** Sets logged in the workout of a done day (`loggedSets`). */
+  doneSets: number | null;
   /** Session the plan had before the change (name for "Thay cho buổi …"). */
   baseName: string | null;
   labels: DayLabels;
@@ -60,7 +62,7 @@ export function DayDetailCard(p: DayDetailCardProps) {
   if (day.session) {
     title = displaySessionName(day.session.name);
     const totals = p.session ? sessionTotals(p.session) : null;
-    if (day.status === 'done') subs.push(totals ? t('calendar.sub.done', { exercises: totals.exercises, sets: totals.sets }) : t('calendar.badge.done'));
+    if (day.status === 'done') subs.push(p.doneSets === null ? t('calendar.badge.done') : t('calendar.sub.done', { count: p.doneSets }));
     else if (day.status === 'missed') subs.push(t('calendar.sub.missed'));
     else if (totals && !p.children) {
       const start = clockToMin(p.session?.startTime);
@@ -79,7 +81,7 @@ export function DayDetailCard(p: DayDetailCardProps) {
   } else if (day.status === 'done' || cardioOnly) {
     title = t('calendar.badge.done');
   } else if (day.status === 'none') {
-    title = t('calendar.none');
+    title = p.range ? t('calendar.none') : t('plan.noProgram');
     if (p.range) subs.push(t('calendar.sub.range', { from: f.dayMonth(p.range.from), to: f.dayMonth(p.range.to) }));
   } else {
     title = t('calendar.tag.rest');

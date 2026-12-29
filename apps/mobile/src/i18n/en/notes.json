@@ -1,0 +1,123 @@
+{
+  "title": "Notes",
+  "calendar": "Calendar",
+  "all": "All",
+  "allA11y": "All notes",
+  "card": {
+    "left_one": "{{count}} thing left",
+    "left_other": "{{count}} things left",
+    "later_one": "{{count}} coming up",
+    "later_other": "{{count}} coming up",
+    "allDone": "All done"
+  },
+  "input": {
+    "label": "Add a note",
+    "hint": "Add a note, e.g. 8am tomorrow gym",
+    "hintShort": "E.g. 8am tomorrow gym",
+    "hintNext": "Added. Type the next one",
+    "add": "Add",
+    "added": "Added: {{title}}",
+    "dropDate": "Remove date",
+    "dropTime": "Remove time",
+    "setDate": "Set date, time",
+    "setTime": "Add time, reminder",
+    "setReminder": "Remind on time",
+    "back": "Couldn't save it. Check your connection and add it again.",
+    "unsaved": "Not saved: {{title}}",
+    "unsavedMany_one": "{{count}} note not saved",
+    "unsavedMany_other": "{{count}} notes not saved",
+    "pasted_one": "Added {{count}} note",
+    "pasted_other": "Added {{count}} notes",
+    "pastedFirst_one": "Added the first line. Paste the rest again.",
+    "pastedFirst_other": "Added the first {{count}} lines. Paste the rest again.",
+    "see": "See"
+  },
+  "push": {
+    "hint": "Turn on notifications to be reminded on time",
+    "dismiss": "Hide this tip about notifications"
+  },
+  "day": {
+    "yesterday": "yesterday",
+    "today": "today",
+    "tomorrow": "tomorrow"
+  },
+  "when": "{{time}}, {{day}}",
+  "row": {
+    "tick": "Mark as done: {{title}}",
+    "untick": "Mark as not done: {{title}}",
+    "edit": "Edit: {{title}}",
+    "late": "overdue",
+    "delete": "Delete: {{title}}"
+  },
+  "sheet": {
+    "edit": "Edit note",
+    "new": "New note",
+    "text": "Note text",
+    "textHint": "What is it?",
+    "date": "Day",
+    "days": {
+      "none": "No date",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "pick": "Pick a day"
+    },
+    "time": "Time",
+    "noTime": "No time",
+    "hasTime": "Has a time",
+    "pickTime": "Pick a time",
+    "remind": "Reminder",
+    "noReminder": "No reminder",
+    "timed": {
+      "0": "On time",
+      "10": "10 minutes before",
+      "30": "30 minutes before",
+      "60": "1 hour before",
+      "1440": "1 day before"
+    },
+    "allDay": {
+      "0": "That morning, 8:00",
+      "1440": "The morning before, 8:00"
+    },
+    "say": {
+      "none": "No reminder. The note is still on Today and in the Calendar.",
+      "at": "The app reminds you at {{time}}, {{day}}.",
+      "dayBefore": "The app reminds you one day before, at {{time}}.",
+      "moved": "The early reminder time has passed, so the app reminds you at {{time}}, {{day}}.",
+      "was": "The reminder time ({{time}}, {{day}}) has passed.",
+      "passed": "The reminder time has passed, so the app will not remind you.",
+      "done": "This note is done, so the app will not remind you."
+    }
+  },
+  "change": {
+    "deleted": "Note deleted",
+    "saveFailed": "Couldn't save the note",
+    "deleteFailed": "Couldn't delete the note",
+    "retry": "“{{title}}”. Check your connection and try again.",
+    "retryMany": "Check your connection and try again.",
+    "later": "Not now"
+  },
+  "page": {
+    "groups": {
+      "overdue": "Overdue",
+      "today": "Today",
+      "upcoming": "Coming up",
+      "someday": "No date"
+    },
+    "done": "Done",
+    "doneLast_one": "Showing the last one you finished.",
+    "doneLast_other": "Showing the last {{count}} you finished.",
+    "hint": "Swipe a line to the left to delete it. Paste several lines and each one becomes a note.",
+    "emptyTitle": "No notes yet",
+    "emptyBody": "Things to remember, to buy, places to go. If it has a time, just type it: the app sets the date and reminds you.",
+    "examples": {
+      "one": "8am tomorrow go to the market",
+      "two": "Buy yogurt, bananas",
+      "three": "Take the car in on Saturday"
+    },
+    "errorTitle": "Couldn't load your notes",
+    "errorBody": "Check your connection and try again. Your notes are still there.",
+    "stale": "Couldn't update. This is what was loaded before.",
+    "missing": "Notes are coming soon. Check back later.",
+    "guest": "Sign in to save notes."
+  }
+}

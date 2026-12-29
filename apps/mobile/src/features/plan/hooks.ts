@@ -4,22 +4,52 @@ import { useState } from 'react';
 import { localToday } from '@/features/coach/lib/clock';
 import { usePlannedTraining } from '@/features/energy/api';
 import { useLatestWeightKg } from '@/features/health/cardio';
-import { useCurrentGoal, useCurrentTargets } from '@/features/nutrition/api';
+import { useCurrentGoal, useCurrentTargets, type NutritionTargetRow } from '@/features/nutrition/api';
 import { choicesOf, isSurveyComplete, surveyPlanInput } from '@/features/onboarding/draft';
 import { useSurvey } from '@/features/onboarding/hooks';
 import { draftOf } from '@/features/onboarding/store';
 import { useMyProfile } from '@/features/profile/api';
 
-import { accountPlanInput, type PlanTraining } from './model';
+import { useLatestTdeeReview } from './api';
+import { accountPlanInput, type AccountPlanSource, type PlanTraining } from './model';
+import { reviewOffer, reviewView, type ReviewOffer, type ReviewView, type TargetInUse } from './tdeeReview';
 
-/** The row's TDEE was measured: a weekly check-in, or a plan applied on top of one. */
-function isAdaptive(row: { reason: string; explanation: unknown }): boolean {
+/**
+ * The row's TDEE was measured: an accepted proposal, a plan applied on top of one, or a change the
+ * server still made by itself before 2026-12-29 (`weekly_adjust`).
+ */
+export function isAdaptive(row: { reason: string; explanation: unknown }): boolean {
   if (row.reason === 'weekly_adjust') return true;
   const e = row.explanation;
   return typeof e === 'object' && e !== null && (e as { tdeeSource?: unknown }).tdeeSource === 'provided';
 }
 
+function targetInUse(row: NutritionTargetRow | null): TargetInUse | null {
+  return row?.tdee_kcal != null ? { tdeeKcal: row.tdee_kcal, measured: isAdaptive(row) } : null;
+}
+
+/**
+ * The last weekly review (HLT-03) and the targets in use, for a page that only reports them. A
+ * proposal is answered on `/plan` (`usePlanScreen`), nowhere else.
+ */
+export function useWeeklyReview() {
+  const targets = useCurrentTargets();
+  const latest = useLatestTdeeReview(true);
+  const current = targets.data?.current ?? null;
+  return {
+    current,
+    view: reviewView(latest.data ?? null, targetInUse(current), localToday()),
+    loading: targets.isLoading || latest.isLoading,
+    /** Never loaded. A refresh that fails keeps what was there. */
+    failed: targets.isLoadingError || latest.isLoadingError,
+    retry: () => void Promise.all([targets.refetch(), latest.refetch()]),
+  };
+}
+
 export type PlanFrom = 'survey' | 'account';
+
+/** Weekly review of the calorie target (HLT-03). `offer` = an open proposal the user can answer. */
+export type PlanReview = { loading: boolean; view: ReviewView; offer: ReviewOffer | null };
 
 export type PlanScreenData = {
   from: PlanFrom;
@@ -37,12 +67,16 @@ export type PlanScreenData = {
   /** Account: kcal of the targets in use, and whether this plan differs (pace changed or new rules). */
   storedKcal: number | null;
   canApply: boolean;
+  /** Account: everything the plan is made of has arrived; else it is missing or would be another plan. */
+  isKnown: boolean;
+  /** Account only. */
+  review: PlanReview;
 };
 
 /**
  * Data of the detailed plan page. `survey`: from the survey draft (the pace compare writes the pace
  * answer back). `account`: from the saved profile, latest weight, current goal and the TDEE in use
- * (adaptive after check-ins); another pace stays local until "Áp dụng kế hoạch này".
+ * (measured once a proposal was accepted); another pace stays local until "Áp dụng kế hoạch này".
  */
 export function usePlanScreen(from: PlanFrom): PlanScreenData {
   const survey = useSurvey();
@@ -52,11 +86,14 @@ export function usePlanScreen(from: PlanFrom): PlanScreenData {
   const goal = useCurrentGoal();
   const targets = useCurrentTargets();
   const planned = usePlannedTraining();
+  const latestReview = useLatestTdeeReview(from === 'account');
   const [localPace, setLocalPace] = useState<nutrition.ResolvedPace | null>(null);
 
   let input: nutrition.PlanInput | null;
   let loading: boolean;
+  let isKnown = true;
   let training: PlanTraining;
+  const review: PlanReview = { loading: latestReview.isLoading || targets.isLoading, view: { kind: 'none' }, offer: null };
   if (from === 'survey') {
     const draft = draftOf(survey.s);
     input = surveyPlanInput(survey.questions, draft, today);
@@ -65,17 +102,20 @@ export function usePlanScreen(from: PlanFrom): PlanScreenData {
   } else {
     training = planned.data ?? { program: null, survey: null };
     const current = targets.data?.current ?? null;
-    input = accountPlanInput(
-      {
-        profile: profile.data ?? null,
-        weightKg: weight.data ?? null,
-        goal: goal.data ?? null,
-        targets: current ? { tdee_kcal: current.tdee_kcal, kcal: current.kcal, adaptive: isAdaptive(current) } : null,
-      },
-      today,
-      localPace ?? undefined,
-    );
-    loading = profile.isLoading || weight.isLoading || goal.isLoading || targets.isLoading;
+    const source: AccountPlanSource = {
+      profile: profile.data ?? null,
+      weightKg: weight.data ?? null,
+      goal: goal.data ?? null,
+      targets: current ? { tdee_kcal: current.tdee_kcal, kcal: current.kcal, adaptive: isAdaptive(current) } : null,
+    };
+    input = accountPlanInput(source, today, localPace ?? undefined);
+    review.view = reviewView(latestReview.data ?? null, targetInUse(current), today);
+    // A proposal keeps the saved pace, whatever pace the page is comparing.
+    const saved = accountPlanInput(source, today);
+    if (review.view.kind === 'proposal' && current && saved) review.offer = reviewOffer(review.view.proposal, saved, current.kcal);
+    const parts = [profile, weight, goal, targets];
+    loading = parts.some((q) => q.isLoading);
+    isKnown = parts.every((q) => q.data !== undefined);
   }
 
   const plan = input ? nutrition.planSummary(input) : null;
@@ -104,5 +144,7 @@ export function usePlanScreen(from: PlanFrom): PlanScreenData {
     surveyComplete: from === 'survey' && isSurveyComplete(survey.questions, draftOf(survey.s), today),
     storedKcal,
     canApply: from === 'account' && plan != null && (paceChanged || storedKcal !== plan.kcal),
+    isKnown,
+    review,
   };
 }

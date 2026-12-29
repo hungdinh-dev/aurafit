@@ -65,6 +65,43 @@ describe('buildReadinessInput', () => {
     expect(fresh.hardSetsLast3Days).toBeNull();
     expect(workout.computeReadiness(fresh).factors.map((f) => f.code)).not.toContain('training_load');
   });
+
+  it('reads a closed day without food as not known, not as eating nothing', () => {
+    const input = buildReadinessInput({ ...SOURCES, kcalYesterday: 0, proteinYesterdayG: 0 });
+    expect(input).toMatchObject({ kcalYesterday: null, proteinYesterdayG: null });
+    const missing = readinessFactorRows(workout.computeReadiness(input), input).filter((r) => !r.counted);
+    expect(missing.map((r) => [r.code, r.missing])).toEqual(
+      expect.arrayContaining([
+        ['kcal_yesterday', 'no_yesterday'],
+        ['protein_yesterday', 'no_yesterday'],
+      ]),
+    );
+  });
+});
+
+describe('day one: a single known factor', () => {
+  const input = buildReadinessInput({
+    ...SOURCES,
+    sleepMin: null,
+    kcalYesterday: null,
+    proteinYesterdayG: null,
+    load: { last3: 0, baseline: null },
+    plannedMusclesRecoveryPct: 100,
+  });
+  const result = workout.computeReadiness(input);
+
+  it('gives no number and no advice to try a record', () => {
+    expect(result.score).toBeNull();
+    expect(result.recommendation).toBe('as_planned');
+    expect(workout.READINESS_MIN_FACTORS).toBe(2);
+  });
+
+  it('still lists what is known and what is missing', () => {
+    const rows = readinessFactorRows(result, input);
+    expect(rows.filter((r) => r.counted).map((r) => r.code)).toEqual(['muscle_recovery']);
+    expect(rows).toHaveLength(READINESS_FACTORS.length);
+    expect(readinessCoverage(result)).toMatchObject({ counted: 1, total: READINESS_FACTORS.length });
+  });
 });
 
 describe('readinessFactorRows', () => {

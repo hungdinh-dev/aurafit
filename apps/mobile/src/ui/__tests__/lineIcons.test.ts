@@ -119,7 +119,7 @@ describe('line glyphs (icons/glyphs.ts)', () => {
   });
 
   it('has a solid glyph for every selected tab icon', () => {
-    for (const name of ['house.fill', 'book.fill', 'dumbbell.fill', 'person.fill']) expect(has(FILLED_GLYPHS, name)).toBe(true);
+    for (const name of ['house.fill', 'flag.fill', 'dumbbell.fill', 'person.fill']) expect(has(FILLED_GLYPHS, name)).toBe(true);
   });
 });
 

@@ -4,7 +4,7 @@
  */
 import type { workout } from '@aurafit/core';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { haptics } from '@/ui';
 
@@ -12,10 +12,12 @@ import {
   useCanSync,
   useDeleteSetLog,
   useFinishWorkoutSession,
+  trackSetUpload,
   useLogSet,
   useStartWorkoutSession,
   type GymProfile,
 } from './api';
+import { leaveSession } from './leaveSession';
 import { skipRest, startRest } from './restTimer';
 import {
   attachLogId,
@@ -26,8 +28,8 @@ import {
   uncompleteSet,
   type DraftSet,
 } from './sessionLogic';
+import type { SessionEnd } from './sessionReconcile';
 import { useWorkoutStore } from './store';
-import { finishedFromActive } from './summary';
 import { sfx } from '@/lib/sfx';
 
 export interface StartInput {
@@ -40,6 +42,8 @@ export interface StartInput {
   rotationCount: number | null;
   readiness: number | null;
   lastLoadBySlug?: Readonly<Record<string, number>>;
+  /** `exercises` is the 20-minute version: it is easy enough, "lighter" is not applied on top. */
+  short?: boolean;
 }
 
 export function useStartWorkout() {
@@ -52,9 +56,10 @@ export function useStartWorkout() {
     setError(false);
     haptics.light();
     sfx.preload('tick', 'undo', 'chime', 'fanfare');
+    const easier = lighter && !input.short;
     const exercises = draftFromPlanned(input.exercises, {
       inventory: input.profile.inventory,
-      setDelta: lighter ? -1 : 0,
+      setDelta: easier ? -1 : 0,
       lastLoadBySlug: input.lastLoadBySlug,
     });
     let id = `local-${Date.now().toString(36)}`;
@@ -65,7 +70,7 @@ export function useStartWorkout() {
           plannedSessionId: input.plannedSessionId,
           equipmentProfileId: input.profile.id,
           readiness: input.readiness,
-          readinessApplied: lighter,
+          readinessApplied: easier,
         });
         local = false;
       } catch {
@@ -117,7 +122,7 @@ export function useSetActions() {
       const { key } = result.exercise;
       // The promise, not `mutate` callbacks: those are dropped when the card or the set screen closes
       // (the last set of an exercise), and the set then never learned the id of its saved row.
-      logSet
+      const upload = logSet
         .mutateAsync({
           sessionId: active.id,
           slug: result.exercise.slug,
@@ -142,6 +147,7 @@ export function useSetActions() {
           },
           () => setSyncError(true)
         );
+      trackSetUpload(upload);
     }
     // Rest leads to the next open set of this exercise, else the next exercise.
     const nextSet = nextOpenSet(result.exercise);
@@ -181,38 +187,36 @@ export function useSetActions() {
 /**
  * Save (`completed`) or cancel the running session – called from the workout summary (screen 65).
  * A saved session is kept on the device for its summary (`finished`); then back to the Train tab.
+ * When the server had ended it already, that result stays (WRK-26).
  * Resolves `false` when the server could not be updated (the session stays open).
  */
 export function useFinishWorkout() {
   const finish = useFinishWorkoutSession();
   const [error, setError] = useState(false);
+  // A second try sends the same end time: if only the answer got lost, the server's row is recognised.
+  const tried = useRef<{ id: string; endedAt: string } | null>(null);
   const run = async (status: 'completed' | 'cancelled'): Promise<boolean> => {
     const active = useWorkoutStore.getState().active;
     if (!active) return false;
     setError(false);
+    const endedAt = tried.current?.id === active.id ? tried.current.endedAt : new Date().toISOString();
+    tried.current = { id: active.id, endedAt };
+    let end: SessionEnd = { status, endedAt, by: 'device' };
     if (!active.local) {
       try {
-        await finish.mutateAsync({
-          sessionId: active.id,
-          status,
-          programId: active.programId,
-          rotationIndex: active.rotationIndex,
-          rotationCount: active.rotationCount,
-        });
+        end = await finish.mutateAsync({ status, endedAt });
       } catch {
         haptics.error();
         setError(true);
         return false;
       }
     }
-    await skipRest();
-    const state = useWorkoutStore.getState();
-    if (status === 'completed') {
+    void skipRest();
+    if (end.status === 'completed' && end.by !== 'server') {
       haptics.heavy();
       sfx.play('fanfare');
-      state.recordFinished(finishedFromActive(state.active ?? active, new Date().toISOString()));
     }
-    state.end();
+    leaveSession(useWorkoutStore.getState().active ?? active, end);
     router.dismissTo('/train');
     return true;
   };

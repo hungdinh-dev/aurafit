@@ -38,8 +38,14 @@
   "kinds": {
     "meal_reminder": {
       "title": "Bữa trưa đâu rồi?",
-      "body": "Đã quá 14:00 mà chưa thấy bữa trưa. Chụp một tấm để giữ số liệu nha.",
+      "body": "Đã quá 14:00 mà chưa thấy bữa trưa. Ghi nhanh một món để giữ số liệu nha.",
       "action": "Ghi bữa"
+    },
+    "intake_check": {
+      "title": "Hai ngày liền ghi khá ít",
+      "body": "Ngày {{from}} và {{to}} dưới mức tối thiểu. Bạn quên ghi món nào, hay ăn ít hơn mọi khi?",
+      "bodyNoDates": "Bạn quên ghi món nào, hay ăn ít hơn mọi khi?",
+      "action": "Xem lại"
     },
     "water_reminder": {
       "title": "Nước: {{ml}} / {{target}}",
@@ -58,6 +64,14 @@
       "body": "Buổi tập bắt đầu lúc {{time}}. Khởi động nhẹ rồi vào thôi.",
       "bodyNoTime": "Khởi động nhẹ rồi vào buổi tập thôi.",
       "action": "Mở Tập luyện"
+    },
+    "note_reminder": {
+      "titleNoText": "Bạn có một việc cần nhớ",
+      "atToday": "Lúc {{time}}",
+      "atTomorrow": "Ngày mai lúc {{time}}",
+      "forToday": "Việc của hôm nay",
+      "forTomorrow": "Việc của ngày mai",
+      "action": "Xem ghi chú"
     },
     "streak_milestone": {
       "title_other": "Streak {{count}} ngày!",
@@ -109,6 +123,17 @@
       "titleHidden": "Mục tiêu tuần mới đã sẵn sàng",
       "body": "Áp dụng từ {{date}}, dựa trên cân nặng và ăn uống 2 tuần qua.",
       "action": "Xem kế hoạch"
+    },
+    "tdee_proposed": {
+      "title": "Có đề nghị mức calo mới",
+      "body": "Mức tiêu hao mỗi ngày: {{from}} → {{to}} kcal, theo cân nặng và phần ăn gần đây. Bạn xem rồi quyết định.",
+      "bodyHidden": "Dựa trên cân nặng và ăn uống gần đây. Bạn xem rồi quyết định.",
+      "action": "Xem đề nghị"
+    },
+    "weekly_meeting": {
+      "title": "Buổi hẹn tuần đã sẵn sàng",
+      "body": "Khoảng 2 phút: xem tuần này khá hơn ở đâu và chọn việc cho tuần tới.",
+      "action": "Mở buổi hẹn"
     },
     "friend_request": {
       "title": "{{name}} muốn kết bạn",
@@ -184,17 +209,22 @@
     "rhythm": "Nhịp nhắc",
     "maxPerDay": "Tối đa mỗi ngày",
     "maxValue_other": "{{count}} nhắc",
-    "rhythmNote": "Không nhắc trong giờ yên lặng và khi đang ở chế độ nghỉ. Giờ yên lặng dùng chung với mục Giờ yên lặng trong Cài đặt.",
+    "rhythmNote": "Không nhắc trong giờ yên lặng và khi đang ở chế độ nghỉ, trừ ghi chú bạn đã hẹn giờ. Giờ yên lặng dùng chung với mục Giờ yên lặng trong Cài đặt.",
     "groups": {
+      "mine": "Của bạn",
       "coach": "Huấn luyện viên",
       "health": "Sức khoẻ",
       "friends": "Bạn bè",
       "timers": "Đồng hồ"
     },
     "topics": {
+      "notes": {
+        "label": "Ghi chú",
+        "sub": "Nhắc đúng giờ bạn hẹn, kể cả giờ yên lặng"
+      },
       "meal": {
         "label": "Nhắc ghi bữa",
-        "sub": "Khi đã quá 14:00 mà chưa có bữa trưa"
+        "sub": "Quá 14:00 chưa có bữa trưa, hoặc 2 ngày liền ghi khá ít"
       },
       "achievements": {
         "label": "Thành tích",
@@ -205,8 +235,8 @@
         "sub": "Boss mới và khi hạ được boss"
       },
       "weekly": {
-        "label": "Mục tiêu tuần",
-        "sub": "Khi mục tiêu kcal được chỉnh vào tối Chủ nhật"
+        "label": "Buổi hẹn tuần",
+        "sub": "Tối Chủ nhật, kèm đề nghị calo mới nếu có"
       },
       "water": {
         "label": "Nước thông minh",
@@ -255,7 +285,7 @@
       }
     },
     "timersNote": "Chỉ gửi tới máy đã bật thông báo đẩy. Khi app đang mở, app tự báo bằng âm thanh và rung.",
-    "channelNote": "\"Đẩy\" hiện trên màn hình khoá của máy đã bật thông báo đẩy, không kèm số liệu sức khoẻ. \"Hộp thư\" chỉ nằm trong app. Tin đến trong giờ yên lặng được gộp lại và gửi khi hết giờ yên lặng.",
+    "channelNote": "\"Đẩy\" hiện trên màn hình khoá của máy đã bật thông báo đẩy, không kèm số liệu sức khoẻ; ghi chú thì hiện đúng chữ bạn viết. \"Hộp thư\" chỉ nằm trong app. Tin đến trong giờ yên lặng được gộp lại và gửi khi hết giờ yên lặng, riêng ghi chú vẫn nhắc đúng giờ.",
     "saveError": "Chưa lưu được. Thử lại sau."
   },
   "permission": {
@@ -267,6 +297,10 @@
       "now": "Mọi nhắc nhở cũng nằm trong hộp thư của app, xem lại bất cứ lúc nào.",
       "soon": "Bạn sẽ nhận được",
       "benefits": {
+        "notes": {
+          "title": "Ghi chú có hẹn giờ",
+          "body": "Nhắc đúng giờ bạn đặt."
+        },
         "water": {
           "title": "Nhắc nước thông minh",
           "body": "Chỉ nhắc khi bạn đang chậm so với mục tiêu trong ngày."
@@ -280,7 +314,7 @@
           "body": "Mốc streak, huy hiệu, boss tuần, bạn bè."
         }
       },
-      "limit_other": "Tối đa {{count}} nhắc mỗi ngày, không nhắc trong giờ yên lặng {{from}}–{{to}}. Tắt từng loại bất cứ lúc nào trong Cài đặt thông báo.",
+      "limit_other": "Tối đa {{count}} nhắc mỗi ngày, không nhắc trong giờ yên lặng {{from}}–{{to}}, trừ ghi chú bạn hẹn giờ. Tắt từng loại bất cứ lúc nào trong Cài đặt thông báo.",
       "grant": "Cho phép thông báo",
       "grantHint": "Máy sẽ hỏi xác nhận ngay sau khi bạn chạm.",
       "granted": "Đã bật thông báo trên máy này",

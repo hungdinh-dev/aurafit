@@ -100,7 +100,7 @@ describe('workout store persistence (A7)', () => {
 
     const raw = JSON.parse(map.get(WORKOUT_STORE_KEY)!) as { state: Record<string, unknown>; version: number };
     expect(raw.version).toBe(WORKOUT_STORE_VERSION);
-    expect(Object.keys(raw.state).sort()).toEqual(['active', 'finished', 'localHistory', 'localInventory', 'profileKind', 'rest', 'todayKind']);
+    expect(Object.keys(raw.state).sort()).toEqual(['active', 'finished', 'localHistory', 'localInventory', 'profileKind', 'rest', 'shortDate', 'todayKind']);
     expect(createWorkoutStore(storage).getState().lighter).toBe(false);
   });
 
@@ -247,5 +247,42 @@ describe('place for one day (T1c)', () => {
     expect(ok.getState().todayKind).toEqual({ date: '2026-12-19', kind: 'bodyweight' });
     const bad = createWorkoutStore(memoryStorage(stored({ todayKind: { date: 5, kind: 'pool' } })).storage);
     expect(bad.getState().todayKind).toBeNull();
+  });
+});
+
+describe('20-minute version for one day (HLT-02)', () => {
+  it('is kept for its date across a reload and can be taken back', () => {
+    const { storage } = memoryStorage();
+    const store = createWorkoutStore(storage);
+    expect(store.getState().shortDate).toBeNull();
+    store.getState().setShort('2026-12-19', true);
+    expect(createWorkoutStore(storage).getState().shortDate).toBe('2026-12-19');
+    store.getState().setShort('2026-12-19', false);
+    expect(createWorkoutStore(storage).getState().shortDate).toBeNull();
+  });
+
+  it('holds one date: a new day replaces it, taking back another day changes nothing', () => {
+    const store = createWorkoutStore(memoryStorage().storage);
+    store.getState().setShort('2026-12-19', true);
+    store.getState().setShort('2026-12-20', false);
+    expect(store.getState().shortDate).toBe('2026-12-19');
+    store.getState().setShort('2026-12-20', true);
+    expect(store.getState().shortDate).toBe('2026-12-20');
+  });
+
+  it('stays when a session ends: a cancelled session starts again in the short version', () => {
+    const store = createWorkoutStore(memoryStorage().storage);
+    store.getState().setShort('2026-12-19', true);
+    store.getState().begin(session());
+    store.getState().end();
+    expect(store.getState().shortDate).toBe('2026-12-19');
+  });
+
+  it('upgrades a version-3 store and ignores a broken value', () => {
+    const older = createWorkoutStore(memoryStorage(stored({ active: session(), profileKind: 'home', finished: [] }, 3)).storage);
+    expect(older.getState().shortDate).toBeNull();
+    expect(older.getState().active?.id).toBe('local-abc');
+    const broken = createWorkoutStore(memoryStorage(stored({ shortDate: { date: '2026-12-19' } })).storage);
+    expect(broken.getState().shortDate).toBeNull();
   });
 });

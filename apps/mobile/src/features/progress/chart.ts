@@ -1,8 +1,8 @@
 /**
  * Chart shaping for the Progress screen (PRG-02 / PRG-03 / PRG-04): bars, score heatmap and the
- * weekly review. Pure functions – values come from server summaries / daily_scores.
+ * weekly review. Pure functions – values come from ./intake, server summaries and daily_scores.
  */
-import { time } from '@aurafit/core';
+import { coach, time } from '@aurafit/core';
 
 export type Metric = 'kcal' | 'protein' | 'water' | 'sleep' | 'weight';
 export type Range = 'day' | 'week' | 'month' | 'year';
@@ -14,6 +14,8 @@ export interface BarInput {
   key: string;
   label: string;
   value: number | null;
+  /** Still being filled (today): drawn faded, left out of the average. */
+  live?: boolean;
 }
 
 export interface Bar extends BarInput {
@@ -34,8 +36,9 @@ export interface BarChart {
 export const OVER_TARGET = 1.1;
 
 export function buildBars(input: readonly BarInput[], target: number | null = null): BarChart {
-  const values = input.map((b) => b.value).filter((v): v is number => v !== null && v > 0);
-  const max = Math.max(1, ...values, target ?? 0) * 1.1;
+  const filled = input.filter((b): b is BarInput & { value: number } => b.value !== null && b.value > 0);
+  const max = Math.max(1, ...filled.map((b) => b.value), target ?? 0) * 1.1;
+  const values = filled.filter((b) => !b.live).map((b) => b.value);
   const avg = values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
   return {
     bars: input.map((b) => ({
@@ -65,10 +68,12 @@ export function loggedCount(points: readonly { value: number | null }[]): number
 
 export interface HeatCell {
   date: string;
-  /** null = no score (future / not closed). */
+  /** null = no score (future / not closed / not enough data). */
   score: number | null;
   /** 0–4 colour step. */
   level: number;
+  /** Closed without food logged: neither good nor bad, and not in any average. */
+  incomplete: boolean;
 }
 
 /** Score → 0–4 step (0 = none/low). */
@@ -82,13 +87,16 @@ export function heatLevel(score: number | null): number {
 }
 
 /** `weeks` columns (Monday-first) ending with the week of `today`. */
-export function heatmapWeeks(scores: ReadonlyMap<string, number>, today: string, weeks = 18): HeatCell[][] {
+export function heatmapWeeks(rows: readonly ScoreRow[], today: string, weeks = 18): HeatCell[][] {
+  const byDate = new Map(rows.map((r) => [r.localDate, r]));
   const start = time.addDays(time.startOfWeek(today), -7 * (weeks - 1));
   return Array.from({ length: weeks }, (_, w) =>
     Array.from({ length: 7 }, (_, d) => {
       const date = time.addDays(start, w * 7 + d);
-      const score = date > today ? null : (scores.get(date) ?? null);
-      return { date, score, level: heatLevel(score) };
+      const row = date > today ? undefined : byDate.get(date);
+      const incomplete = row?.result === 'incomplete';
+      const score = row && !incomplete ? row.total : null;
+      return { date, score, level: heatLevel(score), incomplete };
     })
   );
 }
@@ -96,26 +104,31 @@ export function heatmapWeeks(scores: ReadonlyMap<string, number>, today: string,
 export interface ScoreRow {
   localDate: string;
   total: number;
-  result: string;
+  result: coach.DayResult;
 }
 
 export interface WeeklyReview {
   avg: number;
   passed: number;
+  /** Days with a score. */
   days: number;
   best: ScoreRow;
+  /** Closed days without enough data: in none of the numbers above. */
+  incomplete: number;
 }
 
 /** Summary of the scored days in [weekStart, weekStart + 6]. */
 export function weeklyReview(rows: readonly ScoreRow[], weekStart: string): WeeklyReview | null {
   const end = time.addDays(weekStart, 6);
-  const week = rows.filter((r) => r.localDate >= weekStart && r.localDate <= end);
+  const closed = rows.filter((r) => r.localDate >= weekStart && r.localDate <= end);
+  const week = closed.filter((r) => r.result !== 'incomplete');
   if (week.length === 0) return null;
   const best = week.reduce((a, b) => (b.total > a.total ? b : a));
   return {
     avg: Math.round(week.reduce((s, r) => s + r.total, 0) / week.length),
-    passed: week.filter((r) => r.result !== 'fail').length,
+    passed: week.filter((r) => coach.isPassing(r.result)).length,
     days: week.length,
     best,
+    incomplete: closed.length - week.length,
   };
 }

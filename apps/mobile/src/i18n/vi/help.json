@@ -15,15 +15,15 @@
   "faq": {
     "score": {
       "q": "Điểm hôm nay được tính thế nào?",
-      "a": "Điểm từ 0 đến 100, gồm 6 phần: ăn uống 40, ngủ 20, tập luyện 15, nước 10, thói quen 10, cân nặng 5. Trong ngày app tạm tính trên máy; máy chủ chốt điểm lúc 3 giờ sáng hôm sau. Chạm vào điểm ở Hôm nay để xem từng phần và việc còn làm được."
+      "a": "Điểm từ 0 đến 100, gồm 6 phần: ăn uống 40, ngủ 20, tập luyện 15, nước 10, thói quen 10, cân nặng 5. Trong ngày app tạm tính trên máy; máy chủ chốt điểm lúc 3 giờ sáng hôm sau. Phần chưa ghi không bị tính là 0, và ghi bù trong 7 ngày thì điểm được tính lại. Chạm vào điểm ở Hôm nay để xem từng phần và việc còn làm được."
     },
     "streak": {
       "q": "Streak và khiên hoạt động ra sao?",
-      "a": "Ngày đạt từ ngưỡng giữ streak (Nhẹ nhàng 60, Tiêu chuẩn 70, Khắc nghiệt 80 điểm) thì streak tăng thêm 1. Ngày từ 95 điểm cho 1 mảnh khiên, 3 mảnh thành 1 khiên, giữ tối đa 3 khiên. Ngày không đạt, khiên tự giữ streak cho bạn; ở mức Khắc nghiệt bạn phải tự bật khiên trước khi ngày chốt."
+      "a": "Ngày đạt từ ngưỡng giữ streak (Nhẹ nhàng 60, Tiêu chuẩn 70, Khắc nghiệt 80 điểm) thì streak tăng thêm 1. Ngày xuất sắc (từ 95 điểm, có ghi giấc ngủ và nước) cho 1 mảnh khiên, 3 mảnh thành 1 khiên, giữ tối đa 3 khiên. Ngày không đạt, khiên tự giữ streak cho bạn; riêng mức Khắc nghiệt thì khiên chưa giữ được streak. Cả ngày chưa ghi món nào thì bạn có 7 ngày để ghi bù: trong lúc chờ streak chưa đứt, quá hạn mới tính là ngày không đạt."
     },
     "ai_photo": {
       "q": "Ảnh AI tính calo chính xác đến đâu?",
-      "a": "Đây là ước tính: dầu mỡ, nước sốt và khẩu phần khó thấy qua ảnh nên có thể lệch nhiều. App hiện độ chắc chắn, hỏi thêm tối đa 3 câu (ví dụ món chiên hay luộc) và cho sửa tên, khẩu phần trước khi lưu. Chụp từ trên xuống, đủ sáng, thấy cả đĩa thì chuẩn hơn. Nếu số vẫn sai, hãy gửi “Món ăn sai dinh dưỡng” ở mục bên dưới."
+      "a": "Tính calo từ ảnh có thể chưa sẵn sàng cho tài khoản của bạn. Đây là ước tính: dầu mỡ, nước sốt và khẩu phần khó thấy qua ảnh nên có thể lệch nhiều. App hiện độ chắc chắn, hỏi thêm tối đa 3 câu (ví dụ món chiên hay luộc) và cho sửa tên, khẩu phần trước khi lưu. Chụp từ trên xuống, đủ sáng, thấy cả đĩa thì chuẩn hơn. Nếu số vẫn sai, hãy gửi “Món ăn sai dinh dưỡng” ở mục bên dưới."
     },
     "free_day": {
       "q": "Ngày tự do là gì?",
@@ -31,7 +31,7 @@
     },
     "targets": {
       "q": "Vì sao mục tiêu kcal của tôi thay đổi?",
-      "a": "Con số ban đầu tính từ công thức nên có thể lệch khoảng ±10 %. Mỗi Chủ nhật, nếu 14 ngày qua bạn cân ít nhất 4 lần và ghi bữa ít nhất 10 ngày, app tính lại TDEE từ lượng ăn thật và xu hướng cân nặng rồi chỉnh mục tiêu. Bạn có thể tính lại bất cứ lúc nào ở Tôi → Công cụ tính."
+      "a": "Con số ban đầu tính từ công thức nên có thể lệch khoảng ±10 %. Sau 3 tuần đầu, mỗi Chủ nhật app xem lại mức tiêu hao từ lượng ăn thật và cân nặng, nếu 14 ngày qua bạn cân ít nhất 4 lần và ghi bữa ít nhất 10 ngày. Nếu nên đổi, app đề nghị mức mới ở Tôi → Kế hoạch chi tiết và bạn quyết định. Bạn có thể tính lại bất cứ lúc nào ở Tôi → Công cụ tính."
     },
     "workouts": {
       "q": "Ghi buổi tập thế nào?",

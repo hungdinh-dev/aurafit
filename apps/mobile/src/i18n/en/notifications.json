@@ -40,8 +40,14 @@
   "kinds": {
     "meal_reminder": {
       "title": "Where's lunch?",
-      "body": "It's past 2 PM and there's no lunch yet. Snap a photo to keep your log complete.",
+      "body": "It's past 2 PM and there's no lunch yet. Add it quickly to keep your log complete.",
       "action": "Log a meal"
+    },
+    "intake_check": {
+      "title": "Two light days in a row",
+      "body": "{{from}} and {{to}} were below the minimum. Was something not logged, or did you eat less than usual?",
+      "bodyNoDates": "Was something not logged, or did you eat less than usual?",
+      "action": "Take a look"
     },
     "water_reminder": {
       "title": "Water: {{ml}} / {{target}}",
@@ -61,6 +67,14 @@
       "body": "Your session starts at {{time}}. Warm up and get going.",
       "bodyNoTime": "Warm up and get going.",
       "action": "Open Train"
+    },
+    "note_reminder": {
+      "titleNoText": "You have something to remember",
+      "atToday": "At {{time}}",
+      "atTomorrow": "Tomorrow at {{time}}",
+      "forToday": "Your note for today",
+      "forTomorrow": "Your note for tomorrow",
+      "action": "See notes"
     },
     "streak_milestone": {
       "title_one": "{{count}}-day streak!",
@@ -115,6 +129,17 @@
       "titleHidden": "Your new weekly target is ready",
       "body": "Starts {{date}}, based on your weight and eating over the last 2 weeks.",
       "action": "See plan"
+    },
+    "tdee_proposed": {
+      "title": "A new calorie target is suggested",
+      "body": "Daily burn: {{from}} → {{to}} kcal, based on your recent weight and food log. Have a look, then decide.",
+      "bodyHidden": "Based on your recent weight and food log. Have a look, then decide.",
+      "action": "See the suggestion"
+    },
+    "weekly_meeting": {
+      "title": "Your weekly review is ready",
+      "body": "About 2 minutes: see what got better this week and pick what to do next week.",
+      "action": "Open the review"
     },
     "friend_request": {
       "title": "{{name}} wants to be friends",
@@ -191,17 +216,22 @@
     "maxPerDay": "Max per day",
     "maxValue_one": "{{count}}",
     "maxValue_other": "{{count}}",
-    "rhythmNote": "No reminders during quiet hours or in rest mode. Quiet hours are shared with Quiet hours in Settings.",
+    "rhythmNote": "No reminders during quiet hours or in rest mode, except notes you set a time for. Quiet hours are shared with Quiet hours in Settings.",
     "groups": {
+      "mine": "Yours",
       "coach": "Coach",
       "health": "Health",
       "friends": "Friends",
       "timers": "Timers"
     },
     "topics": {
+      "notes": {
+        "label": "Notes",
+        "sub": "At the time you set, even in quiet hours"
+      },
       "meal": {
         "label": "Meal reminders",
-        "sub": "When it's past 2 PM and there's no lunch yet"
+        "sub": "No lunch by 2 PM, or two light days in a row"
       },
       "achievements": {
         "label": "Achievements",
@@ -212,8 +242,8 @@
         "sub": "A new boss and when you defeat it"
       },
       "weekly": {
-        "label": "Weekly target",
-        "sub": "When your kcal target is adjusted on Sunday evening"
+        "label": "Weekly review",
+        "sub": "Sunday evening, plus any new calorie target"
       },
       "water": {
         "label": "Smart water",
@@ -262,7 +292,7 @@
       }
     },
     "timersNote": "Only sent to devices with push on. While the app is open, it tells you with sound and a haptic.",
-    "channelNote": "\"Push\" shows on the lock screen of devices with push on, without health numbers. \"Inbox\" stays in the app. News that arrives during quiet hours is bundled and sent when they end.",
+    "channelNote": "\"Push\" shows on the lock screen of devices with push on, without health numbers; a note shows the words you wrote. \"Inbox\" stays in the app. News that arrives during quiet hours is bundled and sent when they end, but notes still come on time.",
     "saveError": "Couldn't save. Please try again later."
   },
   "permission": {
@@ -274,6 +304,10 @@
       "now": "Every reminder also stays in the in-app inbox, to read anytime.",
       "soon": "What you'll get",
       "benefits": {
+        "notes": {
+          "title": "Notes with a time",
+          "body": "A reminder right when you asked for it."
+        },
         "water": {
           "title": "Smart water reminders",
           "body": "Only when you're behind today's target."
@@ -287,8 +321,8 @@
           "body": "Streak milestones, badges, the weekly boss, friends."
         }
       },
-      "limit_one": "At most {{count}} reminder a day, none during quiet hours {{from}}–{{to}}. Turn off any type anytime in Notification settings.",
-      "limit_other": "At most {{count}} reminders a day, none during quiet hours {{from}}–{{to}}. Turn off any type anytime in Notification settings.",
+      "limit_one": "At most {{count}} reminder a day, none during quiet hours {{from}}–{{to}}, except notes you set a time for. Turn off any type anytime in Notification settings.",
+      "limit_other": "At most {{count}} reminders a day, none during quiet hours {{from}}–{{to}}, except notes you set a time for. Turn off any type anytime in Notification settings.",
       "grant": "Allow notifications",
       "grantHint": "Your device will ask you to confirm right after you tap.",
       "granted": "Notifications are on for this device",

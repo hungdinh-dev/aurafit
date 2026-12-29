@@ -47,7 +47,7 @@ describe('parentRoute', () => {
   });
 
   it('climbs to a tab from everywhere, never in a circle', () => {
-    const tabs = ['/today', '/train', '/progress', '/handbook', '/me'];
+    const tabs = ['/today', '/plan', '/train', '/progress', '/me'];
     for (const start of pushed) {
       if (start === '/install') continue;
       let path = start;
@@ -56,7 +56,7 @@ describe('parentRoute', () => {
         path = parentRoute(path);
         steps += 1;
       }
-      expect({ start, path }).toEqual({ start, path: expect.stringMatching(/^\/(today|train|progress|handbook|me)$/) });
+      expect({ start, path }).toEqual({ start, path: expect.stringMatching(/^\/(today|plan|train|progress|me)$/) });
     }
   });
 
@@ -69,7 +69,8 @@ describe('parentRoute', () => {
 
   it('opens the start page from public or unknown pages', () => {
     expect(parentRoute('/install')).toBe('/');
-    expect(parentRoute('/plan', { from: 'survey' })).toBe('/survey');
+    expect(parentRoute('/plan/details', { from: 'survey' })).toBe('/survey');
+    expect(parentRoute('/plan/details')).toBe('/plan');
     expect(parentRoute('/settings/')).toBe('/me');
   });
 });

@@ -5,8 +5,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { lastLoadBySlug, todayLocal, useActiveProgram, useCanSync, useSaveSchedule, useTrainingSets, type PlanSession } from '@/features/workout/api';
 import { useCatalogNames } from '@/features/workout/catalog';
-import { SessionTimeSheet } from '@/features/workout/calendar/components/SessionTimeSheet';
-import type { SessionTimeTarget } from '@/features/workout/calendar/components/TimeSection';
+import { SessionTimeSheet, type SessionTimeTarget } from '@/features/workout/calendar/components/SessionTimeSheet';
 import { useDayLabels } from '@/features/workout/calendar/useDayLabels';
 import { EmptyCard, ErrorCard, PreviewNote, PushedHeader } from '@/features/workout/components/common';
 import { LoadSheetBody } from '@/features/workout/components/LoadSheet';

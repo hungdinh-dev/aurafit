@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Animated, Easing, type ScrollViewProps, type ViewProps } from 'react-native';
+import { Animated, Easing, type ScrollViewInstance, type ScrollViewProps, type ViewProps } from 'react-native';
 
 import { EASE_OUT, ENTER_DURATION_MS, ENTER_LIFT } from './motionTokens';
 import { useReducedMotion } from './reducedMotion';
@@ -32,7 +32,7 @@ function useEnterStyle(enter: boolean) {
   return { opacity: progress, transform: [{ translateY }] };
 }
 
-export function EnterScrollView({ enter = true, style, ...rest }: ScrollViewProps & EnterProps) {
+export function EnterScrollView({ enter = true, style, ...rest }: ScrollViewProps & EnterProps & { ref?: React.Ref<ScrollViewInstance> }) {
   const motionStyle = useEnterStyle(enter);
   return <Animated.ScrollView {...rest} style={[style, motionStyle]} />;
 }

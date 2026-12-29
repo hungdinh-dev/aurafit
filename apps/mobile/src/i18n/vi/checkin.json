@@ -1,0 +1,210 @@
+{
+  "title": "Chào buổi sáng",
+  "titleLater": "Check-in hôm nay",
+  "skip": "Bỏ qua",
+  "hint": {
+    "yesterday": "Khoảng 15 giây. Số mờ là số hôm qua, chỉ lưu khi bạn sửa hoặc đánh dấu.",
+    "last": "Khoảng 15 giây. Số mờ là số lần trước, chỉ lưu khi bạn sửa hoặc đánh dấu.",
+    "suggested": "Khoảng 15 giây. Số mờ là số gợi ý, chỉ lưu khi bạn sửa hoặc đánh dấu.",
+    "some": "Số mờ là số gợi ý, chỉ lưu khi bạn sửa hoặc đánh dấu.",
+    "feelingLeft": "Còn cảm giác thôi. Không ghi cũng được.",
+    "all": "Hôm nay ghi đủ rồi. Muốn sửa thì đổi số rồi lưu lại."
+  },
+  "guest": "Bạn đang xem thử. Đăng nhập để lưu check-in mỗi sáng.",
+  "load": {
+    "error": "Chưa lấy được số của những hôm trước.",
+    "offline": "Chưa có mạng nên chưa lấy được số của những hôm trước."
+  },
+  "weight": {
+    "title": "Cân nặng",
+    "unit": "kg",
+    "less": "Bớt 0,1 kg",
+    "more": "Thêm 0,1 kg",
+    "confirm": "Đúng số cân này",
+    "show": "Ghi cân nặng",
+    "change": "Sửa cân nặng",
+    "a11y": {
+      "suggested": "{{value}} kg, chưa xác nhận",
+      "marked": "{{value}} kg, sẽ lưu",
+      "saved": "{{value}} kg, đã lưu"
+    },
+    "note": {
+      "yesterday": "hôm qua",
+      "daysAgo_other": "{{count}} ngày trước",
+      "last": "lần cân gần nhất",
+      "survey": "theo khảo sát",
+      "suggested": "gợi ý",
+      "morning": "sáng nay",
+      "today": "hôm nay",
+      "saved": "đã lưu",
+      "hidden": "đang ẩn số"
+    }
+  },
+  "sleep": {
+    "title": "Giấc ngủ",
+    "bed": "Đi ngủ",
+    "wake": "Thức dậy",
+    "bedEarlier": "Ngủ sớm hơn 10 phút",
+    "bedLater": "Ngủ muộn hơn 10 phút",
+    "wakeEarlier": "Dậy sớm hơn 10 phút",
+    "wakeLater": "Dậy muộn hơn 10 phút",
+    "confirm": "Đúng giờ ngủ này",
+    "duration": "{{h}} giờ {{m}}",
+    "hours": "{{h}} giờ",
+    "note": {
+      "usual": "mọi khi, {{duration}}",
+      "suggested": "gợi ý, {{duration}}",
+      "marked": "{{duration}}",
+      "saved": "đã lưu, {{duration}}"
+    }
+  },
+  "feeling": {
+    "title": "Thấy trong người thế nào?",
+    "group": "Cảm giác",
+    "level": {
+      "1": "Rất mệt",
+      "2": "Mệt",
+      "3": "Bình thường",
+      "4": "Khoẻ",
+      "5": "Rất khoẻ"
+    }
+  },
+  "part": {
+    "weight": "cân nặng",
+    "sleep": "giấc ngủ",
+    "feeling": "cảm giác"
+  },
+  "list": {
+    "two": "{{a}} và {{b}}",
+    "three": "{{a}}, {{b}} và {{c}}"
+  },
+  "save": {
+    "parts": "Lưu {{parts}}",
+    "all": "Lưu cả ba",
+    "none": "Chưa có gì để lưu",
+    "again": "Xem gợi ý hôm nay",
+    "failed": "Chưa lưu được {{parts}}. Số bạn nhập vẫn còn đây.",
+    "someFailed": "Đã lưu {{saved}}. Còn {{failed}} thì chưa, thử lại nhé.",
+    "queued": "Chưa có mạng. App tự lưu khi có mạng lại, đừng tắt app nhé."
+  },
+  "reply": {
+    "title": {
+      "short_and_tired": "Đêm qua ngủ ít, hôm nay làm nhẹ thôi",
+      "short_sleep": "Ngủ hơi ít, bù tối nay nhé",
+      "weight_jump": "Cân tăng nhanh thường là nước",
+      "tired": "Mệt thì làm nhẹ lại một chút",
+      "first": "Có mốc đầu tiên rồi",
+      "first_again": "Có mốc mới rồi",
+      "good_sleep": "Ngủ đủ, mọi thứ đang ổn",
+      "good_sleep_falling": "Ngủ đủ, cân đang giảm đều",
+      "steady": "Mọi thứ đang ổn"
+    },
+    "line": {
+      "short_tonight": "Tối nay tập bản 20 phút là đủ. Tập nhẹ vẫn giữ được nhịp, và tối nay cố ngủ sớm nhé.",
+      "short_today": "Hôm nay tập bản 20 phút là đủ. Tập nhẹ vẫn giữ được nhịp, và tối nay cố ngủ sớm nhé.",
+      "light_session": "Buổi {{session}} tập nhẹ tay là đủ. Tập nhẹ vẫn giữ được nhịp, và tối nay cố ngủ sớm nhé.",
+      "slow_day": "Hôm nay cứ thong thả nhé. Tối nay cố ngủ sớm một chút.",
+      "no_new_loads": "Buổi {{session}} vẫn tập được, nhưng hôm nay đừng thử mức tạ mới.",
+      "sleep_earlier": "Tối nay đi ngủ sớm hơn mọi khi một chút là được.",
+      "jump_night": "Tăng {{kg}} kg sau một đêm chủ yếu do nước và muối.",
+      "jump_days_other": "Tăng {{kg}} kg sau {{count}} ngày chủ yếu do nước và muối.",
+      "jump_falling": "Xu hướng của bạn vẫn đang giảm, không cần đổi gì.",
+      "jump_look": "Xem xu hướng cả tuần, đừng nhìn một ngày.",
+      "has_short": "Buổi {{session}} có bản 20 phút. Làm bản ngắn vẫn tính là xong.",
+      "easy_session": "Buổi {{session}} hôm nay ngắn sẵn rồi, tập nhẹ tay là được.",
+      "easy_day": "Hôm nay cứ thong thả, việc nhẹ làm trước nhé.",
+      "more_mornings_other": "Cân thêm {{count}} sáng nữa là app bắt đầu vẽ được xu hướng cho bạn.",
+      "more_mornings_again_other": "Cân thêm {{count}} sáng nữa là app vẽ lại được xu hướng cho bạn.",
+      "session_tonight": "Tối nay có buổi {{session}}.",
+      "session_today": "Hôm nay có buổi {{session}}.",
+      "protein_lunch": "Trưa ăn nhiều đạm một chút nhé.",
+      "protein_next": "Bữa tới ăn nhiều đạm một chút nhé.",
+      "log_meals": "Hôm nay nhớ ghi đủ ba bữa nhé.",
+      "as_usual": "Hôm nay cứ giữ nhịp như mọi ngày là được.",
+      "resting": "Hôm nay cứ nghỉ ngơi cho khoẻ nhé.",
+      "offer_short": "Thấy mệt thì hôm nay có bản 20 phút.",
+      "eats_more": "Bạn từng thấy hôm ngủ ít thì hay ăn nhiều hơn, hôm nay để ý một chút nhé."
+    }
+  },
+  "facts": {
+    "group": "Đã ghi hôm nay",
+    "weight": "{{value}} kg",
+    "weightHidden": "Đã ghi cân nặng",
+    "first": "lần đầu",
+    "sameYesterday": "như hôm qua",
+    "lessYesterday": "giảm {{kg}} so với hôm qua",
+    "moreYesterday": "tăng {{kg}} so với hôm qua",
+    "sameDays_other": "như {{count}} ngày trước",
+    "lessDays_other": "giảm {{kg}} so với {{count}} ngày trước",
+    "moreDays_other": "tăng {{kg}} so với {{count}} ngày trước",
+    "grade": {
+      "enough": "đủ giấc",
+      "slightly_short": "hơi thiếu",
+      "short": "thiếu ngủ"
+    }
+  },
+  "week": {
+    "label": "Check-in sáng tuần này",
+    "a11y": "{{done}} trong {{target}} ngày"
+  },
+  "why": "Vì sao nói vậy?",
+  "edit": "Sửa lại",
+  "cta": {
+    "today": "Xem việc hôm nay",
+    "short": "Đổi bản 20 phút",
+    "keep": "Giữ như cũ",
+    "switched": "Đã đổi sang bản 20 phút",
+    "undo": "Hoàn tác"
+  },
+  "rules": {
+    "title": "Lưu check-in xong thì app nói gì",
+    "lead": "Mỗi sáng một câu và một gợi ý. App xét từ trên xuống, gặp dòng nào đúng trước thì dùng dòng đó. Không khoe số, không chê.",
+    "says": "App nói",
+    "suggests": "App gợi ý",
+    "basis": "Dựa vào",
+    "row": {
+      "short_and_tired": {
+        "when": "Ngủ dưới {{hours}} giờ và thấy mệt",
+        "says": "Đêm qua ngủ ít, hôm nay làm nhẹ thôi.",
+        "suggests": "Đổi buổi tập sang bản 20 phút",
+        "basis": "Quy tắc của AuraFit"
+      },
+      "short_sleep": {
+        "when": "Ngủ dưới {{hours}} giờ, vẫn thấy khoẻ",
+        "says": "Ngủ hơi ít, bù tối nay nhé.",
+        "suggests": "Vẫn tập, không thử mức tạ mới",
+        "basis": "Quy tắc của AuraFit. Mức nên ngủ 7 đến 9 giờ: National Sleep Foundation, 2015"
+      },
+      "weight_jump": {
+        "when": "Cân tăng từ {{kg}} kg trong vòng 3 ngày",
+        "says": "Cân tăng nhanh thường là nước.",
+        "suggests": "Không đổi gì, nhìn theo xu hướng",
+        "basis": "Quy tắc của AuraFit. Cách tính xu hướng: The Hacker’s Diet"
+      },
+      "tired": {
+        "when": "Thấy mệt, ngủ vẫn đủ",
+        "says": "Mệt thì làm nhẹ lại một chút.",
+        "suggests": "Mời chọn bản 20 phút, không ép",
+        "basis": "Quy tắc của AuraFit"
+      },
+      "first": {
+        "when": "Lần đầu, hoặc chưa cân nhiều ngày",
+        "says": "Có mốc rồi, cân thêm vài sáng nữa.",
+        "suggests": "Nói rõ còn thiếu mấy lần cân",
+        "basis": "Quy tắc của AuraFit"
+      },
+      "steady": {
+        "when": "Còn lại",
+        "says": "Mọi thứ đang ổn.",
+        "suggests": "Nhắc việc quan trọng nhất hôm nay",
+        "basis": "Quy tắc của AuraFit"
+      }
+    },
+    "promises": "Ba điều giữ cho số liệu sạch",
+    "promise": {
+      "prefilled": "Số điền sẵn không được lưu nếu bạn chưa sửa hoặc đánh dấu. Nếu lưu, app sẽ tưởng cân đứng yên và tính sai mức calo.",
+      "skip": "Bỏ qua mục nào cũng được. Bỏ qua cả ba thì hôm đó tính là chưa ghi, không trừ điểm.",
+      "later": "Quên buổi sáng thì mở lại từ Hôm nay lúc nào cũng được, giờ ngủ vẫn tính cho đêm qua."
+    }
+  }
+}

@@ -36,7 +36,7 @@ describe('registrationOf', () => {
 
 describe('pushRoute', () => {
   it('lets a push open the routes notifications link to', () => {
-    for (const path of ['/', '/today', '/me', '/plan', '/friends', '/food/add', '/coach/quests', '/progress/weight', '/notifications', '/notifications/settings', '/tasks/focus']) {
+    for (const path of ['/', '/today', '/me', '/plan', '/plan/meeting', '/notes', '/calendar', '/friends', '/food/add', '/coach/quests', '/progress/weight', '/notifications', '/notifications/settings', '/tasks/focus']) {
       expect(pushRoute(path)).toBe(path);
     }
     expect(pushRoute('/tasks/focus?taskId=abc&title=%C4%90%E1%BB%8Dc')).toBe('/tasks/focus?taskId=abc&title=%C4%90%E1%BB%8Dc');

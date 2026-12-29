@@ -115,7 +115,7 @@ export default function SurveyQuestionScreen() {
       {q.kind === 'multi' ? <MultiBody {...props} /> : null}
       {q.kind === 'single' && q.key === 'goal' ? <GoalBody {...props} /> : null}
       {q.kind === 'single' && q.key === 'pace' ? (
-        <PaceBody {...props} all={questions} onOpenPlan={() => nav.push('/plan?from=survey' as Href)} />
+        <PaceBody {...props} all={questions} onOpenPlan={() => nav.push('/plan/details?from=survey' as Href)} />
       ) : null}
       {q.kind === 'single' && q.key !== 'pace' && q.key !== 'goal' ? <SingleBody {...props} /> : null}
       {q.kind === 'about' ? <AboutBody {...props} /> : null}

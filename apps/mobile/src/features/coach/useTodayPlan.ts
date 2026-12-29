@@ -25,7 +25,6 @@ export interface TodayPlan {
   hasProgram: boolean;
   /** The program had started by `day` (an earlier day has no plan, whatever `planned` projects back). */
   started: boolean;
-  isRestDay: boolean;
   /** Planned session behind the day's completed workout (null: none yet, or a free workout). */
   done: PlanSession | null;
   /** Sport on the training calendar that day (code), null when there is none. */
@@ -43,16 +42,19 @@ export function useTodayPlan(day: string): TodayPlan {
   const program = useActiveProgram();
   // Same window (and query key) as the Train tab.
   const sessions = useWorkoutSessions(time.addDays(time.startOfWeek(day), -14));
-  // WRK-24: a day the user changed (sport, busy, tired, swap, moved session) follows the calendar.
-  const calendar = useTrainingCalendar(day, day, localToday());
+  const today = localToday();
+  const calendar = useTrainingCalendar(day, day, today);
   const calDay = calendar.byDate.get(day) ?? null;
   const calSession = calDay?.session ? (calendar.sessionById.get(calDay.session.id) ?? null) : null;
+  // WRK-24: a day the user changed (sport, busy, tired, swap, moved session) follows the calendar. So
+  // does any other day than today: a rotation has no fixed days, so the next session was never due then.
+  const byCalendar = !!calDay && (calDay.changed || day !== today);
 
   return useMemo(() => {
     const done = sessions.data ?? [];
     const p = program.data ?? null;
     const pick = p ? pickTodaySession(p, day, done) : null;
-    const planned = p && calDay?.changed ? calSession : (pick?.session ?? null);
+    const planned = p && byCalendar ? calSession : (pick?.session ?? null);
     const target = planned ?? pick?.next ?? null;
     // Two workouts on one day: the one with the most sets (an empty session must not win).
     const workoutDone = done
@@ -66,12 +68,11 @@ export function useTodayPlan(day: string): TodayPlan {
       sample: { templateSlug: sample.templateSlug, rotationIndex: sample.rotationIndex },
       hasProgram: !!p,
       started: !!p && p.startedOn <= day,
-      isRestDay: !!p && !planned,
       done: p?.sessions.find((s) => s.id === workoutDone?.plannedSessionId) ?? null,
       sport: calDay?.activities[0]?.sport ?? null,
       exercises,
-      training: trainingFor({ day, program: p, isScheduledDay: p && calDay?.changed ? !!planned : (pick?.isScheduledDay ?? false), sessions: done }),
+      training: trainingFor({ day, program: p, isScheduledDay: p && byCalendar ? !!planned : (pick?.isScheduledDay ?? false), sessions: done }),
       isLoading: program.isLoading || sessions.isLoading || calendar.isLoading,
     };
-  }, [day, program.data, program.isLoading, sessions.data, sessions.isLoading, profile.equipment, calDay, calSession, calendar.isLoading]);
+  }, [day, program.data, program.isLoading, sessions.data, sessions.isLoading, profile.equipment, byCalendar, calDay, calSession, calendar.isLoading]);
 }

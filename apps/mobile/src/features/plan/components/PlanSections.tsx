@@ -491,7 +491,7 @@ export function ActiveDaysSection({ plan, input, training }: SectionProps & { tr
   );
 }
 
-/** Weigh-in / logging rhythm and the automatic changes. */
+/** Weigh-in / logging rhythm, and when the user should rethink the plan. */
 export function TrackSection({ plan }: { plan: nutrition.PlanSummary }) {
   const { t } = useTranslation('plan');
   const rows = [

@@ -6,6 +6,7 @@
   "toExcellent_one": "{{count}} point to an excellent day",
   "toExcellent_other": "{{count}} points to an excellent day",
   "excellentNow": "Excellent day so far!",
+  "excellentLogFirst": "Enough points for excellent, still to log: {{parts}}",
   "auraLevel": "{{aura}} aura · Lv {{level}}",
   "kcalLeft": "kcal left",
   "kcalOver": "kcal over",
@@ -27,7 +28,6 @@
   "noData": "No data",
   "training": "Training",
   "readiness": "Readiness {{score}}",
-  "readinessUnknown": "Log your sleep to get readiness",
   "questsValue": "{{done}}/{{total}} · +{{xp}} XP",
   "tasksValue": "{{done}}/{{total}} done",
   "suggest": {
@@ -41,6 +41,26 @@
     "noTargets": "Suggestions need a kcal target."
   },
   "celebrateBanner": "Yesterday was an excellent day! See your results",
+  "notice": {
+    "openDays": "No food logged on {{dates}}. Log it by {{deadline}} to keep your {{days}}-day streak.",
+    "openDaysNoStreak": "No food logged on {{dates}}. Log it by {{deadline}} to get a score.",
+    "backfill": "Log it",
+    "lightTitle": "Two light days in a row",
+    "lightBody": "{{a}} and {{b}} were under your minimum of {{kcal}} kcal. Did you forget to log something, or eat less than usual?",
+    "lightBodyNoKcal": "That was {{a}} and {{b}}. Did you forget to log something, or eat less than usual?",
+    "lightMissing": "I missed some",
+    "lightPlan": "See target",
+    "dismiss": "Hide this card"
+  },
+  "prompt": {
+    "checkin": "Morning check-in",
+    "checkinSub": "Weight, sleep, how you feel. About 15 seconds.",
+    "meeting": "Week {{week}} review",
+    "meetingSub": "About 2 minutes: look back, then pick next week’s tasks.",
+    "meetingSubLate": "About 2 minutes: look back at last week, then pick this week’s tasks.",
+    "hideToday": "Hide for today",
+    "later": "Hide, do it later from Plan"
+  },
   "preview": "Preview mode – sign in to save meals, water and your score.",
   "noTargets": "No kcal target yet. Finish onboarding to compute it.",
   "loadError": "Couldn't load today's data.",
@@ -92,6 +112,7 @@
   "activityValue": "{{kcal}} active kcal",
   "trainingPlanned_one": "{{name}} · {{count}} exercise",
   "trainingPlanned_other": "{{name}} · {{count}} exercises",
+  "trainingShort": "{{name}} · 20-minute version",
   "trainingDone": "{{name}} · done",
   "trainingDoneFree": "Trained",
   "trainingMissed": "{{name}} · not trained",
@@ -177,7 +198,8 @@
     "inRange": "in the selected range",
     "ctaToday": "View today",
     "ctaDay": "View {{date}}",
-    "ctaRange": "View stats {{from}} – {{to}}"
+    "ctaRange": "View stats {{from}} – {{to}}",
+    "openCalendar": "Open the calendar: sessions and notes"
   },
   "move": {
     "title": "Movement target",

@@ -64,7 +64,7 @@
       "up": "Gaining {{rate}} kg/week",
       "flat": "Holding steady",
       "stale": "Not enough weigh-ins for a rate",
-      "footnote": "Trend weight is a moving average of your weigh-ins (each new one counts {{pct}}%), so water and salt barely move it. The rate uses the last 2 weeks."
+      "footnote": "Trend weight is a moving average of your weigh-ins, so water and salt barely move it. If you weigh in daily, each new one counts {{pct}}%; after a longer gap it counts more. The rate uses the last 2 weeks."
     },
     "insight": {
       "stale": "Fewer than 3 weigh-ins in the last 2 weeks, so there is no rate yet. Weigh in on a few more mornings to update the trend.",
@@ -188,7 +188,7 @@
       "typo": "{{diff}} kg · check again?",
       "noTrend": "no trend yet",
       "typoWarn": "More than 1.5 kg away from your trend weight. Check the number before saving.",
-      "hint": "Weigh in the morning, after the bathroom and before eating or drinking, for steady numbers.",
+      "hint": "Weigh in the morning, after the bathroom and before eating or drinking, on the same scale, for steady numbers.",
       "save": "Save {{kg}} kg",
       "saved": "Saved {{kg}} kg",
       "savedSame": "Trend weight is still {{kg}} kg: one weigh-in only moves it a little.",
@@ -232,15 +232,11 @@
     "sleepSaved": "Sleep saved",
     "earlier": "15 minutes earlier",
     "later": "15 minutes later",
-    "tdeeTitle": "Weekly update",
-    "tdeeDate": "Weekly update · {{date}}",
-    "tdeeChange": "TDEE {{from}} → {{to}} kcal",
-    "tdeeTarget": "New target: {{kcal}} kcal/day.",
-    "tdeeHow": "How is this computed?",
-    "tdeeHide": "Hide details",
-    "tdeeDetail": "You ate {{intake}} kcal/day on average and your trend weight changed {{change}} kg over 14 days. Adjustments are capped at ±150 kcal per week.",
+    "tdeeTitle": "Calorie review",
     "tdeeCurrent": "Current TDEE {{tdee}} kcal · target {{kcal}} kcal/day",
-    "tdeeEmpty": "Every Sunday AuraFit adjusts your TDEE once you have at least {{weighIns}} weigh-ins and {{days}} logged days in 14 days.",
+    "tdeeProposal": "There is a new suggestion for your calorie target. Have a look, then decide.",
+    "tdeeProposalAction": "See the suggestion",
+    "tdeeError": "Couldn't load the last review.",
     "saveError": "Couldn't save. Please try again.",
     "preview": "Sign in to save your health data."
   },

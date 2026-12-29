@@ -64,7 +64,7 @@
       "up": "Đang tăng {{rate}} kg/tuần",
       "flat": "Đang đi ngang",
       "stale": "Chưa đủ lần cân để tính tốc độ",
-      "footnote": "Cân xu hướng là trung bình trượt các lần cân (mỗi lần cân mới chiếm {{pct}} %), nên ít bị nước và muối làm nhiễu. Tốc độ tính trên 2 tuần gần nhất."
+      "footnote": "Cân xu hướng là trung bình trượt các lần cân, nên ít bị nước và muối làm nhiễu. Cân mỗi ngày thì lần mới chiếm {{pct}} %, cân thưa hơn thì chiếm nhiều hơn. Tốc độ tính trên 2 tuần gần nhất."
     },
     "insight": {
       "stale": "Trong 2 tuần qua chưa đủ 3 lần cân nên chưa tính tốc độ. Cân thêm vài buổi sáng để cập nhật xu hướng.",
@@ -188,7 +188,7 @@
       "typo": "{{diff}} kg · kiểm tra lại?",
       "noTrend": "chưa có xu hướng",
       "typoWarn": "Lệch hơn 1,5 kg so với cân xu hướng. Kiểm tra lại số trước khi lưu.",
-      "hint": "Cân buổi sáng, sau khi đi vệ sinh và trước khi ăn uống để số ổn định.",
+      "hint": "Cân buổi sáng, sau khi đi vệ sinh và trước khi ăn uống, trên cùng một chiếc cân để số ổn định.",
       "save": "Lưu {{kg}} kg",
       "saved": "Đã lưu {{kg}} kg",
       "savedSame": "Cân xu hướng vẫn {{kg}} kg: một lần cân chỉ kéo nó đi một chút.",
@@ -231,15 +231,11 @@
     "sleepSaved": "Đã lưu giấc ngủ",
     "earlier": "Sớm hơn 15 phút",
     "later": "Muộn hơn 15 phút",
-    "tdeeTitle": "Cập nhật hằng tuần",
-    "tdeeDate": "Cập nhật hằng tuần · {{date}}",
-    "tdeeChange": "TDEE {{from}} → {{to}} kcal",
-    "tdeeTarget": "Mục tiêu mới: {{kcal}} kcal/ngày.",
-    "tdeeHow": "Xem cách tính",
-    "tdeeHide": "Ẩn cách tính",
-    "tdeeDetail": "Trung bình ăn {{intake}} kcal/ngày, cân xu hướng thay đổi {{change}} kg trong 14 ngày. Mỗi tuần chỉnh tối đa ±150 kcal.",
+    "tdeeTitle": "Xem lại mức calo",
     "tdeeCurrent": "TDEE hiện tại {{tdee}} kcal · mục tiêu {{kcal}} kcal/ngày",
-    "tdeeEmpty": "Mỗi Chủ nhật AuraFit chỉnh TDEE khi có ít nhất {{weighIns}} lần cân và {{days}} ngày ghi món trong 14 ngày.",
+    "tdeeProposal": "Có đề nghị mới về mức calo. Bạn xem rồi quyết định.",
+    "tdeeProposalAction": "Xem đề nghị",
+    "tdeeError": "Không tải được lần xem gần nhất.",
     "saveError": "Không lưu được. Thử lại nhé.",
     "preview": "Đăng nhập để lưu dữ liệu sức khoẻ."
   },

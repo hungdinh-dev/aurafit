@@ -1,4 +1,4 @@
-import type { health } from '@aurafit/core';
+import { workout, type health } from '@aurafit/core';
 import { useQuery } from '@tanstack/react-query';
 
 import { parseExplanation } from '@/features/nutrition/api';
@@ -6,7 +6,7 @@ import { useAuth } from '@/lib/auth';
 import { assertSupabase, isSupabaseConfigured, supabase } from '@/lib/supabase';
 
 import { stepsOfDay } from './move';
-import { parseSurveyTraining, type GymSessionRow, type PlannedProgram, type SurveyTraining, type TargetRowLite } from './energyRows';
+import type { GymSessionRow, PlannedProgram, TargetRowLite } from './energyRows';
 
 /**
  * Range reads of the energy hooks (HLT-08). Each key starts with the module whose mutations change
@@ -168,7 +168,7 @@ export function usePlannedTraining() {
   return useQuery({
     queryKey: energyKeys.plannedWeek(user?.id ?? 'anonymous'),
     enabled: !!user && isSupabaseConfigured,
-    queryFn: async (): Promise<{ program: PlannedProgram | null; survey: SurveyTraining | null }> => {
+    queryFn: async (): Promise<{ program: PlannedProgram | null; survey: workout.SurveyTraining | null }> => {
       assertSupabase();
       const [program, survey] = await Promise.all([
         supabase
@@ -191,7 +191,7 @@ export function usePlannedTraining() {
       // The survey answer only refines the fallback: a read error must not hide the day's numbers.
       return {
         program: program.data ? { daysPerWeek: program.data.days_per_week, sessionMinutes: program.data.session_minutes } : null,
-        survey: survey.error ? null : parseSurveyTraining(survey.data?.answers),
+        survey: survey.error ? null : workout.parseSurveyTraining(survey.data?.answers),
       };
     },
   });

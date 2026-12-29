@@ -72,6 +72,9 @@
     "bossHint": "Mỗi ngày đạt là một đòn đánh.",
     "noBoss": "Boss tuần mới xuất hiện vào thứ Hai.",
     "links": {
+      "calendar": "Lịch",
+      "notes": "Ghi chú",
+      "handbook": "Cẩm nang",
       "friends": "Bạn bè",
       "tasks": "Sống chất lượng",
       "health": "Ghi sức khoẻ",
@@ -221,9 +224,11 @@
       "target": {
         "kcal": "Mục tiêu {{value}}",
         "protein": "Mục tiêu {{value}} g",
-        "water": "Mục tiêu {{value}} lít"
+        "water": "Mục tiêu {{value}} lít, ngày tập thêm {{extra}} lít"
       },
       "logged": "ghi {{count}} trên {{total}} ngày",
+      "onlyToday": "mới có hôm nay nên chưa có trung bình",
+      "todayNote": "Hôm nay còn tạm tính nên chưa vào trung bình.",
       "targetLine": "mục tiêu",
       "plan": "Kế hoạch và mục tiêu",
       "planSub": "{{kcal}} kcal · {{protein}} g protein"
@@ -232,8 +237,10 @@
       "title": "Điểm ngày",
       "avg_other": "trung bình {{count}} ngày đã chấm",
       "empty": "chưa có ngày nào được chấm",
+      "incomplete_other": "{{count}} ngày chưa đủ dữ liệu, không tính vào trung bình",
       "weeks": "{{weeks}} tuần gần nhất",
       "review": "Tổng kết tuần",
+      "reviewIncomplete_other": "{{count}} ngày chưa đủ dữ liệu, không tính.",
       "factAvg": "điểm trung bình",
       "factPassed": "ngày đạt",
       "factBest": "tốt nhất, {{day}}"

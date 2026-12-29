@@ -1,7 +1,7 @@
 import { time, workout } from '@aurafit/core';
 import { useMemo } from 'react';
 
-import { useActiveProgram, useWorkoutSessions, type ActiveProgram, type PlanSession, type SessionRow } from '../api';
+import { useActiveProgram, useCanSync, useWorkoutSessions, type ActiveProgram, type PlanSession, type SessionRow } from '../api';
 import { pickTodaySession } from '../plan';
 import { splitTag, type SplitTag } from '../split';
 import { useDayOverrides, useRecurringActivities } from './api';
@@ -15,6 +15,8 @@ export interface TrainingCalendar {
   sessionById: Map<string, PlanSession>;
   /** Push / Pull / Legs, Upper / Lower or Full of each planned session (WRK-29). */
   tagBySession: Map<string, SplitTag>;
+  /** Completed workouts, for what was really logged on a day (`loggedSets`). */
+  done: SessionRow[];
   /** `today`'s day (when in range) and its planned session after changes. */
   todayDay: workout.CalendarDay | null;
   todaySession: PlanSession | null;
@@ -22,6 +24,8 @@ export interface TrainingCalendar {
   recurring: workout.RecurringActivity[];
   /** The same days with other overrides / weekly sports (preview before saving). */
   resolveWith: (overrides: readonly workout.CalendarOverride[], recurring?: readonly workout.RecurringActivity[]) => workout.CalendarDay[];
+  /** Everything the days are made of is loaded (without it a past session would read as missed). Signed out: always. */
+  isReady: boolean;
   isLoading: boolean;
   isError: boolean;
   refetch: () => void;
@@ -33,6 +37,7 @@ export interface TrainingCalendar {
  * so a "shift" earlier in the program still moves later sessions.
  */
 export function useTrainingCalendar(from: string, to: string, today: string): TrainingCalendar {
+  const canSync = useCanSync();
   const program = useActiveProgram();
   const p = program.data ?? null;
   const doneFrom = p && p.startedOn < from ? p.startedOn : from;
@@ -66,6 +71,7 @@ export function useTrainingCalendar(from: string, to: string, today: string): Tr
       byDate,
       sessionById,
       tagBySession,
+      done,
       todayDay,
       todaySession: todayDay?.session ? (sessionById.get(todayDay.session.id) ?? null) : null,
     };
@@ -76,6 +82,7 @@ export function useTrainingCalendar(from: string, to: string, today: string): Tr
     program: p,
     overrides: overrides.data ?? [],
     recurring: recurring.data ?? [],
+    isReady: !canSync || [program, sessions, overrides, recurring].every((q) => q.data !== undefined),
     isLoading: program.isLoading || sessions.isLoading || overrides.isLoading || recurring.isLoading,
     isError: program.isError || sessions.isError || overrides.isError || recurring.isError,
     refetch: () => {

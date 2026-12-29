@@ -172,7 +172,7 @@ export function WeightLogSheet({ visible, onClose, weighIns, today, canSave }: W
                   selectTextOnFocus
                   maxLength={6}
                   accessibilityLabel={t('health:weightTrend.sheet.inputA11y')}
-                  style={[styles.input, { color: colors.label }]}
+                  style={[styles.input, { color: colors.label, width: numberWidth(draft ?? fmt.one(value)) }]}
                 />
                 <Text variant="headline" color="secondary">
                   {t('health:weightTrend.unit')}
@@ -244,6 +244,12 @@ function StepButton({ dir, label, onPress }: { dir: 1 | -1; label: string; onPre
   );
 }
 
+/**
+ * Room for the digits at 60 pt. Without a width a web input is 20 characters wide, which covers the
+ * minus button and pushes the unit off the sheet.
+ */
+const numberWidth = (text: string): number => Math.max(80, text.replace(/\D/g, '').length * 37 + 22);
+
 const styles = StyleSheet.create({
   body: { gap: spacing.lg, paddingBottom: spacing.sm },
   stepRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
@@ -255,7 +261,8 @@ const styles = StyleSheet.create({
     fontSize: 60,
     lineHeight: 70,
     letterSpacing: -1,
-    minWidth: 120,
+    flexShrink: 1,
+    minWidth: 0,
     minHeight: MIN_TOUCH,
     textAlign: 'center',
     padding: 0,

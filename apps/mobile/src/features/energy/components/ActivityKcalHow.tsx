@@ -28,6 +28,7 @@ import { useActivityBonusSetting } from '../useActivityBonusSetting';
 import { useDayEnergy } from '../useDayEnergy';
 import { useEnergyBody } from '../useEnergyBody';
 import { useEnergyText } from '../useEnergyText';
+import { useTrainingDay } from '../useTrainingDay';
 
 import { HowReference } from './HowReference';
 
@@ -46,7 +47,11 @@ export function ActivityKcalHow() {
   const day = useDayEnergy(today);
   const planned = usePlannedTraining();
   const [source, setSource] = useState<HowSource>('manual');
-  const [scene, setScene] = useState<HowScene>('run10');
+  const { trainingDay, isLoading: trainingLoading } = useTrainingDay(today);
+  const [picked, setPicked] = useState<HowScene | null>(null);
+  // Opens on the example closest to today: its result is labelled "today's target", so a rest day
+  // must not open on a workout.
+  const scene = picked ?? (trainingDay ? 'gym' : (day.row?.bonus.bonusKcal ?? 0) > 0 ? 'run10' : 'rest');
 
   const plannedWeek = plannedWeekSessions({
     program: planned.data?.program ?? null,
@@ -71,7 +76,7 @@ export function ActivityKcalHow() {
     enabled: setting.enabled,
   });
   const ex = examples.find((e) => e.scene === scene) ?? null;
-  const loading = bodyLoading || day.isLoading;
+  const loading = bodyLoading || day.isLoading || trainingLoading;
 
   return (
     <>
@@ -107,7 +112,7 @@ export function ActivityKcalHow() {
           />
           <View style={styles.chips} accessibilityLabel={t('energy.page.scenesA11y')}>
             {HOW_SCENES.map((s) => (
-              <Chip key={s} label={t(`energy.page.scene.${s}`)} selected={scene === s} onPress={() => setScene(s)} />
+              <Chip key={s} label={t(`energy.page.scene.${s}`)} selected={scene === s} onPress={() => setPicked(s)} />
             ))}
           </View>
           <Steps
@@ -140,7 +145,7 @@ export function ActivityKcalHow() {
             </Card>
           ) : null}
           <Compare ex={ex} />
-          <ExampleTable examples={examples} source={source} selected={scene} onSelect={setScene} />
+          <ExampleTable examples={examples} source={source} selected={scene} onSelect={setPicked} />
         </>
       )}
 

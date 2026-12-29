@@ -112,7 +112,8 @@
       "title": "Logged later – not real-time",
       "body": "Sets, volume, activity calories and your streak still count. Rest-between-sets stats skip it."
     },
-    "closedDay": "Day scores already closed won't be recalculated",
+    "closedDay": "The score of {{date}} will be worked out again tonight.",
+    "closedDayOld": "The score of {{date}} stays as it is: more than {{days}} days have passed.",
     "date": {
       "label": "Workout day",
       "today": "Today",
@@ -240,6 +241,8 @@
       "title": "Workout from {{date}} was never finished",
       "body": "Finish it at the last logged set, or cancel it if you didn't train.",
       "bodyEmpty": "No set was logged, so it can't be saved. Cancel it to keep your calendar right.",
+      "auto": "If you do nothing, it ends by itself tonight at its last set.",
+      "autoEmpty": "If you do nothing, it is cancelled tonight.",
       "finish": "Finish",
       "cancel": "Cancel workout",
       "cancelTitle": "Cancel this workout?",
@@ -468,6 +471,7 @@
     },
     "quickTitle": "Quick workout",
     "ended": "This workout has ended.",
+    "autoEnded": "Your workout ended by itself at the last set, at {{time}}",
     "viewSummary": "View summary",
     "training": "Training · {{time}}",
     "progress": "{{done}}/{{total}} exercises · {{setsDone}}/{{setsTotal}} sets",
@@ -542,6 +546,8 @@
       "pendingBody": "The day's score is closed at {{hour}} AM the next morning.",
       "closed": "Training {{points}} points · day score {{total}}",
       "closedBody": "Score for {{date}} is closed.",
+      "incomplete": "Not enough data for this day",
+      "incompleteBody": "No meal is logged, so {{date}} has no score yet. Meals logged within {{days}} days still count.",
       "view": "View",
       "viewA11y": "See how the day's score is calculated"
     },
@@ -1986,8 +1992,17 @@
     "tabLabel": "Show by",
     "tab": {
       "exercises": "By exercise",
-      "muscles": "By muscle"
+      "muscles": "By muscle",
+      "records": "Records"
     },
+    "recordKind": {
+      "max_load": "Load",
+      "est_1rm": "Estimated 1RM",
+      "max_reps": "Reps",
+      "max_time": "Time"
+    },
+    "recordsEmpty": "Your first record shows up here when you beat an earlier best.",
+    "recordsNote": "The list is updated every night.",
     "exercisesHeader_one": "{{count}} exercise",
     "exercisesHeader_other": "{{count}} exercises",
     "metricNote": "Estimated 1RM (Epley) from sets of ≤ 10 reps. Unloaded moves use the best rep count.",
@@ -2044,7 +2059,15 @@
       "more": "More",
       "moreExercises_one": "Show {{count}} more exercise",
       "moreExercises_other": "Show {{count}} more exercises",
-      "lessExercises": "Show less"
+      "lessExercises": "Show less",
+      "short": {
+        "chip": "20-minute version",
+        "cut_one": "{{count}} smaller exercise left out, the main lifts stay.",
+        "cut_other": "{{count}} smaller exercises left out, the main lifts stay.",
+        "cutMain_one": "{{count}} exercise left out, main lifts first.",
+        "cutMain_other": "{{count}} exercises left out, main lifts first.",
+        "same": "Same exercises, fewer sets and shorter rest."
+      }
     },
     "tile": {
       "workouts": "days trained",
@@ -2321,7 +2344,8 @@
     },
     "sub": {
       "planned": "{{exercises}} exercises · {{sets}} sets · about {{minutes}} min",
-      "done": "Trained · {{exercises}} exercises · {{sets}} sets",
+      "done_one": "Trained · {{count}} set",
+      "done_other": "Trained · {{count}} sets",
       "missed": "No workout logged",
       "lighter": "Lighter: 1 set less per exercise",
       "sport": "{{minutes}} min · {{intensity}} intensity",
@@ -2689,31 +2713,6 @@
     "noteInstead": "{{target}} in place of {{session}}."
   },
   "scheduleTime": {
-    "view": "Times",
-    "span": {
-      "1": "1 day",
-      "3": "3 days",
-      "7": "Week",
-      "month": "Month"
-    },
-    "spanMenu": "Change the period shown",
-    "spanMenuTitle": "Period shown",
-    "tapHint": "Tap a finished workout to review it, a missed one to log it, an upcoming one to see its exercises",
-    "monthHint": "Tap a day to see its week",
-    "state": {
-      "done": "Done",
-      "planned": "Not done yet",
-      "missed": "Missed",
-      "estimated": "Expected time, from when you usually train"
-    },
-    "today": "Back to today, {{date}}",
-    "prev": "Earlier days",
-    "next": "Later days",
-    "noProgram": "No program yet. Pick one to plan your training times.",
-    "blockA11y": "{{day}}, {{name}}, {{from}} to {{to}}",
-    "untimedA11y": "{{day}}, {{name}}, no time set. Tap to set the time",
-    "detail_one": "{{muscles}} · {{count}} exercise · {{sets}} sets",
-    "detail_other": "{{muscles}} · {{count}} exercises · {{sets}} sets",
     "sheet": {
       "start": "Start time",
       "wheel": "Start time {{time}}",

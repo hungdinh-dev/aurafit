@@ -9,7 +9,6 @@ import {
   groupSessions,
   gymDurationMin,
   gymEnergySession,
-  parseSurveyTraining,
   plannedWeekSessions,
   targetOn,
   type EnergyBody,
@@ -159,13 +158,10 @@ describe('planned week (BR-5 manual fallback)', () => {
   });
 
   it('survey when there is no program; nothing for yoga / none or without a body', () => {
-    const survey = parseSurveyTraining({ training: { kinds: ['cardio'], days: [2, 4, 4, 9] } });
-    expect(survey).toEqual({ kinds: ['cardio'], days: [2, 4] });
-    expect(plannedWeekSessions({ program: null, survey, body: BODY }).map((s) => s.activity)).toEqual(['other', 'other']);
+    expect(plannedWeekSessions({ program: null, survey: { kinds: ['cardio'], days: [2, 4] }, body: BODY }).map((s) => s.activity)).toEqual(['other', 'other']);
     expect(plannedWeekSessions({ program: null, survey: { kinds: ['yoga'], days: [1] }, body: BODY })).toEqual([]);
     expect(plannedWeekSessions({ program: null, survey: { kinds: ['gym', 'none'], days: [1] }, body: BODY })).toEqual([]);
     expect(plannedWeekSessions({ program: { daysPerWeek: 3, sessionMinutes: null }, survey: null, body: { ...BODY, weightKg: null } })).toEqual([]);
-    expect(parseSurveyTraining(null)).toBeNull();
   });
 });
 

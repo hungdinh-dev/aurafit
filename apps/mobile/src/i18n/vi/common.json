@@ -45,11 +45,11 @@
   "reloadSlow": "Tải lâu quá? Tải lại trang",
   "tabs": {
     "today": "Hôm nay",
+    "plan": "Kế hoạch",
     "diary": "Nhật ký",
     "train": "Tập",
     "progress": "Tiến độ",
-    "me": "Tôi",
-    "handbook": "Cẩm nang"
+    "me": "Tôi"
   },
   "actions": {
     "continue": "Tiếp tục",

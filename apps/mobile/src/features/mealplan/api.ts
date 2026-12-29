@@ -118,12 +118,9 @@ function invalidatePlan(qc: QueryClient) {
   return qc.invalidateQueries({ queryKey: mealPlanKeys.all });
 }
 
-/** Same as nutrition's `invalidateMealQueries`: every day's meals, ranges and Stats' macro split. */
+/** Same as nutrition's `invalidateMealQueries`: every day's meals and ranges. */
 function invalidateDiary(qc: QueryClient) {
-  return Promise.all([
-    qc.invalidateQueries({ queryKey: ['nutrition'] }),
-    qc.invalidateQueries({ queryKey: ['progress', 'macros'] }),
-  ]);
+  return qc.invalidateQueries({ queryKey: ['nutrition'] });
 }
 
 type NewItem = nutrition.PlanItem & { id?: string };

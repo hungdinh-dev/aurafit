@@ -3,7 +3,7 @@
  * `set_logs` / `planned_exercises` reference `exercises.id`; the app works with slugs (core), so a
  * cached slug ↔ id map translates both ways. Score / XP / PR / recovery tables are read-only here.
  */
-import { time, workout } from '@aurafit/core';
+import { time, workout, type coach } from '@aurafit/core';
 import type { Json, Tables, TablesInsert } from '@aurafit/db';
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 
@@ -16,12 +16,15 @@ import {
   PAST_LOG_MAX_DAYS,
   remapSetTime,
   spreadSetTimes,
-  staleEndTime,
   type OtherSession,
   type SessionWindow,
 } from './pastLog';
+import { leaveSession } from './leaveSession';
+import { ENDING_SESSION, fetchServerSession } from './serverSession';
+import { attachLogId } from './sessionLogic';
+import { hasUnsentSets, lastSetEnd, settleEnded, unsentSets, type SessionEnd } from './sessionReconcile';
 import { swapInFinished } from './sessionSwap';
-import { useWorkoutStore } from './store';
+import { useWorkoutStore, type ActiveSession } from './store';
 import {
   bestsFromHistory,
   mergeBests,
@@ -42,6 +45,7 @@ export const workoutKeys = {
   sets: (userId: string, days: number) => ['workout', 'sets', userId, days] as const,
   sessions: (userId: string, from: string) => ['workout', 'sessions', userId, from] as const,
   records: (userId: string, slug: string) => ['workout', 'records', userId, slug] as const,
+  recordHistory: (userId: string) => ['workout', 'recordHistory', userId] as const,
   history: (userId: string, slug: string) => ['workout', 'history', userId, slug] as const,
   readiness: (userId: string, day: string) => ['workout', 'readiness', userId, day] as const,
   session: (userId: string, id: string) => ['workout', 'session', userId, id] as const,
@@ -728,7 +732,7 @@ function toSetLog(row: SetRow, ids: ExerciseIdMap): workout.SetLog | null {
   };
 }
 
-/** Sets of the last `days` days (recovery: 7-day window; volume: current week). */
+/** Sets of the last `days` days (recovery: 7-day window; volume: current week), the running workout's too. */
 export function useRecentSetLogs(days = 8) {
   const qc = useQueryClient();
   const { user } = useAuth();
@@ -744,7 +748,9 @@ export function useRecentSetLogs(days = 8) {
       for (let from = 0; ; from += SET_PAGE) {
         const { data, error } = await supabase
           .from('set_logs')
-          .select(SET_COLUMNS)
+          .select(`${SET_COLUMNS}, workout_sessions!inner(status)`)
+          // A cancelled workout keeps its sets on the server, but they do not count.
+          .neq('workout_sessions.status', 'cancelled')
           .gte('completed_at', since)
           .order('completed_at')
           .order('id')
@@ -828,6 +834,29 @@ export interface LogSetInput {
   bands: workout.BandUse[] | null;
 }
 
+async function insertSet(qc: QueryClient, userId: string, input: LogSetInput): Promise<string> {
+  const ids = await exerciseIds(qc);
+  const { data, error } = await supabase
+    .from('set_logs')
+    .insert({
+      session_id: input.sessionId,
+      user_id: userId,
+      exercise_id: requireId(ids, input.slug),
+      set_no: input.setNo,
+      load_kg: input.loadKg,
+      reps: input.reps,
+      rir: input.rir === null ? null : Math.min(5, input.rir),
+      completed_at: input.completedAt,
+      added_load_kg: input.addedLoadKg,
+      side: input.side,
+      bands: input.bands ? (input.bands.map((b) => ({ color: b.color, kg_equiv: b.kgEquiv })) as Json) : null,
+    })
+    .select('id')
+    .single();
+  if (error) throw error;
+  return data.id;
+}
+
 export function useLogSet() {
   const qc = useQueryClient();
   const { user } = useAuth();
@@ -835,29 +864,18 @@ export function useLogSet() {
     mutationFn: async (input: LogSetInput): Promise<string> => {
       if (!user) throw new Error('not_signed_in');
       assertSupabase();
-      const ids = await exerciseIds(qc);
-      const { data, error } = await supabase
-        .from('set_logs')
-        .insert({
-          session_id: input.sessionId,
-          user_id: user.id,
-          exercise_id: requireId(ids, input.slug),
-          set_no: input.setNo,
-          load_kg: input.loadKg,
-          reps: input.reps,
-          rir: input.rir === null ? null : Math.min(5, input.rir),
-          completed_at: input.completedAt,
-          added_load_kg: input.addedLoadKg,
-          side: input.side,
-          bands: input.bands ? (input.bands.map((b) => ({ color: b.color, kg_equiv: b.kgEquiv })) as Json) : null,
-        })
-        .select('id')
-        .single();
-      if (error) throw error;
-      return data.id;
+      return insertSet(qc, user.id, input);
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['workout', 'sets'] }),
   });
+}
+
+/** Sets on their way, each until its row id is on the device: a session ends after them, so none is sent twice. */
+const setUploads = new Set<Promise<void>>();
+
+export function trackSetUpload(upload: Promise<void>): void {
+  setUploads.add(upload);
+  void upload.finally(() => setUploads.delete(upload));
 }
 
 export function useDeleteSetLog() {
@@ -872,30 +890,111 @@ export function useDeleteSetLog() {
   });
 }
 
+// ---------------------------------------------------------------------------------------------
+// Ending a session (WRK-26). The server ends a forgotten one by itself (close-day), so it may be over
+// there while it still runs here.
+
+/** The database turned the row itself down (unknown exercise, bad value): sending it again cannot help. */
+function isRefused(error: unknown): boolean {
+  const { code, message } = error as { code?: string; message?: string };
+  return /^(22|23|42)/.test(code ?? '') || !!message?.startsWith('exercise_not_seeded');
+}
+
+/** Ticked sets that never reached the server are saved before the session ends. Any other failure keeps it open. */
+async function sendUnsentSets(qc: QueryClient, userId: string, session: ActiveSession): Promise<{ sent: number; refused: number }> {
+  const count = { sent: 0, refused: 0 };
+  const server = hasUnsentSets(session) ? await fetchServerSession(session.id) : null;
+  if (!server) return count;
+  for (const { key, slug, setNo, set } of unsentSets(session, server)) {
+    const { loadKg, reps, rir, addedLoadKg, side, bands } = set;
+    const completedAt = set.completedAt ?? new Date().toISOString();
+    try {
+      const logId = await insertSet(qc, userId, { sessionId: session.id, slug, setNo, loadKg, reps, rir, completedAt, addedLoadKg, side, bands });
+      useWorkoutStore.getState().setExercises((list) => attachLogId(list, key, completedAt, logId) ?? list);
+      count.sent += 1;
+    } catch (error) {
+      if (!isRefused(error)) throw error;
+      count.refused += 1;
+    }
+  }
+  return count;
+}
+
+/**
+ * Ends a session that is open on the server. When it is not any more, `settleEnded` says what counts.
+ * `endedAt: null` = at its last set. Resolves `null` when the server has no such session.
+ */
+async function endServerSession(
+  qc: QueryClient,
+  userId: string,
+  input: { sessionId: string; status: SessionEnd['status']; endedAt: string | null; device: ActiveSession | null }
+): Promise<SessionEnd | null> {
+  const { sessionId, status, device } = input;
+  const { sent, refused } =
+    status === 'completed' && device ? await sendUnsentSets(qc, userId, device) : { sent: 0, refused: 0 };
+  let endedAt = input.endedAt;
+  if (endedAt === null) {
+    const open = await fetchServerSession(sessionId);
+    if (!open) return null;
+    endedAt = lastSetEnd(open);
+  }
+  const { data, error } = await supabase
+    .from('workout_sessions')
+    .update({ status, ended_at: endedAt })
+    .eq('id', sessionId)
+    .eq('status', 'in_progress')
+    .select('id');
+  if (error) throw error;
+  if (data.length > 0) return { status, endedAt, by: 'device' };
+
+  const server = await fetchServerSession(sessionId);
+  if (!server) return null;
+  if (server.status === 'in_progress') throw new Error('session_still_open');
+  const end = settleEnded(server, { status, endedAt, sent });
+  // Letting go of it now would drop sets that exist only here.
+  if (status === 'completed' && end.status === 'cancelled' && refused > 0) throw new Error('sets_not_saved');
+  if (end.by === 'extended') {
+    const { error: wErr } = await supabase
+      .from('workout_sessions')
+      .update({ status: end.status, ended_at: end.endedAt })
+      .eq('id', sessionId)
+      .eq('status', server.status);
+    if (wErr) throw wErr;
+  }
+  return end;
+}
+
+/** A → B → C moves on after session `index`. `onlyIfDue`: not when the program is past that session already. */
+async function advanceProgram(program: { id: string; index: number; count: number; onlyIfDue: boolean }): Promise<void> {
+  const move = supabase
+    .from('programs')
+    .update({ next_rotation_index: workout.advanceRotation(program.index, program.count) })
+    .eq('id', program.id);
+  const { error } = await (program.onlyIfDue ? move.eq('next_rotation_index', program.index) : move);
+  if (error) throw error;
+}
+
+/** Saves (`completed`) or cancels the running session. Resolves how it really ended. */
 export function useFinishWorkoutSession() {
   const qc = useQueryClient();
+  const { user } = useAuth();
   return useMutation({
-    mutationFn: async (input: {
-      sessionId: string;
-      status: 'completed' | 'cancelled';
-      programId: string | null;
-      rotationIndex: number | null;
-      rotationCount: number | null;
-    }) => {
+    mutationKey: ENDING_SESSION,
+    mutationFn: async (input: { status: SessionEnd['status']; endedAt: string }): Promise<SessionEnd> => {
+      if (!user) throw new Error('not_signed_in');
       assertSupabase();
-      const { error } = await supabase
-        .from('workout_sessions')
-        .update({ status: input.status, ended_at: new Date().toISOString() })
-        .eq('id', input.sessionId);
-      if (error) throw error;
-      if (input.status === 'completed' && input.programId && input.rotationIndex !== null && input.rotationCount) {
-        const next = workout.advanceRotation(input.rotationIndex, input.rotationCount);
-        const { error: pErr } = await supabase
-          .from('programs')
-          .update({ next_rotation_index: next })
-          .eq('id', input.programId);
-        if (pErr) throw pErr;
+      await Promise.allSettled([...setUploads]);
+      const session = useWorkoutStore.getState().active;
+      if (!session) throw new Error('no_running_session');
+      const end = (await endServerSession(qc, user.id, { ...input, sessionId: session.id, device: session })) ?? {
+        ...input,
+        by: 'device' as const,
+      };
+      const { programId, rotationIndex, rotationCount } = session;
+      if (end.status === 'completed' && end.by !== 'server' && programId && rotationIndex !== null && rotationCount) {
+        await advanceProgram({ id: programId, index: rotationIndex, count: rotationCount, onlyIfDue: end.by === 'extended' });
       }
+      return end;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: workoutKeys.all }),
   });
@@ -1153,6 +1252,21 @@ export function useUpdateSessionTime() {
   });
 }
 
+/** The rotation program of a session ended from the stale card moves on, if that session was the one due. */
+async function advanceAfterStale(sessionId: string): Promise<void> {
+  const { data, error } = await supabase
+    .from('workout_sessions')
+    .select('planned_sessions(rotation_index, programs(id, status, schedule_mode, planned_sessions(rotation_index)))')
+    .eq('id', sessionId)
+    .single();
+  if (error) throw error;
+  const index = data.planned_sessions?.rotation_index ?? null;
+  const program = data.planned_sessions?.programs;
+  if (index === null || program?.status !== 'active' || program.schedule_mode !== 'rotation') return;
+  const count = new Set(program.planned_sessions.flatMap((s) => s.rotation_index ?? [])).size;
+  await advanceProgram({ id: program.id, index, count, onlyIfDue: true });
+}
+
 /**
  * Closes a session left "in progress" on an earlier day: `completed` ends it at its last set
  * (`cancelled` too, at the same time), so it does not count days of "duration". Clears it from
@@ -1160,28 +1274,25 @@ export function useUpdateSessionTime() {
  */
 export function useCloseStaleSession() {
   const qc = useQueryClient();
+  const { user } = useAuth();
   return useMutation({
-    mutationFn: async (input: { sessionId: string; status: 'completed' | 'cancelled' }): Promise<void> => {
-      if (isServerSessionId(input.sessionId)) {
+    mutationKey: ENDING_SESSION,
+    mutationFn: async ({ sessionId, status }: { sessionId: string; status: SessionEnd['status'] }): Promise<void> => {
+      await Promise.allSettled([...setUploads]);
+      const { active } = useWorkoutStore.getState();
+      const device = active?.id === sessionId ? active : null;
+      let end: SessionEnd | null = null;
+      if (isServerSessionId(sessionId)) {
+        if (!user) throw new Error('not_signed_in');
         assertSupabase();
-        const { data: row, error: rErr } = await supabase
-          .from('workout_sessions')
-          .select('started_at, set_logs(completed_at)')
-          .eq('id', input.sessionId)
-          .single();
-        if (rErr) throw rErr;
-        const endedAt = staleEndTime(row.started_at, row.set_logs.map((s) => s.completed_at));
-        const { error } = await supabase
-          .from('workout_sessions')
-          .update({ status: input.status, ended_at: endedAt })
-          .eq('id', input.sessionId);
-        if (error) throw error;
+        end = await endServerSession(qc, user.id, { sessionId, status, endedAt: null, device });
+        if (!end) throw new Error('session_not_found');
+        if (end.status === 'completed') await advanceAfterStale(sessionId);
+      } else if (device) {
+        const setTimes = device.exercises.flatMap((e) => e.sets.flatMap((s) => (s.done && s.completedAt ? [s.completedAt] : [])));
+        end = { status, endedAt: workout.sessionEndTime(device.startedAt, setTimes), by: 'device' };
       }
-      const state = useWorkoutStore.getState();
-      if (state.active?.id === input.sessionId) {
-        state.setRest(null);
-        state.end();
-      }
+      if (device && end) leaveSession(device, end);
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: workoutKeys.all }),
   });
@@ -1189,6 +1300,45 @@ export function useCloseStaleSession() {
 
 // ---------------------------------------------------------------------------------------------
 // Records & history (WRK-07, exercise detail)
+
+const RECORD_KINDS: readonly string[] = ['max_load', 'est_1rm', 'max_reps', 'max_time'];
+const RECORD_HISTORY_LIMIT = 100;
+
+export interface PersonalRecord {
+  id: string;
+  slug: string;
+  kind: workout.PersonalRecordKind;
+  value: number;
+  achievedAt: string;
+}
+
+/** Values that beat an earlier one, newest first. The first value of an exercise is only its starting point. */
+export function usePersonalRecords() {
+  const qc = useQueryClient();
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: workoutKeys.recordHistory(user?.id ?? 'anonymous'),
+    enabled: !!user && isSupabaseConfigured,
+    queryFn: async (): Promise<PersonalRecord[]> => {
+      assertSupabase();
+      const ids = await exerciseIds(qc);
+      const { data, error } = await supabase
+        .from('personal_records')
+        .select('id, exercise_id, kind, value, achieved_at')
+        .eq('is_first', false)
+        .in('kind', RECORD_KINDS)
+        .order('achieved_at', { ascending: false })
+        .limit(RECORD_HISTORY_LIMIT);
+      if (error) throw error;
+      return data.flatMap((r) => {
+        const slug = ids.byId.get(r.exercise_id);
+        return slug
+          ? [{ id: r.id, slug, kind: r.kind as workout.PersonalRecordKind, value: Number(r.value), achievedAt: r.achieved_at }]
+          : [];
+      });
+    },
+  });
+}
 
 /** Previous bests from the server-written `personal_records` (read-only). */
 export function usePersonalBests(slug: string | undefined) {
@@ -1360,7 +1510,7 @@ export function useReadinessData(today: string) {
       return {
         sleepQuality: t?.sleep_quality ?? null,
         sleepMin: t?.sleep_min ?? null,
-        kcalYesterday: num(y?.kcal_in),
+        kcalYesterday: num(y?.kcal_in) || null, // 0 = nothing logged
         kcalTargetYesterday: y?.kcal_target ?? null,
         restingHr: t?.resting_hr ?? null,
       };
@@ -1428,11 +1578,10 @@ export function useWorkoutSessionDetail(sessionId: string | undefined) {
 
 /** Earlier sets read for PR comparison (newest first); older bests come from `personal_records`. */
 const PRIOR_SETS_LIMIT = 1000;
-const RECORD_KINDS: readonly string[] = ['max_load', 'est_1rm', 'max_reps', 'max_time'];
 
 /**
- * WRK-07: bests per exercise from before `beforeIso` – earlier `set_logs` plus any server-written
- * `personal_records` – so the summary can tell which sets of the session are new records.
+ * WRK-07: bests per exercise from before `beforeIso` – earlier `set_logs` (not of cancelled workouts)
+ * plus any server-written `personal_records` – so the summary can tell which sets are new records.
  */
 export function usePriorBests(slugs: readonly string[], beforeIso: string | undefined) {
   const qc = useQueryClient();
@@ -1450,7 +1599,8 @@ export function usePriorBests(slugs: readonly string[], beforeIso: string | unde
       const [logs, records] = await Promise.all([
         supabase
           .from('set_logs')
-          .select(SET_COLUMNS)
+          .select(`${SET_COLUMNS}, workout_sessions!inner(status)`)
+          .neq('workout_sessions.status', 'cancelled')
           .eq('user_id', user!.id)
           .in('exercise_id', exerciseIdList)
           .lt('completed_at', beforeIso!)
@@ -1526,6 +1676,8 @@ export function usePreviousServerSession(current: ComparableRef | null) {
 export interface DayScore {
   total: number;
   trainingPts: number;
+  /** `incomplete`: no food was logged, so the day has no score. */
+  result: coach.DayResult;
 }
 
 /** The closed day's score (server-written by close-day); null until the day is closed. */
@@ -1538,12 +1690,12 @@ export function useDayScore(localDate: string | undefined, enabled = true) {
       assertSupabase();
       const { data, error } = await supabase
         .from('daily_scores')
-        .select('total, training_pts')
+        .select('total, training_pts, result')
         .eq('user_id', user!.id)
         .eq('local_date', localDate!)
         .maybeSingle();
       if (error) throw error;
-      return data ? { total: data.total, trainingPts: data.training_pts } : null;
+      return data ? { total: data.total, trainingPts: data.training_pts, result: data.result as coach.DayResult } : null;
     },
   });
 }

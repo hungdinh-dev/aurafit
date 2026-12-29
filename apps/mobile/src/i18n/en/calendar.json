@@ -1,0 +1,87 @@
+{
+  "title": "Calendar",
+  "notesLink": "Notes",
+  "prev": "Earlier",
+  "next": "Later",
+  "today": "Back to today, {{date}}",
+  "dayMonth": "{{monthName}} {{day}}",
+  "range": {
+    "days": "{{monthName}} {{from}} to {{to}}",
+    "months": "{{from}} to {{to}}",
+    "month": "{{monthName}} {{year}}"
+  },
+  "spanMenu": "Change the number of days shown",
+  "spanTitle": "Days shown",
+  "span": {
+    "1": "1 day",
+    "3": "3 days",
+    "7": "Week",
+    "month": "Month"
+  },
+  "add": "Add a note",
+  "addAt": "Add a note, {{day}}, {{hour}}:00",
+  "chip": {
+    "notes_one": "{{count}} note",
+    "notes_other": "{{count}} notes",
+    "meeting": "Weekly review",
+    "meetingShort": "Review"
+  },
+  "detail_one": "{{muscles}} · {{count}} exercise · {{sets}} sets",
+  "detail_other": "{{muscles}} · {{count}} exercises · {{sets}} sets",
+  "state": {
+    "done": "done",
+    "planned": "not done yet",
+    "missed": "missed"
+  },
+  "a11y": {
+    "time": "{{from}} to {{to}}",
+    "estimated": "expected time",
+    "untimed": "no time set",
+    "note": "Note {{title}}",
+    "done": "done",
+    "notesOpen_one": "{{count}} note to do",
+    "notesOpen_other": "{{count}} notes to do",
+    "notesDone_one": "{{count}} note done",
+    "notesDone_other": "{{count}} notes done",
+    "meeting": "Weekly review"
+  },
+  "legend": {
+    "title": "Legend",
+    "done": "Trained",
+    "planned": "Planned",
+    "missed": "Missed",
+    "note": "Note",
+    "estimated": "Expected time, from when you usually train"
+  },
+  "hint": {
+    "add": "Tap a free hour to add a note.",
+    "open": "Tap a session to see its details.",
+    "month": "Tap a day to see its hours."
+  },
+  "dayNotes": {
+    "error": "Couldn’t save. Please try again."
+  },
+  "training": {
+    "title": "Training: {{names}}",
+    "sub_one": "{{count}} session a week. Change sessions and times here.",
+    "sub_other": "{{count}} sessions a week. Change sessions and times here.",
+    "emptyTitle": "No training schedule yet",
+    "emptySub": "Pick your training days and the app plans the sessions"
+  },
+  "error": {
+    "title": "Couldn’t load the calendar",
+    "body": "Check your connection and try again. Your sessions and notes are safe.",
+    "notes": "Couldn’t load your notes."
+  },
+  "guest": {
+    "preview": "Sign in to see your sessions and save your notes.",
+    "title": "Sign in to add a note",
+    "body": "Notes are saved in your account, so you have them on every device and the app reminds you on time.",
+    "signIn": "Sign in",
+    "later": "Not now"
+  },
+  "shared": {
+    "title": "Calendar",
+    "sub": "Sessions and notes by the hour"
+  }
+}

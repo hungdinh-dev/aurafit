@@ -5,7 +5,7 @@
 import { time, workout } from '@aurafit/core';
 import type { Tables, TablesInsert } from '@aurafit/db';
 
-import type { ActiveProgram, PlanSession } from '../api';
+import type { ActiveProgram, PlanSession, SessionRow } from '../api';
 
 export type DayReason = 'sport' | 'busy' | 'sick' | 'swap';
 export const DAY_REASONS: readonly DayReason[] = ['sport', 'busy', 'sick', 'swap'];
@@ -80,6 +80,14 @@ export function sessionTotals(session: PlanSession): { exercises: number; sets: 
     sets: session.exercises.reduce((n, e) => n + e.sets, 0),
     minutes: workout.estimateSessionMinutes(session.exercises),
   };
+}
+
+/** Sets logged in the workout a day shows as done; the plan may have had more. Null without one. */
+export function loggedSets(
+  day: Pick<workout.CalendarDay, 'doneWorkoutId'>,
+  done: readonly Pick<SessionRow, 'id' | 'setCount'>[]
+): number | null {
+  return done.find((s) => s.id === day.doneWorkoutId)?.setCount ?? null;
 }
 
 /** What the user picked on screen 69, carried to screen 70 in the URL. */

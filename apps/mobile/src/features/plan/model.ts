@@ -1,6 +1,6 @@
-import { health, nutrition, time } from '@aurafit/core';
+import { health, nutrition, time, type workout } from '@aurafit/core';
 
-import { plannedWeekSessions, type PlannedProgram, type SurveyTraining } from '@/features/energy/energyRows';
+import { plannedWeekSessions, type PlannedProgram } from '@/features/energy/energyRows';
 
 /**
  * Detailed plan page (NUT-17 FR-7, PlanV2 board) – pure helpers around core `planSummary`: the
@@ -59,7 +59,7 @@ export type ActivityExampleKey = (typeof ACTIVITY_EXAMPLES)[number]['key'];
 export type ActivityDay = { key: ActivityExampleKey; burnKcal: number; bonusKcal: number; capped: boolean };
 
 /** The planned training week the usual day comes from: the active program, else the survey answer. */
-export type PlanTraining = { program: PlannedProgram | null; survey: SurveyTraining | null };
+export type PlanTraining = { program: PlannedProgram | null; survey: workout.SurveyTraining | null };
 
 /**
  * Net active kcal (resting burn removed) and the day's bonus for each example, against the user's
@@ -115,8 +115,8 @@ export type AccountPlanSource = {
   weightKg: number | null;
   goal: { goal_type: string; pace: string; target_weight_kg: number | null; target_date?: string | null } | null;
   /**
-   * Current `nutrition_targets` row: its TDEE, kcal and whether that TDEE was measured (weekly
-   * check-in, or a plan applied on top of one) rather than the formula at sign-up.
+   * Current `nutrition_targets` row: its TDEE, kcal and whether that TDEE was measured (an accepted
+   * proposal, or a plan applied on top of one) rather than the formula at sign-up.
    */
   targets: { tdee_kcal: number | null; kcal: number; adaptive: boolean } | null;
 };

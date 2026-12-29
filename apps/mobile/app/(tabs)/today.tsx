@@ -8,9 +8,17 @@ import { Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import { CAPTURE_BUTTON_CLEARANCE } from '@/features/capture/CaptureButton';
 import { useCoachSettings, useCoachState, useDailyScore, useQuests } from '@/features/coach/api';
 import { CharacterAvatar } from '@/features/coach/components/CharacterAvatar';
+import { useNoScoreText, usePartList } from '@/features/coach/components/ScoreParts';
 import { asAuraTier, asVoice, pickCoachLine } from '@/features/coach/insights';
 import { localNowMin } from '@/features/coach/lib/clock';
 import { dateFromLocal, useFormat } from '@/features/coach/lib/format';
+import {
+  excellentStatus,
+  noScoreReason,
+  shownCoverage,
+  viewFromClosedRow,
+  viewFromProvisional,
+} from '@/features/coach/scoreBreakdown';
 import { useTodayReadiness } from '@/features/coach/useTodayReadiness';
 import { useTodayScore } from '@/features/coach/useTodayScore';
 import { MoveCard } from '@/features/energy/components/MoveCard';
@@ -29,12 +37,15 @@ import { InstallBanner } from '@/features/pwa/components/InstallBanner';
 import { useTaskDefinitions, useTaskLogs } from '@/features/tasks/api';
 import { dayTitleKind, shiftWeek } from '@/features/today/dates';
 import { DateRangeSheet } from '@/features/today/components/DateRangeSheet';
+import { DayNotice } from '@/features/today/components/DayNotice';
 import { DayStrip } from '@/features/today/components/DayStrip';
 import { DeficitCard } from '@/features/today/components/DeficitCard';
 import { MealsCard } from '@/features/today/components/MealsCard';
 import { UndoToast } from '@/features/nutrition/components/UndoToast';
 import { useDeleteItemWithUndo, useMoveMealItemWithUndo } from '@/features/nutrition/useMealActions';
 import { TodayHeaderActions, ViewingBar } from '@/features/today/components/TodayHeader';
+import { noteKeys } from '@/features/notes/api';
+import { NotesCard } from '@/features/notes/components/NotesCard';
 import { NOTIFICATIONS_ROUTE } from '@/features/notifications/routes';
 import { useNotificationBell } from '@/features/notifications/useReminderSync';
 import { useHideNumbers } from '@/features/rest/api';
@@ -42,7 +53,11 @@ import { rangeLabel } from '@/features/today/format';
 import { figuresOf, targetsOn, weekBudgetView } from '@/features/today/summary';
 import { isTrainingLeft, trainingStatus } from '@/features/today/trainingStatus';
 import { useSelectedDay } from '@/features/today/useSelectedDay';
+import { weekKeys } from '@/features/week/api';
+import { TodayPrompt } from '@/features/week/components/TodayPrompt';
 import { useDayLabels } from '@/features/workout/calendar/useDayLabels';
+import { useWorkoutStore } from '@/features/workout/store';
+import { isShortOn } from '@/features/workout/train/shortVersion';
 import { useAuth } from '@/lib/auth';
 import { deviceTimeZone } from '@/lib/locale';
 import {
@@ -82,6 +97,8 @@ export default function TodayScreen() {
   const qc = useQueryClient();
   const { colors } = useTheme();
   const f = useFormat();
+  const noScoreText = useNoScoreText();
+  const partList = usePartList();
   const { user } = useAuth();
   const canWrite = !!user;
 
@@ -130,11 +147,7 @@ export default function TodayScreen() {
   // The day's plan (same source as the Train tab), so no card calls a scheduled day a rest day.
   const plan = live.plan;
   const planned = plan.started ? plan.planned : null;
-  // With a program, the session on the calendar decides, like on the Train tab (none before it started).
-  const move = useMoveTarget(
-    selected,
-    plan.hasProgram ? { trainingDay: planned !== null || plan.training.completed > 0 } : {},
-  );
+  const move = useMoveTarget(selected);
   const freeDays = useFreeDays(week.start, week.end);
   const targetHistory = useCurrentTargets();
   const row = energy.days.find((r) => r.day === selected) ?? null;
@@ -145,8 +158,10 @@ export default function TodayScreen() {
     doneName: plan.done?.name ?? null,
     sport: plan.sport,
     activeKcal: row?.activeKcal ?? 0,
+    trainingDay: move.trainingDay,
   });
   const { sportName } = useDayLabels();
+  const isShort = isShortOn(useWorkoutStore((s) => s.shortDate), selected, plan.exercises);
   const dayTargets = targetsOn(targetHistory.data?.history ?? [], selected) ?? day.targets;
   const kcalTarget = row?.energy?.targetKcal ?? (row?.planTargetKcal != null ? row.planTargetKcal + row.bonus.bonusKcal : null);
   const loggedDays = energy.isLoading ? undefined : new Set(energy.days.filter((r) => r.logged).map((r) => r.day));
@@ -173,7 +188,7 @@ export default function TodayScreen() {
     lastNightSleepMin: todayLive.sleep.data?.durationMin ?? null,
     waterMl: todayWater,
     waterTargetMl: todayLive.waterTargetMl,
-    mealsLoggedToday: todayLive.nutrition.mealsLogged,
+    mealsLoggedToday: todayLive.facts.mealsLogged,
     streak,
     streakLostOn: state.data?.last_streak_lost_date ?? null,
   });
@@ -186,14 +201,20 @@ export default function TodayScreen() {
   const sleepHm = sleep.data ? f.hm(sleep.data.durationMin) : null;
 
   // The selected day's score: today and still-open days are provisional; closed days show the
-  // server's score (close-day), or none when the day was never scored.
-  const closed = !open ? (closedScore.data?.total ?? null) : null;
-  const score = open ? live.provisional.total : closed;
+  // server's score (close-day). None when no food was logged, or when the day was never scored.
+  const scoreView = open
+    ? viewFromProvisional(selected, live.provisional.score, live.freeDay.kind, live.facts)
+    : closedScore.data
+      ? viewFromClosedRow(closedScore.data)
+      : null;
+  const score = scoreView?.total ?? null;
+  const noScore = scoreView ? noScoreReason(scoreView, today, live.facts) : null;
+  const coverage = scoreView ? shownCoverage(scoreView) : null;
 
   // First load (isLoading: false for disabled queries, i.e. the signed-out preview) shows
   // skeletons shaped like the content; background refetches keep the current values.
   const tasksLoading = taskDefs.isLoading || taskLogs.isLoading;
-  const scoreLoading = open ? live.isLoading || water.isLoading || sleep.isLoading || tasksLoading : closedScore.isLoading;
+  const scoreLoading = open ? live.isLoading : closedScore.isLoading || (noScore !== null && day.isLoading);
   const coachLoading = todayLive.isLoading || profile.isLoading || state.isLoading || settings.isLoading;
 
   const dateText = f.longDate(selected);
@@ -209,7 +230,9 @@ export default function TodayScreen() {
   const trainingText = (() => {
     switch (training.kind) {
       case 'planned':
-        return t('today:trainingPlanned', { name: training.name, count: training.exercises });
+        return isShort
+          ? t('today:trainingShort', { name: training.name })
+          : t('today:trainingPlanned', { name: training.name, count: training.exercises });
       case 'done':
         return training.name ? t('today:trainingDone', { name: training.name }) : t('today:trainingDoneFree');
       case 'missed':
@@ -218,11 +241,15 @@ export default function TodayScreen() {
         return t('today:activityValue', { kcal: f.num(training.kcal) });
       case 'sport':
         return sportName(training.sport);
+      case 'trainingDay':
+        return training.missed
+          ? t('today:trainingMissed', { name: t('today:moveCard.trainingDay') })
+          : t('today:moveCard.trainingDay');
       case 'rest':
         return t('today:restDay');
     }
   })();
-  const unlogged = !isToday && !day.isLoading && day.mealsLogged === 0;
+  const unlogged = !isToday && !day.isLoading && live.facts.mealsLogged === 0;
 
   const openStats = (period: StatsPeriod) =>
     router.push({ pathname: '/progress/stats', params: toStatsParams(period) } as unknown as Href);
@@ -238,30 +265,45 @@ export default function TodayScreen() {
       quests.refetch(),
       qc.invalidateQueries({ queryKey: ['nutrition', 'intake'] }),
       qc.invalidateQueries({ queryKey: ['health', 'summaries'] }),
+      qc.invalidateQueries({ queryKey: noteKeys.all }),
+      qc.invalidateQueries({ queryKey: weekKeys.all }),
     ]).finally(() => setPulling(false));
   };
 
-  // One caption under the score: how far from "excellent" today, else provisional / closed.
-  const scoreNote = isToday
-    ? [
-        live.provisional.toExcellent === 0 ? t('today:excellentNow') : t('today:toExcellentShort', { count: live.provisional.toExcellent }),
-        t('today:provisionalShort'),
-      ].join(' · ')
-    : open
-      ? t('today:provisional')
-      : score !== null
-        ? t('today:closed')
-        : null;
+  // One caption under the score: how far from "excellent" today, else provisional / closed. Without a
+  // score: what is needed for one.
+  const star = isToday && scoreView ? excellentStatus(scoreView) : null;
+  const starText =
+    star === null
+      ? null
+      : star.kind === 'reached'
+        ? t('today:excellentNow')
+        : star.kind === 'points_left'
+          ? t('today:toExcellentShort', { count: star.points })
+          : t('today:excellentLogFirst', { parts: partList(star.parts) });
+  const scoreNote = noScore
+    ? noScoreText(noScore, selected)
+    : starText
+      ? [starText, t('today:provisionalShort')].join(' · ')
+      : open
+        ? t('today:provisional')
+        : score !== null
+          ? t('today:closed')
+          : null;
+  const coverageText = coverage !== null ? t('coach:scoreInfo.coverage', { pct: coverage }) : null;
 
   const scoreA11y = scoreLoading
     ? t('common:loading')
-    : isToday
-      ? t('today:scoreA11y', { score: score ?? 0 })
-      : score === null
-        ? t('today:dayScoreNone', { date: dateText })
-        : open
-          ? t('today:dayScoreLiveA11y', { date: dateText, score })
-          : t('today:dayScoreA11y', { date: dateText, score });
+    : score === null
+      ? [t('today:dayScoreNone', { date: dateText }), scoreNote].filter(Boolean).join('. ')
+      : [
+          isToday
+            ? t('today:scoreA11y', { score })
+            : t(open ? 'today:dayScoreLiveA11y' : 'today:dayScoreA11y', { date: dateText, score }),
+          coverageText,
+        ]
+          .filter(Boolean)
+          .join('. ');
 
   return (
     <>
@@ -310,6 +352,10 @@ export default function TodayScreen() {
             </Pressable>
           </FadeIn>
         ) : null}
+        {isToday && user && !coachLoading ? (
+          <DayNotice key={user.id} userId={user.id} today={today} streak={streak} floorKcal={todayLive.nutrition.floorKcal} />
+        ) : null}
+        {isToday && user ? <TodayPrompt key={user.id} userId={user.id} today={today} /> : null}
 
         {/* Compact header (canvas H1): avatar, day score, streak and shields on one row; the coach's
             line under it, about today only. Aura and level live on the Tôi tab. */}
@@ -339,7 +385,7 @@ export default function TodayScreen() {
             onBlur={scoreRing.onBlur}
             onPress={() => {
               haptics.selection();
-              router.push('/coach/score');
+              router.push(isToday ? '/coach/score' : { pathname: '/coach/score', params: { date: selected } });
             }}
             style={({ pressed }) => [styles.scoreButton, { opacity: pressed ? 0.6 : 1 }, scoreRing.style]}>
             <Text variant="footnote" color="secondary">
@@ -353,15 +399,28 @@ export default function TodayScreen() {
             ) : (
               <FadeIn>
                 <View style={styles.scoreRow}>
-                  <Text variant="metric">{score === null ? '–' : String(score)}</Text>
-                  <Text variant="subheadline" color="secondary">
-                    {t('today:scoreOutOf')}
-                  </Text>
+                  {noScore && !open ? (
+                    <Text variant="headline" style={styles.noScore}>
+                      {t('coach:scoreInfo.result.incomplete')}
+                    </Text>
+                  ) : (
+                    <Text variant="metric">{score === null ? '–' : String(score)}</Text>
+                  )}
+                  {score !== null ? (
+                    <Text variant="subheadline" color="secondary">
+                      {t('today:scoreOutOf')}
+                    </Text>
+                  ) : null}
                   <SymbolIcon name="chevron.right" size={13} color="tertiary" weight="semibold" style={styles.scoreChevron} />
                 </View>
                 {scoreNote ? (
-                  <Text variant="caption" color={isToday && live.provisional.toExcellent === 0 ? 'tint' : 'tertiary'} numberOfLines={2}>
+                  <Text variant="caption" color={star?.kind === 'reached' ? 'tint' : 'tertiary'} numberOfLines={3}>
                     {scoreNote}
+                  </Text>
+                ) : null}
+                {coverageText ? (
+                  <Text variant="caption" color="tertiary">
+                    {coverageText}
                   </Text>
                 ) : null}
               </FadeIn>
@@ -413,6 +472,8 @@ export default function TodayScreen() {
             </FadeIn>
           )
         ) : null}
+
+        {isToday && user ? <NotesCard /> : null}
 
         {day.isError || energy.isError ? (
           <Text variant="footnote" color="destructive">
@@ -609,10 +670,14 @@ export default function TodayScreen() {
                   ? t('common:loading')
                   : readiness.score != null
                     ? t('today:readiness', { score: readiness.score })
-                    : t('today:readinessUnknown')
+                    : t('coach:readinessInfo.unknown')
             }
             value={energy.isLoading || plan.isLoading ? undefined : trainingText}
-            valueTone={training.kind === 'planned' || training.kind === 'done' ? 'tint' : 'secondary'}
+            valueTone={
+              training.kind === 'planned' || training.kind === 'done' || (training.kind === 'trainingDay' && !training.missed)
+                ? 'tint'
+                : 'secondary'
+            }
             accessibilityHint={isToday ? t('coach:readinessInfo.hint') : undefined}
             onPress={isToday ? () => router.push('/coach/readiness') : undefined}
           />
@@ -684,6 +749,7 @@ const styles = StyleSheet.create({
   hero: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   scoreButton: { flex: 1, minWidth: 0, gap: 1, borderRadius: 12, minHeight: MIN_TOUCH, justifyContent: 'center' },
   scoreRow: { flexDirection: 'row', alignItems: 'baseline', gap: 2 },
+  noScore: { flexShrink: 1 },
   scoreSkeleton: { marginVertical: 2 },
   scoreChevron: { marginLeft: spacing.xs },
   badges: { flexDirection: 'row', gap: spacing.xs },

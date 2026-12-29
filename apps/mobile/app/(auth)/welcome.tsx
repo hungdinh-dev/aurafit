@@ -8,7 +8,7 @@ import { InstallBanner } from '@/features/pwa/components/InstallBanner';
 import { Button, Chip, Screen, Text, spacing } from '@/ui';
 
 /**
- * Welcome (WelcomeSnap.dc.html, board 72 – ONB-01): what the photo log does, then "Get started"
+ * Welcome (WelcomeSnap.dc.html, board 72 – ONB-01): how meals are logged, then "Get started"
  * → the entry survey (before any account; the plan is saved with Google at the end) or "Already
  * have an account? Sign in".
  */
@@ -33,7 +33,7 @@ export default function WelcomeScreen() {
           {t('auth:welcome.subtitle')}
         </Text>
         <View style={styles.modes}>
-          <Chip label={t('auth:welcome.modePhoto')} symbol="camera.fill" />
+          <Chip label={t('auth:welcome.modeSearch')} symbol="magnifyingglass" />
           <Chip label={t('auth:welcome.modeText')} symbol="text.bubble.fill" />
           <Chip label={t('auth:welcome.modeBarcode')} symbol="barcode.viewfinder" />
         </View>

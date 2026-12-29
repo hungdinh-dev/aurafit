@@ -7,28 +7,11 @@
 import { coach } from '@aurafit/core';
 import type { Tables } from '@aurafit/db';
 
-import { FULL_DAY_MEALS } from './insights';
 import { isRecord } from './lib/json';
 
 export type DailyScoreRow = Tables<'daily_scores'>;
 
 export const PILLARS: readonly coach.Pillar[] = ['nutrition', 'sleep', 'training', 'water', 'tasks', 'weight'];
-
-/** Raw values behind a provisional score (closed rows only keep the criteria). */
-export interface ScoreFacts {
-  mealsLogged: number;
-  kcalIn: number;
-  kcalTarget: number | null;
-  kcalFloor: number | null;
-  proteinG: number;
-  proteinTargetG: number | null;
-  sugarG: number;
-  sugarLimitG: number | null;
-  sleepMin: number | null;
-  sleepTargetMin: number;
-  waterMl: number;
-  waterTargetMl: number | null;
-}
 
 export type ScoreStatus = 'provisional' | 'closed';
 
@@ -36,7 +19,8 @@ export type ScoreStatus = 'provisional' | 'closed';
 export interface ScoreView {
   status: ScoreStatus;
   localDate: string;
-  total: number;
+  /** `null` = the day has no score (`incomplete`: no food logged, or no target to compare with). */
+  total: number | null;
   result: coach.DayResult;
   strictness: coach.Strictness;
   pillars: coach.PillarPoints;
@@ -44,10 +28,16 @@ export interface ScoreView {
   freeDay: coach.FreeDayKind;
   shieldUsed: boolean;
   tasksRedistributed: boolean;
+  /** Pillars nobody logged, left out of the score. `null` on days closed before this was stored. */
+  missing: readonly coach.Pillar[] | null;
+  /** Share of the points that rest on logged data, 0–100; `null` when it was not stored. */
+  coveragePct: number | null;
+  /** The day lies in a rest period, where the streak is held anyway (closed days only). */
+  restMode: boolean;
   detail: coach.DailyScoreResult['detail'];
   criteria: coach.ScoreCriteria;
-  /** Provisional only. */
-  facts: ScoreFacts | null;
+  /** Provisional only: closed rows keep just the criteria. */
+  facts: coach.DayFacts | null;
   /** Closed only (ISO instant). */
   closedAt: string | null;
 }
@@ -56,12 +46,12 @@ export function viewFromProvisional(
   localDate: string,
   score: coach.DailyScoreResult,
   freeDay: coach.FreeDayKind,
-  facts: ScoreFacts,
+  facts: coach.DayFacts,
 ): ScoreView {
   return {
     status: 'provisional',
     localDate,
-    total: score.total,
+    total: score.result === 'incomplete' ? null : score.total,
     result: score.result,
     strictness: score.strictness,
     pillars: score.pillars,
@@ -69,6 +59,9 @@ export function viewFromProvisional(
     freeDay,
     shieldUsed: freeDay === 'shield',
     tasksRedistributed: score.tasksRedistributed,
+    missing: score.missing,
+    coveragePct: score.coveragePct,
+    restMode: false,
     detail: score.detail,
     criteria: score.criteria,
     facts,
@@ -80,7 +73,7 @@ export function viewFromProvisional(
 // Closed rows (`daily_scores`, breakdown written by close-day: record, detail, free_day, …)
 
 const STRICTNESS = new Set<string>(['gentle', 'standard', 'hardcore']);
-const RESULTS = new Set<string>(['excellent', 'pass', 'fail']);
+const RESULTS = new Set<string>(['excellent', 'pass', 'fail', 'incomplete']);
 const FREE_DAY_KINDS = new Set<string>(['none', 'quota', 'shield', 'excess']);
 
 const num = (v: unknown, fallback = 0): number => (typeof v === 'number' && Number.isFinite(v) ? v : fallback);
@@ -136,11 +129,15 @@ export function viewFromClosedRow(row: DailyScoreRow): ScoreView {
   const freeDay = (storedFree ??
     (row.is_free_day ? 'quota' : row.penalty_pts > 0 ? 'excess' : 'none')) as coach.FreeDayKind;
   const strictness = (STRICTNESS.has(row.strictness) ? row.strictness : 'standard') as coach.Strictness;
+  const missing = Array.isArray(record.missing) ? PILLARS.filter((p) => (record.missing as unknown[]).includes(p)) : null;
+  const result = (
+    RESULTS.has(row.result) ? row.result : coach.resultFor(row.total, strictness, missing ?? [])
+  ) as coach.DayResult;
   return {
     status: 'closed',
     localDate: row.local_date,
-    total: row.total,
-    result: (RESULTS.has(row.result) ? row.result : coach.resultFor(row.total, strictness)) as coach.DayResult,
+    total: result === 'incomplete' ? null : row.total,
+    result,
     strictness,
     pillars: {
       nutrition: row.nutrition_pts,
@@ -154,6 +151,9 @@ export function viewFromClosedRow(row: DailyScoreRow): ScoreView {
     freeDay,
     shieldUsed: row.shield_used,
     tasksRedistributed: bool(b.tasks_redistributed, criteria.tasksScheduled === 0),
+    missing,
+    coveragePct: typeof b.coverage_pct === 'number' && Number.isFinite(b.coverage_pct) ? b.coverage_pct : null,
+    restMode: record.restMode === true,
     detail: parseDetail(b.detail, criteria, coach.isValidFreeDay(freeDay)),
     criteria,
     facts: null,
@@ -161,43 +161,73 @@ export function viewFromClosedRow(row: DailyScoreRow): ScoreView {
   };
 }
 
-// ---------------------------------------------------------------------------------------------
-// Pillar maxima
-
-/** A day that meets every criterion – its pillars are the maxima. */
-function perfectDay(tasksRedistributed: boolean): coach.DailyScoreInput {
-  return {
-    strictness: 'standard',
-    freeDay: 'none',
-    nutrition: {
-      loggedFullDay: true,
-      kcalIn: 2000,
-      kcalTarget: 2000,
-      kcalFloor: null,
-      proteinG: 100,
-      proteinTargetG: 100,
-      sugarG: 0,
-      sugarLimitG: 50,
-    },
-    sleep: { sleepMin: 480, targetMin: 480 },
-    workout: { scheduledSessions: 1, completedSessions: 1 },
-    water: { ml: 2000, targetMl: 2000 },
-    tasks: tasksRedistributed ? { scheduled: 0, completed: 0 } : { scheduled: 1, completed: 1 },
-    weight: { weighInDue: true, weighed: true },
-  };
+/** What a closed ⭐ day gave: a fragment, the shield it completed, or nothing (rest day, full wallet). */
+export function fragmentReward(row: DailyScoreRow): 'fragment' | 'shield' | null {
+  const events: unknown[] = isRecord(row.breakdown) && Array.isArray(row.breakdown.events) ? row.breakdown.events : [];
+  const reward = events.filter(isRecord).find((e) => e.source === 'excellent_day');
+  if (reward?.type === 'shield_earned') return 'shield';
+  return reward?.type === 'shield_fragment_earned' ? 'fragment' : null;
 }
 
-const MAXES = {
-  normal: coach.computeDailyScore(perfectDay(false)).pillars,
-  redistributed: coach.computeDailyScore(perfectDay(true)).pillars,
-};
+// ---------------------------------------------------------------------------------------------
+// What is not known about a day
+
+/** "Độ đầy đủ" next to a score: only below 100 %, and only on days that stored it. */
+export function shownCoverage(view: ScoreView): number | null {
+  return view.total !== null && view.coveragePct !== null && view.coveragePct < 100 ? view.coveragePct : null;
+}
+
+export type MissingPart = Exclude<coach.Pillar, 'nutrition' | 'training' | 'tasks'>;
+
+/** What to log for `pillars`. Water has no target without a weigh-in, so that one is named too. */
+function partsToLog(view: ScoreView, pillars: readonly coach.Pillar[]): MissingPart[] {
+  const f = view.facts;
+  const parts = pillars.flatMap((p): coach.Pillar[] => {
+    if (p !== 'water' || !f || f.waterTargetMl !== null) return [p];
+    return f.waterMl > 0 ? ['weight'] : ['water', 'weight'];
+  });
+  return (['sleep', 'water', 'weight'] as const).filter((p) => parts.includes(p));
+}
+
+/** Parts to name after "Chưa ghi". */
+export function missingParts(view: ScoreView): MissingPart[] {
+  return partsToLog(view, view.missing ?? []);
+}
+
+export type ExcellentStatus =
+  | { kind: 'reached' }
+  /** The points are there; the day counts once these are logged (`coach.EXCELLENT_NEEDS`). */
+  | { kind: 'log_first'; parts: MissingPart[] }
+  | { kind: 'points_left'; points: number };
+
+/** Where a day stands towards ⭐: the result decides, not the points alone. `null` without a score. */
+export function excellentStatus(view: ScoreView): ExcellentStatus | null {
+  if (view.total === null) return null;
+  if (view.result === 'excellent') return { kind: 'reached' };
+  const points = coach.rulesFor(view.strictness).excellentThreshold - view.total;
+  if (points > 0) return { kind: 'points_left', points };
+  const parts = partsToLog(view, (view.missing ?? []).filter((p) => coach.EXCELLENT_NEEDS.includes(p)));
+  return parts.length > 0 ? { kind: 'log_first', parts } : null;
+}
+
+export type NoScoreReason = 'first_meal' | 'no_target' | 'log_late' | 'logged_late' | 'logged_too_late' | 'nothing_logged';
 
 /**
- * Maximum points per pillar as `computeDailyScore` awards them: the nominal 40/20/15/10/10/5, or
- * – without tasks today – the other pillars scaled up so they still add up to 100.
+ * Why a day has no score, for the one line that stands in for it; `null` when it has one.
+ * `now` = what the day holds at this moment: late food only reaches a closed row the next night.
  */
-export function pillarMaxes(tasksRedistributed: boolean): coach.PillarPoints {
-  return tasksRedistributed ? MAXES.redistributed : MAXES.normal;
+export function noScoreReason(
+  view: ScoreView,
+  today: string,
+  now: Pick<coach.DayFacts, 'kcalIn' | 'target'>,
+): NoScoreReason | null {
+  if (view.total !== null) return null;
+  const hasFood = now.kcalIn > 0;
+  if (hasFood && now.target === null) return 'no_target';
+  if (view.status === 'provisional') return 'first_meal';
+  const canLog = today <= coach.lateLogDeadline(view.localDate);
+  if (hasFood) return canLog ? 'logged_late' : 'logged_too_late';
+  return canLog && !view.restMode ? 'log_late' : 'nothing_logged';
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -218,11 +248,14 @@ export interface ScoreCheck {
 }
 
 export type ScoreReasonCode =
+  | 'not_logged'
+  | 'nutrition_none'
+  | 'nutrition_late'
+  | 'nutrition_too_late'
   | 'nutrition_facts'
   | 'nutrition_no_target'
   | 'nutrition_closed'
   | 'sleep_facts'
-  | 'sleep_none'
   | 'sleep_closed'
   | 'training_rest'
   | 'training_facts'
@@ -249,7 +282,6 @@ export type ScoreTipCode =
   | 'nutrition_protein_range'
   | 'nutrition_sugar_over'
   | 'nutrition_sugar_range'
-  | 'sleep_log'
   | 'sleep_tonight'
   | 'sleep_more'
   | 'sleep_wake'
@@ -264,11 +296,12 @@ export type ScoreTipCode =
 export interface ScoreRow {
   pillar: coach.Pillar;
   pts: number;
+  /** 0 = this part is not scored today (nothing logged, no task). */
   max: number;
   /** Points still reachable today (0 for closed days or when nothing can change any more). */
   gain: number;
   reason: { code: ScoreReasonCode; params: Record<string, number> };
-  tip: { code: ScoreTipCode; params: Record<string, number> };
+  tip: { code: ScoreTipCode; params: Record<string, number> } | null;
   action: ScoreActionCode | null;
   checks: ScoreCheck[];
 }
@@ -293,22 +326,21 @@ function nutritionRow(view: ScoreView, max: number): ScoreRow {
     { code: 'sugar', met: detail.nutrition.sugar > 0, pts: detail.nutrition.sugar, max: P.sugar, auto: free && !c.sugarMet },
   ];
   const pts = view.pillars.nutrition;
-  const hasTarget = f ? f.kcalTarget !== null && f.kcalTarget > 0 : true;
+  const target = f?.target ?? null;
   const kcalMissed = detail.nutrition.kcal === 0;
-  const under = !!f && f.kcalTarget !== null && f.kcalIn < f.kcalTarget;
+  const under = !!f && target !== null && f.kcalIn < target.kcal;
 
   let tip: ScoreRow['tip'] = { code: 'full', params: {} };
-  if (!hasTarget) tip = { code: 'nutrition_target', params: {} };
-  else if (c.belowFloor && f?.kcalFloor != null) tip = { code: 'nutrition_floor', params: { kcal: Math.ceil(f.kcalFloor) } };
-  else if (!c.loggedFullDay) tip = { code: 'nutrition_log', params: { meals: FULL_DAY_MEALS } };
-  else if (kcalMissed && f && f.kcalTarget !== null) {
-    const low = f.kcalTarget * (1 - rules.kcalTolerance);
+  if (c.belowFloor && f?.kcalFloor != null) tip = { code: 'nutrition_floor', params: { kcal: Math.ceil(f.kcalFloor) } };
+  else if (!c.loggedFullDay) tip = { code: 'nutrition_log', params: { meals: coach.MIN_MEALS_FOR_FULL_DAY } };
+  else if (kcalMissed && f && target !== null) {
+    const low = target.kcal * (1 - rules.kcalTolerance);
     tip = under
       ? { code: 'nutrition_kcal_under', params: { kcal: Math.max(1, ceil(low - f.kcalIn)), pct: tolPct } }
       : { code: 'nutrition_kcal_over', params: { pct: tolPct } };
   } else if (kcalMissed) tip = { code: 'nutrition_kcal_range', params: { pct: tolPct } };
-  else if (!c.proteinMet && f && f.proteinTargetG !== null) {
-    const need = ceil(coach.PROTEIN_MET_RATIO * f.proteinTargetG - f.proteinG);
+  else if (!c.proteinMet && f && target !== null) {
+    const need = ceil(coach.PROTEIN_MET_RATIO * target.proteinG - f.proteinG);
     tip = { code: 'nutrition_protein', params: { g: Math.max(1, need), pct: proteinPct } };
   } else if (!c.proteinMet) tip = { code: 'nutrition_protein_range', params: { pct: proteinPct } };
   else if (detail.nutrition.sugar === 0) tip = { code: f ? 'nutrition_sugar_over' : 'nutrition_sugar_range', params: {} };
@@ -316,16 +348,14 @@ function nutritionRow(view: ScoreView, max: number): ScoreRow {
   // Still reachable today: logging, eating up into the kcal range, protein. Sugar over the limit
   // or kcal over the range cannot be undone.
   let gain = 0;
-  if (view.status === 'provisional' && hasTarget) {
+  if (view.status === 'provisional') {
     const reach =
       (c.loggedFullDay ? 0 : P.logged) + (kcalMissed && under ? P.kcal : 0) + (c.proteinMet ? 0 : P.protein);
     gain = Math.min(max - pts, Math.round(reach * scaleOf('nutrition', max)));
   }
 
   const reason: ScoreRow['reason'] = f
-    ? hasTarget
-      ? { code: 'nutrition_facts', params: { meals: f.mealsLogged, kcal: Math.round(f.kcalIn), target: Math.round(f.kcalTarget ?? 0) } }
-      : { code: 'nutrition_no_target', params: {} }
+    ? { code: 'nutrition_facts', params: { meals: f.mealsLogged, kcal: Math.round(f.kcalIn), target: Math.round(target?.kcal ?? 0) } }
     : { code: 'nutrition_closed', params: { met: checks.filter((k) => k.met).length, of: checks.length } };
 
   return {
@@ -347,19 +377,14 @@ function sleepRow(view: ScoreView, max: number): ScoreRow {
     { code: 'sleep_duration', met: c.sleepMet, pts: detail.sleep.duration, max: coach.SLEEP_PTS.duration, auto: false },
     { code: 'sleep_wake', met: detail.sleep.wake > 0, pts: detail.sleep.wake, max: coach.SLEEP_PTS.wake, auto: false },
   ];
-  const notLogged = !!f && f.sleepMin === null;
   let tip: ScoreRow['tip'] = { code: 'full', params: {} };
-  if (notLogged) tip = { code: 'sleep_log', params: {} };
-  else if (!c.sleepMet) tip = f ? { code: 'sleep_tonight', params: { min: f.sleepTargetMin } } : { code: 'sleep_more', params: {} };
+  if (!c.sleepMet) tip = f ? { code: 'sleep_tonight', params: { min: f.sleepTargetMin } } : { code: 'sleep_more', params: {} };
   else if (detail.sleep.wake === 0) tip = { code: 'sleep_wake', params: { min: coach.WAKE_TOLERANCE_MIN } };
-  // Last night cannot change – only logging a missing night still adds points.
-  const gain = view.status === 'provisional' && notLogged ? max - pts : 0;
   const reason: ScoreRow['reason'] = f
-    ? f.sleepMin === null
-      ? { code: 'sleep_none', params: {} }
-      : { code: 'sleep_facts', params: { min: f.sleepMin, target: f.sleepTargetMin } }
+    ? { code: 'sleep_facts', params: { min: f.sleepMin ?? 0, target: f.sleepTargetMin } }
     : { code: 'sleep_closed', params: { met: checks.filter((k) => k.met).length, of: checks.length } };
-  return { pillar: 'sleep', pts, max, gain: Math.max(0, gain), reason, tip, action: gain > 0 ? 'log_sleep' : null, checks };
+  // Last night cannot change any more, so nothing is left to gain.
+  return { pillar: 'sleep', pts, max, gain: 0, reason, tip, action: null, checks };
 }
 
 function trainingRow(view: ScoreView, max: number): ScoreRow {
@@ -382,23 +407,17 @@ function trainingRow(view: ScoreView, max: number): ScoreRow {
 function waterRow(view: ScoreView, max: number): ScoreRow {
   const f = view.facts;
   const pts = view.pillars.water;
-  const hasTarget = !f || (f.waterTargetMl !== null && f.waterTargetMl > 0);
   const short = pts < max;
   let tip: ScoreRow['tip'] = { code: 'full', params: {} };
   let action: ScoreActionCode | null = null;
   let gain = 0;
-  if (!hasTarget) {
-    tip = { code: 'water_target', params: {} };
-    action = view.status === 'provisional' ? 'log_weight' : null;
-  } else if (short && f && f.waterTargetMl !== null) {
+  if (short && f && f.waterTargetMl !== null) {
     tip = { code: 'water_more', params: { ml: Math.max(0, Math.round(f.waterTargetMl - f.waterMl)) } };
     gain = view.status === 'provisional' ? max - pts : 0;
     action = gain > 0 ? 'add_water' : null;
   } else if (short) tip = { code: 'water_more_generic', params: {} };
   const reason: ScoreRow['reason'] = f
-    ? hasTarget
-      ? { code: 'water_facts', params: { ml: f.waterMl, target: f.waterTargetMl ?? 0 } }
-      : { code: 'water_no_target', params: {} }
+    ? { code: 'water_facts', params: { ml: f.waterMl, target: f.waterTargetMl ?? 0 } }
     : { code: view.criteria.waterMet ? 'water_closed_met' : 'water_closed_short', params: {} };
   return { pillar: 'water', pts, max, gain: Math.max(0, gain), reason, tip, action, checks: [] };
 }
@@ -434,50 +453,89 @@ function tasksRow(view: ScoreView, max: number): ScoreRow {
 
 function weightRow(view: ScoreView, max: number): ScoreRow {
   const weighed = view.criteria.weighed;
-  const pts = view.pillars.weight;
-  const due = weighed === false;
-  const gain = view.status === 'provisional' && due ? max - pts : 0;
   return {
     pillar: 'weight',
-    pts,
+    pts: view.pillars.weight,
     max,
-    gain: Math.max(0, gain),
+    gain: 0,
     reason: {
+      // A missed weigh-in only shows on days closed before it was left out of the score.
       code: weighed === null ? 'weight_not_due' : weighed ? 'weight_done' : 'weight_missed',
       params: {},
     },
-    tip: due ? { code: 'weight_due', params: {} } : { code: 'full', params: {} },
-    action: gain > 0 ? 'log_weight' : null,
+    tip: { code: weighed === false ? 'weight_due' : 'full', params: {} },
+    action: null,
     checks: [],
   };
 }
 
+/** Food logged after the day was closed: the food row says what the headline says, not "nothing logged". */
+const LATE_FOOD: Partial<Record<NoScoreReason, ScoreReasonCode>> = {
+  logged_late: 'nutrition_late',
+  logged_too_late: 'nutrition_too_late',
+  no_target: 'nutrition_no_target',
+};
+
+/** A part without data: left out of the score, so it shows no points and none are lost. */
+function missingRow(view: ScoreView, pillar: coach.Pillar, why: NoScoreReason | null): ScoreRow {
+  const f = view.facts;
+  const row = (
+    reason: ScoreReasonCode,
+    tip: ScoreRow['tip'] = null,
+    action: ScoreActionCode | null = null,
+  ): ScoreRow => ({ pillar, pts: 0, max: 0, gain: 0, reason: { code: reason, params: {} }, tip, action, checks: [] });
+  if (pillar === 'nutrition') {
+    if (!f) return row((why && LATE_FOOD[why]) ?? 'nutrition_none');
+    const hasFood = f.kcalIn > 0;
+    return row(
+      hasFood ? 'nutrition_no_target' : 'nutrition_none',
+      f.target === null
+        ? { code: 'nutrition_target', params: {} }
+        : { code: 'nutrition_log', params: { meals: coach.MIN_MEALS_FOR_FULL_DAY } },
+      hasFood ? null : 'log_food',
+    );
+  }
+  if (!f) return row('not_logged');
+  if (pillar === 'sleep') return row('not_logged', null, 'log_sleep');
+  if (pillar === 'weight') return row('not_logged', { code: 'weight_due', params: {} }, 'log_weight');
+  return f.waterTargetMl === null
+    ? row('water_no_target', { code: 'water_target', params: {} }, 'log_weight')
+    : row('not_logged', null, 'add_water');
+}
+
+const ROW_OF: Readonly<Record<coach.Pillar, (view: ScoreView, max: number) => ScoreRow>> = {
+  nutrition: nutritionRow,
+  sleep: sleepRow,
+  training: trainingRow,
+  water: waterRow,
+  tasks: tasksRow,
+  weight: weightRow,
+};
+
 /**
  * One row per pillar, in the order of the design (nutrition, sleep, training, water, tasks, weight).
- * Redistributed points are rounded so the parts add up to the total, so a pillar whose criteria
- * are all met can sit 1 point under its maximum – its hint says so instead of a plain "full".
+ * Maxima are the ones the score was built with: a part without data gives its points to the others.
+ * Points and maxima are rounded so each adds up, so a pillar whose criteria are all met can sit
+ * 1 point under its maximum – its hint says so instead of a plain "full" – or 1 above (raised here).
+ * `why` = `noScoreReason` of the same day, so a row never contradicts the headline.
  */
-export function buildScoreRows(view: ScoreView): ScoreRow[] {
-  const maxes = pillarMaxes(view.tasksRedistributed);
-  const rows: ScoreRow[] = [
-    nutritionRow(view, maxes.nutrition),
-    sleepRow(view, maxes.sleep),
-    trainingRow(view, maxes.training),
-    waterRow(view, maxes.water),
-    tasksRow(view, maxes.tasks),
-    weightRow(view, maxes.weight),
-  ];
-  return rows.map((r): ScoreRow =>
-    r.tip.code === 'full' && r.pts < r.max ? { ...r, tip: { code: 'full_rounded', params: { pts: r.pts, max: r.max } } } : r,
-  );
+export function buildScoreRows(view: ScoreView, why: NoScoreReason | null = null): ScoreRow[] {
+  const missing = view.missing ?? [];
+  const maxes = view.total === null ? coach.PILLAR_MAX : coach.pillarMaxes(view.tasksRedistributed ? [...missing, 'tasks'] : missing);
+  return PILLARS.map((p): ScoreRow => {
+    if (missing.includes(p)) return missingRow(view, p, why);
+    const r = ROW_OF[p](view, p === 'tasks' && view.tasksRedistributed ? 0 : Math.max(maxes[p], view.pillars[p]));
+    // Without a score there is nothing to add points to yet; the way to log a part stays.
+    if (view.total === null) return { ...r, gain: 0 };
+    return r.tip?.code === 'full' && r.pts < r.max ? { ...r, tip: { code: 'full_rounded', params: { pts: r.pts, max: r.max } } } : r;
+  });
 }
 
 export interface ScoreHeadline {
   passThreshold: number;
   excellentThreshold: number;
-  /** Points missing to keep the streak (0 when passing). */
-  toPass: number;
-  toExcellent: number;
+  /** Points missing to keep the streak (0 when passing); `null` while the day has no score. */
+  toPass: number | null;
   /** Points still reachable today (capped so the total stays ≤ 100). */
   canGain: number;
 }
@@ -485,11 +543,11 @@ export interface ScoreHeadline {
 export function scoreHeadline(view: ScoreView, rows: readonly ScoreRow[]): ScoreHeadline {
   const rules = coach.rulesFor(view.strictness);
   const gains = rows.reduce((s, r) => s + r.gain, 0);
+  const { total } = view;
   return {
     passThreshold: rules.passThreshold,
     excellentThreshold: rules.excellentThreshold,
-    toPass: Math.max(0, rules.passThreshold - view.total),
-    toExcellent: Math.max(0, rules.excellentThreshold - view.total),
-    canGain: Math.max(0, Math.min(100 - view.total, gains)),
+    toPass: total === null ? null : Math.max(0, rules.passThreshold - total),
+    canGain: total === null ? 0 : Math.max(0, Math.min(100 - total, gains)),
   };
 }

@@ -2,12 +2,16 @@
 
 Một dòng cho mỗi chức năng **đang được làm** (đã có hồ sơ). Sửa cột Giai đoạn mỗi khi chuyển giai đoạn ([WORKFLOW.md](WORKFLOW.md)). Danh mục đầy đủ mọi chức năng ở [../FEATURES.md](../FEATURES.md).
 
-Cập nhật lần cuối ngày 29/12/2026 · Sửa phần Cơ thể theo phiếu InBody thật (HLT-15, HLT-16, PRG-09): đã phát hành
+Cập nhật lần cuối ngày 29/12/2026 · Giai đoạn 0 "Số đúng", tab Kế hoạch, check-in sáng, Buổi hẹn tuần, Ghi chú và lịch chung: code xong, chưa phát hành
 
 ## Đang làm
 
 | Mã | Chức năng | Giai đoạn | Trạng thái | Bước tiếp theo | Chờ ai | Hồ sơ |
 |---|---|---|---|---|---|---|
+| HLT-03 · HLT-02 · COA-01 · COA-02 · OPS-01 · WRK-26 · WRK-07 · WRK-06 · HLT-08 · PRG-02 · PRG-06 · PRG-07 · NUT-01 · NUT-02 · ADM-02 | **Giai đoạn 0 "Số đúng"**: calo chỉ đổi khi bạn đồng ý, tính lại 7 ngày, chưa ghi khác bằng 0, tự kết thúc buổi tập bị quên, lưu kỷ lục, hai trang tiến độ cùng một số | 7 Kiểm thử | 🔨 code xong 29/12, chưa commit, chưa phát hành. Riêng khoá tự hạ calo **đã chạy trên máy chủ** (`weekly-review` bản 5) | PO cho phát hành: 4 migration, `send-push`, `close-day`, `weekly-review`, rồi tính lại lịch sử một lần | PO | [plans/2026-12-29-ra-soat-va-ke-hoach.md](plans/2026-12-29-ra-soat-va-ke-hoach.md) |
+| PRG-07 · HLT-02 · HLT-04 · HLT-07 · PRG-10 · ONB-06 · WRK-03 · KNW-01 | **Kế hoạch sống và Buổi hẹn tuần**: tab Kế hoạch thay Cẩm nang, ba việc mỗi tuần, 7 ngày đầu, check-in sáng, bản 20 phút, Buổi hẹn tuần 4 bước | 7 Kiểm thử | 🔨 code xong 29/12, chưa commit, chưa phát hành | PO cho phát hành cùng giai đoạn 0: thêm migration `20261229110100` và `20261229110000` (chứa loại thông báo lời mời buổi hẹn) | PO | canvas P6 · CI1 · HT1–HT6 · [đặc tả](../02-features/progress-insights.md) |
+| NOT-01 · NOT-02 · NOT-03 · WRK-35 · WRK-37 | (đề xuất) **Ghi chú và lịch chung**: ghi chú có hoặc không có giờ ở Hôm nay, nhắc đúng giờ, lịch theo giờ ra khỏi phần Tập | 7 Kiểm thử | 🔨 code xong 29/12, chưa commit, chưa phát hành | PO cho phát hành cùng giai đoạn 0: thêm migration `20261229110000`, `send-push` lên trước | PO | canvas GC1–GC3 · LC1 · [đặc tả](../02-features/notes-calendar.md) |
+| PRG-01 · PRG-05 | **Hôm nay mới** (bản vẽ H7) | 3 Duyệt | ⏸️ không làm bản H7: PO giữ màn đang chạy (29/12) | PO gửi kế hoạch riêng cho màn này | PO | canvas H7 |
 | ONB-01 · ADM-20 | Chỉ đăng nhập bằng Google; admin xác nhận bằng Google | 8 Phát hành | 🟡 đã phát hành 28/12 (`0418d42`) | PO đổi màu mặc định trên iPhone đã cài app để thử xác nhận bằng Google thật | PO | [D-029](../01-discovery/decisions.md) |
 | ACC-05 · ACC-06 | Tải dữ liệu của tôi, Xoá tài khoản | 8 Phát hành | 🟡 hai hàm máy chủ và lịch tự xoá đã bật 23/12 | Thử Tải dữ liệu bằng tài khoản thật; thử Xoá tài khoản bằng tài khoản thử nghiệm | PO | [FEATURES](../FEATURES.md) |
 | UI-05 | (đề xuất) Màu riêng cho từng tài khoản, màu admin là mặc định | 8 Phát hành | 🟡 đã phát hành 24/12 (`a593814`), migration đã áp | PO thử bằng 2 tài khoản thật, trên iPhone nhớ thử kéo thanh màu bằng ngón tay | PO | canvas 40b · 40c · 40d · A24b |

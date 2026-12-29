@@ -13,6 +13,7 @@ import { Card, Chip, FadeIn, MIN_TOUCH, PressScale, SkeletonCard, SymbolIcon, Te
 
 import { programProgress } from '../../plan';
 import { programNameKey } from '../../split';
+import { loggedSets } from '../model';
 import { useCalendarActions } from '../useCalendarActions';
 import { useDayLabels } from '../useDayLabels';
 import { useTrainingCalendar } from '../useTrainingCalendar';
@@ -163,6 +164,7 @@ export function MonthSection({ today }: { today: string }) {
           day={day}
           today={today}
           session={day.session ? (calendar.sessionById.get(day.session.id) ?? null) : null}
+          doneSets={loggedSets(day, calendar.done)}
           baseName={day.baseSession?.name ?? null}
           labels={labels}
           range={program && end ? { from: program.startedOn, to: end } : null}

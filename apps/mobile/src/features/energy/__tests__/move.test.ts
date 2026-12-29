@@ -1,6 +1,6 @@
 import type { health } from '@aurafit/core';
 
-import { isTrainingDay, moveKcalBySource, parseWalkSetting, serializeWalkSetting, stepsOfDay, walkMinutesFor } from '../move';
+import { moveKcalBySource, parseWalkSetting, serializeWalkSetting, stepsOfDay, walkMinutesFor } from '../move';
 
 const sample = (value: number, source: health.HealthSource, id: string): health.HealthSample => ({
   type: 'steps',
@@ -25,24 +25,6 @@ describe('walk setting', () => {
   it('round-trips', () => {
     const w = { speedKmh: 4.5, inclinePct: 8 };
     expect(parseWalkSetting(serializeWalkSetting(w))).toEqual(w);
-  });
-});
-
-describe('isTrainingDay', () => {
-  // 2026-12-14 is a Monday (ISO 1), 2026-12-17 a Thursday (ISO 4).
-  const survey = { kinds: ['gym', 'cardio'], days: [1, 2, 3, 5, 6] };
-  it('follows the survey training days when gym was picked', () => {
-    expect(isTrainingDay({ day: '2026-12-14', gymLogged: false, survey })).toBe(true);
-    expect(isTrainingDay({ day: '2026-12-17', gymLogged: false, survey })).toBe(false);
-    expect(isTrainingDay({ day: '2026-12-14', gymLogged: false, survey: { kinds: ['cardio'], days: [1] } })).toBe(false);
-    expect(isTrainingDay({ day: '2026-12-14', gymLogged: false, survey: null })).toBe(false);
-  });
-  it('a logged weights session makes it a training day', () => {
-    expect(isTrainingDay({ day: '2026-12-17', gymLogged: true, survey })).toBe(true);
-  });
-  it('an explicit answer wins', () => {
-    expect(isTrainingDay({ day: '2026-12-14', explicit: false, gymLogged: true, survey })).toBe(false);
-    expect(isTrainingDay({ day: '2026-12-17', explicit: true, gymLogged: false, survey })).toBe(true);
   });
 });
 

@@ -1,6 +1,6 @@
 import { health, time } from '@aurafit/core';
 import type { Tables } from '@aurafit/db';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 
 import { localToday } from '@/features/coach/lib/clock';
 import { isRecord } from '@/features/coach/lib/json';
@@ -113,6 +113,11 @@ export function useWaterToday(day: string) {
   });
 }
 
+/** The day's total, and the week that counts its water days (PRG-07). */
+function refreshWater(qc: QueryClient, key: readonly unknown[]) {
+  return Promise.all([qc.invalidateQueries({ queryKey: key }), qc.invalidateQueries({ queryKey: ['health', 'week-facts'] })]);
+}
+
 /** 1-tap water with optimistic update. */
 export function useAddWater(day: string) {
   const qc = useQueryClient();
@@ -130,7 +135,7 @@ export function useAddWater(day: string) {
       return { previous };
     },
     onError: (_e, _ml, ctx) => qc.setQueryData(key, ctx?.previous),
-    onSettled: () => qc.invalidateQueries({ queryKey: key }),
+    onSettled: () => refreshWater(qc, key),
   });
 }
 
@@ -173,7 +178,7 @@ export function useRemoveWater(day: string) {
       return { previous };
     },
     onError: (_e, _ml, ctx) => qc.setQueryData(key, ctx?.previous),
-    onSettled: () => qc.invalidateQueries({ queryKey: key }),
+    onSettled: () => refreshWater(qc, key),
   });
 }
 
@@ -235,11 +240,11 @@ export function useLogSleep() {
 }
 
 /** Server daily summaries (steps, sleep, kcal…) for a date range. */
-export function useDailySummaries(start: string, end: string) {
+export function useDailySummaries(start: string, end: string, enabled = true) {
   const { user } = useAuth();
   return useQuery({
     queryKey: healthKeys.summaries(user?.id ?? 'anonymous', start, end),
-    enabled: !!user && isSupabaseConfigured,
+    enabled: enabled && !!user && isSupabaseConfigured,
     queryFn: async (): Promise<DailySummaryRow[]> => {
       assertSupabase();
       const { data, error } = await supabase

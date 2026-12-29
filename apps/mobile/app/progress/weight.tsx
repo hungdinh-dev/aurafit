@@ -121,7 +121,7 @@ export default function WeightTrendScreen() {
           </Card>
 
           {view.hasTrend ? <WeightWeeks view={view} fmt={fmt} /> : null}
-          <WeightWhy losing={view.goal?.towards !== 'up'} onOpenPlan={() => router.push('/plan' as Href)} />
+          <WeightWhy losing={view.goal?.towards !== 'up'} onOpenPlan={() => router.push('/plan/details' as Href)} />
         </FadeIn>
       )}
 

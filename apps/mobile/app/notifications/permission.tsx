@@ -96,7 +96,7 @@ export default function NotificationPermissionScreen() {
     to: time.formatTimeOfDay(timeToMin(settings?.quiet_end, 6 * 60 + 30)),
   };
 
-  const benefit = (key: 'water' | 'meal' | 'news', symbol: SFSymbol, color: string) => (
+  const benefit = (key: 'notes' | 'water' | 'meal' | 'news', symbol: SFSymbol, color: string) => (
     <ListRow
       key={key}
       icon={symbol}
@@ -142,6 +142,7 @@ export default function NotificationPermissionScreen() {
               </Text>
             </Card>
             <GroupedList header={t('permission.push.soon')}>
+              {benefit('notes', 'note.text', colors.icon.blue)}
               {benefit('water', 'drop.fill', colors.data.water)}
               {benefit('meal', 'fork.knife', colors.icon.orange)}
               {benefit('news', 'rosette', colors.icon.indigo)}

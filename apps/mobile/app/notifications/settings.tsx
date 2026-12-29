@@ -55,17 +55,19 @@ const STEP = 30;
 const fmtTime = (min: number) => time.formatTimeOfDay(min);
 const stepperSkeleton = <Skeleton width={176} height={MIN_TOUCH} radius={radii.pill} />;
 
-const GROUPS: { key: 'coach' | 'health' | 'friends'; topics: NotificationTopic[] }[] = [
+const GROUPS: { key: 'mine' | 'coach' | 'health' | 'friends'; topics: NotificationTopic[] }[] = [
+  { key: 'mine', topics: ['notes'] },
   { key: 'coach', topics: ['meal', 'achievements', 'boss', 'weekly'] },
   { key: 'health', topics: ['water', 'weigh', 'workout'] },
   { key: 'friends', topics: ['friends'] },
 ];
 
 const TOPIC_ICON: Record<NotificationTopic, SFSymbol> = {
+  notes: 'note.text',
   meal: 'fork.knife',
   achievements: 'star.fill',
   boss: 'target',
-  weekly: 'chart.line.uptrend.xyaxis',
+  weekly: 'clock.arrow.circlepath',
   water: 'drop.fill',
   weigh: 'scalemass.fill',
   workout: 'dumbbell.fill',
@@ -271,6 +273,7 @@ export default function NotificationSettingsScreen() {
                   icon={TOPIC_ICON[topic]}
                   title={label}
                   subtitle={t(`notifications:settings.topics.${topic}.sub`)}
+                  subtitleLines={3}
                   chevron
                   disabled={!canEdit}
                   accessibilityLabel={`${label}, ${channelLabel}`}

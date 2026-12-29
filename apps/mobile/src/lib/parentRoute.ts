@@ -9,6 +9,7 @@ type Params = Readonly<Record<string, string | string[] | undefined>>;
 
 /** Exact paths whose parent is not simply "the path without its last part". */
 const PARENTS: Readonly<Record<string, string>> = {
+  '/calendar': '/today',
   '/coach/celebrate': '/today',
   '/coach/quests': '/today',
   '/coach/readiness': '/today',
@@ -28,8 +29,9 @@ const PARENTS: Readonly<Record<string, string>> = {
   '/workout/setup-session': '/workout/setup',
   '/workout/recurring': '/workout/schedule',
   '/friends': '/me',
+  '/handbook': '/me',
   '/help': '/me',
-  '/plan': '/me',
+  '/notes': '/today',
   '/settings': '/me',
   '/tasks': '/me',
   '/health/log': '/me',
@@ -57,6 +59,7 @@ const SECTIONS: readonly (readonly [prefix: string, parent: string])[] = [
   ['/health/', '/health/log'],
   ['/meal-plan/', '/meal-plan'],
   ['/notifications/', '/notifications'],
+  ['/plan/', '/plan'],
   ['/progress/', '/progress'],
   ['/recipes/', '/recipes'],
   ['/recovery/', '/recovery'],
@@ -72,7 +75,7 @@ const one = (v: string | string[] | undefined): string | undefined => (Array.isA
 export function parentRoute(pathname: string, params: Params = {}): string {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
   // My plan opened from the survey's result goes back there.
-  if (path === '/plan' && one(params.from) === 'survey') return '/survey';
+  if (path === '/plan/details' && one(params.from) === 'survey') return '/survey';
   // Editing a saved scan belongs to that scan.
   const id = one(params.id);
   if (path === '/progress/body/scan' && id) return `/progress/body/${encodeURIComponent(id)}`;

@@ -5,9 +5,10 @@ import { useMyProfile } from '@/features/profile/api';
 import { kv } from '@/lib/storage';
 
 import { useDaySteps, usePlannedTraining } from './api';
-import { isTrainingDay, moveKcalBySource, parseWalkSetting, serializeWalkSetting, WALK_STORAGE_KEY, type WalkSetting } from './move';
+import { moveKcalBySource, parseWalkSetting, serializeWalkSetting, WALK_STORAGE_KEY, type WalkSetting } from './move';
 import { useDayEnergy } from './useDayEnergy';
 import { useEnergyBody } from './useEnergyBody';
+import { useTrainingDay } from './useTrainingDay';
 
 type LocalDate = time.LocalDate;
 
@@ -15,14 +16,8 @@ type LocalDate = time.LocalDate;
  * The day's movement target (`nutrition.dailyMoveTarget`) with what is done so far: activity kcal
  * A(d) of the day's energy row, plus the step count when no device all-day number holds it. The
  * walk speed / incline is a device setting (`kv`), shared by the Today and Train cards.
- *
- * `trainingDay` / `gymMinutes`: the Train tab passes today's planned session; elsewhere a logged
- * weights session or the survey's training days decide (see `isTrainingDay`).
  */
-export function useMoveTarget(
-  day: LocalDate,
-  opts: { trainingDay?: boolean | null; gymMinutes?: number | null } = {},
-): {
+export function useMoveTarget(day: LocalDate): {
   isLoading: boolean;
   target: nutrition.MoveTarget | null;
   trainingDay: boolean;
@@ -38,6 +33,7 @@ export function useMoveTarget(
   const energy = useDayEnergy(day);
   const steps = useDaySteps(day);
   const planned = usePlannedTraining();
+  const { trainingDay, isLoading: trainingLoading } = useTrainingDay(day);
   const [walk, setWalkState] = useState<WalkSetting>(() => parseWalkSetting(kv.getString(WALK_STORAGE_KEY)));
 
   const setWalk = (next: WalkSetting) => {
@@ -46,10 +42,8 @@ export function useMoveTarget(
     setWalkState(parseWalkSetting(raw));
   };
 
-  const gymLogged = energy.sessions.some((s) => s.source === 'gym');
   const { gymKcal, cardioKcal } = useMemo(() => moveKcalBySource(energy.sessions), [energy.sessions]);
-  const trainingDay = isTrainingDay({ day, explicit: opts.trainingDay, gymLogged, survey: planned.data?.survey ?? null });
-  const gymMinutes = opts.gymMinutes ?? planned.data?.program?.sessionMinutes ?? null;
+  const gymMinutes = planned.data?.program?.sessionMinutes ?? null;
   const heightCm = profile.data?.height_cm != null ? Number(profile.data.height_cm) : null;
   const row = energy.row;
   const stepCount = steps.data ?? null;
@@ -70,7 +64,7 @@ export function useMoveTarget(
   }, [body, heightCm, trainingDay, gymMinutes, walk, row, stepCount]);
 
   return {
-    isLoading: bodyLoading || profile.isLoading || energy.isLoading || steps.isLoading || planned.isLoading,
+    isLoading: bodyLoading || profile.isLoading || energy.isLoading || steps.isLoading || trainingLoading,
     target,
     trainingDay,
     steps: stepCount,

@@ -14,6 +14,8 @@ export type TrainingStatus =
   | { kind: 'active'; kcal: number }
   /** No weights session; a sport is on the calendar. */
   | { kind: 'sport'; sport: string }
+  /** A weights day without a session to name: the survey's training days, no program yet. */
+  | { kind: 'trainingDay'; missed: boolean }
   | { kind: 'rest' };
 
 export interface TrainingDayInput {
@@ -25,6 +27,8 @@ export interface TrainingDayInput {
   /** Sport code of the calendar's activity that day. */
   sport: string | null;
   activeKcal: number;
+  /** `useTrainingDay`: the answer every other card uses. */
+  trainingDay: boolean;
 }
 
 export function trainingStatus(d: TrainingDayInput): TrainingStatus {
@@ -35,8 +39,10 @@ export function trainingStatus(d: TrainingDayInput): TrainingStatus {
       : { kind: 'missed', name: d.planned.name };
   }
   if (d.activeKcal > 0) return { kind: 'active', kcal: d.activeKcal };
-  return d.sport ? { kind: 'sport', sport: d.sport } : { kind: 'rest' };
+  if (d.sport) return { kind: 'sport', sport: d.sport };
+  return d.trainingDay ? { kind: 'trainingDay', missed: !d.isToday } : { kind: 'rest' };
 }
 
 /** The day has training on the plan that is not logged yet: not a rest day. */
-export const isTrainingLeft = (s: TrainingStatus): boolean => s.kind === 'planned' || s.kind === 'missed' || s.kind === 'sport';
+export const isTrainingLeft = (s: TrainingStatus): boolean =>
+  s.kind === 'planned' || s.kind === 'missed' || s.kind === 'sport' || s.kind === 'trainingDay';

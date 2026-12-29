@@ -16,15 +16,15 @@
   "faq": {
     "score": {
       "q": "How is today's score calculated?",
-      "a": "The score runs from 0 to 100 across 6 parts: food 40, sleep 20, training 15, water 10, habits 10, weight 5. During the day the app estimates it on your device; the server finalises it at 3 am the next morning. Tap the score on Today to see each part and what you can still earn."
+      "a": "The score runs from 0 to 100 across 6 parts: food 40, sleep 20, training 15, water 10, habits 10, weight 5. During the day the app estimates it on your device; the server finalises it at 3 am the next morning. Parts you did not log are not counted as 0, and the score is worked out again when you log late within 7 days. Tap the score on Today to see each part and what you can still earn."
     },
     "streak": {
       "q": "How do streaks and shields work?",
-      "a": "A day that reaches the streak threshold (Gentle 60, Standard 70, Hardcore 80 points) adds 1 to your streak. A day of 95 points or more gives 1 shield fragment; 3 fragments make a shield, and you can hold up to 3. When a day falls short, a shield keeps your streak automatically; on Hardcore you have to arm the shield yourself before the day closes."
+      "a": "A day that reaches the streak threshold (Gentle 60, Standard 70, Hardcore 80 points) adds 1 to your streak. An excellent day (95 points or more, with sleep and water logged) gives 1 shield fragment; 3 fragments make a shield, and you can hold up to 3. When a day falls short, a shield keeps your streak automatically; only on Hardcore, shields do not keep the streak yet. If you logged no food at all on a day, you have 7 days to catch up: your streak does not break while it waits, and only after that does the day count as a miss."
     },
     "ai_photo": {
       "q": "How accurate are AI photo calories?",
-      "a": "They are estimates: oil, sauces and portion sizes are hard to see in a photo, so numbers can be off. The app shows how confident it is, asks up to 3 quick questions (for example fried or boiled) and lets you fix names and portions before saving. Shoot from above, in good light, with the whole plate in view. If a number is still wrong, send “Wrong nutrition for a dish” below."
+      "a": "AI photo calories may not be available for your account yet. They are estimates: oil, sauces and portion sizes are hard to see in a photo, so numbers can be off. The app shows how confident it is, asks up to 3 quick questions (for example fried or boiled) and lets you fix names and portions before saving. Shoot from above, in good light, with the whole plate in view. If a number is still wrong, send “Wrong nutrition for a dish” below."
     },
     "free_day": {
       "q": "What is a free day?",
@@ -32,7 +32,7 @@
     },
     "targets": {
       "q": "Why did my calorie target change?",
-      "a": "The first number comes from a formula and can be off by about ±10 %. Every Sunday, if you weighed in at least 4 times and logged food on at least 10 of the last 14 days, the app recalculates your TDEE from what you actually ate and your weight trend, then adjusts the target. You can recalculate any time under Me → Calculators."
+      "a": "The first number comes from a formula and can be off by about ±10 %. After the first 3 weeks, the app reviews your daily burn every Sunday from what you actually ate and your weight, as long as you weighed in at least 4 times and logged food on at least 10 of the last 14 days. If a change makes sense, it suggests a new target under Me → Detailed plan and you decide. You can recalculate any time under Me → Calculators."
     },
     "workouts": {
       "q": "How do I log a workout?",

@@ -1,3 +1,5 @@
+import { coach } from '@aurafit/core';
+
 import { METHOD_GROUPS, gridColumns, methodCounts, splitColumns } from '../methodology';
 
 // Node APIs typed locally: the app's tsconfig deliberately leaves out @types/node.
@@ -40,6 +42,13 @@ describe('admin methodology page content', () => {
   it('formulas show the constants the app uses (no undefined / NaN)', () => {
     const text = JSON.stringify(METHOD_GROUPS);
     expect(text).not.toMatch(/undefined|NaN/);
+  });
+
+  it('says what an excellent day needs besides the points', () => {
+    // The sentence is written by hand: change it together with the rule in core.
+    expect(coach.EXCELLENT_NEEDS).toEqual(['sleep', 'water']);
+    const score = items.find((i) => i.id === 'score')!;
+    expect(score.details!.some((d) => /ngày xuất sắc.*giấc ngủ và nước/.test(d.vi) && /excellent day.*sleep and water/.test(d.en))).toBe(true);
   });
 });
 

@@ -12,7 +12,7 @@ import { useWorkoutStore } from '../store';
 import { leadSessions, overridesForLead, resolveSetup, setupSessions, type SetupAccount, type SetupPlan, type SetupSession } from './model';
 import { useSetupStore } from './store';
 
-/** Workouts read back to find the usual training time (the same window as Lịch giờ). */
+/** Workouts read back to find the usual training time (the same window as the calendar). */
 const USUAL_DAYS = 60;
 
 export interface Setup {

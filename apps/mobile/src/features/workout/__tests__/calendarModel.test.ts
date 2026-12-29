@@ -4,6 +4,7 @@ import {
   DRAFT_DEFAULTS,
   draftFromParams,
   draftToParams,
+  loggedSets,
   optionsFor,
   overrideRows,
   overridesFor,
@@ -29,6 +30,33 @@ describe('draft params', () => {
     expect(d.sport).toBe('football');
     expect(d.minutes).toBe(240);
     expect(d.busyDays).toBe(1);
+  });
+});
+
+describe('loggedSets', () => {
+  const day = (sessions: { id: string; setCount: number }[]) => {
+    const [d] = workout.resolveCalendar({
+      program: null,
+      from: '2026-12-15',
+      to: '2026-12-15',
+      today: '2026-12-15',
+      done: sessions.map((s) => ({ id: s.id, localDate: '2026-12-15', plannedSessionId: null, sets: s.setCount })),
+      overrides: [],
+      recurring: [],
+    });
+    return d!;
+  };
+
+  it('is what was logged in the workout the day shows, not the plan', () => {
+    const one = [{ id: 'w1', setCount: 1 }];
+    expect(loggedSets(day(one), one)).toBe(1);
+    // An empty workout on the same day does not hide the real one.
+    const two = [{ id: 'empty', setCount: 0 }, ...one];
+    expect(loggedSets(day(two), two)).toBe(1);
+  });
+
+  it('is unknown on a day without a finished workout', () => {
+    expect(loggedSets(day([]), [])).toBeNull();
   });
 });
 

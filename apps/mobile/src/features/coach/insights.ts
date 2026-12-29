@@ -48,40 +48,15 @@ export function pickCoachLine(input: {
 
 export interface ProvisionalScoreInput {
   strictness: Strictness;
-  /** Legacy flag: a requested free day counted as a valid quota day. Ignored when `freeDay` is set. */
-  isFreeDay: boolean;
   /** Free day of the day as the server would resolve it (`resolveFreeDayFor`). */
-  freeDay?: coach.FreeDayKind;
-  /** null when targets are unknown. */
-  nutrition: {
-    mealsLogged: number;
-    kcalIn: number;
-    kcalTarget: number;
-    kcalFloor: number | null;
-    proteinG: number;
-    proteinTargetG: number;
-    sugarG: number;
-    sugarLimitG: number;
-  } | null;
-  sleepMin: number | null;
-  sleepTargetMin: number;
-  waterMl: number;
-  waterTargetMl: number | null;
-  tasks: { scheduled: number; completed: number };
-  workout?: { scheduled: number; completed: number };
-  weight?: { weighInDue: boolean; weighed: boolean };
+  freeDay: coach.FreeDayKind;
+  facts: coach.DayFacts;
 }
 
-/**
- * Meals that count as "logged the full day" – same rule as the server
- * (`MIN_MEALS_FOR_FULL_DAY` in supabase/functions/close-day/coach-adapter.ts).
- */
-export const FULL_DAY_MEALS = 2;
-
 export interface ProvisionalScore {
-  total: number;
+  /** `null` = no score yet: nothing was eaten, or there is no target to compare with. */
+  total: number | null;
   result: coach.DayResult;
-  toExcellent: number;
   /** Full core result (pillars, sub-criteria, penalty) for the "how is this computed" screen. */
   score: coach.DailyScoreResult;
   /** Exact input given to `coach.computeDailyScore`. */
@@ -92,38 +67,10 @@ export interface ProvisionalScore {
  * Display-only estimate of today's score so far (COA-01). The real score is computed and
  * stored by the server (close-day at 03:00) – this is never written anywhere.
  */
-export function provisionalScore(input: ProvisionalScoreInput): ProvisionalScore {
-  const n = input.nutrition;
-  const scoreInput: coach.DailyScoreInput = {
-    strictness: input.strictness,
-    freeDay: input.freeDay ?? (input.isFreeDay ? 'quota' : 'none'),
-    nutrition: n
-      ? {
-          loggedFullDay: n.mealsLogged >= FULL_DAY_MEALS,
-          kcalIn: n.kcalIn,
-          kcalTarget: n.kcalTarget,
-          kcalFloor: n.kcalFloor,
-          proteinG: n.proteinG,
-          proteinTargetG: n.proteinTargetG,
-          sugarG: n.sugarG,
-          sugarLimitG: n.sugarLimitG,
-        }
-      : null,
-    sleep: { sleepMin: input.sleepMin, targetMin: input.sleepTargetMin },
-    workout: { scheduledSessions: input.workout?.scheduled ?? 0, completedSessions: input.workout?.completed ?? 0 },
-    water: input.waterTargetMl ? { ml: input.waterMl, targetMl: input.waterTargetMl } : null,
-    tasks: input.tasks,
-    weight: input.weight ?? { weighInDue: false, weighed: false },
-  };
-  const result = coach.computeDailyScore(scoreInput);
-  const excellent = coach.rulesFor(input.strictness).excellentThreshold;
-  return {
-    total: result.total,
-    result: result.result,
-    toExcellent: Math.max(0, excellent - result.total),
-    score: result,
-    input: scoreInput,
-  };
+export function provisionalScore({ strictness, freeDay, facts }: ProvisionalScoreInput): ProvisionalScore {
+  const input: coach.DailyScoreInput = { ...coach.dayScoreData(facts), strictness, freeDay };
+  const score = coach.computeDailyScore(input);
+  return { total: score.result === 'incomplete' ? null : score.total, result: score.result, score, input };
 }
 
 /**
@@ -183,14 +130,4 @@ export function trainingFor(input: {
   if (!p || p.startedOn > input.day) return { scheduled: 0, completed };
   if (p.scheduleMode === 'rotation') return { scheduled: completed, completed };
   return { scheduled: input.isScheduledDay ? 1 : 0, completed };
-}
-
-/**
- * Weigh-in due rule of close-day (≥ 3 weigh-ins a week): due when the two previous days both
- * have a daily summary without a weight. `summaries` = rows of day−2 … day−1.
- */
-export function weighInDueOn(day: string, summaries: readonly { local_date: string; weight_kg: number | null }[]): boolean {
-  const d1 = summaries.find((s) => s.local_date === time.addDays(day, -1));
-  const d2 = summaries.find((s) => s.local_date === time.addDays(day, -2));
-  return d1 !== undefined && d2 !== undefined && d1.weight_kg === null && d2.weight_kg === null;
 }

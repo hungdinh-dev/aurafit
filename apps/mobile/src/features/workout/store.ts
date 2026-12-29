@@ -81,6 +81,8 @@ export interface WorkoutState {
   todayKind: DayKind | null;
   /** Readiness "lighter session" accepted for today's session. */
   lighter: boolean;
+  /** Local date whose session is trained in its 20-minute version (HLT-02, board CI1c); other days stay as planned. */
+  shortDate: string | null;
   /** Sets logged without an account (preview) – feeds recovery / volume locally. */
   localHistory: workout.SetLog[];
   /** Gym inventory edited without an account. */
@@ -103,6 +105,7 @@ export interface WorkoutState {
   /** Place for `date` only; the default (or null) clears it. */
   setTodayKind: (date: string, kind: workout.EquipmentProfileKind | null) => void;
   setLighter: (lighter: boolean) => void;
+  setShort: (date: string, on: boolean) => void;
   pushLocalHistory: (sets: readonly workout.SetLog[]) => void;
   removeLocalHistory: (predicate: (set: workout.SetLog) => boolean) => void;
   setLocalInventory: (kind: workout.EquipmentProfileKind, inventory: workout.GymInventory) => void;
@@ -114,12 +117,12 @@ export interface WorkoutState {
 
 export type PersistedWorkout = Pick<
   WorkoutState,
-  'active' | 'rest' | 'profileKind' | 'todayKind' | 'localHistory' | 'localInventory' | 'finished'
+  'active' | 'rest' | 'profileKind' | 'todayKind' | 'shortDate' | 'localHistory' | 'localInventory' | 'finished'
 >;
 
 export const WORKOUT_STORE_KEY = 'aurafit.workout';
 /** Bump with a step in `migrateWorkout` whenever the persisted shape changes. */
-export const WORKOUT_STORE_VERSION = 3;
+export const WORKOUT_STORE_VERSION = 4;
 /** Preview-mode sets kept on the device: covers recovery (8 d) and the Train tab (14 d), bounded in size. */
 export const LOCAL_HISTORY_DAYS = 35;
 export const LOCAL_HISTORY_MAX = 400;
@@ -195,6 +198,7 @@ export function partializeWorkout(s: WorkoutState, now = Date.now()): PersistedW
     rest: s.active ? s.rest : null,
     profileKind: s.profileKind,
     todayKind: s.todayKind,
+    shortDate: s.shortDate,
     localHistory: pruneLocalHistory(s.localHistory, now),
     localInventory: s.localInventory,
     finished: pruneFinished(s.finished, now),
@@ -219,6 +223,7 @@ export function sanitizePersisted(value: unknown, now = Date.now()): Partial<Per
     isRecord(tk) && typeof tk.date === 'string' && (PROFILE_KINDS as readonly unknown[]).includes(tk.kind)
       ? { date: tk.date, kind: tk.kind as workout.EquipmentProfileKind }
       : null;
+  out.shortDate = typeof value.shortDate === 'string' ? value.shortDate : null;
   if (Array.isArray(value.localHistory)) {
     out.localHistory = pruneLocalHistory(value.localHistory.filter(isSetLog), now);
   }
@@ -246,6 +251,7 @@ export function sanitizePersisted(value: unknown, now = Date.now()): Partial<Per
  * (the store was memory-only before A7). Steps:
  * - 1 → 2: `finished` (workout summary) added; a missing list restores as `[]` in `sanitizePersisted`.
  * - 2 → 3: `todayKind` (place for one day, T1c) added; a missing value restores as `null`.
+ * - 3 → 4: `shortDate` (20-minute version of one day's session) added; a missing value restores as `null`.
  */
 export function migrateWorkout(persisted: unknown, _fromVersion: number): PersistedWorkout {
   return persisted as PersistedWorkout;
@@ -269,6 +275,7 @@ export function createWorkoutStore(storage: StateStorage = kvStateStorage) {
         profileKind: 'gym',
         todayKind: null,
         lighter: false,
+        shortDate: null,
         localHistory: [],
         localInventory: {},
         finished: [],
@@ -303,6 +310,7 @@ export function createWorkoutStore(storage: StateStorage = kvStateStorage) {
         setTodayKind: (date, kind) =>
           set((s) => ({ todayKind: kind === null || kind === s.profileKind ? null : { date, kind } })),
         setLighter: (lighter) => set({ lighter }),
+        setShort: (date, on) => set((s) => (on ? { shortDate: date } : s.shortDate === date ? { shortDate: null } : s)),
         pushLocalHistory: (sets) => set((s) => ({ localHistory: [...s.localHistory, ...sets] })),
         removeLocalHistory: (predicate) => set((s) => ({ localHistory: s.localHistory.filter((x) => !predicate(x)) })),
         setLocalInventory: (kind, inventory) => set((s) => ({ localInventory: { ...s.localInventory, [kind]: inventory } })),

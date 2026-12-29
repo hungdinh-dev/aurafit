@@ -8,8 +8,10 @@ import { FactorRow, InfoRow, StatusPill, type PillTone } from '@/features/coach/
 import { localToday } from '@/features/coach/lib/clock';
 import { readinessCoverage, readinessFactorRows } from '@/features/coach/readiness';
 import { useTodayReadiness } from '@/features/coach/useTodayReadiness';
+import { useTrainingDay } from '@/features/energy/useTrainingDay';
 import { useCatalogNames } from '@/features/workout/catalog';
 import { useWorkoutStore } from '@/features/workout/store';
+import { isShortOn } from '@/features/workout/train/shortVersion';
 import {
   Button,
   Card,
@@ -37,6 +39,7 @@ const BAND_ICON: Record<workout.ReadinessBand, SFSymbol> = {
 /**
  * Sẵn sàng tập – cách tính (screen 66, WRK-06): every readiness signal with its value, 0–100
  * score and share, the ones not counted today, and what the result means for today's session.
+ * Too few signals: no number, only what is known and what is still needed.
  */
 export default function ReadinessScreen() {
   const { t } = useTranslation(['coach', 'workout', 'today']);
@@ -47,16 +50,23 @@ export default function ReadinessScreen() {
   const lighter = useWorkoutStore((s) => s.lighter);
   const setLighter = useWorkoutStore((s) => s.setLighter);
 
-  const { result, input, plan, muscles, isLoading } = useTodayReadiness(today);
+  const readiness = useTodayReadiness(today);
+  const { result, input, plan, muscles } = readiness;
+  // The 20-minute version is easy enough: "lighter" does nothing on top of it (Train tab, HLT-02).
+  const isShort = isShortOn(useWorkoutStore((s) => s.shortDate), today, plan.exercises);
+  const { trainingDay, isLoading: trainingLoading } = useTrainingDay(today);
+  const isLoading = readiness.isLoading || trainingLoading;
+  const known = result.score !== null;
   const rows = readinessFactorRows(result, input);
   const counted = rows.filter((r) => r.counted);
   const missing = rows.filter((r) => !r.counted);
   const coverage = readinessCoverage(result);
   const band = t(`coach:readinessInfo.band.${result.band}`);
 
-  const sessionName = plan.target
-    ? plan.target.name
-    : names.templateSession(plan.sample.templateSlug, plan.sample.rotationIndex);
+  const sessionName =
+    plan.done?.name ??
+    plan.target?.name ??
+    names.templateSession(plan.sample.templateSlug, plan.sample.rotationIndex);
   const muscleList = muscles
     .map((m) => t('coach:readinessInfo.muscle', { name: names.muscle(m.code), pct: m.recoveryPct }))
     .join(' · ');
@@ -81,7 +91,7 @@ export default function ReadinessScreen() {
                 <View style={styles.gapSm}>
                   <Text variant="headline">{t('coach:readinessInfo.none')}</Text>
                   <Text variant="subheadline" color="secondary">
-                    {t('coach:readinessInfo.noneBody')}
+                    {t('coach:readinessInfo.noneBody', { min: workout.READINESS_MIN_FACTORS })}
                   </Text>
                 </View>
               ) : (
@@ -104,10 +114,12 @@ export default function ReadinessScreen() {
                 </>
               )}
               <Text variant="footnote" color="secondary">
-                {[
-                  t(`coach:readinessInfo.confidence.${coverage.confidence}`),
-                  t('coach:readinessInfo.coverage', { counted: coverage.counted, total: coverage.total, pct: coverage.pct }),
-                ].join(' · ')}
+                {known
+                  ? [
+                      t(`coach:readinessInfo.confidence.${coverage.confidence}`),
+                      t('coach:readinessInfo.coverage', { counted: coverage.counted, total: coverage.total, pct: coverage.pct }),
+                    ].join(' · ')
+                  : t('coach:readinessInfo.known', { counted: coverage.counted, total: coverage.total })}
               </Text>
             </FadeIn>
           )}
@@ -135,10 +147,12 @@ export default function ReadinessScreen() {
         ) : counted.length > 0 || missing.length > 0 ? (
           <FadeIn style={styles.block}>
             {counted.length > 0 ? (
-              <GroupedList header={t('coach:readinessInfo.whyHeader')} footer={t('coach:readinessInfo.whyFooter')}>
+              <GroupedList
+                header={t(known ? 'coach:readinessInfo.whyHeader' : 'coach:readinessInfo.knownHeader')}
+                footer={known ? t('coach:readinessInfo.whyFooter') : undefined}>
                 {counted.map((row) => (
                   <View key={row.code} style={styles.factor}>
-                    <FactorRow row={row} />
+                    <FactorRow row={row} showShare={known} />
                   </View>
                 ))}
               </GroupedList>
@@ -175,9 +189,9 @@ export default function ReadinessScreen() {
           ) : (
             <FadeIn style={styles.card}>
               <Text variant="subheadline">
-                {plan.isRestDay
-                  ? t('coach:readinessInfo.restDay', { name: sessionName })
-                  : t('coach:readinessInfo.session', { name: sessionName })}
+                {trainingDay
+                  ? t('coach:readinessInfo.session', { name: sessionName })
+                  : t('coach:readinessInfo.restDay', { name: sessionName })}
               </Text>
               {muscleList ? (
                 <Text variant="footnote" color="secondary">
@@ -186,14 +200,16 @@ export default function ReadinessScreen() {
               ) : null}
             </FadeIn>
           )}
-          <Text variant="footnote" color="secondary">
-            {t('coach:readinessInfo.bands', {
-              low: workout.READINESS_LOW,
-              highMinus: workout.READINESS_HIGH - 1,
-              high: workout.READINESS_HIGH,
-            })}
-          </Text>
-          {!isLoading && result.recommendation === 'lighter_session' ? (
+          {known ? (
+            <Text variant="footnote" color="secondary">
+              {t('coach:readinessInfo.bands', {
+                low: workout.READINESS_LOW,
+                highMinus: workout.READINESS_HIGH - 1,
+                high: workout.READINESS_HIGH,
+              })}
+            </Text>
+          ) : null}
+          {!isLoading && result.recommendation === 'lighter_session' && !isShort ? (
             <Chip
               label={lighter ? t('workout:plan.lighterOn') : t('workout:plan.applyLighter')}
               selected={lighter}

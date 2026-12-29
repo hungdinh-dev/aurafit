@@ -111,10 +111,7 @@ const ExplanationSchema = z
     effectiveKgPerWeek: z.number(),
     resolvedPace: z.string().nullable(),
     goal: z.string(),
-    previousTdeeKcal: z.number(),
     newTdeeKcal: z.number(),
-    avgIntakeKcal: z.number().nullable(),
-    trendChangeKg: z.number().nullable(),
   })
   .partial();
 export type TargetExplanation = z.output<typeof ExplanationSchema>;
@@ -239,14 +236,11 @@ type ItemInsert = Omit<TablesInsert<'meal_items'>, 'meal_entry_id' | 'user_id'>;
 
 /**
  * After a meal is added, removed or restored – on any day, not only today. The 'nutrition' prefix
- * holds every day's meals, the intake ranges (weekly budget, energy rows), the energy target
- * history and the food extras; Stats' macro split reads meals of a range too.
+ * holds every day's meals, the intake ranges (weekly budget, energy rows, progress charts), the
+ * energy target history and the food extras.
  */
 function invalidateMealQueries(qc: QueryClient) {
-  return Promise.all([
-    qc.invalidateQueries({ queryKey: nutritionKeys.all }),
-    qc.invalidateQueries({ queryKey: ['progress', 'macros'] }),
-  ]);
+  return qc.invalidateQueries({ queryKey: nutritionKeys.all });
 }
 
 async function insertMeal(input: {

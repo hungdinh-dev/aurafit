@@ -191,7 +191,7 @@ export default function MealPlanWeekScreen() {
         <BackHeader />
         <Screen title={t('week.title')} headerRight={headerRight}>
           <Note text={t('week.noTargets')} tone="warning" />
-          <Button title={t('week.setTargets')} variant="tinted" onPress={() => router.push('/plan')} />
+          <Button title={t('week.setTargets')} variant="tinted" onPress={() => router.push('/plan/details')} />
         </Screen>
       </>
     );

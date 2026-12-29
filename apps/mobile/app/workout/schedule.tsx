@@ -1,37 +1,40 @@
 import { time, workout } from '@aurafit/core';
-import { router, useLocalSearchParams, type Href } from 'expo-router';
+import { Redirect, router, useLocalSearchParams, type Href } from 'expo-router';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { todayLocal, useActiveProgram, useCanSync } from '@/features/workout/api';
 import { DayViewSheet } from '@/features/workout/calendar/components/DayViewSheet';
 import { MonthSection } from '@/features/workout/calendar/components/MonthSection';
 import { ProgramWeek } from '@/features/workout/calendar/components/ScheduleWeekParts';
-import { TimeSection, TimeViewBar } from '@/features/workout/calendar/components/TimeSection';
-import type { TimeSpan } from '@/features/workout/calendar/timeGrid';
 import { useDayLabels } from '@/features/workout/calendar/useDayLabels';
 import { useTrainingCalendar } from '@/features/workout/calendar/useTrainingCalendar';
 import { EmptyCard, ErrorCard, PreviewNote, PushedHeader } from '@/features/workout/components/common';
 import { programProgress } from '@/features/workout/plan';
 import { programNameKey } from '@/features/workout/split';
-import { Button, Screen, SegmentedControl, SkeletonCard, Text, spacing } from '@/ui';
+import { Button, GroupedList, ListRow, Screen, SegmentedControl, SkeletonCard, Text, spacing } from '@/ui';
 
-type View_ = 'week' | 'month' | 'time';
+type View_ = 'week' | 'month';
 
-/** Space under the page for the floating Lịch giờ bar. */
-const TIME_BAR_CLEARANCE = 80;
+/** The hours live in the shared calendar since NOT-03; old links to them (`?view=time`) still arrive. */
+export default function ScheduleRoute() {
+  const { view } = useLocalSearchParams<{ view?: string }>();
+  if (view === 'time') return <Redirect href={'/calendar' as Href} />;
+  return <ScheduleScreen initialView={view === 'month' ? 'month' : 'week'} />;
+}
 
 /**
- * Lịch tập (WRK-30 → WRK-33 L1b / L1c → view only since WRK-40, PO 26/12): "Tuần | Tháng | Lịch
- * giờ" (WRK-34 L1e, `?view=time`) of the active program with the user's day changes and fixed
- * sports. Tapping a day shows its session. Nothing is changed here: "Thiết lập" opens the setup
- * (sessions → schedule → result), changes to one day are on the Train tab.
+ * Lịch tập (WRK-30 → WRK-33 L1b / L1c → view only since WRK-40, PO 26/12): "Tuần | Tháng" of the
+ * active program with the user's day changes and fixed sports. Tapping a day shows its session.
+ * Nothing is changed here: "Thiết lập" opens the setup (sessions → schedule → result), changes to one
+ * day are on the Train tab.
  */
-export default function ScheduleScreen() {
+function ScheduleScreen({ initialView }: { initialView: View_ }) {
   const { t, f } = useDayLabels();
+  const { t: tc } = useTranslation('calendar');
   const canSync = useCanSync();
-  const params = useLocalSearchParams<{ view?: string }>();
-  const [view, setView] = useState<View_>(params.view === 'month' || params.view === 'time' ? params.view : 'week');
+  const [view, setView] = useState<View_>(initialView);
   const changeView = (v: View_) => {
     setView(v);
     router.setParams({ view: v });
@@ -49,18 +52,12 @@ export default function ScheduleScreen() {
   const canPrev = !!p && time.addDays(weekStart, -1) >= time.startOfWeek(p.startedOn);
   const canNext = !!end && time.addDays(weekStart, 7) <= end;
 
-  // Lịch giờ (L1e): days shown and first day.
-  const [span, setSpan] = useState<TimeSpan>(7);
-  const [anchor, setAnchor] = useState(today);
-
-  // Day details; the hour view can show days outside the week above.
+  // Day details.
   const [open, setOpen] = useState<string | null>(null);
-  const openWeek = time.startOfWeek(open ?? weekStart);
-  const openCalendar = useTrainingCalendar(openWeek, time.addDays(openWeek, 6), today);
 
   return (
     <>
-      <Screen title={t('schedule.title')} bottomInset={view === 'time' ? TIME_BAR_CLEARANCE : 0}>
+      <Screen title={t('schedule.title')}>
         <PushedHeader headerRight={() => <Button title={t('setup.open')} variant="plain" size="medium" onPress={openSetup} />} />
         {!canSync ? <PreviewNote text={t('schedule.preview')} /> : null}
         <SegmentedControl
@@ -68,7 +65,6 @@ export default function ScheduleScreen() {
           options={[
             { value: 'week', label: t('schedule.viewWeek') },
             { value: 'month', label: t('schedule.viewMonth') },
-            { value: 'time', label: t('scheduleTime.view') },
           ]}
           value={view}
           onChange={changeView}
@@ -76,9 +72,7 @@ export default function ScheduleScreen() {
 
         {program.isError ? <ErrorCard onRetry={() => void program.refetch()} /> : null}
 
-        {view === 'time' ? (
-          <TimeSection today={today} span={span} anchor={anchor} onAnchorChange={setAnchor} onSpanChange={setSpan} onOpenDay={setOpen} />
-        ) : view === 'month' ? (
+        {view === 'month' ? (
           <MonthSection today={today} />
         ) : program.isLoading ? (
           <SkeletonCard lines={6} />
@@ -111,9 +105,12 @@ export default function ScheduleScreen() {
             <Button title={t('setup.title')} onPress={openSetup} />
           </EmptyCard>
         )}
+
+        <GroupedList>
+          <ListRow icon="calendar" title={tc('shared.title')} subtitle={tc('shared.sub')} onPress={() => router.push('/calendar' as Href)} />
+        </GroupedList>
       </Screen>
-      {view === 'time' ? <TimeViewBar span={span} onSpanChange={setSpan} /> : null}
-      <DayViewSheet date={open} calendar={openCalendar} today={today} onClose={() => setOpen(null)} />
+      <DayViewSheet date={open} calendar={calendar} today={today} onClose={() => setOpen(null)} />
     </>
   );
 }

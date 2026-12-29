@@ -7,6 +7,7 @@ const day = (patch: Partial<TrainingDayInput> = {}): TrainingDayInput => ({
   doneName: null,
   sport: null,
   activeKcal: 0,
+  trainingDay: false,
   ...patch,
 });
 const push = { name: 'Push', exercises: [1, 2] };
@@ -33,9 +34,19 @@ describe('trainingStatus', () => {
     expect(trainingStatus(day({ sport: 'badminton' }))).toEqual({ kind: 'sport', sport: 'badminton' });
   });
 
+  it('never calls a weights day of the survey a rest day', () => {
+    expect(trainingStatus(day({ trainingDay: true }))).toEqual({ kind: 'trainingDay', missed: false });
+    expect(trainingStatus(day({ trainingDay: true, isToday: false }))).toEqual({ kind: 'trainingDay', missed: true });
+    // A session, movement or a sport says more than "weights day".
+    expect(trainingStatus(day({ trainingDay: true, planned: push })).kind).toBe('planned');
+    expect(trainingStatus(day({ trainingDay: true, activeKcal: 210 })).kind).toBe('active');
+    expect(trainingStatus(day({ trainingDay: true, sport: 'badminton' })).kind).toBe('sport');
+  });
+
   it('knows whether training is still open', () => {
     expect(isTrainingLeft({ kind: 'planned', name: 'Push', exercises: 2 })).toBe(true);
     expect(isTrainingLeft({ kind: 'sport', sport: 'badminton' })).toBe(true);
+    expect(isTrainingLeft({ kind: 'trainingDay', missed: false })).toBe(true);
     expect(isTrainingLeft({ kind: 'done', name: 'Push' })).toBe(false);
     expect(isTrainingLeft({ kind: 'rest' })).toBe(false);
   });

@@ -1,11 +1,12 @@
 import { time } from '@aurafit/core';
+import { router, type Href } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { dateFromLocal, useFormat } from '@/features/coach/lib/format';
 import { useIntakeByDay } from '@/features/nutrition/api';
-import { BottomSheet, Button, Chip, GlassButton, MIN_TOUCH, SymbolIcon, Text, haptics, radii, spacing, useTheme } from '@/ui';
+import { BottomSheet, Button, Chip, GlassButton, GroupedList, ListRow, MIN_TOUCH, SymbolIcon, Text, haptics, radii, spacing, useTheme } from '@/ui';
 
 import {
   QUICK_FILTERS,
@@ -31,8 +32,8 @@ const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const;
 /**
  * "Xem dữ liệu" date picker (PRG-05 FR-9, FR-10, AC-6, BR-7): quick filters, a month calendar with
  * logged / unlogged dots, one day or a range (tap a day, then a later day). One day ⇒ `onPickDay`
- * (Today on that day), a range ⇒ `onPickRange` (Stats for that range). Mount it while open; it slides
- * out and then calls `onClose`.
+ * (Today on that day), a range ⇒ `onPickRange` (Stats for that range). The last row opens the calendar
+ * of sessions and notes (NOT-03). Mount it while open; it slides out and then calls `onClose`.
  */
 export function DateRangeSheet({
   visible,
@@ -202,6 +203,16 @@ export function DateRangeSheet({
             else onPickRange(range);
           }}
         />
+        <GroupedList plain>
+          <ListRow
+            icon="calendar"
+            title={t('picker.openCalendar')}
+            onPress={() => {
+              onClose();
+              router.push('/calendar' as Href);
+            }}
+          />
+        </GroupedList>
       </View>
     </BottomSheet>
   );

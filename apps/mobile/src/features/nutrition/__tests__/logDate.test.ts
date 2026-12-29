@@ -1,3 +1,5 @@
+import { coach, time } from '@aurafit/core';
+
 import { MEAL_SLOTS, slotForTime } from '../analysis';
 import { SLOT_USUAL_MIN, defaultLogSlot, mealTimeFields, pastEatenAt, resolveLogDate, withLogDate } from '../logDate';
 
@@ -10,6 +12,14 @@ describe('resolveLogDate', () => {
     expect(resolveLogDate('2026-12-11', TODAY, '2026-11-01')).toBe('2026-12-11');
     // The account's first day itself can be logged.
     expect(resolveLogDate('2026-11-01', TODAY, '2026-11-01')).toBe('2026-11-01');
+  });
+
+  it('takes every day that can still count for the streak (COA-02), and older ones', () => {
+    for (let back = 1; back <= coach.BACKFILL_DAYS + 1; back++) {
+      const day = time.addDays(TODAY, -back);
+      expect(resolveLogDate(day, TODAY, '2026-11-01')).toBe(day);
+      expect(mealTimeFields(day, 'lunch', new Date('2026-12-12T13:15:00Z'), VN).local_date).toBe(day);
+    }
   });
 
   it('treats today, the future and junk as today (null)', () => {

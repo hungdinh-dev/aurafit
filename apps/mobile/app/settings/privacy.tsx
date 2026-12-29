@@ -171,7 +171,8 @@ export default function PrivacyScreen() {
                 ) : (
                   <FadeIn>
                     <ThemedSwitch
-                      value={states[purpose].granted}
+                      // Agreed to an older text: ask again.
+                      value={states[purpose].granted && !states[purpose].outdated}
                       disabled={!canChange}
                       accessibilityLabel={title}
                       onValueChange={(v) => change(purpose, v)}

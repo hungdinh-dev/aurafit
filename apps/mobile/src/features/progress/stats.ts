@@ -5,6 +5,8 @@
  */
 import { health, nutrition, time } from '@aurafit/core';
 
+import { perLoggedDay } from './intake';
+
 type LocalDate = time.LocalDate;
 
 export interface StatsDay {
@@ -40,10 +42,11 @@ const mean = (xs: readonly number[]): number | null => (xs.length ? Math.round(x
 export function summarizeRange(days: readonly StatsDay[], today: LocalDate, minDay: LocalDate | null = null): RangeSummary {
   const counted = days.filter((d) => d.logged && closed(d.day, today) && started(d.day, minDay));
   const deficits = counted.flatMap((d) => (d.deficitKcal === null ? [] : [d.deficitKcal]));
+  const avgIntake = perLoggedDay(counted.map((d) => ({ days: 1, sum: d.intakeKcal })));
   return {
-    avgIntakeKcal: mean(counted.map((d) => d.intakeKcal)),
+    avgIntakeKcal: avgIntake === null ? null : Math.round(avgIntake),
     avgDeficitKcal: mean(deficits),
-    inTarget: counted.filter((d) => d.targetKcal !== null && d.intakeKcal <= d.targetKcal).length,
+    inTarget: counted.filter((d) => d.targetKcal !== null && Math.round(d.intakeKcal) <= d.targetKcal).length,
     counted: counted.length,
     unlogged: days.filter((d) => !d.logged && closed(d.day, today) && started(d.day, minDay)).length,
   };

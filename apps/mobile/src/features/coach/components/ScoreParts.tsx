@@ -24,10 +24,9 @@ import {
 } from '@/ui';
 import { useFocusRing } from '@/ui/glass';
 
-import { FULL_DAY_MEALS } from '../insights';
 import { useFormat } from '../lib/format';
 import { READINESS_RAMPS, type ReadinessFactorRow } from '../readiness';
-import type { ScoreCheck, ScoreRow, ScoreView } from '../scoreBreakdown';
+import type { MissingPart, NoScoreReason, ScoreCheck, ScoreRow, ScoreView } from '../scoreBreakdown';
 
 export const PILLAR_ICONS: Readonly<Record<coach.Pillar, SFSymbol>> = {
   nutrition: 'fork.knife',
@@ -84,7 +83,7 @@ export function StatusPill({ label, tone, icon }: { label: string; tone: PillTon
   );
 }
 
-/** Small tinted action button used inside explanation rows (≥ 44 pt hit area). */
+/** Small tinted action button used inside explanation rows. */
 export function RowAction({
   label,
   accessibilityLabel,
@@ -104,7 +103,6 @@ export function RowAction({
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
-      hitSlop={6}
       onFocus={ring.onFocus}
       onBlur={ring.onBlur}
       onPress={() => {
@@ -199,6 +197,23 @@ export function InfoRow({
 // ---------------------------------------------------------------------------------------------
 // Score
 
+/** The line that stands in for the score of a day that has none (`noScoreReason`). */
+export function useNoScoreText() {
+  const { t } = useTranslation('coach');
+  const f = useFormat();
+  return (why: NoScoreReason, day: string): string =>
+    t(`scoreInfo.noScore.${why}`, { date: f.dayMonth(coach.lateLogDeadline(day)) });
+}
+
+/** Parts of a day named inside a sentence: "giấc ngủ", "giấc ngủ và nước". */
+export function usePartList() {
+  const { t } = useTranslation('coach');
+  return (parts: readonly MissingPart[]): string => {
+    const names = parts.map((p) => t(`scoreInfo.missingParts.${p}`));
+    return [names.slice(0, -1).join(', '), names.at(-1)].filter(Boolean).join(t('scoreInfo.and'));
+  };
+}
+
 function useScoreText() {
   const { t } = useTranslation(['coach', 'today']);
   const f = useFormat();
@@ -218,7 +233,8 @@ function useScoreText() {
     }
   };
 
-  const tip = (row: ScoreRow): string => {
+  const tip = (row: ScoreRow): string | null => {
+    if (!row.tip) return null;
     const p = row.tip.params;
     switch (row.tip.code) {
       case 'nutrition_floor':
@@ -242,7 +258,7 @@ function useScoreText() {
     const rules = coach.rulesFor(view.strictness);
     const label =
       c.code === 'logged'
-        ? t('coach:scoreInfo.checks.logged', { meals: FULL_DAY_MEALS })
+        ? t('coach:scoreInfo.checks.logged', { meals: coach.MIN_MEALS_FOR_FULL_DAY })
         : c.code === 'kcal'
           ? t('coach:scoreInfo.checks.kcal', { pct: Math.round(rules.kcalTolerance * 100) })
           : c.code === 'protein'
@@ -296,7 +312,9 @@ export function PillarRow({
         `${label}, ${c.met ? t('coach:scoreInfo.checkMet') : t('coach:scoreInfo.checkMissed')}${note ? ` (${note})` : ''}`,
     ),
     tipText,
-  ].join('. ');
+  ]
+    .filter(Boolean)
+    .join('. ');
 
   const actionLabel =
     row.action === 'add_water'
@@ -352,9 +370,11 @@ export function PillarRow({
               ))}
             </View>
           ) : null}
-          <Text variant="footnote" color={row.gain > 0 ? 'label' : 'secondary'} weight={row.gain > 0 ? '600' : undefined}>
-            {tipText}
-          </Text>
+          {tipText ? (
+            <Text variant="footnote" color={row.gain > 0 ? 'label' : 'secondary'} weight={row.gain > 0 ? '600' : undefined}>
+              {tipText}
+            </Text>
+          ) : null}
         </View>
       </View>
       {row.action ? (
@@ -403,7 +423,8 @@ function useFactorText() {
   return { t, detail, scale };
 }
 
-export function FactorRow({ row }: { row: ReadinessFactorRow }) {
+/** `showShare`: its part of the readiness number, left out while there is no number. */
+export function FactorRow({ row, showShare = true }: { row: ReadinessFactorRow; showShare?: boolean }) {
   const { colors } = useTheme();
   const { t, detail, scale } = useFactorText();
   const name = t(`coach:readinessInfo.factors.${row.code}`);
@@ -411,16 +432,15 @@ export function FactorRow({ row }: { row: ReadinessFactorRow }) {
   const color = row.impact === 'negative' ? colors.warning : row.impact === 'positive' ? colors.tint : colors.data.carb;
   const detailText = detail(row);
   const scaleText = scale(row.code);
+  const a11y = { name, score, detail: detailText, scale: scaleText };
   return (
     <View
       accessible
-      accessibilityLabel={t('coach:readinessInfo.factorA11y', {
-        name,
-        score,
-        share: row.sharePct ?? 0,
-        detail: detailText,
-        scale: scaleText,
-      })}
+      accessibilityLabel={
+        showShare
+          ? t('coach:readinessInfo.factorA11y', { ...a11y, share: row.sharePct ?? 0 })
+          : t('coach:readinessInfo.factorA11yNoShare', a11y)
+      }
       style={styles.pillarHead}>
       <IconTile icon={FACTOR_ICONS[row.code]} style={styles.metricLineIcon} />
       <View style={styles.pillarBody}>
@@ -434,7 +454,7 @@ export function FactorRow({ row }: { row: ReadinessFactorRow }) {
         </View>
         <ProgressBar progress={score / 100} color={color} height={6} />
         <Text variant="footnote">
-          {[detailText, t('coach:readinessInfo.share', { pct: row.sharePct ?? 0 })].join(' · ')}
+          {showShare ? [detailText, t('coach:readinessInfo.share', { pct: row.sharePct ?? 0 })].join(' · ') : detailText}
         </Text>
         <Text variant="footnote" color="secondary">
           {scaleText}
@@ -458,7 +478,7 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   action: {
-    minHeight: 34,
+    minHeight: MIN_TOUCH,
     minWidth: MIN_TOUCH,
     paddingHorizontal: spacing.md,
     borderRadius: radii.pill,

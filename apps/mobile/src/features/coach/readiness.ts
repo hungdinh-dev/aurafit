@@ -43,13 +43,15 @@ export interface ReadinessSources {
 }
 
 export function buildReadinessInput(s: ReadinessSources): workout.ReadinessInput {
+  // A closed day keeps 0 kcal when no food was logged: that is "not known", not "ate nothing".
+  const ateYesterday = (s.kcalYesterday ?? 0) > 0;
   return {
     sleepMin: s.sleepMin,
     sleepTargetMin: s.sleepTargetMin,
     sleepQuality: s.sleepQuality,
-    kcalYesterday: s.kcalYesterday,
+    kcalYesterday: ateYesterday ? s.kcalYesterday : null,
     kcalTargetYesterday: s.kcalTargetYesterday,
-    proteinYesterdayG: s.proteinYesterdayG,
+    proteinYesterdayG: ateYesterday ? s.proteinYesterdayG : null,
     proteinTargetG: s.proteinTargetG,
     // Without a usual amount there is nothing to compare the last 3 days with.
     hardSetsLast3Days: s.load.baseline === null ? null : s.load.last3,

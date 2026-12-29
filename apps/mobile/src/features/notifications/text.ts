@@ -1,11 +1,19 @@
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 
-import { useFormat } from '@/features/coach/lib/format';
+import { useFormat, type Formatter } from '@/features/coach/lib/format';
 import { useHideNumbers } from '@/features/rest/api';
 
 import type { AppNotification } from './api';
 
 export type NotificationText = { title: string; body: string; action: string };
+
+type TextContext = {
+  t: TFunction<['notifications', 'coach']>;
+  fmt: Formatter;
+  hideNumbers: boolean;
+  hideScores: boolean;
+};
 
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const str = (v: unknown): string | null => (typeof v === 'string' && v.trim() !== '' ? v : null);
@@ -19,7 +27,11 @@ export function useNotificationText(): (n: AppNotification) => NotificationText 
   const { t } = useTranslation(['notifications', 'coach']);
   const fmt = useFormat();
   const { hideNumbers, hideScores } = useHideNumbers();
+  return makeNotificationText({ t, fmt, hideNumbers, hideScores });
+}
 
+/** `useNotificationText` without hooks (tested for every kind). */
+export function makeNotificationText({ t, fmt, hideNumbers, hideScores }: TextContext): (n: Pick<AppNotification, 'kind' | 'params'>) => NotificationText {
   const day = (v: unknown) => {
     const d = str(v);
     return d && DATE.test(d) ? fmt.dayMonth(d) : '';
@@ -47,6 +59,18 @@ export function useNotificationText(): (n: AppNotification) => NotificationText 
           body: t('notifications:kinds.meal_reminder.body'),
           action: t('notifications:kinds.meal_reminder.action'),
         };
+      case 'intake_check': {
+        const from = day(p.from);
+        const to = day(p.to);
+        return {
+          title: t('notifications:kinds.intake_check.title'),
+          body:
+            from && to
+              ? t('notifications:kinds.intake_check.body', { from, to })
+              : t('notifications:kinds.intake_check.bodyNoDates'),
+          action: t('notifications:kinds.intake_check.action'),
+        };
+      }
       case 'water_reminder': {
         const ml = num(p.ml);
         const target = num(p.targetMl);
@@ -76,6 +100,18 @@ export function useNotificationText(): (n: AppNotification) => NotificationText 
             ? t('notifications:kinds.workout_reminder.body', { time: at })
             : t('notifications:kinds.workout_reminder.bodyNoTime'),
           action: t('notifications:kinds.workout_reminder.action'),
+        };
+      }
+      // Same words as the push (core pushText.ts): the two can be on screen together.
+      case 'note_reminder': {
+        const at = str(p.time);
+        const day = p.today === false ? 'Tomorrow' : 'Today';
+        return {
+          title: str(p.title) ?? t('notifications:kinds.note_reminder.titleNoText'),
+          body: at
+            ? t(`notifications:kinds.note_reminder.at${day}`, { time: at })
+            : t(`notifications:kinds.note_reminder.for${day}`),
+          action: t('notifications:kinds.note_reminder.action'),
         };
       }
       case 'streak_milestone': {
@@ -163,6 +199,24 @@ export function useNotificationText(): (n: AppNotification) => NotificationText 
           action: t('notifications:kinds.target_adjusted.action'),
         };
       }
+      case 'tdee_proposed': {
+        const from = num(p.tdeeFrom);
+        const to = num(p.tdeeTo);
+        return {
+          title: t('notifications:kinds.tdee_proposed.title'),
+          body:
+            hideNumbers || from === null || to === null
+              ? t('notifications:kinds.tdee_proposed.bodyHidden')
+              : t('notifications:kinds.tdee_proposed.body', { from: fmt.num(from), to: fmt.num(to) }),
+          action: t('notifications:kinds.tdee_proposed.action'),
+        };
+      }
+      case 'weekly_meeting':
+        return {
+          title: t('notifications:kinds.weekly_meeting.title'),
+          body: t('notifications:kinds.weekly_meeting.body'),
+          action: t('notifications:kinds.weekly_meeting.action'),
+        };
       case 'friend_request':
       case 'friend_accepted': {
         const name = str(p.name);

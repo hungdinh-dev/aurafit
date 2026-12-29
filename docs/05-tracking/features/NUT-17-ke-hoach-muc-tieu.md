@@ -54,14 +54,14 @@
 | FR-4 | Tốc độ theo % cân nặng: Nhẹ 0,25 · Vừa 0,5 · Nhanh 0,75 · **Cấp tốc 1 %/tuần** · App quyết. Mỗi mức hiện kg/tuần, kcal/ngày, ngày về đích, nhãn "Kịp hạn" / "Trễ N ngày" | Must | US-2, US-3 |
 | FR-5 | Hạn cần nhanh hơn 1 %/tuần ⇒ thông báo đỏ, đề xuất Cấp tốc và ngày về đích thật; không cho đặt nhanh hơn | Must | US-2 |
 | FR-6 | Cấp tốc hiện điều kiện: tập tạ ≥ 3 buổi/tuần, đạm theo kế hoạch, cân ≥ 4 lần/tuần, tối đa 12 tuần rồi 2 tuần ăn mức giữ cân | Must | US-3 |
-| FR-7 | Trang Kế hoạch chi tiết gồm: dữ liệu đầu vào · tóm tắt (đích, ngày về, kcal, kg/tuần, đạm) · trạng thái hạn · so sánh 4 tốc độ · biểu đồ cân dự kiến có khoảng dao động và vạch hạn · cách tính kcal 4 bước · đạm / carb / béo · kỳ vọng về cơ · việc cần làm để giữ cơ · ngày vận động (đang chốt) · nhịp theo dõi + khi nào app tự đổi · lộ trình · giới hạn an toàn · nguồn | Must | US-4 |
+| FR-7 | Trang Kế hoạch chi tiết gồm: dữ liệu đầu vào · tóm tắt (đích, ngày về, kcal, kg/tuần, đạm) · trạng thái hạn · so sánh 4 tốc độ · biểu đồ cân dự kiến có khoảng dao động và vạch hạn · cách tính kcal 4 bước · đạm / carb / béo · kỳ vọng về cơ · việc cần làm để giữ cơ · ngày vận động (đang chốt) · nhịp theo dõi + khi nào nên xem lại kế hoạch · lộ trình · giới hạn an toàn · nguồn | Must | US-4 |
 | FR-8 | Mỗi con số trên trang có một dòng "vì sao" và số nguồn [n] bấm được | Must | US-4 |
-| FR-9 | Mở lại trang từ Hồ sơ → Kế hoạch; mỗi check-in tuần cập nhật số | Should | US-4 |
+| FR-9 | Mở lại trang từ Hồ sơ → Kế hoạch; có đề nghị đổi calo thì hiện ngay trên trang, người dùng bấm Áp dụng hoặc Giữ nguyên (HLT-03, D-050) | Should | US-4 |
 
 ### 1.6 Quy tắc nghiệp vụ
 | ID | Quy tắc |
 |---|---|
-| BR-1 | BMR Mifflin-St Jeor; TDEE = BMR × hệ số (1,2 / 1,375 / 1,55 / 1,725); sau 2–3 tuần thay bằng TDEE thích ứng (đã có trong code). |
+| BR-1 | BMR Mifflin-St Jeor; TDEE = BMR × hệ số (1,2 / 1,375 / 1,55 / 1,725); khi đủ dữ liệu (từ 21 ngày), app đề nghị TDEE đo từ cân nặng và nhật ký ăn, người dùng đồng ý thì mới thay (D-050). |
 | BR-2 | Thâm hụt kế hoạch = % tốc độ × cân hiện tại × 7.700 ÷ 7. |
 | BR-3 | Trần: thâm hụt ≤ 1.000 kcal/ngày; ≤ 25 % TDEE ở Nhẹ / Vừa / Nhanh; Cấp tốc được vượt 25 % nhưng tốc độ ≤ 1 %/tuần. |
 | BR-4 | Sàn: mục tiêu ≥ max(BMR, 1.200 nữ / 1.500 nam). Chạm sàn ⇒ nói rõ về đích chậm hơn. |
@@ -69,7 +69,7 @@
 | BR-6 | "Giảm mỡ, tăng cơ": đạm 2,2 g/kg cân tham chiếu; tốc độ > 0,5 %/tuần ⇒ kỳ vọng ghi "Giữ cơ (khó tăng cơ)". App quyết: Mới tập / Tập lại ⇒ Vừa; Trên 1 năm ⇒ Nhẹ. |
 | BR-7 | Thời hạn: tốc độ cần = (cân hiện tại − cân đích) ÷ số tuần. Phân loại ≤ 0,5 / ≤ 0,75 / ≤ 1 / > 1 %. |
 | BR-8 | Ngày về đích hiện khoảng (×0,9 đến ×1,25 thời gian tính) vì cân dao động và mức theo kịp khác nhau. |
-| BR-9 | App tự đổi: giảm > 1 %/tuần 2 tuần liền ⇒ ăn thêm; mức tạ tụt 2 tuần ⇒ đề nghị chậm một mức; ghi đủ < 60 % ngày ⇒ hạ tốc độ. |
+| BR-9 | Trang nêu khi nào nên xem lại: giảm > 1 %/tuần 2 tuần liền ⇒ ăn thêm; mức tạ tụt 2 tuần ⇒ chọn chậm hơn một mức; ghi ăn < 60 % số ngày ⇒ chọn tốc độ nhẹ hơn. App không tự đổi (D-050; trước 29/12 chữ trên trang hứa tự đổi nhưng chưa có code). |
 | BR-10 | Trang luôn có câu miễn trừ: ước tính, không thay bác sĩ; mang thai, bệnh mạn tính, từng rối loạn ăn uống ⇒ hỏi bác sĩ. |
 
 ### 1.7 Yêu cầu phi chức năng
@@ -178,3 +178,4 @@ Chưa vẽ: bản sáng (có tweak `theme`), bản tiếng Anh, trạng thái ch
 | 2026-12-12 | 2 Thiết kế | Thẻ "Ngày vận động nhiều" có số cụ thể theo HLT-08; sửa thẻ không co khi nội dung dài | Claude Code |
 | 2026-12-12 | 5 Đang code → 6 Review | Code lõi, migration, khảo sát v2, trang Kế hoạch chi tiết (subagent + tích hợp); chạy thử web, sửa 2 chỗ lệch số | Claude Code |
 | 2026-12-12 | 8 Đã phát hành | Áp migration lên Supabase; commit, đẩy lên `main` + `dev`, Cloudflare Pages tự build bản web | Claude Code |
+| 2026-12-29 | 5 Đang code | Giai đoạn 0 "Số đúng": thẻ đề nghị đổi calo trên trang Kế hoạch (HLT-03, D-050), bỏ các câu hứa app tự đổi. Chưa phát hành | Claude Code |

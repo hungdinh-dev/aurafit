@@ -64,7 +64,7 @@ export interface SummaryRecovery {
   hoursUntilReady: number;
 }
 
-export type SummaryScore = { state: 'pending' } | ({ state: 'closed' } & DayScore);
+export type SummaryScore = { state: 'pending' | 'incomplete' } | ({ state: 'closed' } & DayScore);
 
 export type SessionSummaryState =
   | { status: 'loading' | 'missing' }
@@ -218,7 +218,7 @@ export function useSessionSummary(sessionId: string | undefined): SessionSummary
   const scoreQuery = useDayScore(session?.localDate, synced);
   let score: SummaryScore | null = null;
   if (session && synced && canSync && scoreQuery.isSuccess) {
-    if (scoreQuery.data) score = { state: 'closed', ...scoreQuery.data };
+    if (scoreQuery.data) score = scoreQuery.data.result === 'incomplete' ? { state: 'incomplete' } : { state: 'closed', ...scoreQuery.data };
     // Not closed yet: today's (or last night's, before the 03:00 close) session still counts.
     else if (session.localDate >= time.addDays(todayLocal(), -1)) score = { state: 'pending' };
   }

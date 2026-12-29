@@ -72,16 +72,25 @@ Chốt lúc **03:00 sáng hôm sau** theo giờ người dùng, để ai ăn khu
 |---|---|---|
 | Dinh dưỡng | 40 | Ghi ăn đủ ngày (15) · kcal trong khoảng (15) · protein ≥ 90 % (7) · đường ≤ giới hạn (3) |
 | Giấc ngủ | 20 | Thời lượng đạt (12) · giờ dậy đúng ±30 phút (8) |
-| Tập luyện | 15 | Ngày có lịch: hoàn thành buổi tập. **Ngày nghỉ theo lịch: tự đủ 15.** |
-| Nước | 10 | Tỷ lệ theo % mục tiêu |
+| Tập luyện | 15 | Ngày có lịch: hoàn thành buổi tập (quên bấm kết thúc thì buổi tự kết thúc ở set cuối sau 3 giờ). **Ngày nghỉ theo lịch: tự đủ 15.** |
+| Nước | 10 | Tỷ lệ theo % mục tiêu. Mục tiêu tính theo lần cân gần nhất; chưa cân lần nào thì chưa chấm phần này |
 | Sống chất lượng | 10 | % daily task hoàn thành (`daily-tasks.md`). Không có task → chia lại cho trụ cột khác |
 | Cân nặng | 5 | Đã cân nếu hôm nay là ngày cần cân; không cần cân → tự đủ |
 
 | Kết quả | Điểm (mức Tiêu chuẩn) | Hiệu ứng |
 |---|---|---|
-| ⭐ **Xuất sắc** (phá target) | ≥ 95 | Màn tuyên dương + rung + **+1 mảnh khiên** |
+| ⭐ **Xuất sắc** (phá target) | ≥ 95, và đã ghi giấc ngủ, nước | Màn tuyên dương + rung + **+1 mảnh khiên** |
 | ✅ Đạt | ≥ 70 | Giữ streak, XP đầy đủ |
 | ⚠️ Trượt | < 70 | Mất streak, trừ khi có khiên |
+| – Chưa đủ dữ liệu | không có điểm | Chưa ghi món nào: không đạt, không trượt; streak đợi (§7) |
+
+**Chưa ghi khác với bằng 0** (quy tắc của AuraFit, D-050):
+- Phần chưa ghi (giấc ngủ, nước, nhiệm vụ) không bị 0 điểm. Điểm của phần đó chia lại cho các phần đã ghi, theo tỉ lệ. Trang điểm hiện độ đầy đủ và phần còn thiếu.
+- Vì điểm chỉ tính trên phần đã ghi, hai bữa ăn đúng mục tiêu đã có thể đủ 100 điểm. Muốn ⭐ thì phải ghi cả giấc ngủ và nước; thiếu một trong hai thì cao nhất là ✅ Đạt.
+- Không ghi món nào thì ngày đó không có điểm.
+- **Ghi bù trong 7 ngày**: mỗi đêm server đọc lại dữ liệu gốc của 7 ngày trước đó và tính lại điểm, streak, thống kê. Thứ đã nhận (XP, khiên, mảnh khiên, huy hiệu, nhiệm vụ) không bị lấy lại.
+- Việc phải làm của một ngày (buổi tập theo lịch, nhiệm vụ, có cần cân không) giữ như lúc chốt lần đầu; việc đã làm thì luôn đọc lại.
+- App và server dùng chung một hàm (`packages/core/src/coach/dayFacts.ts`), nên điểm tạm tính trong ngày và điểm chốt theo cùng một luật.
 
 ## 4. Hai lớp tiến bộ: Level (không mất) & Aura (có thể tụt)
 
@@ -125,12 +134,18 @@ Mỗi chỉ số 0–100, tính từ dữ liệu thật 30 ngày gần nhất; b
 
 **Streak** = số ngày liên tiếp đạt ✅ trở lên. Ngày không tập vẫn tính, vì ngày nghỉ theo lịch đủ điểm tập.
 
+**Ngày chưa ghi món nào** (D-050): streak **đợi** đến hết ngày thứ 7 sau đó.
+- Ghi bù và đạt → streak nối lại như chưa từng ngắt; khiên đã dùng cho ngày đó được hoàn.
+- Hết hạn vẫn trống → tính là trượt, dùng khiên theo luật bên dưới.
+- Một ngày đã tính vào streak thì không làm đứt streak về sau, dù sửa dữ liệu thế nào.
+
 **Mảnh khiên & khiên:**
 - Mỗi ngày ⭐ nhận 1 mảnh; **3 mảnh = 1 khiên**; giữ tối đa **3 khiên**.
 - Tặng 1 khiên khởi đầu, mỗi tháng tặng thêm 1 (Nhẹ nhàng: 2).
 - Khiên dùng để:
   1. **Bảo vệ streak** khi một ngày bị ⚠️ Trượt.
   2. **Đổi một ngày ăn quá đà thành ngày tự do hợp lệ**, ngoài số ngày đã đặt.
+- **Hiện trạng 29/12/2026:** cách 1 tự chạy ở Nhẹ nhàng và Tiêu chuẩn. Ở Khắc nghiệt người dùng phải tự bật, nhưng app chưa có nút, nên khiên chưa giữ được streak ở mức này. Cách 2 chưa làm. Chờ PO chốt.
 
 **Ngày tự do (cheat day):**
 - Người dùng tự đặt **0–3 ngày/tuần** ❓ (Q4.4). Mặc định theo mức khắt khe (§1a).
@@ -152,7 +167,7 @@ Mỗi chỉ số 0–100, tính từ dữ liệu thật 30 ngày gần nhất; b
 ### Giới hạn an toàn (R12)
 
 - Không bao giờ thưởng cho việc ăn **dưới** sàn an toàn.
-- Ăn dưới sàn 2 ngày liên tiếp → nhắc nhẹ nhàng ở mọi mức, kể cả Khắc nghiệt.
+- Ghi dưới sàn 2 ngày liên tiếp → hỏi nhẹ ở mọi mức, kể cả Khắc nghiệt: quên ghi món nào, hay ăn ít hơn mọi khi? Tối đa một thông báo mỗi tuần. Ngày chưa ghi không tính là ăn ít.
 - Ngày tự do không bao giờ bị gọi là "thất bại".
 
 ## 9. Tuyên dương
@@ -170,7 +185,7 @@ Huy hiệu lưu trong Hồ sơ.
 
 ## 10. Bạn bè
 
-- **Streak đôi**: ghép cặp với một người bạn; cả hai cùng đạt ✅ thì streak đôi +1. Một người trượt có thể dùng khiên của mình để cứu.
+- **Streak đôi**: ghép cặp với một người bạn; cả hai cùng đạt ✅ thì streak đôi +1. Một trong hai chưa ghi món nào thì ngày đó giữ nguyên. Một người trượt có thể dùng khiên của mình để cứu.
 - Thả cảm xúc vào story bữa ăn của bạn (`social.md`).
 - Thông báo nhẹ: "Minh vừa xong ngày 92 điểm, tới lượt bạn 👀".
 

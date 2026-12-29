@@ -126,7 +126,7 @@
     "activityHint": "Pick for the whole week, not your busiest day.",
     "highActivity": {
       "title": "Are you really that active?",
-      "body": "This level is for people who train hard 6–7 times a week or do manual labour. Many people pick a higher level than they really have; the app corrects it after 2–3 weeks of logging.",
+      "body": "This level is for people who train hard 6–7 times a week or do manual labour. Many people pick a higher level than they really have; after about 3 weeks of logging, the app compares it with your real data and suggests a change if it is off.",
       "confirm": "Yes, choose it"
     },
     "formulaCaption": "Formula picked for you",
@@ -232,13 +232,13 @@
       "deltaLose": "1 kg of fat holds about 7,700 kcal. Losing {{kg}} kg/week needs a deficit of about {{kcal}} kcal a day.",
       "deltaGain": "1 kg of fat holds about 7,700 kcal. Gaining {{kg}} kg/week needs a surplus of about {{kcal}} kcal a day.",
       "floor": "Safety floor: never below max(BMR, {{min}} kcal) = {{floor}} kcal, so you have enough energy to keep muscle and train.",
-      "footer": "Formulas are only a starting point, about ±10 % off. After 2–3 weeks of logging weight and meals, the app adjusts your TDEE to your real data."
+      "footer": "Formulas are only a starting point, about ±10 % off. After about 3 weeks of logging weight and meals, the app compares the result with your real data and suggests a new TDEE if it is clearly off. You decide."
     },
     "disclaimer": "Results are estimates and do not replace medical advice. Not for people under 18, pregnant or breastfeeding, or with conditions such as thyroid disease, diabetes or an eating disorder – please ask a doctor.",
     "apply": "Use as my targets",
     "applyA11y": "Use {{kcal}} kcal per day as my target",
     "signUp": "Create an account to save",
-    "signUpNote": "You need an account to save targets. After 2–3 weeks of weigh-ins, the app fine-tunes your TDEE to your real data.",
+    "signUpNote": "You need an account to save targets. After about 3 weeks of logging weight and meals, the app suggests a TDEE from your real data if the formula is clearly off. You decide.",
     "previewNote": "Preview mode cannot save targets.",
     "applyTitle": "Set {{kcal}} kcal/day as your target?",
     "applyBody": "From today: {{kcal}} kcal · protein {{p}} g · carbs {{c}} g · fat {{f}} g. Goal: {{goal}}.",

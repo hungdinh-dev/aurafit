@@ -1,3 +1,5 @@
+import { coach, health, time } from '@aurafit/core';
+
 import en from '@/i18n/en/help.json';
 import vi from '@/i18n/vi/help.json';
 
@@ -19,6 +21,31 @@ describe('FAQ search', () => {
         expect(e.q.length).toBeGreaterThan(5);
         expect(e.a.length).toBeGreaterThan(20);
       }
+    }
+  });
+
+  it('answers about rules carry the numbers of core', () => {
+    const { gentle, standard, hardcore } = coach.STRICTNESS_RULES;
+    const streak = [
+      1, // "adds 1", "1 fragment"
+      ...[gentle, standard, hardcore].flatMap((r) => [r.passThreshold, r.excellentThreshold]),
+      coach.FRAGMENTS_PER_SHIELD,
+      coach.MAX_SHIELDS,
+      coach.BACKFILL_DAYS,
+    ];
+    const targets = [
+      10, // "±10 %" of the formulas
+      health.MIN_LEARNING_DAYS / 7,
+      health.REVIEW_WINDOW_DAYS,
+      health.MIN_WEIGH_INS,
+      health.MIN_LOGGED_DAYS,
+    ];
+    const score = [0, 100, Object.keys(coach.PILLAR_MAX).length, ...Object.values(coach.PILLAR_MAX), time.CLOSE_DAY_HOUR, coach.BACKFILL_DAYS];
+    const numbersIn = (text: string) => new Set((text.match(/\d+/g) ?? []).map(Number));
+    for (const bundle of [vi, en]) {
+      expect(numbersIn(bundle.faq.streak.a)).toEqual(new Set(streak));
+      expect(numbersIn(bundle.faq.targets.a)).toEqual(new Set(targets));
+      expect(numbersIn(bundle.faq.score.a)).toEqual(new Set(score));
     }
   });
 

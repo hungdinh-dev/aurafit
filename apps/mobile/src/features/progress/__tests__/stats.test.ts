@@ -37,6 +37,10 @@ describe('summarizeRange (FR-12)', () => {
     expect(s.avgIntakeKcal).toBe(1500);
   });
 
+  it('compares whole kcal with the target, as the bars show them', () => {
+    expect(summarizeRange([d('2026-12-10', 1510.4), d('2026-12-11', 1510.6)], TODAY).inTarget).toBe(1);
+  });
+
   it('ignores days before the account start (BR-7)', () => {
     expect(summarizeRange(week, TODAY, '2026-12-09').unlogged).toBe(1);
     expect(summarizeRange(week, TODAY, '2026-12-09').counted).toBe(2);
@@ -88,10 +92,10 @@ describe('weightTrendDeficit (BR-5a)', () => {
       { date: '2026-12-13', weightKg: 79 },
     ];
     const r = weightTrendDeficit(weighIns, '2026-12-07', '2026-12-13')!;
-    // Trend: 80 until 13/12, then 80 + 0.1 × (79 − 80) = 79.9 ⇒ −0.1 kg in 7 days.
-    expect(r.changeKg).toBeCloseTo(-0.1);
+    // Trend: 80 until 6/12; 7 days later the weigh-in closes 1 − 0.9⁷ of the 1 kg gap ⇒ −0.52 kg.
+    expect(r.changeKg).toBeCloseTo(-0.52);
     expect(r.days).toBe(7);
-    expect(r.kcalPerDay).toBe(Math.round((-0.1 * 7700) / 7));
+    expect(r.kcalPerDay).toBe(Math.round((-0.52 * 7700) / 7));
   });
 
   it('needs two weigh-ins and a week', () => {

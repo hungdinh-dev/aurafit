@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
+import { LIVE_OPACITY } from '@/features/today/components/DeficitBars';
 import { GrowIn, Skeleton, SkeletonGroup, Text, spacing, staggerDelay, useTheme } from '@/ui';
 
 import type { BarChart } from '../chart';
@@ -24,7 +25,7 @@ export interface ValueBarsProps {
 
 /**
  * Bars of the Tiến độ tab (boards TD2 / TD3): straight on the page, a number on each bar, the target
- * as a dashed line. An empty day keeps a short track so the week stays readable.
+ * as a dashed line. An empty day keeps a short track so the week stays readable; today is faded.
  */
 export function ValueBars({ chart, height, color, format, targetLabel, loading, accessibilityLabel }: ValueBarsProps) {
   const { colors } = useTheme();
@@ -58,6 +59,7 @@ export function ValueBars({ chart, height, color, format, targetLabel, loading, 
                 borderRadius: withValues ? 6 : 4,
                 // Over target: the `fat` data colour, ≥ 5:1 on the page in both themes.
                 backgroundColor: b.ratio === 0 ? colors.fill : b.over ? colors.data.fat : color,
+                opacity: b.live && b.ratio > 0 ? LIVE_OPACITY : 1,
               }}
             />
           </View>

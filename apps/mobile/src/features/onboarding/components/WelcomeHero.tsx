@@ -6,8 +6,8 @@ import { decorativeSvgProps } from '@/features/auth/icons';
 import { GlassSurface, Text, radii, spacing, useTheme } from '@/ui';
 
 /**
- * Welcome illustration (WelcomeSnap.dc.html, board 72): a meal under the scan frame with the
- * dishes and calories the photo log recognises. An example, not data – one image for VoiceOver.
+ * Welcome illustration (WelcomeSnap.dc.html, board 72): a framed meal with the calories of each
+ * dish. An example, not data – one image for VoiceOver.
  */
 export function WelcomeHero() {
   const { t } = useTranslation('auth');
