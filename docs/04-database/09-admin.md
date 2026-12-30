@@ -10,7 +10,7 @@
 |---|---|---|---|
 | v1 | 2026-12-29 | `20261229100300_usage_events.sql` | Thêm `usage_events`. Đã áp 29/12 |
 | v2 | 2026-12-29 | `20261229130000_admin_pages.sql` | Thêm `feedback_handling`, 8 hàm `admin_*` cho 7 trang quản trị, index theo ngày. Đã áp 29/12 |
-| v3 | 2026-12-30 | `20261230090000_training_rules.sql` | Cấu hình thêm khoá `training`; hàm `admin_training_gaps()` (ADM-22). Chưa áp lên máy chủ |
+| v3 | 2026-12-30 | `20261230090000_training_rules.sql` | Cấu hình thêm khoá `training`; hàm `admin_training_gaps()` (ADM-22). Đã áp 30/12 |
 
 ## Bảng
 

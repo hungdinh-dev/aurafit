@@ -8,7 +8,7 @@
 
 | Phiên bản | Ngày | Migration | Thay đổi |
 |---|---|---|---|
-| v1.12 | 2026-12-30 | `20261230090000_training_rules.sql` | Thông báo đẩy hẹn giờ thêm `workout_idle` (cột `scheduled_pushes.params`, công tắc `finish_workout`). Chưa áp lên máy chủ |
+| v1.12 | 2026-12-30 | `20261230090000_training_rules.sql` | Thông báo đẩy hẹn giờ thêm `workout_idle` (cột `scheduled_pushes.params`, công tắc `finish_workout`). Đã áp 30/12 |
 | v1.11 | 2026-12-29 | `20261229110000_notes.sql` | Thông báo: thêm `note_reminder` (chủ đề mới `notes`), `weekly_meeting`. Đã áp 29/12 |
 | v1.10 | 2026-12-29 | `20261229100200_tdee_reviews.sql` | Thông báo: thêm `tdee_proposed`, `intake_check`. Đã áp 29/12 |
 | v1.9 | 2026-12-29 | `20261229100000_late_logging.sql` | Ghi bù 7 ngày (D-050): `daily_scores.result` thêm `incomplete`, cột `*_pts` tới 100, khoá mới trong `breakdown`, `shield_ledger.reason` thêm `refund`, hàm `apply_recompute_days()`. Đã áp 29/12 |

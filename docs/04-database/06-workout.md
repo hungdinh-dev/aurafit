@@ -6,7 +6,7 @@
 
 | Phiên bản | Ngày | Migration | Thay đổi |
 |---|---|---|---|
-| v1.8 | 2026-12-30 | `20261230090000_training_rules.sql` | `workout_sessions` thêm `idle_gap_min`; trigger xoá lời nhắc đang chờ khi buổi kết thúc; thời gian tự kết thúc theo quy tắc tập luyện admin phát hành (WRK-46, WRK-26, ADM-22). Xem §2. Chưa áp lên máy chủ |
+| v1.8 | 2026-12-30 | `20261230090000_training_rules.sql` | `workout_sessions` thêm `idle_gap_min`; trigger xoá lời nhắc đang chờ khi buổi kết thúc; thời gian tự kết thúc theo quy tắc tập luyện admin phát hành (WRK-46, WRK-26, ADM-22). Xem §2. Đã áp 30/12 |
 | v1.7 | 2026-12-29 | `20261229100100_personal_record_history.sql` | `personal_records` thêm `is_first`, index theo ngày đạt, hàm `replace_personal_records()` (WRK-07). Buổi quên bấm kết thúc tự kết thúc (WRK-26, không đổi schema). Xem §2. Đã áp 29/12 |
 | v1.6 | 2026-12-21 | `20261221090000_session_start_time.sql` | `planned_sessions` thêm `start_time` (giờ bắt đầu, phút chẵn) và `remind_before_min` (nhắc trước 5–240 phút). `training_day_overrides` thêm action `instead` và cột `replacement_session_id` (WRK-35, WRK-36). Xem §2 |
 | v1.3 | 2026-11-13 | `…_workout_beta_extras.sql`, `…_workout_seed_templates.sql` (M5) | Bổ sung cho WRK-13 → WRK-20 (D-048): ngưỡng khối lượng, RIR, lịch xoay vòng, thời gian nghỉ mặc định, bài dự phòng, kho dụng cụ phòng gym, tải đặc biệt, giáo án mẫu. Xem §6 |
