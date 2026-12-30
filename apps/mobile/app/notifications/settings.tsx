@@ -1,9 +1,10 @@
-import { time } from '@aurafit/core';
+import { time, workout } from '@aurafit/core';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
+import { currentTrainingRules, useClientConfig } from '@/features/appConfig/api';
 import { ThemedSwitch } from '@/features/appearance/components';
 import { useCoachSettings, usePendingCoachSettings, useUpdateCoachSettings } from '@/features/coach/api';
 import { BackHeader } from '@/features/coach/components/BackHeader';
@@ -80,9 +81,10 @@ const CHANNEL_ICON: Record<NotificationChannel, SFSymbol> = {
   off: 'minus.circle',
 };
 
-/** Timers that end while the phone is locked: pushed only, never stored in the inbox. */
-const TIMERS: { kind: TimerPushKind; key: 'rest' | 'focus'; icon: SFSymbol }[] = [
+/** Timers that end while the phone is locked, and the forgotten workout (WRK-46): pushed only, never stored in the inbox. */
+const TIMERS: { kind: TimerPushKind; key: 'rest' | 'workout' | 'focus'; icon: SFSymbol }[] = [
   { kind: 'rest_done', key: 'rest', icon: 'dumbbell.fill' },
+  { kind: 'workout_idle', key: 'workout', icon: 'flag' },
   { kind: 'focus_done', key: 'focus', icon: 'clock' },
 ];
 
@@ -101,6 +103,9 @@ export default function NotificationSettingsScreen() {
   const settings = useCoachSettings();
   const updateCoach = useUpdateCoachSettings();
   const pending = usePendingCoachSettings();
+  // The admin's rule for a forgotten workout; before it loads, the last one this device saw.
+  const clientConfig = useClientConfig().data;
+  const trainingRules = clientConfig ? (clientConfig.training?.body ?? workout.DEFAULT_TRAINING_RULES) : currentTrainingRules();
   const [perm, setPerm] = useState<PermissionState | null>(null);
   const [push, setPush] = useState<PushStatus | null>(null);
   const [pushBusy, setPushBusy] = useState(false);
@@ -302,12 +307,20 @@ export default function NotificationSettingsScreen() {
           <GroupedList header={t('notifications:settings.groups.timers')} footer={t('notifications:settings.timersNote')}>
             {TIMERS.map(({ kind, key, icon }) => {
               const label = t(`notifications:settings.timers.${key}.label`);
+              const offForAll = kind === 'workout_idle' && !trainingRules.remind;
               return (
                 <ListRow
                   key={kind}
                   icon={icon}
                   title={label}
-                  subtitle={t(`notifications:settings.timers.${key}.sub`)}
+                  subtitle={
+                    offForAll
+                      ? t('notifications:settings.timers.workout.off')
+                      : key === 'workout'
+                        ? t('notifications:settings.timers.workout.sub', { minutes: trainingRules.remindAfterMin })
+                        : t(`notifications:settings.timers.${key}.sub`)
+                  }
+                  subtitleLines={3}
                   trailing={
                     loading ? (
                       <Skeleton width={51} height={31} radius={radii.pill} />
@@ -315,6 +328,7 @@ export default function NotificationSettingsScreen() {
                       <ThemedSwitch
                         value={timerPushOn(kind, prefs.pushMutedTopics)}
                         disabled={!canEdit}
+                        unavailable={offForAll}
                         accessibilityLabel={label}
                         onValueChange={(v) => setTimer(kind, v)}
                       />

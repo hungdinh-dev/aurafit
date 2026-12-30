@@ -5,18 +5,22 @@
  * `SnapScroller`), ticks a selection haptic per detent, and is an `adjustable` element
  * (VoiceOver swipe up/down, web arrow keys). A tap on a row moves it to the centre.
  */
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, StyleSheet, View, type KeyDownEvent, type StyleProp, type ViewStyle } from 'react-native';
 
 import {
   joinMinutes,
   joinSeconds,
+  middleLap,
   nearestIndex,
+  nearestLap,
   pad2,
   splitMinutes,
   splitSeconds,
   stepValues,
   valueAt,
+  wheelLaps,
   wheelRowStyle,
 } from './pickerMath';
 import { SnapScroller } from './SnapScroller';
@@ -37,6 +41,8 @@ export type WheelColumn = {
   accessibilityLabel: string;
   /** Column width in points (default 76; the rest wheel uses 44). */
   width?: number;
+  /** Goes round: the first value follows the last (hours, minutes). */
+  loop?: boolean;
 };
 
 export type WheelPickerProps = {
@@ -77,19 +83,32 @@ function WheelColumnView({ column, rows }: { column: WheelColumn; rows: number }
   const format = column.format ?? String;
   const width = column.width ?? DEFAULT_COLUMN_WIDTH;
   const index = nearestIndex(values, value);
+  const laps = column.loop ? wheelLaps(values.length) : 1;
+  const [turnedTo, setTurnedTo] = useState(() => middleLap(index, values.length, laps));
+  /** Row of the value among all laps: a value set from outside is reached the short way round. */
+  const row = laps > 1 ? nearestLap(turnedTo, index, values.length, laps) : index;
   const pick = (i: number) => {
-    const next = valueAt(values, i);
+    if (laps > 1) setTurnedTo(i);
+    const next = valueAt(values, laps > 1 ? i % values.length : i);
     if (next !== value) onChange(next);
   };
-  const nudge = (delta: number) => pick(index + delta);
+  // The same function on every render, so that turning the wheel only draws the rows that change.
+  const latestPick = useRef(pick);
+  useEffect(() => {
+    latestPick.current = pick;
+  });
+  const onPick = useCallback((i: number) => latestPick.current(i), []);
+  const count = values.length * laps;
+  // A key held down never lets the wheel rest: go on from the other end of the laps.
+  const nudge = (delta: number) => pick(laps > 1 ? (row + delta + count) % count : row + delta);
   const onKeyDown = (e: KeyDownEvent) => {
     const moves: Record<string, () => void> = {
       ArrowUp: () => nudge(-1),
       ArrowDown: () => nudge(1),
       PageUp: () => nudge(-5),
       PageDown: () => nudge(5),
-      Home: () => pick(0),
-      End: () => pick(values.length - 1),
+      Home: () => nudge(-index),
+      End: () => nudge(values.length - 1 - index),
     };
     const move = moves[e.nativeEvent.key];
     if (!move) return;
@@ -111,36 +130,50 @@ function WheelColumnView({ column, rows }: { column: WheelColumn; rows: number }
       onKeyDown={IS_WEB ? onKeyDown : undefined}
       style={{ width }}>
       <SnapScroller
-        count={values.length}
+        count={count}
+        period={laps > 1 ? values.length : undefined}
         itemSize={ROW}
         viewport={rows * ROW}
         cross={width}
-        index={index}
+        index={row}
         onIndexChange={pick}
-        renderItem={(i) => {
-          const look = wheelRowStyle(i - index);
-          return (
-            <Pressable
-              accessible={false}
-              focusable={false}
-              onPress={() => pick(i)}
-              style={styles.row}>
-              <Text
-                variant="metric"
-                maxFontSizeMultiplier={1.2}
-                style={[
-                  styles.rowText,
-                  { fontSize: look.fontSize, fontWeight: look.bold ? '600' : '400', opacity: look.opacity },
-                ]}>
-                {format(valueAt(values, i))}
-              </Text>
-            </Pressable>
-          );
-        }}
+        renderItem={(i) => (
+          <WheelRow
+            row={i}
+            text={format(valueAt(values, i % values.length))}
+            // Every row further out looks the same.
+            distance={Math.min(2, Math.abs(i - row))}
+            onPick={onPick}
+          />
+        )}
       />
     </View>
   );
 }
+
+const WheelRow = memo(function WheelRow({
+  row,
+  text,
+  distance,
+  onPick,
+}: {
+  row: number;
+  text: string;
+  distance: number;
+  onPick: (row: number) => void;
+}) {
+  const look = wheelRowStyle(distance);
+  return (
+    <Pressable accessible={false} focusable={false} onPress={() => onPick(row)} style={styles.row}>
+      <Text
+        variant="metric"
+        maxFontSizeMultiplier={1.2}
+        style={[styles.rowText, { fontSize: look.fontSize, fontWeight: look.bold ? '600' : '400', opacity: look.opacity }]}>
+        {text}
+      </Text>
+    </Pressable>
+  );
+});
 
 export type TimeWheelProps = {
   /** Minutes of the day (0–1439). */

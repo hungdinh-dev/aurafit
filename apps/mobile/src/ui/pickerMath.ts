@@ -90,6 +90,29 @@ export function stepInList(values: readonly number[], value: number, direction: 
   return valueAt(values, nearestIndex(values, value) + direction);
 }
 
+/**
+ * A wheel that goes round (23 → 00) is its list laid out several times over: an odd number of laps, with
+ * at least `room` rows on each side of the middle one for a long flick.
+ */
+export function wheelLaps(length: number, room = 24): number {
+  return length > 0 ? 2 * Math.ceil(room / length) + 1 : 1;
+}
+
+/** The same item in the middle lap. */
+export function middleLap(position: number, length: number, laps: number): number {
+  return length > 0 ? Math.floor(laps / 2) * length + (position % length) : 0;
+}
+
+/** Where item `index` is closest to `from` on a wheel that goes round. */
+export function nearestLap(from: number, index: number, length: number, laps: number): number {
+  let best = middleLap(index, length, laps);
+  for (let lap = 0; lap < laps; lap++) {
+    const position = lap * length + index;
+    if (Math.abs(position - from) < Math.abs(best - from)) best = position;
+  }
+  return best;
+}
+
 /** Wheel row look by distance from the centre row (iPhone picker: 24 / 20 / 17 pt). */
 export function wheelRowStyle(distance: number): { fontSize: number; opacity: number; bold: boolean } {
   const d = Math.abs(distance);

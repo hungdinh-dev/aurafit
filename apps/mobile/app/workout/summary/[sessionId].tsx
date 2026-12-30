@@ -11,11 +11,15 @@ import { BODY_ORDER, useRecoveryColors } from '@/features/recovery/useRecovery';
 import { useSessionMeta } from '@/features/workout/api';
 import { useCatalogNames } from '@/features/workout/catalog';
 import { EmptyCard, ErrorCard, PreviewNote, PushedHeader } from '@/features/workout/components/common';
+import { EndQuestionCard } from '@/features/workout/components/EndQuestionCard';
+import { SessionTimeSheet } from '@/features/workout/components/SessionTimeSheet';
+import { SummaryHeader } from '@/features/workout/components/SummaryHeader';
 import { SwapSavedSheet } from '@/features/workout/components/SwapSavedSheet';
 import { LoggedLaterPill } from '@/features/workout/components/PastLogParts';
 import { formatLongDate, formatShortDate, formatTime } from '@/features/workout/format';
 import { NOTE_MAX_LENGTH, useWorkoutStore, type SessionReflection } from '@/features/workout/store';
 import { cleanNote, type ExerciseSummary } from '@/features/workout/summary';
+import { useReviewTime, type ReviewTime } from '@/features/workout/useReviewTime';
 import { useSessionSummary, type SessionSummaryState } from '@/features/workout/useSessionSummary';
 import { useWorkoutFormat } from '@/features/workout/useFormat';
 import { useFinishWorkout } from '@/features/workout/useWorkoutActions';
@@ -59,12 +63,15 @@ const DOWN = '▼';
 export default function WorkoutSummaryScreen() {
   const { sessionId } = useLocalSearchParams<{ sessionId: string }>();
   const { t } = useTranslation('workout');
-  const live = useSessionSummary(sessionId);
+  // WRK-46: the times "Save" will write while the session is still running; null once it is saved.
+  const liveTime = useReviewTime(sessionId);
+  const live = useSessionSummary(sessionId, liveTime);
   const finisher = useFinishWorkout();
   // Keeps the summary on screen while it closes after "Save" / "Cancel" (the store forgets the
   // running session before the navigation finishes).
-  const [pinned, setPinned] = useState<Ready | null>(null);
-  const state = pinned ?? live;
+  const [pinned, setPinned] = useState<{ data: Ready; time: ReviewTime | null } | null>(null);
+  const state = pinned?.data ?? live;
+  const reviewTime = pinned ? pinned.time : liveTime;
   // A past session fetched from the server: its content fades in over the placeholders.
   const [waited, setWaited] = useState(false);
   if (state.status === 'loading' && !waited) setWaited(true);
@@ -86,13 +93,15 @@ export default function WorkoutSummaryScreen() {
   }
 
   const leave = async (status: 'completed' | 'cancelled') => {
-    setPinned(state);
-    if (!(await finisher.finish(status))) setPinned(null);
+    setPinned({ data: state, time: reviewTime });
+    const saved = status === 'completed' ? finisher.finish(status, reviewTime ?? undefined) : finisher.finish(status);
+    if (!(await saved)) setPinned(null);
   };
 
   return (
     <SummaryBody
       data={state}
+      reviewTime={reviewTime}
       busy={finisher.isPending}
       saveError={finisher.error}
       fadeIn={waited}
@@ -145,12 +154,14 @@ function Reveal({ fade, style, children }: { fade: boolean; style?: StyleProp<Vi
 
 function SummaryBody({
   data,
+  reviewTime,
   busy,
   saveError,
   fadeIn,
   onLeave,
 }: {
   data: Ready;
+  reviewTime: ReviewTime | null;
   busy: boolean;
   saveError: boolean;
   /** The body replaces the first-load placeholders. */
@@ -167,6 +178,7 @@ function SummaryBody({
   const setText = useSetText();
   const [noteDraft, setNoteDraft] = useState<string | null>(null);
   const [swapping, setSwapping] = useState(false);
+  const [editingTime, setEditingTime] = useState(false);
 
   const { session, summary, previous } = data;
   const review = session.mode === 'review';
@@ -182,12 +194,17 @@ function SummaryBody({
   ];
   const isQuick = session.plannedSessionId === null && quickTitles.includes(session.title);
   const title = isQuick ? t('workout:summary.titleQuick') : t('workout:summary.title', { name: session.title });
-  const when = t('workout:summary.when', {
-    date: formatLongDate(session.startedAt, lang),
-    from: formatTime(session.startedAt, lang),
-    to: formatTime(session.endedAt, lang),
-  });
-  const eyebrow = session.profileKind ? `${when} · ${t(`workout:equipmentKind.${session.profileKind}`)}` : when;
+  const date = formatLongDate(session.startedAt, lang);
+  const from = formatTime(session.startedAt, lang);
+  const to = formatTime(session.endedAt, lang);
+  const when = t('workout:summary.when', { date, from, to });
+
+  // The time line: the wheels sheet before saving, "Sửa thời gian" after.
+  const openEditTime = () => router.push(`/workout/edit-time?sessionId=${encodeURIComponent(session.id)}` as Href);
+  const editTime = review && reviewTime ? () => setEditingTime(true) : canEditTime ? openEditTime : undefined;
+
+  // "Saving as 18:39 – 20:30 · 111 min", above the save button.
+  const range = `${from} – ${to}`;
 
   // ---- reflection (RPE / note)
   const saveReflection = (patch: { rpe?: number | null; note?: string }) => {
@@ -242,6 +259,13 @@ function SummaryBody({
       ? { arrow: null, text: t('workout:summary.delta.same') }
       : { arrow: value < 0 ? DOWN : UP, text: t(value < 0 ? down : up, { value: fmt.num(Math.abs(value), 0) }) };
   const durationMin = summary.durationSec === null ? 0 : Math.round(summary.durationSec / 60);
+  // After a real break the preselected end is the pressed time: nothing was estimated.
+  const estimated = reviewTime?.choice === 'suggested' && reviewTime.question?.reason !== 'break';
+  const savedMinutes = t(estimated ? 'workout:sessionTime.saveMinutesEstimated' : 'workout:pastLog.minutes', {
+    value: fmt.num(durationMin, 0),
+  });
+  const saveLead = `${t('workout:sessionTime.saveWith')} `;
+  const saveTail = ` · ${savedMinutes}`;
   const durationDelta =
     d?.durationSec != null
       ? delta(Math.round(d.durationSec / 60), 'workout:summary.delta.faster', 'workout:summary.delta.slower')
@@ -292,9 +316,19 @@ function SummaryBody({
   };
 
   return (
-    <Screen title={title} eyebrow={eyebrow} gap={spacing.xl}>
+    <Screen gap={spacing.xl}>
       <PushedHeader />
+      <SummaryHeader
+        title={title}
+        date={date}
+        range={range}
+        place={session.profileKind ? t(`workout:equipmentKind.${session.profileKind}`) : null}
+        onEdit={editTime}
+      />
       <Reveal fade={fadeIn} style={styles.body}>
+        {review && reviewTime?.question ? (
+          <EndQuestionCard question={reviewTime.question} review={reviewTime} onPickTime={() => setEditingTime(true)} />
+        ) : null}
         {session.local ? <PreviewNote /> : null}
         {meta.data?.loggedLater ? <LoggedLaterPill /> : null}
 
@@ -575,7 +609,7 @@ function SummaryBody({
               subtitle={when}
               accessibilityLabel={t('workout:pastLog.edit.rowA11y')}
               chevron
-              onPress={() => router.push(`/workout/edit-time?sessionId=${encodeURIComponent(session.id)}` as Href)}
+              onPress={openEditTime}
             />
           </GroupedList>
         ) : null}
@@ -588,6 +622,15 @@ function SummaryBody({
           ) : null}
           {review ? (
             <>
+              {reviewTime ? (
+                <Text variant="subheadline" align="center">
+                  {saveLead}
+                  <Text variant="subheadline" weight="700">
+                    {range}
+                  </Text>
+                  {saveTail}
+                </Text>
+              ) : null}
               <Button
                 title={t('workout:summary.save')}
                 symbol="checkmark"
@@ -610,6 +653,17 @@ function SummaryBody({
           )}
         </View>
       </Reveal>
+      {review && reviewTime ? (
+        <SessionTimeSheet
+          visible={editingTime}
+          name={session.title}
+          window={reviewTime.window}
+          base={reviewTime.base}
+          setTimes={reviewTime.setTimes}
+          onClose={() => setEditingTime(false)}
+          onDone={reviewTime.setWindow}
+        />
+      ) : null}
       {canEditTime ? (
         <SwapSavedSheet visible={swapping} sessionId={session.id} exercises={swappable} onClose={() => setSwapping(false)} />
       ) : null}

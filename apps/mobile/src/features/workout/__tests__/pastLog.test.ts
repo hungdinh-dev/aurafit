@@ -1,6 +1,7 @@
 import {
   becomesLoggedLater,
   copySources,
+  countOutside,
   exercisesFromSets,
   parseDecimal,
   defaultLogDate,
@@ -8,7 +9,10 @@ import {
   endClock,
   isBeforeCutoff,
   isStaleInProgress,
+  minuteChoices,
+  moveSetTimes,
   oldestLogDate,
+  onSessionDay,
   overlapWith,
   pickableDates,
   previousDayFix,
@@ -18,7 +22,11 @@ import {
   spreadSetTimes,
   startAfter,
   validatePastLog,
+  validateWheels,
+  wheelMinutes,
+  wheelsOf,
   windowMinutes,
+  windowOfWheels,
 } from '../pastLog';
 
 const TZ = 'Asia/Ho_Chi_Minh'; // UTC+7, no DST
@@ -216,5 +224,88 @@ describe('copy sources', () => {
     expect(parseDecimal('')).toBeNull();
     expect(parseDecimal('abc')).toBeNull();
     expect(parseDecimal('-5')).toBeNull();
+  });
+});
+
+describe('correcting the times of a session (WRK-26, WRK-46)', () => {
+  const win = (from: string, to: string, date = '2026-12-29') => ({ startedAt: at(date, from).toISOString(), endedAt: at(date, to).toISOString() });
+  const iso = (hhmm: string) => at('2026-12-29', hhmm).toISOString();
+  const ran = win('18:40', '22:32');
+
+  it('leaves sets inside the new window alone and moves the others to its nearest end, in order', () => {
+    const sets = ['18:45', '19:54', '22:31', '22:32'].map(iso);
+    const moved = moveSetTimes(sets, ran, win('18:50', '20:30'));
+    expect(moved).toEqual([iso('18:50'), iso('19:54'), new Date(Date.parse(iso('20:30')) - 1).toISOString(), iso('20:30')]);
+    expect(countOutside(sets, win('18:50', '20:30'))).toBe(3);
+    expect(countOutside(moved, win('18:50', '20:30'))).toBe(0);
+  });
+
+  it('answers in the order asked and changes nothing when every set fits', () => {
+    const sets = ['22:32', '18:45'].map(iso);
+    expect(moveSetTimes(sets, ran, win('18:40', '20:30'))).toEqual([iso('20:30'), iso('18:45')]);
+    expect(moveSetTimes(sets, ran, ran)).toEqual(sets);
+    expect(moveSetTimes([], ran, ran)).toEqual([]);
+  });
+
+  it('moves the whole session when it goes to another day', () => {
+    const to = win('18:40', '22:32', '2026-12-28');
+    expect(moveSetTimes([iso('19:40')], ran, to)).toEqual([at('2026-12-28', '19:40').toISOString()]);
+  });
+
+  it('reads the wheels and keeps the seconds of an end nobody touched', () => {
+    const base = { startedAt: '2026-12-29T11:39:52.906Z', endedAt: '2026-12-29T15:32:17.514Z' };
+    const wheels = wheelsOf(base, TZ);
+    expect(wheels).toEqual({ date: '2026-12-29', startMin: 18 * 60 + 39, endMin: 22 * 60 + 32 });
+    expect(windowOfWheels(wheels, base, TZ)).toEqual(base);
+    expect(windowOfWheels({ ...wheels, endMin: 20 * 60 + 30 }, base, TZ)).toEqual({ startedAt: base.startedAt, endedAt: iso('20:30') });
+    expect(windowOfWheels({ ...wheels, date: '2026-12-28' }, base, TZ).endedAt).toBe(at('2026-12-28', '22:32').toISOString());
+  });
+
+  it('reads an end before the start as the next day', () => {
+    const t = { date: '2026-12-28', startMin: 23 * 60 + 10, endMin: 40 };
+    expect(wheelMinutes(t)).toEqual({ duration: 90, nextDay: true });
+    const w = windowOfWheels(t, ran, TZ);
+    expect(w).toEqual({ startedAt: at('2026-12-28', '23:10').toISOString(), endedAt: at('2026-12-29', '00:40').toISOString() });
+    expect(wheelsOf(w, TZ)).toEqual(t);
+  });
+
+  it('moves a whole session only once when saving is tried again', () => {
+    const from = win('18:39', '20:30');
+    const to = win('06:00', '07:51');
+    const sets = ['18:45', '19:20', '20:25'].map((clock) => at('2026-12-29', clock).toISOString());
+    const once = moveSetTimes(sets, from, to);
+    expect(once).not.toEqual(sets);
+    expect(moveSetTimes(once, from, to)).toEqual(once);
+  });
+
+  it('finds the day of a time corrected across midnight', () => {
+    const night = { startedAt: at('2026-12-28', '23:50').toISOString(), endedAt: at('2026-12-29', '00:40').toISOString() };
+    const day = (startMin: number, endMin: number, w: typeof night) => onSessionDay({ ...wheelsOf(w, TZ), startMin, endMin }, w, TZ).date;
+    expect(day(5, 40, night)).toBe('2026-12-29');
+    expect(day(23 * 60 + 40, 40, night)).toBe('2026-12-28');
+    expect(day(23 * 60, 23 * 60 + 55, night)).toBe('2026-12-28');
+    const early = win('00:10', '01:00');
+    expect(day(23 * 60 + 55, 60, early)).toBe('2026-12-28');
+    expect(day(20, 50, early)).toBe('2026-12-29');
+    // Times that do not touch the session at all stay on its day.
+    expect(day(6 * 60, 8 * 60, ran)).toBe('2026-12-29');
+  });
+
+  it('says why wheel times cannot be saved', () => {
+    const now = at('2026-12-29', '22:32');
+    const check = (startMin: number, endMin: number, date = '2026-12-29') => validateWheels({ date, startMin, endMin }, now, TZ);
+    expect(check(18 * 60, 20 * 60)).toBeNull();
+    expect(check(20 * 60, 18 * 60)).toBe('order');
+    expect(check(18 * 60, 18 * 60)).toBe('order');
+    expect(check(12 * 60, 18 * 60)).toBe('duration');
+    expect(check(21 * 60, 23 * 60)).toBe('future');
+    expect(check(18 * 60, 20 * 60, '2026-11-20')).toBe('too_old');
+    expect(check(23 * 60, 30, '2026-12-28')).toBeNull();
+  });
+
+  it('offers every fifth minute and the odd one of the session', () => {
+    expect(minuteChoices(30)).toHaveLength(12);
+    expect(minuteChoices(39).slice(7, 10)).toEqual([35, 39, 40]);
+    expect(minuteChoices(39, 40)).toEqual(minuteChoices(39));
   });
 });

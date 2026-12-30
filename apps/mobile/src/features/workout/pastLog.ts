@@ -67,6 +67,16 @@ export interface SessionWindow {
   endedAt: string;
 }
 
+/** A running session as it ran (`base`) and as the user saves it (`window`). */
+export interface ReviewWindows {
+  base: SessionWindow;
+  window: SessionWindow;
+}
+
+/** The user saves other times than the ones it ran with. */
+export const isCorrected = ({ base, window }: ReviewWindows): boolean =>
+  window.startedAt !== base.startedAt || window.endedAt !== base.endedAt;
+
 /** UTC start / end of a session on local `date` starting at `startMin` for `durationMin` minutes. */
 export function sessionWindow(date: time.LocalDate, startMin: number, durationMin: number, timeZone: string): SessionWindow {
   const start = time.zonedTimeToUtc(date, startMin, timeZone);
@@ -131,6 +141,115 @@ export function remapSetTime(completedAt: string, from: SessionWindow, to: Sessi
   const offset = at - oldStart;
   const moved = oldSpan > 0 && oldSpan !== newSpan ? newStart + Math.round((offset * newSpan) / oldSpan) : newStart + offset;
   return new Date(Math.min(newEnd, Math.max(newStart, moved))).toISOString();
+}
+
+/** How many of these sets lie outside `w`: the ones `moveSetTimes` moves. */
+export function countOutside(setTimes: readonly string[], w: SessionWindow): number {
+  const start = Math.floor(Date.parse(w.startedAt));
+  const end = Date.parse(w.endedAt);
+  return setTimes.filter((s) => Date.parse(s) < start || Date.parse(s) > end).length;
+}
+
+/** The two windows do not even touch (another day): the whole session moves, its sets with it. */
+export function movesWhole(from: SessionWindow, to: SessionWindow): boolean {
+  return Date.parse(from.endedAt) <= Date.parse(to.startedAt) || Date.parse(from.startedAt) >= Date.parse(to.endedAt);
+}
+
+/**
+ * Set times after the session window was corrected (WRK-26), in the order given. A set inside the new
+ * window keeps its real time; the others go to the nearest end, still one after the other. When
+ * the whole session moved (`movesWhole`), they move with it, but only once: saving again after a
+ * failure finds them in the new window already.
+ */
+export function moveSetTimes(setTimes: readonly string[], from: SessionWindow, to: SessionWindow): string[] {
+  const start = Date.parse(to.startedAt);
+  const end = Date.parse(to.endedAt);
+  if (movesWhole(from, to)) {
+    const within = (at: number, w: SessionWindow) => at >= Date.parse(w.startedAt) && at <= Date.parse(w.endedAt);
+    return setTimes.map((s) => (within(Date.parse(s), to) && !within(Date.parse(s), from) ? s : remapSetTime(s, from, to)));
+  }
+  const order = setTimes.map((s, i) => ({ i, at: Date.parse(s) })).sort((a, b) => a.at - b.at);
+  const early = order.filter((s) => s.at < start);
+  const late = order.filter((s) => s.at > end);
+  const out = [...setTimes];
+  early.forEach((s, n) => (out[s.i] = new Date(Math.min(end, start + n)).toISOString()));
+  // The last one exactly on the end, the ones before it a millisecond apart.
+  late.forEach((s, n) => (out[s.i] = new Date(Math.max(start, end - (late.length - 1 - n))).toISOString()));
+  return out;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Start and end picked on two time wheels ("Sửa thời gian", review before saving)
+
+export const WHEEL_STEP = 5;
+
+export interface WheelTimes {
+  date: time.LocalDate;
+  /** Minutes after midnight. An end before the start is on the next day. */
+  startMin: number;
+  endMin: number;
+}
+
+export function wheelsOf(w: SessionWindow, timeZone: string): WheelTimes {
+  return {
+    date: time.localDate(w.startedAt, timeZone),
+    startMin: time.localMinutesOfDay(w.startedAt, timeZone),
+    endMin: time.localMinutesOfDay(w.endedAt, timeZone),
+  };
+}
+
+export function wheelMinutes({ startMin, endMin }: WheelTimes): { duration: number; nextDay: boolean } {
+  const nextDay = endMin < startMin;
+  return { duration: endMin - startMin + (nextDay ? time.MINUTES_PER_DAY : 0), nextDay };
+}
+
+/** Wheels → window. A start or end the user left alone keeps its exact seconds from `base`. */
+export function windowOfWheels(t: WheelTimes, base: SessionWindow, timeZone: string): SessionWindow {
+  const was = wheelsOf(base, timeZone);
+  const endDate = wheelMinutes(t).nextDay ? time.addDays(t.date, 1) : t.date;
+  const sameEnd = endDate === time.localDate(base.endedAt, timeZone) && t.endMin === was.endMin;
+  return {
+    startedAt:
+      t.date === was.date && t.startMin === was.startMin
+        ? base.startedAt
+        : time.zonedTimeToUtc(t.date, t.startMin, timeZone).toISOString(),
+    endedAt: sameEnd ? base.endedAt : time.zonedTimeToUtc(endDate, t.endMin, timeZone).toISOString(),
+  };
+}
+
+/**
+ * The day the wheels mean when nobody picked one: the day on which these times still lie in the session
+ * as it was recorded. 23:50 – 00:40 corrected to 00:05 – 00:40 starts a day later, 00:10 corrected to
+ * 23:55 a day earlier.
+ */
+export function onSessionDay(t: WheelTimes, recorded: SessionWindow, timeZone: string): WheelTimes {
+  const shared = (day: WheelTimes) => {
+    const w = windowOfWheels(day, recorded, timeZone);
+    return (
+      Math.min(Date.parse(w.endedAt), Date.parse(recorded.endedAt)) - Math.max(Date.parse(w.startedAt), Date.parse(recorded.startedAt))
+    );
+  };
+  let best = t;
+  for (const days of [-1, 1]) {
+    const other = { ...t, date: time.addDays(t.date, days) };
+    if (shared(other) > Math.max(0, shared(best))) best = other;
+  }
+  return best;
+}
+
+/** Minutes on a wheel: every 5, plus the odd minutes of the session itself (18:39). */
+export function minuteChoices(...own: number[]): number[] {
+  const steps = Array.from({ length: 60 / WHEEL_STEP }, (_, i) => i * WHEEL_STEP);
+  return [...new Set([...steps, ...own])].sort((a, b) => a - b);
+}
+
+export type WheelError = 'order' | PastLogError;
+
+/** Why these wheel times cannot be saved. A "next day" end that would make it too long is an end before the start. */
+export function validateWheels(t: WheelTimes, now: time.Instant, timeZone: string): WheelError | null {
+  const { duration, nextDay } = wheelMinutes(t);
+  if (duration === 0 || (nextDay && duration > PAST_LOG_MAX_DURATION)) return 'order';
+  return validatePastLog({ date: t.date, startMin: t.startMin, durationMin: duration }, now, timeZone);
 }
 
 /** Minutes the session start moved by (signed). */

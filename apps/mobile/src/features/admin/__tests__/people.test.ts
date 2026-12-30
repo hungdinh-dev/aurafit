@@ -70,6 +70,7 @@ describe('audit log', () => {
 
   it('names the target', () => {
     expect(auditTarget('config.publish', 'survey')).toEqual({ config: 'survey' });
+    expect(auditTarget('config.publish', 'training')).toEqual({ config: 'training' });
     expect(auditTarget('users.search', ID)).toEqual({ text: 'u_a1b2' });
     expect(auditTarget('feedback.update', ID)).toEqual({ text: '1f2e3d4c…' });
     expect(auditTarget('users.search', null)).toBeNull();

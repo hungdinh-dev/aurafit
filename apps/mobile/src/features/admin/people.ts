@@ -70,12 +70,12 @@ export function shortValue(value: string): string {
   return value.length > VALUE_MAX ? `${value.slice(0, VALUE_MAX)}…` : value;
 }
 
-export type AuditTarget = { config: 'survey' | 'theme' } | { text: string };
+export type AuditTarget = { config: 'survey' | 'theme' | 'training' } | { text: string };
 
 /** What an entry is about. A searched account gets the user code the other pages show. */
 export function auditTarget(action: string, target: string | null): AuditTarget | null {
   if (!target) return null;
-  if (action.startsWith('config.') && (target === 'survey' || target === 'theme')) return { config: target };
+  if (action.startsWith('config.') && (target === 'survey' || target === 'theme' || target === 'training')) return { config: target };
   if (action === 'users.search' && UUID.test(target)) return { text: `u_${target.slice(-4)}` };
   return { text: shortValue(target) };
 }

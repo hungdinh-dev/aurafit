@@ -8,7 +8,7 @@ export type { SnapScrollerProps };
 
 export function SnapScroller(props: SnapScrollerProps) {
   const { horizontal = false, count, itemSize, viewport, cross, index, renderItem, style, testID } = props;
-  const { scrollRef, onScroll, onUserStart, settle } = useSnapScroll(props);
+  const { scrollRef, onScroll, onUserStart, onHold, settle } = useSnapScroll(props);
   const pad = centerPadding(viewport, itemSize);
   const itemStyle = horizontal ? { width: itemSize, height: cross } : { height: itemSize, width: cross };
   const initial = indexToOffset(index, itemSize);
@@ -26,7 +26,11 @@ export function SnapScroller(props: SnapScrollerProps) {
       showsHorizontalScrollIndicator={false}
       showsVerticalScrollIndicator={false}
       onScroll={onScroll}
-      onScrollBeginDrag={onUserStart}
+      onScrollBeginDrag={() => {
+        onUserStart();
+        onHold(true);
+      }}
+      onScrollEndDrag={() => onHold(false)}
       onMomentumScrollEnd={settle}>
       <View style={horizontal ? { width: pad } : { height: pad }} />
       {Array.from({ length: count }, (_, i) => (

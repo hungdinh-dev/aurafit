@@ -41,6 +41,7 @@ describe('pushRoute', () => {
     }
     expect(pushRoute('/tasks/focus?taskId=abc&title=%C4%90%E1%BB%8Dc')).toBe('/tasks/focus?taskId=abc&title=%C4%90%E1%BB%8Dc');
     expect(pushRoute('/workout/3f1c2c1e-6c3b-4a55-9a51-0f6b0a6a2f10')).toBe('/workout/3f1c2c1e-6c3b-4a55-9a51-0f6b0a6a2f10');
+    expect(pushRoute('/workout/summary/3f1c2c1e-6c3b-4a55-9a51-0f6b0a6a2f10')).toBe('/workout/summary/3f1c2c1e-6c3b-4a55-9a51-0f6b0a6a2f10');
     expect(pushRoute('/notifications/')).toBe('/notifications/');
   });
   it('refuses unknown routes, other sites and non-strings', () => {

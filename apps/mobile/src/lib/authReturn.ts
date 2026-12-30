@@ -13,7 +13,7 @@ export const AUTH_RETURN_TTL_MS = 15 * 60 * 1000;
 
 const ticketSchema = z.object({
   /** Only these screens can be returned to. */
-  path: z.enum(['/admin/theme', '/admin/survey']),
+  path: z.enum(['/admin/theme', '/admin/survey', '/admin/training']),
   /** The account that has to confirm. */
   userId: z.string().min(1),
   savedAt: z.number(),

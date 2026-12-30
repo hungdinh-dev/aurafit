@@ -123,6 +123,7 @@ function AdminSidebar() {
           label: t('hub.survey'),
         },
         { href: '/admin/theme', match: (p) => p === '/admin/theme', symbol: 'sparkles', label: t('hub.theme') },
+        { href: '/admin/training', match: (p) => p === '/admin/training', symbol: 'dumbbell', label: t('hub.training') },
       ],
     },
     {

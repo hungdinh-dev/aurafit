@@ -217,12 +217,11 @@
       "date": "Ngày",
       "prevDay": "Ngày trước",
       "nextDay": "Ngày sau",
-      "durationNote": "Đổi thời lượng thì giờ kết thúc đổi theo. Các set được dời cùng buổi tập.",
       "loggedLaterOn": "Giờ đã sửa hơn 15 phút nên buổi sẽ có nhãn Ghi bù.",
       "twoDays": "Buổi chuyển sang ngày khác: calo vận động của cả 2 ngày được tính lại.",
       "save": "Lưu thay đổi",
       "cancel": "Huỷ",
-      "error": "Chưa lưu được thay đổi. Thử lại sau.",
+      "error": "Chưa lưu được thay đổi.",
       "notEditable": "Chỉ sửa được thời gian của buổi đã lưu và đã kết thúc."
     },
     "midnight": {
@@ -3015,5 +3014,55 @@
       "unloaded": "theo rep, không tính %"
     },
     "rule": "Mỗi bài so với lần đầu của chính nó, rồi lấy trung bình; bài mới vào ở mức hiện tại nên đổi bài không làm số nhảy. Bài không tạ không trộn vào %. Đây là quy tắc của app, không phải chuẩn khoa học."
+  },
+  "endQuestion": {
+    "title": "Bạn tập xong lúc nào?",
+    "titleBreak": "Giờ tập này đúng chưa?",
+    "body": {
+      "late_other": "Sau {{from}} không có set nào, tới {{to}} mới tích {{count}} set cuối.",
+      "idle": "Set cuối lúc {{from}}, tới {{to}} bạn mới bấm kết thúc.",
+      "break_other": "Có {{minutes}} phút không ghi set nào, rồi {{count}} set sau vẫn đúng nhịp."
+    },
+    "gap": "{{minutes}} phút trống",
+    "barA11y": "Buổi tập từ {{from}} tới {{to}}, giờ kết thúc đang chọn {{end}}. {{count}} set đã tích, {{gap}}.",
+    "about": "Khoảng {{time}}",
+    "estimate": "Ước tính",
+    "how": {
+      "late_other": "Set cuối {{from}}, cộng {{count}} set tích muộn × {{pace}} phút",
+      "idle": "Ngay sau set cuối lúc {{from}}"
+    },
+    "custom": "Chọn giờ khác",
+    "customHint": "Cuộn giờ bắt đầu và giờ kết thúc",
+    "customChosen": "Giờ bạn chọn · chạm để sửa",
+    "right": "Đúng, tập tới {{time}}",
+    "still": "Vẫn tập tới {{time}}",
+    "keep": "Giữ nguyên {{minutes}} phút"
+  },
+  "sessionTime": {
+    "title": "Giờ tập",
+    "closeA11y": "Đóng, không đổi giờ",
+    "lineA11y": "Giờ tập {{date}}, {{range}}. Chạm để sửa",
+    "start": "Bắt đầu",
+    "startName": "Giờ bắt đầu",
+    "end": "Kết thúc",
+    "endName": "Giờ kết thúc",
+    "nextDay": "hôm sau",
+    "calories": "Calo vận động",
+    "kcal": "{{value}} kcal",
+    "changedA11y": "{{label}}: trước {{old}}, mới {{value}}",
+    "done": "Xong",
+    "sets": {
+      "together_other": "Cả {{count}} set dời theo buổi tập.",
+      "allKept_other": "Cả {{count}} set giữ nguyên giờ.",
+      "allMoved_other": "{{count}} set ngoài khoảng này dời về mốc gần nhất.",
+      "moved_other": "{{count}} set ngoài khoảng này dời về mốc gần nhất, {{kept}} set còn lại giữ nguyên giờ."
+    },
+    "errors": {
+      "order": "Giờ kết thúc phải sau giờ bắt đầu.",
+      "duration": "Buổi tập dài nhất 5 giờ. Kiểm tra lại giờ kết thúc.",
+      "future": "Giờ kết thúc không thể sau bây giờ ({{time}})."
+    },
+    "saveWith": "Lưu với giờ",
+    "saveMinutesEstimated": "{{value}} phút (ước tính)"
   }
 }

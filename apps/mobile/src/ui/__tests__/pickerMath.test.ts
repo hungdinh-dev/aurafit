@@ -9,7 +9,9 @@ import {
   isMultiple,
   joinMinutes,
   joinSeconds,
+  middleLap,
   nearestIndex,
+  nearestLap,
   offsetToIndex,
   parseTyped,
   snapToStep,
@@ -19,6 +21,7 @@ import {
   stepValues,
   valueAt,
   visibleWindow,
+  wheelLaps,
   wheelRowStyle,
 } from '../pickerMath';
 
@@ -81,6 +84,27 @@ describe('pickerMath', () => {
     expect(visibleWindow(5, 10, 2)).toEqual({ start: 3, end: 7 });
     expect(visibleWindow(9, 10, 2)).toEqual({ start: 7, end: 9 });
     expect(visibleWindow(0, 0, 2)).toEqual({ start: 0, end: -1 });
+  });
+
+  it('lays a round wheel out in laps with room for a flick on both sides', () => {
+    expect(wheelLaps(24)).toBe(3);
+    expect(wheelLaps(12)).toBe(5);
+    expect(wheelLaps(13)).toBe(5);
+    expect(wheelLaps(0)).toBe(1);
+    expect(middleLap(23, 24, 3)).toBe(47);
+    // One row on from 23 is 00 of the next lap; at rest it is 00 of the middle lap.
+    expect(48 % 24).toBe(0);
+    expect(middleLap(48, 24, 3)).toBe(24);
+    expect(middleLap(0, 24, 3)).toBe(24);
+  });
+
+  it('reaches a value on a round wheel the short way', () => {
+    expect(nearestLap(47, 0, 24, 3)).toBe(48);
+    expect(nearestLap(24, 23, 24, 3)).toBe(23);
+    expect(nearestLap(42, 20, 24, 3)).toBe(44);
+    expect(nearestLap(24, 0, 24, 3)).toBe(24);
+    // Never past the ends of the laps.
+    expect(nearestLap(71, 0, 24, 3)).toBe(48);
   });
 
   it('styles wheel rows by distance', () => {

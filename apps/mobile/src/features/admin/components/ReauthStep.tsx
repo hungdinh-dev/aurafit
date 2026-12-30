@@ -9,7 +9,7 @@ import { useUser } from '@/lib/auth';
 import type { AuthReturnPath } from '@/lib/authReturn';
 import { Button, Screen, SymbolIcon, Text, radii, spacing, useTheme } from '@/ui';
 
-import { REAUTH_WINDOW_MINUTES, type SurveyReturn, type ThemeReturn } from '../reauth';
+import { REAUTH_WINDOW_MINUTES, type SurveyReturn, type ThemeReturn, type TrainingReturn } from '../reauth';
 import type { ReauthGate } from '../useReauthGate';
 import { Notice, adminContentStyle } from './common';
 
@@ -20,7 +20,7 @@ type Props = {
   /** This screen, to come back to after Google (web). */
   path: AuthReturnPath;
   /** Its unsaved work, carried across the redirect. */
-  work: ThemeReturn | SurveyReturn;
+  work: ThemeReturn | SurveyReturn | TrainingReturn;
 };
 
 /**

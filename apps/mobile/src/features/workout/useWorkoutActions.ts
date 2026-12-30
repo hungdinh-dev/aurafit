@@ -18,6 +18,7 @@ import {
   type GymProfile,
 } from './api';
 import { leaveSession } from './leaveSession';
+import { moveSetTimes, type ReviewWindows } from './pastLog';
 import { skipRest, startRest } from './restTimer';
 import {
   attachLogId,
@@ -30,6 +31,7 @@ import {
 } from './sessionLogic';
 import type { SessionEnd } from './sessionReconcile';
 import { useWorkoutStore } from './store';
+import { withReviewWindow } from './summary';
 import { sfx } from '@/lib/sfx';
 
 export interface StartInput {
@@ -187,6 +189,7 @@ export function useSetActions() {
 /**
  * Save (`completed`) or cancel the running session – called from the workout summary (screen 65).
  * A saved session is kept on the device for its summary (`finished`); then back to the Train tab.
+ * `review`: the start and end the user saw there (WRK-46); sets outside them move to the nearest end.
  * When the server had ended it already, that result stays (WRK-26).
  * Resolves `false` when the server could not be updated (the session stays open).
  */
@@ -195,16 +198,17 @@ export function useFinishWorkout() {
   const [error, setError] = useState(false);
   // A second try sends the same end time: if only the answer got lost, the server's row is recognised.
   const tried = useRef<{ id: string; endedAt: string } | null>(null);
-  const run = async (status: 'completed' | 'cancelled'): Promise<boolean> => {
+  const run = async (status: 'completed' | 'cancelled', review?: ReviewWindows): Promise<boolean> => {
     const active = useWorkoutStore.getState().active;
     if (!active) return false;
     setError(false);
-    const endedAt = tried.current?.id === active.id ? tried.current.endedAt : new Date().toISOString();
+    const again = tried.current?.id === active.id ? tried.current.endedAt : null;
+    const endedAt = review?.window.endedAt ?? again ?? new Date().toISOString();
     tried.current = { id: active.id, endedAt };
     let end: SessionEnd = { status, endedAt, by: 'device' };
     if (!active.local) {
       try {
-        end = await finish.mutateAsync({ status, endedAt });
+        end = await finish.mutateAsync({ status, endedAt, review });
       } catch {
         haptics.error();
         setError(true);
@@ -216,9 +220,26 @@ export function useFinishWorkout() {
       haptics.heavy();
       sfx.play('fanfare');
     }
-    leaveSession(useWorkoutStore.getState().active ?? active, end);
+    const ran = useWorkoutStore.getState().active ?? active;
+    const corrected = review && end.status === 'completed' && end.by !== 'server';
+    if (corrected && ran.local) moveLocalSets(ran.id, review);
+    leaveSession(corrected ? withReviewWindow(ran, review.base, review.window) : ran, end);
     router.dismissTo('/train');
     return true;
   };
   return { finish: run, isPending: finish.isPending, error };
+}
+
+/** Preview mode: the sets kept on this device follow the corrected times, like the server's do. */
+function moveLocalSets(sessionId: string, { base, window }: ReviewWindows): void {
+  useWorkoutStore.setState((s) => {
+    const own = s.localHistory.filter((set) => set.sessionId === sessionId);
+    const moved = moveSetTimes(
+      own.map((set) => set.completedAt),
+      base,
+      window
+    );
+    const at = new Map(own.map((set, i) => [set, moved[i]!]));
+    return { localHistory: s.localHistory.map((set) => (at.has(set) ? { ...set, completedAt: at.get(set)! } : set)) };
+  });
 }

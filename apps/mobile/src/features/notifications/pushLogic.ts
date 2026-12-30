@@ -67,7 +67,8 @@ const PUSH_ROUTES = new Set([
   '/notes',
   '/calendar',
 ]);
-const WORKOUT_ROUTE = /^\/workout\/[A-Za-z0-9-]{1,64}$/;
+/** A session, or its review (the "still running" push). */
+const WORKOUT_ROUTE = /^\/workout\/(summary\/)?[A-Za-z0-9-]{1,64}$/;
 
 /** The path to navigate to (path + query), or null when the route is not one a push may open. */
 export function pushRoute(path: unknown): string | null {

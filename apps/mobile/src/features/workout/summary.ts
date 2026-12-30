@@ -5,6 +5,7 @@
  */
 import { workout } from '@aurafit/core';
 
+import { moveSetTimes, type SessionWindow } from './pastLog';
 import { bestOfLogs, toSetLogs } from './sessionLogic';
 import { NOTE_MAX_LENGTH, type ActiveSession, type FinishedSession } from './store';
 
@@ -244,6 +245,40 @@ export function inputFromActive(active: ActiveSession, endedAt: string): Summary
     endedAt,
     exercises: active.exercises.map((ex) => ({ slug: ex.slug, plannedSets: ex.sets.length, sets: toSetLogs(ex, active.id) })),
   };
+}
+
+/** The running session with its times corrected in the review (WRK-46): start, and the sets left outside. */
+export function withReviewWindow(active: ActiveSession, from: SessionWindow, to: SessionWindow): ActiveSession {
+  const times = tickedSetTimes(active);
+  const moved = new Map(moveSetTimes(times, from, to).map((at, i) => [times[i]!, at]));
+  return {
+    ...active,
+    startedAt: to.startedAt,
+    exercises: active.exercises.map((e) => ({
+      ...e,
+      sets: e.sets.map((s) => (s.done && s.completedAt ? { ...s, completedAt: moved.get(s.completedAt) ?? s.completedAt } : s)),
+    })),
+  };
+}
+
+/** The device's copy of a saved session after "Sửa thời gian". */
+export function moveFinished(session: FinishedSession, from: SessionWindow, to: SessionWindow): FinishedSession {
+  const times = session.exercises.flatMap((e) => e.sets.map((s) => s.completedAt));
+  const moved = moveSetTimes(times, from, to);
+  let n = 0;
+  return {
+    ...session,
+    startedAt: to.startedAt,
+    endedAt: to.endedAt,
+    exercises: session.exercises.map((e) => ({ ...e, sets: e.sets.map((s) => ({ ...s, completedAt: moved[n++]! })) })),
+  };
+}
+
+/** Completion time of every ticked set, oldest first. */
+export function tickedSetTimes(active: Pick<ActiveSession, 'exercises'>): string[] {
+  return active.exercises
+    .flatMap((e) => e.sets.flatMap((s) => (s.done && s.completedAt ? [s.completedAt] : [])))
+    .sort((a, b) => Date.parse(a) - Date.parse(b));
 }
 
 export function inputFromFinished(session: FinishedSession): SummaryInput {

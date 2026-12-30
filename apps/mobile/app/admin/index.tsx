@@ -22,9 +22,10 @@ export default function AdminHubScreen() {
   const editor = access.state === 'ok' && canEditConfig(access.role);
   const survey = useAdminConfig('survey', editor);
   const theme = useAdminConfig('theme', editor);
+  const training = useAdminConfig('training', editor);
 
   const versionValue = (key: ConfigKey) => {
-    const q = key === 'survey' ? survey : theme;
+    const q = { survey, theme, training }[key];
     if (!q.data) return undefined;
     const live = q.data.live ? t('hub.version', { version: q.data.live.version }) : t('hub.builtIn');
     return q.data.draft ? `${live} · ${t('hub.draft')}` : live;
@@ -79,6 +80,14 @@ export default function AdminHubScreen() {
               subtitle={t('hub.themeSubtitle')}
               value={versionValue('theme')}
               onPress={() => router.push('/admin/theme')}
+            />
+            <ListRow
+              icon="dumbbell"
+              iconColor={colors.icon.green}
+              title={t('hub.training')}
+              subtitle={t('hub.trainingSubtitle')}
+              value={versionValue('training')}
+              onPress={() => router.push('/admin/training')}
             />
           </GroupedList>
         ) : null}

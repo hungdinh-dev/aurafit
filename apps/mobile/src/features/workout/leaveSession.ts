@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 
+import './idlePush'; // moves and removes the "still running" push with the session
 import type { SessionEnd } from './sessionReconcile';
 import { useWorkoutStore, type ActiveSession } from './store';
 import { finishedFromActive } from './summary';

@@ -117,7 +117,8 @@
     },
     "targets": {
       "survey": "Survey",
-      "theme": "Theme"
+      "theme": "Theme",
+      "training": "Workout rules"
     },
     "empty": "Nothing recorded yet",
     "note": "The server writes this log; it cannot be edited in the app.",

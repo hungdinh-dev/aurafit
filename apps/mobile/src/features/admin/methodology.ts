@@ -59,6 +59,8 @@ const S = coach.STRICTNESS_RULES;
 const PILLARS = coach.PILLAR_MAX;
 const RW = workout.READINESS_WEIGHTS;
 const MUSCLES = Object.values(workout.MUSCLES);
+const RULES = workout.DEFAULT_TRAINING_RULES;
+const LIMITS = workout.TRAINING_RULE_LIMITS;
 const hoursOf = (h: number) =>
   MUSCLES.filter((m) => m.baseRecoveryHours === h)
     .map((m) => m.code)
@@ -1321,19 +1323,52 @@ export const METHOD_GROUPS: MethodGroup[] = [
         id: 'session-end',
         title: L('Buổi tập tự kết thúc', 'A workout that ends by itself'),
         summary: L(
-          `Quên bấm kết thúc thì đêm đó máy chủ tự kết thúc buổi, nếu đã ${workout.SESSION_IDLE_HOURS} giờ không có hiệp mới. Giờ kết thúc là giờ của hiệp cuối. Buổi chưa có hiệp nào thì bị huỷ.`,
-          `A workout left open is ended by the server that night, once ${workout.SESSION_IDLE_HOURS} hours passed without a new set. Its end time is the time of the last set. One without any set is cancelled.`,
+          `Quên bấm kết thúc thì máy chủ tự kết thúc buổi, nếu đã ${RULES.autoEndHours} giờ không có hiệp mới. Giờ kết thúc là giờ của hiệp cuối. Buổi chưa có hiệp nào thì bị huỷ.`,
+          `A workout left open is ended by the server once ${RULES.autoEndHours} hours passed without a new set. Its end time is the time of the last set. One without any set is cancelled.`,
         ),
-        formula: [`now − last set ≥ ${workout.SESSION_IDLE_HOURS} h → completed, end = last set · no set → cancelled`],
+        formula: [`now − last set ≥ ${RULES.autoEndHours} h → completed, end = last set · no set → cancelled`],
         details: [
           L(
-            'Máy chủ làm việc này ngay trước khi chốt điểm ngày lúc 3 giờ sáng, nên buổi quên kết thúc vẫn được tính. Đây là quy tắc riêng của AuraFit.',
-            'The server does this right before it closes the day at 3 am, so a workout nobody ended still counts. This is our own rule.',
+            `${RULES.autoEndHours} giờ là mặc định; quản trị viên đổi được từ ${LIMITS.autoEndHours.min} tới ${LIMITS.autoEndHours.max} giờ ở trang Quy tắc tập luyện.`,
+            `${RULES.autoEndHours} hours is the default; an admin can set ${LIMITS.autoEndHours.min} to ${LIMITS.autoEndHours.max} hours on the Workout rules page.`,
+          ),
+          L(
+            'Máy chủ làm việc này trước khi chốt điểm ngày lúc 3 giờ sáng, nên buổi quên kết thúc vẫn được tính. Đây là quy tắc riêng của AuraFit.',
+            'The server does this before it closes the day at 3 am, so a workout nobody ended still counts. This is our own rule.',
           ),
         ],
         usedIn: L('Tập, lịch sử buổi tập, điểm ngày.', 'Train, workout history, daily score.'),
         sources: [],
-        code: [`${CORE}/workout/sessionEnd.ts`, `${SB}/functions/close-day/`],
+        code: [`${CORE}/workout/sessionEnd.ts`, `${CORE}/workout/trainingRules.ts`, `${SB}/functions/close-day/`],
+        status: 'rule',
+      },
+      {
+        id: 'end-question',
+        title: L('Hỏi và nhắc khi quên kết thúc', 'Asking and reminding when “finish” is forgotten'),
+        summary: L(
+          `Sau ${RULES.remindAfterMin} phút không có set mới, app gửi một thông báo nhắc; khi bấm Kết thúc thì hỏi bạn tập xong lúc nào và gợi ý sẵn một giờ. Gợi ý là ước tính, bạn đổi được.`,
+          `After ${RULES.remindAfterMin} minutes without a new set the app sends one reminder; on “finish” it asks when you were done and suggests a time. The suggestion is an estimate and can be changed.`,
+        ),
+        formula: [
+          `end ≈ last set before the silence + late-ticked sets × average minutes per set, rounded up to ${workout.END_ROUND_MIN} min`,
+        ],
+        details: [
+          L(
+            '"Set tick muộn" là các set được đánh dấu sau khoảng trống và cách nhau dưới 1 phút: chúng được tick gộp, không phải tập từng set.',
+            '“Late-ticked” sets are those marked after the silence, less than 1 minute apart: ticked in one go, not trained one by one.',
+          ),
+          L(
+            'Nếu sau khoảng trống bạn vẫn tập bình thường thì giờ bấm Kết thúc được giữ làm gợi ý. Giờ gợi ý không bao giờ muộn hơn giờ bấm.',
+            'When training went on normally after the silence, the time “finish” was pressed stays the suggestion. It is never later than that time.',
+          ),
+          L(
+            `Mốc ${RULES.remindAfterMin} phút là mặc định; quản trị viên tắt được hoặc đổi từ ${LIMITS.remindAfterMin.min} tới ${LIMITS.remindAfterMin.max} phút. Thông báo không gửi trong giờ yên lặng. Đây là quy tắc riêng của AuraFit, không lấy từ nghiên cứu.`,
+            `${RULES.remindAfterMin} minutes is the default; an admin can switch it off or set ${LIMITS.remindAfterMin.min} to ${LIMITS.remindAfterMin.max} minutes. No notification in quiet hours. This is our own rule, not from a published source.`,
+          ),
+        ],
+        usedIn: L('Màn tổng kết buổi tập, thông báo đẩy.', 'Workout summary, push notifications.'),
+        sources: [],
+        code: [`${CORE}/workout/endQuestion.ts`, `${CORE}/workout/trainingRules.ts`],
         status: 'rule',
       },
       {

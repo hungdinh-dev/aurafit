@@ -279,12 +279,17 @@
         "label": "Hết giờ nghỉ giữa hiệp",
         "sub": "Báo khi máy đang khoá hoặc không mở app"
       },
+      "workout": {
+        "label": "Quên kết thúc buổi tập",
+        "sub": "Nhắc một lần khi {{minutes}} phút chưa có set mới",
+        "off": "Đang tắt cho mọi người"
+      },
       "focus": {
         "label": "Hết phiên tập trung",
         "sub": "Báo khi máy đang khoá hoặc không mở app"
       }
     },
-    "timersNote": "Chỉ gửi tới máy đã bật thông báo đẩy. Khi app đang mở, app tự báo bằng âm thanh và rung.",
+    "timersNote": "Chỉ gửi tới máy đã bật thông báo đẩy. Khi app đang mở, app tự báo bằng âm thanh và rung. Nhắc quên kết thúc không gửi trong giờ yên lặng.",
     "channelNote": "\"Đẩy\" hiện trên màn hình khoá của máy đã bật thông báo đẩy, không kèm số liệu sức khoẻ; ghi chú thì hiện đúng chữ bạn viết. \"Hộp thư\" chỉ nằm trong app. Tin đến trong giờ yên lặng được gộp lại và gửi khi hết giờ yên lặng, riêng ghi chú vẫn nhắc đúng giờ.",
     "saveError": "Chưa lưu được. Thử lại sau."
   },

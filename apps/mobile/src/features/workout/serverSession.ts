@@ -13,7 +13,7 @@ export const ENDING_SESSION = ['workout', 'ending'] as const;
 export async function fetchServerSession(id: string): Promise<ServerSession | null> {
   const { data, error } = await supabase
     .from('workout_sessions')
-    .select('id, status, started_at, ended_at, set_logs(completed_at)')
+    .select('id, status, started_at, ended_at, set_logs(id, completed_at)')
     .eq('id', id)
     .maybeSingle();
   if (error) throw error;
@@ -23,7 +23,7 @@ export async function fetchServerSession(id: string): Promise<ServerSession | nu
     status: data.status,
     startedAt: data.started_at,
     endedAt: data.ended_at,
-    sets: data.set_logs.map((s) => ({ completedAt: s.completed_at })),
+    sets: data.set_logs.map((s) => ({ id: s.id, completedAt: s.completed_at })),
   };
 }
 

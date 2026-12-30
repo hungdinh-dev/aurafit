@@ -117,7 +117,8 @@
     },
     "targets": {
       "survey": "Khảo sát",
-      "theme": "Giao diện"
+      "theme": "Giao diện",
+      "training": "Quy tắc tập luyện"
     },
     "empty": "Chưa ghi nhận gì",
     "note": "Nhật ký do server ghi, không sửa được trong app.",

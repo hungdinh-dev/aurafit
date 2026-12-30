@@ -50,6 +50,7 @@ function WebPushBridge() {
     if (!pushMuted) return; // not loaded yet: keep what the device remembered
     setTimerPushEnabled('rest_done', timerPushOn('rest_done', pushMuted));
     setTimerPushEnabled('focus_done', timerPushOn('focus_done', pushMuted));
+    setTimerPushEnabled('workout_idle', timerPushOn('workout_idle', pushMuted));
   }, [pushMuted]);
 
   return null;

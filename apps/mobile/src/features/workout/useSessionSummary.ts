@@ -25,6 +25,7 @@ import {
   useWorkoutSessionDetail,
   type DayScore,
 } from './api';
+import type { ReviewWindows } from './pastLog';
 import { useNow } from './restTimer';
 import { setsKey } from './sessionSwap';
 import { useWorkoutStore, type SessionReflection } from './store';
@@ -34,9 +35,11 @@ import {
   inputFromActive,
   inputFromFinished,
   inputFromSets,
+  moveFinished,
   previousComparable,
   summarizeSession,
   totalsOf,
+  withReviewWindow,
   type BestsBySlug,
   type ComparableRef,
   type SessionTotals,
@@ -91,52 +94,54 @@ export type SessionSummaryState =
 const NO_BESTS: BestsBySlug = {};
 const DAY_MS = 86_400_000;
 
-export function useSessionSummary(sessionId: string | undefined): SessionSummaryState {
+/** `review` (useReviewTime): start and end of the running session as they will be saved. */
+export function useSessionSummary(sessionId: string | undefined, review: ReviewWindows | null): SessionSummaryState {
   const { t } = useTranslation('workout');
   const canSync = useCanSync();
   const active = useWorkoutStore((s) => (sessionId && s.active?.id === sessionId ? s.active : null));
   const finished = useWorkoutStore((s) => s.finished);
   const localHistory = useWorkoutStore((s) => s.localHistory);
   const record = !active && sessionId ? (finished.find((f) => f.id === sessionId) ?? null) : null;
-  // Review mode: the session is still running, so its duration grows.
   const nowMs = useNow(30_000, true);
-  // Also read for a synced session kept on this device: its exercises may have been changed elsewhere.
+  // Also read for a synced session kept on this device: its exercises or times may have been changed elsewhere.
   const remote = useWorkoutSessionDetail(!active && !record?.local ? sessionId : undefined);
   const quickTitle = t('session.quickTitle');
 
   const session = useMemo((): SummarySession | null => {
-    const nowIso = new Date(nowMs).toISOString();
     const zone = deviceTimeZone();
-    if (active) {
+    if (active && review) {
+      const { startedAt, endedAt } = review.window;
       return {
         mode: 'review',
         id: active.id,
         local: active.local,
         title: active.title,
-        startedAt: active.startedAt,
-        endedAt: nowIso,
-        localDate: time.localDate(active.startedAt, zone),
+        startedAt,
+        endedAt,
+        localDate: time.localDate(startedAt, zone),
         plannedSessionId: active.plannedSessionId,
         profileKind: active.profileKind,
         reflection: { rpe: active.rpe ?? null, note: active.note ?? null },
-        input: inputFromActive(active, nowIso),
+        input: inputFromActive(withReviewWindow(active, review.base, review.window), endedAt),
       };
     }
     if (record) {
-      const server = record.local ? undefined : remote.data?.sets;
+      const row = record.local ? undefined : remote.data;
+      const server = row?.sets;
+      const kept = row?.endedAt ? moveFinished(record, record, { startedAt: row.startedAt, endedAt: row.endedAt }) : record;
       const changed = !!server && server.length > 0 && setsKey(server) !== setsKey(record.exercises.flatMap((e) => e.sets));
       return {
         mode: 'saved',
         id: record.id,
         local: record.local,
         title: record.title,
-        startedAt: record.startedAt,
-        endedAt: record.endedAt,
-        localDate: time.localDate(record.startedAt, zone),
+        startedAt: kept.startedAt,
+        endedAt: kept.endedAt,
+        localDate: time.localDate(kept.startedAt, zone),
         plannedSessionId: record.plannedSessionId,
         profileKind: record.profileKind,
         reflection: { rpe: record.rpe, note: record.note },
-        input: changed ? inputFromSets(record.startedAt, record.endedAt, server) : inputFromFinished(record),
+        input: changed ? inputFromSets(kept.startedAt, kept.endedAt, server) : inputFromFinished(kept),
       };
     }
     const d = remote.data;
@@ -155,7 +160,7 @@ export function useSessionSummary(sessionId: string | undefined): SessionSummary
       reflection: null,
       input: inputFromSets(d.startedAt, endedAt, d.sets),
     };
-  }, [active, record, remote.data, nowMs, quickTitle]);
+  }, [active, review, record, remote.data, quickTitle]);
 
   // ---- previous bests (WRK-07)
   const synced = !!session && !session.local;

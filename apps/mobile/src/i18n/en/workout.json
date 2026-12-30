@@ -218,12 +218,11 @@
       "date": "Day",
       "prevDay": "Previous day",
       "nextDay": "Next day",
-      "durationNote": "Changing the duration moves the end time. Sets move with the session.",
       "loggedLaterOn": "The time moved more than 15 minutes, so the session gets the Logged later label.",
       "twoDays": "The session moves to another day: activity calories of both days are recalculated.",
       "save": "Save changes",
       "cancel": "Cancel",
-      "error": "Couldn't save the changes. Try again later.",
+      "error": "Couldn't save the changes.",
       "notEditable": "Only a saved, finished workout can have its time edited."
     },
     "midnight": {
@@ -3084,5 +3083,62 @@
       "unloaded": "in reps, not in the %"
     },
     "rule": "Each exercise is compared with its own first time, then averaged; a new exercise joins at the current level, so switching does not make the number jump. Unloaded exercises stay out of the %. This is our own rule, not a scientific standard."
+  },
+  "endQuestion": {
+    "title": "When did you finish?",
+    "titleBreak": "Is this workout time right?",
+    "body": {
+      "late_one": "No sets after {{from}}, then the last set was ticked at {{to}}.",
+      "late_other": "No sets after {{from}}, then the last {{count}} sets were ticked at {{to}}.",
+      "idle": "Your last set was at {{from}}; you pressed finish at {{to}}.",
+      "break_one": "{{minutes}} minutes without a set, then {{count}} more set at the usual pace.",
+      "break_other": "{{minutes}} minutes without a set, then {{count}} more sets at the usual pace."
+    },
+    "gap": "{{minutes}} min without sets",
+    "barA11y": "Workout from {{from}} to {{to}}, chosen end {{end}}. Sets ticked: {{count}}, {{gap}}.",
+    "about": "About {{time}}",
+    "estimate": "Estimate",
+    "how": {
+      "late_one": "Last set {{from}}, plus {{count}} late-ticked set × {{pace}} min",
+      "late_other": "Last set {{from}}, plus {{count}} late-ticked sets × {{pace}} min",
+      "idle": "Right after your last set at {{from}}"
+    },
+    "custom": "Choose another time",
+    "customHint": "Scroll the start and end times",
+    "customChosen": "Your time · tap to change",
+    "right": "Yes, I trained until {{time}}",
+    "still": "I trained until {{time}}",
+    "keep": "Keeps {{minutes}} min"
+  },
+  "sessionTime": {
+    "title": "Workout time",
+    "closeA11y": "Close without changing the time",
+    "lineA11y": "Workout time {{date}}, {{range}}. Tap to edit",
+    "start": "Start",
+    "startName": "Start time",
+    "end": "End",
+    "endName": "End time",
+    "nextDay": "next day",
+    "calories": "Activity calories",
+    "kcal": "{{value}} kcal",
+    "changedA11y": "{{label}}: was {{old}}, now {{value}}",
+    "done": "Done",
+    "sets": {
+      "together_one": "The {{count}} set moves with the workout.",
+      "together_other": "All {{count}} sets move with the workout.",
+      "allKept_one": "The {{count}} set keeps its time.",
+      "allKept_other": "All {{count}} sets keep their times.",
+      "allMoved_one": "{{count}} set outside this window moves to the nearest edge.",
+      "allMoved_other": "{{count}} sets outside this window move to the nearest edge.",
+      "moved_one": "{{count}} set outside this window moves to the nearest edge; {{kept}} keep their times.",
+      "moved_other": "{{count}} sets outside this window move to the nearest edge; {{kept}} keep their times."
+    },
+    "errors": {
+      "order": "The end time must be after the start time.",
+      "duration": "A workout lasts at most 5 hours. Check the end time.",
+      "future": "The end time can't be later than now ({{time}})."
+    },
+    "saveWith": "Saving as",
+    "saveMinutesEstimated": "{{value}} min (estimate)"
   }
 }

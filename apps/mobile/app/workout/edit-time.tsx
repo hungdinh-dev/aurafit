@@ -13,31 +13,29 @@ import {
 } from '@/features/workout/api';
 import { EmptyCard, ErrorCard, LoadingCard, PreviewNote, PushedHeader } from '@/features/workout/components/common';
 import { ClosedDayNote, DateChips, LoggedLaterCard, OverlapNote, dayLabel } from '@/features/workout/components/PastLogParts';
+import { TimeRangeWheels } from '@/features/workout/components/TimeRangeWheels';
+import { MovedSetsNote, TimeErrorNote, TimeTotals } from '@/features/workout/components/TimeTotals';
 import { formatTime } from '@/features/workout/format';
 import {
   PAST_LOG_DEFAULT_START_MIN,
-  PAST_LOG_MAX_DURATION,
-  PAST_LOG_MIN_DURATION,
-  PAST_LOG_START_STEP,
   becomesLoggedLater,
-  endClock,
+  onSessionDay,
   previousDayFix,
-  sessionWindow,
-  validatePastLog,
+  validateWheels,
+  wheelsOf,
   windowMinutes,
-  type PastLogError,
+  windowOfWheels,
   type SessionWindow,
+  type WheelTimes,
 } from '@/features/workout/pastLog';
+import { useNow } from '@/features/workout/restTimer';
 import { useLanguage } from '@/i18n';
 import { deviceTimeZone } from '@/lib/locale';
 import { useGoBack } from '@/lib/useGoBack';
 import {
   Button,
   Card,
-  GroupedList,
-  ListRow,
   Screen,
-  Stepper,
   SymbolIcon,
   Text,
   haptics,
@@ -46,17 +44,17 @@ import {
   useTheme,
 } from '@/ui';
 
-const DURATION_STEP = 5;
-
 interface Draft {
   date: time.LocalDate;
+  /** The user picked the day; otherwise the times stay on the calendar day they were recorded. */
+  dayPicked: boolean;
   startMin: number;
-  duration: number;
+  endMin: number;
 }
 
 /**
- * Sửa thời gian buổi tập (WRK-26 · EditSessionTime mockup): day, start and duration of a saved,
- * finished session; sets move with it. A session started 00:00–02:59 gets a one-tap "move to the
+ * Sửa thời gian buổi tập (WRK-26 · EditSessionTime mockup): day, start and end of a saved, finished
+ * session; sets outside the new window move to its nearest edge. A session started 00:00–02:59 gets a one-tap "move to the
  * day before"; overlap with another session, the "Ghi bù" label and closed days are shown before
  * saving. `?sessionId=<uuid>`.
  */
@@ -72,8 +70,9 @@ export default function EditSessionTimeScreen() {
   const detail = useWorkoutSessionDetail(sessionId);
   const update = useUpdateSessionTime();
   const [draft, setDraft] = useState<Draft | null>(null);
-  const [error, setError] = useState<PastLogError | 'save' | null>(null);
+  const [saveFailed, setSaveFailed] = useState(false);
   const today = todayLocal();
+  const now = useNow(30_000, true);
 
   if (!canSync) {
     return (
@@ -112,31 +111,36 @@ export default function EditSessionTimeScreen() {
   }
 
   const saved: SessionWindow = { startedAt: m.startedAt, endedAt: m.endedAt ?? m.startedAt };
-  const base: Draft = {
-    date: m.localDate,
-    startMin: time.localMinutesOfDay(m.startedAt, zone),
-    duration: Math.max(PAST_LOG_MIN_DURATION, windowMinutes(saved)),
-  };
+  const recorded = wheelsOf(saved, zone);
+  const base: Draft = { date: m.localDate, dayPicked: false, startMin: recorded.startMin, endMin: recorded.endMin };
   const cur = draft ?? base;
   const set = (patch: Partial<Draft>) => {
-    setError(null);
+    setSaveFailed(false);
     setDraft({ ...cur, ...patch });
   };
-  const slot = sessionWindow(cur.date, cur.startMin, cur.duration, zone);
-  const changed = cur.date !== base.date || cur.startMin !== base.startMin || cur.duration !== base.duration;
-  const end = endClock(cur.startMin, cur.duration);
-  const willBeLater = m.loggedLater || (changed && (cur.date !== base.date || becomesLoggedLater(saved, slot)));
+  const clock = { startMin: cur.startMin, endMin: cur.endMin };
+  const times: WheelTimes = cur.dayPicked
+    ? { date: cur.date, ...clock }
+    : onSessionDay({ date: recorded.date, ...clock }, saved, zone);
+  // It began before midnight after all: it belongs to that day.
+  const day = times.date < cur.date ? times.date : cur.date;
+  const changed =
+    day !== base.date || times.date !== recorded.date || cur.startMin !== base.startMin || cur.endMin !== base.endMin;
+  const slot = changed ? windowOfWheels(times, saved, zone) : saved;
+  const invalid = changed ? validateWheels(times, new Date(now), zone) : null;
+  const willBeLater = m.loggedLater || (changed && (day !== base.date || becomesLoggedLater(saved, slot)));
 
   // One-tap fix for a start between 00:00 and 02:59.
   const fixDay = previousDayFix(m.startedAt, zone);
-  const fixed = fixDay !== null && cur.date === fixDay;
+  const fixed = fixDay !== null && day === fixDay;
   const toggleFix = () => {
     haptics.selection();
     if (fixed) {
-      setError(null);
+      setSaveFailed(false);
       setDraft(null);
     } else if (fixDay) {
-      set({ date: fixDay, startMin: PAST_LOG_DEFAULT_START_MIN });
+      const endMin = (PAST_LOG_DEFAULT_START_MIN + windowMinutes(saved)) % time.MINUTES_PER_DAY;
+      set({ date: fixDay, dayPicked: true, startMin: PAST_LOG_DEFAULT_START_MIN, endMin });
     }
   };
 
@@ -145,26 +149,20 @@ export default function EditSessionTimeScreen() {
   const name = detail.data?.plannedName ?? t('session.quickTitle');
 
   const submit = async () => {
-    const invalid = validatePastLog({ date: cur.date, startMin: cur.startMin, durationMin: cur.duration }, new Date(), zone);
-    if (invalid) {
+    if (validateWheels(times, new Date(), zone)) {
       haptics.error();
-      setError(invalid);
       return;
     }
+    setSaveFailed(false);
     try {
-      await update.mutateAsync({ sessionId: m.id, localDate: cur.date, from: saved, to: slot, loggedLater: willBeLater });
+      await update.mutateAsync({ sessionId: m.id, localDate: day, from: saved, to: slot, loggedLater: willBeLater });
       haptics.success();
       goBack();
     } catch {
       haptics.error();
-      setError('save');
+      setSaveFailed(true);
     }
   };
-
-  const errorText = error === 'save' ? t('pastLog.edit.error') : error ? t(`pastLog.errors.${error}`) : null;
-  const endText = end.nextDay
-    ? t('pastLog.endNextDay', { time: time.formatTimeOfDay(end.min), day: dayLabel(time.addDays(cur.date, 1), language) })
-    : time.formatTimeOfDay(end.min);
 
   return (
     <Screen title={t('pastLog.edit.title')}>
@@ -181,7 +179,7 @@ export default function EditSessionTimeScreen() {
               date: dayLabel(base.date, language),
               from: formatTime(saved.startedAt, language),
               to: formatTime(saved.endedAt, language),
-              minutes: base.duration,
+              minutes: windowMinutes(saved),
             })}
           </Text>
         </View>
@@ -224,44 +222,28 @@ export default function EditSessionTimeScreen() {
         <Text variant="footnote" color="secondary" style={styles.caption} accessibilityRole="header">
           {t('pastLog.edit.date')}
         </Text>
-        <DateChips value={cur.date} today={today} onChange={(date) => set({ date })} />
+        <DateChips value={day} today={today} onChange={(date) => set({ date, dayPicked: date !== base.date })} />
       </View>
 
-      <GroupedList footer={t('pastLog.edit.durationNote')}>
-        <ListRow
-          title={t('pastLog.start')}
-          trailing={
-            <Stepper
-              value={cur.startMin}
-              onChange={(v) => set({ startMin: ((v % time.MINUTES_PER_DAY) + time.MINUTES_PER_DAY) % time.MINUTES_PER_DAY })}
-              step={PAST_LOG_START_STEP}
-              format={(v) => time.formatTimeOfDay(v)}
-              accessibilityLabel={t('pastLog.start')}
-              decrementLabel={t('pastLog.earlier')}
-              incrementLabel={t('pastLog.later')}
-            />
-          }
-        />
-        <ListRow
-          title={t('pastLog.duration')}
-          trailing={
-            <Stepper
-              value={cur.duration}
-              onChange={(v) => set({ duration: v })}
-              min={PAST_LOG_MIN_DURATION}
-              max={PAST_LOG_MAX_DURATION}
-              step={DURATION_STEP}
-              format={(v) => t('pastLog.minutes', { value: v })}
-              accessibilityLabel={t('pastLog.duration')}
-              decrementLabel={t('pastLog.durationLess')}
-              incrementLabel={t('pastLog.durationMore')}
-            />
-          }
-        />
-        <ListRow title={t('pastLog.end')} value={endText} />
-      </GroupedList>
+      <View style={styles.block}>
+        <Card style={styles.times}>
+          <TimeRangeWheels value={times} onChange={({ startMin, endMin }) => set({ startMin, endMin })} />
+          {invalid ? null : (
+            <View style={[styles.totals, { borderTopColor: colors.separator }]}>
+              <TimeTotals oldMin={windowMinutes(saved)} newMin={windowMinutes(slot)} />
+            </View>
+          )}
+        </Card>
+        {invalid ? (
+          <TimeErrorNote error={invalid} now={now} />
+        ) : changed ? (
+          <MovedSetsNote setTimes={sets.map((s) => s.completedAt)} from={saved} to={slot} />
+        ) : null}
+      </View>
 
-      {changed ? <OverlapNote date={cur.date} slot={slot} excludeId={m.id} showNone onStartAt={(startMin) => set({ startMin })} /> : null}
+      {changed && !invalid ? (
+        <OverlapNote date={times.date} slot={slot} excludeId={m.id} showNone onStartAt={(startMin) => set({ startMin })} />
+      ) : null}
 
       {willBeLater ? <LoggedLaterCard /> : null}
       {changed && !m.loggedLater && willBeLater ? (
@@ -269,24 +251,32 @@ export default function EditSessionTimeScreen() {
           {t('pastLog.edit.loggedLaterOn')}
         </Text>
       ) : null}
-      {cur.date !== base.date ? (
+      {day !== base.date ? (
         <Text variant="footnote" color="secondary" style={styles.caption}>
           {t('pastLog.edit.twoDays')}
         </Text>
       ) : null}
-      {changed ? <ClosedDayNote dates={[base.date, cur.date]} /> : null}
+      {changed ? <ClosedDayNote dates={[base.date, day]} /> : null}
 
       <View style={styles.block}>
-        {errorText ? (
-          <Text variant="footnote" color="destructive" accessibilityLiveRegion="polite" style={styles.caption}>
-            {errorText}
-          </Text>
+        {saveFailed ? (
+          <View accessibilityRole="alert" style={[styles.saveError, { backgroundColor: colors.surface }]}>
+            <SymbolIcon name="wifi.slash" size={18} color="destructive" />
+            <Text variant="subheadline" style={styles.flex}>
+              {t('pastLog.edit.error')}
+            </Text>
+            <Pressable accessibilityRole="button" onPress={() => void submit()} disabled={update.isPending} style={styles.retry}>
+              <Text variant="subheadline" weight="600" color="tint">
+                {t('state.retry')}
+              </Text>
+            </Pressable>
+          </View>
         ) : null}
         <Button
           title={t('pastLog.edit.save')}
           symbol="checkmark"
           loading={update.isPending}
-          disabled={!changed}
+          disabled={!changed || !!invalid}
           onPress={() => void submit()}
         />
         <Button title={t('pastLog.edit.cancel')} variant="plain" size="medium" block onPress={goBack} />
@@ -303,6 +293,18 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   iconTile: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   notice: { gap: spacing.md, padding: 14, borderRadius: 18 },
+  times: { gap: spacing.md, paddingBottom: spacing.xs },
+  totals: { borderTopWidth: StyleSheet.hairlineWidth },
+  saveError: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    minHeight: 56,
+    paddingLeft: spacing.lg,
+    paddingRight: spacing.sm,
+    borderRadius: 18,
+  },
+  retry: { minHeight: 44, minWidth: 44, paddingHorizontal: spacing.sm, alignItems: 'center', justifyContent: 'center' },
   fixChip: {
     flexDirection: 'row',
     alignItems: 'center',

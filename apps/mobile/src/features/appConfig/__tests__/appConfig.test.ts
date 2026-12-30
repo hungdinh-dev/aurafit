@@ -150,7 +150,10 @@ describe('parseClientConfig', () => {
     });
     expect(parsed.survey).toBeNull();
     expect(parsed.theme?.version).toBe(1);
-    expect(parseClientConfig(null)).toEqual({ survey: null, theme: null });
+    const training = (body: object) => parseClientConfig({ training: { version: 2, body } }).training;
+    expect(training({ v: 1, remind: true, remindAfterMin: 30, autoEndHours: 3 })?.body).toEqual({ remind: true, remindAfterMin: 30, autoEndHours: 3 });
+    expect(training({ remind: true, remindAfterMin: 120, autoEndHours: 2 })).toBeNull();
+    expect(parseClientConfig(null)).toEqual({ survey: null, theme: null, training: null });
     warn.mockRestore();
   });
 });

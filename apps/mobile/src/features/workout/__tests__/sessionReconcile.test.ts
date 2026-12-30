@@ -1,5 +1,5 @@
 import type { DraftExercise, DraftSet } from '../sessionLogic';
-import { hasUnsentSets, reconcileSession, settleEnded, unsentSets, type ServerSession } from '../sessionReconcile';
+import { hasUnsentSets, lostAnswers, reconcileSession, settleEnded, unsentSets, type ServerSession } from '../sessionReconcile';
 
 const START = '2026-12-28T11:00:00.772464+00:00';
 const at = (min: number) => new Date(Date.parse('2026-12-28T11:00:00.000Z') + min * 60_000).toISOString();
@@ -124,6 +124,20 @@ describe('saving or cancelling a session the server has ended', () => {
       endedAt: at(40),
       by: 'extended',
     });
+  });
+
+  it('takes the times the user corrected in the review', () => {
+    const asked = { status: 'completed', endedAt: at(45), sent: 0, corrected: true } as const;
+    expect(settleEnded(server('completed', at(240), 5, 40, 240), asked)).toEqual({ status: 'completed', endedAt: at(45), by: 'extended' });
+    expect(settleEnded(server('cancelled', START, 5, 40), { ...asked, sent: 2 })).toMatchObject({ endedAt: at(45), by: 'extended' });
+    // Cancelled on another device: nothing new was saved here.
+    expect(settleEnded(server('cancelled', at(60), 5, 40), asked)).toMatchObject({ status: 'cancelled', by: 'server' });
+  });
+
+  it('finds the row of a set whose answer got lost', () => {
+    const saved = { sets: [{ id: 'row1', completedAt: at(5).replace('Z', '000+00:00') }] };
+    expect(lostAnswers(device(set(5, null), set(40, null)), saved)).toEqual([{ key: expect.any(String), completedAt: at(5), logId: 'row1' }]);
+    expect(lostAnswers(device(set(5, 'a')), saved)).toEqual([]);
   });
 
   it('recognises its own earlier try when the answer got lost', () => {

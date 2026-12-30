@@ -1,5 +1,5 @@
 /**
- * Timer pushes (WRK-22 rest, TSK-02 focus) – web build. Same exports as timerPush.ts.
+ * Timer pushes (WRK-22 rest, TSK-02 focus, WRK-46 forgotten workout) – web build. Same exports as timerPush.ts.
  *
  * A web app cannot schedule a local notification, and its JavaScript stops when the phone locks.
  * So when a timer starts on a device with push on, the end time goes to `scheduled_pushes`
@@ -8,7 +8,8 @@
  *
  * While the app stays in front, the in-app sound and haptic already tell the user: the push is
  * taken back a few seconds before it would fire. That timeout only runs when the page is alive and
- * visible – exactly the case where the push is not needed.
+ * visible – exactly the case where the push is not needed. Not so for a forgotten workout: the session
+ * screen stays on by itself, so a page in front does not mean that anybody looks at it.
  *
  * Best effort: nothing here may break a timer. Requests run one after another per kind, so a
  * quick "+15 s" after starting cannot be overtaken by the older request.
@@ -18,7 +19,7 @@ import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 
 import { isPushActive } from './push';
 import { timerLink } from './pushLogic';
-import type { TimerPushKind } from './timerPush';
+import type { TimerPushKind, TimerPushOptions } from './timerPush';
 
 /** The server works on a one-minute tick: a push for a timer this short would come too late to matter. */
 const MIN_LEAD_MS = 10_000;
@@ -42,7 +43,7 @@ function clearTakeBack(kind: TimerPushKind) {
   takeBack.delete(kind);
 }
 
-export function scheduleTimerPush(kind: TimerPushKind, fireAtMs: number): void {
+export function scheduleTimerPush(kind: TimerPushKind, fireAtMs: number, { link: route, params }: TimerPushOptions = {}): void {
   clearTakeBack(kind);
   if (!isSupabaseConfigured || !isPushActive() || typeof window === 'undefined') return;
   const lead = fireAtMs - Date.now();
@@ -51,16 +52,20 @@ export function scheduleTimerPush(kind: TimerPushKind, fireAtMs: number): void {
     cancelTimerPush(kind); // an older, longer timer of this kind must not fire instead
     return;
   }
-  const link = timerLink(window.location.pathname, window.location.search);
+  const link = route ? timerLink(route, '') : timerLink(window.location.pathname, window.location.search);
   enqueue(kind, async () => {
     const { data } = await supabase.auth.getSession();
     const userId = data.session?.user.id;
     if (!userId) return;
     const { error } = await supabase
       .from('scheduled_pushes')
-      .upsert({ user_id: userId, kind, fire_at: new Date(fireAtMs).toISOString(), link }, { onConflict: 'user_id,kind' });
+      .upsert(
+        { user_id: userId, kind, fire_at: new Date(fireAtMs).toISOString(), link, ...(params && { params: { ...params } }) },
+        { onConflict: 'user_id,kind' }
+      );
     if (!error) kv.setString(keyOf(kind), String(fireAtMs));
   });
+  if (kind === 'workout_idle') return;
   takeBack.set(
     kind,
     setTimeout(() => {

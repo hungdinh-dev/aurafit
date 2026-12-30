@@ -1,3 +1,4 @@
+import { workout } from '@aurafit/core';
 import { useQuery } from '@tanstack/react-query';
 
 import { kv } from '@/lib/storage';
@@ -7,21 +8,24 @@ import { assertSupabase, isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { paintCachedAccent, setPublishedAccent } from './accentLayers';
 import { resolveSurvey, surveyConfigSchema, type ResolvedQuestion, type SurveyConfig } from './survey';
 import { isDefaultTheme, themeConfigSchema, type ThemeConfig } from './theme';
+import { trainingConfigSchema, type TrainingRules } from './training';
 
 /**
- * Live survey + theme for every client, signed in or not (`get_client_config()`, see
- * supabase/migrations/20261211020000_admin_config_survey.sql). A body that fails to parse is
+ * Live survey, theme and training rules for every client, signed in or not (`get_client_config()`, see
+ * supabase/migrations/20261230090000_training_rules.sql). A body that fails to parse is
  * ignored (built-in defaults), so a bad publish can never lock users out of the survey.
  */
 export type ClientConfig = {
   survey: { version: number; body: SurveyConfig } | null;
   theme: { version: number; body: ThemeConfig } | null;
+  training: { version: number; body: TrainingRules } | null;
 };
 
 export const clientConfigQueryKey = ['appConfig', 'client'] as const;
 
-const EMPTY: ClientConfig = { survey: null, theme: null };
+const EMPTY: ClientConfig = { survey: null, theme: null, training: null };
 const THEME_CACHE_KEY = 'aurafit.theme.v1';
+const TRAINING_CACHE_KEY = 'aurafit.training.v1';
 
 function parseEntry<T>(raw: unknown, schema: { safeParse: (v: unknown) => { success: true; data: T } | { success: false } }) {
   if (!raw || typeof raw !== 'object') return null;
@@ -37,10 +41,11 @@ function parseEntry<T>(raw: unknown, schema: { safeParse: (v: unknown) => { succ
 
 export function parseClientConfig(raw: unknown): ClientConfig {
   if (!raw || typeof raw !== 'object') return EMPTY;
-  const r = raw as { survey?: unknown; theme?: unknown };
+  const r = raw as { survey?: unknown; theme?: unknown; training?: unknown };
   return {
     survey: parseEntry<SurveyConfig>(r.survey, surveyConfigSchema),
     theme: parseEntry<ThemeConfig>(r.theme, themeConfigSchema),
+    training: parseEntry<TrainingRules>(r.training, trainingConfigSchema),
   };
 }
 
@@ -51,6 +56,7 @@ export async function fetchClientConfig(): Promise<ClientConfig> {
   if (error) throw error;
   const config = parseClientConfig(data);
   cacheTheme(config.theme?.body ?? null);
+  cacheTraining(config.training?.body ?? null);
   return config;
 }
 
@@ -89,6 +95,24 @@ function cachedTheme(): ThemeConfig | null {
     return parsed.success ? parsed.data : null;
   } catch {
     return null;
+  }
+}
+
+// --- Training rules: the last ones loaded also count offline --------------------------------
+
+function cacheTraining(rules: TrainingRules | null) {
+  if (rules) kv.setString(TRAINING_CACHE_KEY, JSON.stringify(rules));
+  else kv.remove(TRAINING_CACHE_KEY);
+}
+
+/** The rules in force on this device (ADM-22): the last published ones it loaded, else the built-in ones. */
+export function currentTrainingRules(): TrainingRules {
+  const raw = kv.getString(TRAINING_CACHE_KEY);
+  if (!raw) return workout.DEFAULT_TRAINING_RULES;
+  try {
+    return workout.parseTrainingRules(JSON.parse(raw)) ?? workout.DEFAULT_TRAINING_RULES;
+  } catch {
+    return workout.DEFAULT_TRAINING_RULES;
   }
 }
 

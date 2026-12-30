@@ -12,7 +12,7 @@ export type { SnapScrollerProps };
 
 export function SnapScroller(props: SnapScrollerProps) {
   const { horizontal = false, count, itemSize, viewport, cross, renderItem, style, testID } = props;
-  const { scrollRef, onScroll, onUserStart } = useSnapScroll({ ...props, animateJumps: false });
+  const { scrollRef, onScroll, onUserStart, onHold } = useSnapScroll({ ...props, animateJumps: false });
   const pad = centerPadding(viewport, itemSize);
   const itemStyle = horizontal ? { width: itemSize, height: cross } : { height: itemSize, width: cross };
   return (
@@ -29,7 +29,12 @@ export function SnapScroller(props: SnapScrollerProps) {
       showsHorizontalScrollIndicator={false}
       showsVerticalScrollIndicator={false}
       onScroll={onScroll}
-      onTouchStart={onUserStart}
+      onTouchStart={() => {
+        onUserStart();
+        onHold(true);
+      }}
+      onTouchEnd={() => onHold(false)}
+      onTouchCancel={() => onHold(false)}
       // react-native-web forwards onWheel to the scrolling element (not in the RN types).
       {...({ onWheel: onUserStart } as object)}>
       <View style={horizontal ? { width: pad } : { height: pad }} />

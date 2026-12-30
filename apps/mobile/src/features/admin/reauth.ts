@@ -27,6 +27,14 @@ export const surveyReturnSchema = z.object({
   note: z.string().max(200),
 });
 
+export const trainingReturnSchema = z.object({
+  purpose,
+  /** Unsaved rules; null = nothing changed. They may still be unpublishable, so no limits here. */
+  edits: z.object({ remind: z.boolean(), remindAfterMin: z.number(), autoEndHours: z.number() }).nullable(),
+  note: z.string().max(200),
+});
+
+export type TrainingReturn = z.infer<typeof trainingReturnSchema>;
 export type ThemeReturn = z.infer<typeof themeReturnSchema>;
 export type SurveyReturn = z.infer<typeof surveyReturnSchema>;
 

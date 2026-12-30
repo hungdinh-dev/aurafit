@@ -107,6 +107,8 @@ export type ListRowProps = {
   subtitle?: string;
   /** Most lines the subtitle may take (default 2). */
   subtitleLines?: number;
+  /** Longest title before it is cut (default 2 lines). */
+  titleLines?: number;
   /** Right-aligned secondary value, e.g. "1,2 / 2,6 L". */
   value?: string;
   /** `tint` = the value is something to do now (bold accent text). Default `secondary`. */
@@ -148,6 +150,7 @@ export function ListRow({
   title,
   subtitle,
   subtitleLines = 2,
+  titleLines = 2,
   value,
   valueTone = 'secondary',
   icon,
@@ -178,7 +181,7 @@ export function ListRow({
         />
       ) : null}
       <View style={styles.texts}>
-        <Text variant="body" color={destructive ? 'destructive' : 'label'} numberOfLines={2}>
+        <Text variant="body" color={destructive ? 'destructive' : 'label'} numberOfLines={titleLines}>
           {title}
         </Text>
         {subtitle ? (

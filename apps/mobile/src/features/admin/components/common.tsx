@@ -221,11 +221,14 @@ export function LiveStatus({
   live,
   draft,
   unsavedCount,
+  unsavedLabel,
   extra,
 }: {
   live: { version: number; publishedAt: string } | null;
   draft?: { baseVersion: number; updatedAt: string; updatedByMe: boolean } | null;
   unsavedCount?: number;
+  /** Words of the unsaved pill, when "not saved" is not the right one. */
+  unsavedLabel?: string;
   extra?: string;
 }) {
   const { t } = useTranslation('admin');
@@ -241,7 +244,7 @@ export function LiveStatus({
           label={live ? t('status.live', { version: live.version, date: fmt.date(live.publishedAt) }) : t('status.noLive')}
         />
         {draft ? <Pill tone="warning" label={t('status.draft', { version: nextVersion })} /> : null}
-        {unsavedCount ? <Pill tone="neutral" label={t('status.unsaved', { count: unsavedCount })} /> : null}
+        {unsavedCount ? <Pill tone="neutral" label={unsavedLabel ?? t('status.unsaved', { count: unsavedCount })} /> : null}
       </View>
       {draft ? (
         <Text variant="footnote" color="secondary" style={styles.caption}>

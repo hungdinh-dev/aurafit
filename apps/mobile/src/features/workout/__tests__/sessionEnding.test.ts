@@ -1,5 +1,6 @@
 /** Ending a session against an in-memory server (WRK-26): which rows change when it was over there already. */
 import { useCloseStaleSession, useFinishWorkoutSession } from '../api';
+import type { ReviewWindows } from '../pastLog';
 import type { DraftSet } from '../sessionLogic';
 import type { SessionEnd } from '../sessionReconcile';
 import { useWorkoutStore, type ActiveSession } from '../store';
@@ -115,6 +116,16 @@ const pointer = () => mockDb.programs![0]!.next_rotation_index;
 const mutationFn = <I, O>(hook: () => unknown) => (hook() as { mutationFn: (input: I) => Promise<O> }).mutationFn;
 const finish = (status: Status = 'completed') =>
   mutationFn<{ status: Status; endedAt: string }, SessionEnd>(useFinishWorkoutSession)({ status, endedAt: NOW });
+/** Saved from the review: it ran from START to NOW, the user keeps minute `from` to `to`. */
+const finishAs = (to: number, from?: number) => {
+  const window = { startedAt: from === undefined ? START : at(from), endedAt: at(to) };
+  return mutationFn<{ status: Status; endedAt: string; review: ReviewWindows }, SessionEnd>(useFinishWorkoutSession)({
+    status: 'completed',
+    endedAt: window.endedAt,
+    review: { base: { startedAt: START, endedAt: NOW }, window },
+  });
+};
+const setTimes = () => mockDb.set_logs!.map((s) => s.completed_at);
 const closeStale = (status: Status = 'completed') =>
   mutationFn<{ sessionId: string; status: Status }, void>(useCloseStaleSession)({ sessionId: ID, status });
 
@@ -166,6 +177,39 @@ describe('saving the running session', () => {
     await expect(finish()).resolves.toMatchObject({ status: 'completed', by: 'device' });
   });
 
+  it('saves the end the user confirmed, the silence as it was, and moves only the late sets', async () => {
+    given({ sets: [set(5, 'a'), set(74, 'b'), set(591, 'c'), set(592, null)], saved: [5, 74, 591], server: { status: 'in_progress', ended_at: null } });
+    await expect(finishAs(110)).resolves.toEqual({ status: 'completed', endedAt: at(110), by: 'device' });
+    expect(session()).toMatchObject({ status: 'completed', started_at: START, ended_at: at(110), idle_gap_min: 517 });
+    expect(session()).not.toHaveProperty('logged_later');
+    expect(setTimes()).toEqual([at(5), at(74), new Date(Date.parse(at(110)) - 1).toISOString(), at(110)]);
+    expect(pointer()).toBe(1);
+  });
+
+  it('saves a corrected start too', async () => {
+    given({ sets: [set(5, 'a'), set(40, 'b')], saved: [5, 40], server: { status: 'in_progress', ended_at: null } });
+    await finishAs(60, 30);
+    expect(session()).toMatchObject({ started_at: at(30), ended_at: at(60), logged_later: true });
+    expect(setTimes()).toEqual([at(30), at(40)]);
+  });
+
+  it('does not save a set twice when its answer got lost and its time was corrected', async () => {
+    given({ sets: [set(5, 'a'), set(591, null)], saved: [5, 591], server: { status: 'in_progress', ended_at: null } });
+    await finishAs(20);
+    // Second try after a failure: the row now has another time than the device.
+    mockDb.workout_sessions![0]!.status = 'in_progress';
+    await finishAs(20);
+    expect(setTimes()).toEqual([at(5), at(20)]);
+  });
+
+  it('keeps the corrected times when the server had ended the session in the meantime', async () => {
+    given({ sets: [set(5, 'a'), set(591, 'b')], saved: [5, 591], server: { status: 'completed', ended_at: at(591) }, pointer: 1 });
+    await expect(finishAs(20)).resolves.toMatchObject({ endedAt: at(20), by: 'extended' });
+    expect(session()).toMatchObject({ status: 'completed', ended_at: at(20) });
+    expect(setTimes()).toEqual([at(5), at(20)]);
+    expect(pointer()).toBe(1);
+  });
+
   it('finishes the second try when the answer of the first one got lost', async () => {
     given({ sets: [set(5, 'a')], saved: [5], server: { status: 'completed', ended_at: NOW } });
     await expect(finish()).resolves.toEqual({ status: 'completed', endedAt: NOW, by: 'device' });
@@ -177,7 +221,7 @@ describe('closing a forgotten session by hand', () => {
   it('ends it at its last set, keeps it in the finished list and moves the rotation on', async () => {
     given({ sets: [set(5, 'a'), set(40, null)], saved: [5], server: { status: 'in_progress', ended_at: null } });
     await closeStale();
-    expect(session()).toMatchObject({ status: 'completed', ended_at: at(40) });
+    expect(session()).toMatchObject({ status: 'completed', ended_at: at(40), idle_gap_min: expect.any(Number) });
     expect(pointer()).toBe(1);
     expect(useWorkoutStore.getState()).toMatchObject({ active: null, finished: [{ id: ID, endedAt: at(40) }] });
   });

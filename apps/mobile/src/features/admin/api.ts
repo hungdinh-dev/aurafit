@@ -9,25 +9,28 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { clientConfigQueryKey } from '@/features/appConfig/api';
 import { surveyConfigSchema, type SurveyConfig } from '@/features/appConfig/survey';
 import { themeConfigSchema, type ThemeConfig } from '@/features/appConfig/theme';
+import { trainingConfigSchema, type TrainingRules } from '@/features/appConfig/training';
 import { useAuth } from '@/lib/auth';
 import { assertSupabase, isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { z } from '@/lib/zod';
 
 import { adminErrorKind } from './errors';
 import { parseAdminRole, type AdminRole } from './roles';
+import { parseTrainingGaps } from './trainingEditor';
 
 export { adminErrorKey, adminErrorKind, isNotAdmin, isReauthRequired, type AdminErrorKind } from './errors';
 export { canEditConfig, canPublishConfig, type AdminRole } from './roles';
 
-export type ConfigKey = 'survey' | 'theme';
-type ConfigBody = { survey: SurveyConfig; theme: ThemeConfig };
+export type ConfigKey = 'survey' | 'theme' | 'training';
+type ConfigBody = { survey: SurveyConfig; theme: ThemeConfig; training: TrainingRules };
 
-const SCHEMAS = { survey: surveyConfigSchema, theme: themeConfigSchema } as const;
+const SCHEMAS = { survey: surveyConfigSchema, theme: themeConfigSchema, training: trainingConfigSchema } as const;
 
 export const adminKeys = {
   all: ['admin'] as const,
   role: (userId: string) => ['admin', 'role', userId] as const,
   config: (key: ConfigKey, userId: string) => ['admin', 'config', key, userId] as const,
+  trainingGaps: (userId: string) => ['admin', 'trainingGaps', userId] as const,
 };
 
 /** Don't retry what retrying cannot fix (no role, missing RPC, bad body). */
@@ -172,7 +175,23 @@ export function useDiscardDraft(key: ConfigKey) {
   });
 }
 
-/** After a publish / roll back: admin screens and the live client config (survey + theme). */
+/** How many recent sessions each threshold would have asked (ADM-22, counts only). */
+export function useTrainingGaps(enabled = true) {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: adminKeys.trainingGaps(user?.id ?? 'anonymous'),
+    enabled: enabled && !!user && isSupabaseConfigured,
+    retry: retryTransient,
+    queryFn: async () => {
+      assertSupabase();
+      const { data, error } = await supabase.rpc('admin_training_gaps');
+      if (error) throw error;
+      return parseTrainingGaps(data);
+    },
+  });
+}
+
+/** After a publish / roll back: admin screens and the live client config. */
 function invalidatePublished(qc: ReturnType<typeof useQueryClient>) {
   return Promise.all([
     qc.invalidateQueries({ queryKey: adminKeys.all }),

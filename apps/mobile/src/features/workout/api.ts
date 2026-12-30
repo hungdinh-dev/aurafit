@@ -4,7 +4,7 @@
  * cached slug ↔ id map translates both ways. Score / XP / PR / recovery tables are read-only here.
  */
 import { time, workout, type coach } from '@aurafit/core';
-import type { Json, Tables, TablesInsert } from '@aurafit/db';
+import type { Json, Tables, TablesInsert, TablesUpdate } from '@aurafit/db';
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 
 import { useAuth } from '@/lib/auth';
@@ -14,21 +14,27 @@ import { z } from '@/lib/zod';
 
 import {
   PAST_LOG_MAX_DAYS,
-  remapSetTime,
+  becomesLoggedLater,
+  countOutside,
+  isCorrected,
+  moveSetTimes,
   spreadSetTimes,
   type OtherSession,
+  type ReviewWindows,
   type SessionWindow,
 } from './pastLog';
 import { leaveSession } from './leaveSession';
 import { ENDING_SESSION, fetchServerSession } from './serverSession';
 import { attachLogId } from './sessionLogic';
-import { hasUnsentSets, lastSetEnd, settleEnded, unsentSets, type SessionEnd } from './sessionReconcile';
+import { hasUnsentSets, lastSetEnd, lostAnswers, settleEnded, unsentSets, type SessionEnd } from './sessionReconcile';
 import { swapInFinished } from './sessionSwap';
 import { useWorkoutStore, type ActiveSession } from './store';
 import {
   bestsFromHistory,
   mergeBests,
+  moveFinished,
   previousComparable,
+  tickedSetTimes,
   totalsOf,
   type ComparableRef,
   type SessionTotals,
@@ -905,6 +911,10 @@ async function sendUnsentSets(qc: QueryClient, userId: string, session: ActiveSe
   const count = { sent: 0, refused: 0 };
   const server = hasUnsentSets(session) ? await fetchServerSession(session.id) : null;
   if (!server) return count;
+  // Known by its row from now on: a corrected time must not make it look like a new set.
+  for (const { key, completedAt, logId } of lostAnswers(session, server)) {
+    useWorkoutStore.getState().setExercises((list) => attachLogId(list, key, completedAt, logId) ?? list);
+  }
   for (const { key, slug, setNo, set } of unsentSets(session, server)) {
     const { loadKg, reps, rir, addedLoadKg, side, bands } = set;
     const completedAt = set.completedAt ?? new Date().toISOString();
@@ -927,9 +937,17 @@ async function sendUnsentSets(qc: QueryClient, userId: string, session: ActiveSe
 async function endServerSession(
   qc: QueryClient,
   userId: string,
-  input: { sessionId: string; status: SessionEnd['status']; endedAt: string | null; device: ActiveSession | null }
+  input: {
+    sessionId: string;
+    status: SessionEnd['status'];
+    endedAt: string | null;
+    device: ActiveSession | null;
+    /** Saved from the review (WRK-46): the times as they ran and as the user keeps them. */
+    review?: ReviewWindows;
+  }
 ): Promise<SessionEnd | null> {
-  const { sessionId, status, device } = input;
+  const { sessionId, status, device, review } = input;
+  let extra: ReviewRow = device && review ? reviewRow(device, review) : {};
   const { sent, refused } =
     status === 'completed' && device ? await sendUnsentSets(qc, userId, device) : { sent: 0, refused: 0 };
   let endedAt = input.endedAt;
@@ -937,10 +955,15 @@ async function endServerSession(
     const open = await fetchServerSession(sessionId);
     if (!open) return null;
     endedAt = lastSetEnd(open);
+    extra = { idle_gap_min: gapMinutes((Date.now() - Date.parse(endedAt)) / 60_000) };
+  }
+  // Before the row: once that is ended, this device may let go of the session and nothing would move them.
+  if (device && review && countOutside(tickedSetTimes(device), review.window) > 0) {
+    await moveServerSets(sessionId, review.base, review.window);
   }
   const { data, error } = await supabase
     .from('workout_sessions')
-    .update({ status, ended_at: endedAt })
+    .update({ status, ended_at: endedAt, ...extra })
     .eq('id', sessionId)
     .eq('status', 'in_progress')
     .select('id');
@@ -950,18 +973,56 @@ async function endServerSession(
   const server = await fetchServerSession(sessionId);
   if (!server) return null;
   if (server.status === 'in_progress') throw new Error('session_still_open');
-  const end = settleEnded(server, { status, endedAt, sent });
+  const end = settleEnded(server, { status, endedAt, sent, corrected: !!review && isCorrected(review) });
   // Letting go of it now would drop sets that exist only here.
   if (status === 'completed' && end.status === 'cancelled' && refused > 0) throw new Error('sets_not_saved');
   if (end.by === 'extended') {
     const { error: wErr } = await supabase
       .from('workout_sessions')
-      .update({ status: end.status, ended_at: end.endedAt })
+      .update({ status: end.status, ended_at: end.endedAt, ...extra })
       .eq('id', sessionId)
       .eq('status', server.status);
     if (wErr) throw wErr;
   }
   return end;
+}
+
+type ReviewRow = Pick<TablesUpdate<'workout_sessions'>, 'local_date' | 'started_at' | 'logged_later' | 'idle_gap_min'>;
+
+/** `workout_sessions.idle_gap_min` holds whole minutes of one day at most. */
+const gapMinutes = (min: number) => Math.min(time.MINUTES_PER_DAY, Math.max(0, Math.floor(min)));
+
+/** The review's part of the row: the longest silence as it was, and the start when it was corrected. */
+function reviewRow(device: ActiveSession, { base, window }: ReviewWindows): ReviewRow {
+  const gap = workout.longestSetGapMin(tickedSetTimes(device), base.endedAt);
+  const row: ReviewRow = { idle_gap_min: gap === null ? null : gapMinutes(gap) };
+  if (window.startedAt === base.startedAt) return row;
+  const day = todayLocal(new Date(window.startedAt));
+  return {
+    ...row,
+    started_at: window.startedAt,
+    // It began before midnight after all. A later start stays on the day the session belongs to.
+    ...(day < todayLocal(new Date(base.startedAt)) && { local_date: day }),
+    ...(becomesLoggedLater(base, window) && { logged_later: true }),
+  };
+}
+
+/** Saved sets of a session follow its corrected window; those inside it are left alone. */
+async function moveServerSets(sessionId: string, from: SessionWindow, to: SessionWindow): Promise<void> {
+  const { data: sets, error } = await supabase.from('set_logs').select('id, completed_at').eq('session_id', sessionId);
+  if (error) throw error;
+  const moved = moveSetTimes(
+    sets.map((s) => s.completed_at),
+    from,
+    to
+  );
+  const results = await Promise.all(
+    sets.flatMap(({ id, completed_at }, i) =>
+      Date.parse(completed_at) === Date.parse(moved[i]!) ? [] : [supabase.from('set_logs').update({ completed_at: moved[i]! }).eq('id', id)]
+    )
+  );
+  const failed = results.find((r) => r.error);
+  if (failed?.error) throw failed.error;
 }
 
 /** A → B → C moves on after session `index`. `onlyIfDue`: not when the program is past that session already. */
@@ -980,16 +1041,21 @@ export function useFinishWorkoutSession() {
   const { user } = useAuth();
   return useMutation({
     mutationKey: ENDING_SESSION,
-    mutationFn: async (input: { status: SessionEnd['status']; endedAt: string }): Promise<SessionEnd> => {
+    mutationFn: async (input: { status: SessionEnd['status']; endedAt: string; review?: ReviewWindows }): Promise<SessionEnd> => {
       if (!user) throw new Error('not_signed_in');
       assertSupabase();
       await Promise.allSettled([...setUploads]);
       const session = useWorkoutStore.getState().active;
       if (!session) throw new Error('no_running_session');
-      const end = (await endServerSession(qc, user.id, { ...input, sessionId: session.id, device: session })) ?? {
-        ...input,
-        by: 'device' as const,
-      };
+      const { status, endedAt, review } = input;
+      const ended = await endServerSession(qc, user.id, {
+        status,
+        endedAt,
+        sessionId: session.id,
+        device: session,
+        review,
+      });
+      const end = ended ?? { status, endedAt, by: 'device' as const };
       const { programId, rotationIndex, rotationCount } = session;
       if (end.status === 'completed' && end.by !== 'server' && programId && rotationIndex !== null && rotationCount) {
         await advanceProgram({ id: programId, index: rotationIndex, count: rotationCount, onlyIfDue: end.by === 'extended' });
@@ -1186,7 +1252,7 @@ export function useReplaceSessionExercise() {
 
 /**
  * "Sửa thời gian" of a finished session: new date, start and end, and every set moved with it
- * (`remapSetTime`) so stats keep the sets inside the session. Rejects (`invalid_time`) a day older
+ * (`moveSetTimes`) so stats keep the sets inside the session. Rejects (`invalid_time`) a day older
  * than 30 days or a session ending in the future. A copy of the session kept on this device for
  * its summary is moved too.
  */
@@ -1204,11 +1270,6 @@ export function useUpdateSessionTime() {
       ) {
         throw new Error('invalid_time');
       }
-      const { data: sets, error: rErr } = await supabase
-        .from('set_logs')
-        .select('id, completed_at')
-        .eq('session_id', input.sessionId);
-      if (rErr) throw rErr;
       const { error } = await supabase
         .from('workout_sessions')
         .update({
@@ -1219,33 +1280,12 @@ export function useUpdateSessionTime() {
         })
         .eq('id', input.sessionId);
       if (error) throw error;
-      const results = await Promise.all(
-        sets.map((s) =>
-          supabase
-            .from('set_logs')
-            .update({ completed_at: remapSetTime(s.completed_at, input.from, input.to) })
-            .eq('id', s.id)
-        )
-      );
-      const failed = results.find((r) => r.error);
-      if (failed?.error) throw failed.error;
+      await moveServerSets(input.sessionId, input.from, input.to);
     },
     onSuccess: (_void, input) => {
       // The summary prefers the device copy of a finished session: move it as well.
       useWorkoutStore.setState((s) => ({
-        finished: s.finished.map((f) =>
-          f.id !== input.sessionId
-            ? f
-            : {
-                ...f,
-                startedAt: input.to.startedAt,
-                endedAt: input.to.endedAt,
-                exercises: f.exercises.map((e) => ({
-                  ...e,
-                  sets: e.sets.map((set) => ({ ...set, completedAt: remapSetTime(set.completedAt, input.from, input.to) })),
-                })),
-              }
-        ),
+        finished: s.finished.map((f) => (f.id === input.sessionId ? moveFinished(f, input.from, input.to) : f)),
       }));
       return qc.invalidateQueries({ queryKey: workoutKeys.all });
     },

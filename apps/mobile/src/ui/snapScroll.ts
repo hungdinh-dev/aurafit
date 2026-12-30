@@ -7,13 +7,15 @@
  * - a value changed from outside (± button, tap on an item, typed value) scrolls there, animated,
  *   without reporting the values it passes;
  * - when the scroll settles, the position is snapped onto the item and, if the parent refused the
- *   value (clamped), scrolled back to the value it kept.
+ *   value (clamped), scrolled back to the value it kept;
+ * - items that repeat (`period`, a wheel that goes round) rest in the middle lap, so there is always
+ *   room to go on in both directions. The jump there shows the same items and is not seen.
  */
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { NativeScrollEvent, NativeSyntheticEvent, ScrollViewInstance, StyleProp, ViewStyle } from 'react-native';
 
 import { haptics } from './haptics';
-import { indexToOffset, offsetToIndex } from './pickerMath';
+import { indexToOffset, middleLap, offsetToIndex } from './pickerMath';
 
 export type SnapScrollerProps = {
   horizontal?: boolean;
@@ -27,6 +29,8 @@ export type SnapScrollerProps = {
   cross: number;
   /** Selected item (controlled). */
   index: number;
+  /** The items repeat after this many; `count` is a whole number of laps. */
+  period?: number;
   /** Called for every detent the user scrolls over, and once more when the scroll settles. */
   onIndexChange: (index: number) => void;
   renderItem: (index: number) => ReactNode;
@@ -43,9 +47,10 @@ export function useSnapScroll({
   itemSize,
   viewport,
   index,
+  period,
   onIndexChange,
   animateJumps = true,
-}: Pick<SnapScrollerProps, 'horizontal' | 'count' | 'itemSize' | 'viewport' | 'index' | 'onIndexChange'> & {
+}: Pick<SnapScrollerProps, 'horizontal' | 'count' | 'itemSize' | 'viewport' | 'index' | 'period' | 'onIndexChange'> & {
   /**
    * Animate scrolls the picker makes itself (± button, tap, typed value). Off on web: a smooth
    * scrollTo inside a CSS scroll-snap container is re-snapped by the browser mid-way, which made a
@@ -62,6 +67,8 @@ export function useSnapScroll({
   /** Index a programmatic scroll is heading to; its scroll events are not reported. */
   const target = useRef<number | null>(null);
   const positioned = useRef(false);
+  /** A finger rests on it: no jump to the middle lap under it. */
+  const held = useRef(false);
   const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const fixTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const ready = viewport > 0 && itemSize > 0 && count > 0;
@@ -101,7 +108,9 @@ export function useSnapScroll({
     if (settleTimer.current) clearTimeout(settleTimer.current);
     settleTimer.current = null;
     target.current = null;
-    const i = posIndex.current;
+    const at = posIndex.current;
+    const i = period && !held.current ? middleLap(at, period, count / period) : at;
+    if (i !== at) scrollToIndex(i, false);
     if (i !== indexRef.current) onIndexChange(i);
     // Rest exactly on the item (web without snap support, a drag released between two items).
     if (Math.abs(lastOffset.current - indexToOffset(i, itemSize)) > 2) scrollToIndex(i, animateJumps);
@@ -133,5 +142,9 @@ export function useSnapScroll({
     target.current = null;
   };
 
-  return { scrollRef, onScroll, onUserStart, settle, ready };
+  const onHold = (down: boolean) => {
+    held.current = down;
+  };
+
+  return { scrollRef, onScroll, onUserStart, onHold, settle, ready };
 }

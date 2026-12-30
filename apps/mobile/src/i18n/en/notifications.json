@@ -286,12 +286,17 @@
         "label": "Rest between sets is over",
         "sub": "When the phone is locked or the app is closed"
       },
+      "workout": {
+        "label": "Forgot to end a workout",
+        "sub": "One reminder after {{minutes}} minutes without a new set",
+        "off": "Switched off for everyone"
+      },
       "focus": {
         "label": "Focus session is over",
         "sub": "When the phone is locked or the app is closed"
       }
     },
-    "timersNote": "Only sent to devices with push on. While the app is open, it tells you with sound and a haptic.",
+    "timersNote": "Only sent to devices with push on. While the app is open, it tells you with sound and a haptic. The forgotten-workout reminder is not sent during quiet hours.",
     "channelNote": "\"Push\" shows on the lock screen of devices with push on, without health numbers; a note shows the words you wrote. \"Inbox\" stays in the app. News that arrives during quiet hours is bundled and sent when they end, but notes still come on time.",
     "saveError": "Couldn't save. Please try again later."
   },
