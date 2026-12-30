@@ -813,6 +813,84 @@ for (const f of readdirSync(join(supabaseDir, 'migrations')).filter((x) => x.sta
   await expectOk(`re-run ${f}`, () => db.exec(readFileSync(join(supabaseDir, 'migrations', f), 'utf8')));
 }
 
+// ----------------------------------------------------------------- forgot to end the workout (20261230090000)
+{
+  // Again, after the older migrations above restated the older lists: it must be safe to re-run.
+  await expectOk('re-run 20261230090000_training_rules.sql', () => db.exec(readFileSync(join(supabaseDir, 'migrations', '20261230090000_training_rules.sql'), 'utf8')));
+  await db.exec(`delete from public.scheduled_pushes; delete from public.workout_sessions; delete from public.notification_preferences where user_id = '${A}'`);
+
+  await expectOk('a training config can be published', () => db.exec(`insert into public.app_config_versions (key, version, body) values ('training', 1, '{"remind":true,"remindAfterMin":45,"autoEndHours":3}')`));
+  await as(null, async () => {
+    const c = (await one(`select public.get_client_config() as c`)).c;
+    is(c.training?.version === 1 && c.training.body.remindAfterMin === 45 && 'survey' in c && 'theme' in c, 'get_client_config returns the training rules', c);
+  });
+  await expectErr('an unknown config key is refused', () => db.exec(`insert into public.app_config_versions (key, version, body) values ('spam', 1, '{}')`), /app_config_versions_key_check/);
+  await expectErr('an unknown draft key is refused', () => db.exec(`insert into public.app_config_drafts (key, body) values ('spam', '{}')`), /app_config_drafts_key_check/);
+
+  const idle = `insert into public.scheduled_pushes (user_id, kind, fire_at, params) values ('${A}', 'workout_idle', now() + interval '45 minutes', '{"title":"Pull","minutes":45}') on conflict (user_id, kind) do update set fire_at = excluded.fire_at`;
+  const waiting = () => count(`select count(*) from public.scheduled_pushes where kind = 'workout_idle'`);
+  await as(A, () => expectOk('A schedules the workout reminder', () => db.exec(idle)));
+  await as(A, () => expectErr('params must be an object', () => db.exec(`update public.scheduled_pushes set params = '[]'`), /scheduled_pushes_params_check/));
+  await as(A, () => expectErr('params stay small', () => db.exec(`update public.scheduled_pushes set params = jsonb_build_object('title', repeat('x', 600))`), /scheduled_pushes_params_check/));
+  await as(A, () => expectOk('A switches the workout reminder off', () => db.exec(`insert into public.notification_preferences (user_id, push_muted_topics) values ('${A}', '{finish_workout}')`)));
+  is((await waiting()) === 0, 'switching it off removes the waiting reminder', await waiting());
+  await as(A, () => expectOk('A schedules it while it is off (no error)', () => db.exec(idle)));
+  is((await waiting()) === 0, 'a switched-off workout reminder is dropped', await waiting());
+  await as(A, () => expectOk('A switches it back on', () => db.exec(`update public.notification_preferences set push_muted_topics = '{}'`)));
+
+  // An ended session takes its reminder with it.
+  const open = (await one(`insert into public.workout_sessions (user_id, local_date) values ('${A}', current_date) returning id`)).id;
+  await as(A, async () => {
+    await db.exec(idle);
+    await db.exec(`insert into public.scheduled_pushes (kind, fire_at) values ('rest_done', now() + interval '2 minutes')`);
+    await db.exec(`update public.workout_sessions set feeling = 4 where id = '${open}'`);
+  });
+  is((await waiting()) === 1, 'another change of the open session keeps the reminder', await waiting());
+  await as(A, () => expectOk('A ends the session', () => db.exec(`update public.workout_sessions set status = 'completed', ended_at = now(), idle_gap_min = 0 where id = '${open}'`)));
+  is((await waiting()) === 0, 'ending the session removes the workout reminder', await waiting());
+  is((await count(`select count(*) from public.scheduled_pushes where kind = 'rest_done'`)) === 1, 'other timers stay', null);
+  await as(A, () => expectErr('idle_gap_min is at most a day', () => db.exec(`update public.workout_sessions set idle_gap_min = 1441 where id = '${open}'`), /workout_sessions_idle_gap_min_check/));
+
+  // admin_training_gaps: minutes after the start of each made-up session.
+  await db.exec(`delete from public.scheduled_pushes; delete from public.workout_sessions; insert into public.admin_users (user_id, role) values ('${A}', 'owner') on conflict (user_id) do update set role = 'owner'`);
+  const exercise = (await one('select id from public.exercises limit 1')).id;
+  const add = async (user, sets, { end = null, gap = null, status = 'completed', later = false, daysAgo = 1 } = {}) => {
+    const w = await one(`insert into public.workout_sessions (user_id, local_date, started_at, ended_at, status, logged_later, idle_gap_min)
+      select $1::uuid, t::date, t, t + make_interval(mins => $3::int), $4, $5::boolean, $6::int from (select now() - make_interval(days => $2::int) as t) x returning id, started_at`,
+      [user, daysAgo, end, status, later, gap]);
+    for (const [i, min] of sets.entries()) {
+      await db.query(`insert into public.set_logs (user_id, session_id, exercise_id, set_no, completed_at)
+        select $1::uuid, $2::uuid, $3::uuid, $4::int, started_at + make_interval(mins => $5::int) from public.workout_sessions where id = $2::uuid`,
+        [user, w.id, exercise, i + 1, min]);
+    }
+  };
+  await add(A, [0, 3], { end: 5 });                       // 3
+  await add(A, [0, 40], { end: 40 });                     // 40, between two sets
+  await add(B, [0], { end: 100 });                        // 100, up to the end
+  await add(B, [0, 2], { end: 4, gap: 200 });             // 200, as recorded
+  await add(A, [0, 20]);                                  // 20, no end
+  await add(A, [0, 50], { end: 25 });                     // 50, an end before the last set splits nothing
+  await add(A, [0], { end: 90, later: true });            // logged later: out
+  await add(A, [], { end: 90 });                          // no set: out
+  await add(A, [0], { end: 90, status: 'cancelled' });    // out
+  await add(A, [0], { end: 90, daysAgo: 100 });           // too old: out
+  await as(A, async () => {
+    const g = (await one('select public.admin_training_gaps() as g')).g;
+    const at = Object.fromEntries(g.asked.map((r) => [r.minutes, r.sessions]));
+    is(g.sessions === 6 && g.days === 90, 'admin_training_gaps counts the sessions that qualify', g);
+    is(g.asked.length === 22 && at[15] === 5 && at[20] === 5 && at[25] === 4 && at[45] === 3 && at[100] === 2 && at[105] === 1 && at[120] === 1,
+      'admin_training_gaps counts per threshold', g.asked);
+  });
+  await as(B, () => expectErr('a non-admin cannot read the training gaps', () => db.query('select public.admin_training_gaps()'), /not_admin/));
+  await as(null, () => expectErr('anon cannot read the training gaps', () => db.query('select public.admin_training_gaps()'), /permission denied/));
+  await db.exec('delete from public.workout_sessions');
+  for (let i = 0; i < 55; i += 1) await add(A, [0], { end: 1 });
+  await as(A, async () => {
+    const g = (await one('select public.admin_training_gaps() as g')).g;
+    is(g.sessions === 50, 'admin_training_gaps looks at the 50 newest', g.sessions);
+  });
+}
+
 // ----------------------------------------------------------------- types
 if (typesOut) {
   const { generateTypes } = await import('./gen-types.mjs');

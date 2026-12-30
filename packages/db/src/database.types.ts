@@ -2777,6 +2777,7 @@ export type Database = {
           id: string
           kind: string
           link: string | null
+          params: Json
           user_id: string
         }
         ComputedFields: never
@@ -2786,6 +2787,7 @@ export type Database = {
           id?: string
           kind: string
           link?: string | null
+          params?: Json
           user_id?: string
         }
         Update: {
@@ -2794,6 +2796,7 @@ export type Database = {
           id?: string
           kind?: string
           link?: string | null
+          params?: Json
           user_id?: string
         }
         Relationships: []
@@ -3443,6 +3446,7 @@ export type Database = {
           equipment_profile_id: string | null
           feeling: number | null
           id: string
+          idle_gap_min: number | null
           local_date: string
           logged_later: boolean
           note: string | null
@@ -3460,6 +3464,7 @@ export type Database = {
           equipment_profile_id?: string | null
           feeling?: number | null
           id?: string
+          idle_gap_min?: number | null
           local_date: string
           logged_later?: boolean
           note?: string | null
@@ -3476,6 +3481,7 @@ export type Database = {
           equipment_profile_id?: string | null
           feeling?: number | null
           id?: string
+          idle_gap_min?: number | null
           local_date?: string
           logged_later?: boolean
           note?: string | null
@@ -3680,6 +3686,7 @@ export type Database = {
         Returns: Json
       }
       admin_system_health: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_training_gaps: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_users_list: {
         Args: { p_filter?: string; p_limit?: number; p_offset?: number; p_query?: string }
         Returns: Json

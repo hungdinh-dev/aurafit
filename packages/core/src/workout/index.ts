@@ -33,5 +33,7 @@ export * from './sports';
 export * from './calendar';
 export * from './usualStart';
 export * from './sessionEnd';
+export * from './endQuestion';
+export * from './trainingRules';
 export * from './trainingDay';
 export * from './shortSession';

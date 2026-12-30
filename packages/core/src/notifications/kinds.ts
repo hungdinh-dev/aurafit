@@ -81,13 +81,19 @@ export function topicOf(kind: NotificationKind): NotificationTopic {
 }
 
 /**
- * Timers that end while the phone is locked (WRK-22, TSK-02). They are pushed at a moment the app
+ * Timers that end while the phone is locked (WRK-22, TSK-02) and the reminder of a workout nobody
+ * ended (WRK-46 `workout_idle`: minutes after the last set). They are pushed at a moment the app
  * chose (`scheduled_pushes`) and never stored in the inbox. Must match the `scheduled_pushes.kind`
- * check in supabase/migrations/20261219000000_web_push.sql.
+ * check in the last migration that restates it (20261230090000_training_rules.sql).
  */
-export const TIMER_PUSH_KINDS = ['rest_done', 'focus_done'] as const;
+export const TIMER_PUSH_KINDS = ['rest_done', 'focus_done', 'workout_idle'] as const;
 export type TimerPushKind = (typeof TIMER_PUSH_KINDS)[number];
 
 export function isTimerPushKind(value: string): value is TimerPushKind {
   return (TIMER_PUSH_KINDS as readonly string[]).includes(value);
+}
+
+/** The user waits for the end of a rest or a focus session; a forgotten workout can wait: not in quiet hours. */
+export function timerWaitsForQuietHours(kind: TimerPushKind): boolean {
+  return kind === 'workout_idle';
 }

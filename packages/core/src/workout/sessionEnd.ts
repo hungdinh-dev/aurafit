@@ -1,11 +1,9 @@
 /**
  * WRK-26 – when does a workout end? At its last set. A session that was never ended by hand ends
- * itself once no set has been logged for `SESSION_IDLE_HOURS` (our own rule, PO 2026-12-29), so a
- * forgotten "finish" does not cost the day its training points.
+ * itself once no set has been logged for `autoEndHours` (ADM-22, our own rule: 3 hours unless an admin
+ * published another number), so a forgotten "finish" does not cost the day its training points.
  */
-export const SESSION_IDLE_HOURS = 3;
-
-const IDLE_MS = SESSION_IDLE_HOURS * 3_600_000;
+import { DEFAULT_TRAINING_RULES } from './trainingRules';
 
 /** Time of the latest set, or `null` when none has a valid time. */
 function lastSet(setTimes: readonly string[]): number | null {
@@ -25,18 +23,21 @@ export function sessionEndTime(startedAt: string, setTimes: readonly string[]): 
 }
 
 /**
- * How an open session ends by itself: `completed` at its last set after `SESSION_IDLE_HOURS` without
+ * How an open session ends by itself: `completed` at its last set after `idleHours` without
  * a new one, `cancelled` when nothing was logged in that time, `null` while it may still be going on.
  */
 export function autoEndSession(input: {
   startedAt: string;
   setTimes: readonly string[];
   now: Date;
+  /** Default: the built-in rule. */
+  idleHours?: number;
 }): { status: 'completed' | 'cancelled'; endedAt: string } | null {
+  const idleMs = (input.idleHours ?? DEFAULT_TRAINING_RULES.autoEndHours) * 3_600_000;
   const start = Date.parse(input.startedAt);
   const last = lastSet(input.setTimes);
   const lastActivity = Math.max(Number.isNaN(start) ? Number.NEGATIVE_INFINITY : start, last ?? Number.NEGATIVE_INFINITY);
-  if (!Number.isFinite(lastActivity) || input.now.getTime() - lastActivity < IDLE_MS) return null;
+  if (!Number.isFinite(lastActivity) || input.now.getTime() - lastActivity < idleMs) return null;
   return {
     status: last === null ? 'cancelled' : 'completed',
     endedAt: sessionEndTime(input.startedAt, input.setTimes),

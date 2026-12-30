@@ -1,6 +1,6 @@
 # DB – Huấn luyện viên (game hoá)
 
-**Phiên bản hiện tại:** v1.11 · **Chức năng:** COA-01 → COA-08 · **Mốc:** M4
+**Phiên bản hiện tại:** v1.12 · **Chức năng:** COA-01 → COA-08 · **Mốc:** M4
 
 > Toàn bộ bảng trong file này **chỉ server ghi** (Edge Function `close-day`, chạy bằng pg_cron). App chỉ đọc. Đây là thay đổi quan trọng nhất so với bản cũ.
 
@@ -8,6 +8,7 @@
 
 | Phiên bản | Ngày | Migration | Thay đổi |
 |---|---|---|---|
+| v1.12 | 2026-12-30 | `20261230090000_training_rules.sql` | Thông báo đẩy hẹn giờ thêm `workout_idle` (cột `scheduled_pushes.params`, công tắc `finish_workout`). Chưa áp lên máy chủ |
 | v1.11 | 2026-12-29 | `20261229110000_notes.sql` | Thông báo: thêm `note_reminder` (chủ đề mới `notes`), `weekly_meeting`. Đã áp 29/12 |
 | v1.10 | 2026-12-29 | `20261229100200_tdee_reviews.sql` | Thông báo: thêm `tdee_proposed`, `intake_check`. Đã áp 29/12 |
 | v1.9 | 2026-12-29 | `20261229100000_late_logging.sql` | Ghi bù 7 ngày (D-050): `daily_scores.result` thêm `incomplete`, cột `*_pts` tới 100, khoá mới trong `breakdown`, `shield_ledger.reason` thêm `refund`, hàm `apply_recompute_days()`. Đã áp 29/12 |
@@ -114,6 +115,18 @@ Chi tiết từng lần đổi: `CHANGELOG.md` (migration `20261216000000`, `202
 - Bốn loại nhắc của app (`meal`, `water`, `weigh`, `workout`) cùng tính vào giới hạn `notification_preferences.max_reminders_per_day` (mặc định 3). `note_reminder` không tính: người dùng tự đặt từng giờ.
 - `muted_topics` (tắt hẳn) và `push_muted_topics` (chỉ để trong hộp thư) nhận thêm chủ đề `workout` từ v1.8, `notes` từ v1.11.
 - **Giờ yên lặng**: thông báo chờ tới hết giờ yên lặng rồi gửi gộp một lần. Riêng `note_reminder` được đẩy đúng giờ, mỗi ghi chú một thông báo.
+
+#### Thông báo đẩy hẹn giờ (`scheduled_pushes`)
+
+Mỗi người tối đa một dòng cho mỗi loại; app ghi và xoá (chỉ chủ dữ liệu, tối đa 6 giờ tới), `send-push` xoá khi gửi. Không vào hộp thư.
+
+| `kind` | Công tắc trong `push_muted_topics` | Mở | Ghi chú |
+|---|---|---|---|
+| `rest_done` | `rest_timer` | `/today` | Hết giờ nghỉ (WRK-22) |
+| `focus_done` | `focus_timer` | `/tasks/focus` | Hết phiên tập trung (TSK-02) |
+| `workout_idle` (v1.12, WRK-46) | `finish_workout` | `/train`, hoặc `link` app ghi | "Buổi tập còn đang chạy". Rơi vào giờ yên lặng thì bỏ, không gửi bù. Giữ trên dịch vụ đẩy 30 phút (hai loại kia 120 giây) |
+
+Cột `params` (v1.12): jsonb object dưới 500 byte, mặc định `{}`. Với `workout_idle`: `title` (tên buổi, có thể thiếu), `minutes` (số phút chưa có set). Tắt công tắc thì dòng đang chờ bị xoá và dòng mới bị bỏ, không báo lỗi. Dòng `workout_idle` cũng bị xoá khi buổi kết thúc (`06-workout.md`).
 
 ## Chốt ngày và ghi bù (`close-day`, v1.9)
 

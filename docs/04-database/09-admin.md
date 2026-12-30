@@ -1,6 +1,6 @@
 # DB – Quản trị
 
-**Phiên bản hiện tại:** v2 · **Chức năng:** ADM-02, ADM-03, ADM-06, ADM-07, ADM-12, ADM-16, ADM-17
+**Phiên bản hiện tại:** v3 · **Chức năng:** ADM-02, ADM-03, ADM-06, ADM-07, ADM-12, ADM-16, ADM-17, ADM-22
 
 > File này có phần đo lường sử dụng (v1) và các trang quản trị nhóm A (v2). Các bảng quản trị làm trước đó (`admin_users`, `app_config_versions`, `app_config_drafts`, `admin_audit_log`, `survey_responses`) mô tả ở `supabase/README.md` §8.
 
@@ -10,6 +10,7 @@
 |---|---|---|---|
 | v1 | 2026-12-29 | `20261229100300_usage_events.sql` | Thêm `usage_events`. Đã áp 29/12 |
 | v2 | 2026-12-29 | `20261229130000_admin_pages.sql` | Thêm `feedback_handling`, 8 hàm `admin_*` cho 7 trang quản trị, index theo ngày. Đã áp 29/12 |
+| v3 | 2026-12-30 | `20261230090000_training_rules.sql` | Cấu hình thêm khoá `training`; hàm `admin_training_gaps()` (ADM-22). Chưa áp lên máy chủ |
 
 ## Bảng
 
@@ -29,6 +30,14 @@ Mỗi dòng là một màn được mở, một thao tác có tên hoặc một 
 
 - `close-day` xoá dòng cũ hơn **180 ngày** mỗi lần chạy.
 - `export_my_data()` tự lấy bảng này theo cột `user_id`.
+
+## Quy tắc tập luyện (v3, ADM-22)
+
+`app_config_versions` và `app_config_drafts` nhận thêm khoá `training` (cùng cơ chế nháp, phát hành, lịch sử, quay lại với `survey` và `theme`). `get_client_config()` trả thêm `training` (`{version, body}` hoặc null).
+
+`body`: `{"remind": true, "remindAfterMin": 45, "autoEndHours": 3}` – bật hỏi và nhắc; số phút không có set mới (15–120, bước 5); số giờ server tự kết thúc buổi (2–12). Đây là quy tắc của mình, không phải số khoa học. Giới hạn kiểm ở `packages/core/src/workout/trainingRules.ts`; database chỉ kiểm khoá. Chưa phát hành hoặc body không hợp lệ thì app và `close-day` dùng mặc định.
+
+`admin_training_gaps()` (vai trò owner, admin, content_editor): xét 50 buổi `completed` mới nhất trong 90 ngày, có ít nhất một set và không phải ghi bù. Khoảng lặng = `idle_gap_min`, thiếu thì là khoảng dài nhất giữa hai set hoặc từ set cuối tới `ended_at`. Trả `{sessions, days: 90, asked: [{minutes, sessions}]}` cho các ngưỡng 15, 20 … 120. Chỉ có số đếm, không id, không tên, không số người.
 
 ## RLS
 

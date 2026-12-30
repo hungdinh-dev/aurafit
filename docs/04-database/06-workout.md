@@ -1,11 +1,12 @@
 # DB – Tập luyện
 
-**Phiên bản hiện tại:** v1.7 · **Chức năng:** WRK-01 → WRK-20 · **Mốc:** M5
+**Phiên bản hiện tại:** v1.8 · **Chức năng:** WRK-01 → WRK-20 · **Mốc:** M5
 
 ## Lịch sử phiên bản
 
 | Phiên bản | Ngày | Migration | Thay đổi |
 |---|---|---|---|
+| v1.8 | 2026-12-30 | `20261230090000_training_rules.sql` | `workout_sessions` thêm `idle_gap_min`; trigger xoá lời nhắc đang chờ khi buổi kết thúc; thời gian tự kết thúc theo quy tắc tập luyện admin phát hành (WRK-46, WRK-26, ADM-22). Xem §2. Chưa áp lên máy chủ |
 | v1.7 | 2026-12-29 | `20261229100100_personal_record_history.sql` | `personal_records` thêm `is_first`, index theo ngày đạt, hàm `replace_personal_records()` (WRK-07). Buổi quên bấm kết thúc tự kết thúc (WRK-26, không đổi schema). Xem §2. Đã áp 29/12 |
 | v1.6 | 2026-12-21 | `20261221090000_session_start_time.sql` | `planned_sessions` thêm `start_time` (giờ bắt đầu, phút chẵn) và `remind_before_min` (nhắc trước 5–240 phút). `training_day_overrides` thêm action `instead` và cột `replacement_session_id` (WRK-35, WRK-36). Xem §2 |
 | v1.3 | 2026-11-13 | `…_workout_beta_extras.sql`, `…_workout_seed_templates.sql` (M5) | Bổ sung cho WRK-13 → WRK-20 (D-048): ngưỡng khối lượng, RIR, lịch xoay vòng, thời gian nghỉ mặc định, bài dự phòng, kho dụng cụ phòng gym, tải đặc biệt, giáo án mẫu. Xem §6 |
@@ -175,7 +176,15 @@ Một dòng cho mỗi ngày đã đổi; hoàn tác = xoá dòng. `action` là c
 
 `id`, `user_id`, `planned_session_id` FK null, `equipment_profile_id` FK null, `local_date`, `started_at`, `ended_at`, `readiness`, `readiness_applied`, `status` (`in_progress` \| `completed` \| `cancelled`), `feeling`, `logged_later` (bool, mặc định false – v1.4, WRK-26: buổi ghi bù hoặc đã sửa giờ hơn 15 phút; vẫn tính như buổi thường, chỉ thống kê thời gian thực bỏ qua).
 
-Buổi `in_progress` không có set mới trong 3 giờ (WRK-26, v1.7): `close-day` kết thúc buổi ở set cuối (`completed`), hoặc `cancelled` nếu chưa ghi set nào. Quy tắc ở `packages/core/src/workout/sessionEnd.ts`, app dùng chung. Buổi `completed` của giáo án xoay vòng đang chạy thì `programs.next_rotation_index` tiến một bước như khi bấm kết thúc. App và server chỉ sửa khi buổi còn `in_progress`, nên giờ kết thúc đã ghi không bị đè.
+Buổi `in_progress` không có set mới đủ lâu (WRK-26; mặc định 3 giờ, từ v1.8 admin đổi được 2–12 giờ, khoá `training` ở `09-admin.md`): `close-day` kết thúc buổi ở set cuối (`completed`), hoặc `cancelled` nếu chưa ghi set nào. Quy tắc ở `packages/core/src/workout/sessionEnd.ts`, app dùng chung. Buổi `completed` của giáo án xoay vòng đang chạy thì `programs.next_rotation_index` tiến một bước như khi bấm kết thúc. App và server chỉ sửa khi buổi còn `in_progress`, nên giờ kết thúc đã ghi không bị đè.
+
+v1.8 (WRK-46):
+
+| Cột | Kiểu | Ghi chú |
+|---|---|---|
+| `idle_gap_min` | smallint null, 0–1440 | Khoảng lặng dài nhất không có set nào (phút), lúc kết thúc buổi và trước khi sửa giờ. Buổi bị kết thúc vì bỏ quên (`close-day` hoặc app): số phút từ set cuối tới lúc kết thúc, tối đa 1440. Null = không ghi (app cũ, buổi không có set); thống kê khi đó tính từ các set |
+
+Khi một buổi rời trạng thái `in_progress` (bất kỳ máy nào, hoặc server), trigger `workout_sessions_drop_idle_push` xoá dòng `workout_idle` đang chờ trong `scheduled_pushes` của người đó.
 
 ### `set_logs`
 

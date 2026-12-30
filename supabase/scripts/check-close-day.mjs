@@ -403,6 +403,16 @@ check('forgotten workout: ends at its last set, counts for its day, moves the A 
   assert.deepEqual([c.workoutsScheduled, c.workoutsCompleted], [1, 1]);
   assert.equal(night(u, d(0), { close: false }).sessions.length, 0);
 });
+check('a session the server ends keeps its silence; the published hours decide when (ADM-22)', () => {
+  const u = newUser();
+  workout(u, d(0), 'in_progress', null, [['bench', 60, 8, '18:20'], ['bench', 60, 8, '18:41']]);
+  workout(u, d(0), 'in_progress', null, [], '19:30');
+  const plan = (now, hours) => fn.planSessionEnds(windowOf(u, d(0)), new Date(now), hours).map((s) => s.idle_gap_min);
+  // 18:41 to 03:05 the next day, and nothing without a set.
+  assert.deepEqual(plan(at(d(1), '03:05')), [504, null]);
+  assert.deepEqual(plan(at(d(1), '03:05'), 12), []);
+  assert.deepEqual(plan(at(d(3), '03:05')), [1440, null]);
+});
 check('a pointer that has moved on is left alone', () => {
   const u = newUser();
   Object.assign(u, program('rotation', [{ name: 'A' }, { name: 'B' }], { next_rotation_index: 1 }));

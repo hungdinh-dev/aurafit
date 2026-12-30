@@ -1,7 +1,7 @@
 // POST /functions/v1/close-day  (service only: Bearer Vault cron_secret, CRON_SECRET or service role key)
 // Called hourly by pg_cron (see migrations/…_close_day_cron.sql). For every user whose local
 // clock passed 03:00 of the next day (public.due_close_days), and for each of their due days D:
-//   1. sessions.ts       ends the workouts nobody ended (WRK-26);
+//   1. sessions.ts       ends the workouts nobody ended (WRK-26; how long it waits: ADM-22);
 //   2. records.ts        rebuilds the personal records of the exercises trained lately (WRK-07);
 //   3. coach-adapter.ts  scores D−7 … D−1 again: what was logged late counts (public.apply_recompute_days);
 //   4. coach-adapter.ts  closes D from that state (public.apply_close_day: never twice);
@@ -25,6 +25,7 @@
 import { z } from 'zod';
 import type { Json } from '@aurafit/db';
 import { BACKFILL_DAYS } from '../../../packages/core/src/coach/rules.ts';
+import { DEFAULT_TRAINING_RULES, parseTrainingRules, type TrainingRules } from '../../../packages/core/src/workout/trainingRules.ts';
 import { json, readJson, serve } from '../_shared/http.ts';
 import { insertNotifications, pruneNotifications } from '../_shared/notify.ts';
 import { createAdminClient, type Db, requireServiceCaller } from '../_shared/supabase.ts';
@@ -53,7 +54,7 @@ const USER_CONCURRENCY = 4;
 /** ADM-02: usage events are kept 180 days. */
 const USAGE_TTL_DAYS = 180;
 
-interface Options { now: Date; dryRun: boolean; full: boolean }
+interface Options { now: Date; dryRun: boolean; full: boolean; rules: TrainingRules }
 
 /** What steps 1–3 did (or would do). */
 interface Repairs {
@@ -106,7 +107,7 @@ async function runDay(
     let rows: WindowRows = await loadWindow(admin, who, day.from, day.date);
 
     const sessions = await attempt<EndedSession[]>('sessions', [], async () => {
-      const ended = planSessionEnds(rows, opts.now);
+      const ended = planSessionEnds(rows, opts.now, opts.rules.autoEndHours);
       if (!opts.dryRun) await storeSessionEnds(admin, rows, ended);
       return ended;
     });
@@ -180,6 +181,22 @@ async function lastClosedDays(admin: Db, userId?: string): Promise<{ user_id: st
   });
 }
 
+/** The published training rules (ADM-22), else the built-in ones: the close never stops because of them. */
+async function loadTrainingRules(admin: Db): Promise<TrainingRules> {
+  try {
+    const { data, error } = await admin.from('app_config_versions').select('body').eq('key', 'training')
+      .order('version', { ascending: false }).limit(1).maybeSingle();
+    if (error) throw error;
+    if (!data) return DEFAULT_TRAINING_RULES;
+    const rules = parseTrainingRules(data.body);
+    if (rules) return rules;
+    console.error('close-day: unusable training rules, using the defaults');
+  } catch (err) {
+    console.error('close-day: training rules not read, using the defaults', messageOf(err));
+  }
+  return DEFAULT_TRAINING_RULES;
+}
+
 async function pruneUsageEvents(admin: Db): Promise<void> {
   const cutoff = new Date(Date.now() - USAGE_TTL_DAYS * 86_400_000).toISOString();
   const { error } = await admin.from('usage_events').delete().lt('created_at', cutoff);
@@ -194,6 +211,7 @@ serve(async (req) => {
     now: body.now ? new Date(body.now) : new Date(),
     dryRun: body.dry_run,
     full: body.recompute_days > BACKFILL_DAYS,
+    rules: await loadTrainingRules(admin),
   };
 
   const { data: due, error } = await admin.rpc('due_close_days', {

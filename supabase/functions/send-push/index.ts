@@ -10,9 +10,10 @@
 //      failed with a retryable error.
 //    • Of these, the kinds with an exact time the user set (note_reminder): each one is its own push,
 //      in quiet hours too, and never part of a digest.
-//    • Timers in scheduled_pushes (WRK-22 rest, TSK-02 focus) that fire within the next minute:
-//      the function waits until the exact moment (after answering the cron call), deletes the row
-//      as its claim and pushes. A timer the app cancelled or moved meanwhile is left alone.
+//    • Timers in scheduled_pushes (WRK-22 rest, TSK-02 focus, WRK-46 workout still running) that
+//      fire within the next minute: the function waits until the exact moment (after answering the
+//      cron call), deletes the row as its claim and pushes. A timer the app cancelled or moved
+//      meanwhile is left alone. 'workout_idle' is not sent in quiet hours: it is dropped.
 // 2. User JWT with { "test": true, "endpoint"?: "<this device>" } – "Gửi thử" in the notification
 //    settings: one test push to the caller's own device(s).
 //
@@ -41,7 +42,9 @@ const INBOX_ROUTE = '/notifications';
 const TIMER_HORIZON_MS = 60_000;
 /** A timer that should have fired this long ago is dropped, not delivered late. */
 const TIMER_STALE_MS = 10 * 60_000;
-const TIMER_LINK: Record<notifications.TimerPushKind, string> = { rest_done: '/today', focus_done: '/tasks/focus' };
+const TIMER_LINK: Record<notifications.TimerPushKind, string> = { rest_done: '/today', focus_done: '/tasks/focus', workout_idle: '/train' };
+/** "Rest is over" two minutes late is worse than no push at all; a forgotten workout can wait longer. */
+const TIMER_TTL_SEC: Record<notifications.TimerPushKind, number> = { rest_done: 120, focus_done: 120, workout_idle: 30 * 60 };
 const USER_CONCURRENCY = 4;
 
 type PendingRow = { id: string; user_id: string; kind: string; params: unknown; link: string | null; created_at: string };
@@ -88,6 +91,9 @@ async function setPushState(admin: Db, ids: readonly string[], state: 'pending' 
     if (error) console.error('push_state update failed', state, error.message);
   }
 }
+
+const paramsOf = (value: unknown): Record<string, unknown> =>
+  value !== null && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
 
 function maxAgeMs(kind: string): number {
   return notifications.isReminderKind(kind) || notifications.isExactTimeKind(kind) ? notifications.REMINDER_PUSH_MAX_AGE_MS : notifications.PUSH_MAX_AGE_MS;
@@ -139,8 +145,7 @@ async function pushUserInbox(
     return false;
   }
 
-  const params = head.params !== null && typeof head.params === 'object' && !Array.isArray(head.params) ? (head.params as Record<string, unknown>) : {};
-  const first = notifications.pushText(head.kind, params, { locale: ctx.locale, hideScores: ctx.hideScores });
+  const first = notifications.pushText(head.kind, paramsOf(head.params), { locale: ctx.locale, hideScores: ctx.hideScores });
   const single = batch.length === 1;
   const { count } = await admin.from('notifications').select('id', { count: 'exact', head: true }).eq('user_id', userId).is('read_at', null);
   const oldest = Math.min(...batch.map((r) => Date.parse(r.created_at)));
@@ -243,7 +248,7 @@ async function sendInbox(admin: Db, vapid: VapidKeys, now: Date, limit: number):
 // Timers
 // ---------------------------------------------------------------------------------------------
 
-type TimerRow = { id: string; user_id: string; kind: string; fire_at: string; link: string | null };
+type TimerRow = { id: string; user_id: string; kind: string; fire_at: string; link: string | null; params: unknown };
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, Math.max(0, ms)));
 
@@ -253,7 +258,7 @@ const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
  * it (± 15 s on a rest), the delete matches nothing and the moved timer is followed while it still
  * fires before `deadlineMs`.
  */
-async function fireTimer(admin: Db, vapid: VapidKeys, first: TimerRow, deadlineMs: number, clockSkewMs: number): Promise<'sent' | 'cancelled' | 'no_device' | 'failed'> {
+async function fireTimer(admin: Db, vapid: VapidKeys, first: TimerRow, deadlineMs: number, clockSkewMs: number): Promise<'sent' | 'cancelled' | 'no_device' | 'quiet' | 'failed'> {
   let row = first;
   let claimed = false;
   // A timer can be moved a few times within one minute (± 15 s taps); give up after that.
@@ -266,7 +271,7 @@ async function fireTimer(admin: Db, vapid: VapidKeys, first: TimerRow, deadlineM
       break;
     }
     const { data: moved, error: movedError } = await admin
-      .from('scheduled_pushes').select('id, user_id, kind, fire_at, link').eq('id', row.id).maybeSingle();
+      .from('scheduled_pushes').select('id, user_id, kind, fire_at, link, params').eq('id', row.id).maybeSingle();
     if (movedError) throw movedError;
     if (!moved || Date.parse(moved.fire_at) > deadlineMs) return 'cancelled'; // gone, or a later run's job
     row = moved;
@@ -275,16 +280,24 @@ async function fireTimer(admin: Db, vapid: VapidKeys, first: TimerRow, deadlineM
   if (!notifications.isTimerPushKind(row.kind)) return 'failed';
   const subs = (await loadSubscriptions(admin, [row.user_id])).get(row.user_id) ?? [];
   if (subs.length === 0) return 'no_device';
-  const { data: profile } = await admin.from('profiles').select('locale').eq('user_id', row.user_id).maybeSingle();
-  const locale = notifications.pushLocale(profile?.locale);
+  let locale: notifications.PushLocale;
+  if (notifications.timerWaitsForQuietHours(row.kind)) {
+    const ctx = (await loadContexts(admin, [row.user_id])).get(row.user_id) ?? DEFAULT_CONTEXT;
+    const minutes = time.localMinutesOfDay(new Date(Date.now() + clockSkewMs), ctx.timezone);
+    // The row is claimed already: it is dropped, not delivered in the morning.
+    if (notifications.inQuietHours(minutes, ctx.quietStartMin, ctx.quietEndMin)) return 'quiet';
+    locale = ctx.locale;
+  } else {
+    const { data: profile } = await admin.from('profiles').select('locale').eq('user_id', row.user_id).maybeSingle();
+    locale = notifications.pushLocale(profile?.locale);
+  }
   const result = await sendToDevices(admin, vapid, subs, {
-    text: notifications.timerPushText(row.kind, locale),
+    text: notifications.timerPushText(row.kind, locale, paramsOf(row.params)),
     link: row.link ?? TIMER_LINK[row.kind],
     locale,
     tag: row.kind,
     topic: row.kind,
-    // "Rest is over" two minutes late is worse than no push at all.
-    ttlSec: 120,
+    ttlSec: TIMER_TTL_SEC[row.kind],
     urgency: 'high',
   });
   return result.sent > 0 ? 'sent' : 'failed';
@@ -293,7 +306,7 @@ async function fireTimer(admin: Db, vapid: VapidKeys, first: TimerRow, deadlineM
 async function startTimers(admin: Db, vapid: VapidKeys, now: Date): Promise<{ loaded: number; stale: number; work: Promise<unknown> }> {
   const { data, error } = await admin
     .from('scheduled_pushes')
-    .select('id, user_id, kind, fire_at, link')
+    .select('id, user_id, kind, fire_at, link, params')
     .lte('fire_at', new Date(now.getTime() + TIMER_HORIZON_MS).toISOString())
     .order('fire_at', { ascending: true })
     .limit(500);

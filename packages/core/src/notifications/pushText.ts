@@ -198,7 +198,7 @@ export function digestPushText(first: PushText, more: number, locale: PushLocale
   return { title: first.title, body };
 }
 
-const TIMER: Record<PushLocale, Record<TimerPushKind, PushText>> = {
+const TIMER: Record<PushLocale, Record<Exclude<TimerPushKind, 'workout_idle'>, PushText>> = {
   vi: {
     rest_done: { title: 'Hết giờ nghỉ', body: 'Vào set tiếp theo thôi!' },
     focus_done: { title: 'Hết phiên tập trung', body: 'Nghỉ 5 phút rồi quay lại nhé.' },
@@ -209,8 +209,33 @@ const TIMER: Record<PushLocale, Record<TimerPushKind, PushText>> = {
   },
 };
 
-export function timerPushText(kind: TimerPushKind, locale: PushLocale): PushText {
-  return TIMER[locale][kind];
+/** Details of a `workout_idle` push, as the app stored them (`scheduled_pushes.params`). */
+export interface TimerPushParams {
+  /** Name of the planned session ("Pull"); absent for a quick one. */
+  title?: unknown;
+  /** Minutes without a set. */
+  minutes?: unknown;
+}
+
+const TITLE_MAX = 40;
+
+function idleText(locale: PushLocale, params: TimerPushParams): PushText {
+  const name = typeof params.title === 'string' ? params.title.trim().slice(0, TITLE_MAX) : '';
+  const minutes = typeof params.minutes === 'number' && params.minutes > 0 ? Math.round(params.minutes) : null;
+  if (locale === 'en') {
+    return {
+      title: name ? `${name} is still running` : 'Your workout is still running',
+      body: `${minutes ? `No new set for ${minutes} minutes` : 'No new set for a while'}. If you are done, tap to finish the workout.`,
+    };
+  }
+  return {
+    title: name ? `${/^buổi\b/i.test(name) ? '' : 'Buổi '}${name} còn đang chạy` : 'Buổi tập còn đang chạy',
+    body: `${minutes ? `${minutes} phút` : 'Đã lâu'} chưa có set mới. Tập xong rồi thì chạm để kết thúc buổi.`,
+  };
+}
+
+export function timerPushText(kind: TimerPushKind, locale: PushLocale, params: TimerPushParams = {}): PushText {
+  return kind === 'workout_idle' ? idleText(locale, params) : TIMER[locale][kind];
 }
 
 /** "Gửi thử" in the notification settings. */

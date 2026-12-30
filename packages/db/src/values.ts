@@ -193,7 +193,7 @@ export const DbValues = {
     usual_slot: ['breakfast', 'lunch', 'dinner', 'snack'],
   },
   scheduled_pushes: {
-    kind: ['rest_done', 'focus_done'],
+    kind: ['rest_done', 'focus_done', 'workout_idle'],
   },
   set_logs: {
     side: ['both', 'left', 'right'],

@@ -176,6 +176,16 @@ describe('digest, timers, test push', () => {
       expect(testPushText(locale).body).not.toBe('');
     }
     expect(timerPushText('rest_done', 'vi').title).toBe('Hết giờ nghỉ');
+    expect(timerPushText('workout_idle', 'vi', { title: 'Pull', minutes: 45 })).toMatchObject({
+      title: 'Buổi Pull còn đang chạy',
+      body: '45 phút chưa có set mới. Tập xong rồi thì chạm để kết thúc buổi.',
+    });
+    // Values the server cannot read never end up in the text.
+    for (const params of [{}, { title: 7, minutes: 'x' }]) {
+      const { title, body } = timerPushText('workout_idle', 'en', params);
+      expect(title).toBe('Your workout is still running');
+      expect(body).not.toMatch(/undefined|NaN|x min/);
+    }
   });
   it('falls back to Vietnamese for unknown locales', () => {
     expect(pushLocale('en')).toBe('en');

@@ -26,6 +26,12 @@ describe('autoEndSession (WRK-26)', () => {
     });
   });
 
+  it('waits as long as the admin rule says', () => {
+    const now = at('2026-12-25T15:10:00Z');
+    expect(autoEndSession({ startedAt, setTimes: sets, now, idleHours: 4 })).toBeNull();
+    expect(autoEndSession({ startedAt, setTimes: sets, now: at('2026-12-25T14:10:00Z'), idleHours: 2 })).toMatchObject({ status: 'completed' });
+  });
+
   it('leaves a session alone while it may still be going on', () => {
     expect(autoEndSession({ startedAt, setTimes: sets, now: at('2026-12-25T15:09:00Z') })).toBeNull();
     expect(autoEndSession({ startedAt, setTimes: [], now: at('2026-12-25T13:00:00Z') })).toBeNull();
