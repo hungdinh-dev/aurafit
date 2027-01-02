@@ -39,14 +39,14 @@ describe('dayEditOptions (L1d)', () => {
   it('trades Legs on Wednesday with the Upper day of the same week', () => {
     const opts = dayEditOptions({ date: '2026-12-23', today: '2026-12-21', week: week(), tags: TAGS, tagOf, rotation: false });
     expect(opts.map((o) => o.pick)).toEqual(['push', 'pull', 'legs', 'upper', 'lower', 'cardio', 'rest']);
-    expect(opts.find((o) => o.pick === 'upper')).toEqual({ pick: 'upper', target: '2026-12-25', disabled: false });
+    expect(opts.find((o) => o.pick === 'upper')).toEqual({ pick: 'upper', target: '2026-12-25', session: null, disabled: false });
     expect(opts.find((o) => o.pick === 'legs')!.target).toBeNull();
   });
 
   it('skips trained or past days and disables splits in rotation', () => {
     const done = week((i) => (i === 0 ? 'done' : 'upcoming'));
     const opts = dayEditOptions({ date: '2026-12-23', today: '2026-12-21', week: done, tags: TAGS, tagOf, rotation: false });
-    expect(opts.find((o) => o.pick === 'push')).toEqual({ pick: 'push', target: null, disabled: true });
+    expect(opts.find((o) => o.pick === 'push')).toEqual({ pick: 'push', target: null, session: null, disabled: true });
     const rot = dayEditOptions({ date: '2026-12-23', today: '2026-12-21', week: week(), tags: TAGS, tagOf, rotation: true });
     expect(rot.filter((o) => o.disabled).map((o) => o.pick)).toEqual(['push', 'pull', 'upper', 'lower']);
   });

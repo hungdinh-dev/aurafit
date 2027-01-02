@@ -29,16 +29,19 @@ import {
 } from '@/ui';
 
 import { useSaveDayChange } from '../../calendar/api';
-import { planMuscles, previewOverrides, toCalendarProgram } from '../../calendar/model';
+import { WeekPreview } from '../../calendar/components/WeekPreview';
+import { planMuscles, previewOverrides, type OverrideDraft } from '../../calendar/model';
+import { nextFreeDay, programWeekFor, settleDrafts, weekHistory } from '../../calendar/placeSession';
 import {
   changedDates,
   defaultTarget,
   effectiveMode,
-  nextFreeDay,
+  placedToday,
   recoveryTag,
   swapDrafts,
   swapModes,
   swapTargets,
+  swapWant,
   type SwapMode,
   type SwapTarget,
 } from '../../calendar/swapToday';
@@ -48,8 +51,8 @@ import { hasExerciseMedia } from '../../exerciseMedia';
 import { ExerciseThumb } from '../../components/ExerciseMedia';
 import { MuscleThumb } from '../../components/MuscleThumb';
 import { usePlanExerciseText } from '../../components/PlanExerciseList';
-import { adaptSession, programWeek } from '../../plan';
-import { SPLIT_SHORT, displaySessionName } from '../../split';
+import { adaptSession } from '../../plan';
+import { displaySessionName } from '../../split';
 
 /** Muscles named under a session ("Lưng · Xô · Tay trước"). */
 const MAX_MUSCLES = 3;
@@ -116,22 +119,29 @@ function SwapBody({
     today,
     week,
     rotation,
-    program: calendar.program
-      ? { sessions: toCalendarProgram(calendar.program).sessions, weekNo: programWeek(calendar.program.startedOn, today, calendar.program.totalWeeks) }
-      : null,
+    program: programWeekFor(calendar.program, today),
   });
   const [targetKey, setTargetKey] = useState<string | null>(null);
-  const target: SwapTarget | null = targets.find((x) => x.key === targetKey) ?? defaultTarget(targets, hasSession);
+  // A session missed earlier this week is the likely reason to change today: offered first.
+  const missed = targets.find((x) => x.session && !x.date && !x.disabled && weekHistory(week, x.session)?.status === 'missed');
+  const target: SwapTarget | null = targets.find((x) => x.key === targetKey) ?? missed ?? defaultTarget(targets, hasSession);
   const freeDay = nextFreeDay(week, today);
   const modes = target ? swapModes({ hasSession, pick: target.pick, freeDay, offWeek: target.date === null }) : [];
   const [chosenMode, setChosenMode] = useState<SwapMode | null>(null);
   const mode = effectiveMode(modes, chosenMode);
-  const drafts = target ? swapDrafts({ today, hasSession, target, mode, freeDay }) : [];
+  const resolve = (d: readonly OverrideDraft[]) => calendar.resolveWith(previewOverrides(calendar.overrides, d));
+  const simple = target ? swapDrafts({ today, week, hasSession, target, mode, freeDay }) : [];
+  // An earlier change on one of the days must not come back instead of what the sheet says.
+  const drafts =
+    target && simple.length > 0
+      ? settleDrafts({ week, want: swapWant({ today, week, target, mode, freeDay }), drafts: simple, resolve })
+      : simple;
+  const makesUpFor = target ? (placedToday({ today, week, target, mode })?.makesUpFor ?? null) : null;
   const isCardio = target?.pick === 'cardio';
   const targetName = target?.session ? sessionName(target.session) : isCardio ? t('swapToday.cardio') : t('swapToday.rest');
 
   // Week preview: the same resolver as the calendar, with the change applied.
-  const preview = drafts.length > 0 ? calendar.resolveWith(previewOverrides(calendar.overrides, drafts)) : week;
+  const preview = drafts.length > 0 ? resolve(drafts) : week;
   const previewWeek = weekDates.map((d) => preview.find((x) => x.date === d)).filter((d): d is workout.CalendarDay => !!d);
   const changed = changedDates(week, previewWeek);
   // What the user will train today, with the loads set in the schedule.
@@ -139,15 +149,6 @@ function SwapBody({
   const pickedPlan = picked ? calendar.sessionById.get(picked.id) : null;
   const exercises = pickedPlan ? adaptSession(pickedPlan.exercises, equipment).exercises : [];
   if (isCardio) changed.add(today);
-  const cellLabel = (d: workout.CalendarDay): { text: string; rest: boolean } => {
-    if (isCardio && d.date === today) return { text: t('swapToday.cardio'), rest: false };
-    if (d.session) {
-      const tag = calendar.tagBySession.get(d.session.id);
-      return { text: tag ? SPLIT_SHORT[tag] : sessionName(d.session), rest: false };
-    }
-    if (d.activities[0]) return { text: labels.sportTag(d.activities[0].sport), rest: false };
-    return { text: t('calendar.tag.rest'), rest: true };
-  };
 
   // Recovery tag of a session target (our own estimate from the core recovery model).
   const musclesOf = (s: workout.CalendarSession) => planMuscles(calendar.sessionById.get(s.id));
@@ -163,6 +164,7 @@ function SwapBody({
               sub: t('swapToday.swapSub', { target: targetName, day: weekdayLong(target.date), session: currentName }),
             }
           : { title: '', sub: '' };
+      case 'later':
       case 'move':
         return freeDay
           ? {
@@ -179,7 +181,8 @@ function SwapBody({
   const notes = [
     !hasSession && target?.date ? t('swapToday.noteRestDay') : null,
     // One way to handle today's own session: said here instead of a list with a single choice.
-    hasSession && target?.session && !target.date ? t('swapToday.noteInstead', { target: targetName, session: currentName }) : null,
+    makesUpFor ? t('makeUp.note', { session: targetName, day: dayLabel(makesUpFor) }) : null,
+    modes.length === 1 && target?.session && !target.date ? t('swapToday.noteInstead', { target: targetName, session: currentName }) : null,
     targetTag && !targetTag.ready ? t('swapToday.noteRecovery', { muscle: names.muscle(targetTag.muscle), pct: targetTag.pct }) : null,
     mode === 'instead' && target?.date
       ? t('swapToday.noteTwice', { target: targetName, day: weekdayLong(target.date), session: currentName })
@@ -243,10 +246,11 @@ function SwapBody({
           {targets.map((o, i) => {
             const name = o.session ? sessionName(o.session) : o.pick === 'cardio' ? t('swapToday.cardio') : t('swapToday.rest');
             const muscles = o.session ? musclesOf(o.session).slice(0, MAX_MUSCLES).map((m) => names.muscle(m)) : [];
+            const past = o.session && !o.date ? weekHistory(week, o.session) : null;
             const sub = o.session
               ? o.date
                 ? t('swapToday.sessionSub', { day: dayLabel(o.date), muscles: muscles.join(' · ') })
-                : muscles.join(' · ')
+                : [past ? t(`makeUp.${past.status}`, { day: dayLabel(past.date) }) : null, ...muscles].filter(Boolean).join(' · ')
               : o.pick === 'cardio'
                 ? t('swapToday.cardioSub')
                 : t('swapToday.restSub');
@@ -343,35 +347,7 @@ function SwapBody({
         </Section>
       ) : null}
 
-      <View
-        style={styles.week}
-        accessible
-        accessibilityRole="image"
-        accessibilityLabel={t('swapToday.weekA11y', {
-          days: previewWeek.map((d) => `${t(`weekdayShort.${time.isoWeekday(d.date)}` as 'weekdayShort.1')} ${cellLabel(d).text}`).join(', '),
-        })}>
-        {previewWeek.map((d) => {
-          const label = cellLabel(d);
-          const ring = changed.has(d.date);
-          const dow = t(`weekdayShort.${time.isoWeekday(d.date)}` as 'weekdayShort.1');
-          return (
-            <View
-              key={d.date}
-              style={[styles.cell, { backgroundColor: colors.surfaceNested, borderColor: ring ? colors.tint : 'transparent' }]}>
-              <Text variant="caption" color="secondary" style={styles.num}>
-                {dow} {Number(d.date.slice(8))}
-              </Text>
-              <Text
-                variant="caption"
-                weight="700"
-                numberOfLines={1}
-                color={label.rest ? colors.tertiaryLabel : ring ? colors.tintText : colors.label}>
-                {label.text}
-              </Text>
-            </View>
-          );
-        })}
-      </View>
+      <WeekPreview days={previewWeek} changed={changed} tags={calendar.tagBySession} cardioOn={isCardio ? today : null} />
       <Text variant="footnote" color="secondary" style={styles.note} accessibilityLiveRegion="polite">
         {notes.join(' ')}
       </Text>
@@ -475,18 +451,6 @@ const styles = StyleSheet.create({
   exRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.md, minHeight: 52, paddingVertical: 6 },
   right: { alignItems: 'flex-end' },
   thumb: { width: 40, height: 40, borderRadius: 10, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
-  week: { flexDirection: 'row', gap: 4 },
-  cell: {
-    flex: 1,
-    minWidth: 0,
-    minHeight: 62,
-    borderRadius: 12,
-    borderWidth: 1.5,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 2,
-    paddingHorizontal: 2,
-  },
   num: { fontVariant: ['tabular-nums'] },
   actions: { gap: spacing.sm },
 });

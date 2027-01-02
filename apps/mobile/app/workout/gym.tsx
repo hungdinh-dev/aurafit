@@ -53,10 +53,11 @@ const STEPPER_WIDTH = 176;
 
 /** Kho dụng cụ – GymProfile mockup: plates on/off, machine steps, plate calculator (WRK-18). */
 export default function GymProfileScreen() {
-  const kind = useWorkoutStore((s) => s.profileKind);
+  // The tab only picks which gear list is shown; the default place is set in Lịch tập › Nơi tập.
+  const [kind, setKind] = useState(() => useWorkoutStore.getState().profileKind);
   const { profile, isLoading } = useGymProfile(kind);
   // Re-mount the editor when the place type or the saved profile changes.
-  return <GymEditor key={`${kind}-${profile.id ?? 'local'}-${isLoading}`} profile={profile} loading={isLoading} />;
+  return <GymEditor key={`${kind}-${profile.id ?? 'local'}-${isLoading}`} profile={profile} loading={isLoading} onKind={setKind} />;
 }
 
 /** Pills where the chips go while the saved profile loads (which ones are on is not known yet). */
@@ -74,13 +75,21 @@ function ChipsSkeleton({ count, width }: { count: number; width?: number }) {
  * `loading`: first fetch of the saved profiles – the chips, machine steps and calculator wait for
  * it (placeholders), the rest of the screen is already real.
  */
-function GymEditor({ profile, loading }: { profile: GymProfile; loading: boolean }) {
+function GymEditor({
+  profile,
+  loading,
+  onKind,
+}: {
+  profile: GymProfile;
+  loading: boolean;
+  /** Another tab of the place type. */
+  onKind: (kind: workout.EquipmentProfileKind) => void;
+}) {
   const { t } = useTranslation('workout');
   const names = useCatalogNames();
   const fmt = useWorkoutFormat();
   const canSync = useCanSync();
   const kind = profile.kind;
-  const setKind = useWorkoutStore((s) => s.setProfileKind);
   const save = useSaveGymProfile();
   const { colors } = useTheme();
   const [draft, setDraft] = useState<GymProfile>(profile);
@@ -121,7 +130,7 @@ function GymEditor({ profile, loading }: { profile: GymProfile; loading: boolean
         accessibilityLabel={t('gym.kind')}
         options={KINDS.map((k) => ({ value: k, label: t(`equipmentKind.${k}`) }))}
         value={kind}
-        onChange={setKind}
+        onChange={onKind}
       />
 
       <View style={{ gap: spacing.sm }}>

@@ -20,6 +20,8 @@ export interface DayDetailCardProps {
   doneSets: number | null;
   /** Session the plan had before the change (name for "Thay cho buổi …"). */
   baseName: string | null;
+  /** The day's session was made up or moved in one change: its name and new day ("Đã dời Upper sang …"). */
+  movedTo?: { name: string; date: string } | null;
   labels: DayLabels;
   /** Program dates, for days outside it. */
   range: { from: string; to: string } | null;
@@ -33,6 +35,8 @@ export interface DayDetailCardProps {
   onUndo?: (override: workout.CalendarOverride) => void;
   onSummary: (workoutId: string) => void;
   onLogPast: (date: string) => void;
+  /** "Tập bù" on a missed day (WRK-47); left out when the week has no day left for it. */
+  onMakeUp?: (date: string) => void;
   onEditRecurring?: (id: string) => void;
   /**
    * Train tab, today: the session block (time, exercises, start, its own actions) inside this card.
@@ -85,10 +89,14 @@ export function DayDetailCard(p: DayDetailCardProps) {
     if (p.range) subs.push(t('calendar.sub.range', { from: f.dayMonth(p.range.from), to: f.dayMonth(p.range.to) }));
   } else {
     title = t('calendar.tag.rest');
-    subs.push(t('calendar.sub.rest'));
+    subs.push(
+      p.movedTo
+        ? t('calendar.sub.movedTo', { name: displaySessionName(p.movedTo.name), day: dayLabel(p.movedTo.date) })
+        : t('calendar.sub.rest')
+    );
   }
   if (logged) subs.push(t('calendar.sub.logged', { list: logged.join(' · ') }));
-  if (day.changed && p.baseName && p.baseName !== day.session?.name) subs.push(t('calendar.sub.insteadOf', { name: displaySessionName(p.baseName) }));
+  if (day.changed && !p.movedTo && p.baseName && p.baseName !== day.session?.name) subs.push(t('calendar.sub.insteadOf', { name: displaySessionName(p.baseName) }));
 
   // Body.
   let body = '';
@@ -120,17 +128,19 @@ export function DayDetailCard(p: DayDetailCardProps) {
 
   // Actions.
   const actions: { key: string; title: string; onPress: () => void; loading?: boolean }[] = [];
-  const { onChange, onUndo, onEditRecurring } = p;
+  const { onChange, onUndo, onEditRecurring, onMakeUp } = p;
   const inBlock = !!p.children;
   const undo = day.override && onChange && onUndo ? day.override : null;
   if (undo && onUndo && onChange && !inBlock) {
     actions.push({ key: 'undo', title: t('calendar.actions.undo'), onPress: () => onUndo(undo), loading: p.undoing });
-    actions.push({ key: 'edit', title: t('calendar.actions.edit'), onPress: () => onChange(day.date) });
+    // A past day cannot take another session; its change can still be undone.
+    if (future) actions.push({ key: 'edit', title: t('calendar.actions.edit'), onPress: () => onChange(day.date) });
   } else {
     if (day.status === 'done' && day.doneWorkoutId) {
       const id = day.doneWorkoutId;
       actions.push({ key: 'summary', title: t('calendar.actions.summary'), onPress: () => p.onSummary(id) });
     }
+    if (day.status === 'missed' && onMakeUp) actions.push({ key: 'makeUp', title: t('calendar.actions.makeUp'), onPress: () => onMakeUp(day.date) });
     if (day.status === 'missed') actions.push({ key: 'log', title: t('calendar.actions.logPast'), onPress: () => p.onLogPast(day.date) });
     if (day.recurring && onEditRecurring) {
       const id = day.recurring.id;

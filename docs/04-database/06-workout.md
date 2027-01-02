@@ -167,6 +167,7 @@ Một dòng cho mỗi ngày đã đổi; hoàn tác = xoá dòng. `action` là c
 - `replacement_session_id` uuid null, FK `planned_sessions` **on delete cascade** (xoá buổi thay thế thì xoá luôn dòng đổi). Ràng buộc: có giá trị **khi và chỉ khi** `action = 'instead'`; buổi thay thế phải là buổi của chính người dùng (kiểm trong policy `training_day_overrides_owner_all`).
 - `to_date` vẫn chỉ có với `move` / `swap` (ràng buộc `training_day_overrides_target_check` giữ nguyên).
 - Index `training_day_overrides_replacement_idx` cho khoá ngoại mới.
+- **Tập bù (WRK-47, không đổi cấu trúc):** các dòng cùng `batch_id`: ngày lỡ `replace`, ngày tập bù `instead` buổi đã lỡ, và nếu có buổi bị thay thì ngày trống `instead` buổi đó. `planned_session_id` của ngày lỡ cho biết buổi nào đã dời.
 
 ### `planned_exercises`
 

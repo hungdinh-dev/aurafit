@@ -62,6 +62,8 @@ export interface CalendarOverride {
   note: string | null;
   /** `instead`: the program session done on this date in place of the planned one. */
   replacementSessionId: string | null;
+  /** Session that was on the date when the change was saved (display only, the layout does not read it). */
+  plannedSessionId?: string | null;
 }
 
 export interface RecurringActivity {

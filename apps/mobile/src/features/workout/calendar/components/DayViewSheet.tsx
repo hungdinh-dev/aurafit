@@ -9,6 +9,7 @@ import { BottomSheet, GlassButton } from '@/ui';
 
 import { loggedSets } from '../model';
 import { useCalendarActions } from '../useCalendarActions';
+import { movedTo } from '../placeSession';
 import { useDayLabels } from '../useDayLabels';
 import { DayDetailCard } from './DayDetailCard';
 import type { WeekCalendar } from './ScheduleWeekParts';
@@ -45,6 +46,7 @@ export function DayViewSheet({
           session={day.session ? (calendar.sessionById.get(day.session.id) ?? null) : null}
           doneSets={loggedSets(day, calendar.done)}
           baseName={day.baseSession?.name ?? null}
+          movedTo={movedTo(day, calendar.overrides ?? [], calendar.sessionById)}
           labels={labels}
           range={null}
           onSummary={(id) => {

@@ -2317,6 +2317,7 @@
       "rest": "Ngày hồi phục",
       "range": "Lộ trình chạy từ {{from}} đến {{to}}",
       "insteadOf": "Thay cho buổi {{name}}",
+      "movedTo": "Đã dời {{name}} sang {{day}}",
       "logged": "Đã ghi: {{list}}",
       "loggedItem": "{{activity}} {{minutes}} phút"
     },
@@ -2332,6 +2333,7 @@
       "undo": "Hoàn tác",
       "summary": "Xem tóm tắt buổi",
       "logPast": "Ghi bù buổi này",
+      "makeUp": "Tập bù",
       "addOrMove": "Thêm hoạt động hoặc dời buổi",
       "editSport": "Sửa môn cố định"
     },
@@ -2581,8 +2583,12 @@
       "noteRestDay": "Ngày nghỉ theo lịch.",
       "noteCardio": "Bước sau chọn môn, thời gian và cách xếp buổi tập của ngày này.",
       "noteRest": "{{current}} dời sang ngày tập kế tiếp; các buổi sau lùi một ngày tập.",
+      "noteRestPlaced": "Bỏ {{current}} khỏi ngày này. Muốn tập hôm khác trong tuần thì chọn {{current}} ở ngày đó.",
       "noteSwap": "{{split}} đã có {{day}}: {{day}} sẽ tập {{current}}, để mỗi nhóm cơ vẫn đủ 2 lần/tuần.",
       "noteMove": "Dời {{split}} từ {{day}} sang ngày này; {{day}} thành ngày nghỉ.",
+      "noteCopy": "Thêm một buổi {{split}} vào ngày này, chỉ tuần này.",
+      "noteCopyMove": "{{split}} thay cho {{current}}; {{current}} dời sang {{day}}.",
+      "noteCopyDrop": "{{split}} thay cho {{current}}. Tuần này không còn ngày trống nên {{current}} bị bỏ tuần này.",
       "rotationNote": "Giáo án xoay vòng không cố định thứ: chỉ đổi được sang nghỉ hoặc cardio.",
       "applyTo": "Áp dụng cho",
       "once": "Chỉ ngày này",
@@ -2632,6 +2638,19 @@
     },
     "dayView": "Chi tiết buổi",
     "programSoon": "{{total}} tuần · bắt đầu {{date}}"
+  },
+  "makeUp": {
+    "title": "Tập bù",
+    "missed": "Lỡ {{day}}",
+    "restDay": "Ngày nghỉ",
+    "already": "Ngày này đang có {{session}}",
+    "displaced": "{{session}} dời sang {{day}}",
+    "dropped": "Không còn ngày trống: bỏ {{session}} tuần này",
+    "cta": "Tập {{session}} {{day}}",
+    "saved": "Đã xếp buổi tập bù. Bấm Hoàn tác ở ngày đã lỡ để trả lại.",
+    "note": "Tính là tập bù cho buổi {{session}} lỡ {{day}}.",
+    "done": "Đã tập {{day}}",
+    "intro": "Lỡ buổi {{session}} · {{day}}. Chọn ngày tập bù."
   },
   "swapToday": {
     "title": "Đổi buổi hôm nay",

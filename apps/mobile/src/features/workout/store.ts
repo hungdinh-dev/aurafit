@@ -122,7 +122,7 @@ export type PersistedWorkout = Pick<
 
 export const WORKOUT_STORE_KEY = 'aurafit.workout';
 /** Bump with a step in `migrateWorkout` whenever the persisted shape changes. */
-export const WORKOUT_STORE_VERSION = 4;
+export const WORKOUT_STORE_VERSION = 5;
 /** Preview-mode sets kept on the device: covers recovery (8 d) and the Train tab (14 d), bounded in size. */
 export const LOCAL_HISTORY_DAYS = 35;
 export const LOCAL_HISTORY_MAX = 400;
@@ -252,8 +252,12 @@ export function sanitizePersisted(value: unknown, now = Date.now()): Partial<Per
  * - 1 → 2: `finished` (workout summary) added; a missing list restores as `[]` in `sanitizePersisted`.
  * - 2 → 3: `todayKind` (place for one day, T1c) added; a missing value restores as `null`.
  * - 3 → 4: `shortDate` (20-minute version of one day's session) added; a missing value restores as `null`.
+ * - 4 → 5: the default place goes back to the gym once (PO 2/1/2027). Until then, looking at another
+ *   tab of Kho dụng cụ changed the default without saying so, so a stored "home" or "no equipment"
+ *   cannot be trusted. It is set again in Lịch tập › Nơi tập.
  */
-export function migrateWorkout(persisted: unknown, _fromVersion: number): PersistedWorkout {
+export function migrateWorkout(persisted: unknown, fromVersion: number): PersistedWorkout {
+  if (fromVersion < 5 && isRecord(persisted)) return { ...persisted, profileKind: 'gym' } as PersistedWorkout;
   return persisted as PersistedWorkout;
 }
 

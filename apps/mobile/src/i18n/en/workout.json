@@ -2352,6 +2352,7 @@
       "rest": "Recovery day",
       "range": "The program runs from {{from}} to {{to}}",
       "insteadOf": "Instead of {{name}}",
+      "movedTo": "{{name}} moved to {{day}}",
       "logged": "Logged: {{list}}",
       "loggedItem": "{{activity}} {{minutes}} min"
     },
@@ -2367,6 +2368,7 @@
       "undo": "Undo",
       "summary": "View summary",
       "logPast": "Log this session",
+      "makeUp": "Make up",
       "addOrMove": "Add an activity or move a session",
       "editSport": "Edit weekly sport"
     },
@@ -2620,8 +2622,12 @@
       "noteRestDay": "A rest day in the plan.",
       "noteCardio": "Next, pick the sport, the time and what happens to this day's session.",
       "noteRest": "{{current}} moves to the next training day; later sessions move one training day.",
+      "noteRestPlaced": "Takes {{current}} off this day. To train it on another day this week, pick {{current}} on that day.",
       "noteSwap": "{{split}} is on {{day}}: {{day}} becomes {{current}}, so every muscle still gets twice a week.",
       "noteMove": "{{split}} moves from {{day}} to this day; {{day}} becomes a rest day.",
+      "noteCopy": "Adds a {{split}} session to this day, this week only.",
+      "noteCopyMove": "{{split}} in place of {{current}}; {{current}} moves to {{day}}.",
+      "noteCopyDrop": "{{split}} in place of {{current}}. No free day is left this week, so {{current}} is skipped this week.",
       "rotationNote": "A rotation program has no fixed weekdays: only rest or cardio can be chosen.",
       "applyTo": "Apply to",
       "once": "This day only",
@@ -2675,6 +2681,19 @@
     },
     "dayView": "Day details",
     "programSoon": "{{total}} weeks · starts {{date}}"
+  },
+  "makeUp": {
+    "title": "Make up a session",
+    "missed": "Missed {{day}}",
+    "restDay": "Rest day",
+    "already": "This day already has {{session}}",
+    "displaced": "{{session}} moves to {{day}}",
+    "dropped": "No free day left: {{session}} is skipped this week",
+    "cta": "Train {{session}} on {{day}}",
+    "saved": "Make-up session planned. Tap Undo on the missed day to change it back.",
+    "note": "This makes up for the {{session}} missed on {{day}}.",
+    "done": "Trained {{day}}",
+    "intro": "{{session}} missed on {{day}}. Pick a day to make it up."
   },
   "swapToday": {
     "title": "Change today's session",

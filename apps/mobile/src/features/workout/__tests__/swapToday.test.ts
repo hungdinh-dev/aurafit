@@ -4,13 +4,13 @@ import {
   changedDates,
   defaultTarget,
   effectiveMode,
-  nextFreeDay,
   recoveryTag,
   swapDrafts,
   swapModes,
   swapTargets,
   type SwapTarget,
 } from '../calendar/swapToday';
+import { nextFreeDay } from '../calendar/placeSession';
 
 // Week of Mon 21/12/2026: Push, Pull, Legs, rest, Upper, Lower, rest (board T1f).
 const PLAN: (string | null)[] = ['push', 'pull', 'legs', null, 'upper', 'lower', null];
@@ -116,9 +116,10 @@ describe('sessions taken from the program (WRK-36)', () => {
       (t) => t.key === 'program:Upper2'
     )!;
     expect(swapModes({ hasSession: true, pick: 'session', freeDay: null, offWeek: true }).map((m) => m.mode)).toEqual(['instead']);
+    expect(swapModes({ hasSession: true, pick: 'session', freeDay: '2026-12-27', offWeek: true }).map((m) => m.mode)).toEqual(['later', 'instead']);
     const row = expect.objectContaining({ localDate: SATURDAY, kind: 'swap', action: 'instead', toDate: null, replacementSessionId: 'Upper2' });
-    expect(swapDrafts({ today: SATURDAY, hasSession: true, target: upper, mode: 'instead', freeDay: null })).toEqual([row]);
-    expect(swapDrafts({ today: SATURDAY, hasSession: false, target: upper, mode: null, freeDay: null })).toEqual([row]);
+    expect(swapDrafts({ today: SATURDAY, week: week(), hasSession: true, target: upper, mode: 'instead', freeDay: null })).toEqual([row]);
+    expect(swapDrafts({ today: SATURDAY, week: week(), hasSession: false, target: upper, mode: null, freeDay: null })).toEqual([row]);
   });
 });
 
@@ -164,7 +165,7 @@ describe('swapModes / effectiveMode', () => {
 describe('swapDrafts', () => {
   const list = swapTargets({ today: TODAY, week: week(), rotation: false });
   const pull = target(list, 'session:2026-12-22');
-  const base = { today: TODAY, hasSession: true, freeDay: '2026-12-24' };
+  const base = { today: TODAY, week: week(), hasSession: true, freeDay: '2026-12-24' };
 
   it('swap: Push and Pull trade days', () => {
     expect(swapDrafts({ ...base, target: pull, mode: 'swap' })).toEqual([

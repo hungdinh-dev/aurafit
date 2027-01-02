@@ -28,6 +28,7 @@ export function toOverride(row: Tables<'training_day_overrides'>): workout.Calen
     action: pick(ACTIONS, row.action, 'keep'),
     toDate: row.to_date,
     replacementSessionId: row.replacement_session_id,
+    plannedSessionId: row.planned_session_id,
     sport: row.sport,
     minutes: row.minutes,
     intensity: intensityOf(row.intensity),

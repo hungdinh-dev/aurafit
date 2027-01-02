@@ -9,11 +9,13 @@ import { FadeIn, MIN_TOUCH, SkeletonCard, Text, spacing } from '@/ui';
 
 import type { TrainingCalendar } from '../useTrainingCalendar';
 import { loggedSets } from '../model';
+import { canUndo, makeUpDays, movedTo } from '../placeSession';
 import { useCalendarActions } from '../useCalendarActions';
 import { useDayLabels } from '../useDayLabels';
 import { DayCell } from './DayCell';
 import { DayDetailCard } from './DayDetailCard';
 import { DayEditSheet } from './DayEditSheet';
+import { MakeUpSheet } from './MakeUpSheet';
 
 /**
  * Train tab week strip (WRK-23 / WRK-29, T1b; T1h – WRK-42): first on the tab, under one line with
@@ -47,6 +49,7 @@ export function WeekSection({
   const { t: th } = useTranslation('health');
   const actions = useCalendarActions(labels);
   const [editDate, setEditDate] = useState<string | null>(null);
+  const [makeUpDate, setMakeUpDate] = useState<string | null>(null);
   const [ownSelected, setOwnSelected] = useState(today);
   const selected = selectedProp ?? ownSelected;
   const setSelected = (date: string) => (onSelect ? onSelect(date) : setOwnSelected(date));
@@ -120,14 +123,16 @@ export function WeekSection({
           session={day.session ? (calendar.sessionById.get(day.session.id) ?? null) : null}
           doneSets={loggedSets(day, calendar.done)}
           baseName={day.baseSession?.name ?? null}
+          movedTo={movedTo(day, calendar.overrides, calendar.sessionById)}
           labels={labels}
           range={calendar.program && end ? { from: calendar.program.startedOn, to: end } : null}
           logged={loggedByDate.get(day.date) ?? null}
           undoing={actions.undoing}
           onChange={(date) => (date === today ? actions.onChange(date) : setEditDate(date))}
-          onUndo={actions.onUndo}
+          onUndo={day.override && !canUndo(day.override, calendar.overrides, calendar.byDate) ? undefined : actions.onUndo}
           onSummary={actions.onSummary}
           onLogPast={actions.onLogPast}
+          onMakeUp={calendar.isReady && makeUpDays(days, day.date, today).length > 0 ? setMakeUpDate : undefined}
           onEditRecurring={actions.onEditRecurring}
           onEditSchedule={onEdit}>
           {isToday && renderToday ? renderToday({ onEdit }) : null}
@@ -136,6 +141,7 @@ export function WeekSection({
         renderToday({})
       ) : null}
       <DayEditSheet date={editDate} onClose={() => setEditDate(null)} today={today} />
+      <MakeUpSheet date={makeUpDate} onClose={() => setMakeUpDate(null)} today={today} calendar={calendar} />
     </View>
   );
 }

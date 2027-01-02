@@ -142,7 +142,6 @@ describe('workout store persistence (A7)', () => {
   it('runs older stored versions through migrate', () => {
     const store = createWorkoutStore(memoryStorage(stored({ active: session({ id: 'srv-1', local: false }), profileKind: 'bodyweight' }, 0)).storage);
     expect(store.getState().active?.id).toBe('srv-1');
-    expect(store.getState().profileKind).toBe('bodyweight');
   });
 
   it('bounds the preview history it stores', () => {
@@ -225,11 +224,19 @@ describe('workout store – summary (screen 65)', () => {
     const store = createWorkoutStore(memoryStorage(stored({ active: session(), profileKind: 'home' }, 1)).storage);
     expect(store.getState().finished).toEqual([]);
     expect(store.getState().active?.id).toBe('local-abc');
-    expect(store.getState().profileKind).toBe('home');
   });
 });
 
 describe('place for one day (T1c)', () => {
+  it('puts the default back to the gym once (version 5), then keeps what the user sets', () => {
+    const today = { date: '2027-01-02', kind: 'home' };
+    const older = createWorkoutStore(memoryStorage(stored({ profileKind: 'bodyweight', todayKind: today }, 4)).storage);
+    expect(older.getState().profileKind).toBe('gym');
+    expect(older.getState().todayKind).toEqual(today);
+    const current = createWorkoutStore(memoryStorage(stored({ profileKind: 'home' })).storage);
+    expect(current.getState().profileKind).toBe('home');
+  });
+
   it('uses the one-day choice only on its date and drops it when set back to the default', () => {
     const { storage, map } = memoryStorage();
     const store = createWorkoutStore(storage);

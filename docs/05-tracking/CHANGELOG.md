@@ -4,6 +4,12 @@ Mới nhất ở trên. Mỗi lần phát hành hoặc chuyển giai đoạn qua
 
 **Loại:** 🎨 Thiết kế · ✨ Chức năng mới · 🛠️ Sửa / cải tiến · 🐛 Sửa lỗi · 🗄️ Database · 📄 Tài liệu · 🚀 Phát hành
 
+## 2027-01
+
+| Ngày | Loại | Mã | Nội dung | Commit / link |
+|---|---|---|---|---|
+| 2027-01-02 | 🐛 | WRK-47 · WRK-33 · WRK-36 · WRK-18 | **Tập bù và sửa lỗi đổi buổi: đã code, chưa phát hành.** Ngày đã lỡ có nút "Tập bù". Đổi buổi một ngày sắp tới chọn được mọi buổi của giáo án (trước đây buổi không còn trong tuần bị mờ). Đổi buổi hôm nay thì buổi bị thay dời sang ngày trống gần nhất. Sửa lỗi chọn Upper cho Chủ nhật lại ra Lower khi ngày kia đã đổi trước đó. Xem tab khác trong Kho dụng cụ không còn đổi nơi tập mặc định; mặc định được đặt lại về Gym một lần trên mỗi máy. Không đổi cấu trúc database. Đã ghi buổi Lower vào Chủ nhật 3/1 cho tài khoản của PO | – |
+
 ## 2026-12
 
 | Ngày | Loại | Mã | Nội dung | Commit / link |

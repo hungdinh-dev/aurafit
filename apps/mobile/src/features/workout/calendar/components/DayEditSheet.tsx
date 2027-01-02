@@ -1,6 +1,6 @@
 /**
- * Đổi buổi (WRK-33, screen L1d): a sheet from a day of Lịch tập. Pick another split for the day
- * (traded with the day of the week that has it), rest or cardio; for this date only or every week
+ * Đổi buổi (WRK-33, screen L1d): a sheet from a later day of the Train tab's week. Pick another split
+ * for the day (traded with the day of the week that has it, else the program's own session), rest or cardio; for this date only or every week
  * ("Mọi thứ Tư", weekday programs). Links: move the session to another day (screen 69) and edit the
  * exercises and loads (L2). Logic in `../dayEdit.ts`.
  */
@@ -26,17 +26,20 @@ import {
 } from '@/ui';
 
 import { useUpdateSessionDays } from '../../api';
-import { SPLIT_NAME, type SplitTag } from '../../split';
+import { SPLIT_NAME, displaySessionName, type SplitTag } from '../../split';
 import { useSaveDayChange } from '../api';
 import {
   canApplyAlways,
   currentPick,
   dayEditDrafts,
   dayEditOptions,
+  dayEditWant,
   weekdayChanges,
   type DayEditPick,
   type DayEditScope,
 } from '../dayEdit';
+import { previewOverrides } from '../model';
+import { isPlaced, placeSession, programWeekFor, settleDrafts, weekHistory } from '../placeSession';
 import { useDayLabels } from '../useDayLabels';
 import { useTrainingCalendar } from '../useTrainingCalendar';
 
@@ -90,13 +93,17 @@ function DayEditBody({ date, today, onDone }: { date: string; today: string; onD
   const day = calendar.byDate.get(date) ?? null;
   const tagOf = (id: string): SplitTag | null => calendar.tagBySession.get(id) ?? null;
   const tags = [...new Set(calendar.tagBySession.values())];
-  const options = dayEditOptions({ date, today, week, tags, tagOf, rotation });
+  const options = dayEditOptions({ date, today, week, tags, tagOf, rotation, program: programWeekFor(program, date) });
   const current = currentPick(day, tagOf);
   const [pick, setPick] = useState<DayEditPick>(current);
   const [scope, setScope] = useState<DayEditScope>('once');
   const option = options.find((o) => o.pick === pick) ?? null;
   const target = option?.target ?? null;
-  const always = canApplyAlways(program, pick, target);
+  // A copy of the program's session (no open day of the week has it), and where the day's own one goes.
+  const placed = option?.session ? placeSession({ week, date, session: option.session, displaced: 'later' }) : null;
+  // "Mọi Thứ …" trades the program's weekdays: only when both days still follow the program.
+  const fixed = !day?.changed && !(target && calendar.byDate.get(target)?.changed);
+  const always = fixed && canApplyAlways(program, pick, target);
   const effectiveScope: DayEditScope = always ? scope : 'once';
   const pending = save.isPending || updateDays.isPending;
 
@@ -104,7 +111,20 @@ function DayEditBody({ date, today, onDone }: { date: string; today: string; onD
   const note = (() => {
     if (pick === current) return current === 'rest' ? t('schedule.edit.noteRestDay') : t('schedule.edit.noteSame');
     if (pick === 'cardio') return t('schedule.edit.noteCardio');
-    if (pick === 'rest') return t('schedule.edit.noteRest', { current: name(current) });
+    if (pick === 'rest') return t(isPlaced(day) ? 'schedule.edit.noteRestPlaced' : 'schedule.edit.noteRest', { current: name(current) });
+    if (placed && option?.session) {
+      const other = placed.displaced ? displaySessionName(placed.displaced.session.name) : null;
+      return [
+        placed.makesUpFor ? t('makeUp.note', { session: name(pick), day: dayLabel(placed.makesUpFor) }) : null,
+        other === null
+          ? t('schedule.edit.noteCopy', { split: name(pick) })
+          : placed.displaced?.to
+            ? t('schedule.edit.noteCopyMove', { split: name(pick), current: other, day: dayLabel(placed.displaced.to) })
+            : t('schedule.edit.noteCopyDrop', { split: name(pick), current: other }),
+      ]
+        .filter(Boolean)
+        .join(' ');
+    }
     if (!target) return '';
     return current === 'rest'
       ? t('schedule.edit.noteMove', { split: name(pick), day: dayLabel(target) })
@@ -130,7 +150,17 @@ function DayEditBody({ date, today, onDone }: { date: string; today: string; onD
       updateDays.mutate(weekdayChanges(program, date, target, today), { onSuccess: done, onError: fail });
       return;
     }
-    const drafts = dayEditDrafts({ date, pick, current, target });
+    const simple = placed ? placed.drafts : dayEditDrafts({ date, pick, current, target, placed: isPlaced(day) });
+    const want = placed
+      ? placed.want
+      : pick === 'rest' && isPlaced(day)
+        ? new Map([[date, null]])
+        : dayEditWant({ date, target, week });
+    // An earlier change on one of the two days must not come back instead of what the note says.
+    const drafts =
+      want.size > 0
+        ? settleDrafts({ week, want, drafts: simple, resolve: (d) => calendar.resolveWith(previewOverrides(calendar.overrides, d)) })
+        : simple;
     if (drafts.length === 0) return;
     const sessionOn = (d: string) => calendar.byDate.get(d)?.session?.id ?? null;
     save.mutate(
@@ -149,12 +179,15 @@ function DayEditBody({ date, today, onDone }: { date: string; today: string; onD
       <View style={styles.grid} accessibilityRole="radiogroup" accessibilityLabel={t('schedule.edit.choices')}>
         {options.map((o) => {
           const selected = o.pick === pick;
+          // "Đã tập Thứ Hai 28/12" / "Lỡ Thứ Sáu 1/1" on a split the week has no open day for.
+          const past = o.session ? weekHistory(week, o.session) : null;
+          const sub = past ? t(`makeUp.${past.status}`, { day: dayLabel(past.date) }) : t(`schedule.edit.sub.${o.pick}`);
           return (
             <PressScale
               key={o.pick}
               accessibilityRole="radio"
               accessibilityState={{ checked: selected, disabled: o.disabled }}
-              accessibilityLabel={`${name(o.pick)}, ${t(`schedule.edit.sub.${o.pick}`)}`}
+              accessibilityLabel={`${name(o.pick)}, ${sub}`}
               disabled={o.disabled}
               onPress={() => {
                 haptics.selection();
@@ -172,7 +205,7 @@ function DayEditBody({ date, today, onDone }: { date: string; today: string; onD
                 {name(o.pick)}
               </Text>
               <Text variant="caption" color="secondary" numberOfLines={1}>
-                {t(`schedule.edit.sub.${o.pick}`)}
+                {sub}
               </Text>
             </PressScale>
           );
@@ -208,7 +241,8 @@ function DayEditBody({ date, today, onDone }: { date: string; today: string; onD
       ) : null}
 
       <GroupedList>
-        {day?.session ? (
+        {/* The move screen works on the program's own sessions: a copied one is changed here or undone. */}
+        {day?.session && !isPlaced(day) ? (
           <ListRow
             icon="arrow.triangle.2.circlepath"
             title={t('schedule.edit.moveDay')}

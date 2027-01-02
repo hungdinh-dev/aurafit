@@ -111,7 +111,8 @@ function DayRow(p: DayRowProps) {
 }
 
 /** What the week list needs of a calendar (the live one, or the preview of a program not saved yet). */
-export type WeekCalendar = Pick<TrainingCalendar, 'byDate' | 'sessionById' | 'tagBySession' | 'done'>;
+export type WeekCalendar = Pick<TrainingCalendar, 'byDate' | 'sessionById' | 'tagBySession' | 'done'> &
+  Partial<Pick<TrainingCalendar, 'overrides'>>;
 
 /** The program's week with dates; a day with a session or a sport opens its details. */
 export function ProgramWeek({

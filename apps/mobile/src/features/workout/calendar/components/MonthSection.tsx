@@ -15,6 +15,7 @@ import { programProgress } from '../../plan';
 import { programNameKey } from '../../split';
 import { loggedSets } from '../model';
 import { useCalendarActions } from '../useCalendarActions';
+import { movedTo } from '../placeSession';
 import { useDayLabels } from '../useDayLabels';
 import { useTrainingCalendar } from '../useTrainingCalendar';
 import { DayCell } from './DayCell';
@@ -166,6 +167,7 @@ export function MonthSection({ today }: { today: string }) {
           session={day.session ? (calendar.sessionById.get(day.session.id) ?? null) : null}
           doneSets={loggedSets(day, calendar.done)}
           baseName={day.baseSession?.name ?? null}
+          movedTo={movedTo(day, calendar.overrides, calendar.sessionById)}
           labels={labels}
           range={program && end ? { from: program.startedOn, to: end } : null}
           onSummary={actions.onSummary}

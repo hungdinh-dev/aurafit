@@ -11,16 +11,19 @@
  * - `drop` – Push is skipped this week (action 'replace').
  * Today is a rest day and the user picks a session: it moves here (action 'move' on its own date).
  * The program's other sessions, not ahead this week any more, can be picked too (Upper on Saturday
- * after an early Lower): a copy is trained today in place of today's session ('instead').
+ * after a missed Friday): a copy is trained today, and today's session
+ * - `later`   – moves to the next free rest day of the week (Lower → Sunday), offered first;
+ * - `instead` – is skipped this week.
  * Cardio saves nothing here: it opens the sport flow (screen 69) for today.
  * Calendar date logic stays in `@aurafit/core` (resolveCalendar); this builds the rows it reads.
  */
 import type { workout } from '@aurafit/core';
 
 import type { OverrideDraft } from './model';
+import { isOpenDay, placeSession, programSessions, sessionNameKey, type PlacedSession, type ProgramWeek, type WantedWeek } from './placeSession';
 
 export type SwapPick = 'session' | 'cardio' | 'rest';
-export type SwapMode = 'swap' | 'instead' | 'move' | 'drop';
+export type SwapMode = 'swap' | 'later' | 'instead' | 'move' | 'drop';
 
 export interface SwapTarget {
   /** `session:<date>`, `program:<session id>`, 'cardio' or 'rest'. */
@@ -38,34 +41,6 @@ export interface SwapModeOption {
   disabled: boolean;
 }
 
-/** A day whose session can still be changed: later this week, not trained, not missed. */
-function openLater(day: workout.CalendarDay, today: string): boolean {
-  return day.date > today && day.status !== 'done' && day.status !== 'missed' && !day.doneWorkoutId;
-}
-
-/**
- * One session of each kind of the program that is not in `names`, in program order. The nearest
- * copy: this week's, then a later week's, then an earlier one. A first week that still follows the
- * previous program (no rotation index, WRK-40) is left out: the user's own exercises and loads count.
- */
-function programSessions(
-  sessions: readonly workout.CalendarSession[],
-  weekNo: number,
-  names: ReadonlySet<string>
-): workout.CalendarSession[] {
-  const own = sessions.filter((s) => s.rotationIndex !== null);
-  const rank = (s: workout.CalendarSession) => (s.weekNo >= weekNo ? s.weekNo - weekNo : 1000 + weekNo - s.weekNo);
-  const byName = new Map<string, workout.CalendarSession>();
-  for (const s of own.length > 0 ? own : sessions) {
-    const key = nameKey(s);
-    const best = byName.get(key);
-    if (!names.has(key) && (!best || rank(s) < rank(best))) byName.set(key, s);
-  }
-  return [...byName.values()].sort((a, b) => (a.rotationIndex ?? 0) - (b.rotationIndex ?? 0) || (a.dayOfWeek ?? 0) - (b.dayOfWeek ?? 0));
-}
-
-const nameKey = (s: workout.CalendarSession) => s.name.trim().toLowerCase();
-
 /**
  * Choices for today: every other session of this week that is still ahead (in day order), the
  * program's other sessions, then cardio and rest. Rotation programs: sessions shown but disabled.
@@ -76,16 +51,16 @@ export function swapTargets(input: {
   week: readonly workout.CalendarDay[];
   rotation: boolean;
   /** All sessions of the program and today's week in it. */
-  program?: { sessions: readonly workout.CalendarSession[]; weekNo: number } | null;
+  program?: ProgramWeek | null;
 }): SwapTarget[] {
   const todaySession = input.week.find((d) => d.date === input.today)?.session ?? null;
   const sessions: SwapTarget[] = input.week
-    .filter((d) => d.session && openLater(d, input.today) && d.session.id !== todaySession?.id)
+    .filter((d) => d.session && d.date > input.today && isOpenDay(d, input.today) && d.session.id !== todaySession?.id)
     .map((d) => ({ key: `session:${d.date}`, pick: 'session', date: d.date, session: d.session, disabled: input.rotation }));
-  const listed = new Set([todaySession, ...sessions.map((s) => s.session)].flatMap((s) => (s ? [nameKey(s)] : [])));
+  const listed = new Set([todaySession, ...sessions.map((s) => s.session)].flatMap((s) => (s ? [sessionNameKey(s)] : [])));
   const others: SwapTarget[] =
     input.program && !input.rotation
-      ? programSessions(input.program.sessions, input.program.weekNo, listed).map((session) => ({
+      ? programSessions(input.program, listed).map((session) => ({
           key: `program:${session.id}`,
           pick: 'session',
           date: null,
@@ -107,14 +82,6 @@ export function defaultTarget(targets: readonly SwapTarget[], hasSession: boolea
   return targets.find((t) => !t.disabled) ?? null;
 }
 
-/** Next rest day later this week with nothing on it (no session, no sport): where "Dời" puts the session. */
-export function nextFreeDay(week: readonly workout.CalendarDay[], today: string): string | null {
-  return (
-    week.find((d) => d.date > today && d.status === 'rest' && !d.session && d.activities.length === 0 && !d.doneWorkoutId)?.date ??
-    null
-  );
-}
-
 /** How today's own session is handled for a pick (none when today is a rest day, or for cardio). */
 export function swapModes(input: {
   hasSession: boolean;
@@ -124,7 +91,9 @@ export function swapModes(input: {
   offWeek?: boolean;
 }): SwapModeOption[] {
   if (!input.hasSession) return [];
-  if (input.pick === 'session' && input.offWeek) return [{ mode: 'instead', disabled: false }];
+  if (input.pick === 'session' && input.offWeek) {
+    return [...(input.freeDay ? [{ mode: 'later' as const, disabled: false }] : []), { mode: 'instead', disabled: false }];
+  }
   if (input.pick === 'session') {
     return [
       { mode: 'swap', disabled: false },
@@ -146,9 +115,53 @@ export function effectiveMode(options: readonly SwapModeOption[], chosen: SwapMo
   return hit ? hit.mode : (options.find((o) => !o.disabled)?.mode ?? null);
 }
 
+/** A session with no day of its own this week, trained today (null for the other picks). */
+export function placedToday(input: {
+  today: string;
+  week: readonly workout.CalendarDay[];
+  target: SwapTarget;
+  mode: SwapMode | null;
+}): PlacedSession | null {
+  const { target } = input;
+  if (target.disabled || target.pick !== 'session' || !target.session || target.date) return null;
+  return placeSession({
+    week: input.week,
+    date: input.today,
+    session: target.session,
+    displaced: input.mode === 'later' ? 'later' : 'drop',
+  });
+}
+
+/** The sessions of the days a change touches, as the preview shows them (`settleDrafts` checks the rows against it). */
+export function swapWant(input: {
+  today: string;
+  week: readonly workout.CalendarDay[];
+  target: SwapTarget;
+  mode: SwapMode | null;
+  freeDay: string | null;
+}): WantedWeek {
+  const { today, target, mode, freeDay } = input;
+  const placed = placedToday(input);
+  if (placed) return placed.want;
+  const current = input.week.find((d) => d.date === today)?.session ?? null;
+  const want = new Map<string, workout.CalendarSession | null>();
+  if (target.disabled || target.pick === 'cardio') return want;
+  if (target.pick === 'rest') {
+    if (!current || (mode === 'move' && !freeDay)) return want;
+    want.set(today, null);
+    if (mode === 'move' && freeDay) want.set(freeDay, current);
+    return want;
+  }
+  if (!target.date || !target.session) return want;
+  want.set(today, target.session);
+  if (mode !== 'instead') want.set(target.date, current);
+  return want;
+}
+
 /** Override rows the change saves (empty: nothing to save, or cardio – it opens the sport flow). */
 export function swapDrafts(input: {
   today: string;
+  week: readonly workout.CalendarDay[];
   hasSession: boolean;
   target: SwapTarget;
   mode: SwapMode | null;
@@ -170,7 +183,7 @@ export function swapDrafts(input: {
     return [];
   }
   if (!target.session) return [];
-  if (!target.date) return [row(today, 'swap', 'instead', null, target.session.id)];
+  if (!target.date) return placedToday(input)?.drafts ?? [];
   if (!input.hasSession) return [row(target.date, 'moved', 'move', today)];
   if (input.mode === 'swap') return [row(today, 'swap', 'swap', target.date)];
   if (input.mode === 'instead') return [row(today, 'swap', 'instead', null, target.session.id)];
