@@ -40,6 +40,7 @@ import { DateRangeSheet } from '@/features/today/components/DateRangeSheet';
 import { DayNotice } from '@/features/today/components/DayNotice';
 import { DayStrip } from '@/features/today/components/DayStrip';
 import { DeficitCard } from '@/features/today/components/DeficitCard';
+import { HolidayNotice } from '@/features/today/components/HolidayNotice';
 import { MealsCard } from '@/features/today/components/MealsCard';
 import { UndoToast } from '@/features/nutrition/components/UndoToast';
 import { useDeleteItemWithUndo, useMoveMealItemWithUndo } from '@/features/nutrition/useMealActions';
@@ -355,6 +356,7 @@ export default function TodayScreen() {
         {isToday && user && !coachLoading ? (
           <DayNotice key={user.id} userId={user.id} today={today} streak={streak} floorKcal={todayLive.nutrition.floorKcal} />
         ) : null}
+        {isToday && user ? <HolidayNotice key={`holiday-${user.id}`} userId={user.id} today={today} /> : null}
         {isToday && user ? <TodayPrompt key={user.id} userId={user.id} today={today} /> : null}
 
         {/* Compact header (canvas H1): avatar, day score, streak and shields on one row; the coach's

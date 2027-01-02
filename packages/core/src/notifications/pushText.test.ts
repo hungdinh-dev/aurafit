@@ -226,3 +226,29 @@ describe('declarativePush', () => {
     expect(declarativePush({ text, origin: 'https://a.test', link: '', locale: 'vi' }).notification.navigate).toBe('https://a.test/');
   });
 });
+
+describe('a holiday (WRK-48)', () => {
+  const text = (params: Record<string, unknown>, locale: 'vi' | 'en' = 'vi') => pushText('workout_reminder', params, { locale, hideScores: false });
+  const tet = { holiday: 'tet', from: '2027-02-04', to: '2027-02-10', sessions: 5, name: 'Upper' };
+  const hung = { holiday: 'hung_kings', from: '2027-04-16', to: '2027-04-16', sessions: 1, name: 'Upper' };
+
+  it('names a one-day holiday and its session', () => {
+    expect(text(hung)).toEqual({
+      title: 'Mai nghỉ lễ: Giỗ Tổ Hùng Vương',
+      body: 'Lịch của bạn có buổi Upper. Tập ở nhà, dời buổi hay nghỉ đều được.',
+    });
+    expect(text(hung, 'en').body).toBe('Upper is planned. Train at home, move it or rest: your call.');
+  });
+
+  it('says how long a longer one lasts and how many sessions it holds', () => {
+    expect(text(tet)).toEqual({
+      title: 'Mai nghỉ lễ: Tết Âm lịch',
+      body: 'Nghỉ đến 10/2, lịch có 5 buổi tập. Tập ở nhà, dời buổi hay nghỉ đều được.',
+    });
+    expect(text(tet, 'en').body).toMatch(/^5 workouts are planned until Feb 10\./);
+  });
+
+  it('falls back to the ordinary text for an unknown holiday', () => {
+    expect(text({ ...tet, holiday: 'toString' }).title).toBe('Sắp đến giờ tập Upper');
+  });
+});

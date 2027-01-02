@@ -1,4 +1,5 @@
 import { formatTimeOfDay } from '../time/dates';
+import type { Holiday } from '../time/holidays';
 import type { NotificationTopic, ReminderKind } from './kinds';
 
 /**
@@ -35,6 +36,8 @@ export type ReminderFacts = {
    * session is already done.
    */
   workout?: WorkoutReminderFact | null;
+  /** WRK-48: the public holiday that starts tomorrow (`holidayReminderFact`); null / absent = nothing to say. */
+  holiday?: HolidayReminderFact | null;
   /**
    * True when nobody is looking at the app (server push). A reminder that is no longer timely is
    * dropped instead of arriving hours late: lunch after `LUNCH_PUSH_UNTIL_MIN`, water in the last
@@ -49,6 +52,16 @@ export type WorkoutReminderFact = {
   /** How long before the start to remind, in minutes (> 0). */
   remindBeforeMin: number;
   /** Session name shown in the reminder ("Push", "Upper A"). */
+  name: string;
+};
+
+/** WRK-48: a holiday that starts tomorrow and has planned sessions. */
+export type HolidayReminderFact = {
+  holiday: Holiday;
+  /** Planned sessions on its days off. */
+  sessions: number;
+  /** The first of them: its day and its name. */
+  firstDate: string;
   name: string;
 };
 
@@ -86,6 +99,30 @@ export function workoutReminderDue(w: WorkoutReminderFact | null | undefined, no
   return startMin - remindBeforeMin <= nowMin && nowMin < startMin;
 }
 
+/** WRK-48: "Mai nghỉ lễ" is sent in the evening before, from 20:00 (our own rule). */
+export const HOLIDAY_REMIND_MIN = 20 * 60;
+
+/**
+ * What to say about a holiday: how many sessions are still planned on its days off. `days` are
+ * calendar days after the user's changes; null when none has a session, so nothing is said.
+ */
+export function holidayReminderFact(
+  holiday: Holiday | null,
+  days: readonly { date: string; session: { name: string } | null; status: string }[],
+): HolidayReminderFact | null {
+  if (!holiday) return null;
+  const planned = days.filter((d) => d.date >= holiday.from && d.date <= holiday.to && d.session && d.status !== 'done');
+  const first = planned[0];
+  return first?.session ? { holiday, sessions: planned.length, firstDate: first.date, name: first.session.name } : null;
+}
+
+/** Params of the holiday text, for the inbox, the push and the card on Today. */
+export function holidayParams(h: HolidayReminderFact): Record<string, number | string> {
+  return { holiday: h.holiday.code, from: h.holiday.from, to: h.holiday.to, sessions: h.sessions, name: cleanSessionName(h.name) };
+}
+
+const cleanSessionName = (name: string) => name.replace(/\s+/g, ' ').trim().slice(0, 40);
+
 const DAY = 1440;
 const mod = (n: number) => ((n % DAY) + DAY) % DAY;
 
@@ -104,18 +141,30 @@ export function wakingDayShare(nowMin: number, wakeMin: number, bedMin: number):
 export function dueReminders(f: ReminderFacts): DueReminder[] {
   if (f.resting) return [];
   if (inQuietHours(f.nowMin, f.quietStartMin, f.quietEndMin)) return [];
-  const room = f.maxPerDay - f.remindersToday;
-  if (room <= 0) return [];
+  if (f.maxPerDay <= 0) return [];
   const muted = new Set(f.mutedTopics);
+  // On top of the daily cap: a few evenings a year, and by then the day's reminders are often used up.
+  const extra: DueReminder[] =
+    f.holiday && !muted.has('workout') && f.nowMin >= HOLIDAY_REMIND_MIN
+      ? [
+          {
+            kind: 'workout_reminder',
+            params: holidayParams(f.holiday),
+            link: `/train?date=${f.holiday.firstDate}`,
+            dedupeKey: `workout_reminder:holiday:${f.today}`,
+          },
+        ]
+      : [];
+  const room = f.maxPerDay - f.remindersToday;
+  if (room <= 0) return extra;
   const out: DueReminder[] = [];
 
   // First: it is the only reminder tied to a clock time, the others stay due for hours, so it
   // takes the daily cap's room before them.
   if (!muted.has('workout') && f.workout && workoutReminderDue(f.workout, f.nowMin)) {
-    const name = f.workout.name.replace(/\s+/g, ' ').trim().slice(0, 40);
     out.push({
       kind: 'workout_reminder',
-      params: { name, time: formatTimeOfDay(f.workout.startMin) },
+      params: { name: cleanSessionName(f.workout.name), time: formatTimeOfDay(f.workout.startMin) },
       link: '/train',
       dedupeKey: `workout_reminder:${f.today}`,
     });
@@ -149,5 +198,5 @@ export function dueReminders(f: ReminderFacts): DueReminder[] {
     });
   }
 
-  return out.slice(0, room);
+  return [...extra, ...out.slice(0, room)];
 }

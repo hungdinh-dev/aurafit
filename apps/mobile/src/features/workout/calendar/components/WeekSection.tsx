@@ -15,6 +15,7 @@ import { useDayLabels } from '../useDayLabels';
 import { DayCell } from './DayCell';
 import { DayDetailCard } from './DayDetailCard';
 import { DayEditSheet } from './DayEditSheet';
+import { HolidayLine } from './HolidayLine';
 import { MakeUpSheet } from './MakeUpSheet';
 
 /**
@@ -115,6 +116,7 @@ export function WeekSection({
           </View>
         </FadeIn>
       )}
+      <HolidayLine from={week[0]!} to={week[6]!} labels={labels} />
       {below}
       {day ? (
         <DayDetailCard

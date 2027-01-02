@@ -23,7 +23,7 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
  * Renders a notification from its kind + params in the current language. Respects COA-10:
  * kcal / water amounts when `hideNumbers`, streak / level / Aura when `hideScores`.
  */
-export function useNotificationText(): (n: AppNotification) => NotificationText {
+export function useNotificationText(): (n: Pick<AppNotification, 'kind' | 'params'>) => NotificationText {
   const { t } = useTranslation(['notifications', 'coach']);
   const fmt = useFormat();
   const { hideNumbers, hideScores } = useHideNumbers();
@@ -48,6 +48,26 @@ export function makeNotificationText({ t, fmt, hideNumbers, hideScores }: TextCo
     }
     const name = t(`notifications:badges.${code}` as 'notifications:badges.streak_7', { defaultValue: '' });
     return name || null;
+  };
+
+  /** "Mai nghỉ lễ: …" (WRK-48): same words as the push (core pushText.ts). */
+  const holidayText = (code: string, p: Record<string, unknown>): NotificationText => {
+    const sessions = num(p.sessions) ?? 1;
+    const name = str(p.name);
+    const until = p.to !== p.from ? day(p.to) : '';
+    const what =
+      sessions === 1 && name
+        ? t('notifications:kinds.workout_reminder.holiday.session', { name })
+        : t('notifications:kinds.workout_reminder.holiday.sessions', { count: sessions });
+    return {
+      title: t('notifications:kinds.workout_reminder.holiday.title', {
+        holiday: t(`notifications:holidays.${code}` as 'notifications:holidays.tet', { defaultValue: '' }),
+      }),
+      body: until
+        ? t('notifications:kinds.workout_reminder.holiday.bodyUntil', { until, what })
+        : t('notifications:kinds.workout_reminder.holiday.body', { what }),
+      action: t('notifications:kinds.workout_reminder.holiday.action'),
+    };
   };
 
   return (n) => {
@@ -90,6 +110,8 @@ export function makeNotificationText({ t, fmt, hideNumbers, hideScores }: TextCo
           action: t('notifications:kinds.weigh_reminder.action'),
         };
       case 'workout_reminder': {
+        const holiday = str(p.holiday);
+        if (holiday) return holidayText(holiday, p);
         const name = str(p.name);
         const at = str(p.time);
         return {

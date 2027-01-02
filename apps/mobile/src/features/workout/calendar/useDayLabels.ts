@@ -42,6 +42,7 @@ export interface DayVisual {
 /** Labels and colours shared by the week strip, the month grid and the day card. */
 export function useDayLabels() {
   const { t } = useTranslation('workout');
+  const { t: tn } = useTranslation('notifications');
   const f = useFormat();
   const names = useCatalogNames();
   const palette = useCalendarPalette();
@@ -55,6 +56,8 @@ export function useDayLabels() {
   const weekdayEvery = (weekday: number) => t(`calendar.weekdayEvery.${weekday}` as 'calendar.weekdayEvery.1');
   /** "Thứ Bảy 12/12". */
   const dayLabel = (date: string) => t('calendar.dayLabel', { weekday: weekdayLong(date), date: f.dayMonth(date) });
+  /** Public holidays (WRK-48), same names as in the reminder. */
+  const holidayName = (code: time.HolidayCode) => tn(`holidays.${code}`);
   const focusName = (focus: workout.BodyFocus) => t(`calendar.focus.${focus}`);
 
   /** `tags`: split tag by session id, so the pill says Push / Pull / Legs instead of the body focus. */
@@ -89,7 +92,8 @@ export function useDayLabels() {
           : day.status === 'done'
             ? t('calendar.badge.done')
             : t('calendar.tag.rest');
-    const parts = [dayLabel(day.date), what];
+    const holiday = time.holidayOn(day.date);
+    const parts = [dayLabel(day.date), ...(holiday ? [holidayName(holiday.code)] : []), what];
     if (day.session?.isDeload) parts.push(t('calendar.badge.deload').toLocaleLowerCase(f.locale));
     if (day.session && day.activities[0]) parts.push(sportName(day.activities[0].sport));
     if (day.status === 'done') parts.push(t('calendar.a11y.done'));
@@ -100,7 +104,7 @@ export function useDayLabels() {
     return parts.join(', ');
   };
 
-  return { t, f, names, palette, sportName, sportTag, intensity, weekdayLong, weekdayEvery, dayLabel, focusName, visual, a11y };
+  return { t, f, names, palette, sportName, sportTag, intensity, weekdayLong, weekdayEvery, dayLabel, holidayName, focusName, visual, a11y };
 }
 
 export type DayLabels = ReturnType<typeof useDayLabels>;

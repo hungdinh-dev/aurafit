@@ -1,4 +1,5 @@
-import { dueReminders, inQuietHours, wakingDayShare, workoutReminderDue, type ReminderFacts } from './reminders';
+import type { Holiday } from '../time/holidays';
+import { dueReminders, holidayReminderFact, inQuietHours, wakingDayShare, workoutReminderDue, type ReminderFacts } from './reminders';
 
 const base: ReminderFacts = {
   today: '2026-12-15',
@@ -168,5 +169,49 @@ describe('dueReminders, unattended (server push while the app is closed)', () =>
   it('keeps the morning weigh-in rule unchanged', () => {
     expect(push({ nowMin: 7 * 60, daysSinceWeighIn: 4 })).toEqual(['weigh_reminder']);
     expect(push({ nowMin: 5 * 60, daysSinceWeighIn: 4 })).toEqual([]); // still quiet hours
+  });
+});
+
+describe('holiday reminder (WRK-48)', () => {
+  const tet: Holiday = { code: 'tet', from: '2027-02-04', to: '2027-02-10' };
+  const day = (date: string, name: string | null, status = 'upcoming') => ({ date, session: name ? { name } : null, status });
+  const fact = holidayReminderFact(tet, [
+    day('2027-02-03', 'Legs'),
+    day('2027-02-04', null, 'rest'),
+    day('2027-02-05', 'Upper'),
+    day('2027-02-06', 'Lower'),
+    day('2027-02-11', 'Push'),
+  ])!;
+  const eve: Partial<ReminderFacts> = { today: '2027-02-03', nowMin: 20 * 60, holiday: fact };
+
+  it('counts only the sessions on the days off and says nothing when there are none', () => {
+    expect(fact).toEqual({ holiday: tet, sessions: 2, firstDate: '2027-02-05', name: 'Upper' });
+    expect(holidayReminderFact(tet, [day('2027-02-04', null, 'rest'), day('2027-02-11', 'Push')])).toBeNull();
+    expect(holidayReminderFact(tet, [day('2027-02-05', 'Upper', 'done')])).toBeNull();
+    expect(holidayReminderFact(null, [day('2027-02-05', 'Upper')])).toBeNull();
+  });
+
+  it('is sent from 20:00 and opens the first session', () => {
+    expect(dueReminders({ ...base, ...eve })).toEqual([
+      {
+        kind: 'workout_reminder',
+        params: { holiday: 'tet', from: '2027-02-04', to: '2027-02-10', sessions: 2, name: 'Upper' },
+        link: '/train?date=2027-02-05',
+        dedupeKey: 'workout_reminder:holiday:2027-02-03',
+      },
+    ]);
+    expect(kinds({ ...eve, nowMin: 20 * 60 - 1 })).toEqual([]);
+  });
+
+  it('does not use up the daily cap, but a cap of 0 means no reminders at all', () => {
+    expect(kinds({ ...eve, remindersToday: 3 })).toEqual(['workout_reminder']);
+    expect(kinds({ ...eve, maxPerDay: 1, lunchLogged: false })).toEqual(['workout_reminder', 'meal_reminder']);
+    expect(kinds({ ...eve, maxPerDay: 0 })).toEqual([]);
+  });
+
+  it('stays quiet at night, in rest mode and with the topic muted', () => {
+    expect(kinds({ ...eve, nowMin: 23 * 60 })).toEqual([]);
+    expect(kinds({ ...eve, resting: true })).toEqual([]);
+    expect(kinds({ ...eve, mutedTopics: ['workout'] })).toEqual([]);
   });
 });

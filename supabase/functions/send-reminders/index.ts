@@ -4,7 +4,8 @@
 // migrations/20261219000000_web_push.sql). For every user with a push subscription it applies the
 // same rules as the app (`notifications.dueReminders` in @aurafit/core, `unattended: true`):
 // lunch not logged by 14:00, water clearly behind the day's pace from 15:00, no weigh-in for
-// 3 days in the morning, and (WRK-35) today's planned session about to start – never in quiet
+// 3 days in the morning, (WRK-35) today's planned session about to start, and (WRK-48) in the
+// evening before a public holiday, the sessions planned on its days off – never in quiet
 // hours or rest mode, within the daily cap, muted topics respected.
 //
 // Workout reminder: today's session is resolved like the app's calendar (`workout.resolveCalendar`
@@ -28,6 +29,7 @@ import { notifications, time } from '@aurafit/core';
 // which then grows past what the MCP deploy tool can upload in one call (237 KB instead of ~60 KB).
 import { waterTargetMl as computeWaterTargetMl } from '../../../packages/core/src/health/water.ts';
 import {
+  type CalendarDay,
   type CalendarProgram,
   type OverrideAction,
   type OverrideKind,
@@ -79,7 +81,7 @@ type ProgramRow = Pick<
 /** A planned session with a start time and a reminder lead (WRK-35). */
 type SessionReminder = notifications.WorkoutReminderFact & { id: string };
 
-/** The user's active program and its sessions that carry a reminder. */
+/** The user's active program and its sessions that carry a reminder (none is fine: holidays need the program only). */
 type WorkoutPlan = { program: ProgramRow; reminders: Map<string, SessionReminder> };
 
 const OVERRIDE_KINDS: readonly OverrideKind[] = ['moved', 'skipped', 'sport', 'rest', 'swap'];
@@ -163,7 +165,6 @@ async function loadWorkoutPlans(admin: Db, userIds: readonly string[]): Promise<
       plan.reminders.set(s.id, { id: s.id, name: s.name, startMin: minutesOfDay(s.start_time), remindBeforeMin: s.remind_before_min });
     }
   }
-  for (const [userId, plan] of out) if (plan.reminders.size === 0) out.delete(userId);
   return out;
 }
 
@@ -187,17 +188,17 @@ function openChecks(
 }
 
 /**
- * Today's planned session after the user's changes, as the reminder fact; null when there is none,
- * it has no reminder, or a workout is already done or under way today. Four queries in parallel,
- * run only when a reminder window is open.
+ * Calendar days `from` … `to` after the user's changes, and whether a workout is done or under way
+ * today. Four queries in parallel, run only when a reminder needs them.
  */
-async function todayWorkout(
+async function planDays(
   admin: Db,
   userId: string,
-  plan: WorkoutPlan,
+  p: ProgramRow,
   today: string,
-): Promise<notifications.WorkoutReminderFact | null> {
-  const p = plan.program;
+  from: string,
+  to: string,
+): Promise<{ days: CalendarDay[]; trainedToday: boolean }> {
   const startedOn = p.started_on < today ? p.started_on : today;
   const [sessions, overrides, recurring, done] = await Promise.all([
     admin.from('planned_sessions').select('id, name, week_no, day_of_week, rotation_index, is_deload')
@@ -215,8 +216,7 @@ async function todayWorkout(
   if (recurring.error) throw recurring.error;
   if (done.error) throw done.error;
 
-  // Done or started today: no reminder (the app's calendar shows the day as done too).
-  if ((done.data ?? []).some((d) => d.local_date === today)) return null;
+  const trainedToday = (done.data ?? []).some((d) => d.local_date === today);
   const completed = (done.data ?? []).filter((d) => d.status === 'completed');
 
   const program: CalendarProgram = {
@@ -250,10 +250,10 @@ async function todayWorkout(
     }).sessionIndex !== null;
   }
 
-  const [day] = resolveCalendar({
+  const days = resolveCalendar({
     program,
-    from: today,
-    to: today,
+    from,
+    to,
     today,
     done: completed.map((d) => ({ id: d.id, localDate: d.local_date, plannedSessionId: d.planned_session_id })),
     overrides: (overrides.data ?? []).map((o) => ({
@@ -281,9 +281,37 @@ async function todayWorkout(
     })),
     rotationTodayDue,
   });
+  return { days, trainedToday };
+}
+
+/**
+ * Today's planned session after the user's changes, as the reminder fact; null when there is none,
+ * it has no reminder, or a workout is already done or under way today (the app's calendar shows the
+ * day as done too).
+ */
+async function todayWorkout(
+  admin: Db,
+  userId: string,
+  plan: WorkoutPlan,
+  today: string,
+): Promise<notifications.WorkoutReminderFact | null> {
+  const { days: [day], trainedToday } = await planDays(admin, userId, plan.program, today, today, today);
+  if (trainedToday) return null;
   if (!day?.session || day.status === 'done') return null;
   const reminder = plan.reminders.get(day.session.id);
   return reminder ? { startMin: reminder.startMin, remindBeforeMin: reminder.remindBeforeMin, name: reminder.name } : null;
+}
+
+/** WRK-48: the sessions planned on the holiday that starts tomorrow. */
+async function holidayAhead(
+  admin: Db,
+  userId: string,
+  plan: WorkoutPlan,
+  today: string,
+  holiday: time.Holiday,
+): Promise<notifications.HolidayReminderFact | null> {
+  const { days } = await planDays(admin, userId, plan.program, today, holiday.from, holiday.to);
+  return notifications.holidayReminderFact(holiday, days);
 }
 
 async function remindUser(
@@ -298,7 +326,10 @@ async function remindUser(
   const nowMin = time.localMinutesOfDay(now, s.timezone);
   if (notifications.inQuietHours(nowMin, s.quietStartMin, s.quietEndMin)) return [];
   const checks = openChecks(s, nowMin, plan);
-  if (!checks.meal && !checks.water && !checks.weigh && !checks.workout) return [];
+  const holiday = plan && nowMin >= notifications.HOLIDAY_REMIND_MIN && !s.mutedTopics.includes('workout')
+    ? time.holidayTomorrow(today)
+    : null;
+  if (!checks.meal && !checks.water && !checks.weigh && !checks.workout && !holiday) return [];
 
   const [existing, rest] = await Promise.all([
     admin.from('notifications').select('dedupe_key').eq('user_id', userId)
@@ -309,7 +340,9 @@ async function remindUser(
   if (rest.error) throw rest.error;
   if ((rest.data ?? []).length > 0) return [];
   const existingKeys = new Set((existing.data ?? []).map((r) => r.dedupe_key));
-  if (existingKeys.size >= s.maxPerDay) return [];
+  const tellHoliday = holiday !== null && !existingKeys.has(`workout_reminder:holiday:${today}`);
+  // The holiday reminder comes on top of the daily cap (see dueReminders).
+  if (existingKeys.size >= s.maxPerDay && !tellHoliday) return [];
 
   // Started now so it runs alongside the meal / weight queries below.
   const workoutFact: Promise<notifications.WorkoutReminderFact | null> =
@@ -365,6 +398,7 @@ async function remindUser(
       waterTargetMl,
       daysSinceWeighIn: checks.weigh && lastWeighIn ? time.diffDays(lastWeighIn.local_date, today) : null,
       workout: await workoutFact,
+      holiday: tellHoliday && holiday && plan ? await holidayAhead(admin, userId, plan, today, holiday) : null,
       unattended: true,
     })
     .filter((r) => !existingKeys.has(r.dedupeKey));

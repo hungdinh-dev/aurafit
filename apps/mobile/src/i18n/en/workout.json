@@ -2256,6 +2256,7 @@
     "weekA11y": "Days of the week, tap to see and change",
     "weekMeta": "Week {{week}}/{{total}} · {{split}}",
     "dayLabel": "{{weekday}} {{date}}",
+    "holidays": "Public holidays: {{list}}",
     "none": "Outside the program",
     "undone": "Change undone",
     "undoError": "Could not undo. Please try again.",

@@ -59,6 +59,30 @@ describe.each(['vi', 'en'] as const)('inbox texts (%s)', (lng) => {
   });
 });
 
+describe('a holiday (WRK-48)', () => {
+  const HOLIDAYS = [
+    { holiday: 'tet', from: '2027-02-04', to: '2027-02-10', sessions: 5, name: 'Upper' },
+    { holiday: 'hung_kings', from: '2027-04-16', to: '2027-04-16', sessions: 1, name: 'Upper' },
+  ];
+
+  it('says the same in the inbox as in the push', async () => {
+    const inbox = await makeText('vi');
+    for (const params of HOLIDAYS) {
+      const { title, body } = inbox({ kind: 'workout_reminder', params });
+      expect({ title, body }).toEqual(notifications.pushText('workout_reminder', params, { locale: 'vi', hideScores: false }));
+    }
+  });
+
+  it.each(['vi', 'en'] as const)('has the same holiday names as the push (%s)', (lng) => {
+    expect((lng === 'vi' ? vi : en).notifications.holidays).toEqual(notifications.HOLIDAY_NAMES[lng]);
+  });
+
+  it('opens the day of its first session', () => {
+    expect(safeLink('/train?date=2027-02-05')).toBe('/train?date=2027-02-05');
+    expect(safeLink('/train?date=2027-02-05&x=//a')).toBeNull();
+  });
+});
+
 describe('a note and the weekly meeting', () => {
   const NOTES = [
     { title: 'Đón con', time: '17:30', date: '2027-01-05', today: true },

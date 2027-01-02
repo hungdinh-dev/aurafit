@@ -68,5 +68,6 @@ const SAFE_LINKS = new Set([
 ]);
 
 export function safeLink(link: string | null | undefined): string | null {
-  return link && SAFE_LINKS.has(link) ? link : null;
+  // The holiday reminder opens its first session's day (WRK-48).
+  return link && (SAFE_LINKS.has(link) || /^\/train\?date=\d{4}-\d{2}-\d{2}$/.test(link)) ? link : null;
 }

@@ -20,6 +20,7 @@ import { useDayLabels } from '../useDayLabels';
 import { useTrainingCalendar } from '../useTrainingCalendar';
 import { DayCell } from './DayCell';
 import { DayDetailCard } from './DayDetailCard';
+import { HolidayLine } from './HolidayLine';
 
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const;
 
@@ -145,6 +146,8 @@ export function MonthSection({ today }: { today: string }) {
           </Card>
         </FadeIn>
       )}
+
+      <HolidayLine from={month} to={time.addDays(workout.addMonths(month, 1), -1)} labels={labels} />
 
       <View style={styles.legend} accessibilityLabel={t('calendar.legend.title')}>
         {legend.map((l) => (

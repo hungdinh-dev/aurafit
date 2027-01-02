@@ -13,6 +13,7 @@ import { SPLIT_NAME, type SplitTag } from '../../split';
 import { useCalendarPalette, useDayLabels } from '../useDayLabels';
 import { clockToMin } from '../timeGrid';
 import type { TrainingCalendar } from '../useTrainingCalendar';
+import { HolidayLine } from './HolidayLine';
 
 const MAX_MUSCLES = 3;
 
@@ -213,6 +214,7 @@ export function ProgramWeek({
           );
         })}
       </Card>
+      <HolidayLine from={dates[0]!} to={dates[6]!} labels={labels} />
       <Text variant="footnote" color="secondary" style={styles.hint}>
         {t('schedule.weekHint')}
       </Text>

@@ -1,3 +1,4 @@
+import type { HolidayCode } from '../time/holidays';
 import type { NotificationKind, TimerPushKind } from './kinds';
 
 /**
@@ -56,6 +57,38 @@ function clock(v: unknown): string | null {
   return typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : null;
 }
 
+/** Names of the public holidays (WRK-48); the app has the same ones in i18n, `notifications:holidays`. */
+export const HOLIDAY_NAMES: Record<PushLocale, Record<HolidayCode, string>> = {
+  vi: {
+    new_year: 'Tết Dương lịch',
+    tet: 'Tết Âm lịch',
+    hung_kings: 'Giỗ Tổ Hùng Vương',
+    victory_labour: '30/4 và 1/5',
+    national: 'Quốc khánh 2/9',
+    culture: 'Ngày Văn hóa Việt Nam',
+  },
+  en: {
+    new_year: 'New Year’s Day',
+    tet: 'Lunar New Year (Tết)',
+    hung_kings: 'Hùng Kings’ Festival',
+    victory_labour: 'April 30 and May 1',
+    national: 'National Day',
+    culture: 'Vietnam Culture Day',
+  },
+};
+
+const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** The holiday of a `workout_reminder` (WRK-48), or null when it is the reminder of a start time. */
+function holidayOf(p: Params, locale: PushLocale): { name: string; until: string | null; sessions: number; session: string | null } | null {
+  const names = HOLIDAY_NAMES[locale];
+  if (typeof p.holiday !== 'string' || !Object.hasOwn(names, p.holiday)) return null;
+  const to = typeof p.to === 'string' && p.to !== p.from ? /^\d{4}-(\d{2})-(\d{2})$/.exec(p.to) : null;
+  const month = Number(to?.[1]);
+  const until = !to || !MONTHS_EN[month - 1] ? null : locale === 'vi' ? `${Number(to[2])}/${month}` : `${MONTHS_EN[month - 1]} ${Number(to[2])}`;
+  return { name: names[p.holiday as HolidayCode], until, sessions: num(p.sessions) ?? 1, session: cleanName(p.name) };
+}
+
 type Params = Record<string, unknown>;
 type Render = (p: Params, hideScores: boolean) => PushText;
 
@@ -71,6 +104,14 @@ const VI: Record<NotificationKind, Render> = {
     };
   },
   workout_reminder: (p) => {
+    const h = holidayOf(p, 'vi');
+    if (h) {
+      const what = h.sessions === 1 && h.session ? `buổi ${h.session}` : `${h.sessions} buổi tập`;
+      return {
+        title: `Mai nghỉ lễ: ${h.name}`,
+        body: `${h.until ? `Nghỉ đến ${h.until}, lịch có ${what}.` : `Lịch của bạn có ${what}.`} Tập ở nhà, dời buổi hay nghỉ đều được.`,
+      };
+    }
     const name = cleanName(p.name);
     const time = clock(p.time);
     return {
@@ -131,6 +172,14 @@ const EN: Record<NotificationKind, Render> = {
     };
   },
   workout_reminder: (p) => {
+    const h = holidayOf(p, 'en');
+    if (h) {
+      const what = h.sessions === 1 && h.session ? `${h.session} is` : `${h.sessions} ${h.sessions === 1 ? 'workout is' : 'workouts are'}`;
+      return {
+        title: `Holiday tomorrow: ${h.name}`,
+        body: `${what} planned${h.until ? ` until ${h.until}` : ''}. Train at home, move it or rest: your call.`,
+      };
+    }
     const name = cleanName(p.name);
     const time = clock(p.time);
     return {

@@ -6,6 +6,7 @@ import { localNowMin, localToday, timeToMin } from '@/features/coach/lib/clock';
 import { useWaterToday, useWeighIns } from '@/features/health/api';
 import { useMealsForDay } from '@/features/nutrition/api';
 import { useActiveRest, useHideNumbers } from '@/features/rest/api';
+import { useHolidayAhead } from '@/features/workout/calendar/useHolidayAhead';
 import { useTrainingCalendar } from '@/features/workout/calendar/useTrainingCalendar';
 import { displaySessionName } from '@/features/workout/split';
 import { useAuth } from '@/lib/auth';
@@ -18,7 +19,7 @@ const REMINDER_SET = new Set<string>(REMINDER_KINDS);
 
 /**
  * NTF-04 (light): while the app is open, adds today's due reminders (lunch, water, weigh-in,
- * WRK-35 workout start) to the in-app inbox. Mount it once on a screen that is open often (the Today bell). When the app is closed the
+ * WRK-35 workout start, WRK-48 a holiday tomorrow) to the in-app inbox. Mount it once on a screen that is open often (the Today bell). When the app is closed the
  * server writes the same reminders (send-reminders, same `dueReminders` rules, same dedupe keys)
  * and pushes them to devices with push on.
  */
@@ -35,6 +36,7 @@ export function useReminderSync(): void {
   const weighIns = useWeighIns(30);
   // WRK-35: today's session after the user's day changes (WRK-24 / WRK-36), as on the Train tab.
   const calendar = useTrainingCalendar(today, today, today);
+  const holiday = useHolidayAhead(today);
   const insert = useInsertReminders();
   const sent = useRef(new Set<string>());
 
@@ -71,6 +73,7 @@ export function useReminderSync(): void {
       waterTargetMl: weightKg ? health.waterTargetMl({ weightKg }) : null,
       daysSinceWeighIn: last ? time.diffDays(last.date, today) : null,
       workout,
+      holiday,
     }).filter((r) => !existing.has(r.dedupeKey));
   }, [
     ready,
@@ -84,6 +87,7 @@ export function useReminderSync(): void {
     weighIns.data,
     calendar.todayDay,
     calendar.todaySession,
+    holiday,
     today,
   ]);
 

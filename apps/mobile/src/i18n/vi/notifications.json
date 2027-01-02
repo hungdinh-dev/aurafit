@@ -35,6 +35,14 @@
     "retry": "Thử lại",
     "saveError": "Chưa lưu được. Thử lại sau."
   },
+  "holidays": {
+    "new_year": "Tết Dương lịch",
+    "tet": "Tết Âm lịch",
+    "hung_kings": "Giỗ Tổ Hùng Vương",
+    "victory_labour": "30/4 và 1/5",
+    "national": "Quốc khánh 2/9",
+    "culture": "Ngày Văn hóa Việt Nam"
+  },
   "kinds": {
     "meal_reminder": {
       "title": "Bữa trưa đâu rồi?",
@@ -63,7 +71,15 @@
       "titleNoName": "Sắp đến giờ tập",
       "body": "Buổi tập bắt đầu lúc {{time}}. Khởi động nhẹ rồi vào thôi.",
       "bodyNoTime": "Khởi động nhẹ rồi vào buổi tập thôi.",
-      "action": "Mở Tập luyện"
+      "action": "Mở Tập luyện",
+      "holiday": {
+        "title": "Mai nghỉ lễ: {{holiday}}",
+        "session": "buổi {{name}}",
+        "sessions_other": "{{count}} buổi tập",
+        "body": "Lịch của bạn có {{what}}. Tập ở nhà, dời buổi hay nghỉ đều được.",
+        "bodyUntil": "Nghỉ đến {{until}}, lịch có {{what}}. Tập ở nhà, dời buổi hay nghỉ đều được.",
+        "action": "Xem lịch tập"
+      }
     },
     "note_reminder": {
       "titleNoText": "Bạn có một việc cần nhớ",

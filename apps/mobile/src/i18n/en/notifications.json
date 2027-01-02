@@ -37,6 +37,14 @@
     "retry": "Try again",
     "saveError": "Couldn't save. Please try again later."
   },
+  "holidays": {
+    "new_year": "New Year’s Day",
+    "tet": "Lunar New Year (Tết)",
+    "hung_kings": "Hùng Kings’ Festival",
+    "victory_labour": "April 30 and May 1",
+    "national": "National Day",
+    "culture": "Vietnam Culture Day"
+  },
   "kinds": {
     "meal_reminder": {
       "title": "Where's lunch?",
@@ -66,7 +74,16 @@
       "titleNoName": "Your workout starts soon",
       "body": "Your session starts at {{time}}. Warm up and get going.",
       "bodyNoTime": "Warm up and get going.",
-      "action": "Open Train"
+      "action": "Open Train",
+      "holiday": {
+        "title": "Holiday tomorrow: {{holiday}}",
+        "session": "{{name}} is",
+        "sessions_one": "{{count}} workout is",
+        "sessions_other": "{{count}} workouts are",
+        "body": "{{what}} planned. Train at home, move it or rest: your call.",
+        "bodyUntil": "{{what}} planned until {{until}}. Train at home, move it or rest: your call.",
+        "action": "View the week"
+      }
     },
     "note_reminder": {
       "titleNoText": "You have something to remember",

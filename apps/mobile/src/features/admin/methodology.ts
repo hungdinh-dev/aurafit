@@ -1,4 +1,4 @@
-import { coach, health, nutrition, workout } from '@aurafit/core';
+import { coach, health, notifications, nutrition, time, workout } from '@aurafit/core';
 
 import { pickText, type Lang, type LocalText } from '@/features/appConfig/survey';
 import { GAIN_TARGET_MAX_SHARE, HEALTHY_BMI, HEIGHT_RANGE, WEIGHT_RANGE, AGE_RANGE } from '@/features/onboarding/draft';
@@ -1389,6 +1389,38 @@ export const METHOD_GROUPS: MethodGroup[] = [
         sources: [],
         code: [`${CORE}/notifications/reminders.ts`, 'supabase/functions/send-reminders/index.ts'],
         status: 'rule',
+      },
+      {
+        id: 'public-holidays',
+        title: L('Ngày nghỉ lễ', 'Public holidays'),
+        summary: L(
+          `Lịch nghỉ lễ Việt Nam năm ${time.HOLIDAYS.at(-1)!.from.slice(0, 4)}, nhập tay mỗi năm từ thông báo chính thức. Tối hôm trước kỳ nghỉ có buổi tập, AuraFit nhắc một lần; lịch tập và điểm ngày không tự đổi.`,
+          `Vietnamese public holidays of ${time.HOLIDAYS.at(-1)!.from.slice(0, 4)}, typed in once a year from the official notice. In the evening before a holiday with planned sessions AuraFit reminds once; the schedule and the daily score do not change by themselves.`,
+        ),
+        formula: [`now ≥ ${time.formatTimeOfDay(notifications.HOLIDAY_REMIND_MIN)}, the day before`],
+        details: [
+          L(
+            'Giờ nhắc là quy tắc của app. Giỗ Tổ và kỳ nghỉ 30/4 – 3/5 lấy theo báo chí, chưa đối chiếu văn bản gốc. Ngày nghỉ của từng công ty có thể khác.',
+            'The reminder time is our own rule. Hùng Kings’ Festival and 30 April – 3 May come from the press, not yet checked against the official text. Days off can differ between employers.',
+          ),
+        ],
+        usedIn: L('Hôm nay, lịch tập, thông báo.', 'Today, training calendar, notifications.'),
+        sources: [
+          {
+            label: 'Thông báo 11483/TB-BNV, 9/10/2026 (Tết, Quốc khánh 2027)',
+            url: 'https://luutru.moha.gov.vn/tin-tong-hop/lich-nghi-tet-nguyen-dan-dinh-mui-va-le-quoc-khanh-nam-2027.htm',
+          },
+          {
+            label: 'Nghị quyết 28/2026/QH16 (Ngày Văn hóa Việt Nam 24/11)',
+            url: 'https://xaydungchinhsach.chinhphu.vn/toan-van-nghi-quyet-so-28-2026-qh16-ve-phat-trien-van-hoa-viet-nam-119260508142130402.htm',
+          },
+          {
+            label: 'CafeF: lịch nghỉ lễ 2027 (Giỗ Tổ, 30/4 – 3/5)',
+            url: 'https://cafef.vn/lich-nghi-le-tet-2027-chinh-thuc-chi-tiet-13-ngay-nghi-huong-nguyen-luong-nhieu-ky-nghi-keo-dai-4-ngay-188261228111145475.chn',
+          },
+        ],
+        code: [`${CORE}/time/holidays.ts`, `${CORE}/notifications/reminders.ts`, 'supabase/functions/send-reminders/index.ts'],
+        status: 'sourced',
       },
       {
         id: 'usual-start',

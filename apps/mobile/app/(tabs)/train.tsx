@@ -78,14 +78,15 @@ export default function TrainScreen() {
   const params = useLocalSearchParams<{ date?: string }>();
   const paramDate = typeof params.date === 'string' && time.isValidLocalDate(params.date) ? params.date : null;
   const [selectedDay, setSelectedDay] = useState<string>(paramDate ?? today);
-  const [moveOpen, setMoveOpen] = useState(paramDate !== null);
+  const [moveOpen, setMoveOpen] = useState(paramDate !== null && paramDate <= today);
   // A new `date` from Today replaces the pick (state adjusted during render, not in an effect).
   const [seenParam, setSeenParam] = useState(paramDate);
   if (paramDate !== seenParam) {
     setSeenParam(paramDate);
     if (paramDate) {
       setSelectedDay(paramDate);
-      setMoveOpen(true);
+      // A future day (the holiday reminder, WRK-48) has no movement to show.
+      if (paramDate <= today) setMoveOpen(true);
     }
   }
   const toggleMove = () => {

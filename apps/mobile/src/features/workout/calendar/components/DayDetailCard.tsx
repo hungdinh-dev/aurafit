@@ -51,9 +51,10 @@ type Badge = { label: string; tone: 'tint' | 'warning' | 'danger' | 'plain' };
 
 /** Selected day under the week strip (68) and the month grid (71). */
 export function DayDetailCard(p: DayDetailCardProps) {
-  const { t, f, names, sportName, intensity, weekdayEvery, dayLabel } = p.labels;
+  const { t, f, names, sportName, intensity, weekdayEvery, dayLabel, holidayName } = p.labels;
   const { day } = p;
   const isToday = day.date === p.today;
+  const holiday = time.holidayOn(day.date);
   const activity = day.activities[0] ?? null;
   const future = day.date >= p.today;
   const logged = p.logged && p.logged.length > 0 ? p.logged : null;
@@ -159,7 +160,7 @@ export function DayDetailCard(p: DayDetailCardProps) {
     <Card style={styles.card}>
       <View style={styles.head}>
         <Text variant="footnote" color="secondary" style={styles.flex}>
-          {isToday ? `${dayLabel(day.date)} · ${t('calendar.badge.today')}` : dayLabel(day.date)}
+          {[dayLabel(day.date), isToday ? t('calendar.badge.today') : null, holiday ? holidayName(holiday.code) : null].filter(Boolean).join(' · ')}
         </Text>
         {inBlock && undo && onUndo ? (
           <Button title={t('calendar.actions.undo')} variant="plain" size="small" loading={p.undoing} onPress={() => onUndo(undo)} />

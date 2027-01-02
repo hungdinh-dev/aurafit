@@ -2222,6 +2222,7 @@
     "weekA11y": "Các ngày trong tuần, chạm để xem và đổi lịch",
     "weekMeta": "Tuần {{week}}/{{total}} · {{split}}",
     "dayLabel": "{{weekday}} {{date}}",
+    "holidays": "Nghỉ lễ: {{list}}",
     "none": "Ngoài lộ trình",
     "undone": "Đã hoàn tác thay đổi",
     "undoError": "Không hoàn tác được. Thử lại nhé.",
